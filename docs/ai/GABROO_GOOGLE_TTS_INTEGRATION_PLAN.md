@@ -240,3 +240,9 @@ The bilingual SSML matcher now treats ASCII numeric tokens (including decimal/co
 The real-time mobile PCM normalizer now rejects a native callback containing more than two seconds of source audio before allocating its intermediate mono sample array or normalized output. This bounds per-callback work and memory even if an SDK callback violates the expected short-buffer cadence. The two-second limit is a defensive maximum, not a target callback duration; transport framing remains 100 ms. A regression test verifies oversized callback rejection.
 
 Validation: the numeric SSML change passed API and mobile CI (run `46435346211`); the PCM callback bound passed API and mobile CI, including Android production bundle export (run `46435508024`). No device microphone session, Google Cloud request, voice audition or production deployment was performed by these changes.
+
+### Anti-aliased native PCM downsampling (2026-11-30)
+
+The mobile PCM normalizer now uses a windowed-sinc low-pass resampler when converting native microphone audio to the 16 kHz mono PCM transport format. Its cutoff is derived from the source/target sample-rate ratio, with a finite Hamming-windowed kernel and edge normalization. This reduces out-of-band energy folding into the audible passband during downsampling; it does not replace device-level audio quality testing.
+
+A regression test synthesizes a 1 kHz passband tone and a 12 kHz stopband tone at 48 kHz, then verifies that the stopband RMS is strongly attenuated after conversion. The test is part of the mobile unit suite. CI run `46439404996` is in progress; physical Android microphone QA remains pending.
