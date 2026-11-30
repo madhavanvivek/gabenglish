@@ -18,7 +18,7 @@ export function parseGabrooRealtimeSessionTicket(payload:unknown):GabrooRealtime
  if(
   typeof value.session_id!=="string"||!SESSION_ID_PATTERN.test(value.session_id)||
   typeof value.connection_ticket!=="string"||!CONNECTION_TICKET_PATTERN.test(value.connection_ticket)||
-  !Number.isFinite(expiresAt)||
+  !Number.isFinite(expiresAt)||new Date(expiresAt).toISOString()!==value.expires_at||
   typeof value.expires_in_seconds!=="number"||!Number.isSafeInteger(value.expires_in_seconds)||
   value.expires_in_seconds<1||value.expires_in_seconds>60||
   value.single_use!==true||value.transport!=="websocket_handshake_pending"
