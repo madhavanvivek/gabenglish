@@ -209,6 +209,28 @@ describe("Gabroo realtime mobile transport helpers",()=>{
   expect(sent.map(value=>JSON.parse(value).type)).not.toContain("turn.end");
  });
  
+ it("treats repeated session stop calls as an idempotent terminal action",()=>{
+  const sent:string[]=[];
+  class MockSocket{
+   static CONNECTING=0;static OPEN=1;static CLOSING=2;static CLOSED=3;
+   readyState=1;bufferedAmount=0;
+   onopen:(()=>void)|null=null;onmessage:((event:{data:string})=>void)|null=null;
+   onerror:(()=>void)|null=null;onclose:((event:{code:number;reason:string})=>void)|null=null;
+   constructor(readonly url:string,readonly protocols:string[]){}
+   send(value:string|ArrayBuffer){if(typeof value==="string")sent.push(value);}
+   close(){this.readyState=3;}
+  }
+  vi.stubGlobal("WebSocket",Object.assign(MockSocket,{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}));
+  const connection=connectGabrooRealtimeSocket({apiBaseUrl:"https://api.example.com",sessionId:"session-stop-repeat",connectionTicket:"6".repeat(64)});
+  connection.socket.onmessage?.({data:JSON.stringify({
+   protocol_version:1,session_id:"session-stop-repeat",type:"session.accepted",
+   audio:{codec:"pcm_s16le",sample_rate_hz:16000,channels:1},max_frame_bytes:65536,max_turn_ms:120000
+  })} as MessageEvent);
+  expect(()=>{connection.stop();connection.stop();}).not.toThrow();
+  expect(sent.map(value=>JSON.parse(value).type)).toEqual(["session.stop"]);
+  connection.close();
+ });
+
  it("revokes local turn permission immediately when the learner stops a session",()=>{
   const sent:string[]=[];
   class MockSocket{
