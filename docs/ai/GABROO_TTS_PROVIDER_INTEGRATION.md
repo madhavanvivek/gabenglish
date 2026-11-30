@@ -38,6 +38,14 @@ Before enabling the Google adapter:
 
 The Google SDK is initialized only when the provider is explicitly set to `google`; the default remains `none`. Project ID is required to enable it.
 
+## Mobile playback integration
+
+The mobile Gabroo screen now checks the authenticated speech-status endpoint for paid learners. When the API reports a configured provider, it splits a reply into Malayalam and English segments and requests each segment using the matching locale. The MP3 response is fetched with the learner's bearer token, decoded into a temporary cache file and played through Expo AV at the learner's selected speech rate.
+
+Temporary MP3 files are deleted after each segment and when playback is stopped, the conversation is left, the screen loses focus or the app backgrounds. If cloud synthesis or playback fails, the screen disables cloud voice for the current loaded session and falls back to the existing device TTS path. Device playback remains available when Google TTS is disabled or not configured.
+
+The mobile path is covered by TypeScript checks and a focused unit test for binary-to-base64 audio file encoding. Actual Android/iOS playback with a live Google project remains an external QA gate.
+
 ## Voice acceptance
 
 The target remains a friendly, energetic male tutor. Evaluate Malayalam pronunciation, English intelligibility, code-switching, warmth, expressiveness, long-session comfort and latency with Kerala Malayalam-fluent reviewers. Test `ml-IN` and `en-IN` segments separately before deciding how mixed-language utterances should be segmented and queued.
