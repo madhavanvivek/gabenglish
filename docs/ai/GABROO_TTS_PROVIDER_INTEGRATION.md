@@ -6,7 +6,7 @@ Status: provider-neutral contract, Google Cloud Node SDK dependency, adapter and
 
 - The mobile client requests speech through the authenticated Gabroo API; it must never hold a Google Cloud service-account key or call a privileged synthesis API directly.
 - The API owns the provider adapter and credentials. The adapter implements `GabrooSpeechSynthesisProvider` from `@gabenglish/contracts`.
-- The adapter receives validated text, locale, speaking rate, output encoding and an abort signal. It returns audio bytes plus a supported MIME type. The Google unary SDK call is not cancellable once sent; aborted results are discarded and never returned to the learner.
+- The adapter receives validated text, locale, speaking rate, output encoding and an abort signal. It returns audio bytes plus a supported MIME type. It invokes the SDK call's cancellation method when the installed client exposes one; it always discards results after caller cancellation.
 - The API streams the audio response to the mobile client. Do not persist generated audio by default; if caching is later introduced, define retention, access control and deletion rules first.
 - The current `expo-speech` device playback remains a fallback and is not evidence that Google Cloud TTS is configured.
 
@@ -16,7 +16,7 @@ The API now exposes:
 - `GET /api/v1/gabroo/speech/status` — requires a verified learner account and active subscription; reports whether a synthesis provider is injected.
 - `POST /api/v1/gabroo/speech` — accepts validated text, locale, speaking rate and output encoding, then returns audio bytes with `Cache-Control: no-store`.
 
-Both routes require learner authentication and an active subscription. The synthesis route applies the shared timeout, validates provider audio, and does not persist text or audio. Client disconnects stop delivery and cancel the contract-level wait; the Google unary `synthesizeSpeech` RPC itself may continue at the provider until it completes because the SDK does not expose a cancellable unary call.
+Both routes require learner authentication and an active subscription. The synthesis route applies the shared timeout, validates provider audio, and does not persist text or audio. Client disconnects stop delivery and abort the contract-level wait; the adapter forwards cancellation to the SDK call when supported.
 
 ## Google Cloud setup gate
 
@@ -55,4 +55,4 @@ Do not ship a default voice until a real sample has been auditioned and accepted
 
 ## Current completion boundary
 
-The shared request validation, provider interface, Google adapter, authenticated API route, opt-in configuration and mocked adapter/API tests are implemented. CI must validate the actual SDK types. This is not yet a live Google Cloud test: account ADC, project setup/API enablement, real voice listing/audition and device playback QA remain outstanding.
+The shared request validation, bounded audio output, provider interface, Google adapter, authenticated API route, opt-in configuration, voice-discovery command and mocked adapter/API tests are implemented. CI validates the installed SDK integration and application wiring. This is not yet a live Google Cloud test: account ADC, project setup/API enablement, real voice listing/audition and device playback QA remain outstanding.
