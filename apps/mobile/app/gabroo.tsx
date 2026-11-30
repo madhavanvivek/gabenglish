@@ -110,6 +110,7 @@ export default function GabrooScreen(){
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
  const gabrooTtsSoundRef=useRef<Audio.Sound|null>(null);
+ const gabrooTtsRequestControllerRef=useRef<AbortController|null>(null);
  const gabrooTtsFileRef=useRef<string|null>(null);
  const screenLoadRunRef=useRef(0);
  const conversationActionRunRef=useRef(0);
@@ -346,6 +347,8 @@ export default function GabrooScreen(){
   }
  };
  const stopCloudSpeech=async()=>{
+  const requestController=gabrooTtsRequestControllerRef.current;gabrooTtsRequestControllerRef.current=null;
+  requestController?.abort();
   const sound=gabrooTtsSoundRef.current;gabrooTtsSoundRef.current=null;
   if(sound){await sound.stopAsync().catch(()=>undefined);await sound.unloadAsync().catch(()=>undefined);}
   const uri=gabrooTtsFileRef.current;gabrooTtsFileRef.current=null;
@@ -358,24 +361,33 @@ export default function GabrooScreen(){
  };
  const playCloudSpeechSegment=async(text:string,language:"ml-IN"|"en-IN",run:number)=>{
   const controller=new AbortController();
-  const uri=await downloadGabrooSpeech({text,language,speakingRate:speechRate,signal:controller.signal});
-  if(run!==speechRunRef.current||!screenFocusedRef.current||!appIsActiveRef.current){
-   await deleteTemporaryGabrooSpeech(uri);return false;
-  }
-  gabrooTtsFileRef.current=uri;
-  const {sound}=await Audio.Sound.createAsync({uri},{shouldPlay:false,rate:speechRate});
-  gabrooTtsSoundRef.current=sound;
-  await new Promise<void>((resolve,reject)=>{
-   let started=false;
-   sound.setOnPlaybackStatusUpdate(status=>{
-    if(!status.isLoaded)return;
-    if(status.isPlaying)started=true;
-    if(status.didJustFinish||(started&&!status.isPlaying))resolve();
+  gabrooTtsRequestControllerRef.current=controller;
+  let uri:string|null=null;
+  try{
+   uri=await downloadGabrooSpeech({text,language,speakingRate:speechRate,signal:controller.signal});
+   if(run!==speechRunRef.current||!screenFocusedRef.current||!appIsActiveRef.current||controller.signal.aborted){
+    await deleteTemporaryGabrooSpeech(uri);return false;
+   }
+   gabrooTtsFileRef.current=uri;
+   const {sound}=await Audio.Sound.createAsync({uri},{shouldPlay:false,rate:speechRate});
+   gabrooTtsSoundRef.current=sound;
+   await new Promise<void>((resolve,reject)=>{
+    let started=false;
+    sound.setOnPlaybackStatusUpdate(status=>{
+     if(!status.isLoaded)return;
+     if(status.isPlaying)started=true;
+     if(status.didJustFinish||(started&&!status.isPlaying))resolve();
+    });
+    void sound.playAsync().catch(reject);
    });
-   void sound.playAsync().catch(reject);
-  });
-  await stopCloudSpeech();
-  return run===speechRunRef.current&&screenFocusedRef.current&&appIsActiveRef.current;
+   await stopCloudSpeech();
+   return run===speechRunRef.current&&screenFocusedRef.current&&appIsActiveRef.current&&!controller.signal.aborted;
+  }catch(error){
+   if(uri&&gabrooTtsFileRef.current!==uri)await deleteTemporaryGabrooSpeech(uri);
+   throw error;
+  }finally{
+   if(gabrooTtsRequestControllerRef.current===controller)gabrooTtsRequestControllerRef.current=null;
+  }
  };
  const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<void>((resolve,reject)=>{
   Speech.speak(text,{
