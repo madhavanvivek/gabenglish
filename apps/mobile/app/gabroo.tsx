@@ -100,6 +100,7 @@ export default function GabrooScreen(){
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
+ const screenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -121,12 +122,15 @@ export default function GabrooScreen(){
   finally{setLoading(false);}
  },[]);
  useFocusEffect(useCallback(()=>{
+  screenFocusedRef.current=true;
   void load();
   return ()=>{
+   screenFocusedRef.current=false;
    requestControllerRef.current?.abort();
    requestControllerRef.current=null;
    speechRunRef.current+=1;
    void Speech.stop();
+   if(!transcriptionOperationRef.current)void discardTranscriptionAudio();
    const recording=recordingRef.current;
    recordingRef.current=null;
    if(recording){
@@ -278,7 +282,7 @@ export default function GabrooScreen(){
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
    transcriptionRecordingRef.current=created.recording;
-   if(!appIsActiveRef.current){
+   if(!appIsActiveRef.current||!screenFocusedRef.current){
     await discardTranscriptionAudio();
     return;
    }
@@ -306,7 +310,7 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
-   if(!appIsActiveRef.current){
+   if(!appIsActiveRef.current||!screenFocusedRef.current){
     await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
     transcriptionUriRef.current=null;
     setTranscriptionRecording(false);
