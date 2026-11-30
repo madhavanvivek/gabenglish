@@ -8,6 +8,13 @@ export const GABROO_TTS_MAX_TIMEOUT_MS=60_000;
 export const GABROO_TTS_AUDIO_ENCODINGS=["MP3","OGG_OPUS","LINEAR16"] as const;
 export const GABROO_TTS_MIME_TYPES=["audio/mpeg","audio/ogg","audio/wav"] as const;
 
+export const gabrooTtsStatusSchema=z.object({
+ available:z.boolean(),
+ supported_languages:z.array(z.enum(["ml-IN","en-IN"])).min(1),
+ supported_audio_encodings:z.array(z.enum(GABROO_TTS_AUDIO_ENCODINGS)).min(1)
+}).strict();
+export type GabrooTtsStatus=z.infer<typeof gabrooTtsStatusSchema>;
+
 export const gabrooTtsRequestSchema=z.object({
  text:z.string().trim().min(1).max(GABROO_TTS_MAX_TEXT_CHARS),
  language:z.enum(["ml-IN","en-IN"]),
