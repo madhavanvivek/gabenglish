@@ -27,6 +27,18 @@ describe("Gabroo PCM normalization",()=>{
   const result=normalizeGabrooPcm16Mono({data:floatBuffer(Array.from({length:480},(_,i)=>i/480)),encoding:"float32",sampleRate:48_000,channels:1});
   expect(result.byteLength).toBe(160*2);
  });
+ it("attenuates frequencies above the 16 kHz target Nyquist limit before downsampling",()=>{
+  const sampleRate=48_000,frames=4_800;
+  const tone=(frequency:number)=>floatBuffer(Array.from({length:frames},(_,i)=>0.7*Math.sin(2*Math.PI*frequency*i/sampleRate)));
+  const rms=(bytes:Uint8Array)=>{
+   const values=int16Values(bytes).slice(20,-20);
+   return Math.sqrt(values.reduce((sum,value)=>sum+(value/32768)**2,0)/values.length);
+  };
+  const passband=rms(normalizeGabrooPcm16Mono({data:tone(1_000),encoding:"float32",sampleRate,channels:1}));
+  const stopband=rms(normalizeGabrooPcm16Mono({data:tone(12_000),encoding:"float32",sampleRate,channels:1}));
+  expect(passband).toBeGreaterThan(0.4);
+  expect(stopband).toBeLessThan(passband*0.12);
+ });
  it("accepts native int16 PCM and clamps out-of-range float samples",()=>{
   const raw=new Int16Array([-32768,0,32767]);
   const data=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
