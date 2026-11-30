@@ -104,6 +104,7 @@ export default function GabrooScreen(){
  const activeConversationRef=useRef(false);
  const canUpdateVoiceCaptureUI=()=>isGabrooCaptureUiCurrent({appActive:appIsActiveRef.current,screenFocused:screenFocusedRef.current,conversationActive:activeConversationRef.current});
  const transcriptionRequestRunRef=useRef(0);
+ const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
  const screenLoadRunRef=useRef(0);
@@ -168,6 +169,8 @@ export default function GabrooScreen(){
    setVoiceCaptureConsent(false);
    setTranscriptionConsent(false);
    transcriptionRequestRunRef.current+=1;
+   transcriptionUploadControllerRef.current?.abort();
+   transcriptionUploadControllerRef.current=null;
    setTranscriptionBusy(false);
    requestControllerRef.current?.abort();
    requestControllerRef.current=null;
@@ -228,6 +231,8 @@ export default function GabrooScreen(){
   activeConversationRef.current=false;
   setBusy(false);
   transcriptionRequestRunRef.current+=1;
+  transcriptionUploadControllerRef.current?.abort();
+  transcriptionUploadControllerRef.current=null;
   setTranscriptionBusy(false);
   requestControllerRef.current?.abort();
   requestControllerRef.current=null;
@@ -450,6 +455,8 @@ export default function GabrooScreen(){
   const uri=transcriptionUriRef.current;
   if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
   const run=++transcriptionRequestRunRef.current;
+  const uploadController=new AbortController();
+  transcriptionUploadControllerRef.current=uploadController;
   const isCurrent=()=>isGabrooRecognitionRequestCurrent({
    requestRun:run,
    currentRun:transcriptionRequestRunRef.current,
@@ -459,7 +466,7 @@ export default function GabrooScreen(){
   });
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
-   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true});
+   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,signal:uploadController.signal});
    if(!isCurrent())return;
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
@@ -471,6 +478,7 @@ export default function GabrooScreen(){
    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
    await discardTranscriptionAudio();
   }finally{
+   if(transcriptionUploadControllerRef.current===uploadController)transcriptionUploadControllerRef.current=null;
    if(isCurrent())setTranscriptionBusy(false);
   }
  };
@@ -597,6 +605,8 @@ export default function GabrooScreen(){
     setVoiceCaptureConsent(false);
     setTranscriptionConsent(false);
     transcriptionRequestRunRef.current+=1;
+    transcriptionUploadControllerRef.current?.abort();
+    transcriptionUploadControllerRef.current=null;
     setTranscriptionBusy(false);
     speechRunRef.current+=1;
     void Speech.stop();
