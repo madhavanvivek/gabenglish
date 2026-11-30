@@ -15,6 +15,7 @@ describe("Google Cloud Gabroo TTS adapter",()=>{
   const synthesizeSpeech=vi.fn(()=>call.promise);
   const client={synthesizeSpeech} as unknown as GoogleTextToSpeechClient;
   const provider=createGoogleCloudGabrooTtsProvider({client,voiceNames:{"ml-IN":"approved-ml-voice"}});
+  call.resolve([{audioContent:new Uint8Array([1,2,3])}]);
   const result=await provider.synthesize({text:"നമസ്കാരം",language:"ml-IN",speakingRate:1.1,audioEncoding:"MP3",signal:new AbortController().signal});
   expect(synthesizeSpeech).toHaveBeenCalledWith({
    input:{text:"നമസ്കാരം"},
@@ -22,7 +23,6 @@ describe("Google Cloud Gabroo TTS adapter",()=>{
    audioConfig:{audioEncoding:"MP3",speakingRate:1.1}
   });
   expect(result).toEqual({audio:new Uint8Array([1,2,3]),mimeType:"audio/mpeg"});
-  call.resolve([{audioContent:new Uint8Array([1,2,3])}]);
  });
  it("maps English OGG output and omits an unapproved voice name",async()=>{
   const call=makeCall({audioContent:new Uint8Array([4,5])});
