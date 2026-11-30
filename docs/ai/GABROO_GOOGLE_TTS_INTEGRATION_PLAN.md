@@ -232,3 +232,11 @@ The API readiness response now exposes `gabroo_alignment` separately from speech
 ### Code-switched phrase boundary hardening (2026-11-30)
 
 The SSML language-run matcher now keeps common English contractions and hyphenated compounds (for example, `well-being`, `check-in` and `mother-in-law`) within a single English `<lang>` span instead of switching back to the Malayalam default between word fragments. XML escaping remains applied to the full matched phrase. A regression test covers Malayalam text adjacent to hyphenated English phrases. The implementation and test passed API, contracts and mobile CI, including Android bundle export, on commit `3d2b24e`. This remains a text-markup improvement only; actual Malayalam pronunciation quality must still be evaluated using authorized blind voice samples.
+
+### Mixed-script numeric phrases and native PCM callback bounds (2026-11-30)
+
+The bilingual SSML matcher now treats ASCII numeric tokens (including decimal/comma-separated forms) as part of adjacent English language runs. For example, a Malayalam sentence containing `2 apples and 3 oranges` keeps the numbers and English nouns in the same `en-US` span. A focused regression test covers the mixed-script boundary. This is pronunciation markup behavior only; it still requires blind listening evaluation before production use.
+
+The real-time mobile PCM normalizer now rejects a native callback containing more than two seconds of source audio before allocating its intermediate mono sample array or normalized output. This bounds per-callback work and memory even if an SDK callback violates the expected short-buffer cadence. The two-second limit is a defensive maximum, not a target callback duration; transport framing remains 100 ms. A regression test verifies oversized callback rejection.
+
+Validation: the numeric SSML change passed API and mobile CI (run `46435346211`); the PCM callback bound passed API and mobile CI, including Android production bundle export (run `46435508024`). No device microphone session, Google Cloud request, voice audition or production deployment was performed by these changes.
