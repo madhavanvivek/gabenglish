@@ -107,6 +107,8 @@ export default function GabrooScreen(){
  const speechRunRef=useRef(0);
  const screenLoadRunRef=useRef(0);
  const conversationActionRunRef=useRef(0);
+ const journalActionRunRef=useRef(0);
+ const challengeActionRunRef=useRef(0);
  const load=useCallback(async()=>{
   const run=++screenLoadRunRef.current;
   const isCurrent=()=>run===screenLoadRunRef.current&&screenFocusedRef.current;
@@ -156,6 +158,9 @@ export default function GabrooScreen(){
    screenFocusedRef.current=false;
    screenLoadRunRef.current+=1;
    conversationActionRunRef.current+=1;
+   journalActionRunRef.current+=1;
+   challengeActionRunRef.current+=1;
+   setSavingReplyId(null);setChallengeCompletionBusy(false);
    voicePermissionRequestRunRef.current+=1;
    setVoicePermissionBusy(false);
    activeConversationRef.current=false;
@@ -216,6 +221,9 @@ export default function GabrooScreen(){
  };
  const leaveConversation=()=>{
   conversationActionRunRef.current+=1;
+  journalActionRunRef.current+=1;
+  challengeActionRunRef.current+=1;
+  setSavingReplyId(null);setChallengeCompletionBusy(false);
   activeConversationRef.current=false;
   setBusy(false);
   transcriptionRequestRunRef.current+=1;
@@ -284,29 +292,39 @@ export default function GabrooScreen(){
   }
  };
  const saveReplyToJournal=async(message:GabrooConversationMessage)=>{
-  if(message.role!=="assistant"||savingReplyId||savedReplyIds.includes(message.id))return;
+  if(message.role!=="assistant"||savingReplyId||savedReplyIds.includes(message.id)||!activeConversationRef.current||!screenFocusedRef.current)return;
   const phrase=message.content.trim();
   if(!phrase)return;
+  const run=++journalActionRunRef.current;
+  const conversationRun=conversationActionRunRef.current;
   setSavingReplyId(message.id);setError("");
   try{
    await createGabrooMemory({category:"saved_phrase",memory_key:phrase.slice(0,80),content:["Learner phrase: "+phrase,"Practice version: not added yet","Learner note: Saved from a Gabroo conversation."].join("\n")});
-   setSavedReplyIds(current=>[...current,message.id]);
+   if(run===journalActionRunRef.current&&conversationRun===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setSavedReplyIds(current=>[...current,message.id]);
   }catch(reason){
-   setError(reason instanceof Error?reason.message:"Could not save this reply to your Speaking Journal.");
-  }finally{setSavingReplyId(null);}
+   if(run===journalActionRunRef.current&&conversationRun===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setError(reason instanceof Error?reason.message:"Could not save this reply to your Speaking Journal.");
+  }finally{
+   if(run===journalActionRunRef.current)setSavingReplyId(null);
+  }
  };
  const markChallengeComplete=async()=>{
-  if(typeof challengeDate!=="string"||!active||challengeCompletionBusy||challengeCompleted||!messages.some(message=>message.role==="assistant"))return;
+  if(typeof challengeDate!=="string"||!active||challengeCompletionBusy||challengeCompleted||!messages.some(message=>message.role==="assistant")||!screenFocusedRef.current||!activeConversationRef.current)return;
+  const run=++challengeActionRunRef.current;
+  const conversationRun=conversationActionRunRef.current;
+  const conversationId=active.id;
   setChallengeCompletionBusy(true);setError("");
   try{
    await completeDailyChallenge(challengeDate,{
     title:typeof challengeTitle==="string"&&challengeTitle.trim()?challengeTitle.trim():"Daily speaking challenge",
     skill_key:typeof challengeSkillKey==="string"&&challengeSkillKey?challengeSkillKey:null,
-    conversation_id:active.id
+    conversation_id:conversationId
    });
-   setChallengeCompleted(true);
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not save your challenge completion. Please try again.");}
-  finally{setChallengeCompletionBusy(false);}
+   if(run===challengeActionRunRef.current&&conversationRun===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setChallengeCompleted(true);
+  }catch(reason){
+   if(run===challengeActionRunRef.current&&conversationRun===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setError(reason instanceof Error?reason.message:"Could not save your challenge completion. Please try again.");
+  }finally{
+   if(run===challengeActionRunRef.current)setChallengeCompletionBusy(false);
+  }
  };
  const stopSpeech=async()=>{
   speechRunRef.current+=1;
