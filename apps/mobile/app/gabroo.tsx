@@ -251,6 +251,7 @@ export default function GabrooScreen(){
   setStreamingReply("");
   speechRunRef.current+=1;
   void Speech.stop();
+  void stopCloudSpeech();
   setSpeakingMessageId(null);
   // Recording/transcription consent is per capture, not a blanket future grant.
   // Require a fresh affirmative action in the next conversation.
@@ -687,6 +688,7 @@ export default function GabrooScreen(){
     setTranscriptionBusy(false);
     speechRunRef.current+=1;
     void Speech.stop();
+    void stopCloudSpeech();
     setSpeakingMessageId(null);
     if(recordingRef.current&&!recordingOperationRef.current){
      void stopAndDiscardLocalCapture();
