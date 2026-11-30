@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {canStartGabrooRecognitionUpload,confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -453,7 +453,12 @@ export default function GabrooScreen(){
  };
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
-  if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
+  if(!canStartGabrooRecognitionUpload({
+   hasLocalRecording:!!uri,
+   consentGranted:transcriptionConsent,
+   providerAvailable:!!recognitionStatus?.available,
+   uploadInProgress:transcriptionBusy
+  }))return;
   const run=++transcriptionRequestRunRef.current;
   const uploadController=new AbortController();
   transcriptionUploadControllerRef.current=uploadController;
@@ -692,7 +697,7 @@ export default function GabrooScreen(){
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
-      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy||!transcriptionConsent} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,(transcriptionBusy||!transcriptionConsent)&&s.disabled]}><Text style={s.buttonText}>{transcriptionConsent?"Review & transcribe":"Reconfirm consent to retry"}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
+      {transcriptionUriRef.current?<><Pressable disabled={!canStartGabrooRecognitionUpload({hasLocalRecording:!!transcriptionUriRef.current,consentGranted:transcriptionConsent,providerAvailable:!!recognitionStatus?.available,uploadInProgress:transcriptionBusy})} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,!canStartGabrooRecognitionUpload({hasLocalRecording:!!transcriptionUriRef.current,consentGranted:transcriptionConsent,providerAvailable:!!recognitionStatus?.available,uploadInProgress:transcriptionBusy})&&s.disabled]}><Text style={s.buttonText}>{transcriptionConsent?"Review & transcribe":"Reconfirm consent to retry"}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
       {transcriptionBusy&&transcriptionUploadControllerRef.current?<Pressable accessibilityRole="button" accessibilityLabel="Cancel transcription upload" onPress={cancelTranscriptionUpload} style={s.permissionReset}><Text style={s.permissionResetText}>Cancel transcription upload</Text></Pressable>:null}
 
       {transcript?<View style={s.captureConsentPanel}>
