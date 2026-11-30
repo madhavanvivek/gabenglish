@@ -453,8 +453,8 @@ export default function GabrooScreen(){
  };
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
-  if(!canStartGabrooRecognitionUpload({
-   hasLocalRecording:!!uri,
+  if(!uri||!canStartGabrooRecognitionUpload({
+   hasLocalRecording:true,
    consentGranted:transcriptionConsent,
    providerAvailable:!!recognitionStatus?.available,
    uploadInProgress:transcriptionBusy
