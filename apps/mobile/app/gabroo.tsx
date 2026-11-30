@@ -509,7 +509,7 @@ export default function GabrooScreen(){
  const remove=async()=>{
   if(!active||busy)return;
   setBusy(true);setError("");
-  try{await deleteGabrooConversation(active.id);setConversations(current=>current.filter(item=>item.id!==active.id));setActive(null);setMessages([]);setIncludeVocabularySupport(false);}
+  try{await deleteGabrooConversation(active.id);setConversations(current=>current.filter(item=>item.id!==active.id));leaveConversation();}
   catch(reason){setError(reason instanceof Error?reason.message:"Could not delete this conversation.");}
   finally{setBusy(false);}
  };
