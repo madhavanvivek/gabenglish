@@ -253,7 +253,7 @@ export default function GabrooScreen(){
   setMode(next);
   if(!active)return;
   const run=conversationActionRunRef.current;
-  const conversationId=activeConversation.id;
+  const conversationId=active.id;
   setBusy(true);setError("");
   try{
    const result=await updateGabrooConversation(conversationId,{mode:next});
@@ -507,7 +507,7 @@ export default function GabrooScreen(){
   if(!canSubmitGabrooReviewedTranscript({hasTranscript:true,reviewedText:reviewedTranscript,conversationActive:activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current}))return;
   reviewedTranscriptSendRef.current=true;
   const run=conversationActionRunRef.current;
-  const conversationId=active.id;
+  const conversationId=activeConversation.id;
   const controller=new AbortController();requestControllerRef.current=controller;
   setBusy(true);setError("");
   const isCurrent=()=>run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current&&active?.id===conversationId;
