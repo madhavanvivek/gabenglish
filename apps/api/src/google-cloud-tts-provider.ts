@@ -13,7 +13,8 @@ const MAX_TEXT_CHARACTERS=4_000;
 const MAX_AUDIO_BYTES=12*1024*1024;
 const MAX_BASE64_AUDIO_CHARACTERS=Math.ceil(MAX_AUDIO_BYTES/3)*4;
 const REQUEST_TIMEOUT_MS=15_000;
-const ENGLISH_RUN=/[A-Za-z][A-Za-z0-9]*(?:[’'][A-Za-z]+)*(?:[ ]+[A-Za-z][A-Za-z0-9]*(?:[’'][A-Za-z]+)*)*/g;
+const ENGLISH_WORD="[A-Za-z][A-Za-z0-9]*(?:(?:[’'\\-])[A-Za-z0-9]+)*";
+const ENGLISH_RUN=new RegExp(ENGLISH_WORD+"(?:[ ]+"+ENGLISH_WORD+")*","g");
 function escapeXmlText(value:string):string{return value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/["]/g,"&quot;").replace(/\x27/g,"&apos;");}
 function assertXml10Text(value:string):void{
  for(const character of value){
