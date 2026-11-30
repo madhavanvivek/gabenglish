@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from "vitest";
 import {
- GabrooTtsError,GABROO_TTS_MAX_TEXT_CHARS,synthesizeGabrooSpeech,
+ GabrooTtsError,GABROO_TTS_MAX_AUDIO_BYTES,GABROO_TTS_MAX_TEXT_CHARS,synthesizeGabrooSpeech,
  type GabrooSpeechSynthesisProvider
 } from "./gabroo-tts.js";
 
@@ -40,6 +40,10 @@ describe("Gabroo provider-neutral speech synthesis boundary",()=>{
   }));
   await expect(synthesizeGabrooSpeech({request,provider:{synthesize},timeoutMs:5})).rejects.toMatchObject({code:"PROVIDER_TIMEOUT"});
   expect(synthesize.mock.calls[0][0].signal.aborted).toBe(true);
+ });
+ it("rejects provider audio larger than the configured memory bound",async()=>{
+  const oversized=new Uint8Array(GABROO_TTS_MAX_AUDIO_BYTES+1);
+  await expect(synthesizeGabrooSpeech({request,provider:{synthesize:async()=>({audio:oversized,mimeType:"audio/mpeg" as const})}})).rejects.toMatchObject({code:"INVALID_AUDIO"});
  });
  it("rejects malformed provider audio",async()=>{
   await expect(synthesizeGabrooSpeech({request,provider:{synthesize:async()=>({audio:new Uint8Array(),mimeType:"audio/mpeg" as const})}})).rejects.toMatchObject({code:"INVALID_AUDIO"});
