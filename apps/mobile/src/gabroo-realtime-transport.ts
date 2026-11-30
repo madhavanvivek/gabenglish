@@ -107,7 +107,13 @@ export function connectGabrooRealtimeSocket(input:{
    sendControl({type:"tutor.interrupt",turn_id:turnId});
    activeTurnId=undefined;
   },
-  stop(){sendControl({type:"session.stop"});},
+  stop(){
+   sendControl({type:"session.stop"});
+   // Revoke local send permission immediately; do not allow a new turn to race
+   // the server's terminal session.closed acknowledgement.
+   sessionAccepted=false;
+   activeTurnId=undefined;
+  },
   createAudioSender(turnId:string,limits?:Pick<GabrooRealtimeAudioSenderOptions,"maxQueuedBytes"|"highWaterBytes"|"lowWaterBytes"|"drainTimeoutMs">){
    if(!turnId.trim())throw new Error("A turn ID is required for audio capture.");
    return createGabrooRealtimeAudioSender({
