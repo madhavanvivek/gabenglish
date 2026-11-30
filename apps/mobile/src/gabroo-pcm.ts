@@ -1,5 +1,6 @@
 export const GABROO_PCM_SAMPLE_RATE = 16_000;
 export const GABROO_PCM_FRAME_DURATION_MS = 100;
+export const GABROO_PCM_MAX_NATIVE_BUFFER_DURATION_MS = 2_000;
 export const GABROO_PCM_FRAME_BYTES =
   (GABROO_PCM_SAMPLE_RATE * GABROO_PCM_FRAME_DURATION_MS) / 1_000 * 2;
 
@@ -38,6 +39,9 @@ export function normalizeGabrooPcm16Mono(input: GabrooNativeAudioBuffer): Uint8A
   }
 
   const sourceFrames = input.data.byteLength / frameBytes;
+  if (sourceFrames > input.sampleRate * GABROO_PCM_MAX_NATIVE_BUFFER_DURATION_MS / 1_000) {
+    throw new Error("Gabroo native audio buffer exceeds the two-second safety limit.");
+  }
   const source = new Float32Array(sourceFrames);
   const view = new DataView(input.data);
 
