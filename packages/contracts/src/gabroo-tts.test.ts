@@ -48,4 +48,20 @@ describe("Gabroo provider-neutral speech synthesis boundary",()=>{
  it("rejects malformed provider audio",async()=>{
   await expect(synthesizeGabrooSpeech({request,provider:{synthesize:async()=>({audio:new Uint8Array(),mimeType:"audio/mpeg" as const})}})).rejects.toMatchObject({code:"INVALID_AUDIO"});
  });
+ it("accepts a complete available speech status",()=>{
+  expect(gabrooTtsStatusSchema.parse({available:true,supported_languages:["ml-IN","en-IN"],supported_audio_encodings:["MP3","OGG_OPUS","LINEAR16"]})).toMatchObject({available:true});
+ });
+ it("accepts an unavailable provider with supported format metadata",()=>{
+  expect(gabrooTtsStatusSchema.parse({available:false,supported_languages:["ml-IN","en-IN"],supported_audio_encodings:["MP3","OGG_OPUS","LINEAR16"]})).toMatchObject({available:false});
+ });
+ it("rejects incomplete speech status instead of silently dropping capabilities",()=>{
+  expect(gabrooTtsStatusSchema.safeParse({available:true,supported_languages:["ml-IN"]}).success).toBe(false);
+ });
+ it("rejects unknown speech languages and audio encodings",()=>{
+  expect(gabrooTtsStatusSchema.safeParse({available:true,supported_languages:["fr-FR"],supported_audio_encodings:["WAV"]}).success).toBe(false);
+ });
+ it("rejects unexpected status fields",()=>{
+  expect(gabrooTtsStatusSchema.safeParse({available:true,supported_languages:["ml-IN"],supported_audio_encodings:["MP3"],provider:"google"}).success).toBe(false);
+ });
+
 });
