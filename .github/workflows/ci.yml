@@ -1,9 +1,9 @@
 name: Gabenglish CI
 on:
   push:
-    branches: [main, "foundation/**", "feature/**"]
+    branches: [main, "foundation/**", "feature/**", "test/**", "feat/**"]
   pull_request:
-    branches: [main, "foundation/**", "feature/**"]
+    branches: [main, "foundation/**", "feature/**", "test/**", "feat/**"]
 jobs:
   api:
     runs-on: ubuntu-latest

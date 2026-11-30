@@ -34,6 +34,24 @@ describe("Gabroo provider configuration",()=>{
  it("rejects a malformed provider base URL",()=>{
   expect(()=>loadConfig({NODE_ENV:"test",GABROO_API_KEY:"provider-secret",GABROO_API_MODEL:"chat-model",GABROO_API_BASE_URL:"not-a-url"})).toThrow("Invalid environment configuration");
  });
+ it("keeps Google Cloud TTS disabled unless explicitly enabled",()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  expect(config.GABROO_TTS_PROVIDER).toBe("none");
+  expect(config.GOOGLE_CLOUD_PROJECT).toBeUndefined();
+ });
+ it("requires an explicit Google Cloud project before enabling Google TTS",()=>{
+  expect(()=>loadConfig({NODE_ENV:"test",GABROO_TTS_PROVIDER:"google"})).toThrow("Invalid environment configuration");
+ });
+ it("accepts Google TTS configuration with an explicit project and optional voice names",()=>{
+  const config=loadConfig({
+   NODE_ENV:"test",GABROO_TTS_PROVIDER:"google",GOOGLE_CLOUD_PROJECT:"gabenglish-prod",
+   GABROO_TTS_ML_VOICE_NAME:"ml-IN-approved",GABROO_TTS_EN_VOICE_NAME:"en-IN-approved"
+  });
+  expect(config).toMatchObject({
+   GABROO_TTS_PROVIDER:"google",GOOGLE_CLOUD_PROJECT:"gabenglish-prod",
+   GABROO_TTS_ML_VOICE_NAME:"ml-IN-approved",GABROO_TTS_EN_VOICE_NAME:"en-IN-approved"
+  });
+ });
  it("defaults Gabroo output generation to a bounded 512 tokens",()=>{
   expect(loadConfig({NODE_ENV:"test"}).GABROO_API_MAX_OUTPUT_TOKENS).toBe(512);
  });
