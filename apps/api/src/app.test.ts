@@ -1,5 +1,5 @@
 import {createHmac} from "node:crypto";
-import {describe,it,expect} from "vitest";
+import {describe,it,expect,vi} from "vitest";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
 
@@ -137,7 +137,7 @@ describe("API foundation",()=>{
 
  it("requires explicit consent before a paid learner recording reaches the provider",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
-  const provider={transcribe:vi.fn(async()=>({text:"hello",languageDetected:"en" as const}))};
+  const provider={transcribe:vi.fn(async (_input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>({text:"hello",languageDetected:"en" as const}))};
   const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
   const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4"},payload:Buffer.from([1,2,3])});
   expect(r.statusCode).toBe(400);
@@ -148,7 +148,7 @@ describe("API foundation",()=>{
 
  it("returns a review-required transcript without auto-confirming it",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
-  const provider={transcribe:vi.fn(async()=>({text:"നമസ്കാരം, how are you?",languageDetected:"mixed" as const}))};
+  const provider={transcribe:vi.fn(async (_input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>({text:"നമസ്കാരം, how are you?",languageDetected:"mixed" as const}))};
   const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
   const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true","x-gabroo-language":"ml-en"},payload:Buffer.from([1,2,3])});
   expect(r.statusCode).toBe(200);
