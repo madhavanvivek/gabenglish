@@ -475,8 +475,11 @@ export default function GabrooScreen(){
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    if(!isCurrent())return;
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
-   await discardTranscriptionAudio();
+   // Keep the local file after an upload/provider failure so a learner can
+   // explicitly retry. A fresh consent action is required before re-upload.
+   setTranscriptionConsent(false);
+   setSpeechNotice((reason instanceof Error?reason.message:"Could not transcribe this recording.")
+    +" Your recording remains on this device. Reconfirm transcription consent to retry, or discard the recording.");
   }finally{
    if(transcriptionUploadControllerRef.current===uploadController)transcriptionUploadControllerRef.current=null;
    if(isCurrent())setTranscriptionBusy(false);
@@ -689,7 +692,7 @@ export default function GabrooScreen(){
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
-      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
+      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy||!transcriptionConsent} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,(transcriptionBusy||!transcriptionConsent)&&s.disabled]}><Text style={s.buttonText}>{transcriptionConsent?"Review & transcribe":"Reconfirm consent to retry"}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
       {transcriptionBusy&&transcriptionUploadControllerRef.current?<Pressable accessibilityRole="button" accessibilityLabel="Cancel transcription upload" onPress={cancelTranscriptionUpload} style={s.permissionReset}><Text style={s.permissionResetText}>Cancel transcription upload</Text></Pressable>:null}
 
       {transcript?<View style={s.captureConsentPanel}>
