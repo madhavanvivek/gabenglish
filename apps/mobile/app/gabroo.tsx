@@ -306,9 +306,16 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
-   transcriptionUriRef.current=savedUri;
-   setTranscriptionRecording(false);
-   setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
+   if(!appIsActiveRef.current){
+    await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    transcriptionUriRef.current=null;
+    setTranscriptionRecording(false);
+    setSpeechNotice("Recording discarded because Gabenglish moved to the background.");
+   }else{
+    transcriptionUriRef.current=savedUri;
+    setTranscriptionRecording(false);
+    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
+   }
   }catch(reason){
    await discardTranscriptionAudio();
    setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
@@ -436,7 +443,7 @@ export default function GabrooScreen(){
     if(recordingRef.current&&!recordingOperationRef.current){
      void stopAndDiscardLocalCapture();
     }
-    if(transcriptionRecordingRef.current||transcriptionUriRef.current){
+    if((transcriptionRecordingRef.current||transcriptionUriRef.current)&&!transcriptionOperationRef.current){
      void discardTranscriptionAudio();
     }
    }
