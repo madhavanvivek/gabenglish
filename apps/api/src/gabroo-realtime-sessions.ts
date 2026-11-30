@@ -33,7 +33,11 @@ export async function issueGabrooRealtimeSessionTicket(pool:Pool,userId:string):
   inTransaction=false;
   return {sessionId,connectionTicket,expiresAt:expiresAt instanceof Date?expiresAt:new Date(expiresAt)};
  }catch(error){
-  if(inTransaction)await client.query("ROLLBACK");
+  if(inTransaction){
+   // Rollback is best-effort: never replace the operation's original failure
+   // with a secondary error caused by an already-broken database connection.
+   try{await client.query("ROLLBACK");}catch{/* Preserve the original error. */}
+  }
   throw error;
  }finally{client.release();}
 }
