@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {canStartGabrooRecognitionUpload,canSubmitGabrooReviewedTranscript,confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -94,6 +94,7 @@ export default function GabrooScreen(){
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const requestControllerRef=useRef<AbortController|null>(null);
+ const reviewedTranscriptSendRef=useRef(false);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -453,7 +454,12 @@ export default function GabrooScreen(){
  };
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
-  if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
+  if(!uri||!canStartGabrooRecognitionUpload({
+   hasLocalRecording:true,
+   consentGranted:transcriptionConsent,
+   providerAvailable:!!recognitionStatus?.available,
+   uploadInProgress:transcriptionBusy
+  }))return;
   const run=++transcriptionRequestRunRef.current;
   const uploadController=new AbortController();
   transcriptionUploadControllerRef.current=uploadController;
@@ -495,14 +501,18 @@ export default function GabrooScreen(){
   setSpeechNotice("Transcription cancelled. Your recording remains on this device; you can try again or discard it.");
  };
  const sendReviewedTranscript=async()=>{
-  if(!active||!transcript||!reviewedTranscript.trim()||busy||!screenFocusedRef.current||!activeConversationRef.current)return;
+  const activeConversation=active;
+  const providerTranscript=transcript;
+  if(!activeConversation||!providerTranscript)return;
+  if(!canSubmitGabrooReviewedTranscript({hasTranscript:true,reviewedText:reviewedTranscript,conversationActive:activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current}))return;
+  reviewedTranscriptSendRef.current=true;
   const run=conversationActionRunRef.current;
-  const conversationId=active.id;
+  const conversationId=activeConversation.id;
   const controller=new AbortController();requestControllerRef.current=controller;
   setBusy(true);setError("");
   const isCurrent=()=>run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current&&active?.id===conversationId;
   try{
-   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
+   const confirmed=confirmGabrooTranscript({providerTranscript,reviewedText:reviewedTranscript,confirmed:true});
    setStreamingReply("");
    const result=await sendGabrooMessageStream(conversationId,confirmed.text,controller.signal,fragment=>{if(isCurrent())setStreamingReply(current=>current+fragment);});
    if(!isCurrent())return;
@@ -512,6 +522,7 @@ export default function GabrooScreen(){
    if(isCurrent()){setStreamingReply("");if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
   }finally{
    if(requestControllerRef.current===controller)requestControllerRef.current=null;
+   reviewedTranscriptSendRef.current=false;
    if(run===conversationActionRunRef.current)setBusy(false);
   }
  };
@@ -692,7 +703,7 @@ export default function GabrooScreen(){
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
-      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy||!transcriptionConsent} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,(transcriptionBusy||!transcriptionConsent)&&s.disabled]}><Text style={s.buttonText}>{transcriptionConsent?"Review & transcribe":"Reconfirm consent to retry"}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
+      {transcriptionUriRef.current?<><Pressable disabled={!canStartGabrooRecognitionUpload({hasLocalRecording:!!transcriptionUriRef.current,consentGranted:transcriptionConsent,providerAvailable:!!recognitionStatus?.available,uploadInProgress:transcriptionBusy})} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,!canStartGabrooRecognitionUpload({hasLocalRecording:!!transcriptionUriRef.current,consentGranted:transcriptionConsent,providerAvailable:!!recognitionStatus?.available,uploadInProgress:transcriptionBusy})&&s.disabled]}><Text style={s.buttonText}>{transcriptionConsent?"Review & transcribe":"Reconfirm consent to retry"}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
       {transcriptionBusy&&transcriptionUploadControllerRef.current?<Pressable accessibilityRole="button" accessibilityLabel="Cancel transcription upload" onPress={cancelTranscriptionUpload} style={s.permissionReset}><Text style={s.permissionResetText}>Cancel transcription upload</Text></Pressable>:null}
 
       {transcript?<View style={s.captureConsentPanel}>
@@ -703,7 +714,7 @@ export default function GabrooScreen(){
         {transcript.confidence!==undefined?<Text style={s.transcriptMetaText}>Recognition confidence: {Math.round(transcript.confidence*100)}% · This estimates transcription certainty, not pronunciation quality.</Text>:<Text style={s.transcriptMetaText}>Recognition confidence was not supplied by the provider. Please check the transcript carefully.</Text>}
        </View>
        <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy} style={s.input} placeholder="Your recognised words…"/>
-       <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
+       <Pressable disabled={!canSubmitGabrooReviewedTranscript({hasTranscript:!!transcript,reviewedText:reviewedTranscript,conversationActive:!!active&&activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current})} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,!canSubmitGabrooReviewedTranscript({hasTranscript:!!transcript,reviewedText:reviewedTranscript,conversationActive:!!active&&activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current})&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
        <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
       </View>:null}
      </View>:null}

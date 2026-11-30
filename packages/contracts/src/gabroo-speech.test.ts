@@ -126,3 +126,38 @@ describe("Gabroo recognition request lifecycle guard",()=>{
   expect(isGabrooRecognitionRequestCurrent(cancelledRun)).toBe(false);
  });
 });
+
+import {canStartGabrooRecognitionUpload} from "./gabroo-speech.js";
+
+describe("Gabroo recognition upload consent gate",()=>{
+ const ready={hasLocalRecording:true,consentGranted:true,providerAvailable:true,uploadInProgress:false};
+ it("allows a learner-consented upload when a local recording and provider are ready",()=>{
+  expect(canStartGabrooRecognitionUpload(ready)).toBe(true);
+ });
+ it.each([
+  ["no local recording",{hasLocalRecording:false}],
+  ["consent withdrawn after a failed attempt",{consentGranted:false}],
+  ["provider unavailable",{providerAvailable:false}],
+  ["another upload is already in progress",{uploadInProgress:true}]
+ ] as const)("blocks upload when %s",(_reason,change)=>{
+  expect(canStartGabrooRecognitionUpload({...ready,...change})).toBe(false);
+ });
+});
+
+import {canSubmitGabrooReviewedTranscript} from "./gabroo-speech.js";
+
+describe("Gabroo reviewed transcript submission gate",()=>{
+ const ready={hasTranscript:true,reviewedText:"  Hello Gabroo  ",conversationActive:true,screenFocused:true,sendInProgress:false};
+ it("allows an explicitly reviewed transcript in the active foreground conversation",()=>{
+  expect(canSubmitGabrooReviewedTranscript(ready)).toBe(true);
+ });
+ it.each([
+  ["no recognised transcript",{hasTranscript:false}],
+  ["blank learner-edited text",{reviewedText:"  \n "}],
+  ["conversation inactive",{conversationActive:false}],
+  ["screen not focused",{screenFocused:false}],
+  ["another send is in progress",{sendInProgress:true}]
+ ] as const)("blocks submission when %s",(_reason,change)=>{
+  expect(canSubmitGabrooReviewedTranscript({...ready,...change})).toBe(false);
+ });
+});

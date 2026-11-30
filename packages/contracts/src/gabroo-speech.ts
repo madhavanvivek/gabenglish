@@ -222,3 +222,32 @@ export function isGabrooRecognitionRequestCurrent(input:{
   &&input.screenFocused
   &&input.conversationActive;
 }
+
+/**
+ * Recognition uploads require a local recording, explicit current consent,
+ * an available provider, and no other upload in progress.
+ */
+export function canStartGabrooRecognitionUpload(input:{
+ hasLocalRecording:boolean;
+ consentGranted:boolean;
+ providerAvailable:boolean;
+ uploadInProgress:boolean;
+}):boolean{
+ return input.hasLocalRecording&&input.consentGranted
+  &&input.providerAvailable&&!input.uploadInProgress;
+}
+
+/**
+ * A reviewed transcript may be submitted only from the active foreground
+ * conversation, with non-empty learner-reviewed text and no send in flight.
+ */
+export function canSubmitGabrooReviewedTranscript(input:{
+ hasTranscript:boolean;
+ reviewedText:string;
+ conversationActive:boolean;
+ screenFocused:boolean;
+ sendInProgress:boolean;
+}):boolean{
+ return input.hasTranscript&&input.reviewedText.trim().length>0
+  &&input.conversationActive&&input.screenFocused&&!input.sendInProgress;
+}
