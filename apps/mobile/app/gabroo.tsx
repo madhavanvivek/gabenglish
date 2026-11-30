@@ -103,6 +103,7 @@ export default function GabrooScreen(){
  const screenFocusedRef=useRef(false);
  const activeConversationRef=useRef(false);
  const transcriptionRequestRunRef=useRef(0);
+ const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -128,6 +129,8 @@ export default function GabrooScreen(){
   void load();
   return ()=>{
    screenFocusedRef.current=false;
+   voicePermissionRequestRunRef.current+=1;
+   setVoicePermissionBusy(false);
    activeConversationRef.current=false;
    setVoiceCaptureConsent(false);
    setTranscriptionConsent(false);
@@ -390,7 +393,8 @@ export default function GabrooScreen(){
   finally{if(requestControllerRef.current===controller)requestControllerRef.current=null;setBusy(false);}
  };
  const requestVoicePermission=async()=>{
-  if(!voiceConsent||voicePermissionBusy)return;
+  if(!voiceConsent||voicePermissionBusy||!appIsActiveRef.current||!screenFocusedRef.current)return;
+  const run=++voicePermissionRequestRunRef.current;
   setVoicePermissionBusy(true);setSpeechNotice("");
   try{
    const baseState=voiceSessionState==="error"||voiceSessionState==="ready"
@@ -399,6 +403,7 @@ export default function GabrooScreen(){
    const requesting=transitionGabrooVoiceSession(baseState,{type:"start",consentGranted:true});
    setVoiceSessionState(requesting);
    const permission=await Audio.requestPermissionsAsync();
+   if(run!==voicePermissionRequestRunRef.current||!appIsActiveRef.current||!screenFocusedRef.current||!voiceConsent)return;
    if(permission.granted){
     setVoiceSessionState(transitionGabrooVoiceSession(requesting,{type:"permission_granted"}));
     setVoicePermissionStatus("granted");
@@ -407,9 +412,13 @@ export default function GabrooScreen(){
     setVoicePermissionStatus("denied");
    }
   }catch(reason){
-   setVoiceSessionState("error");
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
-  }finally{setVoicePermissionBusy(false);}
+   if(run===voicePermissionRequestRunRef.current&&appIsActiveRef.current&&screenFocusedRef.current){
+    setVoiceSessionState("error");
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
+   }
+  }finally{
+   if(run===voicePermissionRequestRunRef.current)setVoicePermissionBusy(false);
+  }
  };
  const startLocalCapture=async()=>{
   if(!activeConversationRef.current||!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
@@ -475,6 +484,8 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    voicePermissionRequestRunRef.current+=1;
+    setVoicePermissionBusy(false);
     // Backgrounding discards any pending capture; its capture-specific consent expires too.
     setVoiceCaptureConsent(false);
     setTranscriptionConsent(false);
@@ -494,6 +505,8 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
+  voicePermissionRequestRunRef.current+=1;
+  setVoicePermissionBusy(false);
   void discardTranscriptionAudio();
   setTranscriptionConsent(false);
   setVoiceConsent(false);
