@@ -451,39 +451,64 @@ export async function getGabrooTtsStatus():Promise<GabrooTtsStatus>{
  const encodings=Array.isArray(value.supported_audio_encodings)?value.supported_audio_encodings.filter((x):x is "MP3"|"OGG_OPUS"|"LINEAR16"=>x==="MP3"||x==="OGG_OPUS"||x==="LINEAR16"):[];
  return {available:value.available,supported_languages:languages,supported_audio_encodings:encodings};
 }
+function bytesToBase64(bytes:Uint8Array){
+ const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+ let output="";
+ for(let i=0;i<bytes.length;i+=3){
+  const a=bytes[i],hasB=i+1<bytes.length,hasC=i+2<bytes.length;
+  const b=hasB?bytes[i+1]:0,c=hasC?bytes[i+2]:0;
+  output+=alphabet[a>>2]+alphabet[((a&3)<<4)|(b>>4)]+(hasB?alphabet[((b&15)<<2)|(c>>6)]:"=")+(hasC?alphabet[c&63]:"=");
+ }
+ return output;
+}
 export async function downloadGabrooSpeech(input:{text:string;language:"ml-IN"|"en-IN";speakingRate:number;signal?:AbortSignal}):Promise<string>{
  const cache=FileSystem.cacheDirectory;
  if(!cache)throw new AuthApiError("Temporary audio storage is unavailable on this device.");
  const uri=`${cache}gabroo-speech-${Date.now()}-${Math.random().toString(36).slice(2)}.mp3`;
- const download=async(accessToken:string)=>{
+ const request=async(accessToken:string)=>{
   if(input.signal?.aborted)throw new AuthApiError("Speech playback was cancelled.");
-  const result=await FileSystem.downloadAsync(baseUrl()+"/api/v1/gabroo/speech",uri,{
-   httpMethod:"POST",
-   headers:{authorization:"Bearer "+accessToken,"content-type":"application/json",accept:"audio/mpeg"},
-   body:JSON.stringify({text:input.text,language:input.language,speakingRate:input.speakingRate,audioEncoding:"MP3"})
-  });
-  if(input.signal?.aborted){
-   await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-   throw new AuthApiError("Speech playback was cancelled.");
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),25000);
+  const abort=()=>controller.abort();
+  input.signal?.addEventListener("abort",abort,{once:true});
+  try{
+   const response=await fetch(baseUrl()+"/api/v1/gabroo/speech",{
+    method:"POST",
+    headers:{authorization:"Bearer "+accessToken,"content-type":"application/json",accept:"audio/mpeg"},
+    body:JSON.stringify({text:input.text,language:input.language,speakingRate:input.speakingRate,audioEncoding:"MP3"}),
+    signal:controller.signal
+   });
+   if(!response.ok){
+    const payload=await response.json().catch(()=>null) as unknown;
+    const message=typeof payload==="object"&&payload!==null&&"error" in payload&&typeof payload.error==="object"&&payload.error!==null&&"message" in payload.error&&typeof payload.error.message==="string"?payload.error.message:`Gabroo speech could not be generated (${response.status}).`;
+    throw new AuthApiError(message,response.status);
+   }
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(input.signal?.aborted)throw new AuthApiError("Speech playback was cancelled.");
+   if(bytes.byteLength===0||bytes.byteLength>10*1024*1024)throw new AuthApiError("Gabroo returned an invalid audio file.");
+   await FileSystem.writeAsStringAsync(uri,bytesToBase64(bytes),{encoding:FileSystem.EncodingType.Base64});
+   return uri;
+  }catch(error){
+   if(error instanceof AuthApiError)throw error;
+   if(input.signal?.aborted)throw new AuthApiError("Speech playback was cancelled.");
+   throw new AuthApiError("Could not download Gabroo's voice. Check your connection and try again.");
+  }finally{
+   clearTimeout(timeout);
+   input.signal?.removeEventListener("abort",abort);
   }
-  if(result.status<200||result.status>=300){
-   await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-   throw new AuthApiError(result.status===503?"Gabroo's cloud voice is not available yet.":`Gabroo speech could not be generated (${result.status}).`,result.status);
-  }
-  return result.uri;
  };
  let access=await SecureStore.getItemAsync(ACCESS_KEY);
  if(!access){await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);}
  if(!access)throw new AuthApiError("Your session has expired. Please sign in again.",401);
  try{
-  try{return await download(access);}
+  try{return await request(access);}
   catch(error){
    if(!(error instanceof AuthApiError)||error.status!==401)throw error;
    await renewSession();
    if(input.signal?.aborted)throw new AuthApiError("Speech playback was cancelled.");
    const refreshed=await SecureStore.getItemAsync(ACCESS_KEY);
    if(!refreshed)throw new AuthApiError("Your session has expired. Please sign in again.",401);
-   return await download(refreshed);
+   return await request(refreshed);
   }
  }catch(error){
   await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
