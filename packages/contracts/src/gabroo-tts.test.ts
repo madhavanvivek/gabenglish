@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from "vitest";
 import {
- GabrooTtsError,GABROO_TTS_MAX_AUDIO_BYTES,GABROO_TTS_MAX_TEXT_CHARS,synthesizeGabrooSpeech,
+ GabrooTtsError,GABROO_TTS_MAX_AUDIO_BYTES,GABROO_TTS_MAX_TEXT_CHARS,gabrooTtsStatusSchema,synthesizeGabrooSpeech,
  type GabrooSpeechSynthesisProvider
 } from "./gabroo-tts.js";
 
