@@ -4,7 +4,7 @@ import {
  GABROO_SPEECH_RATE_MAX,
  GABROO_SPEECH_RATE_MIN,
  applyGabrooSpeechRate,
- gabrooSpeechRateSchema,
+ gabrooSpeechRateSchema,\n splitGabrooSpeechText,\n chunkGabrooSpeechSegments,
  playGabrooSpeechSegments,
  type GabrooAudioPlayback
 } from "./gabroo-speech.js";
@@ -63,5 +63,52 @@ describe("Gabroo sequential speech queue",()=>{
   let cancelled=false;
   await expect(playGabrooSpeechSegments(segments,{speak},1,()=>cancelled)).resolves.toBe(1);
   expect(speak).toHaveBeenCalledTimes(2);
+ });
+});
+
+
+describe("Gabroo mixed-language speech segmentation",()=>{
+ it("keeps Malayalam and English runs in their original order",()=>{
+  expect(splitGabrooSpeechText("ഹലോ hello സുഖമാണോ")).toEqual([
+   {text:"ഹലോ ",language:"ml"},
+   {text:"hello ",language:"en"},
+   {text:"സുഖമാണോ",language:"ml"}
+  ]);
+ });
+ it("preserves leading punctuation and attaches separators to the preceding run",()=>{
+  expect(splitGabrooSpeechText("“ഹലോ,” she said.")).toEqual([
+   {text:"“ഹലോ,” ",language:"ml"},
+   {text:"she said.",language:"en"}
+  ]);
+ });
+ it("returns no empty segments for blank or punctuation-only input",()=>{
+  expect(splitGabrooSpeechText("   …?! ")).toEqual([]);
+  expect(splitGabrooSpeechText("")).toEqual([]);
+ });
+ it("classifies digits with English text and preserves emoji separators",()=>{
+  expect(splitGabrooSpeechText("Level 2 😊 നല്ലത്")).toEqual([
+   {text:"Level 2 😊 ",language:"en"},
+   {text:"നല്ലത്",language:"ml"}
+  ]);
+ });
+});
+
+describe("Gabroo speech request chunking",()=>{
+ it("splits at sentence boundaries without losing punctuation",()=>{
+  const segments=[{text:"First sentence. Second sentence! Third.",language:"en" as const}];
+  expect(chunkGabrooSpeechSegments(segments,100)).toEqual([
+   {text:"First sentence.",language:"en"},
+   {text:" Second sentence!",language:"en"},
+   {text:" Third.",language:"en"}
+  ]);
+ });
+ it("bounds long text by Unicode characters without splitting a surrogate pair",()=>{
+  const text="😊".repeat(5);
+  const chunks=chunkGabrooSpeechSegments([{text,language:"en"}],2);
+  expect(chunks.map(chunk=>chunk.text).join("")).toBe(text);
+  expect(chunks.every(chunk=>Array.from(chunk.text).length<=2)).toBe(true);
+ });
+ it.each([0, -1, 1.5, 4001])("rejects invalid chunk limits %s",limit=>{
+  expect(()=>chunkGabrooSpeechSegments([{text:"Hello.",language:"en"}],limit)).toThrow();
  });
 });
