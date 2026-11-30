@@ -162,6 +162,7 @@ export async function recognizeGabrooAudio(input:{
    input.signal?.removeEventListener("abort",cancelUpload);
   }
   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  if(!result)throw new AuthApiError("The recording upload was cancelled before a response was received.");
   let payload:unknown=null;
   try{payload=JSON.parse(result.body) as unknown;}catch{}
   if(result.status<200||result.status>=300){
