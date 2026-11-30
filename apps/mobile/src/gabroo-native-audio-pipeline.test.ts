@@ -85,6 +85,6 @@ describe("Gabroo native-to-realtime audio pipeline",()=>{
   foreground=false;
   bridge.onBuffer({data,encoding:"float32",sampleRate:48_000,channels:1});
   await vi.waitFor(()=>expect(controller.isActive).toBe(false));
-  expect(sender.isClosed).toBe(true);
+  await vi.waitFor(()=>expect(sender.isClosed).toBe(true));
  });
 });
