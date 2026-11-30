@@ -2,6 +2,7 @@ import {z} from "zod";
 import {gabrooSpeechRateSchema,type GabrooSpeechRate} from "./gabroo-speech.js";
 
 export const GABROO_TTS_MAX_TEXT_CHARS=4000;
+export const GABROO_TTS_MAX_AUDIO_BYTES=10*1024*1024;
 export const GABROO_TTS_DEFAULT_TIMEOUT_MS=15_000;
 export const GABROO_TTS_MAX_TIMEOUT_MS=60_000;
 export const GABROO_TTS_AUDIO_ENCODINGS=["MP3","OGG_OPUS","LINEAR16"] as const;
@@ -77,6 +78,7 @@ export async function synthesizeGabrooSpeech(input:{
    input.signal?.aborted?"Speech synthesis was cancelled.":"Speech synthesis took too long."
   );
   if(!(raw.audio instanceof Uint8Array)||raw.audio.byteLength===0
+   ||raw.audio.byteLength>GABROO_TTS_MAX_AUDIO_BYTES
    ||!GABROO_TTS_MIME_TYPES.includes(raw.mimeType)){
    throw new GabrooTtsError("INVALID_AUDIO","The speech provider returned invalid audio.");
   }
