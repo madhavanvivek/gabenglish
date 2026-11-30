@@ -129,6 +129,8 @@ export default function GabrooScreen(){
   return ()=>{
    screenFocusedRef.current=false;
    activeConversationRef.current=false;
+   setVoiceCaptureConsent(false);
+   setTranscriptionConsent(false);
    transcriptionRequestRunRef.current+=1;
    setTranscriptionBusy(false);
    requestControllerRef.current?.abort();
@@ -471,6 +473,9 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    // Backgrounding discards any pending capture; its capture-specific consent expires too.
+    setVoiceCaptureConsent(false);
+    setTranscriptionConsent(false);
     transcriptionRequestRunRef.current+=1;
     setTranscriptionBusy(false);
     speechRunRef.current+=1;
