@@ -222,3 +222,17 @@ export function isGabrooRecognitionRequestCurrent(input:{
   &&input.screenFocused
   &&input.conversationActive;
 }
+
+/**
+ * Recognition uploads require a local recording, explicit current consent,
+ * an available provider, and no other upload in progress.
+ */
+export function canStartGabrooRecognitionUpload(input:{
+ hasLocalRecording:boolean;
+ consentGranted:boolean;
+ providerAvailable:boolean;
+ uploadInProgress:boolean;
+}):boolean{
+ return input.hasLocalRecording&&input.consentGranted
+  &&input.providerAvailable&&!input.uploadInProgress;
+}
