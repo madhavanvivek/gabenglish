@@ -8,12 +8,17 @@ const USER_ID="00000000-0000-4000-8000-000000000001";
 const SESSION_ID="00000000-0000-4000-8000-000000000002";
 const TICKET="b".repeat(64);
 function pool(){
- let consumed=false;
+ const consumed=new Set<string>();
+ let sessionSequence=0;
  return {
-  query:async(sql:string)=>{
+  query:async(sql:string,params?:unknown[])=>{
    if(sql.includes("UPDATE gabroo_realtime_session_tickets SET consumed_at=now() WHERE token_digest")){
-    if(consumed)return {rows:[]};
-    consumed=true;return {rows:[{session_id:SESSION_ID,user_id:USER_ID}]};
+    const digest=String(params?.[0]??"");
+    if(consumed.has(digest))return {rows:[]};
+    consumed.add(digest);
+    sessionSequence+=1;
+    const sessionId=sessionSequence===1?SESSION_ID:"00000000-0000-4000-8000-000000000003";
+    return {rows:[{session_id:sessionId,user_id:USER_ID}]};
    }
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT id FROM users WHERE id=$1"))return {rows:[{id:USER_ID}]};
@@ -66,6 +71,30 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   await ended;
   await app.close();
  });
+ it("rejects a second simultaneous realtime connection for the same learner",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,pool());
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not bind a TCP port");
+  const url="ws://127.0.0.1:"+address.port+GABROO_REALTIME_PATH;
+  const first=new WebSocket(url,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+TICKET],{headers:{Origin:"http://localhost:8081"}});
+  const connected=nextMessage(first);
+  await new Promise<void>((resolve,reject)=>{first.once("open",resolve);first.once("error",reject);});
+  expect(await connected).toMatchObject({type:"session.connected",session_id:SESSION_ID});
+  const secondTicket="c".repeat(64);
+  const second=new WebSocket(url,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+secondTicket],{headers:{Origin:"http://localhost:8081"}});
+  const rejected=new Promise<number>((resolve,reject)=>{
+   second.once("unexpected-response",(_request,response)=>{response.resume();resolve(response.statusCode??0);});
+   second.once("error",reject);
+  });
+  expect(await rejected).toBe(503);
+  const ended=new Promise<void>(resolve=>first.once("close",()=>resolve()));
+  first.close(1000,"test_complete");
+  await ended;
+  await app.close();
+ });
+
  it("closes a session when audio frame sequence numbers are not contiguous",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,pool());
