@@ -2,7 +2,7 @@ import {createHash,createHmac} from "node:crypto";
 import {describe,it,expect} from "vitest";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
-import {consumeGabrooRealtimeSessionTicket} from "./gabroo-realtime-sessions.js";
+import {consumeGabrooRealtimeSessionTicket,issueGabrooRealtimeSessionTicket} from "./gabroo-realtime-sessions.js";
 
 const USER_ID="00000000-0000-4000-8000-000000000001";
 const SESSION_ID="00000000-0000-4000-8000-000000000002";
@@ -76,5 +76,26 @@ describe("Gabroo realtime session ticket consumption",()=>{
  });
  it("rejects malformed tokens without touching the database",async()=>{
   const {pool,calls}=makePool();expect(await consumeGabrooRealtimeSessionTicket(pool,"not-a-ticket")).toBeUndefined();expect(calls).toHaveLength(0);
+ });
+});
+
+describe("Gabroo realtime session ticket issuance failure handling",()=>{
+ it("rolls back a failed insert and always releases the database client",async()=>{
+  const statements:string[]=[];
+  let released=false;
+  const client={
+   query:async(sql:string)=>{
+    statements.push(sql);
+    if(sql.includes("INSERT INTO gabroo_realtime_session_tickets"))throw new Error("database unavailable");
+    return {rows:[]};
+   },
+   release:()=>{released=true;}
+  };
+  const pool={connect:async()=>client} as any;
+  await expect(issueGabrooRealtimeSessionTicket(pool,USER_ID)).rejects.toThrow("database unavailable");
+  expect(statements).toContain("BEGIN");
+  expect(statements).toContain("ROLLBACK");
+  expect(statements).not.toContain("COMMIT");
+  expect(released).toBe(true);
  });
 });
