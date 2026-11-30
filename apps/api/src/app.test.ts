@@ -476,7 +476,7 @@ describe("API foundation",()=>{
  it("streams transient synthesized audio only to an authenticated subscribed learner",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const audio=new Uint8Array([1,2,3,4]);
-  const synthesize=vi.fn(async()=>({audio,mimeType:"audio/mpeg" as const}));
+  const synthesize=vi.fn(async (_input:Parameters<GabrooSpeechSynthesisProvider["synthesize"]>[0])=>({audio,mimeType:"audio/mpeg" as const}));
   const provider:GabrooSpeechSynthesisProvider={synthesize};
   const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,undefined,provider);
   const response=await app.inject({
