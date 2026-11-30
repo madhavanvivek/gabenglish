@@ -74,6 +74,36 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
   controller.abort();
   await expect(pending).rejects.toMatchObject({code:"PROVIDER_FAILED",message:"Speech recognition was cancelled."});
  });
+
+ it("forwards caller cancellation to the provider signal",async()=>{
+  const controller=new AbortController();
+  let providerSignal:AbortSignal|undefined;
+  const provider:GabrooSpeechRecognitionProvider={
+   transcribe:({signal})=>{
+    providerSignal=signal;
+    return new Promise(()=>{});
+   }
+  };
+  const pending=transcribeGabrooAudio({audio,metadata,provider,signal:controller.signal});
+  expect(providerSignal?.aborted).toBe(false);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({code:"PROVIDER_FAILED"});
+  expect(providerSignal?.aborted).toBe(true);
+ });
+
+ it("aborts provider work when the recognition timeout expires",async()=>{
+  let providerSignal:AbortSignal|undefined;
+  const provider:GabrooSpeechRecognitionProvider={
+   transcribe:({signal})=>{
+    providerSignal=signal;
+    return new Promise(()=>{});
+   }
+  };
+  await expect(transcribeGabrooAudio({audio,metadata,provider,timeoutMs:5})).rejects.toMatchObject({
+   code:"PROVIDER_TIMEOUT"
+  });
+  expect(providerSignal?.aborted).toBe(true);
+ });
  it("rejects invalid timeout values before invoking the provider",async()=>{
   const transcribe=vi.fn(async()=>transcript);
   const provider={transcribe};
