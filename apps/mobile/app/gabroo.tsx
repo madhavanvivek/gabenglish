@@ -128,6 +128,7 @@ export default function GabrooScreen(){
   return ()=>{
    screenFocusedRef.current=false;
    transcriptionRequestRunRef.current+=1;
+   setTranscriptionBusy(false);
    requestControllerRef.current?.abort();
    requestControllerRef.current=null;
    speechRunRef.current+=1;
@@ -449,6 +450,7 @@ export default function GabrooScreen(){
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
     transcriptionRequestRunRef.current+=1;
+    setTranscriptionBusy(false);
     speechRunRef.current+=1;
     void Speech.stop();
     setSpeakingMessageId(null);
