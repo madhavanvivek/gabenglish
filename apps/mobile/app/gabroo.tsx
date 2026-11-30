@@ -482,6 +482,15 @@ export default function GabrooScreen(){
    if(isCurrent())setTranscriptionBusy(false);
   }
  };
+ const cancelTranscriptionUpload=()=>{
+  const controller=transcriptionUploadControllerRef.current;
+  if(!controller)return;
+  transcriptionRequestRunRef.current+=1;
+  transcriptionUploadControllerRef.current=null;
+  controller.abort();
+  setTranscriptionBusy(false);
+  setSpeechNotice("Transcription cancelled. Your recording remains on this device; you can try again or discard it.");
+ };
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy||!screenFocusedRef.current||!activeConversationRef.current)return;
   const run=conversationActionRunRef.current;
@@ -681,6 +690,8 @@ export default function GabrooScreen(){
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
       {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
+      {transcriptionBusy&&transcriptionUploadControllerRef.current?<Pressable accessibilityRole="button" accessibilityLabel="Cancel transcription upload" onPress={cancelTranscriptionUpload} style={s.permissionReset}><Text style={s.permissionResetText}>Cancel transcription upload</Text></Pressable>:null}
+
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>Review your words</Text>
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
