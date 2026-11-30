@@ -136,10 +136,12 @@ export async function recognizeGabrooAudio(input:{
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
  language:GabrooRecognitionLanguage;
  consentGranted:true;
+ signal?:AbortSignal;
 }):Promise<GabrooRecognitionResponse>{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
  const upload=async(accessToken:string)=>{
-  const result=await FileSystem.uploadAsync(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  const task=FileSystem.createUploadTask(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
    httpMethod:"POST",
    uploadType:FileSystem.FileSystemUploadType.BINARY_CONTENT,
    headers:{
@@ -150,6 +152,17 @@ export async function recognizeGabrooAudio(input:{
     "x-gabroo-language":input.language
    }
   });
+  const cancelUpload=()=>{void task.cancelAsync().catch(()=>undefined);};
+  input.signal?.addEventListener("abort",cancelUpload,{once:true});
+  let result:Awaited<ReturnType<typeof task.uploadAsync>>;
+  try{
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+   result=await task.uploadAsync();
+  }finally{
+   input.signal?.removeEventListener("abort",cancelUpload);
+  }
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  if(!result)throw new AuthApiError("The recording upload was cancelled before a response was received.");
   let payload:unknown=null;
   try{payload=JSON.parse(result.body) as unknown;}catch{}
   if(result.status<200||result.status>=300){
@@ -168,6 +181,7 @@ export async function recognizeGabrooAudio(input:{
   catch(error){
    if(!(error instanceof AuthApiError)||error.status!==401)throw error;
    await renewSession();
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    const refreshed=await SecureStore.getItemAsync(ACCESS_KEY);
    if(!refreshed)throw new AuthApiError("Your session has expired. Please sign in again.",401);
    return await upload(refreshed);
