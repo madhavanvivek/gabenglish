@@ -1,12 +1,12 @@
 # Gabroo text-to-speech provider integration
 
-Status: provider-neutral contract implemented; Google Cloud adapter and account configuration pending.
+Status: provider-neutral contract, Google Cloud Node SDK dependency, adapter and opt-in server wiring implemented; Google Cloud account authentication and voice approval pending.
 
 ## Runtime boundary
 
 - The mobile client requests speech through the authenticated Gabroo API; it must never hold a Google Cloud service-account key or call a privileged synthesis API directly.
 - The API owns the provider adapter and credentials. The adapter implements `GabrooSpeechSynthesisProvider` from `@gabenglish/contracts`.
-- The adapter receives validated text, locale, speaking rate, output encoding and an abort signal. It returns audio bytes plus a supported MIME type.
+- The adapter receives validated text, locale, speaking rate, output encoding and an abort signal. It returns audio bytes plus a supported MIME type. The Google unary SDK call is not cancellable once sent; aborted results are discarded and never returned to the learner.
 - The API streams the audio response to the mobile client. Do not persist generated audio by default; if caching is later introduced, define retention, access control and deletion rules first.
 - The current `expo-speech` device playback remains a fallback and is not evidence that Google Cloud TTS is configured.
 
@@ -16,7 +16,7 @@ The API now exposes:
 - `GET /api/v1/gabroo/speech/status` — requires a verified learner account and active subscription; reports whether a synthesis provider is injected.
 - `POST /api/v1/gabroo/speech` — accepts validated text, locale, speaking rate and output encoding, then returns audio bytes with `Cache-Control: no-store`.
 
-Both routes require learner authentication and an active subscription. The synthesis route propagates request cancellation, applies the shared timeout, validates provider audio, and does not persist text or audio. Until a provider is configured, status reports unavailable and synthesis fails closed with `PROVIDER_UNAVAILABLE`.
+Both routes require learner authentication and an active subscription. The synthesis route applies the shared timeout, validates provider audio, and does not persist text or audio. Client disconnects stop delivery and cancel the contract-level wait; the Google unary `synthesizeSpeech` RPC itself may continue at the provider until it completes because the SDK does not expose a cancellable unary call.
 
 ## Google Cloud setup gate
 
@@ -24,10 +24,19 @@ Before enabling the Google adapter:
 
 1. Confirm access to the designated `gabrooenglish@gmail.com` Google Cloud account with the project owner.
 2. Select or create the Gabenglish Google Cloud project and enable Cloud Text-to-Speech.
-3. Configure server-side authentication using workload identity where supported, otherwise a restricted service account. Never commit credentials or place them in mobile app configuration.
+3. Configure server-side Application Default Credentials (ADC). For local development, sign in to `gcloud` as `gabrooenglish@gmail.com` and run `gcloud auth application-default login`; in production, use the hosting platform's workload identity/service account. Never commit credentials or place them in mobile app configuration.
 4. Restrict the identity to the minimum required synthesis permissions and keep credentials in the deployment secret manager.
 5. Confirm billing, quotas, region/service availability and current commercial terms.
 6. Record the exact voice name, locale and model selected after listening tests; do not guess a voice identifier or lock a voice based on marketing descriptions.
+
+## Local setup and voice discovery
+
+1. Set `GABROO_TTS_PROVIDER=google` and `GOOGLE_CLOUD_PROJECT` in the API environment.
+2. Authenticate locally with the approved Google account using `gcloud auth application-default login`.
+3. Run `pnpm --filter @gabenglish/api gabroo:tts:voices` to list the actual `ml-IN` and `en-IN` voices available to that project.
+4. Audition candidates before setting `GABROO_TTS_ML_VOICE_NAME` or `GABROO_TTS_EN_VOICE_NAME`. Leave both unset until a voice is approved.
+
+The Google SDK is initialized only when the provider is explicitly set to `google`; the default remains `none`. Project ID is required to enable it.
 
 ## Voice acceptance
 
@@ -46,4 +55,4 @@ Do not ship a default voice until a real sample has been auditioned and accepted
 
 ## Current completion boundary
 
-The shared request validation, provider interface, timeout/cancellation behavior and audio response validation are covered by contract tests. This is not a live Google Cloud integration: account access, project setup, credentials, concrete adapter, API route, voice audition and device playback QA remain outstanding.
+The shared request validation, provider interface, Google adapter, authenticated API route, opt-in configuration and mocked adapter/API tests are implemented. CI must validate the actual SDK types. This is not yet a live Google Cloud test: account ADC, project setup/API enablement, real voice listing/audition and device playback QA remain outstanding.
