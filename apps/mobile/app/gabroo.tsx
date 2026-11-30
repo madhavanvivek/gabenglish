@@ -217,6 +217,7 @@ export default function GabrooScreen(){
  const leaveConversation=()=>{
   conversationActionRunRef.current+=1;
   activeConversationRef.current=false;
+  setBusy(false);
   transcriptionRequestRunRef.current+=1;
   setTranscriptionBusy(false);
   requestControllerRef.current?.abort();
@@ -236,19 +237,33 @@ export default function GabrooScreen(){
  const changeMode=async(next:GabrooConversationMode)=>{
   setMode(next);
   if(!active)return;
+  const run=conversationActionRunRef.current;
+  const conversationId=active.id;
   setBusy(true);setError("");
-  try{const result=await updateGabrooConversation(active.id,{mode:next});setActive(result.conversation);}
-  catch(reason){setMode(active.mode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}
-  finally{setBusy(false);}
+  try{
+   const result=await updateGabrooConversation(conversationId,{mode:next});
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current||!activeConversationRef.current)return;
+   setActive(result.conversation);
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current){setMode(active.mode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}
+  }finally{
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const changeVocabularySupport=async(next:boolean)=>{
   if(!active||busy||active.include_vocabulary_support===next)return;
+  const run=conversationActionRunRef.current;
+  const conversationId=active.id;
   setBusy(true);setError("");
   try{
-   const result=await updateGabrooConversation(active.id,{include_vocabulary_support:next});
+   const result=await updateGabrooConversation(conversationId,{include_vocabulary_support:next});
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current||!activeConversationRef.current)return;
    setActive(result.conversation);setIncludeVocabularySupport(result.conversation.include_vocabulary_support);
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not update vocabulary support.");}
-  finally{setBusy(false);}
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setError(reason instanceof Error?reason.message:"Could not update vocabulary support.");
+  }finally{
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy)return;
