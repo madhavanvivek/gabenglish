@@ -5,6 +5,7 @@ import * as FileSystem from "expo-file-system";
 import {readGabrooAudioBytes} from "./gabroo-audio-response";
 import {parseGabrooPlaybackTicket} from "./gabroo-playback-ticket";
 import {parseGabrooAudioResponseMetadata} from "./gabroo-audio-metadata";
+import {parseGabrooRealtimeSessionTicket,type GabrooRealtimeSessionTicket} from "./gabroo-realtime-session-ticket";
 import {authTokenResponseSchema,gabrooRecognitionResponseSchema,gabrooRecognitionStatusSchema,type AuthTokenResponse,type GabrooRecognitionLanguage,type GabrooRecognitionResponse,type GabrooRecognitionStatus,type GabrooSpeechTimeline} from "@gabenglish/contracts";
 import {parseGabrooPhonemeTimelineForAudio} from "./gabroo-phoneme-timeline";
 import {assertGabrooAlignmentAudioSize,validateGabrooAlignmentRequest} from "./gabroo-alignment-request";
@@ -137,25 +138,12 @@ export async function logoutLearner(){
  finally{await clearTokens();}
 }
 
-export type GabrooRealtimeSessionTicket={
- session_id:string;
- connection_ticket:string;
- expires_at:string;
- expires_in_seconds:number;
- single_use:true;
- transport:"websocket_handshake_pending";
-};
-
 /** Prepare a one-use realtime connection capability only after explicit learner consent. */
 export async function createGabrooRealtimeSessionTicket(consentGranted:true):Promise<GabrooRealtimeSessionTicket>{
  if(consentGranted!==true)throw new AuthApiError("Explicit consent is required before starting a Gabroo realtime session.");
  const payload=await authorized("/api/v1/gabroo/realtime/session-ticket","POST",undefined,undefined,{"x-gabroo-consent":"true"});
- if(typeof payload!=="object"||payload===null)throw new AuthApiError("The realtime session service returned an invalid response.");
- const value=payload as Record<string,unknown>;
- if(typeof value.session_id!=="string"||typeof value.connection_ticket!=="string"||!/^[0-9a-f]{64}$/.test(value.connection_ticket)||typeof value.expires_at!=="string"||value.single_use!==true||value.transport!=="websocket_handshake_pending"||typeof value.expires_in_seconds!=="number"){
-  throw new AuthApiError("The realtime session service returned an invalid ticket.");
- }
- return value as GabrooRealtimeSessionTicket;
+ try{return parseGabrooRealtimeSessionTicket(payload);}
+ catch{throw new AuthApiError("The realtime session service returned an invalid ticket.");}
 }
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
