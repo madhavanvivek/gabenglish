@@ -33,6 +33,10 @@ describe("Gabroo PCM normalization",()=>{
   expect(int16Values(normalizeGabrooPcm16Mono({data,encoding:"int16",sampleRate:16_000,channels:1}))).toEqual([-32768,0,32767]);
   expect(int16Values(normalizeGabrooPcm16Mono({data:floatBuffer([-2,2]),encoding:"float32",sampleRate:16_000,channels:1}))).toEqual([-32768,32767]);
  });
+ it("rejects oversized native callbacks before allocating normalized sample buffers",()=>{
+  const data=new ArrayBuffer(16_000*4*2+4);
+  expect(()=>normalizeGabrooPcm16Mono({data,encoding:"float32",sampleRate:16_000,channels:1})).toThrow(/two-second safety limit/);
+ });
  it("rejects invalid sample rates, channels, partial frames and NaN",()=>{
   const base={data:floatBuffer([0]),encoding:"float32" as const,sampleRate:16_000,channels:1};
   expect(()=>normalizeGabrooPcm16Mono({...base,sampleRate:7_999})).toThrow(/sample rate/);
