@@ -341,13 +341,17 @@ export default function GabrooScreen(){
  });
  const speakMessage=async(message:GabrooConversationMessage)=>{
   if(speakingMessageId===message.id){await stopSpeech();return;}
+  if(!screenFocusedRef.current||!activeConversationRef.current)return;
   const run=++speechRunRef.current;
-  await Speech.stop();setSpeakingMessageId(null);setSpeechNotice("");
+  const isCurrent=()=>run===speechRunRef.current&&screenFocusedRef.current&&appIsActiveRef.current&&activeConversationRef.current;
+  await Speech.stop();
+  if(!isCurrent())return;
+  setSpeakingMessageId(null);setSpeechNotice("");
   try{
    const segments=splitGabrooSpeechText(message.content);
    if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
-   if(run!==speechRunRef.current)return;
+   if(!isCurrent())return;
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
@@ -364,8 +368,8 @@ export default function GabrooScreen(){
       ...(voice?{voice:voice.identifier}:{})
      });
     }
-   },speechRate,()=>run!==speechRunRef.current);
-   if(run===speechRunRef.current)setSpeakingMessageId(null);
+   },speechRate,()=>!isCurrent());
+   if(isCurrent())setSpeakingMessageId(null);
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
@@ -463,17 +467,25 @@ export default function GabrooScreen(){
   }
  };
  const sendReviewedTranscript=async()=>{
-  if(!active||!transcript||!reviewedTranscript.trim()||busy)return;
+  if(!active||!transcript||!reviewedTranscript.trim()||busy||!screenFocusedRef.current||!activeConversationRef.current)return;
+  const run=conversationActionRunRef.current;
+  const conversationId=active.id;
   const controller=new AbortController();requestControllerRef.current=controller;
   setBusy(true);setError("");
+  const isCurrent=()=>run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current&&active?.id===conversationId;
   try{
    const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
    setStreamingReply("");
-   const result=await sendGabrooMessageStream(active.id,confirmed.text,controller.signal,fragment=>setStreamingReply(current=>current+fragment));
+   const result=await sendGabrooMessageStream(conversationId,confirmed.text,controller.signal,fragment=>{if(isCurrent())setStreamingReply(current=>current+fragment);});
+   if(!isCurrent())return;
    setMessages(current=>[...current,...result.messages]);setStreamingReply("");
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
-  }catch(reason){setStreamingReply("");if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
-  finally{if(requestControllerRef.current===controller)requestControllerRef.current=null;setBusy(false);}
+  }catch(reason){
+   if(isCurrent()){setStreamingReply("");if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
+  }finally{
+   if(requestControllerRef.current===controller)requestControllerRef.current=null;
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const requestVoicePermission=async()=>{
   if(!voiceConsent||voicePermissionBusy||!appIsActiveRef.current||!screenFocusedRef.current)return;
