@@ -4,7 +4,9 @@ import {
  GABROO_SPEECH_RATE_MAX,
  GABROO_SPEECH_RATE_MIN,
  applyGabrooSpeechRate,
- gabrooSpeechRateSchema,\n splitGabrooSpeechText,\n chunkGabrooSpeechSegments,
+ gabrooSpeechRateSchema,
+ splitGabrooSpeechText,
+ chunkGabrooSpeechSegments,
  playGabrooSpeechSegments,
  type GabrooAudioPlayback
 } from "./gabroo-speech.js";
