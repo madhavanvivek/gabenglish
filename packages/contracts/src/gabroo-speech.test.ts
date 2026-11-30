@@ -104,3 +104,21 @@ describe("Gabroo capture UI lifecycle guard",()=>{
   expect(isGabrooCaptureUiCurrent({...current,...change})).toBe(false);
  });
 });
+
+
+import {isGabrooRecognitionRequestCurrent} from "./gabroo-speech.js";
+
+describe("Gabroo recognition request lifecycle guard",()=>{
+ const current={requestRun:8,currentRun:8,appActive:true,screenFocused:true,conversationActive:true};
+ it("accepts a response for the current foreground conversation",()=>{
+  expect(isGabrooRecognitionRequestCurrent(current)).toBe(true);
+ });
+ it.each([
+  ["superseded upload",{currentRun:9}],
+  ["backgrounded app",{appActive:false}],
+  ["blurred route",{screenFocused:false}],
+  ["conversation exit",{conversationActive:false}]
+ ] as const)("rejects a late response after %s",(_reason,change)=>{
+  expect(isGabrooRecognitionRequestCurrent({...current,...change})).toBe(false);
+ });
+});
