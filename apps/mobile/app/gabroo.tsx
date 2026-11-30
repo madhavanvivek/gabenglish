@@ -269,6 +269,7 @@ export default function GabrooScreen(){
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
   setTranscriptionRecording(false);
   setTranscript(null);setReviewedTranscript("");
+  await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
  };
  const startTranscriptionCapture=async()=>{
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
@@ -277,6 +278,10 @@ export default function GabrooScreen(){
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
    transcriptionRecordingRef.current=created.recording;
+   if(!appIsActiveRef.current){
+    await discardTranscriptionAudio();
+    return;
+   }
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
@@ -301,9 +306,16 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
-   transcriptionUriRef.current=savedUri;
-   setTranscriptionRecording(false);
-   setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
+   if(!appIsActiveRef.current){
+    await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    transcriptionUriRef.current=null;
+    setTranscriptionRecording(false);
+    setSpeechNotice("Recording discarded because Gabenglish moved to the background.");
+   }else{
+    transcriptionUriRef.current=savedUri;
+    setTranscriptionRecording(false);
+    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
+   }
   }catch(reason){
    await discardTranscriptionAudio();
    setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
@@ -424,8 +436,16 @@ export default function GabrooScreen(){
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
-   if(state!=="active"&&recordingRef.current&&!recordingOperationRef.current){
-    void stopAndDiscardLocalCapture();
+   if(state!=="active"){
+    speechRunRef.current+=1;
+    void Speech.stop();
+    setSpeakingMessageId(null);
+    if(recordingRef.current&&!recordingOperationRef.current){
+     void stopAndDiscardLocalCapture();
+    }
+    if((transcriptionRecordingRef.current||transcriptionUriRef.current)&&!transcriptionOperationRef.current){
+     void discardTranscriptionAudio();
+    }
    }
   });
   return ()=>subscription.remove();
