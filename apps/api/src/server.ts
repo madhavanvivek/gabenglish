@@ -23,4 +23,4 @@ const gabrooTtsProvider=googleTtsClient?createGoogleCloudGabrooTtsProvider({
 const app=await buildApp(config,async()=>{if(!pool)return false;await pool.query("SELECT 1");return true;},pool??undefined,developmentOtpDelivery,gabrooProvider,undefined,gabrooTtsProvider);
 const shutdown=async()=>{await app.close();await googleTtsClient?.close();await pool?.end();process.exit(0);};
 process.once("SIGINT",()=>void shutdown());process.once("SIGTERM",()=>void shutdown());
-try{await app.listen({host:config.HOST,port:config.PORT});}catch(e){app.log.error(e);await pool?.end();process.exit(1);}
+try{await app.listen({host:config.HOST,port:config.PORT});}catch(e){app.log.error(e);await googleTtsClient?.close();await pool?.end();process.exit(1);}
