@@ -108,4 +108,21 @@ describe("Gabroo realtime session ticket issuance failure handling",()=>{
   expect(statements).not.toContain("COMMIT");
   expect(released).toBe(true);
  });
+ it("attempts rollback and releases the client when commit fails",async()=>{
+  const statements:string[]=[];
+  let released=false;
+  const client={
+   query:async(sql:string)=>{
+    statements.push(sql);
+    if(sql==="COMMIT")throw new Error("commit connection lost");
+    if(sql.includes("INSERT INTO gabroo_realtime_session_tickets"))return {rows:[{expires_at:new Date(Date.now()+60_000)}]};
+    return {rows:[]};
+   },
+   release:()=>{released=true;}
+  };
+  const pool={connect:async()=>client} as any;
+  await expect(issueGabrooRealtimeSessionTicket(pool,USER_ID)).rejects.toThrow("commit connection lost");
+  expect(statements).toContain("ROLLBACK");
+  expect(released).toBe(true);
+ });
 });
