@@ -16,6 +16,7 @@ describe("Google Cloud TTS provider",()=>{
  it("preserves XML-safe whitespace and supplementary Unicode characters",()=>{ expect(buildGabrooGoogleTtsSsml("നമസ്കാരം!\n😀\tHello.")).toBe("<speak>നമസ്കാരം!\n😀\t<lang xml:lang=\"en-US\">Hello</lang>.</speak>"); });
  it("escapes quotes and apostrophes in Malayalam and English text",()=>{ expect(buildGabrooGoogleTtsSsml('നീ "ശരി" ആണോ? It\'s okay.')).toBe('<speak>നീ &quot;ശരി&quot; ആണോ? <lang xml:lang="en-US">It&apos;s okay</lang>.</speak>'); });
  it("keeps hyphenated English compounds inside one language span",()=>{ expect(buildGabrooGoogleTtsSsml("ഇത് well-being ആണ്. Please check-in today.")).toBe('<speak>ഇത് <lang xml:lang="en-US">well-being</lang> ആണ്. <lang xml:lang="en-US">Please check-in today</lang>.</speak>'); });
+ it("keeps Arabic numerals with adjacent English phrases in the English language span",()=>{ expect(buildGabrooGoogleTtsSsml("എനിക്ക് 2 apples and 3 oranges വേണം.")).toBe('<speak>എനിക്ക് <lang xml:lang="en-US">2 apples and 3 oranges</lang> വേണം.</speak>'); });
 
  const config={GABROO_GOOGLE_TTS_API_KEY:"server-only-test-key",GABROO_GOOGLE_TTS_VOICE:"ml-IN-Standard-B",GABROO_GOOGLE_TTS_LANGUAGE_CODE:"ml-IN",GABROO_GOOGLE_TTS_ENGLISH_LANGUAGE_CODE:"en-GB"};
  it("remains disabled until both a server API key and explicit voice are configured",()=>{
