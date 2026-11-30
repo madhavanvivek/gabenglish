@@ -77,6 +77,16 @@ describe("Gabroo realtime session ticket consumption",()=>{
  it("rejects malformed tokens without touching the database",async()=>{
   const {pool,calls}=makePool();expect(await consumeGabrooRealtimeSessionTicket(pool,"not-a-ticket")).toBeUndefined();expect(calls).toHaveLength(0);
  });
+ it("allows only one concurrent consumer to claim a ticket",async()=>{
+  const {pool,calls}=makePool();
+  const results=await Promise.all([
+   consumeGabrooRealtimeSessionTicket(pool,"b".repeat(64)),
+   consumeGabrooRealtimeSessionTicket(pool,"b".repeat(64))
+  ]);
+  expect(results.filter(Boolean)).toHaveLength(1);
+  expect(results.filter(result=>result===undefined)).toHaveLength(1);
+  expect(calls.filter(call=>call.sql.includes("UPDATE gabroo_realtime_session_tickets SET consumed_at=now() WHERE token_digest"))).toHaveLength(2);
+ });
 });
 
 describe("Gabroo realtime session ticket issuance failure handling",()=>{
