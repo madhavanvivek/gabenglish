@@ -105,30 +105,55 @@ export default function GabrooScreen(){
  const transcriptionRequestRunRef=useRef(0);
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
+ const screenLoadRunRef=useRef(0);
  const load=useCallback(async()=>{
+  const run=++screenLoadRunRef.current;
+  const isCurrent=()=>run===screenLoadRunRef.current&&screenFocusedRef.current;
   setLoading(true);setError("");
   try{
-   const status=await getSubscriptionStatus();setSubscription(status);
-   const learner=await getLearnerMe();setSpeechRate(learner.preferences?.gabroo_speech_rate??1);
+   const status=await getSubscriptionStatus();
+   if(!isCurrent())return;
+   setSubscription(status);
+   const learner=await getLearnerMe();
+   if(!isCurrent())return;
+   setSpeechRate(learner.preferences?.gabroo_speech_rate??1);
    if(status.active){
-    try{setLearningStage(await getLearningStage());}catch{setLearningStage(null);}
+    try{
+     const stage=await getLearningStage();
+     if(!isCurrent())return;
+     setLearningStage(stage);
+    }catch{
+     if(!isCurrent())return;
+     setLearningStage(null);
+    }
     const result=await listGabrooConversations();
+    if(!isCurrent())return;
     setConversations(result.conversations);
-    try{setRecognitionStatus(await getGabrooRecognitionStatus());}
-    catch{setRecognitionStatus(null);}
+    try{
+     const recognition=await getGabrooRecognitionStatus();
+     if(!isCurrent())return;
+     setRecognitionStatus(recognition);
+    }catch{
+     if(!isCurrent())return;
+     setRecognitionStatus(null);
+    }
    }else{
     setLearningStage(null);
     setRecognitionStatus(null);
     setConversations([]);setActive(null);setMessages([]);
    }
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
-  finally{setLoading(false);}
- },[]);
+  }catch(reason){
+   if(isCurrent())setError(reason instanceof Error?reason.message:"Could not load Gabroo.");
+  }finally{
+   if(isCurrent())setLoading(false);
+  }
+ },[screenLoadRunRef]);
  useFocusEffect(useCallback(()=>{
   screenFocusedRef.current=true;
   void load();
   return ()=>{
    screenFocusedRef.current=false;
+   screenLoadRunRef.current+=1;
    voicePermissionRequestRunRef.current+=1;
    setVoicePermissionBusy(false);
    activeConversationRef.current=false;
