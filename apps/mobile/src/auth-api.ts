@@ -1,7 +1,7 @@
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import * as SecureStore from "expo-secure-store";
 import * as FileSystem from "expo-file-system";
-import {authTokenResponseSchema,gabrooRecognitionResponseSchema,gabrooRecognitionStatusSchema,type AuthTokenResponse,type GabrooRecognitionLanguage,type GabrooRecognitionResponse,type GabrooRecognitionStatus} from "@gabenglish/contracts";
+import {authTokenResponseSchema,gabrooRecognitionResponseSchema,gabrooRecognitionStatusSchema,gabrooTtsStatusSchema,type AuthTokenResponse,type GabrooRecognitionLanguage,type GabrooRecognitionResponse,type GabrooRecognitionStatus} from "@gabenglish/contracts";
 
 const API_BASE_URL=process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/$/,"");
 const ACCESS_KEY="gabenglish.auth.access";
@@ -440,16 +440,12 @@ export async function submitVocabularyRecallRating(lessonId:string,itemId:string
 }
 
 
-export type GabrooTtsStatus={available:boolean;supported_languages:Array<"ml-IN"|"en-IN">;supported_audio_encodings:Array<"MP3"|"OGG_OPUS"|"LINEAR16">};
-export async function getGabrooTtsStatus():Promise<GabrooTtsStatus>{
+export type {GabrooTtsStatus} from "@gabenglish/contracts";
+export async function getGabrooTtsStatus(){
  const payload=await authorized("/api/v1/gabroo/speech/status","GET");
- if(typeof payload!=="object"||payload===null||!("available" in payload)||typeof payload.available!=="boolean"){
-  throw new AuthApiError("Gabroo speech availability returned an invalid response.");
- }
- const value=payload as Record<string,unknown>;
- const languages=Array.isArray(value.supported_languages)?value.supported_languages.filter((x):x is "ml-IN"|"en-IN"=>x==="ml-IN"||x==="en-IN"):[];
- const encodings=Array.isArray(value.supported_audio_encodings)?value.supported_audio_encodings.filter((x):x is "MP3"|"OGG_OPUS"|"LINEAR16"=>x==="MP3"||x==="OGG_OPUS"||x==="LINEAR16"):[];
- return {available:value.available===true,supported_languages:languages,supported_audio_encodings:encodings};
+ const parsed=gabrooTtsStatusSchema.safeParse(payload);
+ if(!parsed.success)throw new AuthApiError("Gabroo speech availability returned an invalid response.");
+ return parsed.data;
 }
 import {gabrooAudioBytesToBase64} from "./gabroo-tts-audio.js";
 export async function downloadGabrooSpeech(input:{text:string;language:"ml-IN"|"en-IN";speakingRate:number;signal?:AbortSignal}):Promise<string>{
