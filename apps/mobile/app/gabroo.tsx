@@ -298,6 +298,7 @@ export default function GabrooScreen(){
   }
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
   setTranscriptionRecording(false);
+  setTranscriptionConsent(false);
   setTranscript(null);setReviewedTranscript("");
   await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
  };
@@ -365,6 +366,7 @@ export default function GabrooScreen(){
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
+   setTranscriptionConsent(false);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    if(run!==transcriptionRequestRunRef.current||!appIsActiveRef.current||!screenFocusedRef.current)return;
