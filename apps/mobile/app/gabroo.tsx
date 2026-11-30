@@ -101,6 +101,7 @@ export default function GabrooScreen(){
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
  const screenFocusedRef=useRef(false);
+ const transcriptionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
@@ -126,6 +127,8 @@ export default function GabrooScreen(){
   void load();
   return ()=>{
    screenFocusedRef.current=false;
+   transcriptionRequestRunRef.current+=1;
+   setTranscriptionBusy(false);
    requestControllerRef.current?.abort();
    requestControllerRef.current=null;
    speechRunRef.current+=1;
@@ -331,17 +334,22 @@ export default function GabrooScreen(){
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
   if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
+  const run=++transcriptionRequestRunRef.current;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
    const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true});
+   if(run!==transcriptionRequestRunRef.current||!appIsActiveRef.current||!screenFocusedRef.current)return;
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
+   if(run!==transcriptionRequestRunRef.current||!appIsActiveRef.current||!screenFocusedRef.current)return;
    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
    await discardTranscriptionAudio();
-  }finally{setTranscriptionBusy(false);}
+  }finally{
+   if(run===transcriptionRequestRunRef.current)setTranscriptionBusy(false);
+  }
  };
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy)return;
@@ -441,6 +449,8 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    transcriptionRequestRunRef.current+=1;
+    setTranscriptionBusy(false);
     speechRunRef.current+=1;
     void Speech.stop();
     setSpeakingMessageId(null);
