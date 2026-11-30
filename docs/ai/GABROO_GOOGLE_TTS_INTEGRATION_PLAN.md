@@ -246,3 +246,9 @@ Validation: the numeric SSML change passed API and mobile CI (run `46435346211`)
 The mobile PCM normalizer now uses a windowed-sinc low-pass resampler when converting native microphone audio to the 16 kHz mono PCM transport format. Its cutoff is derived from the source/target sample-rate ratio, with a finite Hamming-windowed kernel and edge normalization. This reduces out-of-band energy folding into the audible passband during downsampling; it does not replace device-level audio quality testing.
 
 A regression test synthesizes a 1 kHz passband tone and a 12 kHz stopband tone at 48 kHz, then verifies that the stopband RMS is strongly attenuated after conversion. The test is part of the mobile unit suite. CI run `46439404996` is in progress; physical Android microphone QA remains pending.
+
+### Native-to-realtime pipeline integration coverage (2026-11-30)
+
+Added `apps/mobile/src/gabroo-native-audio-pipeline.test.ts` to exercise the native PCM callback through the Expo AudioStream structural adapter, foreground/consent capture controller, PCM normalization, 100 ms framing, bounded realtime sender, and turn completion after sender drain. A second test verifies callbacks are not forwarded before capture starts and that backgrounding stops capture and closes the sender.
+
+This is a simulated integration test, not proof of a live microphone integration in `app/gabroo.tsx`. The current screen still uses its existing `expo-av` local-recording path; the mobile package does not yet include the Expo AudioStream runtime dependency or hook. Do not mark live realtime voice as complete until the SDK version/API is selected, the hook is connected to the screen and WebSocket transport, and physical-device QA passes. CI run `46441170400` is validating the integration test and Android bundle.
