@@ -203,6 +203,29 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+
+ it("normalises audio content-type parameters before provider invocation",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:vi.fn(async (_input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>({text:"Hello there.",languageDetected:"en" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/webm; codecs=opus","x-gabroo-consent":"true"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(200);
+  expect(provider.transcribe).toHaveBeenCalledOnce();
+  expect(provider.transcribe.mock.calls[0]?.[0].mimeType).toBe("audio/webm");
+  await app.close();
+ });
+
+ it("rejects an unusable provider transcript without returning raw provider output",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:async (_input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>({text:"   ",languageDetected:"en" as const})};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(503);
+  expect(r.json().error.code).toBe("EMPTY_TRANSCRIPT");
+  expect(r.json().error.message).not.toContain("   ");
+  await app.close();
+ });
+
  it("returns only the learner's selected learning direction from the paid catalog",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const queries:Array<{sql:string;values:unknown[]|undefined}>=[];
