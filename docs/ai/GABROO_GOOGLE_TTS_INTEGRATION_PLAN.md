@@ -228,3 +228,7 @@ The alignment provider remains optional and is not configured in the server boot
 ### Alignment capability discovery (2026-11-25)
 
 The API readiness response now exposes `gabroo_alignment` separately from speech synthesis. Learner speech status returns boolean `character_alignment` and `phoneme_alignment` flags based on whether an alignment provider is actually injected; mobile validates and preserves these flags. The live avatar renderer remains explicitly unavailable. The server bootstrap still injects no alignment provider, so current production readiness remains unconfigured and mobile must not request alignment or claim lip-sync until a provider is deliberately configured and tested.
+
+### Code-switched phrase boundary hardening (2026-11-30)
+
+The SSML language-run matcher now keeps common English contractions and hyphenated compounds (for example, `well-being`, `check-in` and `mother-in-law`) within a single English `<lang>` span instead of switching back to the Malayalam default between word fragments. XML escaping remains applied to the full matched phrase. A regression test covers Malayalam text adjacent to hyphenated English phrases. The implementation and test passed API, contracts and mobile CI, including Android bundle export, on commit `3d2b24e`. This remains a text-markup improvement only; actual Malayalam pronunciation quality must still be evaluated using authorized blind voice samples.
