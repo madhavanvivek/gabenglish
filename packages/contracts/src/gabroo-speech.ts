@@ -203,3 +203,22 @@ export function isGabrooCaptureUiCurrent(input:{
 }):boolean{
  return input.appActive&&input.screenFocused&&input.conversationActive;
 }
+
+
+/**
+ * A recognition upload may resolve after navigation, backgrounding, or
+ * conversation exit. Only the original foreground conversation may consume
+ * its transcript or surface its error.
+ */
+export function isGabrooRecognitionRequestCurrent(input:{
+ requestRun:number;
+ currentRun:number;
+ appActive:boolean;
+ screenFocused:boolean;
+ conversationActive:boolean;
+}):boolean{
+ return input.requestRun===input.currentRun
+  &&input.appActive
+  &&input.screenFocused
+  &&input.conversationActive;
+}
