@@ -38,3 +38,26 @@ describe("Gabroo speech playback contract",()=>{
   await expect(applyGabrooSpeechRate(player,1.2)).rejects.toThrow("audio unavailable");
  });
 });
+
+import {isGabrooPermissionRequestCurrent} from "./gabroo-speech.js";
+
+describe("Gabroo microphone permission request guard",()=>{
+ const current={
+  requestRun:4,
+  currentRun:4,
+  appActive:true,
+  screenFocused:true,
+  consentGranted:true
+ };
+ it("accepts the original request while the app, route and consent remain active",()=>{
+  expect(isGabrooPermissionRequestCurrent(current)).toBe(true);
+ });
+ it.each([
+  ["superseded request",{currentRun:5}],
+  ["backgrounded app",{appActive:false}],
+  ["blurred Gabroo route",{screenFocused:false}],
+  ["withdrawn in-app consent",{consentGranted:false}]
+ ] as const)("rejects a stale request after %s",(_reason,change)=>{
+  expect(isGabrooPermissionRequestCurrent({...current,...change})).toBe(false);
+ });
+});
