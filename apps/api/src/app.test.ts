@@ -134,6 +134,42 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+
+ it("requires explicit consent before a paid learner recording reaches the provider",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:vi.fn(async()=>({text:"hello",languageDetected:"en" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(400);
+  expect(r.json().error.code).toBe("CONSENT_REQUIRED");
+  expect(provider.transcribe).not.toHaveBeenCalled();
+  await app.close();
+ });
+
+ it("returns a review-required transcript without auto-confirming it",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:vi.fn(async()=>({text:"നമസ്കാരം, how are you?",languageDetected:"mixed" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true","x-gabroo-language":"ml-en"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(200);
+  expect(r.json()).toMatchObject({transcript:{text:"നമസ്കാരം, how are you?",languageDetected:"mixed"},review_required:true});
+  expect(r.json().transcript).not.toHaveProperty("confirmed");
+  expect(provider.transcribe).toHaveBeenCalledOnce();
+  expect(provider.transcribe.mock.calls[0]?.[0]).toMatchObject({mimeType:"audio/mp4",language:"ml-en"});
+  await app.close();
+ });
+
+ it("normalises provider failures without exposing upstream diagnostics",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:async()=>{throw new Error("sensitive upstream diagnostic");}};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(503);
+  expect(r.json().error.code).toBe("PROVIDER_FAILED");
+  expect(r.json().error.message).not.toContain("sensitive upstream diagnostic");
+  await app.close();
+ });
+
  it("returns only the learner's selected learning direction from the paid catalog",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const queries:Array<{sql:string;values:unknown[]|undefined}>=[];
