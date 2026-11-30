@@ -102,6 +102,7 @@ export default function GabrooScreen(){
  const appIsActiveRef=useRef(true);
  const screenFocusedRef=useRef(false);
  const activeConversationRef=useRef(false);
+ const canUpdateVoiceCaptureUI=()=>appIsActiveRef.current&&screenFocusedRef.current&&activeConversationRef.current;
  const transcriptionRequestRunRef=useRef(0);
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
@@ -413,8 +414,8 @@ export default function GabrooScreen(){
    setTranscriptionRecording(true);
   }catch(reason){
    await discardTranscriptionAudio();
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
-  }finally{transcriptionOperationRef.current=false;setTranscriptionBusy(false);}
+   if(canUpdateVoiceCaptureUI())setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
+  }finally{transcriptionOperationRef.current=false;if(canUpdateVoiceCaptureUI())setTranscriptionBusy(false);}
  };
  const stopTranscriptionCapture=async()=>{
   const recording=transcriptionRecordingRef.current;
@@ -439,10 +440,10 @@ export default function GabrooScreen(){
    }
   }catch(reason){
    await discardTranscriptionAudio();
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
+   if(canUpdateVoiceCaptureUI())setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
-   transcriptionOperationRef.current=false;setTranscriptionBusy(false);
+   transcriptionOperationRef.current=false;if(canUpdateVoiceCaptureUI())setTranscriptionBusy(false);
   }
  };
  const reviewAndTranscribe=async()=>{
@@ -538,12 +539,14 @@ export default function GabrooScreen(){
    if(recording){
     try{await recording.stopAndUnloadAsync();const uri=recording.getURI();if(uri)await FileSystem.deleteAsync(uri,{idempotent:true});}catch{}
    }
-   setVoiceSessionState("error");
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not start the microphone test.");
+   if(canUpdateVoiceCaptureUI()){
+    setVoiceSessionState("error");
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not start the microphone test.");
+   }
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   }finally{
    recordingOperationRef.current=false;
-   setRecordingBusy(false);
+   if(canUpdateVoiceCaptureUI())setRecordingBusy(false);
    if((!appIsActiveRef.current||!activeConversationRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
   }
  };
@@ -566,13 +569,15 @@ export default function GabrooScreen(){
   }catch(reason){
    recordingRef.current=null;
    setRecordingActive(false);
-   setVoiceSessionState("error");
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not safely finish and discard the recording. Please check device storage.");
+   if(canUpdateVoiceCaptureUI()){
+    setVoiceSessionState("error");
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not safely finish and discard the recording. Please check device storage.");
+   }
   }finally{
    if(uri&&!deleted)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
    recordingOperationRef.current=false;
-   setRecordingBusy(false);
+   if(canUpdateVoiceCaptureUI())setRecordingBusy(false);
   }
  };
  useEffect(()=>{
