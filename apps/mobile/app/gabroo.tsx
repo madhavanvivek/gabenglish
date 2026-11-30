@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {canStartGabrooRecognitionUpload,confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {canStartGabrooRecognitionUpload,canSubmitGabrooReviewedTranscript,confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -500,7 +500,8 @@ export default function GabrooScreen(){
   setSpeechNotice("Transcription cancelled. Your recording remains on this device; you can try again or discard it.");
  };
  const sendReviewedTranscript=async()=>{
-  if(!active||!transcript||!reviewedTranscript.trim()||busy||!screenFocusedRef.current||!activeConversationRef.current)return;
+  if(!canSubmitGabrooReviewedTranscript({hasTranscript:!!transcript,reviewedText:reviewedTranscript,conversationActive:!!active&&activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current}))return;
+  reviewedTranscriptSendRef.current=true;
   const run=conversationActionRunRef.current;
   const conversationId=active.id;
   const controller=new AbortController();requestControllerRef.current=controller;
@@ -517,6 +518,7 @@ export default function GabrooScreen(){
    if(isCurrent()){setStreamingReply("");if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
   }finally{
    if(requestControllerRef.current===controller)requestControllerRef.current=null;
+   reviewedTranscriptSendRef.current=false;
    if(run===conversationActionRunRef.current)setBusy(false);
   }
  };
@@ -708,7 +710,7 @@ export default function GabrooScreen(){
         {transcript.confidence!==undefined?<Text style={s.transcriptMetaText}>Recognition confidence: {Math.round(transcript.confidence*100)}% · This estimates transcription certainty, not pronunciation quality.</Text>:<Text style={s.transcriptMetaText}>Recognition confidence was not supplied by the provider. Please check the transcript carefully.</Text>}
        </View>
        <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy} style={s.input} placeholder="Your recognised words…"/>
-       <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
+       <Pressable disabled={!canSubmitGabrooReviewedTranscript({hasTranscript:!!transcript,reviewedText:reviewedTranscript,conversationActive:!!active&&activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current})} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,!canSubmitGabrooReviewedTranscript({hasTranscript:!!transcript,reviewedText:reviewedTranscript,conversationActive:!!active&&activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current})&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
        <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
       </View>:null}
      </View>:null}
