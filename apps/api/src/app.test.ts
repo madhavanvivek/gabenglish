@@ -170,6 +170,39 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+
+ it("rejects unsupported recognition languages before provider invocation",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:vi.fn(async (_input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>({text:"hello",languageDetected:"en" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true","x-gabroo-language":"fr-FR"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(400);
+  expect(r.json().error.code).toBe("INVALID_AUDIO");
+  expect(provider.transcribe).not.toHaveBeenCalled();
+  await app.close();
+ });
+
+ it("rejects empty audio before provider invocation",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider={transcribe:vi.fn(async (_input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>({text:"hello",languageDetected:"en" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,provider);
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true"},payload:Buffer.alloc(0)});
+  expect(r.statusCode).toBe(400);
+  expect(r.json().error.code).toBe("INVALID_AUDIO");
+  expect(provider.transcribe).not.toHaveBeenCalled();
+  await app.close();
+ });
+
+ it("returns provider unavailable without processing audio when no recognition provider is configured",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,recognitionPool(true));
+  const r=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),"content-type":"audio/mp4","x-gabroo-consent":"true"},payload:Buffer.from([1,2,3])});
+  expect(r.statusCode).toBe(503);
+  expect(r.json().error.code).toBe("PROVIDER_UNAVAILABLE");
+  expect(r.json().error.message).toContain("recording was not processed");
+  await app.close();
+ });
+
  it("returns only the learner's selected learning direction from the paid catalog",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const queries:Array<{sql:string;values:unknown[]|undefined}>=[];
