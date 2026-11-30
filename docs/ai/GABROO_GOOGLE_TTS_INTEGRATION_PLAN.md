@@ -245,10 +245,22 @@ Validation: the numeric SSML change passed API and mobile CI (run `46435346211`)
 
 The mobile PCM normalizer now uses a windowed-sinc low-pass resampler when converting native microphone audio to the 16 kHz mono PCM transport format. Its cutoff is derived from the source/target sample-rate ratio, with a finite Hamming-windowed kernel and edge normalization. This reduces out-of-band energy folding into the audible passband during downsampling; it does not replace device-level audio quality testing.
 
-A regression test synthesizes a 1 kHz passband tone and a 12 kHz stopband tone at 48 kHz, then verifies that the stopband RMS is strongly attenuated after conversion. The test is part of the mobile unit suite. CI run `46439404996` is in progress; physical Android microphone QA remains pending.
+A regression test synthesizes a 1 kHz passband tone and a 12 kHz stopband tone at 48 kHz, then verifies that the stopband RMS is strongly attenuated after conversion. The test is part of the mobile unit suite. The first implementation exposed three existing PCM expectations at the native 16 kHz rate; a follow-up fix bypasses filtering at the target sample rate to preserve those samples exactly. The corrected implementation passed API and mobile CI, including Android production bundle export, on run `46439551202`. Physical Android microphone QA remains pending.
 
 ### Native-to-realtime pipeline integration coverage (2026-11-30)
 
 Added `apps/mobile/src/gabroo-native-audio-pipeline.test.ts` to exercise the native PCM callback through the Expo AudioStream structural adapter, foreground/consent capture controller, PCM normalization, 100 ms framing, bounded realtime sender, and turn completion after sender drain. A second test verifies callbacks are not forwarded before capture starts and that backgrounding stops capture and closes the sender.
 
 This is a simulated integration test, not proof of a live microphone integration in `app/gabroo.tsx`. The current screen still uses its existing `expo-av` local-recording path; the mobile package does not yet include the Expo AudioStream runtime dependency or hook. Do not mark live realtime voice as complete until the SDK version/API is selected, the hook is connected to the screen and WebSocket transport, and physical-device QA passes. CI run `46441170400` is validating the integration test and Android bundle.
+### Expo AudioStream SDK compatibility decision (2026-11-30)
+
+The app currently targets Expo SDK 53 (`expo: ~53.0.0`, React Native `0.79.2`) and its learner screen still uses `expo-av` for local recording and speech playback. Expo's SDK 53 release notes announce the stable `expo-audio` package and recommend migration from `expo-av`, but they do not announce the real-time PCM stream hook. Expo's current package changelog identifies `useAudioStream` support for real-time audio stream buffers as a feature added in SDK 56 (change #44902). The current Audio docs describe `useAudioStream`, `AudioStreamResult`, PCM callback buffers, and the stream start/stop lifecycle.
+
+Sources:
+- Expo SDK 53 release notes: https://expo.dev/changelog/sdk-53
+- Expo Audio changelog (SDK 56 feature entry): https://github.com/expo/expo/blob/main/packages/expo-audio/CHANGELOG.md
+- Expo Audio API reference: https://docs.expo.dev/versions/latest/sdk/audio/
+
+Decision: do not import `useAudioStream` into the SDK 53 app or add an unverified latest `expo-audio` version. The existing adapter deliberately uses a structural type and remains SDK-independent. Keep the current local microphone test behavior intact while preparing a separate Expo SDK upgrade spike. That spike must select a supported target SDK/package version, run Expo Doctor, resolve all SDK-aligned native package versions, build Android and iOS development binaries, and run the existing app/recording regression suite before the real-time hook is connected to `app/gabroo.tsx`.
+
+A custom native audio module is an alternative, but would add native maintenance and platform-specific QA. Prefer the Expo-supported stream API after a staged SDK upgrade unless the upgrade is blocked by a verified compatibility issue. No package or SDK upgrade is included in this commit. The realtime pipeline test is simulated and must not be represented as live microphone capture.
