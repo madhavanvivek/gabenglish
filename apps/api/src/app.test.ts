@@ -523,4 +523,55 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+
+ it("reports cloud speech availability only to an authenticated paid learner",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider:GabrooSpeechSynthesisProvider={synthesize:vi.fn(async()=>({audio:new Uint8Array([1]),mimeType:"audio/mpeg" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,undefined,provider);
+  const unauthenticated=await app.inject({method:"GET",url:"/api/v1/gabroo/speech/status"});
+  expect(unauthenticated.statusCode).toBe(401);
+  const paid=await app.inject({method:"GET",url:"/api/v1/gabroo/speech/status",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(paid.statusCode).toBe(200);
+  expect(paid.json()).toEqual({available:true,supported_languages:["ml-IN","en-IN"],supported_audio_encodings:["MP3","OGG_OPUS","LINEAR16"]});
+  await app.close();
+ });
+
+ it("does not expose cloud speech status to a free learner",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider:GabrooSpeechSynthesisProvider={synthesize:vi.fn(async()=>({audio:new Uint8Array([1]),mimeType:"audio/mpeg" as const}))};
+  const app=await buildApp(config,async()=>true,recognitionPool(false),undefined,undefined,undefined,provider);
+  const response=await app.inject({method:"GET",url:"/api/v1/gabroo/speech/status",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(403);
+  expect(response.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+  await app.close();
+ });
+
+ it("fails closed when cloud speech is not configured",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,recognitionPool(true));
+  const response=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/speech",
+   headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+   payload:{text:"Hello Gabroo",language:"en-IN",speakingRate:1}
+  });
+  expect(response.statusCode).toBe(503);
+  expect(response.json().error.code).toBe("PROVIDER_UNAVAILABLE");
+  await app.close();
+ });
+
+ it("does not leak upstream speech provider errors to the learner",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const provider:GabrooSpeechSynthesisProvider={synthesize:vi.fn(async()=>{throw new Error("private Google credential detail");})};
+  const app=await buildApp(config,async()=>true,recognitionPool(true),undefined,undefined,undefined,provider);
+  const response=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/speech",
+   headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+   payload:{text:"Hello Gabroo",language:"en-IN",speakingRate:1}
+  });
+  expect(response.statusCode).toBe(503);
+  expect(response.json().error.code).toBe("PROVIDER_FAILED");
+  expect(response.json().error.message).not.toContain("private Google credential detail");
+  await app.close();
+ });
+
 });
