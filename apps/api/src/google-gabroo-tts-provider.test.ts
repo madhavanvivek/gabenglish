@@ -1,8 +1,8 @@
 import {describe,expect,it,vi} from "vitest";
 import {createGoogleCloudGabrooTtsProvider,type GoogleTextToSpeechClient} from "./google-gabroo-tts-provider.js";
 
-function makeCall(response:{audioContent?:Uint8Array|null}){
- let resolve!:(value:[{audioContent?:Uint8Array|null}])=>void;
+function makeCall(response:{audioContent?:Uint8Array|string|null}){
+ let resolve!:(value:[{audioContent?:Uint8Array|string|null}])=>void;
  const promise= new Promise<[typeof response]>(r=>{resolve=r;}) as Promise<[typeof response]>&{cancel?:()=>void};
  const cancel=vi.fn();
  promise.cancel=cancel;
@@ -46,6 +46,14 @@ describe("Google Cloud Gabroo TTS adapter",()=>{
   expect(call.cancel).toHaveBeenCalledTimes(1);
   call.resolve([{audioContent:new Uint8Array([1])}]);
   await expect(pending).rejects.toThrow("cancelled");
+ });
+ it("decodes base64 audio returned by the Google SDK",async()=>{
+  const call=makeCall({audioContent:"AQIDBA=="});
+  const client={synthesizeSpeech:vi.fn(()=>call.promise)} as unknown as GoogleTextToSpeechClient;
+  const provider=createGoogleCloudGabrooTtsProvider({client});
+  call.resolve([{audioContent:"AQIDBA=="}]);
+  const result=await provider.synthesize({text:"Hello",language:"en-IN",speakingRate:1,audioEncoding:"MP3",signal:new AbortController().signal});
+  expect([...result.audio]).toEqual([1,2,3,4]);
  });
  it("rejects empty audio from Google",async()=>{
   const call=makeCall({audioContent:new Uint8Array()});
