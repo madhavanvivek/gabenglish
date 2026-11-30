@@ -121,4 +121,8 @@ describe("Gabroo recognition request lifecycle guard",()=>{
  ] as const)("rejects a late response after %s",(_reason,change)=>{
   expect(isGabrooRecognitionRequestCurrent({...current,...change})).toBe(false);
  });
+ it("rejects the in-flight response after the learner manually cancels the upload",()=>{
+  const cancelledRun={...current,currentRun:current.currentRun+1};
+  expect(isGabrooRecognitionRequestCurrent(cancelledRun)).toBe(false);
+ });
 });
