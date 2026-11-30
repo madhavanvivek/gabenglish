@@ -171,3 +171,21 @@ export async function playGabrooSpeechSegments(
  }
  return completed;
 }
+
+/**
+ * A permission prompt may resolve after navigation, backgrounding, or consent
+ * withdrawal. Only its original, still-current foreground request may update
+ * the Gabroo voice-session state.
+ */
+export function isGabrooPermissionRequestCurrent(input:{
+ requestRun:number;
+ currentRun:number;
+ appActive:boolean;
+ screenFocused:boolean;
+ consentGranted:boolean;
+}):boolean{
+ return input.requestRun===input.currentRun
+  &&input.appActive
+  &&input.screenFocused
+  &&input.consentGranted;
+}
