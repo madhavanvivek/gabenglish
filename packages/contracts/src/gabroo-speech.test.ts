@@ -143,3 +143,21 @@ describe("Gabroo recognition upload consent gate",()=>{
   expect(canStartGabrooRecognitionUpload({...ready,...change})).toBe(false);
  });
 });
+
+import {canSubmitGabrooReviewedTranscript} from "./gabroo-speech.js";
+
+describe("Gabroo reviewed transcript submission gate",()=>{
+ const ready={hasTranscript:true,reviewedText:"  Hello Gabroo  ",conversationActive:true,screenFocused:true,sendInProgress:false};
+ it("allows an explicitly reviewed transcript in the active foreground conversation",()=>{
+  expect(canSubmitGabrooReviewedTranscript(ready)).toBe(true);
+ });
+ it.each([
+  ["no recognised transcript",{hasTranscript:false}],
+  ["blank learner-edited text",{reviewedText:"  \n "}],
+  ["conversation inactive",{conversationActive:false}],
+  ["screen not focused",{screenFocused:false}],
+  ["another send is in progress",{sendInProgress:true}]
+ ] as const)("blocks submission when %s",(_reason,change)=>{
+  expect(canSubmitGabrooReviewedTranscript({...ready,...change})).toBe(false);
+ });
+});
