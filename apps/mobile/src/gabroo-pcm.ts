@@ -89,7 +89,9 @@ export function normalizeGabrooPcm16Mono(input: GabrooNativeAudioBuffer): Uint8A
       weighted += source[tap] * weight;
       weightTotal += weight;
     }
-    const sample = weightTotal === 0 ? 0 : weighted / weightTotal;
+    const sample = input.sampleRate === GABROO_PCM_SAMPLE_RATE
+      ? source[index]
+      : weightTotal === 0 ? 0 : weighted / weightTotal;
     const pcm = sample < 0
       ? Math.round(sample * 32_768)
       : Math.round(sample * 32_767);
