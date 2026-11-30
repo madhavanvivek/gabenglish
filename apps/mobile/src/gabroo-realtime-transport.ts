@@ -108,6 +108,8 @@ export function connectGabrooRealtimeSocket(input:{
    activeTurnId=undefined;
   },
   stop(){
+   // A repeated UI stop tap or a late stop after server closure is harmless.
+   if(!sessionAccepted||socket.readyState!==WebSocket.OPEN)return;
    sendControl({type:"session.stop"});
    // Revoke local send permission immediately; do not allow a new turn to race
    // the server's terminal session.closed acknowledgement.
