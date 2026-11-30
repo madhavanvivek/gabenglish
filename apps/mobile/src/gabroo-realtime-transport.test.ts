@@ -184,6 +184,9 @@ describe("Gabroo realtime mobile transport helpers",()=>{
   const types=sent.map(value=>JSON.parse(value).type);
   expect(types).toContain("tutor.interrupt");
   expect(types).not.toContain("turn.end");
+  expect(connection.socket.readyState).toBe(1);
+  connection.startTurn("turn-after-interrupt",{codec:"pcm_s16le",sample_rate_hz:16000,channels:1});
+  expect(sent.map(value=>JSON.parse(value).type)).toEqual(["turn.start","tutor.interrupt","turn.start"]);
   connection.close();
  });
 
