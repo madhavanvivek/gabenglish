@@ -15,8 +15,8 @@ export type GabrooNativeAudioBuffer = {
  * Convert a native interleaved PCM buffer into the server's required
  * 16 kHz, mono, signed 16-bit little-endian PCM format.
  *
- * Resampling is linear and intentionally isolated here so the eventual
- * native capture adapter can be tested without a microphone or device.
+ * Downsampling uses a windowed-sinc low-pass filter and is intentionally
+ * isolated here so the native capture adapter can be tested without a device.
  */
 export function normalizeGabrooPcm16Mono(input: GabrooNativeAudioBuffer): Uint8Array {
   if (!(input.data instanceof ArrayBuffer) || input.data.byteLength === 0) {
