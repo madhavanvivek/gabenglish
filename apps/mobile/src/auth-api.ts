@@ -451,16 +451,7 @@ export async function getGabrooTtsStatus():Promise<GabrooTtsStatus>{
  const encodings=Array.isArray(value.supported_audio_encodings)?value.supported_audio_encodings.filter((x):x is "MP3"|"OGG_OPUS"|"LINEAR16"=>x==="MP3"||x==="OGG_OPUS"||x==="LINEAR16"):[];
  return {available:value.available===true,supported_languages:languages,supported_audio_encodings:encodings};
 }
-function bytesToBase64(bytes:Uint8Array){
- const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
- let output="";
- for(let i=0;i<bytes.length;i+=3){
-  const a=bytes[i],hasB=i+1<bytes.length,hasC=i+2<bytes.length;
-  const b=hasB?bytes[i+1]:0,c=hasC?bytes[i+2]:0;
-  output+=alphabet[a>>2]+alphabet[((a&3)<<4)|(b>>4)]+(hasB?alphabet[((b&15)<<2)|(c>>6)]:"=")+(hasC?alphabet[c&63]:"=");
- }
- return output;
-}
+import {gabrooAudioBytesToBase64} from "./gabroo-tts-audio.js";
 export async function downloadGabrooSpeech(input:{text:string;language:"ml-IN"|"en-IN";speakingRate:number;signal?:AbortSignal}):Promise<string>{
  const cache=FileSystem.cacheDirectory;
  if(!cache)throw new AuthApiError("Temporary audio storage is unavailable on this device.");
@@ -483,10 +474,11 @@ export async function downloadGabrooSpeech(input:{text:string;language:"ml-IN"|"
     const message=typeof payload==="object"&&payload!==null&&"error" in payload&&typeof payload.error==="object"&&payload.error!==null&&"message" in payload.error&&typeof payload.error.message==="string"?payload.error.message:`Gabroo speech could not be generated (${response.status}).`;
     throw new AuthApiError(message,response.status);
    }
+   if(!(response.headers.get("content-type")??"").toLowerCase().startsWith("audio/mpeg"))throw new AuthApiError("Gabroo returned an unexpected audio format.",502);
    const bytes=new Uint8Array(await response.arrayBuffer());
    if(input.signal?.aborted)throw new AuthApiError("Speech playback was cancelled.");
    if(bytes.byteLength===0||bytes.byteLength>10*1024*1024)throw new AuthApiError("Gabroo returned an invalid audio file.");
-   await FileSystem.writeAsStringAsync(uri,bytesToBase64(bytes),{encoding:FileSystem.EncodingType.Base64});
+   await FileSystem.writeAsStringAsync(uri,gabrooAudioBytesToBase64(bytes),{encoding:FileSystem.EncodingType.Base64});
    return uri;
   }catch(error){
    if(error instanceof AuthApiError)throw error;
