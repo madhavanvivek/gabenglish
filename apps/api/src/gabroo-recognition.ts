@@ -14,6 +14,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
+import {createGabrooRecognitionRequestLifecycle} from "./gabroo-recognition-lifecycle.js";
 
 function sendError(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
@@ -83,18 +84,14 @@ export async function registerGabrooRecognitionRoutes(
    return sendError(reply,request.id,413,"AUDIO_TOO_LARGE","The audio recording exceeds the 10 MB limit.");
   }
 
-  const controller=new AbortController();
-  const onAborted=()=>controller.abort();
-  const onResponseClosed=()=>{if(!reply.raw.writableEnded)controller.abort();};
-  request.raw.once("aborted",onAborted);
-  reply.raw.once("close",onResponseClosed);
+  const lifecycle=createGabrooRecognitionRequestLifecycle(request.raw,reply.raw);
   try{
    const transcript=await recognizeGabrooAudio({
     audio:new Uint8Array(body.buffer,body.byteOffset,body.byteLength),
     metadata:{mimeType:mimeType as typeof GABROO_AUDIO_MIME_TYPES[number],sizeBytes:body.byteLength,language:language.data},
     consentGranted:true,
     provider,
-    signal:controller.signal
+    signal:lifecycle.signal
    });
    return gabrooRecognitionResponseSchema.parse({transcript,review_required:true,request_id:request.id});
   }catch(error){
@@ -113,8 +110,7 @@ export async function registerGabrooRecognitionRoutes(
    request.log.error({request_id:request.id},"Gabroo recognition request failed");
    return sendError(reply,request.id,503,"PROVIDER_FAILED","Speech recognition is temporarily unavailable. Please try again.");
   }finally{
-   request.raw.removeListener("aborted",onAborted);
-   reply.raw.removeListener("close",onResponseClosed);
+   lifecycle.cleanup();
   }
  });
 }
