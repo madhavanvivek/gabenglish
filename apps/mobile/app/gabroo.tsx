@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,isGabrooRecognitionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -450,21 +450,28 @@ export default function GabrooScreen(){
   const uri=transcriptionUriRef.current;
   if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
   const run=++transcriptionRequestRunRef.current;
+  const isCurrent=()=>isGabrooRecognitionRequestCurrent({
+   requestRun:run,
+   currentRun:transcriptionRequestRunRef.current,
+   appActive:appIsActiveRef.current,
+   screenFocused:screenFocusedRef.current,
+   conversationActive:activeConversationRef.current
+  });
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
    const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true});
-   if(run!==transcriptionRequestRunRef.current||!appIsActiveRef.current||!screenFocusedRef.current)return;
+   if(!isCurrent())return;
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setTranscriptionConsent(false);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
-   if(run!==transcriptionRequestRunRef.current||!appIsActiveRef.current||!screenFocusedRef.current)return;
+   if(!isCurrent())return;
    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
    await discardTranscriptionAudio();
   }finally{
-   if(run===transcriptionRequestRunRef.current)setTranscriptionBusy(false);
+   if(isCurrent())setTranscriptionBusy(false);
   }
  };
  const sendReviewedTranscript=async()=>{
