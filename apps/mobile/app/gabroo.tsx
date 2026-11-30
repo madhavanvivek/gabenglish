@@ -179,6 +179,10 @@ export default function GabrooScreen(){
   speechRunRef.current+=1;
   void Speech.stop();
   setSpeakingMessageId(null);
+  // Recording/transcription consent is per capture, not a blanket future grant.
+  // Require a fresh affirmative action in the next conversation.
+  setVoiceCaptureConsent(false);
+  setTranscriptionConsent(false);
   if(!transcriptionOperationRef.current)void discardTranscriptionAudio();
   if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
   setActive(null);setMessages([]);setIncludeVocabularySupport(false);
