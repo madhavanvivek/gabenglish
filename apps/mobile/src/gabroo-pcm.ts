@@ -65,16 +65,35 @@ export function normalizeGabrooPcm16Mono(input: GabrooNativeAudioBuffer): Uint8A
   const output = new Uint8Array(targetFrames * 2);
   const outputView = new DataView(output.buffer);
 
+  // Windowed-sinc low-pass resampling suppresses frequencies above the
+  // target Nyquist limit before downsampling (linear interpolation aliases them).
+  const radius = 16;
+  const cutoff = 0.5 * Math.min(1, GABROO_PCM_SAMPLE_RATE / input.sampleRate) * 0.9;
+  const sinc = (value:number) => {
+    if (Math.abs(value) < 1e-8) return 1;
+    const angle = Math.PI * value;
+    return Math.sin(angle) / angle;
+  };
   for (let index = 0; index < targetFrames; index += 1) {
     const sourcePosition = index * input.sampleRate / GABROO_PCM_SAMPLE_RATE;
-    const left = Math.min(Math.floor(sourcePosition), sourceFrames - 1);
-    const right = Math.min(left + 1, sourceFrames - 1);
-    const fraction = Math.min(1, sourcePosition - left);
-    const sample = source[left] + (source[right] - source[left]) * fraction;
+    const center = Math.floor(sourcePosition);
+    let weighted = 0;
+    let weightTotal = 0;
+    for (let tap = center - radius + 1; tap <= center + radius; tap += 1) {
+      if (tap < 0 || tap >= sourceFrames) continue;
+      const distance = sourcePosition - tap;
+      const normalizedDistance = distance / radius;
+      if (Math.abs(normalizedDistance) >= 1) continue;
+      const window = 0.54 + 0.46 * Math.cos(Math.PI * normalizedDistance);
+      const weight = 2 * cutoff * sinc(2 * cutoff * distance) * window;
+      weighted += source[tap] * weight;
+      weightTotal += weight;
+    }
+    const sample = weightTotal === 0 ? 0 : weighted / weightTotal;
     const pcm = sample < 0
       ? Math.round(sample * 32_768)
       : Math.round(sample * 32_767);
-    outputView.setInt16(index * 2, pcm, true);
+    outputView.setInt16(index * 2, Math.max(-32768,Math.min(32767,pcm)), true);
   }
 
   return output;
