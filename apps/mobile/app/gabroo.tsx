@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooPermissionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,isGabrooCaptureUiCurrent,isGabrooPermissionRequestCurrent,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -102,7 +102,7 @@ export default function GabrooScreen(){
  const appIsActiveRef=useRef(true);
  const screenFocusedRef=useRef(false);
  const activeConversationRef=useRef(false);
- const canUpdateVoiceCaptureUI=()=>appIsActiveRef.current&&screenFocusedRef.current&&activeConversationRef.current;
+ const canUpdateVoiceCaptureUI=()=>isGabrooCaptureUiCurrent({appActive:appIsActiveRef.current,screenFocused:screenFocusedRef.current,conversationActive:activeConversationRef.current});
  const transcriptionRequestRunRef=useRef(0);
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);

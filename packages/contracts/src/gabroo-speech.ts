@@ -189,3 +189,17 @@ export function isGabrooPermissionRequestCurrent(input:{
   &&input.screenFocused
   &&input.consentGranted;
 }
+
+
+/**
+ * Capture-operation UI updates are valid only while Gabroo is foregrounded,
+ * focused, and attached to an active conversation. Cleanup itself must not
+ * depend on this predicate.
+ */
+export function isGabrooCaptureUiCurrent(input:{
+ appActive:boolean;
+ screenFocused:boolean;
+ conversationActive:boolean;
+}):boolean{
+ return input.appActive&&input.screenFocused&&input.conversationActive;
+}

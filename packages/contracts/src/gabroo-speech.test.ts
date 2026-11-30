@@ -87,3 +87,20 @@ describe("Gabroo segmented speech cancellation",()=>{
   expect(speak).toHaveBeenCalledOnce();
  });
 });
+
+
+import {isGabrooCaptureUiCurrent} from "./gabroo-speech.js";
+
+describe("Gabroo capture UI lifecycle guard",()=>{
+ const current={appActive:true,screenFocused:true,conversationActive:true};
+ it("allows capture UI updates for the active foreground conversation",()=>{
+  expect(isGabrooCaptureUiCurrent(current)).toBe(true);
+ });
+ it.each([
+  ["backgrounded app",{appActive:false}],
+  ["blurred route",{screenFocused:false}],
+  ["inactive conversation",{conversationActive:false}]
+ ] as const)("rejects capture UI updates after %s",(_reason,change)=>{
+  expect(isGabrooCaptureUiCurrent({...current,...change})).toBe(false);
+ });
+});
