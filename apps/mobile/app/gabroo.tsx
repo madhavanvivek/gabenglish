@@ -94,6 +94,7 @@ export default function GabrooScreen(){
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const requestControllerRef=useRef<AbortController|null>(null);
+ const reviewedTranscriptSendRef=useRef(false);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -252,7 +253,7 @@ export default function GabrooScreen(){
   setMode(next);
   if(!active)return;
   const run=conversationActionRunRef.current;
-  const conversationId=active.id;
+  const conversationId=activeConversation.id;
   setBusy(true);setError("");
   try{
    const result=await updateGabrooConversation(conversationId,{mode:next});
@@ -500,7 +501,10 @@ export default function GabrooScreen(){
   setSpeechNotice("Transcription cancelled. Your recording remains on this device; you can try again or discard it.");
  };
  const sendReviewedTranscript=async()=>{
-  if(!canSubmitGabrooReviewedTranscript({hasTranscript:!!transcript,reviewedText:reviewedTranscript,conversationActive:!!active&&activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current}))return;
+  const activeConversation=active;
+  const providerTranscript=transcript;
+  if(!activeConversation||!providerTranscript)return;
+  if(!canSubmitGabrooReviewedTranscript({hasTranscript:true,reviewedText:reviewedTranscript,conversationActive:activeConversationRef.current,screenFocused:screenFocusedRef.current,sendInProgress:busy||reviewedTranscriptSendRef.current}))return;
   reviewedTranscriptSendRef.current=true;
   const run=conversationActionRunRef.current;
   const conversationId=active.id;
@@ -508,7 +512,7 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   const isCurrent=()=>run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current&&active?.id===conversationId;
   try{
-   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
+   const confirmed=confirmGabrooTranscript({providerTranscript,reviewedText:reviewedTranscript,confirmed:true});
    setStreamingReply("");
    const result=await sendGabrooMessageStream(conversationId,confirmed.text,controller.signal,fragment=>{if(isCurrent())setStreamingReply(current=>current+fragment);});
    if(!isCurrent())return;
