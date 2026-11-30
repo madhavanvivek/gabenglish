@@ -5,6 +5,7 @@ import {
  GABROO_SPEECH_RATE_MIN,
  applyGabrooSpeechRate,
  gabrooSpeechRateSchema,
+ playGabrooSpeechSegments,
  type GabrooAudioPlayback
 } from "./gabroo-speech.js";
 
@@ -59,5 +60,30 @@ describe("Gabroo microphone permission request guard",()=>{
   ["withdrawn in-app consent",{consentGranted:false}]
  ] as const)("rejects a stale request after %s",(_reason,change)=>{
   expect(isGabrooPermissionRequestCurrent({...current,...change})).toBe(false);
+ });
+});
+
+
+describe("Gabroo segmented speech cancellation",()=>{
+ const segments=[
+  {text:"ഹലോ",language:"ml" as const},
+  {text:"hello",language:"en" as const},
+  {text:"സുഖമാണോ",language:"ml" as const}
+ ];
+ it("stops before starting playback when the run is already stale",async()=>{
+  const speak=vi.fn(async()=>undefined);
+  await expect(playGabrooSpeechSegments(segments,{speak},1,()=>true)).resolves.toBe(0);
+  expect(speak).not.toHaveBeenCalled();
+ });
+ it("finishes the current segment but does not start another after cancellation",async()=>{
+  let cancelled=false;
+  const spoken:string[]=[];
+  const speak=vi.fn(async(segment:{text:string})=>{
+   spoken.push(segment.text);
+   cancelled=true;
+  });
+  await expect(playGabrooSpeechSegments(segments,{speak},1,()=>cancelled)).resolves.toBe(1);
+  expect(spoken).toEqual(["ഹലോ"]);
+  expect(speak).toHaveBeenCalledOnce();
  });
 });
