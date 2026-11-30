@@ -494,6 +494,19 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+ it("requires verified learner authentication and an active subscription for speech synthesis",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const synthesize=vi.fn(async (_input:Parameters<GabrooSpeechSynthesisProvider["synthesize"]>[0])=>({audio:new Uint8Array([1]),mimeType:"audio/mpeg" as const}));
+  const provider:GabrooSpeechSynthesisProvider={synthesize};
+  const app=await buildApp(config,async()=>true,recognitionPool(false),undefined,undefined,undefined,provider);
+  const unauthenticated=await app.inject({method:"POST",url:"/api/v1/gabroo/speech",payload:{text:"Hello",language:"en-IN"}});
+  expect(unauthenticated.statusCode).toBe(401);
+  const unsubscribed=await app.inject({method:"POST",url:"/api/v1/gabroo/speech",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{text:"Hello",language:"en-IN"}});
+  expect(unsubscribed.statusCode).toBe(403);
+  expect(synthesize).not.toHaveBeenCalled();
+  await app.close();
+ });
+
  it("rejects invalid speech requests before invoking the provider",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const synthesize=vi.fn(async()=>({audio:new Uint8Array([1]),mimeType:"audio/mpeg" as const}));
