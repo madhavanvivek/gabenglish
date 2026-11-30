@@ -449,7 +449,7 @@ export async function getGabrooTtsStatus():Promise<GabrooTtsStatus>{
  const value=payload as Record<string,unknown>;
  const languages=Array.isArray(value.supported_languages)?value.supported_languages.filter((x):x is "ml-IN"|"en-IN"=>x==="ml-IN"||x==="en-IN"):[];
  const encodings=Array.isArray(value.supported_audio_encodings)?value.supported_audio_encodings.filter((x):x is "MP3"|"OGG_OPUS"|"LINEAR16"=>x==="MP3"||x==="OGG_OPUS"||x==="LINEAR16"):[];
- return {available:value.available,supported_languages:languages,supported_audio_encodings:encodings};
+ return {available:value.available===true,supported_languages:languages,supported_audio_encodings:encodings};
 }
 function bytesToBase64(bytes:Uint8Array){
  const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
