@@ -90,15 +90,17 @@ export function connectGabrooRealtimeSocket(input:{
    if(socket.readyState!==WebSocket.OPEN||!sessionAccepted)throw new Error("Gabroo realtime session is not ready to finish audio.");
    try{
     await sender.finish();
-    // An interrupt or terminal event may arrive while the sender drains. Recheck
-    // ownership after the await so a stale completion cannot end a newer turn.
-    if(activeTurnId!==turnId)throw new Error("This Gabroo voice turn is no longer active.");
-    sendControl({type:"turn.end",turn_id:turnId});
    }catch(error){
-    // Do not tell the server that a turn is complete if accepted audio was lost.
+    // A failed drain means accepted audio may be missing; retire this socket so
+    // the server cannot mistake a partial turn for a complete learner utterance.
     try{socket.close(1011,"audio_drain_failed");}catch{}
     throw error;
    }
+   // Interruption/terminal events are expected cancellation paths, not transport
+   // failures. Recheck ownership after draining so stale completion cannot end
+   // a newer turn, while preserving the still-usable session socket.
+   if(activeTurnId!==turnId)throw new Error("This Gabroo voice turn is no longer active.");
+   sendControl({type:"turn.end",turn_id:turnId});
   },
   interrupt(turnId:string){
    if(activeTurnId!==turnId)return;
