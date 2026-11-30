@@ -129,6 +129,8 @@ export default function GabrooScreen(){
   return ()=>{
    screenFocusedRef.current=false;
    activeConversationRef.current=false;
+   setVoiceCaptureConsent(false);
+   setTranscriptionConsent(false);
    transcriptionRequestRunRef.current+=1;
    setTranscriptionBusy(false);
    requestControllerRef.current?.abort();
@@ -179,6 +181,10 @@ export default function GabrooScreen(){
   speechRunRef.current+=1;
   void Speech.stop();
   setSpeakingMessageId(null);
+  // Recording/transcription consent is per capture, not a blanket future grant.
+  // Require a fresh affirmative action in the next conversation.
+  setVoiceCaptureConsent(false);
+  setTranscriptionConsent(false);
   if(!transcriptionOperationRef.current)void discardTranscriptionAudio();
   if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
   setActive(null);setMessages([]);setIncludeVocabularySupport(false);
@@ -467,6 +473,9 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    // Backgrounding discards any pending capture; its capture-specific consent expires too.
+    setVoiceCaptureConsent(false);
+    setTranscriptionConsent(false);
     transcriptionRequestRunRef.current+=1;
     setTranscriptionBusy(false);
     speechRunRef.current+=1;
