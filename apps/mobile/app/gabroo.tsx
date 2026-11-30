@@ -367,7 +367,6 @@ export default function GabrooScreen(){
   await new Promise<void>((resolve,reject)=>{
    sound.setOnPlaybackStatusUpdate(status=>{
     if(!status.isLoaded)return;
-    if(status.error){reject(new Error(status.error));return;}
     if(status.didJustFinish)resolve();
    });
    void sound.playAsync().catch(reject);
