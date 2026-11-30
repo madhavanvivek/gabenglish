@@ -126,3 +126,20 @@ describe("Gabroo recognition request lifecycle guard",()=>{
   expect(isGabrooRecognitionRequestCurrent(cancelledRun)).toBe(false);
  });
 });
+
+import {canStartGabrooRecognitionUpload} from "./gabroo-speech.js";
+
+describe("Gabroo recognition upload consent gate",()=>{
+ const ready={hasLocalRecording:true,consentGranted:true,providerAvailable:true,uploadInProgress:false};
+ it("allows a learner-consented upload when a local recording and provider are ready",()=>{
+  expect(canStartGabrooRecognitionUpload(ready)).toBe(true);
+ });
+ it.each([
+  ["no local recording",{hasLocalRecording:false}],
+  ["consent withdrawn after a failed attempt",{consentGranted:false}],
+  ["provider unavailable",{providerAvailable:false}],
+  ["another upload is already in progress",{uploadInProgress:true}]
+ ] as const)("blocks upload when %s",(_reason,change)=>{
+  expect(canStartGabrooRecognitionUpload({...ready,...change})).toBe(false);
+ });
+});
