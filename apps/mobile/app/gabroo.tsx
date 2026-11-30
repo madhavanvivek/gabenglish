@@ -106,6 +106,7 @@ export default function GabrooScreen(){
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
  const screenLoadRunRef=useRef(0);
+ const conversationActionRunRef=useRef(0);
  const load=useCallback(async()=>{
   const run=++screenLoadRunRef.current;
   const isCurrent=()=>run===screenLoadRunRef.current&&screenFocusedRef.current;
@@ -154,6 +155,7 @@ export default function GabrooScreen(){
   return ()=>{
    screenFocusedRef.current=false;
    screenLoadRunRef.current+=1;
+   conversationActionRunRef.current+=1;
    voicePermissionRequestRunRef.current+=1;
    setVoicePermissionBusy(false);
    activeConversationRef.current=false;
@@ -178,29 +180,44 @@ export default function GabrooScreen(){
   };
  },[load]));
  const openConversation=async(item:GabrooConversation)=>{
+  const run=++conversationActionRunRef.current;
   setBusy(true);setError("");
-  try{const result=await getGabrooConversation(item.id);activeConversationRef.current=true;setActive(result.conversation);setMode(result.conversation.mode);setIncludeVocabularySupport(result.conversation.include_vocabulary_support);setMessages(result.messages);}
-  catch(reason){setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
-  finally{setBusy(false);}
+  try{
+   const result=await getGabrooConversation(item.id);
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current)return;
+   activeConversationRef.current=true;setActive(result.conversation);setMode(result.conversation.mode);setIncludeVocabularySupport(result.conversation.include_vocabulary_support);setMessages(result.messages);
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");
+  }finally{
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const start=async()=>{
+  const run=++conversationActionRunRef.current;
   setBusy(true);setError("");
   try{
    const initialPrompt=typeof challenge==="string"?challenge.trim():"";
    const title=typeof challengeTitle==="string"?challengeTitle.trim().slice(0,120):"";
    const result=await createGabrooConversation({title:title||undefined,mode:initialPrompt?"topic_practice":mode,support_language:"ml",include_vocabulary_support:includeVocabularySupport});
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current)return;
    activeConversationRef.current=true;
    setActive(result.conversation);setMode(result.conversation.mode);setIncludeVocabularySupport(result.conversation.include_vocabulary_support);setMessages([]);setConversations(current=>[result.conversation,...current]);
    if(initialPrompt){
     const controller=new AbortController();requestControllerRef.current=controller;setStreamingReply("");
-    const firstReply=await sendGabrooMessageStream(result.conversation.id,initialPrompt,controller.signal,fragment=>setStreamingReply(current=>current+fragment));
+    const firstReply=await sendGabrooMessageStream(result.conversation.id,initialPrompt,controller.signal,fragment=>{if(run===conversationActionRunRef.current&&screenFocusedRef.current)setStreamingReply(current=>current+fragment);});
+    if(run!==conversationActionRunRef.current||!screenFocusedRef.current)return;
     setMessages(firstReply.messages);setStreamingReply("");setDraft("");
    }
-  }catch(reason){setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
-  finally{requestControllerRef.current=null;setStreamingReply("");setBusy(false);}
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");
+  }finally{
+   if(run===conversationActionRunRef.current){requestControllerRef.current=null;setStreamingReply("");setBusy(false);}
+  }
  };
  const leaveConversation=()=>{
+  conversationActionRunRef.current+=1;
   activeConversationRef.current=false;
+  setBusy(false);
   transcriptionRequestRunRef.current+=1;
   setTranscriptionBusy(false);
   requestControllerRef.current?.abort();
@@ -220,28 +237,51 @@ export default function GabrooScreen(){
  const changeMode=async(next:GabrooConversationMode)=>{
   setMode(next);
   if(!active)return;
+  const run=conversationActionRunRef.current;
+  const conversationId=active.id;
   setBusy(true);setError("");
-  try{const result=await updateGabrooConversation(active.id,{mode:next});setActive(result.conversation);}
-  catch(reason){setMode(active.mode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}
-  finally{setBusy(false);}
+  try{
+   const result=await updateGabrooConversation(conversationId,{mode:next});
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current||!activeConversationRef.current)return;
+   setActive(result.conversation);
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current){setMode(active.mode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}
+  }finally{
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const changeVocabularySupport=async(next:boolean)=>{
   if(!active||busy||active.include_vocabulary_support===next)return;
+  const run=conversationActionRunRef.current;
+  const conversationId=active.id;
   setBusy(true);setError("");
   try{
-   const result=await updateGabrooConversation(active.id,{include_vocabulary_support:next});
+   const result=await updateGabrooConversation(conversationId,{include_vocabulary_support:next});
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current||!activeConversationRef.current)return;
    setActive(result.conversation);setIncludeVocabularySupport(result.conversation.include_vocabulary_support);
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not update vocabulary support.");}
-  finally{setBusy(false);}
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setError(reason instanceof Error?reason.message:"Could not update vocabulary support.");
+  }finally{
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy)return;
+  const run=conversationActionRunRef.current;
+  const conversationId=active.id;
   const controller=new AbortController();requestControllerRef.current=controller;
   setBusy(true);setError("");
   setStreamingReply("");
-  try{const result=await sendGabrooMessageStream(active.id,text,controller.signal,fragment=>setStreamingReply(current=>current+fragment));setMessages(current=>[...current,...result.messages]);setStreamingReply("");setDraft("");}
-  catch(reason){setStreamingReply("");if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Could not send your message.");}
-  finally{if(requestControllerRef.current===controller)requestControllerRef.current=null;setBusy(false);}
+  try{
+   const result=await sendGabrooMessageStream(conversationId,text,controller.signal,fragment=>{if(run===conversationActionRunRef.current&&screenFocusedRef.current&&activeConversationRef.current)setStreamingReply(current=>current+fragment);});
+   if(run!==conversationActionRunRef.current||!screenFocusedRef.current||!activeConversationRef.current)return;
+   setMessages(current=>[...current,...result.messages]);setStreamingReply("");setDraft("");
+  }catch(reason){
+   if(run===conversationActionRunRef.current&&screenFocusedRef.current){setStreamingReply("");if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:"Could not send your message.");}
+  }finally{
+   if(requestControllerRef.current===controller)requestControllerRef.current=null;
+   if(run===conversationActionRunRef.current)setBusy(false);
+  }
  };
  const saveReplyToJournal=async(message:GabrooConversationMessage)=>{
   if(message.role!=="assistant"||savingReplyId||savedReplyIds.includes(message.id))return;
