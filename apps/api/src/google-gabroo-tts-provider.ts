@@ -5,7 +5,7 @@ import type {
 
 type GoogleAudioEncoding="MP3"|"OGG_OPUS"|"LINEAR16";
 type GoogleLanguage="ml-IN"|"en-IN";
-interface GoogleSynthesisResponse {audioContent?:Uint8Array|null;}
+interface GoogleSynthesisResponse {audioContent?:Uint8Array|string|null;}
 interface GoogleSynthesisCall extends Promise<[GoogleSynthesisResponse]> {cancel?:()=>void;}
 export interface GoogleTextToSpeechClient {
  synthesizeSpeech(request:{
@@ -46,10 +46,13 @@ export function createGoogleCloudGabrooTtsProvider(input:{
    try{
     const [response]=await call;
     if(request.signal.aborted)throw new Error("Speech synthesis cancelled.");
-    if(!(response.audioContent instanceof Uint8Array)||response.audioContent.byteLength===0){
+    const audio=typeof response.audioContent==="string"
+     ?Buffer.from(response.audioContent,"base64")
+     :response.audioContent;
+    if(!(audio instanceof Uint8Array)||audio.byteLength===0){
      throw new Error("Google Cloud returned empty speech audio.");
     }
-    return {audio:response.audioContent,mimeType:mimeTypes[audioEncoding]};
+    return {audio,mimeType:mimeTypes[audioEncoding]};
    }finally{
     request.signal.removeEventListener("abort",cancel);
    }
