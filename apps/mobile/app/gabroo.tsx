@@ -366,9 +366,11 @@ export default function GabrooScreen(){
   const {sound}=await Audio.Sound.createAsync({uri},{shouldPlay:false,rate:speechRate});
   gabrooTtsSoundRef.current=sound;
   await new Promise<void>((resolve,reject)=>{
+   let started=false;
    sound.setOnPlaybackStatusUpdate(status=>{
     if(!status.isLoaded)return;
-    if(status.didJustFinish)resolve();
+    if(status.isPlaying)started=true;
+    if(status.didJustFinish||(started&&!status.isPlaying))resolve();
    });
    void sound.playAsync().catch(reject);
   });
