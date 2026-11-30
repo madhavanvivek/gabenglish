@@ -23,9 +23,11 @@ export type GabrooCaptureControllerPort={
 };
 
 /**
- * Bind Expo AudioStream's native stream object and onBuffer callback to the
- * tested foreground capture controller. The caller supplies the result of
- * useAudioStream({channels:1, encoding:"float32", sampleRate:48000, onBuffer}).
+ * Bind the `stream` member returned by Expo SDK 56+'s `useAudioStream`
+ * hook and the matching `onBuffer` callback supplied in its hook options to
+ * the tested foreground capture controller. Keep this adapter structural so
+ * the SDK 53 app can typecheck and test the capture pipeline before its native
+ * dependency upgrade; do not import the hook from this module yet.
  *
  * The actual sample rate/channels from every native callback are preserved;
  * the PCM normalizer, not the requested stream configuration, decides the
