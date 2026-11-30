@@ -9,7 +9,7 @@ import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {adjustGabrooSpeechRate} from "../src/learner-settings";
 import {BrandMark} from "../src/ui";
-import {AuthApiError,completeDailyChallenge,createGabrooMemory,createGabrooConversation,deleteGabrooConversation,getDailyChallengeCompletion,getGabrooConversation,getGabrooRecognitionStatus,getLearningStage,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessageStream,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type LearningStageStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
+import {AuthApiError,completeDailyChallenge,createGabrooMemory,createGabrooConversation,deleteGabrooConversation,getDailyChallengeCompletion,getGabrooConversation,getGabrooRecognitionStatus,getGabrooTtsStatus,downloadGabrooSpeech,deleteTemporaryGabrooSpeech,getLearningStage,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessageStream,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type LearningStageStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
 const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"free_flow",label:"Free flow"},{value:"gentle_correction",label:"Gentle correction"},{value:"detailed_correction",label:"Detailed correction"},{value:"topic_practice",label:"Topic practice"},{value:"role_play",label:"Role-play"},{value:"vocabulary_building",label:"Vocabulary"},{value:"confidence_practice",label:"Confidence"}];
 const openingCopy:Record<GabrooConversationMode,string>={
@@ -80,6 +80,7 @@ export default function GabrooScreen(){
  const [speechRate,setSpeechRate]=useState(1);
  const [speakingMessageId,setSpeakingMessageId]=useState<string|null>(null);
  const [speechNotice,setSpeechNotice]=useState("");
+ const [gabrooTtsAvailable,setGabrooTtsAvailable]=useState(false);
  const [speechSaving,setSpeechSaving]=useState(false);
  const [voiceConsent,setVoiceConsent]=useState(false);
  const [voicePermissionStatus,setVoicePermissionStatus]=useState<"not_requested"|"granted"|"denied">("not_requested");
@@ -108,6 +109,8 @@ export default function GabrooScreen(){
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
  const voicePermissionRequestRunRef=useRef(0);
  const speechRunRef=useRef(0);
+ const gabrooTtsSoundRef=useRef<Audio.Sound|null>(null);
+ const gabrooTtsFileRef=useRef<string|null>(null);
  const screenLoadRunRef=useRef(0);
  const conversationActionRunRef=useRef(0);
  const journalActionRunRef=useRef(0);
@@ -143,9 +146,17 @@ export default function GabrooScreen(){
      if(!isCurrent())return;
      setRecognitionStatus(null);
     }
+    try{
+     const tts=await getGabrooTtsStatus();
+     if(!isCurrent())return;
+     setGabrooTtsAvailable(tts.available);
+    }catch{
+     if(!isCurrent())return;
+     setGabrooTtsAvailable(false);
+    }
    }else{
     setLearningStage(null);
-    setRecognitionStatus(null);
+    setRecognitionStatus(null);setGabrooTtsAvailable(false);
     setConversations([]);setActive(null);setMessages([]);
    }
   }catch(reason){
@@ -333,10 +344,36 @@ export default function GabrooScreen(){
    if(run===challengeActionRunRef.current)setChallengeCompletionBusy(false);
   }
  };
+ const stopCloudSpeech=async()=>{
+  const sound=gabrooTtsSoundRef.current;gabrooTtsSoundRef.current=null;
+  if(sound){await sound.stopAsync().catch(()=>undefined);await sound.unloadAsync().catch(()=>undefined);}
+  const uri=gabrooTtsFileRef.current;gabrooTtsFileRef.current=null;
+  if(uri)await deleteTemporaryGabrooSpeech(uri);
+ };
  const stopSpeech=async()=>{
   speechRunRef.current+=1;
-  await Speech.stop();
+  await Promise.all([Speech.stop(),stopCloudSpeech()]);
   setSpeakingMessageId(null);
+ };
+ const playCloudSpeechSegment=async(text:string,language:"ml-IN"|"en-IN",run:number)=>{
+  const controller=new AbortController();
+  const uri=await downloadGabrooSpeech({text,language,speakingRate:speechRate,signal:controller.signal});
+  if(run!==speechRunRef.current||!screenFocusedRef.current||!appIsActiveRef.current){
+   await deleteTemporaryGabrooSpeech(uri);return false;
+  }
+  gabrooTtsFileRef.current=uri;
+  const {sound}=await Audio.Sound.createAsync({uri},{shouldPlay:false,rate:speechRate});
+  gabrooTtsSoundRef.current=sound;
+  await new Promise<void>((resolve,reject)=>{
+   sound.setOnPlaybackStatusUpdate(status=>{
+    if(!status.isLoaded)return;
+    if(status.error){reject(new Error(status.error));return;}
+    if(status.didJustFinish)resolve();
+   });
+   void sound.playAsync().catch(reject);
+  });
+  await stopCloudSpeech();
+  return run===speechRunRef.current&&screenFocusedRef.current&&appIsActiveRef.current;
  };
  const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<void>((resolve,reject)=>{
   Speech.speak(text,{
@@ -351,19 +388,37 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||!activeConversationRef.current)return;
   const run=++speechRunRef.current;
   const isCurrent=()=>run===speechRunRef.current&&screenFocusedRef.current&&appIsActiveRef.current&&activeConversationRef.current;
-  await Speech.stop();
+  await Promise.all([Speech.stop(),stopCloudSpeech()]);
   if(!isCurrent())return;
   setSpeakingMessageId(null);setSpeechNotice("");
+  const segments=splitGabrooSpeechText(message.content);
+  if(segments.length===0)return;
+  if(gabrooTtsAvailable){
+   try{
+    setSpeakingMessageId(message.id);
+    for(const segment of segments){
+     if(!isCurrent())return;
+     const language=segment.language==="ml"?"ml-IN":"en-IN";
+     const completed=await playCloudSpeechSegment(segment.text,language,run);
+     if(!completed)return;
+    }
+    if(isCurrent())setSpeakingMessageId(null);
+    return;
+   }catch{
+    if(!isCurrent())return;
+    await stopCloudSpeech();
+    setGabrooTtsAvailable(false);
+    setSpeechNotice("Gabroo's cloud voice is temporarily unavailable. Switching to your device voice.");
+   }
+  }
   try{
-   const segments=splitGabrooSpeechText(message.content);
-   if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
    if(!isCurrent())return;
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
     setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
-    return;
+    setSpeakingMessageId(null);return;
    }
    setSpeakingMessageId(message.id);
    await playGabrooSpeechSegments(segments,{
@@ -739,7 +794,7 @@ export default function GabrooScreen(){
     </View>
     <Link href="/speaking-journal" style={{color:colors.primary,fontWeight:"900",marginTop:16,marginBottom:4}}>Open Speaking Journal →</Link>
     <Link href="/sentence-coach" style={{color:colors.primary,fontWeight:"900",marginTop:10,marginBottom:4}}>Try Sentence Coach →</Link>
-    <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{openingCopy[mode]}</Text>{learningStage?.stage?<View style={s.stageContext}><Text style={s.stageContextTitle}>YOUR {learningStage.learning_direction==="ml_to_en"?"ENGLISH":"MALAYALAM"} PRACTICE STAGE · {learningStage.stage}</Text><Text style={s.stageContextCopy}>{learningStage.stage_source==="learner_selected"?"You selected this stage.":"This stage was adjusted using recent exercise evidence."} I will use it to keep examples and explanations at a helpful level. Exercise results are practice signals, not a speaking or overall proficiency score.</Text><Link href="/learn" style={s.stageContextLink}>Review learning stage →</Link></View>:<View style={s.stageContext}><Text style={s.stageContextTitle}>MAKE PRACTICE FIT YOUR LEVEL</Text><Text style={s.stageContextCopy}>Choose a learning stage to help Gabroo adjust examples and explanations. You can still chat without choosing one.</Text><Link href="/learn" style={s.stageContextLink}>Choose learning stage →</Link></View>}<Text style={s.starterLabel}>TRY STARTING WITH</Text><View style={s.starterGrid}>{conversationStarters.map(prompt=><Pressable key={prompt} accessibilityRole="button" accessibilityLabel={prompt} accessibilityHint="Adds this prompt to your message box. It will not be sent until you press Send message." disabled={busy} onPress={()=>setDraft(prompt)} style={s.starterChip}><Text style={s.starterText}>{prompt}</Text></Pressable>)}</View></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<><Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable><Pressable accessibilityRole="button" disabled={savingReplyId===message.id||savedReplyIds.includes(message.id)} onPress={()=>void saveReplyToJournal(message)} accessibilityLabel={savedReplyIds.includes(message.id)?"Reply saved to Speaking Journal":"Save this reply to your private Speaking Journal"} accessibilityHint="Saves this reply as a phrase in your private Speaking Journal."><Text style={s.messagePracticeText}>{savingReplyId===message.id?"Saving…":savedReplyIds.includes(message.id)?"Saved to Speaking Journal":"Save to Speaking Journal"}</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Practise a phrase from this reply" accessibilityHint="Adds a practice request to your message box. It will not be sent until you press Send message." disabled={busy} onPress={()=>setDraft("Choose one useful phrase from your last reply. Explain it simply, then ask me to create my own sentence using it. Wait for my answer before giving feedback.")} style={s.messagePracticeButton}><Text style={s.messagePracticeText}>Practise a phrase from this reply</Text></Pressable></>:null}</View>)}{messages.length>0&&messages[messages.length-1]?.role==="assistant"&&!busy&&(mode==="gentle_correction"||mode==="detailed_correction")?<View style={s.correctionPracticePanel}><Text style={s.correctionPracticeLabel}>PRACTISE THE CORRECTION</Text><View style={s.followUpGrid}>{correctionPracticeActions.map(prompt=><Pressable key={prompt} accessibilityRole="button" accessibilityLabel={prompt} accessibilityHint="Adds a practice request to your message box. It will not be sent until you press Send message." onPress={()=>setDraft(prompt)} style={s.followUpChip}><Text style={s.followUpText}>{prompt}</Text></Pressable>)}</View></View>:null}{messages.length>0&&messages[messages.length-1]?.role==="assistant"&&!busy?<View style={s.followUpPanel}><Text style={s.followUpLabel}>KEEP THE CONVERSATION GOING</Text><View style={s.followUpGrid}>{conversationFollowUps[mode].map(prompt=><Pressable key={prompt} accessibilityRole="button" accessibilityLabel={prompt} accessibilityHint="Adds this follow-up to your message box. It will not be sent until you press Send message." onPress={()=>setDraft(prompt)} style={s.followUpChip}><Text style={s.followUpText}>{prompt}</Text></Pressable>)}</View></View>:null}{streamingReply?<View key="gabroo-streaming-draft" style={[s.bubble,s.gabrooBubble]}><Text style={s.speaker}>GABROO · REPLYING</Text><Text style={s.message}>{streamingReply}</Text></View>:null}
+    <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{openingCopy[mode]}</Text>{learningStage?.stage?<View style={s.stageContext}><Text style={s.stageContextTitle}>YOUR {learningStage.learning_direction==="ml_to_en"?"ENGLISH":"MALAYALAM"} PRACTICE STAGE · {learningStage.stage}</Text><Text style={s.stageContextCopy}>{learningStage.stage_source==="learner_selected"?"You selected this stage.":"This stage was adjusted using recent exercise evidence."} I will use it to keep examples and explanations at a helpful level. Exercise results are practice signals, not a speaking or overall proficiency score.</Text><Link href="/learn" style={s.stageContextLink}>Review learning stage →</Link></View>:<View style={s.stageContext}><Text style={s.stageContextTitle}>MAKE PRACTICE FIT YOUR LEVEL</Text><Text style={s.stageContextCopy}>Choose a learning stage to help Gabroo adjust examples and explanations. You can still chat without choosing one.</Text><Link href="/learn" style={s.stageContextLink}>Choose learning stage →</Link></View>}<Text style={s.starterLabel}>TRY STARTING WITH</Text><View style={s.starterGrid}>{conversationStarters.map(prompt=><Pressable key={prompt} accessibilityRole="button" accessibilityLabel={prompt} accessibilityHint="Adds this prompt to your message box. It will not be sent until you press Send message." disabled={busy} onPress={()=>setDraft(prompt)} style={s.starterChip}><Text style={s.starterText}>{prompt}</Text></Pressable>)}</View></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<><Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":gabrooTtsAvailable?"Listen · Gabroo voice":"Listen · device voice"}</Text></Pressable><Pressable accessibilityRole="button" disabled={savingReplyId===message.id||savedReplyIds.includes(message.id)} onPress={()=>void saveReplyToJournal(message)} accessibilityLabel={savedReplyIds.includes(message.id)?"Reply saved to Speaking Journal":"Save this reply to your private Speaking Journal"} accessibilityHint="Saves this reply as a phrase in your private Speaking Journal."><Text style={s.messagePracticeText}>{savingReplyId===message.id?"Saving…":savedReplyIds.includes(message.id)?"Saved to Speaking Journal":"Save to Speaking Journal"}</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Practise a phrase from this reply" accessibilityHint="Adds a practice request to your message box. It will not be sent until you press Send message." disabled={busy} onPress={()=>setDraft("Choose one useful phrase from your last reply. Explain it simply, then ask me to create my own sentence using it. Wait for my answer before giving feedback.")} style={s.messagePracticeButton}><Text style={s.messagePracticeText}>Practise a phrase from this reply</Text></Pressable></>:null}</View>)}{messages.length>0&&messages[messages.length-1]?.role==="assistant"&&!busy&&(mode==="gentle_correction"||mode==="detailed_correction")?<View style={s.correctionPracticePanel}><Text style={s.correctionPracticeLabel}>PRACTISE THE CORRECTION</Text><View style={s.followUpGrid}>{correctionPracticeActions.map(prompt=><Pressable key={prompt} accessibilityRole="button" accessibilityLabel={prompt} accessibilityHint="Adds a practice request to your message box. It will not be sent until you press Send message." onPress={()=>setDraft(prompt)} style={s.followUpChip}><Text style={s.followUpText}>{prompt}</Text></Pressable>)}</View></View>:null}{messages.length>0&&messages[messages.length-1]?.role==="assistant"&&!busy?<View style={s.followUpPanel}><Text style={s.followUpLabel}>KEEP THE CONVERSATION GOING</Text><View style={s.followUpGrid}>{conversationFollowUps[mode].map(prompt=><Pressable key={prompt} accessibilityRole="button" accessibilityLabel={prompt} accessibilityHint="Adds this follow-up to your message box. It will not be sent until you press Send message." onPress={()=>setDraft(prompt)} style={s.followUpChip}><Text style={s.followUpText}>{prompt}</Text></Pressable>)}</View></View>:null}{streamingReply?<View key="gabroo-streaming-draft" style={[s.bubble,s.gabrooBubble]}><Text style={s.speaker}>GABROO · REPLYING</Text><Text style={s.message}>{streamingReply}</Text></View>:null}
     <TextInput value={draft} onChangeText={setDraft} placeholder="Write your message…" multiline style={s.input} editable={!busy}/>{draft.length>0&&!busy?<Pressable accessibilityRole="button" accessibilityLabel="Clear message draft" accessibilityHint="Removes the text from the message box without sending it." onPress={()=>setDraft("")} style={s.clearDraft}><Text style={s.clearDraftText}>Clear draft</Text></Pressable>:null}
     <Pressable disabled={!draft.trim()||busy} onPress={send} style={[s.button,(!draft.trim()||busy)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>Send message</Text>}</Pressable>{busy&&requestControllerRef.current?<Pressable accessibilityRole="button" accessibilityLabel="Stop Gabroo reply" onPress={()=>requestControllerRef.current?.abort()} style={s.permissionReset}><Text style={s.permissionResetText}>Stop reply</Text></Pressable>:null}
     <Text style={s.hint}>You can ask for gentle corrections, detailed explanations or just a natural chat. Listen uses the voice installed on your device; Gabroo’s final character voice and live voice conversations are still being developed.</Text>{speechNotice?<Text style={s.speechNotice}>{speechNotice}</Text>:null}
