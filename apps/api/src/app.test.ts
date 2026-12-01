@@ -462,6 +462,49 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+ it("returns a learner-scoped progress dashboard with conservative skill evidence",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const statements:string[]=[];
+  const pool={query:async(sql:string)=>{
+   statements.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("FROM active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT stage FROM learner_learning_stages"))return {rows:[{stage:2}]};
+   if(sql.includes("WITH days AS"))return {rows:[
+    {day:"2026-11-25",attempts:2,correct:1,accuracy:50},
+    {day:"2026-11-26",attempts:0,correct:0,accuracy:0},
+    {day:"2026-11-27",attempts:3,correct:2,accuracy:66.7},
+    {day:"2026-11-28",attempts:0,correct:0,accuracy:0},
+    {day:"2026-11-29",attempts:1,correct:1,accuracy:100},
+    {day:"2026-11-30",attempts:0,correct:0,accuracy:0},
+    {day:"2026-12-01",attempts:1,correct:1,accuracy:100}
+   ]};
+   if(sql.includes("latest_per_exercise"))return {rows:[{skill_key:"grammar",exercise_count:5,correct_count:4,accuracy:80,last_attempt_at:new Date("2026-12-01T10:00:00.000Z")}]};
+   if(sql.includes("WITH eligible AS"))return {rows:[{total_words:20,reviewed_words:12,mastered_words:5,developing_words:7,due_words:4,last_reviewed_at:new Date("2026-12-01T09:00:00.000Z")}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/learning/progress-dashboard",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({
+   learning_direction:"ml_to_en",stage:2,
+   exercise_activity:{period_days:7,daily:[{day:"2026-11-25",attempts:2,correct:1,accuracy:50}]},
+   skill_progress:[{skill_key:"grammar",exercise_count:5,correct_count:4,accuracy:80,status:"strong"}],
+   vocabulary_progress:{total_words:20,reviewed_words:12,mastered_words:5,developing_words:7,due_words:4},
+   policy:{exercise_accuracy_uses_latest_attempt_per_exercise:true,skill_status_requires_five_exercises:true,not_a_proficiency_certificate:true}
+  });
+  expect(statements.some(sql=>sql.includes("current_published_version_id"))).toBe(true);
+  expect(statements.some(sql=>sql.includes("educator_review_status='approved'"))).toBe(true);
+  await app.close();
+ });
+ it("requires a verified learner and paid entitlement for the progress dashboard",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,{query:async()=>({rows:[]})} as any);
+  const response=await app.inject({method:"GET",url:"/api/v1/learning/progress-dashboard"});
+  expect(response.statusCode).toBe(401);
+  await app.close();
+ });
  it("reports Gabroo speech as unavailable until a provider is configured",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,recognitionPool(true));
