@@ -597,4 +597,41 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+
+ it("reopens stored course progress when the current published lesson set is no longer complete",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const courseId="00000000-0000-4000-8000-000000000010";
+  const queries:Array<{sql:string;values?:unknown[]}>= [];
+  const client={query:async(sql:string,values?:unknown[])=>{
+   queries.push({sql,values});
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
+    return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"new-version-2",content:{schema_version:1,blocks:[{type:"text",body:"A refreshed lesson."}]}}]};
+   }
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"50",updated_at:new Date("2026-12-01T12:00:00Z")}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"50.00",total:2,completed:1}]};
+   return {rows:[]};
+  },release:()=>{}};
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   return {rows:[]};
+  },connect:async()=>client} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{progress_percent:50}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json().course_progress).toMatchObject({progress_percent:50,completed_lessons:1,total_started_lessons:2});
+   const courseWrite=queries.find(query=>query.sql.includes("INSERT INTO learner_course_progress"));
+   expect(courseWrite).toBeDefined();
+   expect(courseWrite?.values).toEqual([learnerId,courseId,"ml_to_en","in_progress",50]);
+   expect(courseWrite?.sql).toContain("status=EXCLUDED.status");
+   expect(courseWrite?.sql).toContain("progress_percent=EXCLUDED.progress_percent");
+   expect(courseWrite?.sql).toContain("ELSE NULL END");
+   expect(courseWrite?.sql).not.toContain("learner_course_progress.status='completed' THEN 'completed'");
+   expect(queries.some(query=>query.sql==="COMMIT")).toBe(true);
+  }finally{await app.close();}
+ });
+
 });
