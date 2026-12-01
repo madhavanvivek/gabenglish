@@ -275,7 +275,15 @@ The API releases the lease on rejected authorization, WebSocket close/error and 
 
 Validation: commit `e43f9bcb06fc4be88e221233d1f26798b7cfa2ea` passed API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android production-bundle export in GitHub Actions run [`46578739436`](https://github.com/madhavanvivek/gabenglish/actions/runs/46578739436). This validates the server-side lifecycle and simulated mobile pipeline only. It does not establish physical-device microphone capture, a live avatar, phoneme alignment, or production Google TTS readiness.
 
+PostgreSQL integration verification (2026-12-01)
+
+Added `apps/api/src/gabroo-realtime-reservations.postgres.integration.test.ts`, which runs against the PostgreSQL 16 service in CI and uses two independent `pg.Pool` instances to model separate API replicas. It verifies that simultaneous acquisition yields exactly one owner, an expired lease can be reclaimed, a stale owner's release cannot remove the replacement lease, and a clean release permits another replica to acquire the slot.
+
+The first database-backed run exposed a test-fixture issue: moving only `expires_at` into the past violated the migration's check constraint requiring expiry to follow acquisition. The fixture now moves `acquired_at` further into the past as well, preserving the intended expired state while respecting the production constraint. No production schema or lease behavior was weakened to make the test pass.
+
+Validation: commit `eca9734f367cbf3395008ae064b2487f37fa4282` passed complete GitHub Actions run [`46579757773`](https://github.com/madhavanvivek/gabenglish/actions/runs/46579757773): API typecheck and all API tests including the live PostgreSQL integration suite, contracts typecheck/tests, mobile typecheck/unit tests and Android production-bundle export. This is CI verification, not physical-device validation.
+
 Next acceptance work:
-- Add a controlled multi-replica/PostgreSQL integration test for lease contention, expiry reclaim and stale-owner release; unit SQL-shape tests alone do not prove database concurrency semantics.
+- Add explicit PostgreSQL coverage for lease boundary conditions (expiry exactly at now, session ID mismatch, and cleanup after a simulated process crash) where the schema/API contract supports deterministic assertions.
 - Exercise the complete native audio path on physical Android after the staged Expo SDK 53-to-58 migration, including interruption, backgrounding, network loss and reconnect.
 - Keep Google TTS credentials/billing, blind auditions and voice approval separate from this realtime transport work.
