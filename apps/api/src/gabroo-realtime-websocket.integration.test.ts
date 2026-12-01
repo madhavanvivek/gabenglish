@@ -98,7 +98,9 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   await new Promise<void>((resolve,reject)=>{client.once("open",resolve);client.once("error",reject);});
   expect(await connected).toMatchObject({type:"session.connected",session_id:SESSION_ID});
   expect(database.reservationIsActive).toBe(true);
-  await app.close();
+  const shutdown=app.close();
+  client.close();
+  await shutdown;
   expect(database.reservationIsActive).toBe(false);
  });
  it("rejects a second simultaneous realtime connection for the same learner",async()=>{
