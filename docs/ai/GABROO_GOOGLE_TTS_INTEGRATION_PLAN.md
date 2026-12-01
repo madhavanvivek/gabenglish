@@ -388,3 +388,6 @@ This is deliberately a partial migration: microphone permission and recording st
 
 
 The follow-up commit `cda8681a8bf2d8df56efcbf1069bf5e43d0be255` also routes the existing serialized audio-mode transitions through `expo-audio`'s SDK 53 `setAudioModeAsync`, translating the legacy iOS/Android mode flags to the new shared mode shape. Recording and permission calls still use `expo-av`; removal of that package remains blocked on completing and testing the recorder migration.
+
+
+Audio-mode translation is now isolated in `gabroo-expo-audio-mode.ts` with unit tests for recording/ducking, playback-only, and fail-closed defaults. The Gabroo screen uses this tested mapper before submitting mode changes to expo-audio.
