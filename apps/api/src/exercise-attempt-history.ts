@@ -13,7 +13,7 @@ export function parseExerciseAttemptHistoryQuery(input:unknown):ExerciseAttemptH
  }
  let limit=20;
  if(query.limit!==undefined){
-  if(typeof query.limit!=="string"||!/^\\d+$/.test(query.limit)){
+  if(typeof query.limit!=="string"||!/^\d+$/.test(query.limit)){
    return {ok:false,message:"History limit must be a whole number from 1 to 50."};
   }
   limit=Number(query.limit);
