@@ -36,4 +36,19 @@ describe("learner-safe lesson content",()=>{
   expect(projected).toEqual({schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",options:[{id:"a",label:"A"},{id:"b",label:"B"}]}]});
   expect(projectLearnerLessonContent({schema_version:1,blocks:[]})).toBeNull();
  });
+ it("retains learner-safe stage and skill metadata while stripping answer keys",()=>{
+  const content={schema_version:1,blocks:[{type:"exercise",id:"grammar-past-tense",stage:3,skill_key:"grammar",instruction:"Choose the correct form.",prompt:"Yesterday I ___ to school.",response_type:"single_choice",options:[{id:"a",label:"go"},{id:"b",label:"went"}],correct_option_id:"b",correct_feedback:"Correct!",incorrect_feedback:"Try again.",accepted_answers:["went"]}]};
+  const projected=projectLearnerLessonContent(content);
+  expect(projected?.blocks[0]).toMatchObject({type:"exercise",id:"grammar-past-tense",stage:3,skill_key:"grammar"});
+  expect(projected?.blocks[0]).not.toHaveProperty("correct_option_id");
+  expect(projected?.blocks[0]).not.toHaveProperty("correct_feedback");
+  expect(projected?.blocks[0]).not.toHaveProperty("incorrect_feedback");
+  expect(projected?.blocks[0]).not.toHaveProperty("accepted_answers");
+ });
+ it("rejects invalid stage and unknown skill metadata",()=>{
+  const base={type:"exercise",id:"metadata-test",instruction:"Try this.",prompt:"Choose.",response_type:"text"};
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage:6}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,skill_key:"confidence"}]}).success).toBe(false);
+ });
+
 });
