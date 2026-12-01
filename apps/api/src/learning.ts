@@ -132,7 +132,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     ORDER BY accuracy ASC,"exerciseCount" DESC,skill_key ASC`,
    [learner.id,direction]
   );
-  let skillPractice=null;
+  let skillPractice:ReturnType<typeof selectSkillPracticeRecommendation>=null;
   if(skillEvidence.rows.length){
    const skillCandidates=await pool.query<SkillLessonCandidate>(
     `SELECT l.id AS "lessonId",c.id AS "courseId",l.title,l.slug,m.title AS "moduleTitle",
