@@ -9,6 +9,7 @@ import {evaluateLearningStage, type LearningStage} from "./learning-stage.js";
 import {selectNextLessonRecommendation,type RecommendationCandidate} from "./lesson-recommendation.js";
 import {initialVocabularyReview,scheduleVocabularyReview,type RecallRating} from "./vocabulary-scheduler.js";
 import {parseExerciseAttemptHistoryQuery} from "./exercise-attempt-history.js";
+import {classifySkillEvidence} from "./learning-progress.js";
 
 type Direction="ml_to_en"|"en_to_ml";
 type CatalogRow={
@@ -660,7 +661,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const skills=skillResult.rows.map(row=>({
    skill_key:row.skill_key,exercise_count:row.exercise_count,correct_count:row.correct_count,
    accuracy:row.accuracy,
-   status:row.exercise_count<5?"insufficient_evidence":row.accuracy>=80?"strong":row.accuracy<=50?"needs_practice":"developing",
+   status:classifySkillEvidence(row.exercise_count,row.accuracy),
    last_attempt_at:row.last_attempt_at
   }));
   return {learning_direction:direction,stage:stageResult.rows[0]?.stage??null,
