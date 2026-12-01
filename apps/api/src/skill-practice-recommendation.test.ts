@@ -1,8 +1,8 @@
 import {describe,expect,it} from "vitest";
 import {selectSkillPracticeRecommendation,type SkillLessonCandidate,type SkillPracticeEvidence} from "./skill-practice-recommendation.js";
 
-const evidence=(overrides:Partial<SkillPracticeEvidence>):SkillPracticeEvidence=>({skillKey:"grammar",exerciseCount:5,accuracy:40,...overrides});
-const candidate=(overrides:Partial<SkillLessonCandidate>):SkillLessonCandidate=>({
+const evidence=(overrides:Partial<SkillPracticeEvidence>={}):SkillPracticeEvidence=>({skillKey:"grammar",exerciseCount:5,accuracy:40,...overrides});
+const candidate=(overrides:Partial<SkillLessonCandidate>={}):SkillLessonCandidate=>({
  lessonId:"lesson-a",courseId:"course-a",title:"Everyday sentences",slug:"everyday-sentences",
  moduleTitle:"Everyday English",progressStatus:null,progressPercent:0,
  courseSort:1,moduleSort:1,lessonSort:1,skillKey:"grammar",...overrides
