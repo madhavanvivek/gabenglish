@@ -311,3 +311,10 @@ Next acceptance work:
 - Validate crash recovery in a deployed multi-replica staging environment by terminating an API process during an active session, then verifying the lease becomes reclaimable after its 16-minute TTL. PostgreSQL integration tests already cover the underlying expired-lease reclaim and stale-owner protection, but not an actual process kill.
 - Exercise the complete native audio path on physical Android after the staged Expo SDK 53-to-58 migration, including interruption, backgrounding, network loss and reconnect.
 - Keep Google TTS credentials/billing, blind auditions and voice approval separate from this realtime transport work.
+
+
+### Single-winner realtime timeout closure (2026-12-01)
+
+Hardened the WebSocket timeout lifecycle so the absolute 15-minute session deadline and idle-heartbeat timeout share one idempotent close gate. Whichever timeout path wins first determines the close reason; later timeout callbacks cannot emit a second `session.closed` notification or attempt a competing socket close. The gate is still guarded by the socket's open-state check before sending the notification.
+
+Validation: implementation commit `33e1ad42b6c84279823ed0144c8cefb2bdc55f5f` passed run [`46582150846`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582150846). Unit tests in commit `72c85918ca18b7e77fb1e6c0715e85a9841d3567` cover both orderings of the session and idle timeout race and passed run [`46582164344`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582164344). Both runs completed API, contracts and mobile checks, including the PostgreSQL integration suite and Android production-bundle export. This is automated CI validation; real network and physical-device interruption tests remain outstanding.
