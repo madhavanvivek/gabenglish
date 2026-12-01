@@ -137,6 +137,20 @@ describe("daily speaking challenge routes",()=>{
   await app.close();
  });
 
+ it("rejects impossible calendar dates on the read route before querying completion records",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool();
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges/2026-02-30",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("VALIDATION_ERROR");
+  expect(calls.some(call=>call.sql.includes("FROM learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
  it("rejects an out-of-range history limit before querying completion records",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const {pool,calls}=challengePool();
