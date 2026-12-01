@@ -8,6 +8,7 @@ import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {evaluateLearningStage, type LearningStage} from "./learning-stage.js";
 import {selectNextLessonRecommendation,type RecommendationCandidate} from "./lesson-recommendation.js";
 import {initialVocabularyReview,scheduleVocabularyReview,type RecallRating} from "./vocabulary-scheduler.js";
+import {parseExerciseAttemptHistoryQuery} from "./exercise-attempt-history.js";
 
 type Direction="ml_to_en"|"en_to_ml";
 type CatalogRow={
@@ -522,14 +523,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view exercise history.");
   const preference=await pool.query<{learning_direction:Direction}>("SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]);
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
-  const query=(request.query??{}) as {limit?:string;exercise_id?:string};
-  const limit=query.limit===undefined?20:Number(query.limit);
-  if(!Number.isInteger(limit)||limit<1||limit>50||Object.keys(query).some(key=>key!=="limit"&&key!=="exercise_id")){
-   return failure(reply,request.id,400,"VALIDATION_ERROR","History limit must be from 1 to 50; only limit and exercise_id filters are supported.");
-  }
-  if(query.exercise_id!==undefined&&!/^[a-z0-9_-]{1,64}$/i.test(query.exercise_id)){
-   return failure(reply,request.id,400,"VALIDATION_ERROR","Exercise ID is invalid.");
-  }
+  const parsedQuery=parseExerciseAttemptHistoryQuery(request.query);
+  if(!parsedQuery.ok)return failure(reply,request.id,400,"VALIDATION_ERROR",parsedQuery.message);
+  const {limit,exerciseId}=parsedQuery.value;
   const result=await pool.query<{
    lesson_id:string;lesson_title:string;exercise_id:string;response:string;is_correct:boolean;
    feedback:string|null;learner_stage:number|null;skill_key:string|null;attempted_at:Date;total_count:number;
@@ -556,7 +552,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    FROM eligible_attempts
    ORDER BY attempted_at DESC,lesson_id,exercise_id
    LIMIT $4`,
-   [learner.id,direction,query.exercise_id??null,limit]
+   [learner.id,direction,exerciseId,limit]
   );
   return {learning_direction:direction,total_count:result.rows[0]?.total_count??0,
    items:result.rows.map(row=>({lesson_id:row.lesson_id,lesson_title:row.lesson_title,
