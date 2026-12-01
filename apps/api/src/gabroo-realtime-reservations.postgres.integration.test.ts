@@ -54,7 +54,7 @@ integration("Gabroo realtime reservations against PostgreSQL",()=>{
   expect(original).toBeDefined();
 
   await replicaB.query(
-   "UPDATE gabroo_realtime_connection_reservations SET expires_at=now()-interval '1 second' WHERE user_id=$1",
+   "UPDATE gabroo_realtime_connection_reservations SET acquired_at=now()-interval '2 seconds',expires_at=now()-interval '1 second' WHERE user_id=$1",
    [userId]
   );
 
