@@ -5,11 +5,12 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
+import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
 export type GabrooConversationProvider={
-  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy}):Promise<{content:string}>;
+  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[]}):Promise<{content:string}>;
 };
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
@@ -84,6 +85,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let learnerProfile:{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}|undefined;
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
+  let curriculumContext:GabrooCurriculumContextItem[]=[];
   try{
    await client.query("BEGIN");
    const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";status:string;turn_count:number}>(
@@ -103,6 +105,30 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() ORDER BY due_at ASC,updated_at ASC LIMIT 5",[learner.id,snapshot.learning_direction]);
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
+   const curriculumRows=await client.query<{
+    lesson_id:string;slug:string;title:string;version_number:number;stage:number;
+    learning_direction:"ml_to_en"|"en_to_ml";lesson_status:string;course_status:string;
+    version_status:string;educator_review_status:string;content:unknown;
+   }>(
+    `SELECT l.id AS lesson_id,l.slug,l.title,lv.version_number,ls.sort_order AS stage,
+      c.learning_direction,l.status AS lesson_status,c.status AS course_status,
+      lv.status AS version_status,lv.educator_review_status,lv.content
+     FROM lessons l
+     JOIN modules m ON m.id=l.module_id
+     JOIN courses c ON c.id=m.course_id
+     JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
+     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+     WHERE l.status='published' AND c.status='published' AND lv.status='published'
+       AND c.learning_direction=$1 AND lv.learning_direction=$1
+       AND lv.educator_review_status='approved'
+     ORDER BY ts_rank(
+       to_tsvector('simple',concat_ws(' ',l.title,m.title,c.title,lv.content::text)),
+       plainto_tsquery('simple',left($2,240))
+     ) DESC,ls.sort_order,c.sort_order,m.sort_order,l.sort_order
+     LIMIT 3`,
+    [snapshot.learning_direction,parsedBody.data.message.slice(0,240)]
+   );
+   curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
    const existing=await client.query<{role:"user"|"assistant";content:string}>(
     "SELECT role,content FROM gabroo_conversation_messages WHERE conversation_id=$1 ORDER BY sequence_number DESC LIMIT 20",[snapshot.id]);
    history=[...existing.rows].reverse();
