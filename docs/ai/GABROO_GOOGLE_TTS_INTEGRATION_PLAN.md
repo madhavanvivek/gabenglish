@@ -331,3 +331,12 @@ Validation: implementation commit `6bc0956fa542a9b8a5a8bac7fdffbef892704d7c` pas
 The mobile transport now clears its accepted-session flag and active-turn ID as soon as the WebSocket `close` event arrives, including abnormal network closure where no protocol-level `session.closed` message was delivered. This ensures queued or late UI actions cannot reuse stale session/turn permissions after a dropped connection. A transport test simulates an abnormal close while a turn is active and verifies that new turns and frames are rejected.
 
 Validation is pending for implementation commit `30ba30acff8416c416af473d35af38ed5812a2f1` and test commit `b96f68f4c8d177c8aa56b6829f5f4d2cfb68aa61`. This test validates client state revocation; physical-device network-loss/reconnect behaviour remains a separate acceptance item.
+
+
+### Mobile realtime audio sender cancellation (2026-12-01)
+
+The mobile WebSocket transport now owns per-turn audio sender registrations. It cancels and clears queued microphone frames when the learner interrupts a turn, a turn completes/fails, the session is stopped/closed/interrupted, or the underlying socket closes unexpectedly. Each sender's open predicate also checks that its own turn remains active, preventing a stale sender from submitting additional frames after turn ownership changes.
+
+Regression coverage verifies that learner interruption closes the registered sender and rejects subsequent microphone buffers. This complements the existing transport test for unexpected socket closure and the sender's own bounded-queue interruption tests.
+
+Implementation commits `5241ea5568f243773a9cf61d594dd6cec900cc4d` and `689b151beade6ff73448acdd25f444ae5a97bd87` passed runs [`46582875717`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582875717) and [`46582902504`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582902504), respectively. Regression test commit `810359669e66cd1005128b262e1b5186036d2f65` is pending run [`46582979181`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582979181). Physical-device microphone interruption and real network-loss/reconnect tests remain outstanding.
