@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,createGabrooRealtimeTimeoutCloser,hasGabrooRealtimeSessionExpired,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
+import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,createGabrooRealtimeTimeoutCloser,getGabrooRealtimeTimeoutReason,hasGabrooRealtimeSessionExpired,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
 
 function request(input:{url?:string;origin?:string;protocols?:string}={}){
  return {
@@ -81,6 +81,31 @@ describe("Gabroo realtime maximum session duration",()=>{
  });
  it("keeps a session expired after its deadline",()=>{
   expect(hasGabrooRealtimeSessionExpired(10_000,10_000+maximumSessionMs+1)).toBe(true);
+ });
+});
+
+describe("Gabroo realtime heartbeat timeout policy",()=>{
+ const idleTimeoutMs=60_000;
+ const connectedAt=10_000;
+ it("keeps an active session open immediately before the idle boundary",()=>{
+  const now=50_000;
+  expect(getGabrooRealtimeTimeoutReason(connectedAt,now,now,now+idleTimeoutMs-1)).toBeUndefined();
+ });
+ it("expires when the last pong reaches the exact idle boundary",()=>{
+  const now=100_000;
+  expect(getGabrooRealtimeTimeoutReason(connectedAt,now-idleTimeoutMs,now,now)).toBe("idle_timeout");
+ });
+ it("expires when learner activity reaches the exact idle boundary",()=>{
+  const now=100_000;
+  expect(getGabrooRealtimeTimeoutReason(connectedAt,now,now-idleTimeoutMs,now)).toBe("idle_timeout");
+ });
+ it("prioritizes the absolute session deadline over idle timeout",()=>{
+  const now=connectedAt+15*60*1000;
+  expect(getGabrooRealtimeTimeoutReason(connectedAt,now-idleTimeoutMs,now-idleTimeoutMs,now)).toBe("session_timeout");
+ });
+ it("does not time out when pong and activity are both recent",()=>{
+  const now=100_000;
+  expect(getGabrooRealtimeTimeoutReason(connectedAt,now-1,now-1,now)).toBeUndefined();
  });
 });
 
