@@ -10,6 +10,7 @@ import {buildDailySpeakingChallenge,localPracticeDateKey} from "../src/daily-pra
 
 export default function HomeScreen(){
  const [learner,setLearner]=useState<LearnerMe|null>(null);
+ const [profileTimezone,setProfileTimezone]=useState<string|undefined>(undefined);
  const [subscription,setSubscription]=useState<SubscriptionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
  const [vocabularySummary,setVocabularySummary]=useState<VocabularyRetentionSummary|null>(null);
@@ -35,13 +36,13 @@ export default function HomeScreen(){
   setLoading(true);setError("");setNotice("");
   try{
    const me=await getLearnerMe();
-   setLearner(me);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
+   setLearner(me);setProfileTimezone(me.user.timezone);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
    try{setLearningStage(await getLearningStage());}catch{setLearningStage(null);}
    const status=await getSubscriptionStatus();setSubscription(status);
    if(status.active){
     if(resolveLearningDirection(me.preferences?.learning_direction)==="ml_to_en")await refreshLessonRecommendation();else{setLessonRecommendation(null);setLessonRecommendationError("");}
     const [conversationResult,vocabularyResult,insightResult,challengeResult,memoryResult]=await Promise.allSettled([
-     listGabrooConversations(),getVocabularyRetentionSummary(),getGabrooLearningInsights(),getDailyChallengeCompletion(localPracticeDateKey()),listGabrooMemory()
+     listGabrooConversations(),getVocabularyRetentionSummary(),getGabrooLearningInsights(),getDailyChallengeCompletion(localPracticeDateKey(new Date(),me.user.timezone)),listGabrooMemory()
     ]);
     if(conversationResult.status==="fulfilled")setConversations(conversationResult.value.conversations);
     else if(!(conversationResult.reason instanceof AuthApiError&&conversationResult.reason.status===403))throw conversationResult.reason;
@@ -76,7 +77,7 @@ export default function HomeScreen(){
  };
  const firstName=learner?.user.display_name?.trim().split(/\s+/)[0];
  const active=subscription?.active===true;
- const dailyChallenge=buildDailySpeakingChallenge(localPracticeDateKey(),learningInsights?.skill_areas??[],savedPracticePhrases);
+ const dailyChallenge=buildDailySpeakingChallenge(localPracticeDateKey(new Date(),profileTimezone),learningInsights?.skill_areas??[],savedPracticePhrases);
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <View style={s.header}><View style={s.brandRow}><BrandMark size={42}/><View><Text style={s.brand}>Gabenglish</Text><Text style={s.tagline}>YOUR ENGLISH, YOUR PACE</Text></View></View><Link href="/account" asChild><Pressable accessibilityRole="button" style={s.profile}><Text style={s.profileText}>Profile</Text></Pressable></Link></View>
   {loading?<View style={s.loading}><ActivityIndicator size="large" color={colors.primary}/><Text style={s.muted}>Getting your learning space ready…</Text></View>:<>
