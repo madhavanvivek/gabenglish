@@ -301,4 +301,25 @@ describe("daily speaking challenge routes",()=>{
   await app.close();
  });
 
+
+ it.each([
+  {streak:{current_streak:0,longest_streak:8,last_completed_date:"2026-11-28"},expected:{current_days:0,longest_days:8,last_completed_date:"2026-11-28"},label:"an expired current streak"},
+  {streak:{current_streak:0,longest_streak:0,last_completed_date:null},expected:{current_days:0,longest_days:0,last_completed_date:null},label:"a learner with no completed days"}
+ ])("returns a safe streak summary for $label",async({streak,expected})=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool({streak});
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges?limit=1",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(200);
+  expect(response.json().streak).toEqual(expected);
+  const streakQuery=calls.find(call=>call.sql.includes("WITH challenge_dates"));
+  expect(streakQuery).toBeDefined();
+  expect(streakQuery?.sql).toContain("SELECT DISTINCT challenge_date");
+  expect(streakQuery?.sql).not.toContain("LIMIT");
+  await app.close();
+ });
+
 });
