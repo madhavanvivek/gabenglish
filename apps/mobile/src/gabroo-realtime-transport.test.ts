@@ -356,10 +356,10 @@ describe("Gabroo realtime mobile transport helpers",()=>{
    close(code=1000,reason=""){this.readyState=3;this.onclose?.({code,reason});}
    open(){
     this.readyState=1;this.onopen?.();
-    this.onmessage?.({data:JSON.stringify({protocol_version:1,session_id:"session-test",type:"session.connected"})});
+    this.onmessage?.({data:JSON.stringify({protocol_version:1,session_id:"00000000-0000-4000-8000-000000000002",type:"session.connected"})});
    }
    accept(){
-    this.onmessage?.({data:JSON.stringify({protocol_version:1,session_id:"session-test",type:"session.accepted",audio:{codec:"pcm_s16le",sample_rate_hz:16000,channels:1},max_frame_bytes:65536,max_turn_ms:120000})});
+    this.onmessage?.({data:JSON.stringify({protocol_version:1,session_id:"00000000-0000-4000-8000-000000000002",type:"session.accepted",audio:{codec:"pcm_s16le",sample_rate_hz:16000,channels:1},max_frame_bytes:65536,max_turn_ms:120000})});
    }
   }
   let instance:MockWebSocket|undefined;
@@ -370,7 +370,7 @@ describe("Gabroo realtime mobile transport helpers",()=>{
   vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.example.com");
   const connected=openGabrooRealtimeSession({
    consentGranted:true,
-   ticketProvider:async()=>({session_id:"session-test",connection_ticket:"a".repeat(64)})
+   ticketProvider:async()=>({session_id:"00000000-0000-4000-8000-000000000002",connection_ticket:"a".repeat(64),expires_at:new Date(Date.now()+60_000).toISOString(),expires_in_seconds:60,single_use:true,transport:"websocket_handshake_pending"})
   });
   await Promise.resolve();
   instance?.open();
@@ -384,7 +384,7 @@ describe("Gabroo realtime mobile transport helpers",()=>{
   expect(instance?.url).toBe("wss://api.example.com/api/v1/gabroo/realtime/connect");
   expect(instance?.protocols).toEqual(["gabroo.v1","ticket."+"a".repeat(64)]);
   expect(sent).toHaveLength(1);
-  expect(JSON.parse(sent[0])).toMatchObject({session_id:"session-test",type:"session.ready"});
+  expect(JSON.parse(sent[0])).toMatchObject({session_id:"00000000-0000-4000-8000-000000000002",type:"session.ready"});
   session.close();
  });
 });
