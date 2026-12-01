@@ -2,6 +2,7 @@ import {createHmac} from "node:crypto";
 import {describe,it,expect} from "vitest";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
+import {localDateForTimezone} from "./daily-challenge-streak.js";
 
 const learnerId="00000000-0000-4000-8000-000000000001";
 const conversationId="00000000-0000-4000-8000-000000000003";
@@ -17,7 +18,7 @@ function authHeader(secret:string){
  return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");
 }
 
-function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:boolean;learnerVerified?:boolean;completion?:unknown;history?:unknown[];total?:string;dateCompletion?:unknown}={}){
+function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:boolean;learnerVerified?:boolean;completion?:unknown;history?:unknown[];total?:string;dateCompletion?:unknown;streak?:{current_streak:number;longest_streak:number;last_completed_date:string|null}}={}){
  const calls:Array<{sql:string;values:unknown[]|undefined}>=[];
  const pool={query:async(sql:string,values?:unknown[])=>{
   calls.push({sql,values});
@@ -27,6 +28,7 @@ function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:b
   }
   if(sql.includes("active_subscription_entitlements"))return {rows:options.subscriptionActive===false?[]:[{id:"entitlement-1"}]};
   if(sql.includes("FROM gabroo_conversations"))return {rows:options.conversationOwned===false?[]:[{id:conversationId}]};
+  if(sql.includes("WITH challenge_dates"))return {rows:[options.streak??{current_streak:3,longest_streak:8,last_completed_date:"2026-12-01"}]};
   if(sql.includes("FROM learner_daily_challenge_completions")&&sql.includes("count(*)"))return {rows:[{count:options.total??"0"}]};
   if(sql.includes("FROM learner_daily_challenge_completions"))return {rows:sql.includes("LIMIT $2")?(options.history??[]):(options.dateCompletion?[options.dateCompletion]:[])};
   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
@@ -40,6 +42,17 @@ function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:b
  }} as any;
  return {pool,calls};
 }
+
+describe("daily challenge streak dates",()=>{
+ it("uses the learner's local calendar date rather than the UTC date",()=>{
+  const instant=new Date("2026-12-01T18:45:00.000Z");
+  expect(localDateForTimezone(instant,"Asia/Kolkata")).toBe("2026-12-02");
+  expect(localDateForTimezone(instant,"America/Los_Angeles")).toBe("2026-12-01");
+ });
+ it("falls back safely when a stored timezone is invalid",()=>{
+  expect(localDateForTimezone(new Date("2026-12-01T00:30:00.000Z"),"Not/A_Timezone")).toBe("2026-12-01");
+ });
+});
 
 describe("daily speaking challenge routes",()=>{
  it("requires a verified learner before allowing daily challenge history or completion",async()=>{
@@ -204,7 +217,8 @@ describe("daily speaking challenge routes",()=>{
   expect(response.statusCode).toBe(200);
   expect(response.json()).toMatchObject({
    learning_direction:"ml_to_en",limit:7,completed_days:1,total_completed_days:5,
-   completions:history
+   completions:history,
+   streak:{current_days:3,longest_days:8,last_completed_date:"2026-12-01"}
   });
   const listQuery=calls.find(call=>call.sql.includes("FROM learner_daily_challenge_completions")&&call.sql.includes("LIMIT $2"));
   expect(listQuery?.values).toEqual([learnerId,7]);
