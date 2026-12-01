@@ -39,10 +39,13 @@ describe("Gabroo provider configuration",()=>{
   expect(config.GABROO_TTS_PROVIDER).toBe("none");
   expect(config.GOOGLE_CLOUD_PROJECT).toBeUndefined();
  });
- it("requires an explicit Google Cloud project before enabling Google TTS",()=>{
+ it("requires an explicit Google Cloud project and both approved locale voices before enabling Google TTS",()=>{
+  const base={NODE_ENV:"test",GABROO_TTS_PROVIDER:"google",GOOGLE_CLOUD_PROJECT:"gabenglish-prod"};
   expect(()=>loadConfig({NODE_ENV:"test",GABROO_TTS_PROVIDER:"google"})).toThrow("Invalid environment configuration");
+  expect(()=>loadConfig({...base,GABROO_TTS_EN_VOICE_NAME:"approved-en"})).toThrow("Invalid environment configuration");
+  expect(()=>loadConfig({...base,GABROO_TTS_ML_VOICE_NAME:"approved-ml"})).toThrow("Invalid environment configuration");
  });
- it("accepts Google TTS configuration with an explicit project and optional voice names",()=>{
+ it("accepts Google TTS only with an explicit project and both approved voice names",()=>{
   const config=loadConfig({
    NODE_ENV:"test",GABROO_TTS_PROVIDER:"google",GOOGLE_CLOUD_PROJECT:"gabenglish-prod",
    GABROO_TTS_ML_VOICE_NAME:"ml-IN-approved",GABROO_TTS_EN_VOICE_NAME:"en-IN-approved"
