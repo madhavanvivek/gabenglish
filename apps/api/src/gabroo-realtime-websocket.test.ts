@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,hasGabrooRealtimeSessionExpired,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
+import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,createGabrooRealtimeTimeoutCloser,hasGabrooRealtimeSessionExpired,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
 
 function request(input:{url?:string;origin?:string;protocols?:string}={}){
  return {
@@ -81,6 +81,23 @@ describe("Gabroo realtime maximum session duration",()=>{
  });
  it("keeps a session expired after its deadline",()=>{
   expect(hasGabrooRealtimeSessionExpired(10_000,10_000+maximumSessionMs+1)).toBe(true);
+ });
+});
+
+describe("Gabroo realtime timeout closure",()=>{
+ it("emits only one close when session and idle timeout paths race",()=>{
+  const closeReasons:string[]=[];
+  const close=createGabrooRealtimeTimeoutCloser(reason=>closeReasons.push(reason));
+  close("session_timeout");
+  close("idle_timeout");
+  expect(closeReasons).toEqual(["session_timeout"]);
+ });
+ it("allows exactly one timeout reason to win",()=>{
+  const closeReasons:string[]=[];
+  const close=createGabrooRealtimeTimeoutCloser(reason=>closeReasons.push(reason));
+  close("idle_timeout");
+  close("session_timeout");
+  expect(closeReasons).toEqual(["idle_timeout"]);
  });
 });
 
