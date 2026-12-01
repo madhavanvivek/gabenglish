@@ -4,6 +4,7 @@ export type GabrooExpoAudioPlaybackStatus={
  currentTime:number;
  duration:number;
  didJustFinish:boolean;
+ playbackState?:string;
 };
 
 export type GabrooLegacyPlaybackStatus={
@@ -16,6 +17,7 @@ export type GabrooLegacyPlaybackStatus={
 };
 
 export type GabrooExpoAudioPlayerLike={
+ isLoaded:boolean;
  addListener:(event:"playbackStatusUpdate",listener:(status:GabrooExpoAudioPlaybackStatus)=>void)=>{remove:()=>void};
  play:()=>void;
  pause:()=>void;
@@ -30,6 +32,23 @@ export type GabrooExpoAudioPlayerLike={
 export function createGabrooExpoAudioPlayerAdapter(player:GabrooExpoAudioPlayerLike){
  let subscription:{remove:()=>void}|undefined;
  return {
+  async waitUntilLoaded(timeoutMs=15000){
+   if(player.isLoaded)return;
+   await new Promise<void>((resolve,reject)=>{
+    let settled=false;
+    const finish=(error?:Error)=>{
+     if(settled)return;
+     settled=true;subscription?.remove();subscription=undefined;clearTimeout(timeout);
+     if(error)reject(error);else resolve();
+    };
+    const timeout=setTimeout(()=>finish(new Error("Gabroo audio took too long to load.")),timeoutMs);
+    subscription=player.addListener("playbackStatusUpdate",status=>{
+     if(status.isLoaded)finish();
+     else if(status.playbackState==="failed")finish(new Error("Gabroo audio could not be loaded."));
+    });
+    if(player.isLoaded)finish();
+   });
+  },
   setOnPlaybackStatusUpdate(listener:((status:GabrooLegacyPlaybackStatus)=>void)|null){
    subscription?.remove();
    subscription=undefined;
