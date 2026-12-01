@@ -122,7 +122,7 @@ export type LearnerExerciseAttemptHistory={
  policy:{learner_only:boolean;only_current_published_versions:boolean;removed_exercises_hidden:boolean;history_is_learning_feedback_not_a_proficiency_certificate:boolean};
 };
 export async function getLearnerExerciseAttemptHistory(limit=5){
- const bounded=Math.max(1,Math.min(50,Math.floor(limit)));
+ const bounded=Number.isFinite(limit)?Math.max(1,Math.min(50,Math.floor(limit))):5;
  return await authorized("/api/v1/learning/exercise-attempts?limit="+bounded,"GET") as LearnerExerciseAttemptHistory;
 }
 export type SavedFreeDiagnosticReport={
