@@ -21,9 +21,14 @@ Last updated: 2026-12-01
 - Course progress now recomputes from the current published lesson-version set instead of preserving a stale `completed` flag forever. If a newly published version makes the course incomplete again, stored status and percentage can move back to `in_progress`, and `completed_at` is cleared. The progress response's `total_started_lessons` now counts lessons actually started or completed, not every published lesson.
 - Added an API regression test for blocked completion before correct attempts and successful completion after all exercises are passed. Commit: `461bd5e9377e979c4eb3faa4e6d68e0dfdaaa307`; CI run `46710982166` is in progress for this exact head.
 
+## Latest verified UI work
+
+- The latest PR #134 head `86d4e996c4f04fa1ccd2d8a821536dbad002d83a` passed both GitHub Actions jobs in run `46712095041`, including API/contracts checks, mobile typecheck/unit tests and Android bundle export.
+- The learner progress screen now loads the free diagnostic snapshot and subscription-gated course/vocabulary progress independently. A missing or slow free snapshot no longer blocks course progress from rendering; course-progress failures have their own retry state.
+
 ## Next implementation priorities
 
-1. Verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
+1. Verify the learner progress screen's independent loading and retry states with device-level acceptance checks; then verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
 2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
 4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
