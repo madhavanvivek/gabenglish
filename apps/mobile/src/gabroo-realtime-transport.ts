@@ -139,12 +139,6 @@ export function connectGabrooRealtimeSocket(input:{
   },
   createAudioSender(turnId:string,limits?:Pick<GabrooRealtimeAudioSenderOptions,"maxQueuedBytes"|"highWaterBytes"|"lowWaterBytes"|"drainTimeoutMs">){
    if(!turnId.trim())throw new Error("A turn ID is required for audio capture.");
-   return createGabrooRealtimeAudioSender({
-    ...limits,
-    sendFrame:(sequence,payload)=>this.sendAudioFrame(turnId,sequence,payload),
-    getBufferedAmount:()=>socket.bufferedAmount,
-    isOpen:()=>socket.readyState===WebSocket.OPEN&&sessionAccepted&&activeTurnId===turnId
-   });
    const sender=createGabrooRealtimeAudioSender({
     ...limits,
     sendFrame:(sequence,payload)=>this.sendAudioFrame(turnId,sequence,payload),
