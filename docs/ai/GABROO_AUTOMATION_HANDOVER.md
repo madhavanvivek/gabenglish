@@ -15,7 +15,8 @@ Last updated: 2026-12-01
 - PR #138 adds learner-trust evaluation cases for a learner challenging a correction and a learner expressing frustration. CI run 46702898037 passed API and mobile jobs.
 - PR #139 hardens evaluation scoring against malformed payloads, unknown dimensions, invalid policy flags and duplicate case IDs. Latest CI run 46705653403 passed API and mobile jobs.
 - PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack.
-- On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. CI runs 46709428512 and 46709436411 must be checked before reporting validation.
+- On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
+- Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
 
 ## Next implementation priorities
 
