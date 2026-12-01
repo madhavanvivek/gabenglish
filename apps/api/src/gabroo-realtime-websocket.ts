@@ -88,17 +88,21 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
  const activeByUser=new Map<string,{socket:WebSocket;sessionId:string}>();
  const connectingUsers=new Set<string>();
  const releaseReservations=new Map<WebSocket,()=>Promise<void>>();
+ const pendingUpgrades=new Set<Promise<void>>();
+ let shuttingDown=false;
  const server=app.server;
  const onUpgrade=(request:IncomingMessage,socket:Duplex,head:Buffer)=>{
   try{if(new URL(request.url??"/","http://localhost").pathname!==GABROO_REALTIME_PATH)return;}catch{rejectUpgrade(socket,400);return;}
+  if(shuttingDown){rejectUpgrade(socket,503);return;}
   const parsed=parseGabrooRealtimeUpgrade(request,config.corsOrigins);
   if(!parsed.ok){rejectUpgrade(socket,parsed.status);return;}
-  void (async()=>{
+  const upgradeTask=(async()=>{
    let reservedUserId:string|undefined;
    let reservation:GabrooRealtimeConnectionReservation|undefined;
    try{
     const consumed=await consumeGabrooRealtimeSessionTicket(pool,parsed.ticket);
     if(!consumed){rejectUpgrade(socket,401);return;}
+    if(shuttingDown){rejectUpgrade(socket,503);return;}
     if(activeByUser.has(consumed.userId)||connectingUsers.has(consumed.userId)){rejectUpgrade(socket,503);return;}
     connectingUsers.add(consumed.userId);
     reservedUserId=consumed.userId;
@@ -112,6 +116,11 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
      connectingUsers.delete(consumed.userId);reservedUserId=undefined;
      await releaseGabrooRealtimeConnectionReservation(pool,reservation);reservation=undefined;
      rejectUpgrade(socket,403);return;
+    }
+    if(shuttingDown){
+     connectingUsers.delete(consumed.userId);reservedUserId=undefined;
+     await releaseGabrooRealtimeConnectionReservation(pool,reservation);reservation=undefined;
+     rejectUpgrade(socket,503);return;
     }
     wss.handleUpgrade(request,socket,head,ws=>{
      connectingUsers.delete(consumed.userId);
@@ -249,10 +258,14 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
     rejectUpgrade(socket,503);
    }
   })();
+  pendingUpgrades.add(upgradeTask);
+  void upgradeTask.then(()=>pendingUpgrades.delete(upgradeTask),()=>pendingUpgrades.delete(upgradeTask));
  };
  server.on("upgrade",onUpgrade);
  app.addHook("preClose",async()=>{
+  shuttingDown=true;
   server.off("upgrade",onUpgrade);
+  await Promise.all([...pendingUpgrades]);
   const active=[...activeByUser.values()];
   await Promise.all(active.map(async entry=>{
    const ws=entry.socket;
