@@ -603,6 +603,7 @@ describe("API foundation",()=>{
   expect(clientCalls[0]).toBe("BEGIN");
   expect(clientCalls.some(sql=>sql.includes("pg_advisory_xact_lock"))).toBe(true);
   expect(clientCalls.some(sql=>sql.includes("FOR UPDATE"))).toBe(true);
+  expect(clientCalls.some(sql=>sql.includes("attempted_at DESC,id DESC"))).toBe(true);
   expect(clientCalls.some(sql=>sql.includes("INSERT INTO learner_exercise_attempts"))).toBe(true);
   expect(clientCalls.some(sql=>sql.includes("UPDATE learner_learning_stages"))).toBe(true);
   expect(clientCalls.at(-1)).toBe("COMMIT");
