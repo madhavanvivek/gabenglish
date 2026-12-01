@@ -1,3 +1,4 @@
+import {parseGabrooRealtimeSessionTicket} from "./gabroo-realtime-session-ticket";
 import {createGabrooRealtimeAudioSender,type GabrooRealtimeAudioSenderOptions} from "./gabroo-realtime-audio-sender";
 import {GABROO_REALTIME_MAX_AUDIO_FRAME_BYTES,GABROO_REALTIME_PROTOCOL_VERSION,gabrooRealtimeServerMessageSchema,type GabrooRealtimeAudioFormat,type GabrooRealtimeServerMessage} from "@gabenglish/contracts";
 
@@ -165,14 +166,14 @@ export function connectGabrooRealtimeSocket(input:{
  */
 export async function openGabrooRealtimeSession(input:{
  consentGranted:true;
- ticketProvider:()=>Promise<{session_id:string;connection_ticket:string}>;
+ ticketProvider:()=>Promise<unknown>;
  callbacks?:GabrooRealtimeSocketCallbacks;
 }){
  if(input.consentGranted!==true)throw new Error("Explicit learner consent is required.");
  const configuredApiBaseUrl=process.env.EXPO_PUBLIC_API_BASE_URL?.trim()??"";
  const apiBaseUrl=configuredApiBaseUrl.endsWith("/")?configuredApiBaseUrl.slice(0,-1):configuredApiBaseUrl;
  if(!apiBaseUrl)throw new Error("The Gabenglish API is not configured.");
- const ticket=await input.ticketProvider();
+ const ticket=parseGabrooRealtimeSessionTicket(await input.ticketProvider());
  return await new Promise<ReturnType<typeof connectGabrooRealtimeSocket>>((resolve,reject)=>{
   let settled=false;
   let timeout:ReturnType<typeof setTimeout>|undefined;
