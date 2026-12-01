@@ -341,6 +341,23 @@ describe("Gabroo realtime mobile transport helpers",()=>{
   connection.close();
  });
 
+ it("rejects an expired ticket before opening a WebSocket",async()=>{
+  const constructor=vi.fn();
+  vi.stubGlobal("WebSocket",constructor);
+  vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.example.com");
+  await expect(openGabrooRealtimeSession({
+   consentGranted:true,
+   ticketProvider:async()=>({
+    session_id:"00000000-0000-4000-8000-000000000002",
+    connection_ticket:"a".repeat(64),
+    expires_at:"2026-11-30T23:59:59.999Z",
+    expires_in_seconds:60,
+    single_use:true,
+    transport:"websocket_handshake_pending"
+   })
+  })).rejects.toThrow("Invalid realtime session ticket.");
+  expect(constructor).not.toHaveBeenCalled();
+ });
  afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();});
  it("uses the one-use ticket and waits for server session confirmation",async()=>{
   const sent:string[]=[];
