@@ -261,8 +261,8 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
       if(activeByUser.get(consumed.userId)?.socket===ws)activeByUser.delete(consumed.userId);
       void releaseReservation().finally(()=>releaseReservations.delete(ws));
      };
-     ws.once("close",cleanupSocket);
-     ws.once("error",cleanupSocket);
+     ws.once("close",code=>cleanupSocket(code));
+     ws.once("error",()=>cleanupSocket());
     });
    }catch{
     if(reservedUserId)connectingUsers.delete(reservedUserId);
