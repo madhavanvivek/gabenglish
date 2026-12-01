@@ -8,6 +8,8 @@ export type GabrooNativeAudioStream={
  isStreaming:boolean;
 };
 
+export type GabrooAudioInterruptionReason="interruption_began"|"audio_route_changed"|"noisy_audio_route"|"audio_service_lost";
+
 export type GabrooCaptureSender={
  enqueue:(buffer:GabrooNativeAudioBuffer)=>Promise<void>;
  close:(reason?:string)=>void;
@@ -90,6 +92,11 @@ export function createGabrooNativeAudioCaptureController(options:GabrooNativeAud
    stream=next;
   },
   onBuffer,
+  /** Fail closed on native audio interruptions; a new user action must create the next capture controller. */
+  onAudioInterruption(reason:GabrooAudioInterruptionReason){
+   if(active||starting)return stop(reason);
+   return Promise.resolve({drained:false});
+  },
   /** Stop the native stream and revoke queued audio as soon as the app backgrounds. */
   onAppBackground(){
    if(active||starting)return stop("app_background");
