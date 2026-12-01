@@ -551,4 +551,50 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+
+ it("requires every published lesson exercise to have a correct attempt before completion",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const versionId="00000000-0000-4000-8000-000000000021";
+  let completedExerciseCount=0;
+  const clientQueries:string[]=[];
+  const client={query:async(sql:string)=>{
+   clientQueries.push(sql);
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
+    return {rows:[{course_id:"00000000-0000-4000-8000-000000000010",direction:"ml_to_en",version_id:versionId,content:{schema_version:1,blocks:[
+     {type:"text",body:"Practise the greeting."},
+     {type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"Say hello",response_type:"single_choice",options:[{id:"hello",label:"Hello"},{id:"bye",label:"Goodbye"}]}
+    ]}}]};
+   }
+   if(sql.includes("COUNT(DISTINCT exercise_id)"))return {rows:[{completed:completedExerciseCount}]};
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"completed",progress_percent:"100",updated_at:new Date("2026-12-01T12:00:00Z")}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"100.00",total:1,completed:1}]};
+   return {rows:[]};
+  },release:()=>{}};
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   return {rows:[]};
+  },connect:async()=>client} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const blocked=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers,payload:{progress_percent:100}});
+   expect(blocked.statusCode).toBe(409);
+   expect(blocked.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
+   expect(clientQueries).toContain("ROLLBACK");
+   expect(clientQueries.some(sql=>sql.includes("INSERT INTO learner_lesson_progress"))).toBe(false);
+
+   completedExerciseCount=1;
+   clientQueries.length=0;
+   const completed=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers,payload:{progress_percent:100}});
+   expect(completed.statusCode).toBe(200);
+   expect(completed.json().progress).toMatchObject({status:"completed",progress_percent:100});
+   expect(clientQueries.some(sql=>sql.includes("COUNT(DISTINCT exercise_id)"))).toBe(true);
+   expect(clientQueries.some(sql=>sql.includes("INSERT INTO learner_lesson_progress"))).toBe(true);
+   expect(clientQueries).toContain("COMMIT");
+  }finally{await app.close();}
+ });
+
 });
