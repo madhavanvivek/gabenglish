@@ -7,9 +7,10 @@ import {GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtim
 const USER_ID="00000000-0000-4000-8000-000000000001";
 const SESSION_ID="00000000-0000-4000-8000-000000000002";
 const TICKET="b".repeat(64);
-function pool(){
+function pool(entitlementAvailability:boolean[]=[]){
  const consumed=new Set<string>();
  let sessionSequence=0;
+ let entitlementCalls=0;
  return {
   query:async(sql:string,params?:unknown[])=>{
    if(sql.includes("UPDATE gabroo_realtime_session_tickets SET consumed_at=now() WHERE token_digest")){
@@ -20,7 +21,7 @@ function pool(){
     const sessionId=sessionSequence===1?SESSION_ID:"00000000-0000-4000-8000-000000000003";
     return {rows:[{session_id:sessionId,user_id:USER_ID}]};
    }
-   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("active_subscription_entitlements")){const available=entitlementAvailability[entitlementCalls++]??true;return {rows:available?[{id:"entitlement-1"}]:[]};}
    if(sql.includes("SELECT id FROM users WHERE id=$1"))return {rows:[{id:USER_ID}]};
    return {rows:[]};
   },
@@ -101,6 +102,30 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   const reconnectedEnded=new Promise<void>(resolve=>reconnected.once("close",()=>resolve()));
   reconnected.close(1000,"test_complete");
   await reconnectedEnded;
+  await app.close();
+ });
+
+ it("releases the learner connection reservation when subscription validation rejects an upgrade",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,pool([false,true]));
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not bind a TCP port");
+  const url="ws://127.0.0.1:"+address.port+GABROO_REALTIME_PATH;
+  const rejectedClient=new WebSocket(url,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+"e".repeat(64)],{headers:{Origin:"http://localhost:8081"}});
+  const rejected=new Promise<number>((resolve,reject)=>{
+   rejectedClient.once("unexpected-response",(_request,response)=>{response.resume();resolve(response.statusCode??0);});
+   rejectedClient.once("error",reject);
+  });
+  expect(await rejected).toBe(403);
+
+  const retry=new WebSocket(url,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+"f".repeat(64)],{headers:{Origin:"http://localhost:8081"}});
+  const connected=nextMessage(retry);
+  await new Promise<void>((resolve,reject)=>{retry.once("open",resolve);retry.once("error",reject);});
+  expect(await connected).toMatchObject({type:"session.connected",session_id:"00000000-0000-4000-8000-000000000003"});
+  const ended=new Promise<void>(resolve=>retry.once("close",()=>resolve()));
+  retry.close(1000,"test_complete");
+  await ended;
   await app.close();
  });
 
