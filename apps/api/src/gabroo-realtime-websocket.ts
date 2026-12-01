@@ -33,6 +33,15 @@ type ActiveTurn={
  controller:AbortController;
 };
 
+/** Share one in-flight/completed release across close, error and shutdown paths. */
+export function createGabrooRealtimeReservationRelease(release:()=>Promise<void>){
+ let releasePromise:Promise<void>|undefined;
+ return ()=>{
+  if(!releasePromise)releasePromise=release();
+  return releasePromise;
+ };
+}
+
 export type GabrooRealtimeHandshakeState="awaiting_ready"|"ready";
 export function advanceGabrooRealtimeHandshake(state:GabrooRealtimeHandshakeState,messageType:string){
  if(state==="awaiting_ready")return messageType==="session.ready"
@@ -241,19 +250,20 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
        })();
       }
      });
-     let reservationReleased=false;
-     const releaseReservation=async()=>{
-      if(reservationReleased||!activeReservation)return;
-      reservationReleased=true;
+     const releaseReservation=createGabrooRealtimeReservationRelease(async()=>{
+      if(!activeReservation)return;
       try{
        await releaseGabrooRealtimeConnectionReservation(pool,activeReservation);
        app.log.info({event:"gabroo.realtime.reservation",outcome:"released"},"Gabroo realtime reservation released");
       }catch{
        app.log.warn({event:"gabroo.realtime.reservation",outcome:"release_deferred_to_ttl"},"Gabroo realtime reservation release failed; expiry will recover the lease");
       }
-     };
+     });
      releaseReservations.set(ws,releaseReservation);
+     let socketCleaned=false;
      const cleanupSocket=(code?:number)=>{
+      if(socketCleaned)return;
+      socketCleaned=true;
       app.log.info({event:"gabroo.realtime.connection",outcome:"closed",close_code:typeof code==="number"?code:undefined,duration_ms:Date.now()-connectedAt},"Gabroo realtime WebSocket closed");
       clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;
       for(const controller of pendingRecognitions.values())controller.abort();
