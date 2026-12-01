@@ -77,6 +77,12 @@ export function localPracticeDateKey(date:Date=new Date(),timeZone?:string):stri
  const day=String(date.getDate()).padStart(2,"0");
  return year+"-"+month+"-"+day;
 }
+export function formatPracticeDate(date:string,locale?:string):string{
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return date;
+ const parsed=new Date(date+"T12:00:00.000Z");
+ if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)return date;
+ return new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(parsed);
+}
 export function buildDailySpeakingChallenge(date:string,skills:DailyPracticeSkill[]=[],savedPhrases:SavedPracticePhrase[]=[]):DailySpeakingChallenge{
  const day=Date.parse(date+"T00:00:00.000Z");
  const index=Number.isFinite(day)?Math.floor(day/86_400_000):0;
