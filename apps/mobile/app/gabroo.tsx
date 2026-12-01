@@ -10,6 +10,7 @@ import {colors} from "../src/theme";
 import {adjustGabrooSpeechRate} from "../src/learner-settings";
 import {cacheGabrooSpeechRate} from "../src/learner-preference-cache";
 import {createGabrooAudioModeQueue} from "../src/gabroo-audio-mode";
+import {isGabrooAppForeground} from "../src/gabroo-app-lifecycle";
 import {BrandMark} from "../src/ui";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,getGabrooSpeechStatus,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,type GabrooSpeechStatus,deleteGabrooMemory,updateGabrooConversation,updateLearnerPreferences,synthesizeGabrooSpeech,createGabrooMemory} from "../src/auth-api";
 
@@ -83,7 +84,7 @@ export default function GabrooScreen(){
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  // Fail closed on cold starts while Android/iOS still reports inactive or unknown.
- const appIsActiveRef=useRef(AppState.currentState==="active");
+ const appIsActiveRef=useRef(isGabrooAppForeground(AppState.currentState));
  const tutorScreenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
  const turnSequenceRef=useRef(0);
@@ -723,7 +724,7 @@ export default function GabrooScreen(){
  };
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
-   appIsActiveRef.current=state==="active";
+   appIsActiveRef.current=isGabrooAppForeground(state);
    if(state!=="active"){
     // Use the same generation-guarded teardown as manual stop/navigation.
     // This prevents a delayed background shutdown from releasing a newer player.
