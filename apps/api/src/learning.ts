@@ -122,8 +122,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
         AND block.value->>'skill_key'=a.skill_key
       )
     ), latest_per_exercise AS (
-     SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at
-     FROM eligible_attempts ORDER BY lesson_id,exercise_id,attempted_at DESC
+     SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at,id
+     FROM eligible_attempts ORDER BY lesson_id,exercise_id,attempted_at DESC,id DESC
     )
     SELECT skill_key AS "skillKey",COUNT(*)::int AS "exerciseCount",
      ROUND(AVG(CASE WHEN is_correct THEN 100.0 ELSE 0.0 END)::numeric,1)::float AS accuracy
@@ -349,10 +349,10 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    if(currentStage!==null&&evidenceStage===currentStage){
     const recent=await client.query<{is_correct:boolean}>(
      `SELECT is_correct FROM (
-        SELECT DISTINCT ON (lesson_id,exercise_id) is_correct,attempted_at
+        SELECT DISTINCT ON (lesson_id,exercise_id) is_correct,attempted_at,id
         FROM learner_exercise_attempts
         WHERE user_id=$1 AND learning_direction=$2 AND learner_stage=$3
-        ORDER BY lesson_id,exercise_id,attempted_at DESC
+        ORDER BY lesson_id,exercise_id,attempted_at DESC,id DESC
       ) AS latest_per_exercise
       ORDER BY attempted_at DESC LIMIT 8`,
      [learner.id,lesson.learning_direction,currentStage]
@@ -687,8 +687,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
         WHERE block.value->>'type'='exercise' AND block.value->>'id'=a.exercise_id
        )
      ), latest_per_exercise AS (
-      SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at
-      FROM eligible_attempts ORDER BY lesson_id,exercise_id,attempted_at DESC
+      SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at,id
+      FROM eligible_attempts ORDER BY lesson_id,exercise_id,attempted_at DESC,id DESC
      )
      SELECT skill_key,COUNT(*)::int AS exercise_count,
       COUNT(*) FILTER(WHERE is_correct)::int AS correct_count,
@@ -754,10 +754,10 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
       MAX(attempted_at) AS last_attempt_at,
       ROUND(AVG(CASE WHEN is_correct THEN 1.0 ELSE 0.0 END)::numeric,2)::text AS recent_accuracy
     FROM (
-      SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at
+      SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at,id
       FROM learner_exercise_attempts
       WHERE user_id=$1 AND learning_direction=$2 AND skill_key IS NOT NULL
-      ORDER BY lesson_id,exercise_id,attempted_at DESC
+      ORDER BY lesson_id,exercise_id,attempted_at DESC,id DESC
     ) latest
     GROUP BY skill_key ORDER BY skill_key`,
    [learner.id,direction]
