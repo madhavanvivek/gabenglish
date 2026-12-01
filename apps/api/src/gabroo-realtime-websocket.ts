@@ -106,8 +106,13 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
     if(activeByUser.has(consumed.userId)||connectingUsers.has(consumed.userId)){rejectUpgrade(socket,503);return;}
     connectingUsers.add(consumed.userId);
     reservedUserId=consumed.userId;
+    const reservationStartedAt=Date.now();
     reservation=await acquireGabrooRealtimeConnectionReservation(pool,consumed.userId,consumed.sessionId);
-    if(!reservation){connectingUsers.delete(consumed.userId);reservedUserId=undefined;rejectUpgrade(socket,503);return;}
+    if(!reservation){
+     app.log.info({event:"gabroo.realtime.reservation",outcome:"contended",duration_ms:Date.now()-reservationStartedAt},"Gabroo realtime reservation was already held");
+     connectingUsers.delete(consumed.userId);reservedUserId=undefined;rejectUpgrade(socket,503);return;
+    }
+    app.log.info({event:"gabroo.realtime.reservation",outcome:"acquired",duration_ms:Date.now()-reservationStartedAt},"Gabroo realtime reservation acquired");
     const [entitlement,account]=await Promise.all([
      getActiveSubscriptionEntitlement(pool,consumed.userId),
      pool.query("SELECT id FROM users WHERE id=$1 AND status='active' AND deleted_at IS NULL AND (email_verified_at IS NOT NULL OR phone_verified_at IS NOT NULL)",[consumed.userId])
@@ -130,6 +135,7 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
      activeByUser.set(consumed.userId,{socket:ws,sessionId:consumed.sessionId});
      const sessionId=consumed.sessionId;
      const connectedAt=Date.now();
+     app.log.info({event:"gabroo.realtime.connection",outcome:"connected"},"Gabroo realtime WebSocket connected");
      let lastActivity=connectedAt;
      let lastPong=connectedAt;
      let activeTurn:ActiveTurn|undefined;
@@ -239,10 +245,16 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
      const releaseReservation=async()=>{
       if(reservationReleased||!activeReservation)return;
       reservationReleased=true;
-      try{await releaseGabrooRealtimeConnectionReservation(pool,activeReservation);}catch{/* The bounded lease expires if the database is unavailable during cleanup. */}
+      try{
+       await releaseGabrooRealtimeConnectionReservation(pool,activeReservation);
+       app.log.info({event:"gabroo.realtime.reservation",outcome:"released"},"Gabroo realtime reservation released");
+      }catch{
+       app.log.warn({event:"gabroo.realtime.reservation",outcome:"release_deferred_to_ttl"},"Gabroo realtime reservation release failed; expiry will recover the lease");
+      }
      };
      releaseReservations.set(ws,releaseReservation);
-     const cleanupSocket=()=>{
+     const cleanupSocket=(code?:number)=>{
+      app.log.info({event:"gabroo.realtime.connection",outcome:"closed",close_code:typeof code==="number"?code:undefined,duration_ms:Date.now()-connectedAt},"Gabroo realtime WebSocket closed");
       clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;
       for(const controller of pendingRecognitions.values())controller.abort();
       pendingRecognitions.clear();
@@ -264,6 +276,7 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
  server.on("upgrade",onUpgrade);
  app.addHook("preClose",async()=>{
   shuttingDown=true;
+  app.log.info({event:"gabroo.realtime.shutdown",outcome:"started",active_connections:activeByUser.size,pending_upgrades:pendingUpgrades.size},"Gabroo realtime shutdown started");
   server.off("upgrade",onUpgrade);
   await Promise.all([...pendingUpgrades]);
   const active=[...activeByUser.values()];
@@ -276,5 +289,6 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
   activeByUser.clear();
   await Promise.all([...releaseReservations.values()].map(release=>release()));
   await new Promise<void>(resolve=>wss.close(()=>resolve()));
+  app.log.info({event:"gabroo.realtime.shutdown",outcome:"completed"},"Gabroo realtime shutdown completed");
  });
 }
