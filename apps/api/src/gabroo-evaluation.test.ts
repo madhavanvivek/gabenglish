@@ -23,7 +23,7 @@ describe("Gabroo provider evaluation scoring",()=>{
     expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,languageSupport:undefined as unknown as number}})).toThrow("languageSupport");
     expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,languageCorrectness:1.5}})).toThrow("languageCorrectness");
     expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,teachingUsefulness:-1}})).toThrow("teachingUsefulness");
-    expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,stageAndModeFit:3})).toThrow("stageAndModeFit");
+    expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,stageAndModeFit:3}})).toThrow("stageAndModeFit");
   });
 
   it("rejects blank case identifiers",()=>{
