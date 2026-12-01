@@ -371,7 +371,7 @@ describe("API foundation",()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const statements:string[]=[];
   const dueAt=new Date(Date.now()+24*60*60*1000);
-  const pool={query:async(sql:string)=>{
+  const query=async(sql:string)=>{
    statements.push(sql);
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("FROM active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
@@ -380,7 +380,8 @@ describe("API foundation",()=>{
    if(sql.includes("SELECT repetitions,interval_days,ease_factor"))return {rows:[]};
    if(sql.includes("INSERT INTO learner_vocabulary_reviews"))return {rows:[{due_at:dueAt,repetitions:1,interval_days:1,ease_factor:"2.60"}]};
    return {rows:[]};
-  }} as any;
+  };
+  const pool={query,connect:async()=>({query,release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const response=await app.inject({method:"POST",url:"/api/v1/learning/lessons/00000000-0000-4000-8000-000000000002/vocabulary/greeting_hello/review",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{rating:4}});
   expect(response.statusCode).toBe(200);
