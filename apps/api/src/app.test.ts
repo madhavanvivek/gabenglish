@@ -615,4 +615,36 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+ it("orders learner exercise history deterministically when attempt timestamps tie",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("WITH eligible_attempts AS ("))return {rows:[{
+    id:"00000000-0000-4000-8000-000000000099",
+    lesson_id:"00000000-0000-4000-8000-000000000002",
+    lesson_title:"Everyday greetings",exercise_id:"greeting-choice",
+    response:"hello",is_correct:true,feedback:"Correct!",
+    learner_stage:1,skill_key:"vocabulary",attempted_at:new Date("2026-11-30T10:00:00.000Z"),total_count:1
+   }]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/learning/exercise-attempts?limit=10",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  const historyQuery=queries.find(sql=>sql.includes("WITH eligible_attempts AS ("));
+  expect(historyQuery).toContain("SELECT a.id,a.lesson_id");
+  expect(historyQuery).toContain("ORDER BY attempted_at DESC,id DESC");
+  expect(response.json()).toMatchObject({total_count:1,items:[{
+   lesson_id:"00000000-0000-4000-8000-000000000002",lesson_title:"Everyday greetings",
+   exercise_id:"greeting-choice",response:"hello",is_correct:true,feedback:"Correct!",
+   learner_stage:1,skill_key:"vocabulary"
+  }]});
+  expect(response.json().items[0]).not.toHaveProperty("id");
+  await app.close();
+ });
+
 });

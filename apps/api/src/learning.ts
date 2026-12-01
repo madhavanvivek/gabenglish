@@ -599,7 +599,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    feedback:string|null;learner_stage:number|null;skill_key:string|null;attempted_at:Date;total_count:number;
   }>(
    `WITH eligible_attempts AS (
-     SELECT a.lesson_id,l.title AS lesson_title,a.exercise_id,a.response,a.is_correct,
+     SELECT a.id,a.lesson_id,l.title AS lesson_title,a.exercise_id,a.response,a.is_correct,
        a.feedback,a.learner_stage,a.skill_key,a.attempted_at
      FROM learner_exercise_attempts a
      JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
@@ -618,7 +618,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    )
    SELECT *,COUNT(*) OVER()::int AS total_count
    FROM eligible_attempts
-   ORDER BY attempted_at DESC,lesson_id,exercise_id
+   ORDER BY attempted_at DESC,id DESC
    LIMIT $4`,
    [learner.id,direction,exerciseId,limit]
   );
