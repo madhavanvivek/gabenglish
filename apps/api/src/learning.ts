@@ -7,6 +7,7 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {evaluateLearningStage, type LearningStage} from "./learning-stage.js";
 import {selectNextLessonRecommendation,type RecommendationCandidate} from "./lesson-recommendation.js";
+import {selectSkillPracticeRecommendation,type SkillPracticeEvidence,type SkillLessonCandidate} from "./skill-practice-recommendation.js";
 import {initialVocabularyReview,scheduleVocabularyReview,type RecallRating} from "./vocabulary-scheduler.js";
 import {parseExerciseAttemptHistoryQuery} from "./exercise-attempt-history.js";
 import {classifySkillEvidence} from "./learning-progress.js";
@@ -105,8 +106,57 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    [learner.id,direction,String(stage)]
   );
   const recommendation=selectNextLessonRecommendation(stage,candidates.rows);
-  return {learning_direction:direction,stage,recommendation,reason:recommendation?.reason??"no_matching_published_lesson",
-   message:recommendation?"A lesson matched your selected stage and learning direction.":"There is no unfinished published lesson for your selected stage yet."};
+  const skillEvidence=await pool.query<SkillPracticeEvidence>(
+   `WITH eligible_attempts AS (
+     SELECT a.lesson_id,a.exercise_id,a.skill_key,a.is_correct,a.attempted_at
+     FROM learner_exercise_attempts a
+     JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
+     JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+     JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id
+     WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.skill_key IS NOT NULL
+      AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=$2 AND ($2<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND EXISTS (
+       SELECT 1 FROM jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS block(value)
+       WHERE block.value->>'type'='exercise' AND block.value->>'id'=a.exercise_id
+        AND block.value->>'skill_key'=a.skill_key
+      )
+    ), latest_per_exercise AS (
+     SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at
+     FROM eligible_attempts ORDER BY lesson_id,exercise_id,attempted_at DESC
+    )
+    SELECT skill_key AS "skillKey",COUNT(*)::int AS "exerciseCount",
+     ROUND(AVG(CASE WHEN is_correct THEN 100.0 ELSE 0.0 END)::numeric,1)::float AS accuracy
+    FROM latest_per_exercise GROUP BY skill_key
+    HAVING COUNT(*)>=5 AND AVG(CASE WHEN is_correct THEN 1.0 ELSE 0.0 END)<=0.5
+    ORDER BY accuracy ASC,"exerciseCount" DESC,skill_key ASC`,
+   [learner.id,direction]
+  );
+  let skillPractice:ReturnType<typeof selectSkillPracticeRecommendation>=null;
+  if(skillEvidence.rows.length){
+   const skillCandidates=await pool.query<SkillLessonCandidate>(
+    `SELECT l.id AS "lessonId",c.id AS "courseId",l.title,l.slug,m.title AS "moduleTitle",
+      p.status AS "progressStatus",COALESCE(p.progress_percent,0)::int AS "progressPercent",
+      c.sort_order AS "courseSort",m.sort_order AS "moduleSort",l.sort_order AS "lessonSort",
+      exercise.value->>'skill_key' AS "skillKey"
+     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+     CROSS JOIN LATERAL jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS exercise(value)
+     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.lesson_id=l.id
+      AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
+     WHERE c.status='published' AND l.status='published' AND lv.status='published'
+      AND c.learning_direction=$2 AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND exercise.value->>'type'='exercise' AND exercise.value->>'stage'=$3
+      AND exercise.value->>'skill_key'=ANY($4::text[])
+     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
+    [learner.id,direction,String(stage),skillEvidence.rows.map(row=>row.skillKey)]
+   );
+   skillPractice=selectSkillPracticeRecommendation(stage,skillEvidence.rows,skillCandidates.rows);
+  }
+  return {learning_direction:direction,stage,recommendation,skill_practice:skillPractice,
+   reason:recommendation?.reason??"no_matching_published_lesson",
+   message:recommendation?"A lesson matched your selected stage and learning direction.":"There is no unfinished published lesson for your selected stage yet.",
+   skill_practice_policy:{minimum_distinct_exercises:5,maximum_accuracy_percent:50,only_current_published_versions:true,lesson_must_match_selected_stage_and_skill:true,not_a_proficiency_certificate:true}};
  });
 
  app.get("/api/v1/learning/stage",async(request,reply)=>{

@@ -358,8 +358,14 @@ export type LearningLessonRecommendation={
   lessonId:string;courseId:string;title:string;slug:string;moduleTitle:string;
   reason:"continue_learning"|"next_in_sequence";progressPercent:number;stage:number;
  };
+ skill_practice:null|{
+  skillKey:string;exerciseCount:number;accuracy:number;
+  lesson:{lessonId:string;courseId:string;title:string;slug:string;moduleTitle:string;
+   reason:"continue_learning"|"next_in_sequence";progressPercent:number;stage:number};
+ };
  reason:"stage_not_selected"|"no_matching_published_lesson"|"continue_learning"|"next_in_sequence";
  message:string;
+ skill_practice_policy:{minimum_distinct_exercises:number;maximum_accuracy_percent:number;only_current_published_versions:boolean;lesson_must_match_selected_stage_and_skill:boolean;not_a_proficiency_certificate:boolean};
 };
 export async function getLearningRecommendation(){
  return await authorized("/api/v1/learning/recommendation","GET") as LearningLessonRecommendation;
