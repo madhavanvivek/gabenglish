@@ -569,7 +569,7 @@ describe("API foundation",()=>{
    }
    if(sql.includes("COUNT(DISTINCT exercise_id)"))return {rows:[{completed:completedExerciseCount}]};
    if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"completed",progress_percent:"100",updated_at:new Date("2026-12-01T12:00:00Z")}]};
-   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"100.00",total:1,completed:1}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"100.00",total:1,started:1,completed:1}]};
    return {rows:[]};
   },release:()=>{}};
   const pool={query:async(sql:string)=>{
@@ -610,7 +610,7 @@ describe("API foundation",()=>{
     return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"new-version-2",content:{schema_version:1,blocks:[{type:"text",body:"A refreshed lesson."}]}}]};
    }
    if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"50",updated_at:new Date("2026-12-01T12:00:00Z")}]};
-   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"50.00",total:2,completed:1}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"50.00",total:2,started:1,completed:1}]};
    return {rows:[]};
   },release:()=>{}};
   const pool={query:async(sql:string)=>{
@@ -622,7 +622,7 @@ describe("API foundation",()=>{
   try{
    const response=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{progress_percent:50}});
    expect(response.statusCode).toBe(200);
-   expect(response.json().course_progress).toMatchObject({progress_percent:50,completed_lessons:1,total_started_lessons:2});
+   expect(response.json().course_progress).toMatchObject({progress_percent:50,completed_lessons:1,total_started_lessons:1});
    const courseWrite=queries.find(query=>query.sql.includes("INSERT INTO learner_course_progress"));
    expect(courseWrite).toBeDefined();
    expect(courseWrite?.values).toEqual([learnerId,courseId,"ml_to_en","in_progress",50]);
