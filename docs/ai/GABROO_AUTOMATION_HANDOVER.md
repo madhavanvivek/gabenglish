@@ -26,9 +26,15 @@ Last updated: 2026-12-01
 - The latest PR #134 head `86d4e996c4f04fa1ccd2d8a821536dbad002d83a` passed both GitHub Actions jobs in run `46712095041`, including API/contracts checks, mobile typecheck/unit tests and Android bundle export.
 - The learner progress screen now loads the free diagnostic snapshot and subscription-gated course/vocabulary progress independently. A missing or slow free snapshot no longer blocks course progress from rendering; course-progress failures have their own retry state.
 
+## Sequential learner exercise flow
+
+- The learner lesson player now presents authored exercises sequentially: only the first exercise without a correct attempt is active, and later exercises remain locked until the current one is answered correctly. Previously passed exercises are shown as completed; a correct answer in the current session advances immediately, while server attempt history restores the sequence after reopening the lesson.
+- Added unit tests for first-exercise selection, incorrect-attempt lock behavior, server-history unlocks, current-session advancement and the all-complete state. The player also disables the lesson-completion control until every exercise is passed, matching the API's server-side completion gate.
+- Commits: c2676d9 (sequential player), 1b33a43 / 9764bd8 (flow helper and tests), f9a1b8b (wire tested helper), 4b6f833 (completion UI gate). Latest-head CI is required before treating these changes as validated.
+
 ## Next implementation priorities
 
-1. Verify the learner progress screen's independent loading and retry states with device-level acceptance checks; then verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
+1. Verify the sequential exercise player and independent progress loading/retry states with device-level acceptance checks; then verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
 2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
 4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
