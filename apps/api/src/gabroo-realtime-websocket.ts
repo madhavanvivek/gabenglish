@@ -7,6 +7,7 @@ import {WebSocket,WebSocketServer} from "ws";
 import {gabrooRealtimeClientMessageSchema,GABROO_REALTIME_PROTOCOL_VERSION,GABROO_REALTIME_MAX_AUDIO_FRAME_BYTES,validateGabrooRealtimeAudioFrame,type GabrooRealtimeAudioFrameMetadata,type GabrooRealtimeAudioFormat,type GabrooSpeechRecognitionProvider} from "@gabenglish/contracts";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
 import {consumeGabrooRealtimeSessionTicket} from "./gabroo-realtime-sessions.js";
+import {acquireGabrooRealtimeConnectionReservation,releaseGabrooRealtimeConnectionReservation,type GabrooRealtimeConnectionReservation} from "./gabroo-realtime-reservations.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import type {AppConfig} from "./config.js";
 
@@ -93,20 +94,29 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
   if(!parsed.ok){rejectUpgrade(socket,parsed.status);return;}
   void (async()=>{
    let reservedUserId:string|undefined;
+   let reservation:GabrooRealtimeConnectionReservation|undefined;
    try{
     const consumed=await consumeGabrooRealtimeSessionTicket(pool,parsed.ticket);
     if(!consumed){rejectUpgrade(socket,401);return;}
     if(activeByUser.has(consumed.userId)||connectingUsers.has(consumed.userId)){rejectUpgrade(socket,503);return;}
     connectingUsers.add(consumed.userId);
     reservedUserId=consumed.userId;
+    reservation=await acquireGabrooRealtimeConnectionReservation(pool,consumed.userId,consumed.sessionId);
+    if(!reservation){connectingUsers.delete(consumed.userId);reservedUserId=undefined;rejectUpgrade(socket,503);return;}
     const [entitlement,account]=await Promise.all([
      getActiveSubscriptionEntitlement(pool,consumed.userId),
      pool.query("SELECT id FROM users WHERE id=$1 AND status='active' AND deleted_at IS NULL AND (email_verified_at IS NOT NULL OR phone_verified_at IS NOT NULL)",[consumed.userId])
     ]);
-    if(!entitlement||!account.rows[0]){connectingUsers.delete(consumed.userId);reservedUserId=undefined;rejectUpgrade(socket,403);return;}
+    if(!entitlement||!account.rows[0]){
+     connectingUsers.delete(consumed.userId);reservedUserId=undefined;
+     await releaseGabrooRealtimeConnectionReservation(pool,reservation);reservation=undefined;
+     rejectUpgrade(socket,403);return;
+    }
     wss.handleUpgrade(request,socket,head,ws=>{
      connectingUsers.delete(consumed.userId);
      reservedUserId=undefined;
+     const activeReservation=reservation;
+     reservation=undefined;
      activeByUser.set(consumed.userId,{socket:ws,sessionId:consumed.sessionId});
      const sessionId=consumed.sessionId;
      const connectedAt=Date.now();
@@ -215,10 +225,20 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
        })();
       }
      });
-     ws.once("close",()=>{clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;for(const controller of pendingRecognitions.values())controller.abort();pendingRecognitions.clear();if(activeByUser.get(consumed.userId)?.socket===ws)activeByUser.delete(consumed.userId);});
-     ws.once("error",()=>{clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;for(const controller of pendingRecognitions.values())controller.abort();pendingRecognitions.clear();if(activeByUser.get(consumed.userId)?.socket===ws)activeByUser.delete(consumed.userId);});
+     let reservationReleased=false;
+     const releaseReservation=async()=>{
+      if(reservationReleased||!activeReservation)return;
+      reservationReleased=true;
+      try{await releaseGabrooRealtimeConnectionReservation(pool,activeReservation);}catch{/* The bounded lease expires if the database is unavailable during cleanup. */}
+     };
+     ws.once("close",()=>{clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;for(const controller of pendingRecognitions.values())controller.abort();pendingRecognitions.clear();if(activeByUser.get(consumed.userId)?.socket===ws)activeByUser.delete(consumed.userId);void releaseReservation();});
+     ws.once("error",()=>{clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;for(const controller of pendingRecognitions.values())controller.abort();pendingRecognitions.clear();if(activeByUser.get(consumed.userId)?.socket===ws)activeByUser.delete(consumed.userId);void releaseReservation();});
     });
-   }catch{if(reservedUserId)connectingUsers.delete(reservedUserId);rejectUpgrade(socket,503);}
+   }catch{
+    if(reservedUserId)connectingUsers.delete(reservedUserId);
+    if(reservation){try{await releaseGabrooRealtimeConnectionReservation(pool,reservation);}catch{/* Lease expiry is the recovery path if release fails. */}}
+    rejectUpgrade(socket,503);
+   }
   })();
  };
  server.on("upgrade",onUpgrade);
