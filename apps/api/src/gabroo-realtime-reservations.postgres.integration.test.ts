@@ -8,9 +8,9 @@ const databaseUrl=process.env.DATABASE_URL;
 const integration=describe.skipIf(!databaseUrl);
 
 integration("Gabroo realtime reservations against PostgreSQL",()=>{
- let replicaA:Pool;
- let replicaB:Pool;
- let userId:string;
+ let replicaA!:Pool;
+ let replicaB!:Pool;
+ let userId="";
 
  beforeAll(async()=>{
   replicaA=new Pool({connectionString:databaseUrl,max:2});
