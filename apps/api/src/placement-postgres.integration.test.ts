@@ -9,6 +9,7 @@ import {loadConfig} from "./config.js";
 import {runMigrations} from "./migrate.js";
 import {activateVerifiedSubscriptionPayment} from "./subscription-entitlements.js";
 import {GabrooSpeechQuotaExceededError,reserveGabrooSpeechUsage} from "./gabroo-speech-usage.js";
+import {acquireGabrooRealtimeConnectionReservation,releaseGabrooRealtimeConnectionReservation} from "./gabroo-realtime-reservations.js";
 
 const databaseUrl=process.env.DATABASE_URL;
 const integration=databaseUrl?describe:describe.skip;
@@ -41,6 +42,38 @@ integration("PostgreSQL placement session integration",()=>{
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
   expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_gabroo_skill_evidence.sql","0020_gabroo_speech_playback_tickets.sql","0021_gabroo_placement_attempts.sql","0021_one_active_gabroo_playback_ticket.sql","0022_gabroo_playback_ticket_expiry_index.sql","0022_lesson_exercise_evidence.sql","0023_gabroo_vocabulary.sql","0024_gabroo_vocabulary_review_schedule.sql","0025_gabroo_realtime_session_tickets.sql","0026_gabroo_speech_usage_buckets.sql","0027_learning_session_identity.sql","0028_preferred_learning_stage.sql","0029_gabroo_realtime_connection_reservations.sql"]);
+ });
+
+ it("serializes cross-instance Gabroo realtime reservations and reclaims expired leases",async()=>{
+  if(!pool||!migrationApplied)return;
+  const email="gabroo-realtime-lease-"+randomUUID()+"@example.test";
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  let userId:string|undefined;
+  try{
+   await createVerifiedTestSession(app,email,pool);
+   const user=await pool.query<{id:string}>("SELECT id FROM users WHERE email=$1",[email]);
+   userId=user.rows[0]?.id;
+   if(!userId)throw new Error("Realtime reservation test learner was not created");
+   const sessionOne=randomUUID();
+   const sessionTwo=randomUUID();
+   const claims=await Promise.all([
+    acquireGabrooRealtimeConnectionReservation(pool,userId,sessionOne),
+    acquireGabrooRealtimeConnectionReservation(pool,userId,sessionTwo)
+   ]);
+   expect(claims.filter(Boolean)).toHaveLength(1);
+   const owner=claims.find(Boolean)!;
+   const loserSession=owner.sessionId===sessionOne?sessionTwo:sessionOne;
+   expect(await acquireGabrooRealtimeConnectionReservation(pool,userId,loserSession)).toBeUndefined();
+   await releaseGabrooRealtimeConnectionReservation(pool,owner);
+   const reclaimed=await acquireGabrooRealtimeConnectionReservation(pool,userId,loserSession);
+   expect(reclaimed).toMatchObject({userId,sessionId:loserSession});
+   await pool.query("UPDATE gabroo_realtime_connection_reservations SET expires_at=now()-interval '1 second' WHERE user_id=$1",[userId]);
+   const afterExpiry=await acquireGabrooRealtimeConnectionReservation(pool,userId,randomUUID());
+   expect(afterExpiry).toBeDefined();
+  }finally{
+   if(userId)await pool.query("DELETE FROM users WHERE id=$1",[userId]);
+   await app.close();
+  }
  });
 
  it("enforces one unconsumed Gabroo playback ticket per learner",async()=>{
