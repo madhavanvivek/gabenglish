@@ -56,6 +56,36 @@ describe("daily speaking challenge routes",()=>{
   await app.close();
  });
 
+ it("rejects a blank completion title after trimming before writing",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool();
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"POST",url:"/api/v1/learning/daily-challenges/2026-12-01/complete",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)},
+   payload:{title:"   ",skill_key:"speaking"}
+  });
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("VALIDATION_ERROR");
+  expect(calls.some(call=>call.sql.includes("INSERT INTO learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
+ it("rejects unknown completion payload fields before writing",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool();
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"POST",url:"/api/v1/learning/daily-challenges/2026-12-01/complete",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)},
+   payload:{title:"Practise clearly",skill_key:"speaking",unexpected_field:"ignored"}
+  });
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("VALIDATION_ERROR");
+  expect(calls.some(call=>call.sql.includes("INSERT INTO learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
  it("does not allow a learner to attach another learner's Gabroo conversation",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const {pool,calls}=challengePool({conversationOwned:false});
