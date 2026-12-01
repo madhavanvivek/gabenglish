@@ -92,6 +92,15 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   const ended=new Promise<void>(resolve=>first.once("close",()=>resolve()));
   first.close(1000,"test_complete");
   await ended;
+
+  const reconnectTicket="d".repeat(64);
+  const reconnected=new WebSocket(url,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+reconnectTicket],{headers:{Origin:"http://localhost:8081"}});
+  const reconnectedMessage=nextMessage(reconnected);
+  await new Promise<void>((resolve,reject)=>{reconnected.once("open",resolve);reconnected.once("error",reject);});
+  expect(await reconnectedMessage).toMatchObject({type:"session.connected",session_id:"00000000-0000-4000-8000-000000000003"});
+  const reconnectedEnded=new Promise<void>(resolve=>reconnected.once("close",()=>resolve()));
+  reconnected.close(1000,"test_complete");
+  await reconnectedEnded;
   await app.close();
  });
 
