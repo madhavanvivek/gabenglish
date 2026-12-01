@@ -34,7 +34,7 @@ export default function PracticeQueueScreen(){
     const completion=await getDailyChallengeCompletion(today);
     setDailyChallengeCompleted(!!completion.completion);
    }catch{setDailyChallengeCompleted(null);failed.push("Today’s challenge status");}
-  }else setDailyChallengeCompleted(null);
+  }else{setDailyChallengeCompleted(null);failed.push("Today’s challenge status");}
   setPartial(failed);
   setProfileTimezone(results[0].status==="fulfilled"?results[0].value.user.timezone:undefined);
   setVocabulary(results[1].status==="fulfilled"?results[1].value:null);
