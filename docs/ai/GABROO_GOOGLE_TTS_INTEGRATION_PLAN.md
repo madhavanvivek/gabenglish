@@ -299,6 +299,13 @@ Added privacy-conscious structured Fastify log events for the realtime WebSocket
 The telemetry is an operational foundation, not a metrics backend or alert configuration. No new endpoint, database table, third-party monitoring integration or learner-facing behavior was added. CI verification for the telemetry commit is pending at the time of this note.
 
 
+### Idempotent realtime cleanup (2026-12-01)
+
+Hardened WebSocket lifecycle cleanup so close, error and Fastify shutdown paths share a single memoized reservation-release promise. Socket cleanup itself is now guarded against duplicate close/error notifications, preventing duplicate cleanup/log events and ensuring shutdown waits on the same in-flight release attempt. A failed database release remains bounded by the existing 16-minute lease expiry; the release is intentionally not retried from a stale socket callback because the reservation may already have been replaced.
+
+Added unit coverage for concurrent cleanup callers sharing the same release promise and for a rejected release not triggering a second destructive attempt. CI verification is pending for commit `4b012c3` and its preceding implementation commit.
+
+
 Next acceptance work:
 - Add explicit observability and operational alerting for repeated lease contention, expired-lease reclaim and abnormal WebSocket shutdowns; keep TTL reclaim as the crash-recovery safety net.
 - Exercise the complete native audio path on physical Android after the staged Expo SDK 53-to-58 migration, including interruption, backgrounding, network loss and reconnect.
