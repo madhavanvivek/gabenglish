@@ -361,3 +361,10 @@ Validation is pending for parser guard `8064b294be43858afa7290233eafd29786923fc9
 The Gabroo screen previously initialized its app-active ref to `true`, which could briefly permit a microphone action on a cold start before the first AppState change event if the native state was inactive or unknown. The screen now initializes from `AppState.currentState` and uses a fail-closed helper: only the exact `active` state permits capture. Background, inactive, null, and undefined states all block microphone start. The existing AppState listener continues to stop playback and discard temporary microphone/transcription recordings on background transitions.
 
 Added unit coverage for all foreground-gate states. CI is pending for `bcd1a60d0c97161c048ee1960e19eb7c08e1b6ca`, `694c77bbe41dd6683fd2c71bbcfb146ffaf54f2c`, and `fcfcf23273d84eea3b5841ae4bf775e782ddc2a1`. Physical Android lifecycle/audio-route validation remains outstanding.
+
+
+### Native audio interruption fail-closed contract (2026-12-01)
+
+The native capture controller now exposes a typed `onAudioInterruption` entry point for four interruption classes: interruption began, audio route changed, noisy-route notification (for example, headset removal), and audio service loss. Every interruption while starting or capturing uses the same idempotent stop-and-drain path as learner stop/backgrounding. The controller becomes terminal, so capture cannot silently resume; a new capture controller and explicit learner action are required. Added parameterized tests for all four interruption classes.
+
+This is a lifecycle contract and test seam, not yet a native event subscription: the current app remains on Expo SDK 53 / expo-av and does not wire platform route/interruption notifications into this method. Do not claim physical route-change handling until the Expo audio stream migration or a verified native event bridge supplies those events. CI is pending for implementation `9b763ee9f9b0fea7c252b8d4ecd16c31f4885002`, tests `4d0f7a81b05ba59faea51790953fe189558346dd`, and this documentation update.
