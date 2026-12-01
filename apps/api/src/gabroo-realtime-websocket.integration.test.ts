@@ -1,4 +1,4 @@
-import {describe,it,expect} from "vitest";
+import {describe,it,expect,vi} from "vitest";
 import {WebSocket} from "ws";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
@@ -83,7 +83,7 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   client.send(JSON.stringify({protocol_version:1,session_id:SESSION_ID,type:"session.stop"}));
   expect(await closed).toMatchObject({protocol_version:1,session_id:SESSION_ID,type:"session.closed",reason:"learner_stop"});
   await ended;
-  expect(database.reservationIsActive).toBe(false);
+  await vi.waitFor(()=>expect(database.reservationIsActive).toBe(false));
   await app.close();
  });
  it("releases the active learner lease during API shutdown",async()=>{
