@@ -25,6 +25,12 @@ export function hasGabrooRealtimeSessionExpired(connectedAt:number,now=Date.now(
  return now-connectedAt>=MAX_SESSION_MS;
 }
 
+export function getGabrooRealtimeTimeoutReason(connectedAt:number,lastPong:number,lastActivity:number,now=Date.now()):"session_timeout"|"idle_timeout"|undefined{
+ if(hasGabrooRealtimeSessionExpired(connectedAt,now))return "session_timeout";
+ if(now-lastPong>=IDLE_TIMEOUT_MS||now-lastActivity>=IDLE_TIMEOUT_MS)return "idle_timeout";
+ return undefined;
+}
+
 export function createGabrooRealtimeTimeoutCloser(close:(reason:"session_timeout"|"idle_timeout")=>void){
  let closeStarted=false;
  return (reason:"session_timeout"|"idle_timeout")=>{
@@ -176,8 +182,8 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
      const sessionTimeout=setTimeout(()=>closeForTimeout("session_timeout"),MAX_SESSION_MS);
      const heartbeat=setInterval(()=>{
       const now=Date.now();
-      if(hasGabrooRealtimeSessionExpired(connectedAt,now)){closeForTimeout("session_timeout");return;}
-      if(now-lastPong>IDLE_TIMEOUT_MS||now-lastActivity>IDLE_TIMEOUT_MS){closeForTimeout("idle_timeout");return;}
+      const timeoutReason=getGabrooRealtimeTimeoutReason(connectedAt,lastPong,lastActivity,now);
+      if(timeoutReason){closeForTimeout(timeoutReason);return;}
       if(ws.readyState===WebSocket.OPEN)ws.ping();
      },HEARTBEAT_MS);
      ws.on("pong",()=>{lastPong=Date.now();});
