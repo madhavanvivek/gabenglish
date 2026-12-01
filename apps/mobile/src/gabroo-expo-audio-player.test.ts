@@ -4,14 +4,26 @@ import {createGabrooExpoAudioPlayerAdapter,type GabrooExpoAudioPlayerLike} from 
 function setup(){
  let listener:((status:{isLoaded:boolean;playing:boolean;currentTime:number;duration:number;didJustFinish:boolean})=>void)|undefined;
  const remove=vi.fn();
+ let loaded=false;
  const player:GabrooExpoAudioPlayerLike={
+  get isLoaded(){return loaded;},
   addListener:vi.fn((_event,callback)=>{listener=callback;return {remove};}),
   play:vi.fn(),pause:vi.fn(),remove:vi.fn(),setPlaybackRate:vi.fn()
  };
- return {player,adapter:createGabrooExpoAudioPlayerAdapter(player),emit:(status:Parameters<NonNullable<typeof listener>>[0])=>listener?.(status),remove};
+ return {player,adapter:createGabrooExpoAudioPlayerAdapter(player),emit:(status:Parameters<NonNullable<typeof listener>>[0])=>{if(status.isLoaded)loaded=true;listener?.(status);},remove,setLoaded:(value:boolean)=>{loaded=value;}};
 }
 
 describe("Gabroo expo-audio playback adapter",()=>{
+ it("waits for the native player to finish loading before playback",async()=>{
+  const x=setup();
+  const ready=x.adapter.waitUntilLoaded(1000);
+  x.emit({isLoaded:true,playing:false,currentTime:0,duration:2,didJustFinish:false});
+  await expect(ready).resolves.toBeUndefined();
+ });
+ it("returns immediately when the player is already loaded",async()=>{
+  const x=setup();x.setLoaded(true);
+  await expect(x.adapter.waitUntilLoaded()).resolves.toBeUndefined();
+ });
  it("maps SDK playback status seconds into the legacy millisecond contract",()=>{
   const x=setup();const received:unknown[]=[];
   x.adapter.setOnPlaybackStatusUpdate(status=>received.push(status));
