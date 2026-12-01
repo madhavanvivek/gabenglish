@@ -60,7 +60,18 @@ const general=[
  {title:"Your recommendation",focus:"Explain and support an idea",prompt:"Recommend a film, book, app or place to a friend. Explain why they might enjoy it and give one specific example."},
  {title:"Solve a small problem",focus:"Practical communication",prompt:"Imagine you need to reschedule an appointment. Explain the situation politely, suggest another time and ask whether it works."}
 ];
-export function localPracticeDateKey(date:Date=new Date()):string{
+export function localPracticeDateKey(date:Date=new Date(),timeZone?:string):string{
+ if(timeZone){
+  try{
+   const parts=new Intl.DateTimeFormat("en-US",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+   const year=parts.find(part=>part.type==="year")?.value;
+   const month=parts.find(part=>part.type==="month")?.value;
+   const day=parts.find(part=>part.type==="day")?.value;
+   if(year&&month&&day)return year+"-"+month+"-"+day;
+  }catch{
+   // An invalid or unavailable profile timezone falls back to the device calendar.
+  }
+ }
  const year=date.getFullYear();
  const month=String(date.getMonth()+1).padStart(2,"0");
  const day=String(date.getDate()).padStart(2,"0");
