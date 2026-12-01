@@ -226,6 +226,10 @@ describe("daily speaking challenge routes",()=>{
   expect(listQuery?.sql).toContain("learning_direction=COALESCE");
   const countQuery=calls.find(call=>call.sql.includes("count(*)"));
   expect(countQuery?.values).toEqual([learnerId,"ml_to_en"]);
+  const streakQuery=calls.find(call=>call.sql.includes("WITH challenge_dates"));
+  expect(streakQuery?.values).toEqual([learnerId,"ml_to_en",localDateForTimezone(new Date(),"Asia/Kolkata")]);
+  expect(streakQuery?.sql).toContain("SELECT DISTINCT challenge_date");
+  expect(streakQuery?.sql).toContain("BETWEEN $3::date-1 AND $3::date");
   await app.close();
  });
 
