@@ -29,7 +29,7 @@ export type AuthRefreshRequest=z.infer<typeof authRefreshRequestSchema>;
 export const learnerProfilePatchSchema=z.object({
  display_name:z.string().trim().min(1).max(80).optional(),
  locale:z.string().trim().min(2).max(20).optional(),
- timezone:z.string().trim().min(2).max(80).optional()
+ timezone:z.string().trim().min(2).max(80).refine(value=>{try{new Intl.DateTimeFormat("en-US",{timeZone:value});return true;}catch{return false;}},{message:"Timezone must be a valid IANA time zone."}).optional()
 }).refine(value=>Object.keys(value).length>0);
 export type LearnerProfilePatch=z.infer<typeof learnerProfilePatchSchema>;
 
