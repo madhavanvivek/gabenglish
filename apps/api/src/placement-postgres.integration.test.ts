@@ -67,7 +67,7 @@ integration("PostgreSQL placement session integration",()=>{
    await releaseGabrooRealtimeConnectionReservation(pool,owner);
    const reclaimed=await acquireGabrooRealtimeConnectionReservation(pool,userId,loserSession);
    expect(reclaimed).toMatchObject({userId,sessionId:loserSession});
-   await pool.query("UPDATE gabroo_realtime_connection_reservations SET expires_at=now()-interval '1 second' WHERE user_id=$1",[userId]);
+   await pool.query("UPDATE gabroo_realtime_connection_reservations SET acquired_at=now()-interval '2 seconds',expires_at=now()-interval '1 second' WHERE user_id=$1",[userId]);
    const afterExpiry=await acquireGabrooRealtimeConnectionReservation(pool,userId,randomUUID());
    expect(afterExpiry).toBeDefined();
   }finally{
