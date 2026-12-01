@@ -14,7 +14,7 @@ export interface GoogleTextToSpeechClient {
   audioConfig:{audioEncoding:GoogleAudioEncoding;speakingRate:number};
  }):GoogleSynthesisCall;
 }
-export type GabrooGoogleVoiceNames=Partial<Record<GoogleLanguage,string>>;
+export type GabrooGoogleVoiceNames=Record<GoogleLanguage,string>;
 const mimeTypes:Record<GoogleAudioEncoding,"audio/mpeg"|"audio/ogg"|"audio/wav">={
  MP3:"audio/mpeg",OGG_OPUS:"audio/ogg",LINEAR16:"audio/wav"
 };
@@ -26,18 +26,20 @@ const mimeTypes:Record<GoogleAudioEncoding,"audio/mpeg"|"audio/ogg"|"audio/wav">
  */
 export function createGoogleCloudGabrooTtsProvider(input:{
  client:GoogleTextToSpeechClient;
- voiceNames?:GabrooGoogleVoiceNames;
+ voiceNames:GabrooGoogleVoiceNames;
 }):GabrooSpeechSynthesisProvider{
  return {
   async synthesize(request:GabrooTtsValidatedRequest&{signal:AbortSignal}){
    if(request.signal.aborted)throw new Error("Speech synthesis cancelled.");
    const audioEncoding=request.audioEncoding;
+   const voiceName=input.voiceNames[request.language];
+   if(!voiceName?.trim())throw new Error("An explicitly approved Gabroo voice is required for "+request.language+".");
    const call=input.client.synthesizeSpeech({
     input:{text:request.text},
     voice:{
      languageCode:request.language,
      ssmlGender:"MALE",
-     ...(input.voiceNames?.[request.language]?{name:input.voiceNames[request.language]}:{})
+     name:voiceName
     },
     audioConfig:{audioEncoding,speakingRate:request.speakingRate}
    });
