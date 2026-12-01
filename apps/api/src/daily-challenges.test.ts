@@ -48,12 +48,15 @@ describe("daily speaking challenge routes",()=>{
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:authHeader(config.AUTH_TOKEN_SECRET)};
   const history=await app.inject({method:"GET",url:"/api/v1/learning/daily-challenges",headers});
+  const dateLookup=await app.inject({method:"GET",url:"/api/v1/learning/daily-challenges/2026-12-01",headers});
   const completion=await app.inject({
    method:"POST",url:"/api/v1/learning/daily-challenges/2026-12-01/complete",
    headers,payload:{title:"Practise clearly",skill_key:"speaking"}
   });
   expect(history.statusCode).toBe(401);
   expect(history.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+  expect(dateLookup.statusCode).toBe(401);
+  expect(dateLookup.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
   expect(completion.statusCode).toBe(401);
   expect(completion.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
   expect(calls.some(call=>call.sql.includes("active_subscription_entitlements"))).toBe(false);
