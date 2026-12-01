@@ -17,13 +17,15 @@ Last updated: 2026-12-01
 - PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack.
 - On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
 - Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
+- Lesson completion is now guarded server-side: marking a published lesson 100% requires at least one correct attempt for every authored exercise in that exact lesson version and learning direction. Incomplete exercise sets return `LESSON_EXERCISES_INCOMPLETE` without writing completion progress.
+- Added an API regression test for blocked completion before correct attempts and successful completion after all exercises are passed. Commit: `461bd5e9377e979c4eb3faa4e6d68e0dfdaaa307`; CI run `46710982166` is in progress for this exact head.
 
 ## Next implementation priorities
 
-1. Inspect and test the end-to-end lesson exercise flow: published lesson retrieval, answer submission, private attempt persistence, feedback response and attempt history.
-2. Ensure the exercise player submits one response at a time and never receives answer keys or editorial metadata.
-3. Connect reviewed beginner content to the lesson schema/import path only after editorial approval; keep all pending content draft and learner-invisible.
-4. Validate lesson completion/progress updates against actual exercise completion semantics without allowing client-supplied owner IDs or progress inflation.
+1. Verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
+2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
+3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
+4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
 5. Continue Gabroo conversation integration only with approved curriculum context; keep provider adapter replaceable until a provider and credentials are explicitly approved.
 6. Add device/browser acceptance checks for Malayalam script shaping, audio controls and the beginner lesson flow.
 
