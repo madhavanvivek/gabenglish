@@ -131,7 +131,9 @@ describe("Gabroo realtime WebSocket handshake",()=>{
    client.once("error",reject);
   });
   await ticketLookupStartedPromise;
+  const upgradeListenerCount=app.server.listenerCount("upgrade");
   const shutdown=app.close();
+  await vi.waitFor(()=>expect(app.server.listenerCount("upgrade")).toBe(upgradeListenerCount-1));
   releaseTicketLookup();
   expect(await rejected).toBe(503);
   await shutdown;
