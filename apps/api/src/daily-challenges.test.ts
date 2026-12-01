@@ -17,12 +17,12 @@ function authHeader(secret:string){
  return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");
 }
 
-function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:boolean;completion?:unknown;history?:unknown[];total?:string;dateCompletion?:unknown}={}){
+function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:boolean;learnerVerified?:boolean;completion?:unknown;history?:unknown[];total?:string;dateCompletion?:unknown}={}){
  const calls:Array<{sql:string;values:unknown[]|undefined}>=[];
  const pool={query:async(sql:string,values?:unknown[])=>{
   calls.push({sql,values});
   if(sql.includes("FROM users u JOIN refresh_sessions")){
-   return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:options.learnerVerified===false?null:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
   }
   if(sql.includes("active_subscription_entitlements"))return {rows:options.subscriptionActive===false?[]:[{id:"entitlement-1"}]};
   if(sql.includes("FROM gabroo_conversations"))return {rows:options.conversationOwned===false?[]:[{id:conversationId}]};
@@ -41,6 +41,36 @@ function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:b
 }
 
 describe("daily speaking challenge routes",()=>{
+ it("requires a verified learner before allowing daily challenge history or completion",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool({learnerVerified:false});
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:authHeader(config.AUTH_TOKEN_SECRET)};
+  const history=await app.inject({method:"GET",url:"/api/v1/learning/daily-challenges",headers});
+  const completion=await app.inject({
+   method:"POST",url:"/api/v1/learning/daily-challenges/2026-12-01/complete",
+   headers,payload:{title:"Practise clearly",skill_key:"speaking"}
+  });
+  expect(history.statusCode).toBe(401);
+  expect(history.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+  expect(completion.statusCode).toBe(401);
+  expect(completion.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+  expect(calls.some(call=>call.sql.includes("active_subscription_entitlements"))).toBe(false);
+  expect(calls.some(call=>call.sql.includes("learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
+ it("rejects requests without learner authentication before accessing challenge records",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool();
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/learning/daily-challenges"});
+  expect(response.statusCode).toBe(401);
+  expect(response.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+  expect(calls.some(call=>call.sql.includes("learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
  it("blocks challenge history and completion writes without an active subscription",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const {pool,calls}=challengePool({subscriptionActive:false});
