@@ -10,13 +10,16 @@ export function scheduleVocabularyReview(current:Pick<ReviewSchedule,"repetition
  let repetitions:number,intervalDays:number;
  if(rating<3){repetitions=0;intervalDays=1;}
  else{
+  if(current.repetitions===Number.MAX_SAFE_INTEGER)throw new Error("Repetition count cannot be increased safely.");
   repetitions=current.repetitions+1;
   intervalDays=repetitions===1?1:repetitions===2?3:Math.max(1,Math.round(current.intervalDays*ease));
  }
+ if(!Number.isSafeInteger(repetitions)||!Number.isSafeInteger(intervalDays))throw new Error("Calculated review schedule exceeds safe integer limits.");
  const dueAt=new Date(reviewedAt.getTime()+intervalDays*86400000);
  if(!Number.isFinite(dueAt.getTime()))throw new Error("Calculated review date is outside the supported date range.");
  return {repetitions,intervalDays,easeFactor:Number(ease.toFixed(2)),dueAt,lastRating:rating};
 }
 export function initialVocabularyReview(reviewedAt:Date=new Date()):ReviewSchedule{
+ if(!Number.isFinite(reviewedAt.getTime()))throw new Error("Review timestamp must be a valid date.");
  return {repetitions:0,intervalDays:0,easeFactor:2.5,dueAt:new Date(reviewedAt),lastRating:0};
 }
