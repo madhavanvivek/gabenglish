@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
-import {createAudioPlayer} from "expo-audio";
+import {createAudioPlayer,setAudioModeAsync as setExpoAudioModeAsync} from "expo-audio";
 import * as FileSystem from "expo-file-system";
 import {chunkGabrooSpeechSegments,confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,initialGabrooPlaybackState,initialGabrooTurnState,playGabrooSpeechSegments,reduceGabrooPlayback,reduceGabrooTurn,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooPlaybackState,type GabrooTurnState,type GabrooVoiceSessionState,type GabrooTranscript,type GabrooRecognitionLanguage} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
@@ -104,8 +104,13 @@ export default function GabrooScreen(){
  const audioModeQueueRef=useRef<ReturnType<typeof createGabrooAudioModeQueue>|null>(null);
  if(audioModeQueueRef.current===null)audioModeQueueRef.current=createGabrooAudioModeQueue();
  const audioModeQueue=audioModeQueueRef.current;
- const setGabrooAudioMode=(mode:Parameters<typeof Audio.setAudioModeAsync>[0])=>
-  audioModeQueue.enqueue(()=>Audio.setAudioModeAsync(mode));
+ const setGabrooAudioMode=(mode:{allowsRecordingIOS?:boolean;playsInSilentModeIOS?:boolean;shouldDuckAndroid?:boolean})=>
+  audioModeQueue.enqueue(()=>setExpoAudioModeAsync({
+   allowsRecording:mode.allowsRecordingIOS??false,
+   playsInSilentMode:mode.playsInSilentModeIOS??true,
+   interruptionMode:mode.shouldDuckAndroid?"duckOthers":"doNotMix",
+   interruptionModeAndroid:mode.shouldDuckAndroid?"duckOthers":"doNotMix"
+  }));
  const saveReplyAsPhrase=useCallback(async(message:GabrooConversationMessage)=>{
   if(savingPhraseId||savedPhraseIds.includes(message.id))return;
   const phrase=message.content.trim().replace(/\s+/g," ").slice(0,500);
