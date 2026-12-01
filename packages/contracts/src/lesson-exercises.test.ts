@@ -21,7 +21,7 @@ describe("authored exercise evaluation",()=>{
   expect(evaluateAuthoredExercise(exercise,"Goodbye")?.correct).toBe(false);
  });
  it("accepts harmless sentence-final punctuation without erasing meaningful internal punctuation",()=>{
-  const exercise={type:"exercise",id:"hello",response_type:"text",accepted_answers:["Hello","What's your name?"]};
+  const exercise={type:"exercise",id:"hello",instruction:"Answer the prompt",prompt:"Say hello",response_type:"text",accepted_answers:["Hello","What's your name?"]};
   expect(evaluateAuthoredExercise(exercise,"  HELLO!!! ")?.correct).toBe(true);
   expect(evaluateAuthoredExercise(exercise,"What's your name")?.correct).toBe(true);
   expect(evaluateAuthoredExercise({...exercise,accepted_answers:["Let's eat"]},"Lets eat")?.correct).toBe(false);
