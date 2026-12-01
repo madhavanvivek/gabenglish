@@ -70,6 +70,10 @@ integration("PostgreSQL placement session integration",()=>{
    await pool.query("UPDATE gabroo_realtime_connection_reservations SET acquired_at=now()-interval '2 seconds',expires_at=now()-interval '1 second' WHERE user_id=$1",[userId]);
    const afterExpiry=await acquireGabrooRealtimeConnectionReservation(pool,userId,randomUUID());
    expect(afterExpiry).toBeDefined();
+   // A delayed close from the previous owner must not release the reclaimed lease.
+   await releaseGabrooRealtimeConnectionReservation(pool,owner);
+   expect(await acquireGabrooRealtimeConnectionReservation(pool,userId,randomUUID())).toBeUndefined();
+   await releaseGabrooRealtimeConnectionReservation(pool,afterExpiry!);
   }finally{
    if(userId)await pool.query("DELETE FROM users WHERE id=$1",[userId]);
    await app.close();
