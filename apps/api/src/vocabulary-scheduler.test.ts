@@ -42,4 +42,11 @@ describe("vocabulary spaced repetition scheduler",()=>{
  it("rejects intervals that overflow the supported JavaScript date range",()=>{
   expect(()=>scheduleVocabularyReview({repetitions:2,intervalDays:8_000_000_000,easeFactor:4},5,at)).toThrow("supported date range");
  });
+ it("rejects repetition counter overflow and unsafe calculated intervals",()=>{
+  expect(()=>scheduleVocabularyReview({repetitions:Number.MAX_SAFE_INTEGER,intervalDays:3,easeFactor:2.5},5,at)).toThrow("cannot be increased safely");
+  expect(()=>scheduleVocabularyReview({repetitions:2,intervalDays:Number.MAX_SAFE_INTEGER,easeFactor:4},5,at)).toThrow("safe integer limits");
+ });
+ it("rejects an invalid initial review date",()=>{
+  expect(()=>initialVocabularyReview(new Date("invalid"))).toThrow("valid date");
+ });
 });
