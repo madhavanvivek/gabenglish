@@ -489,7 +489,7 @@ describe("API foundation",()=>{
   expect(response.statusCode).toBe(200);
   expect(response.json()).toMatchObject({
    learning_direction:"ml_to_en",stage:2,
-   exercise_activity:{period_days:7,daily:[{day:"2026-11-25",attempts:2,correct:1,accuracy:50}]},
+   exercise_activity:{period_days:7,daily:[{day:"2026-11-25",attempts:2,correct:1,accuracy:50},{day:"2026-11-26",attempts:0,correct:0,accuracy:0},{day:"2026-11-27",attempts:3,correct:2,accuracy:66.7},{day:"2026-11-28",attempts:0,correct:0,accuracy:0},{day:"2026-11-29",attempts:1,correct:1,accuracy:100},{day:"2026-11-30",attempts:0,correct:0,accuracy:0},{day:"2026-12-01",attempts:1,correct:1,accuracy:100}]},
    skill_progress:[{skill_key:"grammar",exercise_count:5,correct_count:4,accuracy:80,status:"strong"}],
    vocabulary_progress:{total_words:20,reviewed_words:12,mastered_words:5,developing_words:7,due_words:4},
    policy:{exercise_accuracy_uses_latest_attempt_per_exercise:true,skill_status_requires_five_exercises:true,not_a_proficiency_certificate:true}
