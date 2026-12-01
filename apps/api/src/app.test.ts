@@ -267,6 +267,43 @@ describe("API foundation",()=>{
  });
 
 
+ it("grades a published lesson exercise server-side and stores learner-owned attempts without returning answer keys",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const courseId="00000000-0000-4000-8000-000000000010";
+  const versionId="00000000-0000-4000-8000-000000000021";
+  const writes:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const authoredContent={schema_version:1,blocks:[{
+   type:"exercise",id:"hello",instruction:"Answer the prompt",prompt:"Say hello",
+   response_type:"text",accepted_answers:["Hello","Hi there"],
+   correct_feedback:"Well done.",incorrect_feedback:"Try once more."
+  }]};
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
+   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const correct=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/hello/attempts",headers,payload:{response:"  HELLO!!! "}});
+   expect(correct.statusCode).toBe(200);
+   expect(correct.json()).toEqual({lesson_id:lessonId,exercise_id:"hello",result:{correct:true,feedback:"Well done."}});
+   expect(JSON.stringify(correct.json())).not.toContain("accepted_answers");
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","hello","HELLO!!!",true,"Well done."]);
+
+   const incorrect=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/hello/attempts",headers,payload:{response:"Goodbye"}});
+   expect(incorrect.statusCode).toBe(200);
+   expect(incorrect.json().result).toEqual({correct:false,feedback:"Try once more."});
+   expect(writes).toHaveLength(2);
+   expect(writes[1]?.values?.[0]).toBe(learnerId);
+   expect(writes[1]?.values?.[7]).toBe(false);
+  }finally{await app.close();}
+ });
+
  it("returns only the authenticated learner's attempts for the current published lesson version",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
