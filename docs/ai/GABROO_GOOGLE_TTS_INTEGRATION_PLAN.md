@@ -318,3 +318,16 @@ Next acceptance work:
 Hardened the WebSocket timeout lifecycle so the absolute 15-minute session deadline and idle-heartbeat timeout share one idempotent close gate. Whichever timeout path wins first determines the close reason; later timeout callbacks cannot emit a second `session.closed` notification or attempt a competing socket close. The gate is still guarded by the socket's open-state check before sending the notification.
 
 Validation: implementation commit `33e1ad42b6c84279823ed0144c8cefb2bdc55f5f` passed run [`46582150846`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582150846). Unit tests in commit `72c85918ca18b7e77fb1e6c0715e85a9841d3567` cover both orderings of the session and idle timeout race and passed run [`46582164344`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582164344). Both runs completed API, contracts and mobile checks, including the PostgreSQL integration suite and Android production-bundle export. This is automated CI validation; real network and physical-device interruption tests remain outstanding.
+
+
+### Deterministic heartbeat timeout policy (2026-12-01)
+
+Extracted the WebSocket heartbeat timeout decision into a pure policy helper. It checks the absolute session deadline first, then independently enforces idle expiry from the last pong and from the last learner activity. Exact 60-second idle boundaries expire; a recent pong does not mask prolonged learner inactivity, and learner traffic does not mask a dead connection. Five deterministic tests cover active traffic, each exact idle boundary, session-deadline precedence, and recent pong/activity.
+
+Validation: implementation commit `6bc0956fa542a9b8a5a8bac7fdffbef892704d7c` passed run [`46582496764`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582496764); test commit `6c954df18814e5f5768d3d48bd918609d5842bed` passed run [`46582511658`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582511658). Both runs completed API, contracts, mobile and Android bundle checks.
+
+### Unexpected mobile WebSocket closure state revocation (2026-12-01)
+
+The mobile transport now clears its accepted-session flag and active-turn ID as soon as the WebSocket `close` event arrives, including abnormal network closure where no protocol-level `session.closed` message was delivered. This ensures queued or late UI actions cannot reuse stale session/turn permissions after a dropped connection. A transport test simulates an abnormal close while a turn is active and verifies that new turns and frames are rejected.
+
+Validation is pending for implementation commit `30ba30acff8416c416af473d35af38ed5812a2f1` and test commit `b96f68f4c8d177c8aa56b6829f5f4d2cfb68aa61`. This test validates client state revocation; physical-device network-loss/reconnect behaviour remains a separate acceptance item.
