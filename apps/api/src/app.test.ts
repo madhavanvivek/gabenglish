@@ -615,6 +615,24 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+ it("rejects invalid exercise history filters before querying attempts",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/learning/exercise-attempts?limit=51",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("VALIDATION_ERROR");
+  expect(queries.some(sql=>sql.includes("WITH eligible_attempts AS ("))).toBe(false);
+  await app.close();
+ });
+
  it("orders learner exercise history deterministically when attempt timestamps tie",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const queries:string[]=[];
