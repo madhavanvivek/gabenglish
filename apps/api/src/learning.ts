@@ -354,7 +354,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
         WHERE user_id=$1 AND learning_direction=$2 AND learner_stage=$3
         ORDER BY lesson_id,exercise_id,attempted_at DESC,id DESC
       ) AS latest_per_exercise
-      ORDER BY attempted_at DESC LIMIT 8`,
+      ORDER BY attempted_at DESC,id DESC LIMIT 8`,
      [learner.id,lesson.learning_direction,currentStage]
     );
     stageProgression=evaluateLearningStage(currentStage,recent.rows.map(row=>row.is_correct));
