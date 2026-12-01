@@ -11,6 +11,7 @@ import {adjustGabrooSpeechRate} from "../src/learner-settings";
 import {cacheGabrooSpeechRate} from "../src/learner-preference-cache";
 import {createGabrooAudioModeQueue} from "../src/gabroo-audio-mode";
 import {isGabrooAppForeground} from "../src/gabroo-app-lifecycle";
+import {shouldFailClosedOnGabrooRecordingStatus} from "../src/gabroo-recording-status";
 import {BrandMark} from "../src/ui";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,getGabrooSpeechStatus,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,type GabrooSpeechStatus,deleteGabrooMemory,updateGabrooConversation,updateLearnerPreferences,synthesizeGabrooSpeech,createGabrooMemory} from "../src/auth-api";
 
@@ -510,6 +511,12 @@ export default function GabrooScreen(){
    recordingStarted=true;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
+    if(shouldFailClosedOnGabrooRecordingStatus({captureExpected:transcriptionRecordingRef.current===created.recording,isRecording:status.isRecording})){
+     created.recording.setOnRecordingStatusUpdate(null);
+     setSpeechNotice("Voice recording was interrupted by the device. The unreviewed audio is being discarded; start a new recording when ready.");
+     void discardTranscriptionAudio();
+     return;
+    }
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopTranscriptionCapture();
@@ -672,6 +679,12 @@ export default function GabrooScreen(){
    captureStarted=true;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
+    if(shouldFailClosedOnGabrooRecordingStatus({captureExpected:recordingRef.current===created.recording,isRecording:status.isRecording})){
+     created.recording.setOnRecordingStatusUpdate(null);
+     setSpeechNotice("Microphone test was interrupted by the device. The temporary recording is being discarded.");
+     void stopAndDiscardLocalCapture();
+     return;
+    }
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopAndDiscardLocalCapture();
