@@ -96,6 +96,20 @@ describe("daily speaking challenge routes",()=>{
   await app.close();
  });
 
+ it("blocks single-date challenge history without an active subscription",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool({subscriptionActive:false});
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges/2026-12-01",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(403);
+  expect(response.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+  expect(calls.some(call=>call.sql.includes("FROM learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
  it("rejects impossible calendar dates before reading or writing challenge records",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const {pool,calls}=challengePool();
