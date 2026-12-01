@@ -20,8 +20,17 @@ describe("authored exercise evaluation",()=>{
   expect(evaluateAuthoredExercise(exercise,"  hello\n  ")?.correct).toBe(true);
   expect(evaluateAuthoredExercise(exercise,"Goodbye")?.correct).toBe(false);
  });
- it("rejects missing or malformed answer rubrics",()=>{
+ it("accepts harmless sentence-final punctuation without erasing meaningful internal punctuation",()=>{
+  const exercise={type:"exercise",id:"hello",response_type:"text",accepted_answers:["Hello","What's your name?"]};
+  expect(evaluateAuthoredExercise(exercise,"  HELLO!!! ")?.correct).toBe(true);
+  expect(evaluateAuthoredExercise(exercise,"What's your name")?.correct).toBe(true);
+  expect(evaluateAuthoredExercise({...exercise,accepted_answers:["Let's eat"]},"Lets eat")?.correct).toBe(false);
+ });
+ it("rejects missing or malformed answer rubrics and unsafe runtime responses",()=>{
   expect(evaluateAuthoredExercise({type:"exercise",id:"q",response_type:"text"},"answer")).toBeNull();
   expect(evaluateAuthoredExercise(choice," ".repeat(3))).toBeNull();
+  expect(evaluateAuthoredExercise(choice,null)).toBeNull();
+  expect(evaluateAuthoredExercise(choice,42)).toBeNull();
+  expect(evaluateAuthoredExercise(choice,"x".repeat(2001))).toBeNull();
  });
 });
