@@ -354,3 +354,10 @@ Validation is pending for terminal-event test commit `f25af4654925238438c3a9b907
 The API already issues 60-second, single-use connection tickets and consumes them atomically at WebSocket upgrade; replay attempts and concurrent duplicate consumption are covered by API tests. The mobile session opener now validates the complete ticket response before constructing a WebSocket: UUID session ID, 64-hex capability, canonical timestamp, single-use marker, expected transport, and an expiry strictly in the future within the 60-second TTL plus a small clock tolerance. Expired or implausibly long-lived tickets are rejected before any socket is opened. This deliberately does not auto-reconnect or reuse a consumed ticket: a caller must request a new authenticated ticket and establish a new session.
 
 Validation is pending for parser guard `8064b294be43858afa7290233eafd29786923fc9` / `7ffe7325f39add0acb176e8caeedc0323521b06a`, ticket parser tests `71e4a4f58ffcd3cd34e2cc28892599581ee20f76`, session opener validation `c1618ce02c36e68d26cbbc1f53320e76f40cd603`, and transport tests `64d2412c6c88634ec089b6a41e6c0ef8f5968ad1` / `7302e610e2d5426c611f6288097e1c3cb6a6bd0b`. Device-level reconnect and network transition tests remain pending.
+
+
+### Native app foreground gate (2026-12-01)
+
+The Gabroo screen previously initialized its app-active ref to `true`, which could briefly permit a microphone action on a cold start before the first AppState change event if the native state was inactive or unknown. The screen now initializes from `AppState.currentState` and uses a fail-closed helper: only the exact `active` state permits capture. Background, inactive, null, and undefined states all block microphone start. The existing AppState listener continues to stop playback and discard temporary microphone/transcription recordings on background transitions.
+
+Added unit coverage for all foreground-gate states. CI is pending for `bcd1a60d0c97161c048ee1960e19eb7c08e1b6ca`, `694c77bbe41dd6683fd2c71bbcfb146ffaf54f2c`, and `fcfcf23273d84eea3b5841ae4bf775e782ddc2a1`. Physical Android lifecycle/audio-route validation remains outstanding.
