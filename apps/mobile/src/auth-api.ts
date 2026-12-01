@@ -238,7 +238,7 @@ export type GabrooLearningInsights={
 };
 export type DailyChallengeCompletion={challenge_date:string;learning_direction:"ml_to_en"|"en_to_ml";challenge_title:string;skill_key:string|null;conversation_id:string|null;completed_at:string};
 export type DailyChallengeHistory={
- learning_direction:"ml_to_en"|"en_to_ml";limit:number;completed_days:number;total_completed_days:number;completions:DailyChallengeCompletion[];
+ learning_direction:"ml_to_en"|"en_to_ml";local_today:string;limit:number;completed_days:number;total_completed_days:number;completions:DailyChallengeCompletion[];
  streak:{current_days:number;longest_days:number;last_completed_date:string|null};
 };
 export async function getDailyChallengeHistory(limit=14){
