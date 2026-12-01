@@ -86,6 +86,21 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   expect(database.reservationIsActive).toBe(false);
   await app.close();
  });
+ it("releases the active learner lease during API shutdown",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const database=pool();
+  const app=await buildApp(config,async()=>true,database);
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not bind a TCP port");
+  const client=new WebSocket("ws://127.0.0.1:"+address.port+GABROO_REALTIME_PATH,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+TICKET],{headers:{Origin:"http://localhost:8081"}});
+  const connected=nextMessage(client);
+  await new Promise<void>((resolve,reject)=>{client.once("open",resolve);client.once("error",reject);});
+  expect(await connected).toMatchObject({type:"session.connected",session_id:SESSION_ID});
+  expect(database.reservationIsActive).toBe(true);
+  await app.close();
+  expect(database.reservationIsActive).toBe(false);
+ });
  it("rejects a second simultaneous realtime connection for the same learner",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,pool());
