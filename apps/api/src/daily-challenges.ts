@@ -60,7 +60,7 @@ export async function registerDailyChallengeRoutes(app:FastifyInstance,pool:Pool
   );
   const streakSummary=streak.rows[0]??{current_streak:0,longest_streak:0,last_completed_date:null};
   return {
-   learning_direction:direction,limit,completed_days:result.rows.length,
+   learning_direction:direction,local_today:localToday,limit,completed_days:result.rows.length,
    total_completed_days:Number(total.rows[0]?.count??0),completions:result.rows,
    streak:{current_days:streakSummary.current_streak,longest_days:streakSummary.longest_streak,last_completed_date:streakSummary.last_completed_date}
   };
