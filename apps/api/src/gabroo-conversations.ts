@@ -155,6 +155,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      targetLanguage:snapshot!.target_language,
      history:[...history,{role:"user",content:parsedBody.data.message}],
      signal:controller.signal,
+     curriculumContext,
      teachingPolicy:buildGabrooTeachingPolicy({
       mode:snapshot!.mode,
       supportLanguage:snapshot!.support_language,
