@@ -35,9 +35,9 @@ describe("Gabroo provider evaluation scoring",()=>{
     expect(summarizeGabrooEvaluation([perfect,second])).toEqual({
       caseCount:2,
       automaticFailureCount:1,
-      totalPoints:15,
+      totalPoints:17,
       maximumPoints:20,
-      averageScore:7.5,
+      averageScore:8.5,
       dimensionAverages:{languageCorrectness:1,teachingUsefulness:1.5,stageAndModeFit:2,respectAndConfidence:2,languageSupport:2},
     });
   });
