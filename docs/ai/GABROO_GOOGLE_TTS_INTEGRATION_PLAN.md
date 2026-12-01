@@ -340,3 +340,10 @@ The mobile WebSocket transport now owns per-turn audio sender registrations. It 
 Regression coverage verifies that learner interruption closes the registered sender and rejects subsequent microphone buffers. This complements the existing transport test for unexpected socket closure and the sender's own bounded-queue interruption tests.
 
 Implementation commits `5241ea5568f243773a9cf61d594dd6cec900cc4d` and `689b151beade6ff73448acdd25f444ae5a97bd87` passed runs [`46582875717`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582875717) and [`46582902504`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582902504), respectively. Regression test commit `810359669e66cd1005128b262e1b5186036d2f65` is pending run [`46582979181`](https://github.com/madhavanvivek/gabenglish/actions/runs/46582979181). Physical-device microphone interruption and real network-loss/reconnect tests remain outstanding.
+
+
+### Server terminal turn cleanup and sender ownership validation (2026-12-01)
+
+Added regression coverage for both server terminal events, `turn.completed` and `turn.failed`: each must close the registered per-turn audio sender and reject any late microphone buffer callback. Tightened sender creation so a sender can only be created while its matching turn is active, the session is accepted, and the WebSocket is open; this prevents orphaned senders from being registered against stale or future turn IDs.
+
+Validation is pending for terminal-event test commit `f25af4654925238438c3a9b907116cc075e37e44`, sender-ownership implementation `c8cd6b9d15507332df44d3c282a25c7d3a1a3670`, and its test `da391b3cff8d1d329935d91a15f4e39bc40e49da`. Existing audio-cancellation implementation and interruption regression were verified by green runs `46582875717`, `46582902504`, and `46582979181`. Real Android capture callbacks, OS audio interruptions and network transitions still require device testing.
