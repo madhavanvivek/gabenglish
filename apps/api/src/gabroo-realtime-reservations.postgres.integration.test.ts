@@ -49,6 +49,19 @@ integration("Gabroo realtime reservations against PostgreSQL",()=>{
   expect(stored.rows[0]?.reservation_id).toBe((first??second)?.reservationId);
  });
 
+ it("stores the configured 16-minute lease lifetime in PostgreSQL",async()=>{
+  const reservation=await acquireGabrooRealtimeConnectionReservation(replicaA,userId,randomUUID());
+  expect(reservation).toBeDefined();
+
+  const stored=await replicaA.query<{lease_seconds:string}>(
+   "SELECT extract(epoch FROM expires_at-acquired_at)::text AS lease_seconds FROM gabroo_realtime_connection_reservations WHERE user_id=$1 AND reservation_id=$2",
+   [userId,reservation?.reservationId]
+  );
+
+  expect(stored.rows).toHaveLength(1);
+  expect(Number(stored.rows[0]?.lease_seconds)).toBe(16*60);
+ });
+
  it("reclaims an expired lease and protects the new owner from a stale release",async()=>{
   const original=await acquireGabrooRealtimeConnectionReservation(replicaA,userId,randomUUID());
   expect(original).toBeDefined();
