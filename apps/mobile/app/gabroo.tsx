@@ -82,7 +82,8 @@ export default function GabrooScreen(){
  const transcriptionSequenceRef=useRef(0);
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
- const appIsActiveRef=useRef(true);
+ // Fail closed on cold starts while Android/iOS still reports inactive or unknown.
+ const appIsActiveRef=useRef(AppState.currentState==="active");
  const tutorScreenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
  const turnSequenceRef=useRef(0);
