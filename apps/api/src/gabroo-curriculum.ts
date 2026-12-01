@@ -11,7 +11,7 @@ export type GabrooCurriculumContextItem={
  content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>;
 };
 
-type Candidate={
+export type GabrooCurriculumCandidate={
  lesson_id:unknown;
  slug:unknown;
  title:unknown;
@@ -31,7 +31,7 @@ type Candidate={
  * boundary if a future query or fixture accidentally supplies draft material.
  */
 export function buildGabrooCurriculumContext(
- rows:readonly Candidate[],
+ rows:readonly GabrooCurriculumCandidate[],
  learningDirection:GabrooLearningDirection,
  maxItems=3
 ):GabrooCurriculumContextItem[]{
