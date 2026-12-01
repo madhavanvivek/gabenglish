@@ -112,6 +112,19 @@ export type LearnerProgressDashboard={
 export async function getLearnerProgressDashboard(){
  return await authorized("/api/v1/learning/progress-dashboard","GET") as LearnerProgressDashboard;
 }
+
+export type LearnerExerciseAttemptHistoryItem={
+ lesson_id:string;lesson_title:string;exercise_id:string;response:string;
+ is_correct:boolean;feedback:string|null;learner_stage:number|null;skill_key:string|null;attempted_at:string;
+};
+export type LearnerExerciseAttemptHistory={
+ learning_direction:"ml_to_en"|"en_to_ml";total_count:number;items:LearnerExerciseAttemptHistoryItem[];
+ policy:{learner_only:boolean;only_current_published_versions:boolean;removed_exercises_hidden:boolean;history_is_learning_feedback_not_a_proficiency_certificate:boolean};
+};
+export async function getLearnerExerciseAttemptHistory(limit=5){
+ const bounded=Number.isFinite(limit)?Math.max(1,Math.min(50,Math.floor(limit))):5;
+ return await authorized("/api/v1/learning/exercise-attempts?limit="+bounded,"GET") as LearnerExerciseAttemptHistory;
+}
 export type SavedFreeDiagnosticReport={
  report_id:string;
  report:{status:string;recommendation_status:string;assessment_mode:string;response_count:number;extended_samples:number;brief_samples:number;observed_patterns:string[];limitations:string[];next_steps:string[]};
