@@ -250,6 +250,25 @@ describe("daily speaking challenge routes",()=>{
   await app.close();
  });
 
+ it.each([
+  {query:"",expectedLimit:14,label:"the default"},
+  {query:"?limit=1",expectedLimit:1,label:"the minimum"},
+  {query:"?limit=30",expectedLimit:30,label:"the maximum"}
+ ])("accepts $label history limit and applies it to the query",async({query,expectedLimit})=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool();
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges"+query,
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(200);
+  expect(response.json().limit).toBe(expectedLimit);
+  const listQuery=calls.find(call=>call.sql.includes("FROM learner_daily_challenge_completions")&&call.sql.includes("LIMIT $2"));
+  expect(listQuery?.values).toEqual([learnerId,expectedLimit]);
+  await app.close();
+ });
+
  it.each(["0","31","1.5","-1","abc"])("rejects invalid history limit %s before querying completion records",async(limit)=>{
   const config=loadConfig({NODE_ENV:"test"});
   const {pool,calls}=challengePool();
