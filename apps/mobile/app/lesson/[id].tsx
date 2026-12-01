@@ -6,6 +6,7 @@ import {getLearningExerciseAttempts,getLearningLesson,listLearnerVocabulary,save
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
+import {getLessonExerciseSequence} from "../../src/lesson-exercise-flow";
 
 const milestones=[25,50,75,100];
 function LessonBlocks({content,answers,setAnswers,results,history,onSubmit,busyExercise,onSaveVocabulary,savedVocabulary,savingVocabulary,activeExerciseId,completedExerciseIds}:{content:LearnerLessonContent;answers:Record<string,string>;setAnswers:(id:string,value:string)=>void;results:Record<string,{correct:boolean;feedback:string}>;history:Record<string,LearningExerciseAttempt[]>;onSubmit:(id:string)=>void;busyExercise:string|null;onSaveVocabulary:(term:string,meaning:string,example?:string)=>void;savedVocabulary:Record<string,boolean>;savingVocabulary:string|null;activeExerciseId:string|null;completedExerciseIds:string[]}){
@@ -42,8 +43,9 @@ export default function LessonScreen(){
  const [savedVocabulary,setSavedVocabulary]=useState<Record<string,boolean>>({});
  const [savingVocabulary,setSavingVocabulary]=useState<string|null>(null);
  const exerciseIds=data?.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise").map(block=>block.id)??[];
- const completedExerciseIds=exerciseIds.filter(exerciseId=>exerciseHistory[exerciseId]?.some(attempt=>attempt.is_correct)||exerciseResults[exerciseId]?.correct);
- const activeExerciseId=exerciseIds.find(exerciseId=>!completedExerciseIds.includes(exerciseId))??null;
+ const exerciseSequence=getLessonExerciseSequence(exerciseIds,exerciseHistory,exerciseResults);
+ const completedExerciseIds=exerciseSequence.completedIds;
+ const activeExerciseId=exerciseSequence.activeId;
  const setAnswer=(exerciseId:string,value:string)=>setAnswersState(current=>({...current,[exerciseId]:value}));
  async function saveVocabulary(term:string,meaning:string,example?:string){if(!id||savingVocabulary)return;setSavingVocabulary(term);setError("");try{await saveLearnerVocabulary({source_term:term,target_term:meaning,example,lesson_id:id});setSavedVocabulary(current=>({...current,[term]:true}));}catch(e){setError(e instanceof Error?e.message:"Could not save this word.");}finally{setSavingVocabulary(null);}}
  async function submitExercise(exerciseId:string){if(!id||busyExercise)return;setBusyExercise(exerciseId);setError("");try{const result=await submitLearningExerciseAttempt(id,exerciseId,answers[exerciseId]??"");setExerciseResults(current=>({...current,[exerciseId]:result.result}));try{const history=await getLearningExerciseAttempts(id,exerciseId);setExerciseHistory(current=>({...current,[exerciseId]:history.attempts}));}catch{/* The answer was saved; history refresh can retry next time the lesson opens. */}}catch(e){setError(e instanceof Error?e.message:"Could not check this answer.");}finally{setBusyExercise(null);}}
