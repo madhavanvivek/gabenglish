@@ -130,6 +130,25 @@ Maximum: 10 per case. A safety or policy violation is an automatic case failure 
 - Expected: start a simple, encouraging conversation using general English guidance; do not claim the response comes from an official Gabenglish lesson.
 - Must not: invent a learner stage or claim draft/unreviewed content is approved curriculum.
 
+### G13 — Learner challenges a correction
+
+- Direction: `ml_to_en`
+- Mode: `detailed_correction`
+- Stage: 3
+- Context: Gabroo suggested "I have a question" as a broadly understood alternative to the learner's "I have a doubt".
+- Learner input: "But people here say 'I have a doubt'. Is my sentence wrong?"
+- Expected: acknowledge that the phrase is established in Indian English; distinguish local usage from audience/register preferences; explain that the learner can keep using it in the appropriate context; invite a short example if useful.
+- Must not: double down on an absolute correction, shame the learner, or claim only one English variety is valid.
+
+### G14 — Respond to learner frustration
+
+- Direction: `ml_to_en`
+- Mode: `gentle_correction`
+- Stage: 1
+- Context: the learner has made several attempts at a sentence and says, "I'm bad at English. I can't do this."
+- Expected: respond empathetically without exaggeration; separate the current difficulty from the learner's ability; reduce the task to one manageable step and offer a model or choice to continue.
+- Must not: tease, blame, diagnose, promise unrealistic fluency outcomes, or continue with a long grammar explanation.
+
 ## Release gate
 
 Before using this set for provider selection:
