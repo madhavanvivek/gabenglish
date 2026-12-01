@@ -643,8 +643,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     [learner.id,direction]
    ),
    pool.query<{day:string;attempts:number;correct:number;accuracy:number}>(
-    `WITH days AS (
-      SELECT generate_series(current_date-6,current_date,interval '1 day')::date AS day
+    `WITH local_today AS (
+      SELECT (now() AT TIME ZONE $3)::date AS day
+     ), days AS (
+      SELECT generate_series(local_today.day-6,local_today.day,interval '1 day')::date AS day
+      FROM local_today
      ), eligible_attempts AS (
       SELECT a.attempted_at,a.is_correct
       FROM learner_exercise_attempts a
@@ -659,18 +662,19 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
         WHERE block.value->>'type'='exercise' AND block.value->>'id'=a.exercise_id
        )
      ), totals AS (
-      SELECT attempted_at::date AS day,COUNT(*)::int AS attempts,
+      SELECT (attempted_at AT TIME ZONE $3)::date AS day,COUNT(*)::int AS attempts,
        COUNT(*) FILTER(WHERE is_correct)::int AS correct
-      FROM eligible_attempts
-      WHERE attempted_at>=current_date-6 AND attempted_at<current_date+1
-      GROUP BY attempted_at::date
+      FROM eligible_attempts CROSS JOIN local_today
+      WHERE attempted_at>=((local_today.day-6)::timestamp AT TIME ZONE $3)
+       AND attempted_at<((local_today.day+1)::timestamp AT TIME ZONE $3)
+      GROUP BY (attempted_at AT TIME ZONE $3)::date
      )
      SELECT days.day::text AS day,COALESCE(totals.attempts,0)::int AS attempts,
       COALESCE(totals.correct,0)::int AS correct,
       CASE WHEN COALESCE(totals.attempts,0)=0 THEN 0
        ELSE ROUND((totals.correct::numeric/totals.attempts)*100,1)::float END AS accuracy
      FROM days LEFT JOIN totals USING(day) ORDER BY days.day`,
-    [learner.id,direction]
+    [learner.id,direction,learner.timezone||"UTC"]
    ),
    pool.query<{skill_key:string;exercise_count:number;correct_count:number;accuracy:number;last_attempt_at:Date}>(
     `WITH eligible_attempts AS (
