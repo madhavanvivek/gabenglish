@@ -516,6 +516,57 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   return {learning_direction:direction,summary:row,policy:{mastery_is_a_review_schedule_signal_not_a_fluency_score:true,only_current_published_versions:true}};
  });
 
+ app.get("/api/v1/learning/exercise-attempts",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your exercise history.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view exercise history.");
+  const preference=await pool.query<{learning_direction:Direction}>("SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]);
+  const direction=preference.rows[0]?.learning_direction??"ml_to_en";
+  const query=(request.query??{}) as {limit?:string;exercise_id?:string};
+  const limit=query.limit===undefined?20:Number(query.limit);
+  if(!Number.isInteger(limit)||limit<1||limit>50||Object.keys(query).some(key=>key!=="limit"&&key!=="exercise_id")){
+   return failure(reply,request.id,400,"VALIDATION_ERROR","History limit must be from 1 to 50; only limit and exercise_id filters are supported.");
+  }
+  if(query.exercise_id!==undefined&&!/^[a-z0-9_-]{1,64}$/i.test(query.exercise_id)){
+   return failure(reply,request.id,400,"VALIDATION_ERROR","Exercise ID is invalid.");
+  }
+  const result=await pool.query<{
+   lesson_id:string;lesson_title:string;exercise_id:string;response:string;is_correct:boolean;
+   feedback:string|null;learner_stage:number|null;skill_key:string|null;attempted_at:Date;total_count:number;
+  }>(
+   `WITH eligible_attempts AS (
+     SELECT a.lesson_id,l.title AS lesson_title,a.exercise_id,a.response,a.is_correct,
+       a.feedback,a.learner_stage,a.skill_key,a.attempted_at
+     FROM learner_exercise_attempts a
+     JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
+     JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+     JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id
+     WHERE a.user_id=$1 AND a.learning_direction=$2
+       AND l.status='published' AND c.status='published' AND lv.status='published'
+       AND c.learning_direction=$2
+       AND ($2<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND ($3::text IS NULL OR a.exercise_id=$3)
+       AND EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS block(value)
+        WHERE block.value->>'type'='exercise' AND block.value->>'id'=a.exercise_id
+       )
+   )
+   SELECT *,COUNT(*) OVER()::int AS total_count
+   FROM eligible_attempts
+   ORDER BY attempted_at DESC,lesson_id,exercise_id
+   LIMIT $4`,
+   [learner.id,direction,query.exercise_id??null,limit]
+  );
+  return {learning_direction:direction,total_count:result.rows[0]?.total_count??0,
+   items:result.rows.map(row=>({lesson_id:row.lesson_id,lesson_title:row.lesson_title,
+    exercise_id:row.exercise_id,response:row.response,is_correct:row.is_correct,
+    feedback:row.feedback,learner_stage:row.learner_stage,skill_key:row.skill_key,
+    attempted_at:row.attempted_at})),
+   policy:{learner_only:true,only_current_published_versions:true,removed_exercises_hidden:true,
+    history_is_learning_feedback_not_a_proficiency_certificate:true}};
+ });
+
  app.get("/api/v1/learning/skill-profile",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your learning profile.");
