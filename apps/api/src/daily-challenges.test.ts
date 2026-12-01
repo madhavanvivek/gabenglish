@@ -250,12 +250,12 @@ describe("daily speaking challenge routes",()=>{
   await app.close();
  });
 
- it("rejects an out-of-range history limit before querying completion records",async()=>{
+ it.each(["0","31","1.5","-1","abc"])("rejects invalid history limit %s before querying completion records",async(limit)=>{
   const config=loadConfig({NODE_ENV:"test"});
   const {pool,calls}=challengePool();
   const app=await buildApp(config,async()=>true,pool);
   const response=await app.inject({
-   method:"GET",url:"/api/v1/learning/daily-challenges?limit=31",
+   method:"GET",url:"/api/v1/learning/daily-challenges?limit="+encodeURIComponent(limit),
    headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
   });
   expect(response.statusCode).toBe(400);
