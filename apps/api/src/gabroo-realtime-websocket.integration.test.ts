@@ -35,7 +35,8 @@ function pool(entitlementAvailability:boolean[]=[]){
    if(sql.includes("SELECT id FROM users WHERE id=$1"))return {rows:[{id:USER_ID}]};
    return {rows:[]};
   },
-  connect:async()=>({query:async()=>({rows:[]}),release:()=>{}})
+  connect:async()=>({query:async()=>({rows:[]}),release:()=>{}}),
+  get reservationIsActive(){return reservationActive;}
  } as any;
 }
 function nextMessage(client:WebSocket){
@@ -54,7 +55,8 @@ async function acceptSession(client:WebSocket){
 describe("Gabroo realtime WebSocket handshake",()=>{
  it("consumes the one-time ticket, establishes an owner-scoped control session and closes cleanly",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
-  const app=await buildApp(config,async()=>true,pool());
+  const database=pool();
+  const app=await buildApp(config,async()=>true,database);
   await app.listen({host:"127.0.0.1",port:0});
   const address=app.server.address();
   if(!address||typeof address==="string")throw new Error("Test server did not bind a TCP port");
@@ -62,6 +64,7 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   const connected=nextMessage(client);
   await new Promise<void>((resolve,reject)=>{client.once("open",resolve);client.once("error",reject);});
   expect(await connected).toMatchObject({protocol_version:1,session_id:SESSION_ID,type:"session.connected"});
+  expect(database.reservationIsActive).toBe(true);
   await acceptSession(client);
   const accepted=nextMessage(client);
   client.send(JSON.stringify({protocol_version:1,session_id:SESSION_ID,turn_id:"turn-1",type:"turn.start",audio:{codec:"pcm_s16le",sample_rate_hz:16000,channels:1}}));
@@ -80,6 +83,7 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   client.send(JSON.stringify({protocol_version:1,session_id:SESSION_ID,type:"session.stop"}));
   expect(await closed).toMatchObject({protocol_version:1,session_id:SESSION_ID,type:"session.closed",reason:"learner_stop"});
   await ended;
+  expect(database.reservationIsActive).toBe(false);
   await app.close();
  });
  it("rejects a second simultaneous realtime connection for the same learner",async()=>{
