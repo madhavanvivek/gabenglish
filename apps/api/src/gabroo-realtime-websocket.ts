@@ -251,7 +251,7 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
   })();
  };
  server.on("upgrade",onUpgrade);
- app.addHook("onClose",async()=>{
+ app.addHook("preClose",async()=>{
   server.off("upgrade",onUpgrade);
   const active=[...activeByUser.values()];
   await Promise.all(active.map(async entry=>{
