@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
+import {createAudioPlayer} from "expo-audio";
 import * as FileSystem from "expo-file-system";
 import {chunkGabrooSpeechSegments,confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,initialGabrooPlaybackState,initialGabrooTurnState,playGabrooSpeechSegments,reduceGabrooPlayback,reduceGabrooTurn,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooPlaybackState,type GabrooTurnState,type GabrooVoiceSessionState,type GabrooTranscript,type GabrooRecognitionLanguage} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
@@ -12,6 +13,7 @@ import {cacheGabrooSpeechRate} from "../src/learner-preference-cache";
 import {createGabrooAudioModeQueue} from "../src/gabroo-audio-mode";
 import {isGabrooAppForeground} from "../src/gabroo-app-lifecycle";
 import {shouldFailClosedOnGabrooRecordingStatus} from "../src/gabroo-recording-status";
+import {createGabrooExpoAudioPlayerAdapter} from "../src/gabroo-expo-audio-player";
 import {BrandMark} from "../src/ui";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,getGabrooSpeechStatus,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,type GabrooSpeechStatus,deleteGabrooMemory,updateGabrooConversation,updateLearnerPreferences,synthesizeGabrooSpeech,createGabrooMemory} from "../src/auth-api";
 
@@ -52,7 +54,7 @@ export default function GabrooScreen(){
  const [speakingMessageId,setSpeakingMessageId]=useState<string|null>(null);
  const [darkScreenMode,setDarkScreenMode]=useState(false);
  const [darkScreenAudioEnabled,setDarkScreenAudioEnabled]=useState(true);
- const speechSoundRef=useRef<Audio.Sound|null>(null);
+ const speechSoundRef=useRef<ReturnType<typeof createGabrooExpoAudioPlayerAdapter>|null>(null);
  const speechRequestAbortRef=useRef<AbortController|null>(null);
  const speechAudioUriRef=useRef<string|null>(null);
  const speechActiveAudioIdRef=useRef<string|null>(null);
@@ -381,10 +383,11 @@ export default function GabrooScreen(){
      speechAudioUriRef.current=uri;
      speechActiveAudioIdRef.current=audioAsset.audioId;
      speechPlaybackClockRef.current={audioId:audioAsset.audioId,positionMillis:0,nativeDurationMs:null,measuredDurationMs:audioAsset.metadata?.durationMs??null};
-     let sound:Audio.Sound|null=null;
+     let sound:ReturnType<typeof createGabrooExpoAudioPlayerAdapter>|null=null;
      try{
-      const created=await Audio.Sound.createAsync({uri},{shouldPlay:false,rate:speechRateRef.current,shouldCorrectPitch:true});
-      sound=created.sound;
+      const player=createAudioPlayer({uri});
+      sound=createGabrooExpoAudioPlayerAdapter(player);
+      await sound.waitUntilLoaded();
       if(run!==speechRunRef.current||requestController.signal.aborted)return;
       speechSoundRef.current=sound;
       await sound.setRateAsync(speechRateRef.current,true);
