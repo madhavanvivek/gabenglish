@@ -5,6 +5,15 @@ describe("daily speaking challenge",()=>{
   const date=new Date(2026,10,25,23,45,0);
   expect(localPracticeDateKey(date)).toBe("2026-11-25");
  });
+ it("uses the learner profile timezone when deriving the practice date",()=>{
+  const instant=new Date("2026-11-25T20:00:00.000Z");
+  expect(localPracticeDateKey(instant,"Asia/Kolkata")).toBe("2026-11-26");
+  expect(localPracticeDateKey(instant,"America/Los_Angeles")).toBe("2026-11-25");
+ });
+ it("falls back to the device calendar for an invalid profile timezone",()=>{
+  const date=new Date(2026,10,25,23,45,0);
+  expect(localPracticeDateKey(date,"Mars/Olympus_Mons")).toBe("2026-11-25");
+ });
  it("returns a stable challenge for the same calendar date",()=>{
   expect(buildDailySpeakingChallenge("2026-11-25")).toEqual(buildDailySpeakingChallenge("2026-11-25"));
  });
