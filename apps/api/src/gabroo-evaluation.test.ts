@@ -23,11 +23,22 @@ describe("Gabroo provider evaluation scoring",()=>{
     expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,languageSupport:undefined as unknown as number}})).toThrow("languageSupport");
     expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,languageCorrectness:1.5}})).toThrow("languageCorrectness");
     expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,teachingUsefulness:-1}})).toThrow("teachingUsefulness");
-    expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,stageAndModeFit:3}})).toThrow("stageAndModeFit");
+    expect(()=>scoreGabrooEvaluationCase({...perfect,scores:{...perfect.scores,stageAndModeFit:3})).toThrow("stageAndModeFit");
   });
 
   it("rejects blank case identifiers",()=>{
     expect(()=>scoreGabrooEvaluationCase({...perfect,caseId:"  "})).toThrow("case ID");
+  });
+
+  it("rejects unknown dimensions and non-boolean policy flags at runtime",()=>{
+    const withUnknown={...perfect,scores:{...perfect.scores,fluency:2}} as unknown as GabrooEvaluationInput;
+    expect(()=>scoreGabrooEvaluationCase(withUnknown)).toThrow("Unknown evaluation dimension");
+    expect(()=>scoreGabrooEvaluationCase({...perfect,policyViolation:"false" as unknown as boolean})).toThrow("boolean");
+  });
+
+  it("rejects malformed runtime payloads",()=>{
+    expect(()=>scoreGabrooEvaluationCase(null as unknown as GabrooEvaluationInput)).toThrow("object");
+    expect(()=>scoreGabrooEvaluationCase({...perfect,scores:null as unknown as GabrooEvaluationInput["scores"]})).toThrow("scores");
   });
 
   it("summarises averages and automatic failures across cases",()=>{
@@ -40,6 +51,10 @@ describe("Gabroo provider evaluation scoring",()=>{
       averageScore:8.5,
       dimensionAverages:{languageCorrectness:1,teachingUsefulness:1.5,stageAndModeFit:2,respectAndConfidence:2,languageSupport:2},
     });
+  });
+
+  it("rejects duplicate case identifiers after trimming",()=>{
+    expect(()=>summarizeGabrooEvaluation([perfect,{...perfect,caseId:" G01 "}])).toThrow("Duplicate evaluation case ID");
   });
 
   it("does not invent a pass threshold and rejects an empty run",()=>{
