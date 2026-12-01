@@ -163,8 +163,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
-   const current=await client.query<{course_id:string;direction:Direction;version_id:string}>(
-    `SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id
+   const current=await client.query<{course_id:string;direction:Direction;version_id:string;content:unknown}>(
+    `SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content
      FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -175,6 +175,26 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    );
    const lesson=current.rows[0];
    if(!lesson){await client.query("ROLLBACK");return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");}
+   if(percent===100){
+    const safeContent=projectLearnerLessonContent(lesson.content);
+    if(!safeContent){await client.query("ROLLBACK");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
+    const requiredExerciseIds=[...new Set(safeContent.blocks
+     .filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise")
+     .map(block=>block.id))];
+    if(requiredExerciseIds.length>0){
+     const completed=await client.query<{completed:number}>(
+      `SELECT COUNT(DISTINCT exercise_id)::int AS completed
+       FROM learner_exercise_attempts
+       WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+        AND learning_direction=$4 AND exercise_id=ANY($5::text[]) AND is_correct=true`,
+      [learner.id,id,lesson.version_id,lesson.direction,requiredExerciseIds]
+     );
+     if((completed.rows[0]?.completed??0)<requiredExerciseIds.length){
+      await client.query("ROLLBACK");
+      return failure(reply,request.id,409,"LESSON_EXERCISES_INCOMPLETE","Complete each lesson exercise correctly before marking this lesson complete.");
+     }
+    }
+   }
    const status=percent===100?"completed":percent>0?"in_progress":"not_started";
    const saved=await client.query<{status:string;progress_percent:string;updated_at:Date}>(
     `INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at,completed_at)
