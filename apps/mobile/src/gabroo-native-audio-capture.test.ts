@@ -64,6 +64,21 @@ describe("Gabroo native capture lifecycle boundary",()=>{
   await expect(x.controller.start({consentGranted:true})).rejects.toThrow(/new Gabroo capture controller/);
  });
 
+ it.each([
+  "interruption_began",
+  "audio_route_changed",
+  "noisy_audio_route",
+  "audio_service_lost"
+ ] as const)("stops capture and requires explicit restart after %s",async(reason)=>{
+  const x=setup();
+  await x.controller.start({consentGranted:true});
+  await expect(x.controller.onAudioInterruption(reason)).resolves.toEqual({drained:true});
+  expect(x.stream.stop).toHaveBeenCalledOnce();
+  expect(x.sender.finish).toHaveBeenCalledOnce();
+  expect(x.controller.isActive).toBe(false);
+  await expect(x.controller.start({consentGranted:true})).rejects.toThrow(/new Gabroo capture controller/);
+ });
+ 
  it("stops the native microphone and drains audio when the app backgrounds",async()=>{
   const x=setup();
   await x.controller.start({consentGranted:true});
