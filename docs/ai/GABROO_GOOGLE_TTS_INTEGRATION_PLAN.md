@@ -371,3 +371,10 @@ This is a lifecycle contract and test seam, not yet a native event subscription:
 
 
 Additional regression coverage `779ab179ba284311c164aae470fd1bc7abc7c578` verifies an interruption during a pending permission prompt cancels before native microphone start and closes the sender. This complements the four active-capture interruption cases.
+
+
+### Unexpected recording-stop detection (2026-12-01)
+
+The current SDK 53 `expo-av` recording status callbacks now fail closed when a capture that the screen still considers active reports `isRecording=false`. Both the microphone-test capture and the local transcription capture detach their listener, discard the unreviewed local file, and require the learner to start a fresh recording. Intentional stop paths detach listeners before stopping, so their status updates are not misclassified. The pure guard is covered by unit tests.
+
+This is best-effort status-based interruption detection: `expo-av` does not expose a reasoned Android audio-focus / wired-headset / Bluetooth route-change event through this app's current API. A status callback is not proof that every OS interruption emits a timely update. Do not claim guaranteed phone-call or route-change detection until a verified native event bridge or migrated audio API provides those signals and physical-device tests confirm them. Expo's SDK 53 changelog identifies `expo-audio` as the replacement for the deprecated `expo-av` audio API; a separate migration should be scoped and validated rather than mixed into this safety patch.
