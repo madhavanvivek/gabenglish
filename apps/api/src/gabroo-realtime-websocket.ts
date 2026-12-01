@@ -160,6 +160,7 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
      };
      send({type:"session.connected"});
      const sessionTimeout=setTimeout(()=>{
+      if(ws.readyState!==WebSocket.OPEN)return;
       send({type:"session.closed",reason:"timeout"});
       ws.close(4000,"session_timeout");
      },MAX_SESSION_MS);
