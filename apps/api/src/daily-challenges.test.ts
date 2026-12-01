@@ -22,7 +22,8 @@ function challengePool(options:{conversationOwned?:boolean;subscriptionActive?:b
  const pool={query:async(sql:string,values?:unknown[])=>{
   calls.push({sql,values});
   if(sql.includes("FROM users u JOIN refresh_sessions")){
-   return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:options.learnerVerified===false?null:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(options.learnerVerified===false)return {rows:[]};
+   return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
   }
   if(sql.includes("active_subscription_entitlements"))return {rows:options.subscriptionActive===false?[]:[{id:"entitlement-1"}]};
   if(sql.includes("FROM gabroo_conversations"))return {rows:options.conversationOwned===false?[]:[{id:conversationId}]};
