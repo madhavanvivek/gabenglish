@@ -75,6 +75,30 @@ integration("Gabroo realtime reservations against PostgreSQL",()=>{
   });
  });
 
+ it("reclaims a lease whose expiry timestamp is exactly now",async()=>{
+  const original=await acquireGabrooRealtimeConnectionReservation(replicaA,userId,randomUUID());
+  expect(original).toBeDefined();
+
+  await replicaB.query(
+   "UPDATE gabroo_realtime_connection_reservations SET acquired_at=now()-interval '2 seconds',expires_at=now() WHERE user_id=$1",
+   [userId]
+  );
+
+  const replacement=await acquireGabrooRealtimeConnectionReservation(replicaB,userId,randomUUID());
+  expect(replacement).toBeDefined();
+  expect(replacement?.reservationId).not.toBe(original?.reservationId);
+
+  const stored=await replicaA.query(
+   "SELECT reservation_id,session_id FROM gabroo_realtime_connection_reservations WHERE user_id=$1",
+   [userId]
+  );
+  expect(stored.rows).toHaveLength(1);
+  expect(stored.rows[0]).toMatchObject({
+   reservation_id:replacement?.reservationId,
+   session_id:replacement?.sessionId
+  });
+ });
+
  it("allows only one replica to reclaim the same expired lease",async()=>{
   const original=await acquireGabrooRealtimeConnectionReservation(replicaA,userId,randomUUID());
   expect(original).toBeDefined();
