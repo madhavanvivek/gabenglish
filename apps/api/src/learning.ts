@@ -326,44 +326,58 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    return failure(reply,request.id,503,"EXERCISE_NOT_CONFIGURED","This exercise is awaiting a valid answer key or accepted-answer rubric.");
   }
   const {correct,feedback}=evaluated;
-  const stageRow=await pool.query<{stage:LearningStage}>(
-   "SELECT stage FROM learner_learning_stages WHERE user_id=$1 AND learning_direction=$2",
-   [learner.id,lesson.learning_direction]
-  );
-  const currentStage=stageRow.rows[0]?.stage??null;
-  const exerciseStage=typeof exercise.stage==="number"&&Number.isInteger(exercise.stage)&&exercise.stage>=1&&exercise.stage<=5?exercise.stage as LearningStage:null;
-  const evidenceStage=currentStage!==null&&exerciseStage===currentStage?currentStage:null;
-  await pool.query(
-   `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,learner_stage,skill_key)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback,evidenceStage,typeof exercise.skill_key==="string"?exercise.skill_key:null]
-  );
+  const client=await pool.connect();
   let stageProgression:ReturnType<typeof evaluateLearningStage>|null=null;
-  if(currentStage!==null&&evidenceStage===currentStage){
-   const recent=await pool.query<{is_correct:boolean}>(
-    `SELECT is_correct FROM (
-       SELECT DISTINCT ON (lesson_id,exercise_id) is_correct,attempted_at
-       FROM learner_exercise_attempts
-       WHERE user_id=$1 AND learning_direction=$2 AND learner_stage=$3
-       ORDER BY lesson_id,exercise_id,attempted_at DESC
-     ) AS latest_per_exercise
-     ORDER BY attempted_at DESC LIMIT 8`,
-    [learner.id,lesson.learning_direction,currentStage]
+  let evidenceStage:LearningStage|null=null;
+  try{
+   await client.query("BEGIN");
+   // Serialize a learner's stage evidence across concurrent submissions, including
+   // the first attempt when no stage row exists yet.
+   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[learner.id+":"+lesson.learning_direction]);
+   const stageRow=await client.query<{stage:LearningStage}>(
+    "SELECT stage FROM learner_learning_stages WHERE user_id=$1 AND learning_direction=$2 FOR UPDATE",
+    [learner.id,lesson.learning_direction]
    );
-   stageProgression=evaluateLearningStage(currentStage,recent.rows.map(row=>row.is_correct));
-   if(stageProgression.outcome==="promote"||stageProgression.outcome==="demote"){
-    await pool.query(
-     `UPDATE learner_learning_stages SET stage=$3,stage_source='evidence_progression',updated_at=now()
-      WHERE user_id=$1 AND learning_direction=$2 AND stage=$4`,
-     [learner.id,lesson.learning_direction,stageProgression.nextStage,currentStage]
+   const currentStage=stageRow.rows[0]?.stage??null;
+   const exerciseStage=typeof exercise.stage==="number"&&Number.isInteger(exercise.stage)&&exercise.stage>=1&&exercise.stage<=5?exercise.stage as LearningStage:null;
+   evidenceStage=currentStage!==null&&exerciseStage===currentStage?currentStage:null;
+   await client.query(
+    `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,learner_stage,skill_key)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback,evidenceStage,typeof exercise.skill_key==="string"?exercise.skill_key:null]
+   );
+   if(currentStage!==null&&evidenceStage===currentStage){
+    const recent=await client.query<{is_correct:boolean}>(
+     `SELECT is_correct FROM (
+        SELECT DISTINCT ON (lesson_id,exercise_id) is_correct,attempted_at
+        FROM learner_exercise_attempts
+        WHERE user_id=$1 AND learning_direction=$2 AND learner_stage=$3
+        ORDER BY lesson_id,exercise_id,attempted_at DESC
+      ) AS latest_per_exercise
+      ORDER BY attempted_at DESC LIMIT 8`,
+     [learner.id,lesson.learning_direction,currentStage]
     );
+    stageProgression=evaluateLearningStage(currentStage,recent.rows.map(row=>row.is_correct));
+    if(stageProgression.outcome==="promote"||stageProgression.outcome==="demote"){
+     await client.query(
+      `UPDATE learner_learning_stages SET stage=$3,stage_source='evidence_progression',updated_at=now()
+       WHERE user_id=$1 AND learning_direction=$2 AND stage=$4`,
+      [learner.id,lesson.learning_direction,stageProgression.nextStage,currentStage]
+     );
+    }
    }
+   await client.query("COMMIT");
+  }catch(error){
+   await client.query("ROLLBACK").catch(()=>undefined);
+   throw error;
+  }finally{
+   client.release();
   }
   return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback},stage_progression:stageProgression?{
    current_stage:stageProgression.currentStage,next_stage:stageProgression.nextStage,outcome:stageProgression.outcome,
    sample_size:stageProgression.sampleSize,correct_count:stageProgression.correctCount,accuracy:stageProgression.accuracy,
    rationale:stageProgression.rationale
-  }:null,stage_evidence:{eligible:evidenceStage!==null,reason:evidenceStage!==null?"Exercise is tagged for the learner’s confirmed stage.":exerciseStage===null?"Exercise has no curriculum stage tag.":"Exercise stage does not match the learner’s confirmed stage."}};
+  }:null,stage_evidence:{eligible:evidenceStage!==null,reason:evidenceStage!==null?"Exercise is tagged for the learner’s confirmed stage.":typeof exercise.stage!=="number"?"Exercise has no curriculum stage tag.":"Exercise stage does not match the learner’s confirmed stage."}};
  });
 
  app.get("/api/v1/learning/vocabulary/reviews",async(request,reply)=>{
