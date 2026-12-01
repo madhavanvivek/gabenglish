@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
-import {buildDailySpeakingChallenge,localPracticeDateKey,parseSavedPracticePhrase} from "./daily-practice.js";
-describe("daily speaking challenge",()=>{
+import {buildDailySpeakingChallenge,formatPracticeDate,localPracticeDateKey,parseSavedPracticePhrase} from "./daily-practice.js";
+describe("daily speaking challenge",()=>{\n it("formats a stored learner calendar date without shifting it to the device timezone",()=>{\n  expect(formatPracticeDate("2026-11-25","en-US")).toBe("Nov 25, 2026");\n  expect(formatPracticeDate("2026-02-30","en-US")).toBe("2026-02-30");\n });
  it("formats the learner device-local calendar date without UTC conversion",()=>{
   const date=new Date(2026,10,25,23,45,0);
   expect(localPracticeDateKey(date)).toBe("2026-11-25");
