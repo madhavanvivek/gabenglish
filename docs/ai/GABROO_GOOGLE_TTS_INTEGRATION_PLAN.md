@@ -292,6 +292,13 @@ Validation: commit `59407fb57911fc3f957fc690b6c574f561b8f979` passed GitHub Acti
 The lease implementation uses a 16-minute TTL and atomically reclaims rows only when `expires_at <= now()`. A crashed API process therefore leaves a bounded stale reservation that another replica can reclaim after expiry; no separate background cleanup job is required for correctness of the single-active-lease rule. Operational cleanup/observability can still be added if production metrics justify it.
 
 
+### Structured realtime lifecycle telemetry (2026-12-01)
+
+Added privacy-conscious structured Fastify log events for the realtime WebSocket lifecycle: reservation acquisition and contention (including duration), connection establishment and closure (including close code and session duration), reservation release success or deferred-to-TTL cleanup, and shutdown start/completion (including active connection and pending upgrade counts). Events use stable `event` and `outcome` fields for log filtering and dashboards. They deliberately omit learner IDs, session IDs, tickets, audio, transcripts and close-reason payloads. Release failures are logged as warnings while the existing 16-minute lease expiry remains the recovery path.
+
+The telemetry is an operational foundation, not a metrics backend or alert configuration. No new endpoint, database table, third-party monitoring integration or learner-facing behavior was added. CI verification for the telemetry commit is pending at the time of this note.
+
+
 Next acceptance work:
 - Add explicit observability and operational alerting for repeated lease contention, expired-lease reclaim and abnormal WebSocket shutdowns; keep TTL reclaim as the crash-recovery safety net.
 - Exercise the complete native audio path on physical Android after the staged Expo SDK 53-to-58 migration, including interruption, backgrounding, network loss and reconnect.
