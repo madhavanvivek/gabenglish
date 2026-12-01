@@ -216,7 +216,7 @@ describe("daily speaking challenge routes",()=>{
   });
   expect(response.statusCode).toBe(200);
   expect(response.json()).toMatchObject({
-   learning_direction:"ml_to_en",limit:7,completed_days:1,total_completed_days:5,
+   learning_direction:"ml_to_en",local_today:localDateForTimezone(new Date(),"Asia/Kolkata"),limit:7,completed_days:1,total_completed_days:5,
    completions:history,
    streak:{current_days:3,longest_days:8,last_completed_date:"2026-12-01"}
   });
