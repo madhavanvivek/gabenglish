@@ -101,6 +101,17 @@ async function authorized(path:string,method:"GET"|"POST"|"PUT"|"PATCH"|"DELETE"
  return parseResponse(response);
 }
 export async function getLearnerMe(){return await authorized("/api/v1/auth/me","GET") as LearnerMe;}
+export type LearnerProgressDashboard={
+ learning_direction:"ml_to_en"|"en_to_ml";
+ stage:1|2|3|4|5|null;
+ exercise_activity:{period_days:7;daily:Array<{day:string;attempts:number;correct:number;accuracy:number}>};
+ skill_progress:Array<{skill_key:string;exercise_count:number;correct_count:number;accuracy:number;status:"insufficient_evidence"|"strong"|"needs_practice"|"developing";last_attempt_at:string}>;
+ vocabulary_progress:{total_words:number;reviewed_words:number;mastered_words:number;developing_words:number;due_words:number;last_reviewed_at:string|null};
+ policy:{exercise_accuracy_uses_latest_attempt_per_exercise:boolean;skill_status_requires_five_exercises:boolean;vocabulary_mastery_is_a_review_schedule_signal_not_a_fluency_score:boolean;only_current_published_versions:boolean;not_a_proficiency_certificate:boolean};
+};
+export async function getLearnerProgressDashboard(){
+ return await authorized("/api/v1/learning/progress-dashboard","GET") as LearnerProgressDashboard;
+}
 export type SavedFreeDiagnosticReport={
  report_id:string;
  report:{status:string;recommendation_status:string;assessment_mode:string;response_count:number;extended_samples:number;brief_samples:number;observed_patterns:string[];limitations:string[];next_steps:string[]};
