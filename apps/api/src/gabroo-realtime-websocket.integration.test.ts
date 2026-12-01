@@ -98,9 +98,11 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   await new Promise<void>((resolve,reject)=>{client.once("open",resolve);client.once("error",reject);});
   expect(await connected).toMatchObject({type:"session.connected",session_id:SESSION_ID});
   expect(database.reservationIsActive).toBe(true);
-  const clientClosed=new Promise<void>(resolve=>client.once("close",()=>resolve()));
+  const shutdownMessage=nextMessage(client);
+  const clientClosed=new Promise<{code:number;reason:string}>(resolve=>client.once("close",(code,reason)=>resolve({code,reason:reason.toString()})));
   const shutdown=app.close();
-  await clientClosed;
+  expect(await shutdownMessage).toMatchObject({protocol_version:1,session_id:SESSION_ID,type:"session.closed",reason:"server_shutdown"});
+  await expect(clientClosed).resolves.toEqual({code:1012,reason:"server_shutdown"});
   await shutdown;
   expect(database.reservationIsActive).toBe(false);
  });
