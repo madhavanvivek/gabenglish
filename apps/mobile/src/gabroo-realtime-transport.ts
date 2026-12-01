@@ -44,6 +44,14 @@ export function connectGabrooRealtimeSocket(input:{
  const socket=new WebSocket(url,["gabroo.v1","ticket."+input.connectionTicket]);
  let sessionAccepted=false;
  let activeTurnId:string|undefined;
+ const audioSendersByTurn=new Map<string,Set<{close:(reason?:string)=>void}>>();
+ const closeAudioSenders=(reason:string,turnId?:string)=>{
+  const entries=turnId?[...audioSendersByTurn.entries()].filter(([id])=>id===turnId):[...audioSendersByTurn.entries()];
+  for(const [id,senders] of entries){
+   for(const sender of senders)sender.close(reason);
+   audioSendersByTurn.delete(id);
+  }
+ };
  socket.onopen=()=>{
   socket.send(JSON.stringify({protocol_version:GABROO_REALTIME_PROTOCOL_VERSION,session_id:input.sessionId,type:"session.ready"}));
   input.callbacks?.onOpen?.();
@@ -54,8 +62,12 @@ export function connectGabrooRealtimeSocket(input:{
   const parsed=gabrooRealtimeServerMessageSchema.safeParse(payload);
   if(!parsed.success||parsed.data.session_id!==input.sessionId){input.callbacks?.onInvalidMessage?.();socket.close(1008,"invalid_server_message");return;}
   if(parsed.data.type==="session.accepted")sessionAccepted=true;
-  if(parsed.data.type==="session.closed"||parsed.data.type==="session.interrupted"){sessionAccepted=false;activeTurnId=undefined;}
-  if((parsed.data.type==="turn.completed"||parsed.data.type==="turn.failed")&&activeTurnId===parsed.data.turn_id)activeTurnId=undefined;
+  if(parsed.data.type==="session.closed"||parsed.data.type==="session.interrupted"){
+   sessionAccepted=false;activeTurnId=undefined;closeAudioSenders("session_ended");
+  }
+  if((parsed.data.type==="turn.completed"||parsed.data.type==="turn.failed")&&activeTurnId===parsed.data.turn_id){
+   closeAudioSenders("turn_completed",parsed.data.turn_id);activeTurnId=undefined;
+  }
   input.callbacks?.onMessage?.(parsed.data);
  };
  socket.onerror=()=>input.callbacks?.onError?.();
@@ -64,6 +76,7 @@ export function connectGabrooRealtimeSocket(input:{
   // session.closed message. Revoke all local send permissions immediately.
   sessionAccepted=false;
   activeTurnId=undefined;
+  closeAudioSenders("socket_closed");
   input.callbacks?.onClose?.(event.code,event.reason);
  };
  const sendControl=(message:Record<string,unknown>)=>{
@@ -111,12 +124,14 @@ export function connectGabrooRealtimeSocket(input:{
   interrupt(turnId:string){
    if(activeTurnId!==turnId)return;
    sendControl({type:"tutor.interrupt",turn_id:turnId});
+   closeAudioSenders("learner_interrupt",turnId);
    activeTurnId=undefined;
   },
   stop(){
    // A repeated UI stop tap or a late stop after server closure is harmless.
    if(!sessionAccepted||socket.readyState!==WebSocket.OPEN)return;
    sendControl({type:"session.stop"});
+   closeAudioSenders("session_stopped");
    // Revoke local send permission immediately; do not allow a new turn to race
    // the server's terminal session.closed acknowledgement.
    sessionAccepted=false;
@@ -128,10 +143,20 @@ export function connectGabrooRealtimeSocket(input:{
     ...limits,
     sendFrame:(sequence,payload)=>this.sendAudioFrame(turnId,sequence,payload),
     getBufferedAmount:()=>socket.bufferedAmount,
-    isOpen:()=>socket.readyState===WebSocket.OPEN&&sessionAccepted
+    isOpen:()=>socket.readyState===WebSocket.OPEN&&sessionAccepted&&activeTurnId===turnId
    });
+   const sender=createGabrooRealtimeAudioSender({
+    ...limits,
+    sendFrame:(sequence,payload)=>this.sendAudioFrame(turnId,sequence,payload),
+    getBufferedAmount:()=>socket.bufferedAmount,
+    isOpen:()=>socket.readyState===WebSocket.OPEN&&sessionAccepted&&activeTurnId===turnId
+   });
+   const registered=audioSendersByTurn.get(turnId)??new Set();
+   registered.add(sender);
+   audioSendersByTurn.set(turnId,registered);
+   return sender;
   },
-  close(){socket.close(1000,"learner_stop");}
+  close(){closeAudioSenders("learner_stop");socket.close(1000,"learner_stop");}
  };
 }
 
