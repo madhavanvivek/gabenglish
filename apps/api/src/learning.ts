@@ -361,38 +361,55 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!body||typeof body.rating!=="number"||!Number.isInteger(body.rating)||body.rating<0||body.rating>5||Object.keys(body).some(key=>key!=="rating"))return failure(reply,request.id,400,"VALIDATION_ERROR","Recall rating must be a whole number from 0 to 5.");
   const preference=await pool.query<{learning_direction:Direction}>("SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]);
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
-  const published=await pool.query<{lesson_version_id:string}>(
-   `SELECT lv.id AS lesson_version_id
-    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
-    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
-    CROSS JOIN LATERAL jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS lesson_block(value)
-    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN lesson_block.value->>'type'='vocabulary' THEN COALESCE(lesson_block.value->'items','[]'::jsonb) ELSE '[]'::jsonb END) AS vocabulary_item(value)
-    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
-      AND c.learning_direction=$2 AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
-      AND vocabulary_item.value->>'id'=$3 LIMIT 1`,
-   [lessonId,direction,itemId]
-  );
-  const versionId=published.rows[0]?.lesson_version_id;
-  if(!versionId)return failure(reply,request.id,404,"VOCABULARY_ITEM_NOT_FOUND","This vocabulary item is not in your current published learning content.");
-  const existing=await pool.query<{repetitions:number;interval_days:number;ease_factor:string}>(
-   "SELECT repetitions,interval_days,ease_factor::text FROM learner_vocabulary_reviews WHERE user_id=$1 AND learning_direction=$2 AND lesson_version_id=$3 AND vocabulary_item_id=$4",
-   [learner.id,direction,versionId,itemId]
-  );
-  const previous=existing.rows[0]??initialVocabularyReview();
-  const schedule=scheduleVocabularyReview({repetitions:previous.repetitions,intervalDays:previous.interval_days,easeFactor:Number(previous.ease_factor)},body.rating as RecallRating,new Date());
-  const saved=await pool.query<{due_at:Date;repetitions:number;interval_days:number;ease_factor:string}>(
-   `INSERT INTO learner_vocabulary_reviews(user_id,learning_direction,lesson_id,lesson_version_id,vocabulary_item_id,repetitions,interval_days,ease_factor,due_at,last_rating,last_reviewed_at,updated_at)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now(),now())
-    ON CONFLICT(user_id,learning_direction,lesson_version_id,vocabulary_item_id)
-    DO UPDATE SET repetitions=EXCLUDED.repetitions,interval_days=EXCLUDED.interval_days,
-      ease_factor=EXCLUDED.ease_factor,due_at=EXCLUDED.due_at,last_rating=EXCLUDED.last_rating,
-      last_reviewed_at=now(),updated_at=now()
-    RETURNING due_at,repetitions,interval_days,ease_factor::text`,
-   [learner.id,direction,lessonId,versionId,itemId,schedule.repetitions,schedule.intervalDays,schedule.easeFactor,schedule.dueAt,body.rating]
-  );
-  return {lesson_id:lessonId,vocabulary_item_id:itemId,learning_direction:direction,
-   rating:body.rating,schedule:{due_at:saved.rows[0]!.due_at,repetitions:saved.rows[0]!.repetitions,
-    interval_days:saved.rows[0]!.interval_days,ease_factor:Number(saved.rows[0]!.ease_factor)}};
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const published=await client.query<{lesson_version_id:string}>(
+    `SELECT lv.id AS lesson_version_id
+     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+     CROSS JOIN LATERAL jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS lesson_block(value)
+     CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN lesson_block.value->>'type'='vocabulary' THEN COALESCE(lesson_block.value->'items','[]'::jsonb) ELSE '[]'::jsonb END) AS vocabulary_item(value)
+     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+       AND c.learning_direction=$2 AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND vocabulary_item.value->>'id'=$3 LIMIT 1
+     FOR SHARE OF l,c,lv`,
+    [lessonId,direction,itemId]
+   );
+   const versionId=published.rows[0]?.lesson_version_id;
+   if(!versionId){
+    await client.query("ROLLBACK");
+    return failure(reply,request.id,404,"VOCABULARY_ITEM_NOT_FOUND","This vocabulary item is not in your current published learning content.");
+   }
+   // Serialize reviews even when no row exists yet; a row lock alone cannot
+   // protect the first insert from two simultaneous requests.
+   const lockKey=[learner.id,direction,versionId,itemId].join(":");
+   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[lockKey]);
+   const existing=await client.query<{repetitions:number;interval_days:number;ease_factor:string}>(
+    "SELECT repetitions,interval_days,ease_factor::text FROM learner_vocabulary_reviews WHERE user_id=$1 AND learning_direction=$2 AND lesson_version_id=$3 AND vocabulary_item_id=$4 FOR UPDATE",
+    [learner.id,direction,versionId,itemId]
+   );
+   const previous=existing.rows[0]??initialVocabularyReview();
+   const schedule=scheduleVocabularyReview({repetitions:previous.repetitions,intervalDays:previous.interval_days,easeFactor:Number(previous.ease_factor)},body.rating as RecallRating,new Date());
+   const saved=await client.query<{due_at:Date;repetitions:number;interval_days:number;ease_factor:string}>(
+    `INSERT INTO learner_vocabulary_reviews(user_id,learning_direction,lesson_id,lesson_version_id,vocabulary_item_id,repetitions,interval_days,ease_factor,due_at,last_rating,last_reviewed_at,updated_at)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,now(),now())
+     ON CONFLICT(user_id,learning_direction,lesson_version_id,vocabulary_item_id)
+     DO UPDATE SET repetitions=EXCLUDED.repetitions,interval_days=EXCLUDED.interval_days,
+       ease_factor=EXCLUDED.ease_factor,due_at=EXCLUDED.due_at,last_rating=EXCLUDED.last_rating,
+       last_reviewed_at=now(),updated_at=now()
+     RETURNING due_at,repetitions,interval_days,ease_factor::text`,
+    [learner.id,direction,lessonId,versionId,itemId,schedule.repetitions,schedule.intervalDays,schedule.easeFactor,schedule.dueAt,body.rating]
+   );
+   await client.query("COMMIT");
+   return {lesson_id:lessonId,vocabulary_item_id:itemId,learning_direction:direction,
+    rating:body.rating,schedule:{due_at:saved.rows[0]!.due_at,repetitions:saved.rows[0]!.repetitions,
+     interval_days:saved.rows[0]!.interval_days,ease_factor:Number(saved.rows[0]!.ease_factor)}};
+  }catch(error){
+   await client.query("ROLLBACK").catch(()=>undefined);
+   request.log.error({request_id:request.id},"Vocabulary review save failed");
+   return failure(reply,request.id,503,"VOCABULARY_REVIEW_SAVE_UNAVAILABLE","Your vocabulary review could not be saved. Please try again.");
+  }finally{client.release();}
  });
  
  app.get("/api/v1/learning/vocabulary/history",async(request,reply)=>{
