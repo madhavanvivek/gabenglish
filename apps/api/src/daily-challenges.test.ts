@@ -17,7 +17,7 @@ function authHeader(secret:string){
  return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");
 }
 
-function challengePool(options:{conversationOwned?:boolean;completion?:unknown}={}){
+function challengePool(options:{conversationOwned?:boolean;completion?:unknown;history?:unknown[];total?:string;dateCompletion?:unknown}={}){
  const calls:Array<{sql:string;values:unknown[]|undefined}>=[];
  const pool={query:async(sql:string,values?:unknown[])=>{
   calls.push({sql,values});
@@ -26,6 +26,8 @@ function challengePool(options:{conversationOwned?:boolean;completion?:unknown}=
   }
   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
   if(sql.includes("FROM gabroo_conversations"))return {rows:options.conversationOwned===false?[]:[{id:conversationId}]};
+  if(sql.includes("FROM learner_daily_challenge_completions")&&sql.includes("count(*)"))return {rows:[{count:options.total??"0"}]};
+  if(sql.includes("FROM learner_daily_challenge_completions"))return {rows:sql.includes("LIMIT $2")?(options.history??[]):(options.dateCompletion?[options.dateCompletion]:[])};
   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
   if(sql.includes("INSERT INTO learner_daily_challenge_completions")){
    return {rows:[options.completion??{
@@ -88,4 +90,65 @@ describe("daily speaking challenge routes",()=>{
   expect(insert?.sql).toContain("ON CONFLICT(user_id,learning_direction,challenge_date)");
   await app.close();
  });
+ it("returns only the learner's selected-direction challenge history and total count",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const history=[{
+   challenge_date:"2026-12-01",learning_direction:"ml_to_en",challenge_title:"Make it clearer",
+   skill_key:"sentence_formation",conversation_id:conversationId,completed_at:"2026-12-01T12:00:00.000Z"
+  }];
+  const {pool,calls}=challengePool({history,total:"5"});
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges?limit=7",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({
+   learning_direction:"ml_to_en",limit:7,completed_days:1,total_completed_days:5,
+   completions:history
+  });
+  const listQuery=calls.find(call=>call.sql.includes("FROM learner_daily_challenge_completions")&&call.sql.includes("LIMIT $2"));
+  expect(listQuery?.values).toEqual([learnerId,7]);
+  expect(listQuery?.sql).toContain("WHERE user_id=$1");
+  expect(listQuery?.sql).toContain("learning_direction=COALESCE");
+  const countQuery=calls.find(call=>call.sql.includes("count(*)"));
+  expect(countQuery?.values).toEqual([learnerId,"ml_to_en"]);
+  await app.close();
+ });
+
+ it("returns a single challenge completion only for the authenticated learner and selected direction",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const dateCompletion={
+   challenge_date:"2026-12-01",learning_direction:"ml_to_en",challenge_title:"Make it clearer",
+   skill_key:"sentence_formation",conversation_id:conversationId,completed_at:"2026-12-01T12:00:00.000Z"
+  };
+  const {pool,calls}=challengePool({dateCompletion});
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges/2026-12-01",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(200);
+  expect(response.json().completion).toMatchObject(dateCompletion);
+  const lookup=calls.find(call=>call.sql.includes("FROM learner_daily_challenge_completions"));
+  expect(lookup?.values).toEqual([learnerId,"2026-12-01"]);
+  expect(lookup?.sql).toContain("user_id=$1");
+  expect(lookup?.sql).toContain("learning_direction=COALESCE");
+  await app.close();
+ });
+
+ it("rejects an out-of-range history limit before querying completion records",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const {pool,calls}=challengePool();
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({
+   method:"GET",url:"/api/v1/learning/daily-challenges?limit=31",
+   headers:{authorization:authHeader(config.AUTH_TOKEN_SECRET)}
+  });
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("VALIDATION_ERROR");
+  expect(calls.some(call=>call.sql.includes("FROM learner_daily_challenge_completions"))).toBe(false);
+  await app.close();
+ });
+
 });
