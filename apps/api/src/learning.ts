@@ -108,7 +108,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const recommendation=selectNextLessonRecommendation(stage,candidates.rows);
   const skillEvidence=await pool.query<SkillPracticeEvidence>(
    `WITH eligible_attempts AS (
-     SELECT a.lesson_id,a.exercise_id,a.skill_key,a.is_correct,a.attempted_at
+     SELECT a.id,a.lesson_id,a.exercise_id,a.skill_key,a.is_correct,a.attempted_at
      FROM learner_exercise_attempts a
      JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
      JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
@@ -674,7 +674,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    ),
    pool.query<{skill_key:string;exercise_count:number;correct_count:number;accuracy:number;last_attempt_at:Date}>(
     `WITH eligible_attempts AS (
-      SELECT a.lesson_id,a.exercise_id,a.skill_key,a.is_correct,a.attempted_at
+      SELECT a.id,a.lesson_id,a.exercise_id,a.skill_key,a.is_correct,a.attempted_at
       FROM learner_exercise_attempts a
       JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
       JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
