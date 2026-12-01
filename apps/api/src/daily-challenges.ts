@@ -52,7 +52,7 @@ export async function registerDailyChallengeRoutes(app:FastifyInstance,pool:Pool
       SELECT count(*)::int AS streak_length,min(challenge_date) AS start_date,max(challenge_date) AS end_date
       FROM grouped_dates GROUP BY streak_group
     )
-    SELECT COALESCE(MAX(streak_length) FILTER(WHERE end_date >= $3::date-1),0)::int AS current_streak,
+    SELECT COALESCE(MAX(streak_length) FILTER(WHERE end_date BETWEEN $3::date-1 AND $3::date),0)::int AS current_streak,
       COALESCE(MAX(streak_length),0)::int AS longest_streak,
       (SELECT max(challenge_date)::text FROM challenge_dates) AS last_completed_date
     FROM streaks`,
