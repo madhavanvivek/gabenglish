@@ -11,8 +11,18 @@ function pool(entitlementAvailability:boolean[]=[]){
  const consumed=new Set<string>();
  let sessionSequence=0;
  let entitlementCalls=0;
+ let reservationActive=false;
  return {
   query:async(sql:string,params?:unknown[])=>{
+   if(sql.includes("INSERT INTO gabroo_realtime_connection_reservations")){
+    if(reservationActive)return {rows:[]};
+    reservationActive=true;
+    return {rows:[{reservation_id:params?.[1]}]};
+   }
+   if(sql.includes("DELETE FROM gabroo_realtime_connection_reservations")){
+    reservationActive=false;
+    return {rows:[]};
+   }
    if(sql.includes("UPDATE gabroo_realtime_session_tickets SET consumed_at=now() WHERE token_digest")){
     const digest=String(params?.[0]??"");
     if(consumed.has(digest))return {rows:[]};
