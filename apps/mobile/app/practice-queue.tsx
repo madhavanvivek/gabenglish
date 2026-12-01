@@ -2,7 +2,7 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {getDailyChallengeHistory,getGabrooLearningInsights,getVocabularyReviewQueue,listGabrooMemory,type DailyChallengeHistory,type GabrooLearningInsights,type VocabularyReviewQueue,type GabrooMemoryItem,type LearningLessonRecommendation,getLearningRecommendation} from "../src/auth-api";
+import {getDailyChallengeHistory,getGabrooLearningInsights,getVocabularyReviewQueue,listGabrooMemory,getLearnerMe,type DailyChallengeHistory,type GabrooLearningInsights,type VocabularyReviewQueue,type GabrooMemoryItem,type LearningLessonRecommendation,getLearningRecommendation} from "../src/auth-api";
 import {buildDailySpeakingChallenge,localPracticeDateKey,parseSavedPracticePhrase} from "../src/daily-practice";
 import {colors,radius,space} from "../src/theme";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
@@ -13,6 +13,7 @@ function phraseFrom(item:GabrooMemoryItem){
 }
 export default function PracticeQueueScreen(){
  const [vocabulary,setVocabulary]=useState<VocabularyReviewQueue|null>(null);
+ const [profileTimezone,setProfileTimezone]=useState<string|undefined>(undefined);
  const [insights,setInsights]=useState<GabrooLearningInsights|null>(null);
  const [history,setHistory]=useState<DailyChallengeHistory|null>(null);
  const [phrases,setPhrases]=useState<GabrooMemoryItem[]>([]);
@@ -23,17 +24,18 @@ export default function PracticeQueueScreen(){
  const [partial,setPartial]=useState<string[]>([]);
  const load=useCallback(async()=>{
   setLoading(true);setError("");setPartial([]);
-  const results=await Promise.allSettled([getVocabularyReviewQueue(30),getGabrooLearningInsights(),getDailyChallengeHistory(14),listGabrooMemory()]);
-  const labels=["Vocabulary reviews","Skill evidence","Practice history","Speaking Journal"];
+  const results=await Promise.allSettled([getLearnerMe(),getVocabularyReviewQueue(30),getGabrooLearningInsights(),getDailyChallengeHistory(14),listGabrooMemory()]);
+  const labels=["Profile timezone","Vocabulary reviews","Skill evidence","Practice history","Speaking Journal"];
   const failed=results.flatMap((result,index)=>result.status==="rejected"?[labels[index]]:[]);
   setPartial(failed);
-  setVocabulary(results[0].status==="fulfilled"?results[0].value:null);
-  setInsights(results[1].status==="fulfilled"?results[1].value:null);
-  setHistory(results[2].status==="fulfilled"?results[2].value:null);
-  setPhrases(results[3].status==="fulfilled"?results[3].value.memory.filter(item=>item.category==="saved_phrase"):[]);
+  setProfileTimezone(results[0].status==="fulfilled"?results[0].value.user.timezone:undefined);
+  setVocabulary(results[1].status==="fulfilled"?results[1].value:null);
+  setInsights(results[2].status==="fulfilled"?results[2].value:null);
+  setHistory(results[3].status==="fulfilled"?results[3].value:null);
+  setPhrases(results[4].status==="fulfilled"?results[4].value.memory.filter(item=>item.category==="saved_phrase"):[]);
   try{setLessonRecommendation(await getLearningRecommendation());setLessonRecommendationError("");}
   catch(e){setLessonRecommendation(null);setLessonRecommendationError(e instanceof Error?e.message:"Your lesson recommendation is temporarily unavailable.");}
-  if(failed.length===4){
+  if(failed.length===5){
    const first=results.find(result=>result.status==="rejected");
    setError(first?.status==="rejected"?(first.reason instanceof Error?first.reason.message:"Your practice queue could not be loaded."):"Your practice queue could not be loaded.");
   }
@@ -42,7 +44,7 @@ export default function PracticeQueueScreen(){
  useFocusEffect(useCallback(()=>{void load();},[load]));
  const phraseList=phrases.map(phraseFrom).filter(Boolean);
  const focus=insights?.skill_areas.filter(item=>item.evidence_status==="practice_opportunity"||item.evidence_status==="developing_exercise_performance").sort((a,b)=>a.accuracy-b.accuracy||b.attempt_count-a.attempt_count)[0];
- const challenge=buildDailySpeakingChallenge(localPracticeDateKey(),insights?.skill_areas??[],phrases);
+ const challenge=buildDailySpeakingChallenge(localPracticeDateKey(new Date(),profileTimezone),insights?.skill_areas??[],phrases);
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <Link href="/home" style={s.back}>‹ Home</Link>
   <View style={s.header}><BrandMark size={42}/><Text style={s.title}>Your practice queue</Text><Text style={s.subtitle}>A simple next step, built from what you chose to save and what you have practised.</Text></View>
