@@ -106,6 +106,37 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   await shutdown;
   expect(database.reservationIsActive).toBe(false);
  });
+ it("rejects and drains an upgrade already waiting on ticket consumption during API shutdown",async()=>{
+  let releaseTicketLookup!:()=>void;
+  let ticketLookupStarted!:()=>void;
+  const ticketLookupGate=new Promise<void>(resolve=>{releaseTicketLookup=resolve;});
+  const ticketLookupStartedPromise=new Promise<void>(resolve=>{ticketLookupStarted=resolve;});
+  const config=loadConfig({NODE_ENV:"test"});
+  const database=pool();
+  const originalQuery=database.query;
+  database.query=async(sql:string,params?:unknown[])=>{
+   if(sql.includes("UPDATE gabroo_realtime_session_tickets SET consumed_at=now() WHERE token_digest")){
+    ticketLookupStarted();
+    await ticketLookupGate;
+   }
+   return originalQuery(sql,params);
+  };
+  const app=await buildApp(config,async()=>true,database);
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not bind a TCP port");
+  const client=new WebSocket("ws://127.0.0.1:"+address.port+GABROO_REALTIME_PATH,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+TICKET],{headers:{Origin:"http://localhost:8081"}});
+  const rejected=new Promise<number>((resolve,reject)=>{
+   client.once("unexpected-response",(_request,response)=>{response.resume();resolve(response.statusCode??0);});
+   client.once("error",reject);
+  });
+  await ticketLookupStartedPromise;
+  const shutdown=app.close();
+  releaseTicketLookup();
+  expect(await rejected).toBe(503);
+  await shutdown;
+  expect(database.reservationIsActive).toBe(false);
+ });
  it("rejects a second simultaneous realtime connection for the same learner",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,pool());
