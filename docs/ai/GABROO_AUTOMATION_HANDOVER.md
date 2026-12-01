@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Current verified state
 
@@ -32,9 +32,16 @@ Last updated: 2026-12-01
 - Added unit tests for first-exercise selection, incorrect-attempt lock behavior, server-history unlocks, current-session advancement and the all-complete state. The player also disables the lesson-completion control until every exercise is passed, matching the API's server-side completion gate.
 - Commits: c2676d9 (sequential player), 1b33a43 / 9764bd8 (flow helper and tests), f9a1b8b (wire tested helper), 4b6f833 (completion UI gate). Latest-head CI is required before treating these changes as validated.
 
+## Exercise history recovery hardening
+
+- The lesson player now treats attempt-history restoration as a required part of opening an exercise sequence. While history is loading or a history request fails, answer controls and lesson completion are disabled; the learner can retry instead of unknowingly repeating or skipping previously completed exercises.
+- Switching lesson IDs clears lesson-local answers, results and history. A request-generation guard ignores late history responses from an earlier lesson or an older retry.
+- An intermediate commit exposed a JSX typecheck failure in the new recovery message; the conditional was corrected in the follow-up commit. The previously verified CI run 46713200415 passed on SHA 45461303f6ae5a8210e2f1922322f0a9190a5849. CI for the history-recovery changes is still pending against the latest branch head and must be checked before marking this work validated.
+- Commits: b46f19f (history gating), 62d4d6d (recovery UI correction), aa81084 (lesson state reset), 6c92c79 (stale-response guard).
+
 ## Next implementation priorities
 
-1. Verify the sequential exercise player and independent progress loading/retry states with device-level acceptance checks; then verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
+1. Verify the sequential exercise player, exercise-history retry/failure behavior and independent progress loading/retry states with device-level acceptance checks; then verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
 2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
 4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
