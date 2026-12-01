@@ -140,6 +140,40 @@ describe("Gabroo realtime mobile transport helpers",()=>{
   connection.close();
  });
 
+ it("closes registered audio senders on server turn completion and failure",async()=>{
+  for(const terminalType of ["turn.completed","turn.failed"] as const){
+   class MockSocket{
+    static CONNECTING=0;static OPEN=1;static CLOSING=2;static CLOSED=3;
+    readyState=1;bufferedAmount=0;
+    onopen:(()=>void)|null=null;onmessage:((event:{data:string})=>void)|null=null;
+    onerror:(()=>void)|null=null;onclose:((event:{code:number;reason:string})=>void)|null=null;
+    constructor(readonly url:string,readonly protocols:string[]){}
+    send(_value:string|ArrayBuffer){}
+    close(){this.readyState=3;}
+   }
+   vi.stubGlobal("WebSocket",Object.assign(MockSocket,{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}));
+   const sessionId="session-server-terminal";
+   const turnId="turn-server-terminal";
+   const connection=connectGabrooRealtimeSocket({apiBaseUrl:"https://api.example.com",sessionId,connectionTicket:"b".repeat(64)});
+   connection.socket.onmessage?.({data:JSON.stringify({
+    protocol_version:1,session_id:sessionId,type:"session.accepted",
+    audio:{codec:"pcm_s16le",sample_rate_hz:16000,channels:1},max_frame_bytes:65536,max_turn_ms:120000
+   })} as MessageEvent);
+   connection.startTurn(turnId,{codec:"pcm_s16le",sample_rate_hz:16000,channels:1});
+   const sender=connection.createAudioSender(turnId);
+   const samples=new Float32Array(1600);
+   await sender.enqueue({data:samples.buffer,encoding:"float32",sampleRate:16000,channels:1});
+   const terminal=terminalType==="turn.completed"
+    ?{protocol_version:1,session_id:sessionId,turn_id:turnId,type:terminalType}
+    :{protocol_version:1,session_id:sessionId,turn_id:turnId,type:terminalType,code:"RECOGNITION_FAILED",message:"Try again"};
+   connection.socket.onmessage?.({data:JSON.stringify(terminal)} as MessageEvent);
+   expect(sender.isClosed).toBe(true);
+   await expect(sender.enqueue({data:samples.buffer,encoding:"float32",sampleRate:16000,channels:1})).rejects.toThrow(/closed: turn_completed/);
+   connection.close();
+   vi.unstubAllGlobals();
+  }
+ });
+
  it("revokes accepted session and active turn immediately on an unexpected socket close",()=>{
   class MockSocket{
    static CONNECTING=0;static OPEN=1;static CLOSING=2;static CLOSED=3;
