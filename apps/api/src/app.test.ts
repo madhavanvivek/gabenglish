@@ -656,6 +656,11 @@ describe("API foundation",()=>{
   const historyQuery=queries.find(sql=>sql.includes("WITH eligible_attempts AS ("));
   expect(historyQuery).toContain("SELECT a.id,a.lesson_id");
   expect(historyQuery).toContain("ORDER BY attempted_at DESC,id DESC");
+  expect(historyQuery).toContain("l.current_published_version_id=a.lesson_version_id");
+  expect(historyQuery).toContain("lv.educator_review_status='approved'");
+  expect(historyQuery).toContain("jsonb_array_elements");
+  expect(historyQuery).toContain("block.value->>'id'=a.exercise_id");
+  expect(historyQuery).toContain("($3::text IS NULL OR a.exercise_id=$3)");
   expect(response.json()).toMatchObject({total_count:1,items:[{
    lesson_id:"00000000-0000-4000-8000-000000000002",lesson_title:"Everyday greetings",
    exercise_id:"greeting-choice",response:"hello",is_correct:true,feedback:"Correct!",
