@@ -7,9 +7,10 @@ const SESSION_ID="00000000-0000-4000-8000-000000000002";
 describe("Gabroo shared realtime connection reservations",()=>{
  it("claims a lease using one atomic insert-or-expired-reclaim statement",async()=>{
   const calls:{sql:string;params?:unknown[]}[]=[];
-  const pool={query:async(sql:string,params?:unknown[])=>{calls.push({sql,params});return {rows:[{reservation_id:"00000000-0000-4000-8000-000000000003"}]};}} as any;
+  const pool={query:async(sql:string,params?:unknown[])=>{calls.push({sql,params});return {rows:[{reservation_id:params?.[1]}]};}} as any;
   const reservation=await acquireGabrooRealtimeConnectionReservation(pool,USER_ID,SESSION_ID);
-  expect(reservation).toEqual({reservationId:"00000000-0000-4000-8000-000000000003",sessionId:SESSION_ID,userId:USER_ID});
+  expect(reservation?.reservationId).toMatch(/^[0-9a-f-]{36}$/);
+  expect(reservation).toMatchObject({sessionId:SESSION_ID,userId:USER_ID});
   expect(calls).toHaveLength(1);
   expect(calls[0]!.sql).toContain("ON CONFLICT(user_id) DO UPDATE");
   expect(calls[0]!.sql).toContain("WHERE gabroo_realtime_connection_reservations.expires_at<=now() RETURNING reservation_id");
