@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
+import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,hasGabrooRealtimeSessionExpired,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
 
 function request(input:{url?:string;origin?:string;protocols?:string}={}){
  return {
@@ -70,6 +70,19 @@ describe("Gabroo realtime WebSocket upgrade validation",()=>{
  });
 });
 
+
+describe("Gabroo realtime maximum session duration",()=>{
+ const maximumSessionMs=15*60*1000;
+ it("keeps a session valid immediately before its absolute deadline",()=>{
+  expect(hasGabrooRealtimeSessionExpired(10_000,10_000+maximumSessionMs-1)).toBe(false);
+ });
+ it("expires a session exactly at its absolute deadline",()=>{
+  expect(hasGabrooRealtimeSessionExpired(10_000,10_000+maximumSessionMs)).toBe(true);
+ });
+ it("keeps a session expired after its deadline",()=>{
+  expect(hasGabrooRealtimeSessionExpired(10_000,10_000+maximumSessionMs+1)).toBe(true);
+ });
+});
 
 describe("Gabroo realtime session-ready handshake",()=>{
  it("accepts session.ready exactly once",()=>{
