@@ -283,7 +283,16 @@ The first database-backed run exposed a test-fixture issue: moving only `expires
 
 Validation: commit `eca9734f367cbf3395008ae064b2487f37fa4282` passed complete GitHub Actions run [`46579757773`](https://github.com/madhavanvivek/gabenglish/actions/runs/46579757773): API typecheck and all API tests including the live PostgreSQL integration suite, contracts typecheck/tests, mobile typecheck/unit tests and Android production-bundle export. This is CI verification, not physical-device validation.
 
+### Expanded PostgreSQL lease race and expiry coverage (2026-12-01)
+
+Extended the independent-pool PostgreSQL integration suite with three additional lifecycle assertions: only one replica can reclaim the same expired reservation under concurrent acquisition; a release is rejected when the stored session identity no longer matches the releasing connection; and a reservation with `expires_at` exactly equal to the database's current timestamp is reclaimable. Together with the existing tests, the suite now covers concurrent initial claims, expired-lease reclaim, stale-owner release protection, concurrent expired reclaim, exact-expiry boundary behavior, session-identity mismatch, and release followed by acquisition from another replica.
+
+Validation: commit `59407fb57911fc3f957fc690b6c574f561b8f979` passed GitHub Actions run [`46580419687`](https://github.com/madhavanvivek/gabenglish/actions/runs/46580419687). Both jobs completed successfully: API typecheck and tests (including the PostgreSQL 16 integration suite), contracts typecheck/tests, mobile typecheck/unit tests, and Android production-bundle export. This remains CI-level database and simulated-client verification; it is not physical-device testing or proof of process-crash recovery beyond the documented expiry/reclaim mechanism.
+
+The lease implementation uses a 16-minute TTL and atomically reclaims rows only when `expires_at <= now()`. A crashed API process therefore leaves a bounded stale reservation that another replica can reclaim after expiry; no separate background cleanup job is required for correctness of the single-active-lease rule. Operational cleanup/observability can still be added if production metrics justify it.
+
+
 Next acceptance work:
-- Add explicit PostgreSQL coverage for lease boundary conditions (expiry exactly at now, session ID mismatch, and cleanup after a simulated process crash) where the schema/API contract supports deterministic assertions.
+- Add explicit observability and operational alerting for repeated lease contention, expired-lease reclaim and abnormal WebSocket shutdowns; keep TTL reclaim as the crash-recovery safety net.
 - Exercise the complete native audio path on physical Android after the staged Expo SDK 53-to-58 migration, including interruption, backgrounding, network loss and reconnect.
 - Keep Google TTS credentials/billing, blind auditions and voice approval separate from this realtime transport work.
