@@ -575,4 +575,42 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+ it("commits an exercise attempt and its stage progression atomically",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const poolCalls:string[]=[];
+  const clientCalls:string[]=[];
+  const lessonId="00000000-0000-4000-8000-000000000002";
+  const content={schema_version:1,blocks:[{type:"exercise",id:"past-tense",stage:2,skill_key:"grammar",instruction:"Choose the correct form.",prompt:"Yesterday I ___ home.",response_type:"single_choice",options:[{id:"a",label:"go"},{id:"b",label:"went"}],correct_option_id:"b",correct_feedback:"Correct!",incorrect_feedback:"Try again."}]};
+  const learner={id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"};
+  const query=async(sql:string)=>{
+   poolCalls.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[learner]};
+   if(sql.includes("FROM active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:"course-1",learning_direction:"ml_to_en",version_id:"version-1",content}]};
+   return {rows:[]};
+  };
+  const client={query:async(sql:string)=>{
+   clientCalls.push(sql);
+   if(sql.includes("SELECT stage FROM learner_learning_stages"))return {rows:[{stage:2}]};
+   if(sql.includes("SELECT is_correct FROM ("))return {rows:[{is_correct:true},{is_correct:true},{is_correct:true},{is_correct:true},{is_correct:true},{is_correct:true},{is_correct:true},{is_correct:false}]};
+   return {rows:[]};
+  },release:vi.fn()};
+  const pool={query,connect:vi.fn(async()=>client)} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"POST",url:`/api/v1/learning/lessons/${lessonId}/exercises/past-tense/attempts`,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{response:"b"}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({result:{correct:true,feedback:"Correct!"},stage_progression:{current_stage:2,next_stage:3,outcome:"promote",sample_size:8,correct_count:7}});
+  expect(clientCalls[0]).toBe("BEGIN");
+  expect(clientCalls.some(sql=>sql.includes("pg_advisory_xact_lock"))).toBe(true);
+  expect(clientCalls.some(sql=>sql.includes("FOR UPDATE"))).toBe(true);
+  expect(clientCalls.some(sql=>sql.includes("INSERT INTO learner_exercise_attempts"))).toBe(true);
+  expect(clientCalls.some(sql=>sql.includes("UPDATE learner_learning_stages"))).toBe(true);
+  expect(clientCalls.at(-1)).toBe("COMMIT");
+  expect(clientCalls.indexOf("BEGIN")).toBeLessThan(clientCalls.findIndex(sql=>sql.includes("pg_advisory_xact_lock")));
+  expect(clientCalls.findIndex(sql=>sql.includes("INSERT INTO learner_exercise_attempts"))).toBeLessThan(clientCalls.findIndex(sql=>sql.includes("UPDATE learner_learning_stages")));
+  expect(clientCalls).not.toContain("ROLLBACK");
+  expect(client.release).toHaveBeenCalledOnce();
+  await app.close();
+ });
+
 });
