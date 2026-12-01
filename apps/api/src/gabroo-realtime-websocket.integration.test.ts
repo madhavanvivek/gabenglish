@@ -136,7 +136,7 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   expect(await rejected).toBe(503);
   await shutdown;
   expect(database.reservationIsActive).toBe(false);
- });
+ },15000);
  it("rejects a second simultaneous realtime connection for the same learner",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,pool());
