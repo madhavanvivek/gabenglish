@@ -59,7 +59,13 @@ export function connectGabrooRealtimeSocket(input:{
   input.callbacks?.onMessage?.(parsed.data);
  };
  socket.onerror=()=>input.callbacks?.onError?.();
- socket.onclose=event=>input.callbacks?.onClose?.(event.code,event.reason);
+ socket.onclose=event=>{
+  // A network loss can terminate the socket without a protocol-level
+  // session.closed message. Revoke all local send permissions immediately.
+  sessionAccepted=false;
+  activeTurnId=undefined;
+  input.callbacks?.onClose?.(event.code,event.reason);
+ };
  const sendControl=(message:Record<string,unknown>)=>{
   if(socket.readyState!==WebSocket.OPEN)throw new Error("Gabroo realtime connection is not open.");
   if(!sessionAccepted)throw new Error("Gabroo realtime session has not been accepted by the server.");
