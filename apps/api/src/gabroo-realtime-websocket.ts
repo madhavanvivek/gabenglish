@@ -21,6 +21,10 @@ const MAX_FRAMES_PER_SECOND=60;
 const IDLE_TIMEOUT_MS=60*1000;
 const HEARTBEAT_MS=25*1000;
 
+export function hasGabrooRealtimeSessionExpired(connectedAt:number,now=Date.now()){
+ return now-connectedAt>=MAX_SESSION_MS;
+}
+
 type ActiveTurn={
  id:string;
  audio:GabrooRealtimeAudioFormat;
@@ -155,9 +159,13 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
       send({type:"turn.failed",turn_id:turnId,code,message});
      };
      send({type:"session.connected"});
+     const sessionTimeout=setTimeout(()=>{
+      send({type:"session.closed",reason:"timeout"});
+      ws.close(4000,"session_timeout");
+     },MAX_SESSION_MS);
      const heartbeat=setInterval(()=>{
       const now=Date.now();
-      if(now-connectedAt>MAX_SESSION_MS){send({type:"session.closed",reason:"timeout"});ws.close(4000,"session_timeout");return;}
+      if(hasGabrooRealtimeSessionExpired(connectedAt,now)){send({type:"session.closed",reason:"timeout"});ws.close(4000,"session_timeout");return;}
       if(now-lastPong>IDLE_TIMEOUT_MS||now-lastActivity>IDLE_TIMEOUT_MS){send({type:"session.closed",reason:"timeout"});ws.close(4000,"idle_timeout");return;}
       if(ws.readyState===WebSocket.OPEN)ws.ping();
      },HEARTBEAT_MS);
@@ -265,7 +273,7 @@ export async function registerGabrooRealtimeWebSocket(app:FastifyInstance,pool:P
       if(socketCleaned)return;
       socketCleaned=true;
       app.log.info({event:"gabroo.realtime.connection",outcome:"closed",close_code:typeof code==="number"?code:undefined,duration_ms:Date.now()-connectedAt},"Gabroo realtime WebSocket closed");
-      clearInterval(heartbeat);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;
+      clearInterval(heartbeat);clearTimeout(sessionTimeout);activeTurn?.controller.abort();activeTurn?.chunks.splice(0);activeTurn=undefined;
       for(const controller of pendingRecognitions.values())controller.abort();
       pendingRecognitions.clear();
       if(activeByUser.get(consumed.userId)?.socket===ws)activeByUser.delete(consumed.userId);
