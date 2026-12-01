@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {advanceGabrooRealtimeHandshake,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
+import {advanceGabrooRealtimeHandshake,createGabrooRealtimeReservationRelease,parseGabrooRealtimeUpgrade,pcm16MonoToWav,GABROO_REALTIME_PATH,GABROO_REALTIME_SUBPROTOCOL} from "./gabroo-realtime-websocket.js";
 
 function request(input:{url?:string;origin?:string;protocols?:string}={}){
  return {
@@ -86,5 +86,40 @@ describe("Gabroo realtime session-ready handshake",()=>{
  });
  it("allows normal messages after the handshake",()=>{
   expect(advanceGabrooRealtimeHandshake("ready","turn.start")).toEqual({state:"ready",accepted:false,close:false});
+ });
+});
+
+
+describe("Gabroo realtime reservation release lifecycle",()=>{
+ it("shares one release promise across concurrent close and shutdown cleanup",async()=>{
+  let releaseCount=0;
+  let resolveRelease!:()=>void;
+  const release=createGabrooRealtimeReservationRelease(()=>{
+   releaseCount+=1;
+   return new Promise<void>(resolve=>{resolveRelease=resolve;});
+  });
+
+  const closePath=release();
+  const shutdownPath=release();
+  expect(releaseCount).toBe(1);
+  expect(shutdownPath).toBe(closePath);
+
+  resolveRelease();
+  await Promise.all([closePath,shutdownPath]);
+  expect(releaseCount).toBe(1);
+  expect(release()).toBe(closePath);
+ });
+
+ it("does not start a duplicate release after the first release rejects",async()=>{
+  let releaseCount=0;
+  const release=createGabrooRealtimeReservationRelease(async()=>{
+   releaseCount+=1;
+   throw new Error("database unavailable");
+  });
+  const first=release();
+  const second=release();
+  await expect(first).rejects.toThrow("database unavailable");
+  await expect(second).rejects.toThrow("database unavailable");
+  expect(releaseCount).toBe(1);
  });
 });
