@@ -34,9 +34,9 @@ Before enabling the Google adapter:
 1. Set `GABROO_TTS_PROVIDER=google` and `GOOGLE_CLOUD_PROJECT` in the API environment.
 2. Authenticate locally with the approved Google account using `gcloud auth application-default login`.
 3. Run `pnpm --filter @gabenglish/api gabroo:tts:voices` to list the actual `ml-IN` and `en-IN` voices available to that project.
-4. Audition candidates before setting `GABROO_TTS_ML_VOICE_NAME` or `GABROO_TTS_EN_VOICE_NAME`. Leave both unset until a voice is approved.
+4. Audition candidates before setting `GABROO_TTS_ML_VOICE_NAME` or `GABROO_TTS_EN_VOICE_NAME`. Leave both unset until a voice is approved; configuring only one locale is not sufficient to enable the provider.
 
-The Google SDK is initialized only when the provider is explicitly set to `google`; the default remains `none`. Project ID is required to enable it.
+The Google SDK is initialized only when the provider is explicitly set to `google`; the default remains `none`. Project ID and both explicitly approved locale voice names are required to enable it. The adapter also rejects synthesis if the selected locale has no approved voice name, preventing Google from silently selecting a default voice.
 
 ## Mobile playback integration
 

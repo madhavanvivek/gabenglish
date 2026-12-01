@@ -18,8 +18,16 @@ const schema=z.object({
  if(value.NODE_ENV==="production"&&value.AUTH_TOKEN_SECRET==="gabenglish-local-development-secret-change-before-deploy"){
   ctx.addIssue({code:"custom",path:["AUTH_TOKEN_SECRET"],message:"AUTH_TOKEN_SECRET must be replaced before production."});
  }
- if(value.GABROO_TTS_PROVIDER==="google"&&!value.GOOGLE_CLOUD_PROJECT){
-  ctx.addIssue({code:"custom",path:["GOOGLE_CLOUD_PROJECT"],message:"GOOGLE_CLOUD_PROJECT is required when GABROO_TTS_PROVIDER=google."});
+ if(value.GABROO_TTS_PROVIDER==="google"){
+  if(!value.GOOGLE_CLOUD_PROJECT){
+   ctx.addIssue({code:"custom",path:["GOOGLE_CLOUD_PROJECT"],message:"GOOGLE_CLOUD_PROJECT is required when GABROO_TTS_PROVIDER=google."});
+  }
+  if(!value.GABROO_TTS_ML_VOICE_NAME){
+   ctx.addIssue({code:"custom",path:["GABROO_TTS_ML_VOICE_NAME"],message:"An explicitly approved Malayalam voice name is required before enabling Google TTS."});
+  }
+  if(!value.GABROO_TTS_EN_VOICE_NAME){
+   ctx.addIssue({code:"custom",path:["GABROO_TTS_EN_VOICE_NAME"],message:"An explicitly approved English voice name is required before enabling Google TTS."});
+  }
  }
  if(Boolean(value.GABROO_API_KEY)!==Boolean(value.GABROO_API_MODEL)){
   ctx.addIssue({code:"custom",path:["GABROO_API_MODEL"],message:"GABROO_API_KEY and GABROO_API_MODEL must be configured together."});

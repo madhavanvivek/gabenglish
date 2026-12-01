@@ -16,8 +16,8 @@ const googleTtsClient=config.GABROO_TTS_PROVIDER==="google"
 const gabrooTtsProvider=googleTtsClient?createGoogleCloudGabrooTtsProvider({
  client:googleTtsClient as unknown as GoogleTextToSpeechClient,
  voiceNames:{
-  ...(config.GABROO_TTS_ML_VOICE_NAME?{"ml-IN":config.GABROO_TTS_ML_VOICE_NAME}:{}),
-  ...(config.GABROO_TTS_EN_VOICE_NAME?{"en-IN":config.GABROO_TTS_EN_VOICE_NAME}:{})
+  "ml-IN":config.GABROO_TTS_ML_VOICE_NAME!,
+  "en-IN":config.GABROO_TTS_EN_VOICE_NAME!
  }
 }):undefined;
 const app=await buildApp(config,async()=>{if(!pool)return false;await pool.query("SELECT 1");return true;},pool??undefined,developmentOtpDelivery,gabrooProvider,undefined,gabrooTtsProvider);
