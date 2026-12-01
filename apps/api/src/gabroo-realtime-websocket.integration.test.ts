@@ -286,5 +286,47 @@ describe("Gabroo realtime WebSocket handshake",()=>{
   await ended;
   await app.close();
  });
+ it("aborts in-flight speech recognition and releases its lease during API shutdown",async()=>{
+  let startedResolve!:()=>void;
+  let abortedResolve!:()=>void;
+  const started=new Promise<void>(resolve=>{startedResolve=resolve;});
+  const aborted=new Promise<void>(resolve=>{abortedResolve=resolve;});
+  const provider={transcribe:async(input:{audio:Uint8Array;mimeType:string;language:string;signal:AbortSignal})=>{
+   startedResolve();
+   return await new Promise<never>((_resolve,reject)=>{
+    if(input.signal.aborted){abortedResolve();reject(new Error("aborted"));return;}
+    input.signal.addEventListener("abort",()=>{abortedResolve();reject(new Error("aborted"));},{once:true});
+   });
+  }};
+  const config=loadConfig({NODE_ENV:"test"});
+  const database=pool();
+  const app=await buildApp(config,async()=>true,database,undefined,undefined,undefined,undefined,provider as any);
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not bind a TCP port");
+  const client=new WebSocket("ws://127.0.0.1:"+address.port+GABROO_REALTIME_PATH,[GABROO_REALTIME_SUBPROTOCOL,"ticket."+TICKET],{headers:{Origin:"http://localhost:8081"}});
+  const connected=nextMessage(client);
+  await new Promise<void>((resolve,reject)=>{client.once("open",resolve);client.once("error",reject);});
+  await connected;
+  await acceptSession(client);
+  const accepted=nextMessage(client);
+  client.send(JSON.stringify({protocol_version:1,session_id:SESSION_ID,turn_id:"turn-shutdown",type:"turn.start",audio:{codec:"pcm_s16le",sample_rate_hz:16000,channels:1}}));
+  await accepted;
+  const pcm=Buffer.from([0,0,1,0,2,0,3,0]);
+  client.send(JSON.stringify({protocol_version:1,session_id:SESSION_ID,turn_id:"turn-shutdown",type:"audio.frame",sequence:0,byte_length:pcm.byteLength}));
+  client.send(pcm);
+  client.send(JSON.stringify({protocol_version:1,session_id:SESSION_ID,turn_id:"turn-shutdown",type:"turn.end"}));
+  await started;
+  expect(database.reservationIsActive).toBe(true);
+  const shutdownMessage=nextMessage(client);
+  const clientClosed=new Promise<void>(resolve=>client.once("close",()=>resolve()));
+  const shutdown=app.close();
+  expect(await shutdownMessage).toMatchObject({protocol_version:1,session_id:SESSION_ID,type:"session.closed",reason:"server_shutdown"});
+  await aborted;
+  await clientClosed;
+  await shutdown;
+  expect(database.reservationIsActive).toBe(false);
+ });
+
 
 });
