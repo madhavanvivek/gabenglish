@@ -42,7 +42,7 @@ export function filterVocabularyItems<T extends SearchableVocabularyItem>(
   items: T[],
   query: string
 ): T[] {
-  const terms = query.normalize("NFKC").trim().toLocaleLowerCase().split(/\\s+/u).filter(Boolean);
+  const terms = query.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/u).filter(Boolean);
   if (terms.length === 0) return items;
   return items.filter((item) => {
     const searchableText = `${item.source_term} ${item.target_term} ${item.example ?? ""}`

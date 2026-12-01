@@ -1,0 +1,48 @@
+import {describe,it,expect} from "vitest";
+import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
+
+const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."}],authoring_notes:"Never send this field to learners."};
+function row(overrides:Record<string,unknown>={}){
+ return {
+  lesson_id:"lesson-1",slug:"using-am",title:"Using am",version_number:2,stage:1,
+  learning_direction:"ml_to_en",lesson_status:"published",course_status:"published",
+  version_status:"published",educator_review_status:"approved",content,...overrides
+ };
+}
+
+describe("Gabroo approved curriculum context",()=>{
+ it("projects only published and educator-approved content for the active learning direction",()=>{
+  const result=buildGabrooCurriculumContext([
+   row(),
+   row({lesson_id:"draft",lesson_status:"draft"}),
+   row({lesson_id:"unreviewed",educator_review_status:"not_reviewed"}),
+   row({lesson_id:"wrong-direction",learning_direction:"en_to_ml"})
+  ],"ml_to_en");
+  expect(result).toHaveLength(1);
+  expect(result[0]).toMatchObject({lessonId:"lesson-1",slug:"using-am",version:2,stage:1,learningDirection:"ml_to_en"});
+  expect(result[0]?.content).toEqual({schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."}]});
+  expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
+ });
+ it("rejects content that does not match the learner-safe lesson schema",()=>{
+  expect(buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",prompt:"Missing required fields"}]}})],"ml_to_en")).toEqual([]);
+ });
+ it("rejects invalid stages and versions and ignores duplicate lesson IDs",()=>{
+  const result=buildGabrooCurriculumContext([
+   row({stage:0}),
+   row({lesson_id:"lesson-2",version_number:0}),
+   row(),
+   row({title:"Duplicate row"})
+  ],"ml_to_en");
+  expect(result).toHaveLength(1);
+  expect(result[0]?.title).toBe("Using am");
+ });
+ it("bounds the number of retrieved items and handles zero safely",()=>{
+  const rows=Array.from({length:8},(_,index)=>row({lesson_id:`lesson-${index}`,slug:`lesson-${index}`}));
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",3)).toHaveLength(3);
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",99)).toHaveLength(6);
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",0)).toEqual([]);
+ });
+ it("does not retrieve content when no approved version exists",()=>{
+  expect(buildGabrooCurriculumContext([row({version_status:"retired"})],"ml_to_en")).toEqual([]);
+ });
+});
