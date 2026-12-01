@@ -14,6 +14,7 @@ import {createGabrooAudioModeQueue} from "../src/gabroo-audio-mode";
 import {isGabrooAppForeground} from "../src/gabroo-app-lifecycle";
 import {shouldFailClosedOnGabrooRecordingStatus} from "../src/gabroo-recording-status";
 import {createGabrooExpoAudioPlayerAdapter} from "../src/gabroo-expo-audio-player";
+import {mapGabrooAudioMode} from "../src/gabroo-expo-audio-mode";
 import {BrandMark} from "../src/ui";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,getGabrooSpeechStatus,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,type GabrooSpeechStatus,deleteGabrooMemory,updateGabrooConversation,updateLearnerPreferences,synthesizeGabrooSpeech,createGabrooMemory} from "../src/auth-api";
 
@@ -104,13 +105,8 @@ export default function GabrooScreen(){
  const audioModeQueueRef=useRef<ReturnType<typeof createGabrooAudioModeQueue>|null>(null);
  if(audioModeQueueRef.current===null)audioModeQueueRef.current=createGabrooAudioModeQueue();
  const audioModeQueue=audioModeQueueRef.current;
- const setGabrooAudioMode=(mode:{allowsRecordingIOS?:boolean;playsInSilentModeIOS?:boolean;shouldDuckAndroid?:boolean})=>
-  audioModeQueue.enqueue(()=>setExpoAudioModeAsync({
-   allowsRecording:mode.allowsRecordingIOS??false,
-   playsInSilentMode:mode.playsInSilentModeIOS??true,
-   interruptionMode:mode.shouldDuckAndroid?"duckOthers":"doNotMix",
-   interruptionModeAndroid:mode.shouldDuckAndroid?"duckOthers":"doNotMix"
-  }));
+ const setGabrooAudioMode=(mode:Parameters<typeof mapGabrooAudioMode>[0])=>
+  audioModeQueue.enqueue(()=>setExpoAudioModeAsync(mapGabrooAudioMode(mode)));
  const saveReplyAsPhrase=useCallback(async(message:GabrooConversationMessage)=>{
   if(savingPhraseId||savedPhraseIds.includes(message.id))return;
   const phrase=message.content.trim().replace(/\s+/g," ").slice(0,500);
