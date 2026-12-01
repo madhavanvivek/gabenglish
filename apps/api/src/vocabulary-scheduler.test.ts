@@ -28,4 +28,18 @@ describe("vocabulary spaced repetition scheduler",()=>{
   expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:0,easeFactor:2.5},6 as unknown as RecallRating,at)).toThrow();
   expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:0,easeFactor:2.5},3,new Date("invalid"))).toThrow();
  });
+ it("rejects corrupt persisted repetition counts and intervals",()=>{
+  expect(()=>scheduleVocabularyReview({repetitions:-1,intervalDays:0,easeFactor:2.5},4,at)).toThrow("Repetition count");
+  expect(()=>scheduleVocabularyReview({repetitions:1.5,intervalDays:0,easeFactor:2.5},4,at)).toThrow("Repetition count");
+  expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:-1,easeFactor:2.5},4,at)).toThrow("Review interval");
+  expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:Number.MAX_SAFE_INTEGER+1,easeFactor:2.5},4,at)).toThrow("Review interval");
+ });
+ it("rejects invalid persisted ease factors instead of propagating NaN",()=>{
+  expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:0,easeFactor:NaN},4,at)).toThrow("Ease factor");
+  expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:0,easeFactor:1.2},4,at)).toThrow("Ease factor");
+  expect(()=>scheduleVocabularyReview({repetitions:0,intervalDays:0,easeFactor:4.1},4,at)).toThrow("Ease factor");
+ });
+ it("rejects intervals that overflow the supported JavaScript date range",()=>{
+  expect(()=>scheduleVocabularyReview({repetitions:2,intervalDays:8_000_000_000,easeFactor:4},5,at)).toThrow("supported date range");
+ });
 });
