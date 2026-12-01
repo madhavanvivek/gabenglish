@@ -90,6 +90,29 @@ describe("Gabroo native capture lifecycle boundary",()=>{
   await expect(x.controller.start({consentGranted:true})).rejects.toThrow(/new Gabroo capture controller/);
  });
 
+ it("cancels a pending microphone permission request on audio interruption",async()=>{
+  let resolvePermission!:(granted:boolean)=>void;
+  const pending=new Promise<boolean>(resolve=>{resolvePermission=resolve;});
+  const stream:GabrooNativeAudioStream={
+   sampleRate:48_000,channels:1,isStreaming:false,
+   start:vi.fn(async()=>{}),stop:vi.fn(async()=>{})
+  };
+  const sender={enqueue:vi.fn(async()=>{}),finish:vi.fn(async()=>{}),close:vi.fn()};
+  const controller=createGabrooNativeAudioCaptureController({
+   requestPermission:()=>pending,sender,isForeground:()=>true
+  });
+  controller.attachStream(stream);
+  const request=controller.start({consentGranted:true});
+  await Promise.resolve();
+  await expect(controller.onAudioInterruption("interruption_began")).resolves.toEqual({drained:false});
+  resolvePermission(true);
+  await expect(request).rejects.toThrow(/cancelled/);
+  expect(stream.start).not.toHaveBeenCalled();
+  expect(controller.isActive).toBe(false);
+  expect(controller.isStarting).toBe(false);
+  expect(sender.close).toHaveBeenCalledWith("interruption_began");
+ });
+ 
  it("cancels a pending microphone start when the app backgrounds",async()=>{
   let resolvePermission!:(granted:boolean)=>void;
   const permission=new Promise<boolean>(resolve=>{resolvePermission=resolve;});
