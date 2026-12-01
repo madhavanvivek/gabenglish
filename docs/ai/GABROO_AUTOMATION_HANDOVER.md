@@ -18,6 +18,7 @@ Last updated: 2026-12-01
 - On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
 - Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
 - Lesson completion is now guarded server-side: marking a published lesson 100% requires at least one correct attempt for every authored exercise in that exact lesson version and learning direction. Incomplete exercise sets return `LESSON_EXERCISES_INCOMPLETE` without writing completion progress.
+- Course progress now recomputes from the current published lesson-version set instead of preserving a stale `completed` flag forever. If a newly published version makes the course incomplete again, stored status and percentage can move back to `in_progress`, and `completed_at` is cleared. The progress response's `total_started_lessons` now counts lessons actually started or completed, not every published lesson.
 - Added an API regression test for blocked completion before correct attempts and successful completion after all exercises are passed. Commit: `461bd5e9377e979c4eb3faa4e6d68e0dfdaaa307`; CI run `46710982166` is in progress for this exact head.
 
 ## Next implementation priorities
@@ -26,8 +27,9 @@ Last updated: 2026-12-01
 2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
 4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
-5. Continue Gabroo conversation integration only with approved curriculum context; keep provider adapter replaceable until a provider and credentials are explicitly approved.
-6. Add device/browser acceptance checks for Malayalam script shaping, audio controls and the beginner lesson flow.
+5. Keep course progress aggregation aligned with the current published lesson-version set, including correct started counts and reset semantics after curriculum updates.
+6. Continue Gabroo conversation integration only with approved curriculum context; keep provider adapter replaceable until a provider and credentials are explicitly approved.
+7. Add device/browser acceptance checks for Malayalam script shaping, audio controls and the beginner lesson flow.
 
 ## Approval and safety gates
 
