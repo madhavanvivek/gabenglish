@@ -1,0 +1,564 @@
+{
+  "schema_version": "1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "items": [
+    {
+      "id": "grammar.be-verb.identity",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Using am, is and are",
+      "summary": "Build simple sentences about yourself and other people using the verb be.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "grammar",
+        "sentence_construction",
+        "speaking"
+      ],
+      "topic_tags": [
+        "be-verb",
+        "am-is-are",
+        "introductions"
+      ],
+      "learning_objectives": [
+        "Choose am, is or are for a simple present-tense statement.",
+        "Introduce yourself and describe one person using a complete sentence.",
+        "Recognise that the verb form changes with the subject."
+      ],
+      "prerequisites": [
+        "conversation.self-introduction.basic"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Help the learner produce short, useful identity and description sentences.",
+        "explanation_en": "Use am with I, is with he, she or it, and are with you, we or they. The verb be connects the subject to information about the person or thing.",
+        "explanation_ml": "സ്വയം അല്ലെങ്കിൽ മറ്റൊരാളെക്കുറിച്ച് പറയുമ്പോൾ am, is, are ഉപയോഗിക്കാം. I-നൊപ്പം am; he, she, it എന്നിവയ്ക്കൊപ്പം is; you, we, they എന്നിവയ്ക്കൊപ്പം are ഉപയോഗിക്കുന്നു.",
+        "patterns": [
+          {
+            "subject": "I",
+            "form": "am",
+            "example": "I am a student."
+          },
+          {
+            "subject": "He / She / It",
+            "form": "is",
+            "example": "She is my friend."
+          },
+          {
+            "subject": "You / We / They",
+            "form": "are",
+            "example": "They are ready."
+          }
+        ],
+        "examples": [
+          {
+            "en": "I am from Kerala.",
+            "ml": "ഞാൻ കേരളത്തിൽ നിന്നാണ്."
+          },
+          {
+            "en": "She is my friend.",
+            "ml": "അവൾ എന്റെ സുഹൃത്താണ്."
+          },
+          {
+            "en": "We are happy.",
+            "ml": "ഞങ്ങൾ സന്തോഷത്തിലാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "I ____ Anu.",
+            "answers": [
+              "am"
+            ],
+            "hint": "Use the form that goes with I.",
+            "feedback": "I am Anu."
+          },
+          {
+            "prompt": "My friends ____ here.",
+            "answers": [
+              "are"
+            ],
+            "hint": "Friends means more than one person.",
+            "feedback": "My friends are here."
+          },
+          {
+            "prompt": "He ____ a teacher.",
+            "answers": [
+              "is"
+            ],
+            "hint": "Use the form for he.",
+            "feedback": "He is a teacher."
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo your name and one thing about yourself using I am.",
+        "completion_criteria": [
+          "Chooses am, is and are correctly in three examples.",
+          "Produces one meaningful sentence about themselves."
+        ]
+      },
+      "accepted_alternatives": [],
+      "common_errors": [],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English usage, Malayalam wording and stage fit before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "grammar.be-verb.questions",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Asking simple questions with am, is and are",
+      "summary": "Ask and answer basic questions about names, places and feelings.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "grammar",
+        "conversation",
+        "listening",
+        "speaking"
+      ],
+      "topic_tags": [
+        "be-verb",
+        "questions",
+        "wh-questions",
+        "introductions"
+      ],
+      "learning_objectives": [
+        "Form a basic yes-or-no question by placing the verb before the subject.",
+        "Ask a simple question using what, where or how.",
+        "Give a short, relevant answer to a personal-information question."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Move the learner from memorised introductions to short two-way exchanges.",
+        "explanation_en": "For a yes-or-no question with be, put am, is or are before the subject: Are you ready? Is she here? For information questions, begin with a question word: What is your name? Where are you from?",
+        "explanation_ml": "am, is, are ഉപയോഗിച്ചുള്ള yes/no ചോദ്യങ്ങളിൽ ആ verb subject-ന് മുമ്പിൽ വരും. വിവരങ്ങൾ ചോദിക്കുമ്പോൾ What, Where, How പോലുള്ള question words ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "Are you from Kerala?",
+            "ml": "നിങ്ങൾ കേരളത്തിൽ നിന്നാണോ?",
+            "answer": "Yes, I am. / No, I'm not."
+          },
+          {
+            "en": "What is your name?",
+            "ml": "നിങ്ങളുടെ പേര് എന്താണ്?",
+            "answer": "My name is Anu."
+          },
+          {
+            "en": "Where are you from?",
+            "ml": "നിങ്ങൾ എവിടെ നിന്നാണ്?",
+            "answer": "I'm from Kannur."
+          },
+          {
+            "en": "How are you?",
+            "ml": "സുഖമാണോ?",
+            "answer": "I'm fine, thank you."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Reorder: you / are / ready / ?",
+            "answers": [
+              "Are you ready?"
+            ],
+            "hint": "Start with are.",
+            "feedback": "Are you ready?"
+          },
+          {
+            "prompt": "Where ____ she from?",
+            "answers": [
+              "is"
+            ],
+            "hint": "Use the form for she.",
+            "feedback": "Where is she from?"
+          }
+        ],
+        "roleplay": {
+          "setting": "Meeting someone for the first time.",
+          "gabroo_role": "A friendly new acquaintance.",
+          "learner_goal": "Answer two questions and ask one question back.",
+          "opening_line": "Hello! What's your name?",
+          "follow_up_prompts": [
+            "Where are you from?",
+            "Are you a student or do you work?",
+            "How are you today?"
+          ]
+        },
+        "completion_criteria": [
+          "Forms one yes-or-no question correctly.",
+          "Asks one information question.",
+          "Responds with a relevant short answer."
+        ]
+      },
+      "accepted_alternatives": [],
+      "common_errors": [],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English usage, Malayalam wording and stage fit before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "grammar.articles.a-an",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Choosing a or an",
+      "summary": "Use a and an before singular countable nouns in simple everyday sentences.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "articles",
+        "a-an",
+        "countable-nouns"
+      ],
+      "learning_objectives": [
+        "Recognise when a singular countable noun needs an article.",
+        "Choose a or an based on the first sound of the following word.",
+        "Use a or an in a short sentence about familiar objects."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Teach a practical first article pattern without overloading the learner with every article rule.",
+        "explanation_en": "Use a before a consonant sound and an before a vowel sound. Listen to the first sound, not only the first letter: an apple, a book, an hour. This lesson focuses on singular countable nouns.",
+        "explanation_ml": "ഒറ്റ എണ്ണാവുന്ന ഒരു വസ്തുവിനെക്കുറിച്ച് പറയുമ്പോൾ പലപ്പോഴും a അല്ലെങ്കിൽ an ഉപയോഗിക്കും. അടുത്ത വാക്കിന്റെ ആദ്യ ശബ്ദം consonant ആണെങ്കിൽ a; vowel ശബ്ദമാണെങ്കിൽ an. അക്ഷരത്തേക്കാൾ ശബ്ദമാണ് ശ്രദ്ധിക്കേണ്ടത്.",
+        "examples": [
+          {
+            "en": "a book",
+            "ml": "ഒരു പുസ്തകം",
+            "note": "Consonant sound."
+          },
+          {
+            "en": "an apple",
+            "ml": "ഒരു ആപ്പിൾ",
+            "note": "Vowel sound."
+          },
+          {
+            "en": "a university",
+            "ml": "ഒരു സർവകലാശാല",
+            "note": "Begins with a /juː/ consonant sound."
+          },
+          {
+            "en": "an hour",
+            "ml": "ഒരു മണിക്കൂർ",
+            "note": "The h is silent."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "____ orange",
+            "answers": [
+              "an"
+            ],
+            "hint": "Orange begins with a vowel sound.",
+            "feedback": "An orange."
+          },
+          {
+            "prompt": "____ pen",
+            "answers": [
+              "a"
+            ],
+            "hint": "Pen begins with a consonant sound.",
+            "feedback": "A pen."
+          },
+          {
+            "prompt": "____ hour",
+            "answers": [
+              "an"
+            ],
+            "hint": "The h is silent.",
+            "feedback": "An hour."
+          }
+        ],
+        "independent_prompt": "Name three things around you. Use a or an where needed.",
+        "completion_criteria": [
+          "Chooses a or an correctly in familiar examples.",
+          "Explains that the first sound determines the choice."
+        ]
+      },
+      "accepted_alternatives": [],
+      "common_errors": [],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English usage, Malayalam wording and stage fit before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "conversation.everyday-introduction.roleplay",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Meet someone new",
+      "summary": "Practise a short first-meeting conversation with Gabroo.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "conversation",
+        "listening",
+        "speaking",
+        "confidence"
+      ],
+      "topic_tags": [
+        "introductions",
+        "greetings",
+        "roleplay",
+        "small-talk"
+      ],
+      "learning_objectives": [
+        "Start a polite conversation with a greeting.",
+        "Share a name and place using a short sentence.",
+        "Ask one simple question and respond to a follow-up."
+      ],
+      "prerequisites": [
+        "conversation.self-introduction.basic",
+        "grammar.be-verb.questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "setting": "You meet a new person at a community event.",
+        "learner_role": "Introduce yourself and keep the conversation going.",
+        "gabroo_role": "A friendly new acquaintance. Never invent the learner's personal details.",
+        "conversation_flow": [
+          {
+            "speaker": "gabroo",
+            "line_en": "Hi! What's your name?",
+            "support_ml": "ഹായ്! നിങ്ങളുടെ പേര് എന്താണ്?"
+          },
+          {
+            "speaker": "learner",
+            "expected_patterns": [
+              "I'm ...",
+              "My name is ..."
+            ]
+          },
+          {
+            "speaker": "gabroo",
+            "line_en": "Nice to meet you. Where are you from?",
+            "support_ml": "സന്തോഷം. നിങ്ങൾ എവിടെ നിന്നാണ്?"
+          },
+          {
+            "speaker": "learner",
+            "expected_patterns": [
+              "I'm from ...",
+              "I come from ..."
+            ]
+          },
+          {
+            "speaker": "gabroo",
+            "line_en": "What would you like to ask me?"
+          }
+        ],
+        "teaching_behaviour": [
+          "Wait for the learner's answer after each prompt.",
+          "Accept different correct ways to introduce a name or place.",
+          "Use gentle correction only for a meaningful issue or when requested.",
+          "If the learner is stuck, offer one Malayalam hint and retry.",
+          "Keep the exchange encouraging; do not turn it into a lecture."
+        ],
+        "success_rubric": [
+          "Learner gives or responds to a greeting.",
+          "Learner shares a chosen introduction detail.",
+          "Learner asks or answers one follow-up question."
+        ]
+      },
+      "accepted_alternatives": [],
+      "common_errors": [],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English usage, Malayalam wording and stage fit before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "conversation.daily-routine.speaking",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about your daily routine",
+      "summary": "Use familiar routine words to speak about a normal day.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "vocabulary",
+        "grammar",
+        "conversation"
+      ],
+      "topic_tags": [
+        "daily-routines",
+        "simple-present",
+        "time-expressions"
+      ],
+      "learning_objectives": [
+        "Use at least three common daily-routine verbs in context.",
+        "Describe two regular activities using the simple present.",
+        "Answer a follow-up question about a daily habit."
+      ],
+      "prerequisites": [
+        "grammar.simple-present.daily-routines"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "explanation_en": "Use the simple present to talk about things you do regularly. Add a time expression when useful: every day, in the morning, at night.",
+        "explanation_ml": "ദിവസവും പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ Simple Present ഉപയോഗിക്കാം. ആവശ്യമെങ്കിൽ every day, in the morning, at night പോലുള്ള time expressions ചേർക്കാം.",
+        "useful_verbs": [
+          {
+            "en": "wake up",
+            "ml": "ഉണരുക",
+            "example": "I wake up at 6."
+          },
+          {
+            "en": "get ready",
+            "ml": "തയ്യാറാകുക",
+            "example": "I get ready for work."
+          },
+          {
+            "en": "have breakfast",
+            "ml": "പ്രഭാതഭക്ഷണം കഴിക്കുക",
+            "example": "I have breakfast at 8."
+          },
+          {
+            "en": "go to work",
+            "ml": "ജോലിക്ക് പോകുക",
+            "example": "I go to work by bus."
+          },
+          {
+            "en": "study",
+            "ml": "പഠിക്കുക",
+            "example": "I study English in the evening."
+          },
+          {
+            "en": "cook",
+            "ml": "പാചകം ചെയ്യുക",
+            "example": "I cook dinner at home."
+          },
+          {
+            "en": "relax",
+            "ml": "വിശ്രമിക്കുക",
+            "example": "I relax after work."
+          },
+          {
+            "en": "go to bed",
+            "ml": "ഉറങ്ങാൻ കിടക്കുക",
+            "example": "I go to bed at 10."
+          }
+        ],
+        "guided_speaking_sequence": [
+          {
+            "prompt_en": "What time do you wake up?",
+            "support_ml": "നിങ്ങൾ എത്ര മണിക്കാണ് ഉണരുന്നത്?",
+            "response_frame": "I wake up at ..."
+          },
+          {
+            "prompt_en": "What do you do in the morning?",
+            "support_ml": "രാവിലെ നിങ്ങൾ എന്താണ് ചെയ്യുന്നത്?",
+            "response_frame": "In the morning, I ..."
+          },
+          {
+            "prompt_en": "How do you go to work or school?",
+            "support_ml": "ജോലിക്കോ സ്കൂളിലേക്കോ എങ്ങനെയാണ് പോകുന്നത്?",
+            "response_frame": "I go by ..."
+          }
+        ],
+        "teaching_behaviour": [
+          "Ask one question at a time and wait for a spoken or typed answer.",
+          "Never assume the learner works, studies or follows a fixed schedule.",
+          "Model a complete sentence if the learner answers with one word.",
+          "Correct a meaningful verb-form error without interrupting unnecessarily."
+        ],
+        "independent_prompt": "Tell Gabroo three things you usually do in a day.",
+        "completion_criteria": [
+          "Uses at least three routine verbs meaningfully.",
+          "Produces two understandable simple-present sentences.",
+          "Responds to one follow-up question."
+        ]
+      },
+      "accepted_alternatives": [],
+      "common_errors": [],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English usage, Malayalam wording and stage fit before publication."
+      },
+      "status": "draft"
+    }
+  ]
+}
