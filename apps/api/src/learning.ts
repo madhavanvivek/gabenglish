@@ -563,6 +563,116 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     history_is_learning_feedback_not_a_proficiency_certificate:true}};
  });
 
+ app.get("/api/v1/learning/progress-dashboard",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your learning progress.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view your learning dashboard.");
+  const preference=await pool.query<{learning_direction:Direction}>("SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]);
+  const direction=preference.rows[0]?.learning_direction??"ml_to_en";
+  const [stageResult,dailyResult,skillResult,vocabularyResult]=await Promise.all([
+   pool.query<{stage:LearningStage}>(
+    "SELECT stage FROM learner_learning_stages WHERE user_id=$1 AND learning_direction=$2",
+    [learner.id,direction]
+   ),
+   pool.query<{day:string;attempts:number;correct:number;accuracy:number}>(
+    `WITH days AS (
+      SELECT generate_series(current_date-6,current_date,interval '1 day')::date AS day
+     ), eligible_attempts AS (
+      SELECT a.attempted_at,a.is_correct
+      FROM learner_exercise_attempts a
+      JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
+      JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+      JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id
+      WHERE a.user_id=$1 AND a.learning_direction=$2 AND l.status='published'
+       AND c.status='published' AND lv.status='published' AND c.learning_direction=$2
+       AND ($2<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS block(value)
+        WHERE block.value->>'type'='exercise' AND block.value->>'id'=a.exercise_id
+       )
+     ), totals AS (
+      SELECT attempted_at::date AS day,COUNT(*)::int AS attempts,
+       COUNT(*) FILTER(WHERE is_correct)::int AS correct
+      FROM eligible_attempts
+      WHERE attempted_at>=current_date-6 AND attempted_at<current_date+1
+      GROUP BY attempted_at::date
+     )
+     SELECT days.day::text AS day,COALESCE(totals.attempts,0)::int AS attempts,
+      COALESCE(totals.correct,0)::int AS correct,
+      CASE WHEN COALESCE(totals.attempts,0)=0 THEN 0
+       ELSE ROUND((totals.correct::numeric/totals.attempts)*100,1)::float END AS accuracy
+     FROM days LEFT JOIN totals USING(day) ORDER BY days.day`,
+    [learner.id,direction]
+   ),
+   pool.query<{skill_key:string;exercise_count:number;correct_count:number;accuracy:number;last_attempt_at:Date}>(
+    `WITH eligible_attempts AS (
+      SELECT a.lesson_id,a.exercise_id,a.skill_key,a.is_correct,a.attempted_at
+      FROM learner_exercise_attempts a
+      JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
+      JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+      JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id
+      WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.skill_key IS NOT NULL
+       AND l.status='published' AND c.status='published' AND lv.status='published'
+       AND c.learning_direction=$2 AND ($2<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND EXISTS (
+        SELECT 1 FROM jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS block(value)
+        WHERE block.value->>'type'='exercise' AND block.value->>'id'=a.exercise_id
+       )
+     ), latest_per_exercise AS (
+      SELECT DISTINCT ON (lesson_id,exercise_id) skill_key,is_correct,attempted_at
+      FROM eligible_attempts ORDER BY lesson_id,exercise_id,attempted_at DESC
+     )
+     SELECT skill_key,COUNT(*)::int AS exercise_count,
+      COUNT(*) FILTER(WHERE is_correct)::int AS correct_count,
+      ROUND(AVG(CASE WHEN is_correct THEN 100.0 ELSE 0.0 END)::numeric,1)::float AS accuracy,
+      MAX(attempted_at) AS last_attempt_at
+     FROM latest_per_exercise GROUP BY skill_key ORDER BY skill_key`,
+    [learner.id,direction]
+   ),
+   pool.query<{total_words:number;reviewed_words:number;mastered_words:number;developing_words:number;due_words:number;last_reviewed_at:Date|null}>(
+    `WITH eligible AS (
+      SELECT l.id AS lesson_id,lv.id AS lesson_version_id,vocabulary_item.value->>'id' AS item_id
+      FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+      CROSS JOIN LATERAL jsonb_array_elements(COALESCE(lv.content->'blocks','[]'::jsonb)) AS lesson_block(value)
+      CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN lesson_block.value->>'type'='vocabulary' THEN COALESCE(lesson_block.value->'items','[]'::jsonb) ELSE '[]'::jsonb END) AS vocabulary_item(value)
+      WHERE l.status='published' AND c.status='published' AND lv.status='published'
+       AND c.learning_direction=$2 AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND vocabulary_item.value->>'id' IS NOT NULL
+     ), progress AS (
+      SELECT e.lesson_id,e.lesson_version_id,e.item_id,r.last_reviewed_at,r.due_at,
+       COALESCE(r.repetitions,0)::int AS repetitions,COALESCE(r.interval_days,0)::int AS interval_days
+      FROM eligible e LEFT JOIN learner_vocabulary_reviews r
+       ON r.user_id=$1 AND r.learning_direction=$2 AND r.lesson_version_id=e.lesson_version_id
+       AND r.vocabulary_item_id=e.item_id
+     )
+     SELECT COUNT(*)::int AS total_words,
+      COUNT(*) FILTER(WHERE last_reviewed_at IS NOT NULL)::int AS reviewed_words,
+      COUNT(*) FILTER(WHERE repetitions>=3 AND interval_days>=7)::int AS mastered_words,
+      COUNT(*) FILTER(WHERE last_reviewed_at IS NOT NULL AND NOT(repetitions>=3 AND interval_days>=7))::int AS developing_words,
+      COUNT(*) FILTER(WHERE last_reviewed_at IS NULL OR due_at<=now())::int AS due_words,
+      MAX(last_reviewed_at) AS last_reviewed_at
+     FROM progress`,
+    [learner.id,direction]
+   )
+  ]);
+  const vocabulary=vocabularyResult.rows[0]??{total_words:0,reviewed_words:0,mastered_words:0,developing_words:0,due_words:0,last_reviewed_at:null};
+  const skills=skillResult.rows.map(row=>({
+   skill_key:row.skill_key,exercise_count:row.exercise_count,correct_count:row.correct_count,
+   accuracy:row.accuracy,
+   status:row.exercise_count<5?"insufficient_evidence":row.accuracy>=80?"strong":row.accuracy<=50?"needs_practice":"developing",
+   last_attempt_at:row.last_attempt_at
+  }));
+  return {learning_direction:direction,stage:stageResult.rows[0]?.stage??null,
+   exercise_activity:{period_days:7,daily:dailyResult.rows},
+   skill_progress:skills,
+   vocabulary_progress:vocabulary,
+   policy:{exercise_accuracy_uses_latest_attempt_per_exercise:true,
+    skill_status_requires_five_exercises:true,
+    vocabulary_mastery_is_a_review_schedule_signal_not_a_fluency_score:true,
+    only_current_published_versions:true,not_a_proficiency_certificate:true}};
+ });
+
  app.get("/api/v1/learning/skill-profile",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your learning profile.");
