@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02
+Last updated: 2026-12-02 (development continuation)
 
 ## Current verified state
 
@@ -14,6 +14,8 @@ Last updated: 2026-12-02
 
 - PR #138 adds learner-trust evaluation cases for a learner challenging a correction and a learner expressing frustration. CI run 46702898037 passed API and mobile jobs.
 - PR #139 hardens evaluation scoring against malformed payloads, unknown dimensions, invalid policy flags and duplicate case IDs. Latest CI run 46705653403 passed API and mobile jobs.
+- PR #140 adds a real PostgreSQL-backed learner lesson integration flow: migration bootstrapping, published lesson projection without answer keys, server-side sequential grading, learner-owned attempt history, exercise-gated completion, and course progress. It verifies old attempts do not unlock a newly published lesson version. CI run `46824934140` passed on exact head `1b33ca97bd02192d9daf9bbd113153323eaae55a`.
+- PR #140 follow-up commit `e77005aad66c3d7effe1bd13e49720b29e40817f` adds two-account history-isolation coverage using independent authenticated sessions and current-version attempts. Each learner's history response must contain only that learner's answer. CI validation for this new head is pending; do not reuse the earlier successful run as evidence for it.
 - PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack.
 - On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
 - Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
@@ -57,7 +59,7 @@ Last updated: 2026-12-02
 
 ## Next implementation step
 
-1. Add a Postgres-backed integration test for the full published lesson exercise vertical slice: learner-safe lesson retrieval, sequential answer submission, learner-private attempt history and exercise-gated completion. Assert authenticated learner ownership, exact current lesson-version scoping and learning-direction scoping using the existing database migration/test harness. Keep all unreviewed beginner content draft and learner-invisible.
+1. After CI validates PR #140's two-account history-isolation follow-up, run the learner lesson flow on an Android device/emulator: verify Malayalam script shaping, sequential exercise interactions, retry after history/network failure, and screen/audio behaviour. Extend integration coverage only where device acceptance or test gaps reveal a concrete need.
 
 ## Subsequent milestones
 
