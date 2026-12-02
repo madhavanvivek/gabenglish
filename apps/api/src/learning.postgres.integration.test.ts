@@ -273,7 +273,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_version_id FROM learner_exercise_attempts WHERE lesson_id=$1 AND lesson_version_id=$2 ORDER BY user_id",
    [ids.lesson,ids.version2]
   );
-  expect(currentVersionAttempts.rows).toHaveLength(2);
+  expect(currentVersionAttempts.rows).toHaveLength(3);
+  expect(currentVersionAttempts.rows.filter(row=>row.user_id===ids.user)).toHaveLength(1);
+  expect(currentVersionAttempts.rows.filter(row=>row.user_id===otherLearnerId)).toHaveLength(2);
   expect(currentVersionAttempts.rows.every(row=>[ids.user,otherLearnerId].includes(row.user_id)&&row.lesson_version_id===ids.version2)).toBe(true);
  });
 });
