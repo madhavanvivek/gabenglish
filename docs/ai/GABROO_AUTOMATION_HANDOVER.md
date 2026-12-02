@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02 (night development continuation – learner ownership checks verified)
+Last updated: 2026-12-02 (night continuation – learner ownership and stale lesson response guards)
 
 ## Current verified state
 
@@ -61,9 +61,17 @@ Last updated: 2026-12-02 (night development continuation – learner ownership c
 - Commits: `740a54a273199df0eb92e08a5c997d787daefaf2` (API guard), `24af7903d7c10f1952eca3388a42d7bec38a3ad2` (regression test), `cb757166075eff0691abba3e5e325f676b768130` (assert authenticated learner, lesson, version and direction scoping in the regression test).
 - PR #134 remains draft and has no submitted review. PR #140 adds database-backed coverage for the learner flow and exact lesson-version scoping; its latest exact-head CI result is recorded above.
 
+## Latest mobile lesson-session isolation hardening
+
+- PR #140 now also guards asynchronous exercise submissions against lesson navigation and superseding history loads. A submission captures the active lesson request generation; its result, history refresh, error and busy-state cleanup are ignored if the request is no longer current.
+- The current lesson ID is checked synchronously through a ref as well as the request generation, closing the render-to-effect navigation window where a delayed prior-lesson response could otherwise update the newly selected lesson.
+- Navigating to a different lesson resets the previous exercise busy state. The request guard is provider-independent and does not affect API payloads or learner data.
+- Added unit coverage for current responses, route changes and superseded history requests. Exact-head CI must pass before this work is considered verified.
+- Commits: `c44f46c` (submission generation guard), `9d28fac` (guard helper), `8f9de07` (initial tests), `9f06164` (synchronous lesson identity check), `c0c26ee` (route-aware guard), `922971a` (final regression tests).
+
 ## Single next implementation step
 
-Run the learner lesson flow on a real Android device or emulator and record acceptance evidence for Malayalam script shaping, sequential exercise interactions, history retry after network failure, and screen/audio lifecycle behaviour. The CI Android bundle export is only a packaging smoke test, not device acceptance. This automation environment has no attached Android device/emulator, so device acceptance remains the current execution blocker; do not infer it from CI.
+After exact-head CI passes, run the learner lesson flow on a real Android device or emulator and record acceptance evidence for Malayalam script shaping, sequential exercise interactions, history retry after network failure, and screen/audio lifecycle behaviour. The CI Android bundle export is only a packaging smoke test, not device acceptance. This automation environment has no attached Android device/emulator, so device acceptance remains the current execution blocker; do not infer it from CI.
 
 ## Blockers and approvals
 
