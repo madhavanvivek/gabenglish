@@ -183,6 +183,22 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
    [otherSessionId,otherLearnerId,"other-session-"+suffix]
   );
+  const otherSubscriptionId=randomUUID();
+  const otherPaymentId=randomUUID();
+  const otherEntitlementId=randomUUID();
+  const otherPaymentRef="other-payment-"+suffix;
+  await pool.query(
+   "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
+   [otherSubscriptionId,otherLearnerId,ids.plan]
+  );
+  await pool.query(
+   "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
+   [otherPaymentId,otherSubscriptionId,otherPaymentRef]
+  );
+  await pool.query(
+   "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
+   [otherEntitlementId,otherLearnerId,otherSubscriptionId,otherPaymentId,"other-event-"+suffix]
+  );
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','greeting','Hello from another learner',true,'Private to that learner'),($5,$2,$3,$4,'ml_to_en','greeting','Hello from the primary learner',true,'Private to the primary learner')",
    [otherLearnerId,ids.course,ids.lesson,ids.version2,ids.user]
