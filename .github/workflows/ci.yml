@@ -23,6 +23,7 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgres://gabenglish:gabenglish@localhost:5432/gabenglish_test
+      GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
