@@ -228,6 +228,29 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(JSON.stringify(otherLearnerHistory.json())).not.toContain("Hello from the primary learner");
 
+  const spoofedAttempt=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
+   payload:{response:"I'm Sam",user_id:otherLearnerId}
+  });
+  expect(spoofedAttempt.statusCode).toBe(400);
+  const primaryIntroductionHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/introduction/attempts",headers
+  });
+  expect(primaryIntroductionHistory.statusCode).toBe(200);
+  expect(primaryIntroductionHistory.json().attempts).toHaveLength(0);
+
+  const otherIntroductionAttempt=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers:otherHeaders,
+   payload:{response:"I'm Sam"}
+  });
+  expect(otherIntroductionAttempt.statusCode).toBe(200);
+  expect(otherIntroductionAttempt.json().result).toMatchObject({correct:true});
+  const otherLearnerCompletion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers:otherHeaders,payload:{progress_percent:100}
+  });
+  expect(otherLearnerCompletion.statusCode).toBe(200);
+  expect(otherLearnerCompletion.json().progress).toMatchObject({status:"completed",progress_percent:100});
+
   const overview=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers});
   expect(overview.statusCode).toBe(200);
   expect(overview.json().summary).toMatchObject({
