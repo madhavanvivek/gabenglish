@@ -172,6 +172,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
 
+  const otherLearnerId=randomUUID();
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [otherLearnerId,"other-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','greeting','Hello from another learner',true,'Private to that learner')",
+   [otherLearnerId,ids.course,ids.lesson,ids.version2]
+  );
+
   const currentLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(currentLesson.statusCode).toBe(200);
   expect(currentLesson.json().lesson.version_id).toBe(ids.version2);
@@ -181,6 +191,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(refreshedHistory.statusCode).toBe(200);
   expect(refreshedHistory.json().attempts).toHaveLength(0);
+  expect(JSON.stringify(refreshedHistory.json())).not.toContain("Hello from another learner");
+
+  const overview=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers});
+  expect(overview.statusCode).toBe(200);
+  expect(overview.json().summary).toMatchObject({
+   total_lessons:1,started_lessons:0,completed_lessons:0,progress_percent:0
+  });
 
   const staleVersionCompletion=await app.inject({
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
