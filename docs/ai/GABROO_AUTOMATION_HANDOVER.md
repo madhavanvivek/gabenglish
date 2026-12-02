@@ -55,15 +55,17 @@ Last updated: 2026-12-02
 - Commits: `740a54a273199df0eb92e08a5c997d787daefaf2` (API guard), `24af7903d7c10f1952eca3388a42d7bec38a3ad2` (regression test), `cb757166075eff0691abba3e5e325f676b768130` (assert authenticated learner, lesson, version and direction scoping in the regression test).
 - PR #134 remains draft and has no submitted review. The verified CI result above covers exact PR #134 head `1dc08978996d2edd7226668352a41afa139d0351`; never reuse it for a later commit.
 
-## Next implementation priorities
+## Next implementation step
 
-1. Add a Postgres-backed integration test for sequential answer enforcement and exact published-version/learner scoping across answer submission, attempt history and exercise-gated completion; then run the learner lesson flow on an Android device/emulator.
-2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
-3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
-4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
-5. Keep course progress aggregation aligned with the current published lesson-version set, including correct started counts and reset semantics after curriculum updates.
-6. Continue Gabroo conversation integration only with approved curriculum context; keep provider adapter replaceable until a provider and credentials are explicitly approved.
-7. Add device/browser acceptance checks for Malayalam script shaping, audio controls and the beginner lesson flow.
+1. Add a Postgres-backed integration test for the full published lesson exercise vertical slice: learner-safe lesson retrieval, sequential answer submission, learner-private attempt history and exercise-gated completion. Assert authenticated learner ownership, exact current lesson-version scoping and learning-direction scoping using the existing database migration/test harness. Keep all unreviewed beginner content draft and learner-invisible.
+
+## Subsequent milestones
+
+- Run Android device/emulator acceptance for the learner lesson flow, including Malayalam script shaping, exercise history recovery and completion feedback.
+- Connect beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval.
+- Validate course progress aggregation and completion against the current published lesson-version set; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
+- Continue Gabroo conversation integration only with approved curriculum context; keep provider-independent architecture until the user explicitly selects a provider and supplies credentials.
+- Add device/browser acceptance checks for audio controls and the beginner lesson flow.
 
 ## Approval and safety gates
 
