@@ -23,7 +23,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  const ids={
   user:randomUUID(),session:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
   payment:randomUUID(),stage:randomUUID(),course:randomUUID(),module:randomUUID(),
-  lesson:randomUUID(),version:randomUUID()
+  lesson:randomUUID(),version:randomUUID(),version2:randomUUID()
  };
  const suffix=randomUUID();
  const config=loadConfig({
@@ -109,6 +109,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("DELETE FROM subscription_plans WHERE id=$1",[ids.plan]).catch(()=>undefined);
   await pool.query("DELETE FROM users WHERE id=$1",[ids.user]).catch(()=>undefined);
   await pool.query("UPDATE lessons SET current_published_version_id=NULL WHERE id=$1",[ids.lesson]).catch(()=>undefined);
+  await pool.query("DELETE FROM lesson_versions WHERE id=$1",[ids.version2]).catch(()=>undefined);
   await pool.query("DELETE FROM lesson_versions WHERE id=$1",[ids.version]).catch(()=>undefined);
   await pool.query("DELETE FROM lessons WHERE id=$1",[ids.lesson]).catch(()=>undefined);
   await pool.query("DELETE FROM modules WHERE id=$1",[ids.module]).catch(()=>undefined);
@@ -155,6 +156,35 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(completion.statusCode).toBe(200);
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
+
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ids.version2,ids.lesson,{
+    schema_version:1,
+    blocks:[
+     {type:"text",heading:"Updated greetings",body:"This is a new published lesson version."},
+     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",accepted_answers:["Hello","Hi"]},
+     {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",accepted_answers:["I am Sam","I'm Sam"]}
+    ]
+   }]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+
+  const currentLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(currentLesson.statusCode).toBe(200);
+  expect(currentLesson.json().lesson.version_id).toBe(ids.version2);
+
+  const refreshedHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
+  });
+  expect(refreshedHistory.statusCode).toBe(200);
+  expect(refreshedHistory.json().attempts).toHaveLength(0);
+
+  const staleVersionCompletion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(staleVersionCompletion.statusCode).toBe(409);
+  expect(staleVersionCompletion.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
 
   const stored=await pool.query(
    "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 ORDER BY exercise_id",
