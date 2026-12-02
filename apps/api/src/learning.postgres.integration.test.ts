@@ -9,6 +9,8 @@ const databaseUrl=process.env.DATABASE_URL;
 const enabled=process.env.GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS==="true"&&Boolean(databaseUrl);
 const integration=describe.skipIf(!enabled);
 
+function createPool(connectionString:string){return new pg.Pool({connectionString,max:4});}
+
 function accessToken(userId:string,sessionId:string,secret:string){
  const payload=Buffer.from(JSON.stringify({
   sub:userId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
@@ -19,7 +21,10 @@ function accessToken(userId:string,sessionId:string,secret:string){
 }
 
 integration("PostgreSQL learner lesson exercise flow",()=>{
- const pool=new pg.Pool({connectionString:databaseUrl,max:4});
+ const databaseName="gabenglish_learning_"+randomUUID().replace(/-/g,"");
+ const adminDatabaseUrl=new URL(databaseUrl!);
+ adminDatabaseUrl.pathname="/postgres";
+ let pool:ReturnType<typeof createPool>;
  const ids={
   user:randomUUID(),session:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
   payment:randomUUID(),stage:randomUUID(),course:randomUUID(),module:randomUUID(),
@@ -32,7 +37,15 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   AUTH_TOKEN_SECRET:"gabenglish-postgres-integration-secret-2026"
  });
  const headers={authorization:"Bearer "+accessToken(ids.user,ids.session,config.AUTH_TOKEN_SECRET)};
- const appPromise=runMigrations(pool).then(async()=>{
+ let app:Awaited<ReturnType<typeof buildApp>>;
+ beforeAll(async()=>{
+  const adminPool=createPool(adminDatabaseUrl.toString());
+  try{await adminPool.query(`CREATE DATABASE "${databaseName}"`);}
+  finally{await adminPool.end();}
+  const isolatedDatabaseUrl=new URL(databaseUrl!);
+  isolatedDatabaseUrl.pathname="/"+databaseName;
+  pool=createPool(isolatedDatabaseUrl.toString());
+  await runMigrations(pool);
   await pool.query(
    "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
    [ids.user,"integration-"+suffix+"@example.test"]
@@ -97,25 +110,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",
    [ids.lesson,ids.version]
   );
-  return buildApp(config,async()=>true,pool);
- });
- let app:Awaited<typeof appPromise>;
- beforeAll(async()=>{app=await appPromise;},30000);
+  app=await buildApp(config,async()=>true,pool);
+ },30000);
  afterAll(async()=>{
   if(app)await app.close();
-  await pool.query("DELETE FROM subscription_entitlements WHERE user_id=$1",[ids.user]).catch(()=>undefined);
-  await pool.query("DELETE FROM payment_transactions WHERE id=$1",[ids.payment]).catch(()=>undefined);
-  await pool.query("DELETE FROM subscriptions WHERE id=$1",[ids.subscription]).catch(()=>undefined);
-  await pool.query("DELETE FROM subscription_plans WHERE id=$1",[ids.plan]).catch(()=>undefined);
-  await pool.query("DELETE FROM users WHERE id=$1",[ids.user]).catch(()=>undefined);
-  await pool.query("UPDATE lessons SET current_published_version_id=NULL WHERE id=$1",[ids.lesson]).catch(()=>undefined);
-  await pool.query("DELETE FROM lesson_versions WHERE id=$1",[ids.version2]).catch(()=>undefined);
-  await pool.query("DELETE FROM lesson_versions WHERE id=$1",[ids.version]).catch(()=>undefined);
-  await pool.query("DELETE FROM lessons WHERE id=$1",[ids.lesson]).catch(()=>undefined);
-  await pool.query("DELETE FROM modules WHERE id=$1",[ids.module]).catch(()=>undefined);
-  await pool.query("DELETE FROM courses WHERE id=$1",[ids.course]).catch(()=>undefined);
-  await pool.query("DELETE FROM learning_stages WHERE id=$1",[ids.stage]).catch(()=>undefined);
-  await pool.end();
+  if(pool)await pool.end();
+  const adminPool=createPool(adminDatabaseUrl.toString());
+  try{await adminPool.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);}
+  finally{await adminPool.end();}
  },30000);
 
  it("enforces exercise order and persists completion against the exact published version",async()=>{
