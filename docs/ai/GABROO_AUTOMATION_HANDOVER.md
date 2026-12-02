@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02 (development continuation)
+Last updated: 2026-12-02 (night development continuation)
 
 ## Current verified state
 
@@ -15,6 +15,8 @@ Last updated: 2026-12-02 (development continuation)
 - PR #138 adds learner-trust evaluation cases for a learner challenging a correction and a learner expressing frustration. CI run 46702898037 passed API and mobile jobs.
 - PR #139 hardens evaluation scoring against malformed payloads, unknown dimensions, invalid policy flags and duplicate case IDs. CI run `46705653403` passed API and mobile jobs.
 - PR #140 adds a real PostgreSQL-backed learner lesson integration flow: migration bootstrapping, published lesson projection without answer keys, server-side sequential grading, learner-owned attempt history, exercise-gated completion, and course progress. It also publishes a second lesson version and verifies old attempts do not unlock the new version.
+- PR #140 CI run `46829670908` passed both API and mobile jobs on exact head `c08973fdda580cfc5f87f890865d0be9c0ae590c`. The API job passed API typecheck/tests (including the disposable PostgreSQL integration test) and contracts typecheck/tests; the mobile job passed typecheck, unit tests and Android bundle export.
+- Follow-up commit `a0ce0abef3d6d4f28eb40a6e0739caf893ddf2aba` extends that same integration scenario: a request cannot supply a `user_id` to write as another learner; a learner with all current-version attempts can complete their own lesson, while that learner's attempts do not complete the first learner's lesson. CI for this new exact head is pending and the previous green run does not validate it.
 - The integration test runs against its own temporary PostgreSQL database, created and dropped by the test, so it cannot interfere with other database integration suites. An initial shared-database run exposed a cross-suite fixture collision; the isolated database resolved it.
 - Latest PR #140 CI run `46811685445` passed on exact head `b0d320a3a6d6a0654b022ff011a6493c32472254`: API typecheck/tests including the PostgreSQL integration test, contracts typecheck/tests, mobile typecheck/unit tests, and Android export.
 - PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack. Latest exact-head CI run `46810912592` passed API and mobile jobs on `1dc08978996d2edd7226668352a41afa139d0351`.
@@ -48,7 +50,7 @@ Last updated: 2026-12-02 (development continuation)
 - Core curriculum stack: PR #130 `feat/gabroo-beginner-teaching-pack` at `0b5520ff6d4687140cc21ef0596d7a6e5357eeef` (base `foundation/app-skeleton`); PR #131 `foundation/gabroo-approved-curriculum-context` at `fef48298ca49cec6c45f9f0f944650bc80fbfa01` (base PR #130); PR #134 `foundation/gabroo-beginner-correction-guidance-v2` builds on PR #131.
 - PR #131 API and mobile checks passed on exact head `fef48298ca49cec6c45f9f0f944650bc80fbfa01`. PR #130 is content-only and has no check runs. PR #134 CI run `46810766142` passed both API and mobile jobs on exact head `f417000b7752c42dea3f4342789f6a941c3a614f`. API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle export all completed successfully. This handover status refresh is a subsequent documentation-only commit; re-check the new branch tip before relying on branch-wide CI.
 - Provider evaluation stack: PR #135 `aef5d6f34a7dcef9c1e9547311e87efa6da72d9f`, #136 `c6103bd8fc6d38ab8b2182638e410a51fe2a6928`, #137 `1095e5bf29809a330b5ca2c28f65827b282c3282`, #138 `5e47b2c2c185148343ee6e9f9033caf1b0557c43`, #139 `ffc5f44a860e9e90667afa894ec2d2b92fa85f54`; API and mobile checks passed on each listed exact head.
-- PRs #130, #131, #134–#140 remain open drafts pending review. No merge or deployment was performed. The PR stacks are intentionally left intact pending review rather than merged automatically.
+- PRs #130, #131, #134–#140 remain open drafts pending review; no submitted reviews were found for PR #140. PR #140 currently contains the learner-to-lesson PostgreSQL integration slice and remains unmerged/undeployed. No merge or deployment was performed. The PR stacks are intentionally left intact pending review rather than merged automatically.
 
 ## Latest server-side exercise sequencing hardening
 
@@ -60,8 +62,8 @@ Last updated: 2026-12-02 (development continuation)
 
 ## Next implementation priorities
 
-1. Run the learner lesson flow on an Android device/emulator: verify Malayalam script shaping, sequential exercise interactions, retry after history/network failure, and screen/audio behaviour.
-2. Extend PostgreSQL coverage to prove learner A cannot read learner B's exercise attempts and that course-progress overview reflects a newly published lesson version without inheriting stale completion.
+1. Complete the new PR #140 cross-learner ownership/completion assertions by checking CI on its exact latest head. Then run the learner lesson flow on an Android device/emulator: verify Malayalam script shaping, sequential exercise interactions, history retry after network failure, and screen/audio behaviour. A CI Android bundle export is only a packaging smoke test, not device acceptance.
+2. Keep the lesson integration slice focused: cover authenticated learner ownership, current-version attempt scoping, answer-key secrecy and course completion without allowing another learner's attempts to count. The new spoofed-owner and cross-account completion assertions are in the pending follow-up commit.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
 4. Continue Gabroo conversation integration only with approved curriculum context; keep the provider adapter replaceable until a model provider and credentials are explicitly approved.
 5. Complete the approved voice path only after explicit voice selection and credentials; validate Malayalam/English playback and speech recognition without storing unnecessary raw audio or transcripts.
