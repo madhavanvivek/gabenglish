@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02 (night development continuation)
+Last updated: 2026-12-02 (night development continuation – learner ownership checks verified)
 
 ## Current verified state
 
@@ -16,9 +16,9 @@ Last updated: 2026-12-02 (night development continuation)
 - PR #139 hardens evaluation scoring against malformed payloads, unknown dimensions, invalid policy flags and duplicate case IDs. CI run `46705653403` passed API and mobile jobs.
 - PR #140 adds a real PostgreSQL-backed learner lesson integration flow: migration bootstrapping, published lesson projection without answer keys, server-side sequential grading, learner-owned attempt history, exercise-gated completion, and course progress. It also publishes a second lesson version and verifies old attempts do not unlock the new version.
 - PR #140 CI run `46829670908` passed both API and mobile jobs on exact head `c08973fdda580cfc5f87f890865d0be9c0ae590c`. The API job passed API typecheck/tests (including the disposable PostgreSQL integration test) and contracts typecheck/tests; the mobile job passed typecheck, unit tests and Android bundle export.
-- Follow-up commit `a0ce0abef3d6d4f28eb40a6e0739caf893ddf2aba` extends that same integration scenario: a request cannot supply a `user_id` to write as another learner; a learner with all current-version attempts can complete their own lesson, while that learner's attempts do not complete the first learner's lesson. The first CI run `46914932649` caught an outdated final fixture count (the newly added second-learner attempt correctly increased the current-version total from two to three); mobile checks passed, and the API typecheck passed before the test assertion failed. Commit `06b9bbb41c2a5f7b4d467b92827877dea5f5c46a` now asserts one current-version attempt for the first learner and two for the second. Fresh CI for this corrected code and the handover update is pending; neither earlier green CI nor the failed intermediate run validates the latest head.
+- Follow-up commit `a0ce0abef3d6d4f28eb40a6e0739caf893ddf2aba` extends that same integration scenario: a request cannot supply a `user_id` to write as another learner; a learner with all current-version attempts can complete their own lesson, while that learner's attempts do not complete the first learner's lesson. Its first CI run `46914932649` caught an outdated final fixture count (the new second-learner introduction attempt correctly increased the current-version total from two to three). Commit `06b9bbb41c2a5f7b4d467b92827877dea5f5c46a` corrected the assertion to expect one attempt for the first learner and two for the second. CI run `46915154456` passed on exact code head `06b9bbb41c2a5f7b4d467b92827877dea5f5c46a`; both API and mobile jobs passed, including the PostgreSQL integration test, contracts checks, mobile unit tests and Android export. Run `46915185055` also passed both jobs on exact full-tree head `fbacf7ffc9dec8914490fcc5bf43b19cfa66e553` before this final handover-only update.
 - The integration test runs against its own temporary PostgreSQL database, created and dropped by the test, so it cannot interfere with other database integration suites. An initial shared-database run exposed a cross-suite fixture collision; the isolated database resolved it.
-- Latest PR #140 CI run `46811685445` passed on exact head `b0d320a3a6d6a0654b022ff011a6493c32472254`: API typecheck/tests including the PostgreSQL integration test, contracts typecheck/tests, mobile typecheck/unit tests, and Android export.
+- Earlier PR #140 CI run `46811685445` passed on exact head `b0d320a3a6d6a0654b022ff011a6493c32472254`; later privacy and version-scoping refinements are validated by the newer exact-head runs recorded above.
 - PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack. Latest exact-head CI run `46810912592` passed API and mobile jobs on `1dc08978996d2edd7226668352a41afa139d0351`.
 - On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
 - Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
@@ -60,13 +60,15 @@ Last updated: 2026-12-02 (night development continuation)
 - Commits: `740a54a273199df0eb92e08a5c997d787daefaf2` (API guard), `24af7903d7c10f1952eca3388a42d7bec38a3ad2` (regression test), `cb757166075eff0691abba3e5e325f676b768130` (assert authenticated learner, lesson, version and direction scoping in the regression test).
 - PR #134 remains draft and has no submitted review. PR #140 adds database-backed coverage for the learner flow and exact lesson-version scoping; its latest exact-head CI result is recorded above.
 
-## Next implementation priorities
+## Single next implementation step
 
-1. Verify the corrected PR #140 cross-learner ownership/completion integration test on its exact latest head. Then run the learner lesson flow on an Android device/emulator: verify Malayalam script shaping, sequential exercise interactions, history retry after network failure, and screen/audio behaviour. A CI Android bundle export is only a packaging smoke test, not device acceptance.
-2. Keep the lesson integration slice focused: cover authenticated learner ownership, current-version attempt scoping, answer-key secrecy and course completion without allowing another learner's attempts to count. The new spoofed-owner and cross-account completion assertions are in the pending follow-up commit.
-3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
-4. Continue Gabroo conversation integration only with approved curriculum context; keep the provider adapter replaceable until a model provider and credentials are explicitly approved.
-5. Complete the approved voice path only after explicit voice selection and credentials; validate Malayalam/English playback and speech recognition without storing unnecessary raw audio or transcripts.
+Run the learner lesson flow on a real Android device or emulator and record acceptance evidence for Malayalam script shaping, sequential exercise interactions, history retry after network failure, and screen/audio lifecycle behaviour. The CI Android bundle export is only a packaging smoke test, not device acceptance. This automation environment has no attached Android device/emulator, so device acceptance remains the current execution blocker; do not infer it from CI.
+
+## Blockers and approvals
+
+- Device-level Malayalam/audio acceptance requires an Android device or emulator session.
+- Beginner curriculum remains draft until reviewed by an English educator, fluent Kerala Malayalam editor and learning designer.
+- Model provider, voice, paid API usage, merge and production deployment each require explicit user authorization.
 
 ## Approval and safety gates
 
