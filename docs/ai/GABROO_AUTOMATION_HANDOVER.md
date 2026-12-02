@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02
+Last updated: 2026-12-02 (daily automation run)
 
 ## Current verified state
 
@@ -39,9 +39,17 @@ Last updated: 2026-12-02
 - An intermediate commit exposed a JSX typecheck failure in the new recovery message; the conditional was corrected in the follow-up commit. The previously verified CI run 46713200415 passed on SHA 45461303f6ae5a8210e2f1922322f0a9190a5849. CI for the history-recovery changes is still pending against the latest branch head and must be checked before marking this work validated.
 - Commits: b46f19f (history gating), 62d4d6d (recovery UI correction), aa81084 (lesson state reset), 6c92c79 (stale-response guard).
 
+## Latest server-side exercise sequencing hardening
+
+- PR #134 now enforces the sequential exercise order at the API boundary, not only in the mobile UI. Before grading a later exercise, the API checks that every earlier exercise has a correct attempt for the authenticated learner, the same lesson, the exact current published lesson version and learning direction.
+- A later exercise submitted too early returns HTTP 409 with `PREVIOUS_EXERCISE_INCOMPLETE`; no attempt is written. Malformed learner-safe lesson content and duplicate exercise IDs fail closed rather than creating ambiguous ordering.
+- Added an API route regression test proving a later exercise is blocked before the earlier answer is correct and becomes available after a prior correct attempt is recorded.
+- Commits: `740a54a273199df0eb92e08a5c997d787daefaf2` (API guard), `24af7903d7c10f1952eca3388a42d7bec38a3ad2` (regression test).
+- PR #134 exact current head: `24af7903d7c10f1952eca3388a42d7bec38a3ad2`. API and mobile checks are running against this exact SHA; do not mark this change validated until both conclude successfully.
+
 ## Next implementation priorities
 
-1. Verify the sequential exercise player, exercise-history retry/failure behavior and independent progress loading/retry states with device-level acceptance checks; then verify the learner lesson vertical slice end to end: published lesson retrieval, answer submission, learner-private attempt history, feedback and exercise-gated completion; add missing UI/API tests.
+1. After PR #134 CI completes on the exact head above, add a Postgres-backed integration test for sequential answer enforcement and exact published-version/learner scoping across answer submission, attempt history and exercise-gated completion; then run the learner lesson flow on an Android device/emulator.
 2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
 4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
