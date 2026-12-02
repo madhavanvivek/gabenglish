@@ -263,6 +263,24 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const learnerContent=projectLearnerLessonContent(lesson.content);
+  if(!learnerContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const exercises=learnerContent.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
+  const exerciseIds=exercises.map(block=>block.id);
+  if(new Set(exerciseIds).size!==exerciseIds.length)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const exerciseIndex=exerciseIds.indexOf(exerciseId);
+  if(exerciseIndex<0)return failure(reply,request.id,404,"EXERCISE_NOT_FOUND","This exercise is not part of the published lesson.");
+  const previousExerciseIds=exerciseIds.slice(0,exerciseIndex);
+  if(previousExerciseIds.length>0){
+   const completed=await pool.query<{completed:number}>(
+    `SELECT COUNT(DISTINCT exercise_id)::int AS completed
+     FROM learner_exercise_attempts
+     WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+      AND learning_direction=$4 AND exercise_id=ANY($5::text[]) AND is_correct=true`,
+    [learner.id,id,lesson.version_id,lesson.learning_direction,previousExerciseIds]
+   );
+   if((completed.rows[0]?.completed??0)<previousExerciseIds.length)return failure(reply,request.id,409,"PREVIOUS_EXERCISE_INCOMPLETE","Complete the earlier lesson exercises correctly before moving to this one.");
+  }
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);
