@@ -267,6 +267,43 @@ describe("API foundation",()=>{
  });
 
 
+ it("grades a published lesson exercise server-side and stores learner-owned attempts without returning answer keys",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const courseId="00000000-0000-4000-8000-000000000010";
+  const versionId="00000000-0000-4000-8000-000000000021";
+  const writes:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const authoredContent={schema_version:1,blocks:[{
+   type:"exercise",id:"hello",instruction:"Answer the prompt",prompt:"Say hello",
+   response_type:"text",accepted_answers:["Hello","Hi there"],
+   correct_feedback:"Well done.",incorrect_feedback:"Try once more."
+  }]};
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
+   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const correct=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/hello/attempts",headers,payload:{response:"  HELLO!!! "}});
+   expect(correct.statusCode).toBe(200);
+   expect(correct.json()).toEqual({lesson_id:lessonId,exercise_id:"hello",result:{correct:true,feedback:"Well done."}});
+   expect(JSON.stringify(correct.json())).not.toContain("accepted_answers");
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","hello","HELLO!!!",true,"Well done."]);
+
+   const incorrect=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/hello/attempts",headers,payload:{response:"Goodbye"}});
+   expect(incorrect.statusCode).toBe(200);
+   expect(incorrect.json().result).toEqual({correct:false,feedback:"Try once more."});
+   expect(writes).toHaveLength(2);
+   expect(writes[1]?.values?.[0]).toBe(learnerId);
+   expect(writes[1]?.values?.[7]).toBe(false);
+  }finally{await app.close();}
+ });
+
  it("returns only the authenticated learner's attempts for the current published lesson version",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
@@ -513,5 +550,134 @@ describe("API foundation",()=>{
    expect(free.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
   }finally{await app.close();}
  });
+
+
+ it("requires every published lesson exercise to have a correct attempt before completion",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const versionId="00000000-0000-4000-8000-000000000021";
+  let completedExerciseCount=0;
+  const clientQueries:string[]=[];
+  const client={query:async(sql:string)=>{
+   clientQueries.push(sql);
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
+    return {rows:[{course_id:"00000000-0000-4000-8000-000000000010",direction:"ml_to_en",version_id:versionId,content:{schema_version:1,blocks:[
+     {type:"text",body:"Practise the greeting."},
+     {type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"Say hello",response_type:"single_choice",options:[{id:"hello",label:"Hello"},{id:"bye",label:"Goodbye"}]}
+    ]}}]};
+   }
+   if(sql.includes("COUNT(DISTINCT exercise_id)"))return {rows:[{completed:completedExerciseCount}]};
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"completed",progress_percent:"100",updated_at:new Date("2026-12-01T12:00:00Z")}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"100.00",total:1,started:1,completed:1}]};
+   return {rows:[]};
+  },release:()=>{}};
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   return {rows:[]};
+  },connect:async()=>client} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const blocked=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers,payload:{progress_percent:100}});
+   expect(blocked.statusCode).toBe(409);
+   expect(blocked.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
+   expect(clientQueries).toContain("ROLLBACK");
+   expect(clientQueries.some(sql=>sql.includes("INSERT INTO learner_lesson_progress"))).toBe(false);
+
+   completedExerciseCount=1;
+   clientQueries.length=0;
+   const completed=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers,payload:{progress_percent:100}});
+   expect(completed.statusCode).toBe(200);
+   expect(completed.json().progress).toMatchObject({status:"completed",progress_percent:100});
+   expect(clientQueries.some(sql=>sql.includes("COUNT(DISTINCT exercise_id)"))).toBe(true);
+   expect(clientQueries.some(sql=>sql.includes("INSERT INTO learner_lesson_progress"))).toBe(true);
+   expect(clientQueries).toContain("COMMIT");
+  }finally{await app.close();}
+ });
+
+
+ it("reopens stored course progress when the current published lesson set is no longer complete",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const courseId="00000000-0000-4000-8000-000000000010";
+  const queries:Array<{sql:string;values?:unknown[]}>= [];
+  const client={query:async(sql:string,values?:unknown[])=>{
+   queries.push({sql,values});
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
+    return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"new-version-2",content:{schema_version:1,blocks:[{type:"text",body:"A refreshed lesson."}]}}]};
+   }
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"50",updated_at:new Date("2026-12-01T12:00:00Z")}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"50.00",total:2,started:1,completed:1}]};
+   return {rows:[]};
+  },release:()=>{}};
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   return {rows:[]};
+  },connect:async()=>client} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{progress_percent:50}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json().course_progress).toMatchObject({progress_percent:50,completed_lessons:1,total_started_lessons:1});
+   const courseWrite=queries.find(query=>query.sql.includes("INSERT INTO learner_course_progress"));
+   expect(courseWrite).toBeDefined();
+   expect(courseWrite?.values).toEqual([learnerId,courseId,"ml_to_en","in_progress",50]);
+   expect(courseWrite?.sql).toContain("status=EXCLUDED.status");
+   expect(courseWrite?.sql).toContain("progress_percent=EXCLUDED.progress_percent");
+   expect(courseWrite?.sql).toContain("ELSE NULL END");
+   expect(courseWrite?.sql).not.toContain("learner_course_progress.status='completed' THEN 'completed'");
+   expect(queries.some(query=>query.sql==="COMMIT")).toBe(true);
+  }finally{await app.close();}
+ });
+
+ it("rejects later lesson exercises until every earlier exercise is passed",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const courseId="00000000-0000-4000-8000-000000000010";
+  const versionId="00000000-0000-4000-8000-000000000021";
+  let completedExerciseCount=0;
+  const writes:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const sequenceQueries:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const authoredContent={schema_version:1,blocks:[
+   {type:"text",body:"Start with a greeting."},
+   {type:"exercise",id:"greeting",instruction:"Say hello",prompt:"Greet a friend",response_type:"text",accepted_answers:["Hello"]},
+   {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say your name",response_type:"text",accepted_answers:["I am Sam","I'm Sam"]}
+  ]};
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
+   if(sql.includes("COUNT(DISTINCT exercise_id)")){sequenceQueries.push({sql,values});return {rows:[{completed:completedExerciseCount}]};}
+   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const blocked=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}});
+   expect(blocked.statusCode).toBe(409);
+   expect(blocked.json().error.code).toBe("PREVIOUS_EXERCISE_INCOMPLETE");
+   expect(writes).toHaveLength(0);
+   expect(sequenceQueries[0]?.values).toEqual([learnerId,lessonId,versionId,"ml_to_en",["greeting"]]);
+   expect(sequenceQueries[0]?.sql).toContain("user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3");
+   expect(sequenceQueries[0]?.sql).toContain("learning_direction=$4");
+
+   completedExerciseCount=1;
+   const allowed=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}});
+   expect(allowed.statusCode).toBe(200);
+   expect(allowed.json().result).toMatchObject({correct:true});
+   expect(sequenceQueries).toHaveLength(2);
+   expect(sequenceQueries[1]?.values).toEqual([learnerId,lessonId,versionId,"ml_to_en",["greeting"]]);
+   expect(writes).toHaveLength(1);
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct."]);
+   expect(writes[0]?.sql).toContain("INSERT INTO learner_exercise_attempts");
+  }finally{await app.close();}
+ });
+
 
 });

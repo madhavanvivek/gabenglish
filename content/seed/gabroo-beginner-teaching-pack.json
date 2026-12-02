@@ -107,8 +107,19 @@
           "Produces one meaningful sentence about themselves."
         ]
       },
-      "accepted_alternatives": [],
-      "common_errors": [],
+      "accepted_alternatives": [
+        "I'm ...",
+        "I am ...",
+        "She's ...",
+        "She is ...",
+        "They're ...",
+        "They are ..."
+      ],
+      "common_errors": [
+        "Using is with I (for example, “I is ready”); model “I am ready.”",
+        "Using are with he or she (for example, “She are happy”); model “She is happy.”",
+        "Using am with they (for example, “They am here”); model “They are here.”"
+      ],
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
@@ -218,8 +229,19 @@
           "Responds with a relevant short answer."
         ]
       },
-      "accepted_alternatives": [],
-      "common_errors": [],
+      "accepted_alternatives": [
+        "Are you ...?",
+        "What is your name?",
+        "What's your name?",
+        "Where are you from?",
+        "Where do you come from?",
+        "How are you today?"
+      ],
+      "common_errors": [
+        "Leaving out the be verb (for example, “What your name?”); model “What is your name?”",
+        "Keeping statement word order in a standard information question (for example, “Where she is from?”); model “Where is she from?”",
+        "Using a short answer that repeats the subject incorrectly (for example, “Yes, I are”); model “Yes, I am.”"
+      ],
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
@@ -324,8 +346,19 @@
           "Explains that the first sound determines the choice."
         ]
       },
-      "accepted_alternatives": [],
-      "common_errors": [],
+      "accepted_alternatives": [
+        "a book",
+        "an apple",
+        "a university",
+        "an hour",
+        "a useful idea",
+        "an umbrella"
+      ],
+      "common_errors": [
+        "Choosing an only because a word begins with a vowel letter (for example, “an university”); listen for the initial /juː/ sound and use “a university.”",
+        "Choosing a before a vowel sound (for example, “a apple”); model “an apple.”",
+        "Leaving out a or an before a singular countable noun when the sentence requires it; model the complete phrase rather than correcting without context."
+      ],
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
@@ -422,8 +455,20 @@
           "Learner asks or answers one follow-up question."
         ]
       },
-      "accepted_alternatives": [],
-      "common_errors": [],
+      "accepted_alternatives": [
+        "I'm ...",
+        "I am ...",
+        "My name is ...",
+        "I'm from ...",
+        "I am from ...",
+        "I come from ...",
+        "I'm originally from ..."
+      ],
+      "common_errors": [
+        "Using “Myself ...” as the whole introduction; offer “I'm ...” or “My name is ...” as natural alternatives without shaming the learner.",
+        "Confusing origin with current residence (for example, “I'm from Kozhikode” versus “I live in Kozhikode”); ask which meaning the learner intends.",
+        "Giving only a name when the conversation asks where the learner is from; prompt gently with “I'm from ...”."
+      ],
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
@@ -546,8 +591,18 @@
           "Responds to one follow-up question."
         ]
       },
-      "accepted_alternatives": [],
-      "common_errors": [],
+      "accepted_alternatives": [
+        "I usually wake up at ...",
+        "I wake up every day at ...",
+        "In the morning, I ...",
+        "I go to work by ...",
+        "I study in the evening."
+      ],
+      "common_errors": [
+        "Omitting -s with he, she or it (for example, “She go to work”); model “She goes to work.”",
+        "Adding -s after I, you, we or they (for example, “I wakes up early”); model “I wake up early.”",
+        "Using “am” before a simple-present main verb without a progressive form (for example, “I am wake up at six”); model “I wake up at six.”"
+      ],
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [

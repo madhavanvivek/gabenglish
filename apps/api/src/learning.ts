@@ -163,8 +163,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
-   const current=await client.query<{course_id:string;direction:Direction;version_id:string}>(
-    `SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id
+   const current=await client.query<{course_id:string;direction:Direction;version_id:string;content:unknown}>(
+    `SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content
      FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -175,6 +175,26 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    );
    const lesson=current.rows[0];
    if(!lesson){await client.query("ROLLBACK");return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");}
+   if(percent===100){
+    const safeContent=projectLearnerLessonContent(lesson.content);
+    if(!safeContent){await client.query("ROLLBACK");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
+    const requiredExerciseIds=[...new Set(safeContent.blocks
+     .filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise")
+     .map(block=>block.id))];
+    if(requiredExerciseIds.length>0){
+     const completed=await client.query<{completed:number}>(
+      `SELECT COUNT(DISTINCT exercise_id)::int AS completed
+       FROM learner_exercise_attempts
+       WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+        AND learning_direction=$4 AND exercise_id=ANY($5::text[]) AND is_correct=true`,
+      [learner.id,id,lesson.version_id,lesson.direction,requiredExerciseIds]
+     );
+     if((completed.rows[0]?.completed??0)<requiredExerciseIds.length){
+      await client.query("ROLLBACK");
+      return failure(reply,request.id,409,"LESSON_EXERCISES_INCOMPLETE","Complete each lesson exercise correctly before marking this lesson complete.");
+     }
+    }
+   }
    const status=percent===100?"completed":percent>0?"in_progress":"not_started";
    const saved=await client.query<{status:string;progress_percent:string;updated_at:Date}>(
     `INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at,completed_at)
@@ -187,9 +207,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      RETURNING status,progress_percent::text,updated_at`,
     [learner.id,lesson.course_id,id,lesson.version_id,lesson.direction,status,percent]
    );
-   const aggregate=await client.query<{average:string;total:number;completed:number}>(
+   const aggregate=await client.query<{average:string;total:number;started:number;completed:number}>(
     `SELECT COALESCE(AVG(COALESCE(p.progress_percent,0)),0)::numeric(5,2)::text AS average,
-      COUNT(l.id)::int AS total,COUNT(*) FILTER(WHERE p.status='completed')::int AS completed
+      COUNT(l.id)::int AS total,
+      COUNT(*) FILTER(WHERE p.status IN ('in_progress','completed'))::int AS started,
+      COUNT(*) FILTER(WHERE p.status='completed')::int AS completed
      FROM lessons l JOIN modules m ON m.id=l.module_id
      JOIN courses c ON c.id=m.course_id
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
@@ -204,14 +226,16 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     `INSERT INTO learner_course_progress(user_id,course_id,learning_direction,status,progress_percent,started_at,completed_at)
      VALUES($1,$2,$3,$4,$5,now(),CASE WHEN $4='completed' THEN now() ELSE NULL END)
      ON CONFLICT(user_id,course_id,learning_direction)
-     DO UPDATE SET status=CASE WHEN learner_course_progress.status='completed' THEN 'completed' ELSE EXCLUDED.status END,
-      progress_percent=CASE WHEN learner_course_progress.status='completed' THEN 100 ELSE EXCLUDED.progress_percent END,
+     DO UPDATE SET status=EXCLUDED.status,
+      progress_percent=EXCLUDED.progress_percent,
       started_at=COALESCE(learner_course_progress.started_at,EXCLUDED.started_at),
-      completed_at=COALESCE(learner_course_progress.completed_at,EXCLUDED.completed_at),updated_at=now()`,
+      completed_at=CASE WHEN EXCLUDED.status='completed'
+        THEN COALESCE(learner_course_progress.completed_at,EXCLUDED.completed_at)
+        ELSE NULL END,updated_at=now()`,
     [learner.id,lesson.course_id,lesson.direction,aggregate.rows[0]!.total>0&&aggregate.rows[0]!.completed===aggregate.rows[0]!.total?"completed":aggregate.rows[0]!.completed===0&&Number(aggregate.rows[0]!.average)===0?"not_started":"in_progress",Number(aggregate.rows[0]!.average)]
    );
    await client.query("COMMIT");
-   return {lesson_id:id,learning_direction:lesson.direction,progress:{status:saved.rows[0]!.status,progress_percent:Number(saved.rows[0]!.progress_percent),updated_at:saved.rows[0]!.updated_at},course_progress:{progress_percent:Number(aggregate.rows[0]!.average),completed_lessons:aggregate.rows[0]!.completed,total_started_lessons:aggregate.rows[0]!.total}};
+   return {lesson_id:id,learning_direction:lesson.direction,progress:{status:saved.rows[0]!.status,progress_percent:Number(saved.rows[0]!.progress_percent),updated_at:saved.rows[0]!.updated_at},course_progress:{progress_percent:Number(aggregate.rows[0]!.average),completed_lessons:aggregate.rows[0]!.completed,total_started_lessons:aggregate.rows[0]!.started}};
   }catch(error){
    await client.query("ROLLBACK").catch(()=>undefined);
    request.log.error({request_id:request.id},"Lesson progress save failed");
@@ -239,6 +263,24 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const learnerContent=projectLearnerLessonContent(lesson.content);
+  if(!learnerContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const exercises=learnerContent.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
+  const exerciseIds=exercises.map(block=>block.id);
+  if(new Set(exerciseIds).size!==exerciseIds.length)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const exerciseIndex=exerciseIds.indexOf(exerciseId);
+  if(exerciseIndex<0)return failure(reply,request.id,404,"EXERCISE_NOT_FOUND","This exercise is not part of the published lesson.");
+  const previousExerciseIds=exerciseIds.slice(0,exerciseIndex);
+  if(previousExerciseIds.length>0){
+   const completed=await pool.query<{completed:number}>(
+    `SELECT COUNT(DISTINCT exercise_id)::int AS completed
+     FROM learner_exercise_attempts
+     WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+      AND learning_direction=$4 AND exercise_id=ANY($5::text[]) AND is_correct=true`,
+    [learner.id,id,lesson.version_id,lesson.learning_direction,previousExerciseIds]
+   );
+   if((completed.rows[0]?.completed??0)<previousExerciseIds.length)return failure(reply,request.id,409,"PREVIOUS_EXERCISE_INCOMPLETE","Complete the earlier lesson exercises correctly before moving to this one.");
+  }
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);

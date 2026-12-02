@@ -20,12 +20,12 @@ export const authoredExerciseSchema=z.union([authoredChoiceExerciseSchema,author
 export type AuthoredExercise=z.infer<typeof authoredExerciseSchema>;
 
 function normaliseTextAnswer(value:string):string{
- return value.normalize("NFKC").trim().toLowerCase().replace(/\s+/gu," ");
+ return value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
 }
 
-export function evaluateAuthoredExercise(input:unknown,response:string):{correct:boolean;feedback:string}|null{
+export function evaluateAuthoredExercise(input:unknown,response:unknown):{correct:boolean;feedback:string}|null{
  const parsed=authoredExerciseSchema.safeParse(input);
- if(!parsed.success)return null;
+ if(!parsed.success||typeof response!=="string")return null;
  const exercise=parsed.data;
  const submitted=response.trim();
  if(!submitted||submitted.length>2000)return null;
