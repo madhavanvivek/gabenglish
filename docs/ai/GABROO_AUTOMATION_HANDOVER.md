@@ -43,7 +43,7 @@ Last updated: 2026-12-02 (daily automation run)
 
 - Default branch `main`: `51fcacb9aa898c1b3a8c2d802ff9328ca200a9e8`; active learner foundation is still developed on `foundation/app-skeleton` (`a9d6f80671ef5ce65643fb39846a2040f9894483`), not directly on `main`.
 - Core curriculum stack: PR #130 `feat/gabroo-beginner-teaching-pack` at `0b5520ff6d4687140cc21ef0596d7a6e5357eeef` (base `foundation/app-skeleton`); PR #131 `foundation/gabroo-approved-curriculum-context` at `fef48298ca49cec6c45f9f0f944650bc80fbfa01` (base PR #130); PR #134 `foundation/gabroo-beginner-correction-guidance-v2` builds on PR #131.
-- PR #131 API and mobile checks passed on exact head `fef48298ca49cec6c45f9f0f944650bc80fbfa01`. PR #130 is content-only and has no check runs. PR #134 CI run `46810613260` passed both API and mobile jobs on exact head `bedee054589cefa9b4ae3d63bdaa653e45cdfc1b` after the server sequencing guard, scoped regression assertions and handover update. Re-check CI if another commit is pushed.
+- PR #131 API and mobile checks passed on exact head `fef48298ca49cec6c45f9f0f944650bc80fbfa01`. PR #130 is content-only and has no check runs. PR #134 CI run `46810766142` passed both API and mobile jobs on exact head `f417000b7752c42dea3f4342789f6a941c3a614f`. API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle export all completed successfully. This handover status refresh is a subsequent documentation-only commit; re-check the new branch tip before relying on branch-wide CI.
 - Provider evaluation stack: PR #135 `aef5d6f34a7dcef9c1e9547311e87efa6da72d9f`, #136 `c6103bd8fc6d38ab8b2182638e410a51fe2a6928`, #137 `1095e5bf29809a330b5ca2c28f65827b282c3282`, #138 `5e47b2c2c185148343ee6e9f9033caf1b0557c43`, #139 `ffc5f44a860e9e90667afa894ec2d2b92fa85f54`; API and mobile checks passed on each listed exact head.
 - These recent PRs remain open drafts; no submitted reviews were found for #130, #131, #134, #136–#139. No merge or deployment was performed. The PR stacks are intentionally left intact pending review rather than merged automatically.
 
@@ -53,7 +53,7 @@ Last updated: 2026-12-02 (daily automation run)
 - A later exercise submitted too early returns HTTP 409 with `PREVIOUS_EXERCISE_INCOMPLETE`; no attempt is written. Malformed learner-safe lesson content and duplicate exercise IDs fail closed rather than creating ambiguous ordering.
 - Added an API route regression test proving a later exercise is blocked before the earlier answer is correct and becomes available after a prior correct attempt is recorded.
 - Commits: `740a54a273199df0eb92e08a5c997d787daefaf2` (API guard), `24af7903d7c10f1952eca3388a42d7bec38a3ad2` (regression test), `cb757166075eff0691abba3e5e325f676b768130` (assert authenticated learner, lesson, version and direction scoping in the regression test).
-- PR #134 remains draft and has no submitted review. The verified CI result above covers the exact code/test/handover head; never reuse it for a later commit.
+- PR #134 remains draft and has no submitted review. The verified CI result above covers the exact code/test/handover head `f417000b7752c42dea3f4342789f6a941c3a614f`; never reuse it for a later commit.
 
 ## Next implementation priorities
 
