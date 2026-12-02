@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02 (daily automation run)
+Last updated: 2026-12-02 (development continuation)
 
 ## Current verified state
 
@@ -13,13 +13,16 @@ Last updated: 2026-12-02 (daily automation run)
 ## Recent work
 
 - PR #138 adds learner-trust evaluation cases for a learner challenging a correction and a learner expressing frustration. CI run 46702898037 passed API and mobile jobs.
-- PR #139 hardens evaluation scoring against malformed payloads, unknown dimensions, invalid policy flags and duplicate case IDs. Latest CI run 46705653403 passed API and mobile jobs.
-- PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack.
+- PR #139 hardens evaluation scoring against malformed payloads, unknown dimensions, invalid policy flags and duplicate case IDs. CI run `46705653403` passed API and mobile jobs.
+- PR #140 adds a real PostgreSQL-backed learner lesson integration flow: migration bootstrapping, published lesson projection without answer keys, server-side sequential grading, learner-owned attempt history, exercise-gated completion, and course progress. It also publishes a second lesson version and verifies old attempts do not unlock the new version.
+- The integration test runs against its own temporary PostgreSQL database, created and dropped by the test, so it cannot interfere with other database integration suites. An initial shared-database run exposed a cross-suite fixture collision; the isolated database resolved it.
+- Latest PR #140 CI run `46811685445` passed on exact head `b0d320a3a6d6a0654b022ff011a6493c32472254`: API typecheck/tests including the PostgreSQL integration test, contracts typecheck/tests, mobile typecheck/unit tests, and Android export.
+- PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack. Latest exact-head CI run `46810912592` passed API and mobile jobs on `1dc08978996d2edd7226668352a41afa139d0351`.
 - On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
 - Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
 - Lesson completion is now guarded server-side: marking a published lesson 100% requires at least one correct attempt for every authored exercise in that exact lesson version and learning direction. Incomplete exercise sets return `LESSON_EXERCISES_INCOMPLETE` without writing completion progress.
 - Course progress now recomputes from the current published lesson-version set instead of preserving a stale `completed` flag forever. If a newly published version makes the course incomplete again, stored status and percentage can move back to `in_progress`, and `completed_at` is cleared. The progress response's `total_started_lessons` now counts lessons actually started or completed, not every published lesson.
-- Added an API regression test for blocked completion before correct attempts and successful completion after all exercises are passed. Commit: `461bd5e9377e979c4eb3faa4e6d68e0dfdaaa307`; CI run `46710982166` is in progress for this exact head.
+- Added an API regression test for blocked completion before correct attempts and successful completion after all exercises are passed. Later exact-head CI for PR #134 passed in run `46810912592` on `1dc08978996d2edd7226668352a41afa139d0351`.
 
 ## Latest verified UI work
 
@@ -45,7 +48,7 @@ Last updated: 2026-12-02 (daily automation run)
 - Core curriculum stack: PR #130 `feat/gabroo-beginner-teaching-pack` at `0b5520ff6d4687140cc21ef0596d7a6e5357eeef` (base `foundation/app-skeleton`); PR #131 `foundation/gabroo-approved-curriculum-context` at `fef48298ca49cec6c45f9f0f944650bc80fbfa01` (base PR #130); PR #134 `foundation/gabroo-beginner-correction-guidance-v2` builds on PR #131.
 - PR #131 API and mobile checks passed on exact head `fef48298ca49cec6c45f9f0f944650bc80fbfa01`. PR #130 is content-only and has no check runs. PR #134 CI run `46810766142` passed both API and mobile jobs on exact head `f417000b7752c42dea3f4342789f6a941c3a614f`. API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle export all completed successfully. This handover status refresh is a subsequent documentation-only commit; re-check the new branch tip before relying on branch-wide CI.
 - Provider evaluation stack: PR #135 `aef5d6f34a7dcef9c1e9547311e87efa6da72d9f`, #136 `c6103bd8fc6d38ab8b2182638e410a51fe2a6928`, #137 `1095e5bf29809a330b5ca2c28f65827b282c3282`, #138 `5e47b2c2c185148343ee6e9f9033caf1b0557c43`, #139 `ffc5f44a860e9e90667afa894ec2d2b92fa85f54`; API and mobile checks passed on each listed exact head.
-- These recent PRs remain open drafts; no submitted reviews were found for #130, #131, #134, #136–#139. No merge or deployment was performed. The PR stacks are intentionally left intact pending review rather than merged automatically.
+- PRs #130, #131, #134–#140 remain open drafts pending review. No merge or deployment was performed. The PR stacks are intentionally left intact pending review rather than merged automatically.
 
 ## Latest server-side exercise sequencing hardening
 
@@ -53,17 +56,15 @@ Last updated: 2026-12-02 (daily automation run)
 - A later exercise submitted too early returns HTTP 409 with `PREVIOUS_EXERCISE_INCOMPLETE`; no attempt is written. Malformed learner-safe lesson content and duplicate exercise IDs fail closed rather than creating ambiguous ordering.
 - Added an API route regression test proving a later exercise is blocked before the earlier answer is correct and becomes available after a prior correct attempt is recorded.
 - Commits: `740a54a273199df0eb92e08a5c997d787daefaf2` (API guard), `24af7903d7c10f1952eca3388a42d7bec38a3ad2` (regression test), `cb757166075eff0691abba3e5e325f676b768130` (assert authenticated learner, lesson, version and direction scoping in the regression test).
-- PR #134 remains draft and has no submitted review. The verified CI result above covers the exact code/test/handover head `f417000b7752c42dea3f4342789f6a941c3a614f`; never reuse it for a later commit.
+- PR #134 remains draft and has no submitted review. PR #140 adds database-backed coverage for the learner flow and exact lesson-version scoping; its latest exact-head CI result is recorded above.
 
 ## Next implementation priorities
 
-1. Add a Postgres-backed integration test for sequential answer enforcement and exact published-version/learner scoping across answer submission, attempt history and exercise-gated completion; then run the learner lesson flow on an Android device/emulator.
-2. Keep the exercise player one-response-at-a-time and confirm no answer keys or editorial metadata reach the client.
+1. Run the learner lesson flow on an Android device/emulator: verify Malayalam script shaping, sequential exercise interactions, retry after history/network failure, and screen/audio behaviour.
+2. Extend PostgreSQL coverage to prove learner A cannot read learner B's exercise attempts and that course-progress overview reflects a newly published lesson version without inheriting stale completion.
 3. Connect reviewed beginner content to the lesson schema/import path only after English educator, fluent Kerala Malayalam editor and learning-design approval; keep all pending content draft and learner-invisible.
-4. Validate lesson progress aggregation and course completion against current published lesson versions; prevent stale-version attempts or client-supplied owner IDs from inflating progress.
-5. Keep course progress aggregation aligned with the current published lesson-version set, including correct started counts and reset semantics after curriculum updates.
-6. Continue Gabroo conversation integration only with approved curriculum context; keep provider adapter replaceable until a provider and credentials are explicitly approved.
-7. Add device/browser acceptance checks for Malayalam script shaping, audio controls and the beginner lesson flow.
+4. Continue Gabroo conversation integration only with approved curriculum context; keep the provider adapter replaceable until a model provider and credentials are explicitly approved.
+5. Complete the approved voice path only after explicit voice selection and credentials; validate Malayalam/English playback and speech recognition without storing unnecessary raw audio or transcripts.
 
 ## Approval and safety gates
 
