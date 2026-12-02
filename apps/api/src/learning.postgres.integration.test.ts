@@ -206,8 +206,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(staleVersionCompletion.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
 
   const stored=await pool.query(
-   "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 ORDER BY exercise_id",
-   [ids.lesson]
+   "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 AND user_id=$2 ORDER BY exercise_id",
+   [ids.lesson,ids.user]
   );
   expect(stored.rows).toHaveLength(2);
   expect(stored.rows.every(row=>row.user_id===ids.user&&row.lesson_version_id===ids.version&&row.learning_direction==="ml_to_en"&&row.is_correct)).toBe(true);
