@@ -67,7 +67,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   await pool.query(
    "INSERT INTO learning_stages(id,code,name,description,sort_order) VALUES($1,$2,'Integration Stage','Test-only stage',$3)",
-   [ids.stage,"integration-"+suffix,100000+Math.floor(Math.random()*100000000)]
+   [ids.stage,"integration-"+suffix,100000+parseInt(suffix.slice(0,7),16)]
   );
   await pool.query(
    "INSERT INTO courses(id,learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) VALUES($1,$2,$3,'Integration course','Test-only course',0,'published','ml_to_en','ml','en','ml')",
