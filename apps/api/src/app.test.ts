@@ -642,6 +642,7 @@ describe("API foundation",()=>{
   const versionId="00000000-0000-4000-8000-000000000021";
   let completedExerciseCount=0;
   const writes:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const sequenceQueries:Array<{sql:string;values:unknown[]|undefined}>=[];
   const authoredContent={schema_version:1,blocks:[
    {type:"text",body:"Start with a greeting."},
    {type:"exercise",id:"greeting",instruction:"Say hello",prompt:"Greet a friend",response_type:"text",accepted_answers:["Hello"]},
@@ -651,7 +652,7 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
-   if(sql.includes("COUNT(DISTINCT exercise_id)"))return {rows:[{completed:completedExerciseCount}]};
+   if(sql.includes("COUNT(DISTINCT exercise_id)")){sequenceQueries.push({sql,values});return {rows:[{completed:completedExerciseCount}]};}
    if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
   }} as any;
@@ -662,11 +663,16 @@ describe("API foundation",()=>{
    expect(blocked.statusCode).toBe(409);
    expect(blocked.json().error.code).toBe("PREVIOUS_EXERCISE_INCOMPLETE");
    expect(writes).toHaveLength(0);
+   expect(sequenceQueries[0]?.values).toEqual([learnerId,lessonId,versionId,"ml_to_en",["greeting"]]);
+   expect(sequenceQueries[0]?.sql).toContain("user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3");
+   expect(sequenceQueries[0]?.sql).toContain("learning_direction=$4");
 
    completedExerciseCount=1;
    const allowed=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}});
    expect(allowed.statusCode).toBe(200);
    expect(allowed.json().result).toMatchObject({correct:true});
+   expect(sequenceQueries).toHaveLength(2);
+   expect(sequenceQueries[1]?.values).toEqual([learnerId,lessonId,versionId,"ml_to_en",["greeting"]]);
    expect(writes).toHaveLength(1);
    expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct."]);
    expect(writes[0]?.sql).toContain("INSERT INTO learner_exercise_attempts");
