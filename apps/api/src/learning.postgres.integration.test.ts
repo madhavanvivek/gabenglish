@@ -173,13 +173,19 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
 
   const otherLearnerId=randomUUID();
+  const otherSessionId=randomUUID();
+  const otherHeaders={authorization:"Bearer "+accessToken(otherLearnerId,otherSessionId,config.AUTH_TOKEN_SECRET)};
   await pool.query(
    "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
    [otherLearnerId,"other-"+suffix+"@example.test"]
   );
   await pool.query(
-   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','greeting','Hello from another learner',true,'Private to that learner')",
-   [otherLearnerId,ids.course,ids.lesson,ids.version2]
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [otherSessionId,otherLearnerId,"other-session-"+suffix]
+  );
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','greeting','Hello from another learner',true,'Private to that learner'),($5,$2,$3,$4,'ml_to_en','greeting','Hello from the primary learner',true,'Private to the primary learner')",
+   [otherLearnerId,ids.course,ids.lesson,ids.version2,ids.user]
   );
 
   const currentLesson=await app.inject({method:"GET",url:lessonUrl,headers});
@@ -190,8 +196,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
   });
   expect(refreshedHistory.statusCode).toBe(200);
-  expect(refreshedHistory.json().attempts).toHaveLength(0);
+  expect(refreshedHistory.json().attempts).toHaveLength(1);
+  expect(refreshedHistory.json().attempts[0]).toMatchObject({
+   response:"Hello from the primary learner",is_correct:true
+  });
   expect(JSON.stringify(refreshedHistory.json())).not.toContain("Hello from another learner");
+
+  const otherLearnerHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers:otherHeaders
+  });
+  expect(otherLearnerHistory.statusCode).toBe(200);
+  expect(otherLearnerHistory.json().attempts).toHaveLength(1);
+  expect(otherLearnerHistory.json().attempts[0]).toMatchObject({
+   response:"Hello from another learner",is_correct:true
+  });
+  expect(JSON.stringify(otherLearnerHistory.json())).not.toContain("Hello from the primary learner");
 
   const overview=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers});
   expect(overview.statusCode).toBe(200);
