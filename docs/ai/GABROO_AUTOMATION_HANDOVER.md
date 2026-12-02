@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02 (development continuation)
+Last updated: 2026-12-02 (development continuation – CI 46829670908)
 
 ## Current verified state
 
@@ -17,6 +17,7 @@ Last updated: 2026-12-02 (development continuation)
 - PR #140 adds a real PostgreSQL-backed learner lesson integration flow: migration bootstrapping, published lesson projection without answer keys, server-side sequential grading, learner-owned attempt history, exercise-gated completion, and course progress. It verifies old attempts do not unlock a newly published lesson version. CI run `46824934140` passed on exact head `1b33ca97bd02192d9daf9bbd113153323eaae55a`.
 - PR #140 follow-up commit `e77005aad66c3d7effe1bd13e49720b29e40817f` adds two-account history-isolation coverage using independent authenticated sessions and current-version attempts. Each learner's history response must contain only that learner's answer. CI validation for this new head is pending; do not reuse the earlier successful run as evidence for it.
 - CI run `46829211532` on `e77005aad66c3d7effe1bd13e49720b29e40817f` passed mobile typecheck, mobile unit tests and Android export, but API integration tests exposed a fixture issue: the second learner lacked the paid entitlement required by the attempt-history endpoint and received HTTP 403. Commit `8f7ec79c39b326ba4a58403a3b98c7f244eb9568` now provisions a separate valid test-only subscription and entitlement for that learner. Fresh CI run `46829374096` is now running on this corrected exact head; mobile typecheck has passed and mobile tests/API environment setup are still in progress. No earlier result validates it. PR #140 remains open, draft and without submitted reviews; no merge or deployment.
+- A further test assertion refinement in commit `c08973fdda580cfc5f87f890865d0be9c0ae590c` now scopes historical attempt counts to the original lesson version and separately asserts the two current-version attempts. CI run `46829670908` is running on this exact head; both API and mobile jobs have started. No result is available yet.
 - PR #134 expands accepted alternatives and common-error guidance in the draft beginner teaching pack.
 - On the PR #134 branch, exercise text matching now tolerates harmless sentence-final punctuation and rejects non-string runtime responses; regression tests cover both behaviours. The first test run exposed an incomplete fixture missing required lesson fields; the fixture was corrected.
 - Added an API integration test covering a correct and incorrect learner answer, server-side grading, learner-scoped persistence and the absence of answer-key data in the response.
