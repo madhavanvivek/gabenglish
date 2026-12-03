@@ -94,7 +94,7 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.vocabularyReviewContext.reviewedLast7Days).toBe(12);
   expect(policy.vocabularyReviewContext.againLast7Days).toBe(3);
   expect(policy.vocabularyReviewContext.dueWords).toHaveLength(5);
-  expect(policy.responseGuidance.join(" ")).toContain("do not turn every conversation into a quiz");
+  expect(policy.responseGuidance.join(" ")).toContain("without turning every conversation into a quiz");
  });
  it("defaults vocabulary context to empty and clamps invalid counts",()=>{
   const empty=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
