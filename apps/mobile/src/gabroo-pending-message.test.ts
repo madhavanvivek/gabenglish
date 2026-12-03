@@ -21,7 +21,18 @@ describe("Gabroo pending message secure storage",()=>{
   const manifest=JSON.parse(store.get(key)??"{}");
   expect(manifest.format).toBe("gabroo-pending-message-v2");
   expect(manifest.chunks).toBeGreaterThan(1);
-  expect([...store.entries()].filter(([name])=>name.includes(".v2.")).every(([,value])=>value.length<=1000)).toBe(true);
+  expect(manifest.chunks).toBeLessThanOrEqual(64);
+  expect([...store.entries()].filter(([name])=>name.includes(".v2.")).every(([,value])=>new TextEncoder().encode(value).length<=900)).toBe(true);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
+
+ it("keeps multi-byte emoji and Malayalam chunks within the UTF-8 byte budget",async()=>{
+  const message={conversationId:"conversation-123",text:"😀മലയാളം".repeat(900),requestId};
+  await savePendingGabrooMessage(key,message);
+  const chunks=[...store.entries()].filter(([name])=>name.includes(".v2.")).map(([,value])=>value);
+  expect(chunks.length).toBeGreaterThan(1);
+  expect(chunks.every(value=>new TextEncoder().encode(value).length<=900)).toBe(true);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
