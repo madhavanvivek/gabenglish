@@ -215,3 +215,16 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Check completion of run `47076351703` (especially API) and verify the CI run triggered by `5cbee4db9b871a7bf9060af26eeebe2885b0620b`. Continue focused accessibility review and preserve real Android/emulator acceptance as a separate release gate.
+
+
+### Automation continuation — 2026-12-03 (catalogue loading and recovery)
+
+- Verified CI run `47076515624` passed both API and mobile jobs on exact head `5cbee4db9b871a7bf9060af26eeebe2885b0620b`.
+- Continued learning-path review and found the Malayalam catalogue screen rendered its empty/planned-curriculum state before the initial catalogue request had completed. This could briefly imply no published lessons existed while the request was still loading.
+- The screen also surfaced raw transport/server error text and had no retry action.
+- Fixed with explicit loading, generic connection-safe error messaging and an accessible retry control. Catalogue requests use a request generation guard so a stale retry response cannot overwrite a newer request or update state after the screen is unmounted.
+- Committed as `3e352f27901a3dd8140a9ab380a6a459d04572c7` on the same PR #140 branch.
+- PR #140 remains open/draft/unmerged. The latest commit requires its own fresh API/mobile CI validation. No deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
+
+#### Next implementation step
+- Verify CI for exact head `3e352f27901a3dd8140a9ab380a6a459d04572c7`. If green, continue targeted review of learner loading/error recovery and accessibility. Android device/emulator acceptance remains a separate release gate.
