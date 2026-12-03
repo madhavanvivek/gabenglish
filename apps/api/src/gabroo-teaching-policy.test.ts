@@ -259,4 +259,30 @@ describe("Gabroo teaching policy",()=>{
   expect(bounded.exercisePracticeContext).toEqual({attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:null,hintLevel:1});
  });
 
+ it("gives English learners a concise correction pattern with Malayalam explanation",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("corrected natural English sentence");
+  expect(guidance).toContain("explain one key reason briefly in Malayalam");
+  expect(guidance).toContain("Preserve the learner's meaning");
+  expect(guidance).toContain("Do not rewrite every sentence");
+ });
+ it("gives Malayalam learners script-first corrections with English explanation",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("corrected Malayalam sentence in Malayalam script");
+  expect(guidance).toContain("explain one key reason briefly in English");
+  expect(guidance).toContain("Preserve the learner's meaning");
+  expect(guidance).toContain("Do not invent romanisation");
+ });
+ it("keeps the correction language aligned with the target language across modes",()=>{
+  const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
+  for(const mode of modes){
+   const english=buildGabrooTeachingPolicy({mode,supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en"});
+   expect(english.responseGuidance.join(" ")).toContain("corrected natural English sentence");
+   const malayalam=buildGabrooTeachingPolicy({mode,supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml"});
+   expect(malayalam.responseGuidance.join(" ")).toContain("corrected Malayalam sentence in Malayalam script");
+  }
+ });
+
 });
