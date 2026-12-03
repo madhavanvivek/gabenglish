@@ -14,7 +14,7 @@ export type GabrooTeachingPolicy={
   learnerMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;
   vocabularyReviewContext:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};
   lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};
-  exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;hintLevel:0|1|2};
+  exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2};
 };
 
 const policyByMode:Record<GabrooConversationMode,Omit<GabrooTeachingPolicy,"mode"|"supportLanguage"|"learningDirection"|"targetLanguage"|"addressPolicy"|"stageGuidance"|"learnerContext"|"learnerMemory"|"vocabularyReviewContext"|"lessonContext"|"exercisePracticeContext">>={
@@ -27,7 +27,7 @@ const policyByMode:Record<GabrooConversationMode,Omit<GabrooTeachingPolicy,"mode
   confidence_practice:{correction:"gentle",primaryGoal:"build_confidence",responseGuidance:["Make participation feel safe and achievable.","Praise specific communication successes without exaggeration.","Choose easy next steps and avoid correcting every mistake."]}
 };
 
-export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection?:"ml_to_en"|"en_to_ml";targetLanguage?:"ml"|"en";stage?:1|2|3|4|5;preferredName?:string|null;learningGoal?:string|null;profileCorrectionPreference?:"gentle"|"balanced"|"detailed";learnerMemory?:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;vocabularyReviewContext?:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};lessonContext?:Array<{title:string}>;currentExerciseId?:string|null;exerciseAttemptContext?:{attemptCount:number;incorrectAttemptCount:number}}):GabrooTeachingPolicy{
+export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection?:"ml_to_en"|"en_to_ml";targetLanguage?:"ml"|"en";stage?:1|2|3|4|5;preferredName?:string|null;learningGoal?:string|null;profileCorrectionPreference?:"gentle"|"balanced"|"detailed";learnerMemory?:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;vocabularyReviewContext?:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};lessonContext?:Array<{title:string}>;currentExerciseId?:string|null;exerciseAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null}}):GabrooTeachingPolicy{
  const selected=policyByMode[input.mode];
  const learningDirection=input.learningDirection??"ml_to_en";
  const targetLanguage=input.targetLanguage??(learningDirection==="ml_to_en"?"en":"ml");
@@ -60,6 +60,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const currentExerciseId=input.currentExerciseId?.trim().slice(0,64)||null;
  const attemptCount=Math.max(0,Math.floor(input.exerciseAttemptContext?.attemptCount??0));
  const incorrectAttemptCount=Math.min(attemptCount,Math.max(0,Math.floor(input.exerciseAttemptContext?.incorrectAttemptCount??0)));
+ const lastAttemptCorrect=input.exerciseAttemptContext?.lastAttemptCorrect??null;
  const hintLevel=(incorrectAttemptCount===0?0:incorrectAttemptCount===1?1:2) as 0|1|2;
  const responseGuidance=[...selected.responseGuidance,
   "Adapt the next question to the learner’s latest answer: if it is brief or hesitant, offer a simple prompt, a useful phrase starter, or one clear choice; if it is detailed, invite one slightly deeper example or reason. Ask only one follow-up question at a time. Treat answer length as conversational context, never as a proficiency score or a reason to assign a learning stage.",
@@ -76,6 +77,8 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  }
  if(currentExerciseId){
   responseGuidance.push("The learner explicitly opened a focused exercise. Invite them to attempt that exercise in their own words first. Do not reveal or guess the correct answer or option. If they are stuck, give one progressive hint that points to the relevant concept without completing the answer; after their attempt, explain the reasoning and offer a corrected example. Be encouraging and distinguish a useful attempt from a verified score: only the lesson exercise checker can record correctness. Keep the learner in this exercise until they ask to move on.");
+  if(lastAttemptCorrect===true)responseGuidance.push("The learner's most recent lesson-checker attempt was correct. Acknowledge that verified success, briefly reinforce the useful pattern, and invite the learner to explain or use it in a fresh sentence. Do not reveal the answer key.");
+  else if(lastAttemptCorrect===false)responseGuidance.push("The learner's most recent lesson-checker attempt was incorrect. Respond to the learner's current question with supportive, specific guidance; do not repeat a generic congratulations or claim the task is complete.");
   if(hintLevel===0)responseGuidance.push("No incorrect lesson-checker attempts are recorded yet. Start with a small clue only if the learner asks; otherwise let them try independently.");
   else if(hintLevel===1)responseGuidance.push("One incorrect attempt is recorded. Give a first-level hint: identify the relevant grammar pattern or meaning, but do not supply the missing word or finished sentence.");
   else responseGuidance.push("Multiple incorrect attempts are recorded. Give a clearer second-level hint: explain the underlying rule in the learner’s support language and offer a parallel example that is not the exercise answer. Break the task into one small step and invite another attempt.");
@@ -111,6 +114,6 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    dueWords
   },
   lessonContext:{available:lessonTitles.length>0,lessonTitles,currentExerciseId},
-  exercisePracticeContext:{attemptCount,incorrectAttemptCount,hintLevel}
+  exercisePracticeContext:{attemptCount,incorrectAttemptCount,lastAttemptCorrect,hintLevel}
  };
 }
