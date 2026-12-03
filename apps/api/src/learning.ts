@@ -388,6 +388,82 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback,...(feedback_category?{feedback_category}:{})}};
  });
 
+ app.post("/api/v1/learning/lessons/:id/exercises/:exerciseId/revision-attempts",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to start a revision session.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to start a revision session.");
+  const params=request.params as {id?:string;exerciseId?:string};
+  const id=params.id??"",exerciseId=params.exerciseId??"";
+  if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This revision exercise link is invalid.");
+  const body=request.body as {response?:unknown}|null;
+  if(!body||typeof body.response!=="string"||!body.response.trim()||body.response.trim().length>2000||Object.keys(body).some(key=>key!=="response"))return failure(reply,request.id,400,"VALIDATION_ERROR","Enter an answer of up to 2,000 characters.");
+  const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;content:unknown}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const lesson=result.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const raw=lesson.content as {blocks?:unknown};
+  const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
+  const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);
+  if(!exercise)return failure(reply,request.id,404,"EXERCISE_NOT_FOUND","This exercise is not part of the published lesson.");
+  const submitted=body.response.trim();
+  const evaluated=evaluateAuthoredExercise(exercise,submitted);
+  if(!evaluated){
+   if(exercise.response_type==="single_choice"&&Array.isArray(exercise.options)){
+    const exists=exercise.options.some(option=>typeof option==="object"&&option!==null&&(option as Record<string,unknown>).id===submitted);
+    if(!exists)return failure(reply,request.id,400,"INVALID_EXERCISE_RESPONSE","Choose one of the available answers.");
+   }
+   return failure(reply,request.id,503,"EXERCISE_NOT_CONFIGURED","This exercise is awaiting a valid answer key or accepted-answer rubric.");
+  }
+  const {correct,feedback,feedback_category}=evaluated;
+  await pool.query(
+   `INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback]
+  );
+  return {lesson_id:id,exercise_id:exerciseId,attempt_mode:"revision",result:{correct,feedback,...(feedback_category?{feedback_category}:{})}};
+ });
+
+ app.get("/api/v1/learning/lessons/:id/exercises/:exerciseId/revision-attempts",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view revision history.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view revision history.");
+  const params=request.params as {id?:string;exerciseId?:string};
+  const id=params.id??"",exerciseId=params.exerciseId??"";
+  if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This revision exercise link is invalid.");
+  const lesson=await pool.query<{version_id:string;learning_direction:Direction;content:unknown}>(
+   `SELECT lv.id AS version_id,c.learning_direction,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const published=lesson.rows[0];
+  if(!published)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const content=published.content as {blocks?:unknown};
+  const blocks=Array.isArray(content?.blocks)?content.blocks:[];
+  const exercise=blocks.find((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).id===exerciseId);
+  if(!exercise)return failure(reply,request.id,404,"EXERCISE_NOT_FOUND","This exercise is not part of the published lesson.");
+  const attempts=await pool.query<{response:string;is_correct:boolean;feedback:string|null;attempted_at:Date}>(
+   `SELECT response,is_correct,feedback,attempted_at FROM learner_revision_attempts
+    WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND learning_direction=$4 AND exercise_id=$5
+    ORDER BY attempted_at DESC,id DESC LIMIT 20`,
+   [learner.id,id,published.version_id,published.learning_direction,exerciseId]
+  );
+  const allowedCategories=new Set(["grammar","vocabulary","spelling","meaning","word_order","other"]);
+  const category=exercise.incorrect_feedback_category;
+  return {lesson_id:id,exercise_id:exerciseId,learning_direction:published.learning_direction,attempt_mode:"revision",
+   attempts:attempts.rows.map(attempt=>({...attempt,...(!attempt.is_correct&&typeof category==="string"&&allowedCategories.has(category)?{feedback_category:category}:{})}))};
+ });
+
  app.get("/api/v1/learning/lessons/:id/exercises/:exerciseId/attempts",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your exercise history.");
