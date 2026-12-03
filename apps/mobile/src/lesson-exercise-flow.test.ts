@@ -14,6 +14,9 @@ describe("lesson exercise sequence",()=>{
  it("advances immediately after a correct current-session result",()=>{
   expect(getLessonExerciseSequence(["one","two"],{}, {one:{correct:true}})).toEqual({completedIds:["one"],activeId:"two"});
  });
+ it("keeps a previously completed exercise complete when a later revision attempt is incorrect",()=>{
+  expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:true},{is_correct:false}]},{one:{correct:false}})).toEqual({completedIds:["one"],activeId:"two"});
+ });
  it("returns no active exercise when all exercises are complete",()=>{
   expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:true}]},{two:{correct:true}})).toEqual({completedIds:["one","two"],activeId:null});
  });
