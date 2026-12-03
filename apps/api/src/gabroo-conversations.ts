@@ -124,6 +124,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
   let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
+  let exerciseFeedbackCategory:string|null=null;
   try{
    await client.query("BEGIN");
    const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}>(
@@ -208,6 +209,22 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
     revisionAttemptContext={attemptCount:revisions.rows[0]?.attempt_count??0,incorrectAttemptCount:revisions.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:revisions.rows[0]?.last_attempt_correct??null};
+    if(exerciseAttemptContext.lastAttemptCorrect===false||revisionAttemptContext.lastAttemptCorrect===false){
+     const authoredFocus=await client.query<{feedback_category:string|null}>(
+      `SELECT exercise.value->>'incorrect_feedback_category' AS feedback_category
+       FROM lesson_versions lv
+       JOIN lessons l ON l.current_published_version_id=lv.id AND l.id=$1
+       CROSS JOIN LATERAL jsonb_array_elements(
+        CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
+       ) AS exercise(value)
+       WHERE lv.status='published' AND lv.learning_direction=$2
+        AND exercise.value->>'type'='exercise' AND exercise.value->>'id'=$3
+       LIMIT 1`,
+      [snapshot.current_lesson_id,snapshot.learning_direction,snapshot.current_exercise_id]
+     );
+     const candidate=authoredFocus.rows[0]?.feedback_category;
+     if(["grammar","vocabulary","spelling","meaning","word_order","other"].includes(candidate??""))exerciseFeedbackCategory=candidate??null;
+    }
    }
    const existing=await client.query<{role:"user"|"assistant";content:string}>(
     "SELECT role,content FROM gabroo_conversation_messages WHERE conversation_id=$1 ORDER BY sequence_number DESC LIMIT 20",[snapshot.id]);
