@@ -1,0 +1,29 @@
+import {describe,it,expect} from "vitest";
+import {getDailySpeakingPrompt} from "./daily-speaking-prompt.js";
+
+describe("daily speaking prompt",()=>{
+ it("returns the same prompt throughout one local calendar day",()=>{
+  const morning=new Date(2026,11,3,8,0);
+  const evening=new Date(2026,11,3,21,30);
+  expect(getDailySpeakingPrompt("ml_to_en",morning)).toEqual(getDailySpeakingPrompt("ml_to_en",evening));
+ });
+ it("rotates prompts across days without randomness",()=>{
+  const first=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3));
+  const next=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,4));
+  expect(first).not.toEqual(next);
+  expect(getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3))).toEqual(first);
+ });
+ it("keeps prompts aligned to the learner's selected direction",()=>{
+  const date=new Date(2026,11,3);
+  const english=getDailySpeakingPrompt("ml_to_en",date);
+  const malayalam=getDailySpeakingPrompt("en_to_ml",date);
+  expect(english.prompt).toContain("ഇംഗ്ലീഷിൽ");
+  expect(malayalam.prompt).toContain("Reply in Malayalam");
+ });
+ it("provides a small practical hint without assigning a proficiency level",()=>{
+  const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3));
+  expect(prompt.title.length).toBeGreaterThan(0);
+  expect(prompt.practiceHint.length).toBeGreaterThan(0);
+  expect(prompt.practiceHint.toLowerCase()).not.toContain("level");
+ });
+});
