@@ -13,7 +13,17 @@ const milestones=[25,50,75,100];
 function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSubmit,busyExercise,onSaveVocabulary,savedVocabulary,savingVocabulary,activeExerciseId,completedExerciseIds,historyLoading,historyError}:{lessonId:string;content:LearnerLessonContent;answers:Record<string,string>;setAnswers:(id:string,value:string)=>void;results:Record<string,{correct:boolean;feedback:string}>;history:Record<string,LearningExerciseAttempt[]>;onSubmit:(id:string)=>void;busyExercise:string|null;onSaveVocabulary:(term:string,meaning:string,example?:string)=>void;savedVocabulary:Record<string,boolean>;savingVocabulary:string|null;activeExerciseId:string|null;completedExerciseIds:string[];historyLoading:boolean;historyError:string}){
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
-   if(block.type==="exercise"&&completedExerciseIds.includes(block.id))return <View key={"block-"+index} style={s.contentBlock}><Text style={s.completedExercise}>✓ {block.prompt} — Completed</Text>{results[block.id]?.feedback?<Text style={s.detail}>{results[block.id].feedback}</Text>:null}<Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id}}} style={s.saveWordText}>Review this exercise with Gabroo →</Link><Text style={s.detail}>Gabroo can use your latest checked attempt to help you reinforce what you learned.</Text></View>;
+   if(block.type==="exercise"&&completedExerciseIds.includes(block.id)){
+    const latestAttempt=history[block.id]?.[0];
+    const feedback=results[block.id]?.feedback??latestAttempt?.feedback;
+    return <View key={"block-"+index} style={s.contentBlock}>
+     <Text style={s.completedExercise}>✓ {block.prompt} — Completed</Text>
+     {latestAttempt?<Text style={s.detail}>Your last answer: {latestAttempt.response}</Text>:null}
+     {feedback?<Text style={s.detail}>{feedback}</Text>:null}
+     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id}}} style={s.saveWordText}>Review this exercise with Gabroo →</Link>
+     <Text style={s.detail}>Gabroo can use your latest checked attempt to help you reinforce what you learned.</Text>
+    </View>;
+   }
    if(block.type==="exercise"&&block.id!==activeExerciseId)return null;
    return <View key={"block-"+index} style={s.contentBlock}>
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text></>:null}
