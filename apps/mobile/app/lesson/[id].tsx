@@ -62,7 +62,7 @@ export default function LessonScreen(){
   if(!id||busy)return;
   const requestId=lessonActionRequestId.current;
   setBusy(true);setMessage("");setError("");
-  try{const result=await saveLearningLessonProgress(id,value);if(!isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))return;setProgress(result.progress.progress_percent);setMessage(value===100?"Lesson marked complete. Your progress is saved.":"Your lesson progress is saved.");}
+  try{const result=await saveLearningLessonProgress(id,value);if(!isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))return;setProgress(result.progress.progress_percent);setData(current=>current?{...current,progress:result.progress}:current);setMessage(value===100?"Lesson marked complete. Your progress is saved.":"Your lesson progress is saved.");}
   catch(e){if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setError(e instanceof Error?e.message:"Could not save your progress.");}
   finally{if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setBusy(false);}
  }
