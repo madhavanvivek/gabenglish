@@ -46,6 +46,7 @@ export default function GabrooScreen(){
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
+ const screenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
  const loadRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
@@ -76,11 +77,17 @@ export default function GabrooScreen(){
   finally{if(requestId===loadRequestId.current)setLoading(false);}
  },[]);
  useFocusEffect(useCallback(()=>{
+  screenFocusedRef.current=true;
   void load();
   return ()=>{
+   screenFocusedRef.current=false;
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
+   setTranscriptionBusy(false);
+   setTranscriptionRecording(false);
+   setRecordingBusy(false);
+   setRecordingActive(false);
    speechRunRef.current+=1;
    void Speech.stop();
    const transcriptionRecording=transcriptionRecordingRef.current;
@@ -222,7 +229,7 @@ export default function GabrooScreen(){
   }catch(reason){
    await discardTranscriptionAudio();
    setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
-  }finally{transcriptionOperationRef.current=false;setTranscriptionBusy(false);if(!appIsActiveRef.current&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
+  }finally{transcriptionOperationRef.current=false;setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
  };
  const stopTranscriptionCapture=async()=>{
   const recording=transcriptionRecordingRef.current;
@@ -329,7 +336,7 @@ export default function GabrooScreen(){
   }finally{
    recordingOperationRef.current=false;
    setRecordingBusy(false);
-   if(!appIsActiveRef.current&&recordingRef.current)void stopAndDiscardLocalCapture();
+   if((!appIsActiveRef.current||!screenFocusedRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
   }
  };
  const stopAndDiscardLocalCapture=async()=>{
@@ -365,12 +372,12 @@ export default function GabrooScreen(){
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
     transcriptionRequestId.current+=1;
+    setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
     if(!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
     else if(transcriptionUriRef.current){
      const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
      void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-     setTranscriptionBusy(false);
      setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
     }
    }
