@@ -316,12 +316,12 @@ integration("PostgreSQL placement session integration",()=>{
   const email="gabroo-paid-"+randomUUID()+"@example.test";
   const otherEmail="gabroo-other-"+randomUUID()+"@example.test";
   let userId:string|undefined,otherUserId:string|undefined,planId:string|undefined,priceId:string|undefined,subscriptionId:string|undefined,paymentId:string|undefined;
-  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[]}}|undefined;
+  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null}}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
   let releaseSameKey!:()=>void;let signalSameKeyStarted!:()=>void;
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
-  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[]}}})=>{
+  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null}}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
@@ -353,13 +353,14 @@ integration("PostgreSQL placement session integration",()=>{
    await pool.query("INSERT INTO courses(id,learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) VALUES($1,$2,$3,'Everyday introductions','Context test course',1,'published','ml_to_en','ml','en','ml')",[lessonCourseId,lessonStageId,"gabroo-context-course-"+randomUUID()]);
    await pool.query("INSERT INTO modules(id,course_id,title,sort_order) VALUES($1,$2,'Introductions',1)",[lessonModuleId,lessonCourseId]);
    await pool.query("INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Introducing yourself',1,'draft')",[lessonId,lessonModuleId,"gabroo-context-"+randomUUID()]);
-   const lessonContent={schema_version:1,blocks:[{type:"text",heading:"Introduce yourself",body:"Use My name is followed by your name."},{type:"vocabulary",items:[{term:"introduce",meaning:"to tell someone who you are"}]}]};
+   const lessonContent={schema_version:1,blocks:[{type:"text",heading:"Introduce yourself",body:"Use My name is followed by your name."},{type:"vocabulary",items:[{term:"introduce",meaning:"to tell someone who you are"}]},{type:"exercise",id:"intro-practice",instruction:"Complete the introduction.",prompt:"My name ___ Anu.",response_type:"text"}]};
    await pool.query("INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",[lessonVersionId,lessonId,lessonContent]);
    await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[lessonId,lessonVersionId]);
    const headers={authorization:"Bearer "+token};
-   const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction",support_language:"ml",current_lesson_id:lessonId}});
+   const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction",support_language:"ml",current_lesson_id:lessonId,current_exercise_id:"intro-practice"}});
    expect(created.statusCode).toBe(201);
    expect(created.json().conversation.current_lesson_id).toBe(lessonId);
+   expect(created.json().conversation.current_exercise_id).toBe("intro-practice");
    const conversationId=created.json().conversation.id as string;
    const changed=await app.inject({method:"PATCH",url:"/api/v1/gabroo/conversations/"+conversationId,headers,payload:{mode:"free_flow"}});
    expect(changed.statusCode).toBe(200);expect(changed.json().conversation.mode).toBe("free_flow");
@@ -381,7 +382,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedPolicy?.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
-   expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"]});
+   expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
    failNextProvider=true;
