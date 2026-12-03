@@ -265,6 +265,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       currentExerciseId:snapshot!.current_exercise_id,
       exerciseAttemptContext,
       revisionAttemptContext,
+      exerciseFeedbackCategory,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext
      })
