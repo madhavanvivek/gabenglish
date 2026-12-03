@@ -9,8 +9,15 @@ describe("authored exercise evaluation",()=>{
  });
  it("checks choice responses without returning the answer key",()=>{
   expect(evaluateAuthoredExercise(choice,"morning")).toEqual({correct:true,feedback:"Exactly right."});
-  expect(evaluateAuthoredExercise(choice,"night")).toEqual({correct:false,feedback:"Try the time-of-day clue."});
+  expect(evaluateAuthoredExercise({...choice,incorrect_feedback_category:"meaning"},"night")).toEqual({correct:false,feedback:"Try the time-of-day clue.",feedback_category:"meaning"});
   expect(evaluateAuthoredExercise(choice,"unknown")).toBeNull();
+ });
+ it("returns educator-authored feedback categories only for incorrect answers",()=>{
+  const exercise={type:"exercise",id:"q1",instruction:"Translate",prompt:"Say hello",response_type:"text",accepted_answers:["Hello"],incorrect_feedback_category:"spelling"};
+  expect(authoredExerciseSchema.safeParse(exercise).success).toBe(true);
+  expect(evaluateAuthoredExercise(exercise,"Hello")).toEqual({correct:true,feedback:"Good work. Your answer is correct."});
+  expect(evaluateAuthoredExercise(exercise,"Helo")).toEqual({correct:false,feedback:"Not quite. Review the lesson and try again.",feedback_category:"spelling"});
+  expect(authoredExerciseSchema.safeParse({...exercise,incorrect_feedback_category:"pronunciation"}).success).toBe(false);
  });
  it("normalises accepted text answers",()=>{
   const exercise={type:"exercise",id:"hello",instruction:"Translate",prompt:"Hello",response_type:"text",accepted_answers:["Hello","Hi there"]};
