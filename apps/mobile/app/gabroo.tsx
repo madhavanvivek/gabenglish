@@ -84,7 +84,7 @@ export default function GabrooScreen(){
      if(saved){
       const valid=typeof saved.conversationId==="string"&&typeof saved.text==="string"&&saved.text.trim().length>0&&typeof saved.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.requestId);
       if(valid&&result.conversations.some(item=>item.id===saved.conversationId)){
-       const restored=await getGabrooConversation(saved.conversationId);
+       const restored=await getGabrooConversation(saved.conversationId as string);
        if(requestId!==loadRequestId.current)return;
        const pending={conversationId:saved.conversationId as string,text:saved.text as string,requestId:saved.requestId as string};
        pendingMessageRequestRef.current=pending;
