@@ -482,3 +482,10 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Gabroo network failures and timeouts now produce explicit connection/retry guidance that reminds the learner the pending message remains securely saved and can be retried with the same request ID.
 - Other authenticated endpoints retain their existing behavior; the timeout is opt-in for message sending.
 - Exact feature head `4979a96772205af258817c6222fa3031a444a19d` passed API and mobile CI in workflow `47083238135`. Mobile typecheck, tests and Android bundle export passed; API typecheck and tests passed.
+
+
+### Automation continuation — mobile message transport regression tests (validation pending)
+
+- Added dedicated mobile API tests for Gabroo message payload/request-ID preservation, the 20-second abort timeout, and offline transport error guidance.
+- Tests use mocked SecureStore and native file-system dependencies; no real learner credentials or provider calls are involved.
+- Latest feature head `7af45e43d4b38a2e876e53124f3ffdf4d750eb33`; CI workflow `47083824422` is running.
