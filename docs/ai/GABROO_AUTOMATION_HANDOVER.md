@@ -499,3 +499,5 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact feature head `201756231e767c94e170cfed16508dede12372b3` passed API and mobile CI in workflow `47084177067`. API typecheck, API tests, contracts tests, mobile typecheck, all mobile tests and Expo Android bundle export passed.
 - The handover-branch CI run `47084005095` separately failed in the pre-existing contracts punctuation test; the exact feature-branch run above passed the contracts suite. Do not confuse the two.
 - PR #140 remains draft/unmerged. No production deployment, physical-device acceptance or paid provider activation.
+
+- Final feature head `49cec22e36d652217731b14367f1646e05eb4db7`, including the new learner-preference assertions, also passed both API and mobile CI in workflow `47084201982`.
