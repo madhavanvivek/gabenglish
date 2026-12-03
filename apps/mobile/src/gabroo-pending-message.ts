@@ -12,12 +12,32 @@ type PendingManifest = {
  chunks:number;
 };
 
-const CHUNK_SIZE=1000;
+const CHUNK_SIZE_BYTES=900;
+const MAX_CHUNKS=64;
+
+function utf8Bytes(character:string){
+ const point=character.codePointAt(0)??0;
+ return point<=0x7f?1:point<=0x7ff?2:point<=0xffff?3:4;
+}
+
+function splitUtf8Chunks(value:string){
+ const chunks:string[]=[];
+ let current="";
+ let bytes=0;
+ for(const character of value){
+  const size=utf8Bytes(character);
+  if(bytes+size>CHUNK_SIZE_BYTES){chunks.push(current);current="";bytes=0;}
+  current+=character;bytes+=size;
+ }
+ if(current)chunks.push(current);
+ if(chunks.length===0||chunks.length>MAX_CHUNKS)throw new Error("Pending Gabroo message exceeds secure storage capacity.");
+ return chunks;
+}
 
 function isManifest(value:unknown):value is PendingManifest{
  if(!value||typeof value!=="object")return false;
  const item=value as Partial<PendingManifest>;
- return item.format==="gabroo-pending-message-v2"&&typeof item.requestId==="string"&&Number.isInteger(item.chunks)&&Number(item.chunks)>0&&Number(item.chunks)<=20;
+ return item.format==="gabroo-pending-message-v2"&&typeof item.requestId==="string"&&Number.isInteger(item.chunks)&&Number(item.chunks)>0&&Number(item.chunks)<=MAX_CHUNKS;
 }
 
 function isPendingMessage(value:unknown):value is PendingGabrooMessage{
@@ -36,7 +56,7 @@ export async function savePendingGabrooMessage(key:string,message:PendingGabrooM
  if(previousRaw){try{previous=JSON.parse(previousRaw) as unknown;}catch{/* replace a damaged previous manifest */}}
  const previousManifest=isManifest(previous)?previous:null;
  const serialized=JSON.stringify(message);
- const chunks=Array.from({length:Math.ceil(serialized.length/CHUNK_SIZE)},(_,index)=>serialized.slice(index*CHUNK_SIZE,(index+1)*CHUNK_SIZE));
+ const chunks=splitUtf8Chunks(serialized);
  for(let index=0;index<chunks.length;index++){
   await SecureStore.setItemAsync(chunkKey(key,message.requestId,index),chunks[index]);
  }
