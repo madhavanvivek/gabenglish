@@ -426,3 +426,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Earlier CI attempts exposed and fixed a narrowed conversation-ID type error and stale direct SecureStore calls in the transcript path. The helper now owns all storage operations.
 - Latest exact PR head `b25c2f168a651b57276ad29fec5941666224dc26`; CI run `47081209640` is in progress. Do not mark validated until both API and mobile jobs pass.
 - No merge, deployment, physical-device acceptance, or paid provider activation.
+
+
+### Validation result — persistent pending-message recovery
+
+- Exact PR head `b25c2f168a651b57276ad29fec5941666224dc26` passed API and mobile CI in workflow `47081209640`.
+- Mobile typecheck, unit tests (including new SecureStore chunking/restore tests), and Expo Android production bundle export passed.
+- API typecheck and tests passed; the existing migration/idempotency integration coverage remains green.
+- The earlier intermediate failures were fixed before this validated head.
+- CI Android bundle export remains a build smoke test, not physical Android device acceptance.
