@@ -6,6 +6,7 @@ import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,get
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
+import {getNextLearningStep} from "../src/next-learning-step";
 
 export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
@@ -92,6 +93,10 @@ export default function ProgressScreen(){
    <Text style={s.cardTitle}>Celebrate the progress you can verify</Text>
    <Text style={s.body}>Milestones are based on completed published lessons and recorded vocabulary reviews — not logins or unverified activity.</Text>
    {getLearningMilestones({completedLessons:learningProgress.summary.completed_lessons,courses:learningProgress.courses.map(course=>({totalLessons:course.total_lessons,completedLessons:course.completed_lessons})),vocabularyReviewsLast7Days:vocabularyStats?.reviewed_last_7_days??0,vocabularyPracticeDaysLast7Days:vocabularyStats?.practice_days_last_7_days??0}).map(item=><View key={item.id} style={s.milestoneRow}><View style={s.milestoneCopy}><Text style={s.milestoneTitle}>{item.title}</Text><Text style={s.milestoneDescription}>{item.description}</Text><Text style={s.milestoneProgress}>{item.progressLabel}</Text></View><Text accessibilityLabel={item.achieved?"Milestone achieved":"Milestone not yet achieved"} style={[s.milestoneMark,item.achieved&&s.milestoneAchieved]}>{item.achieved?"✓":"○"}</Text></View>)}
+  </SurfaceCard>:null}
+  {learningProgress?<SurfaceCard soft>
+   <Eyebrow>YOUR NEXT SMALL STEP</Eyebrow>
+   {(()=>{const step=getNextLearningStep({dueVocabularyCount:vocabularyStats?.due_items??0,nextLesson:nextRecommendation?.recommendation?{id:nextRecommendation.recommendation.lesson.id,title:nextRecommendation.recommendation.lesson.title,kind:nextRecommendation.recommendation.kind}:null});return <><Text style={s.cardTitle}>{step.title}</Text><Text style={s.body}>{step.description}</Text><Link href={step.href} style={s.action}>{step.actionLabel} →</Link></>;})()}
   </SurfaceCard>:null}
   {!!error&&<View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={()=>setRefreshKey(value=>value+1)}><Text style={s.retry}>Try again</Text></Pressable></View>}
   <View style={s.footerCard}><Text style={s.footerTitle}>Build your vocabulary</Text><Text style={s.footerBody}>Review saved words with a spaced repetition schedule that adapts to your answers.</Text><Link href="/vocabulary" style={s.action}>Review vocabulary →</Link></View>
