@@ -25,9 +25,9 @@ export default function RevisionScreen(){
   }finally{setLoading(false);}
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
- async function toggleLesson(lessonId:string){
+ async function toggleLesson(lessonId:string,force=false){
   const requestId=++historyRequestId.current;
-  if(expandedLessonId===lessonId){setExpandedLessonId(null);setHistoryError("");return;}
+  if(expandedLessonId===lessonId&&!force){setExpandedLessonId(null);setHistoryError("");return;}
   setExpandedLessonId(lessonId);setHistoryLoading(true);setHistoryError("");setExerciseHistory({});
   try{
    const detail=await getLearningLesson(lessonId);
@@ -65,7 +65,7 @@ export default function RevisionScreen(){
      </Pressable>
      {expandedLessonId===lesson.id?<View style={s.historyPanel}>
       {historyLoading?<View style={s.historyLoading}><ActivityIndicator size="small" color={colors.primary}/><Text style={s.lessonMeta}>Loading saved attempts…</Text></View>:null}
-      {historyError?<Text style={s.historyError}>{historyError}</Text>:null}
+      {historyError?<View><Text style={s.historyError}>{historyError}</Text><Pressable accessibilityRole="button" onPress={()=>void toggleLesson(lesson.id,true)} style={s.retry}><Text style={s.retryText}>Retry saved history</Text></Pressable></View>:null}
       {!historyLoading&&!historyError?(()=>{
        const exerciseIds=Object.keys(exerciseHistory);
        const summary=getRevisionExerciseSummary(exerciseIds,exerciseHistory);
