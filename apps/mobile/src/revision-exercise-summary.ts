@@ -10,5 +10,5 @@ export function getRevisionExerciseSummary(exerciseIds:string[],history:Revision
   const incorrectCount=attempts.filter(attempt=>!attempt.is_correct).length;
   const latest=attempts[0]!;
   return [{exerciseId,attemptCount:attempts.length,incorrectCount,correctCount:attempts.length-incorrectCount,latestCorrect:latest.is_correct,latestResponse:latest.response,latestFeedback:latest.feedback,lastAttemptedAt:latest.attempted_at}];
- });
+ }).sort((a,b)=>Number(b.incorrectCount>0)-Number(a.incorrectCount>0)||b.incorrectCount-a.incorrectCount||Number(!a.latestCorrect)-Number(!b.latestCorrect));
 }
