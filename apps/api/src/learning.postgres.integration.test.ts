@@ -145,6 +145,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  },30000);
 
  it("sends only approved learner-safe lesson projections to Gabroo and isolates lesson titles from instructions",async()=>{
+  // Keep the ordinary lesson out of this focused provider-boundary fixture.
+  await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.lesson]);
   const created=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations",headers,
    payload:{mode:"topic_practice",current_lesson_id:ids.gabrooLesson,current_exercise_id:"greeting"}
@@ -156,6 +158,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    payload:{message:"Can you give me a hint?",request_id:randomUUID()}
   });
   expect(sent.statusCode).toBe(200);
+  await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.lesson]);
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
   expect(context.curriculumContext).toHaveLength(1);
