@@ -140,10 +140,13 @@ describe("Gabroo teaching policy",()=>{
   const detailed=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"detailed"});
   const freeFlow=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",profileCorrectionPreference:"detailed"});
   expect(gentle.responseGuidance.join(" ")).toContain("saved gentle correction preference");
+  expect(gentle.correction).toBe("gentle");
   expect(balanced.responseGuidance.join(" ")).toContain("saved balanced correction preference");
   expect(detailed.responseGuidance.join(" ")).toContain("saved detailed correction preference");
+  expect(detailed.correction).toBe("detailed");
   expect(freeFlow.responseGuidance.join(" ")).not.toContain("saved detailed correction preference");
   expect(freeFlow.correction).toBe("none");
+  expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"detailed"}).correction).toBe("task_focused");
  });
 
 });
