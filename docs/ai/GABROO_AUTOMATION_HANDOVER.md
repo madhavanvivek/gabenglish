@@ -111,3 +111,17 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify fresh CI against exact PR #140 head `866f380a3fe4e1a695d661ff1a2ab356779797e3`; run `47045558492` only validates `f03ef8184bfac8e619607f570223330b045473b7`, not this later fix. Inspect and fix failures on the same learner-lesson branch. If green, add focused lifecycle regression coverage for action/history overlap, then prepare Android device acceptance. Android export is only a bundle smoke test, not real-device acceptance.
+
+
+### Automation continuation — 2026-12-03 (CI verified)
+
+- Verified GitHub Actions run [47045659118](https://github.com/madhavanvivek/gabenglish/actions/runs/47045659118) completed successfully on exact PR #140 head `866f380a3fe4e1a695d661ff1a2ab356779797e3`.
+- Both jobs passed: API typecheck, API tests (including PostgreSQL integration), contracts typecheck/tests, mobile typecheck/unit tests, and Expo Android production-bundle export.
+- The run is associated with PR #140 and its exact head; this is the first verified green run for the navigation busy/message reset commit.
+- PR #140 remains open, draft, unmerged, with no submitted reviews. No merge or deployment occurred.
+- Inspected the lesson route and mobile package scripts. The current mobile test setup is Vitest with pure helper tests; React Native component-testing dependencies are not installed. Do not pretend there are component-level interaction tests or add a new testing dependency without a justified scoped change.
+- Lesson request generations are separate: history retries supersede only history reads, while navigation invalidates both history and lesson actions. Navigation also resets progress/vocabulary busy and status state so ignored late action responses cannot leave stale UI.
+- Android export is a bundle smoke test only. Malayalam device rendering, real interaction, audio behaviour and screen-lock acceptance remain outstanding.
+
+#### Next implementation step
+- Prepare a device acceptance checklist and perform real Android emulator/device verification when the configured development machine/device is available. Cover Malayalam native-script shaping, sequential exercises, history restoration/retry, lesson navigation during in-flight save/answer operations, audio speed/voice behaviour and screen-locked audio mode. Keep all unverified device checks explicitly pending. Continue code work only where a reproducible repository-level gap is found; no speculative refactor, merge or production deployment.
