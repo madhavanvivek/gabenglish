@@ -90,10 +90,20 @@ export async function loginLearner(input:{email:string;password:string}){
  const tokens=await saveTokens(payload);
  return {tokens,email_verified:Boolean(payload.email_verified)};
 }
-async function authorized(path:string,method:"GET"|"POST"|"PATCH"|"DELETE",body?:unknown):Promise<unknown>{
+async function authorized(path:string,method:"GET"|"POST"|"PATCH"|"DELETE",body?:unknown,timeoutMs?:number):Promise<unknown>{
  let access=await SecureStore.getItemAsync(ACCESS_KEY);
  if(!access){await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);}
- const send=()=>fetch(baseUrl()+path,{method,headers:{"content-type":"application/json",accept:"application/json",authorization:"Bearer "+access},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const send=async()=>{
+  const controller=timeoutMs?new AbortController():undefined;
+  const timeout=timeoutMs?setTimeout(()=>controller?.abort(),timeoutMs):undefined;
+  try{
+   return await fetch(baseUrl()+path,{method,headers:{"content-type":"application/json",accept:"application/json",authorization:"Bearer "+access},...(body===undefined?{}:{body:JSON.stringify(body)}),...(controller?{signal:controller.signal}:{})});
+  }catch(error){
+   if(!timeoutMs)throw error;
+   if(error instanceof Error&&error.name==="AbortError")throw new AuthApiError("Gabroo is taking longer than expected. Check your connection and retry; your message is safely saved for recovery.");
+   throw new AuthApiError("Could not reach Gabroo. Check your internet connection and retry; your message is safely saved for recovery.");
+  }finally{if(timeout!==undefined)clearTimeout(timeout);}
+ };
  let response=await send();
  if(response.status===401){
   await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);response=await send();
@@ -232,7 +242,7 @@ export async function createGabrooConversation(input:{mode?:GabrooConversationMo
  return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
 }
 export async function sendGabrooMessage(id:string,message:string,requestId:string){
- return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId}) as {messages:GabrooConversationMessage[]};
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId},20_000) as {messages:GabrooConversationMessage[]};
 }
 export async function deleteGabrooConversation(id:string){
  await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"DELETE");
