@@ -128,3 +128,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 
 - Prepared `docs/testing/ANDROID_LEARNER_ACCEPTANCE.md` on the continuity branch (commit `264992a322dc03005f55e1f8d402f4c43289628c`). It records 14 Android learner-flow acceptance scenarios, explicit pending/blocked statuses, setup safeguards and exit criteria. This is a test plan only; no emulator/device execution is claimed.
+
+
+### Automation continuation — 2026-12-03 (answer submission interaction lock)
+
+- Inspected the latest learner lesson screen after verifying CI green on previous exact head `866f380a3fe4e1a695d661ff1a2ab356779797e3`.
+- Found a user-visible race: while an exercise answer request was pending, the check button showed a busy state but the text input and single-choice options remained editable. A learner could change the visible response while the server was grading the earlier submitted response, creating misleading feedback.
+- Fixed on the same PR #140 branch in commit `9dadca62f12686712f6a5f2ef435f1138dbf6c55`: text and choice response controls are now disabled whenever any exercise submission is in flight, as well as while history is loading or unavailable.
+- This is a focused one-file change; no new dependency or test framework was added. The existing CI workflow is running as `47075432989` on this exact SHA. Mobile job started; API job queued at handover time. Do not claim this head is green until both jobs complete.
+- PR #140 remains open/draft/unmerged. No device acceptance, merge, deployment, paid provider usage or curriculum publication occurred.
+
+#### Next implementation step
+- Finish CI run `47075432989` on exact head `9dadca62f12686712f6a5f2ef435f1138dbf6c55`. If green, inspect and continue the next reproducible learner lesson issue. Keep Android device acceptance pending until a real device/emulator is actually exercised.
