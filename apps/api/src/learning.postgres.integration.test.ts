@@ -249,8 +249,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(practiceFocus.statusCode).toBe(200);
   expect(practiceFocus.json().summary).toEqual({categorized_incorrect_attempts:2,categories:2});
   expect(practiceFocus.json().categories).toEqual(expect.arrayContaining([
-   expect.objectContaining({category:"grammar",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson"}),
-   expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson"})
+   expect.objectContaining({category:"grammar",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"greeting"}),
+   expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"introduction"})
   ]));
 
   await pool.query(
