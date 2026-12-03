@@ -435,3 +435,14 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - API typecheck and tests passed; the existing migration/idempotency integration coverage remains green.
 - The earlier intermediate failures were fixed before this validated head.
 - CI Android bundle export remains a build smoke test, not physical Android device acceptance.
+
+
+### Automation continuation — secure storage and duplicate-send hardening
+
+- Changed SecureStore message chunking to enforce a 900-byte UTF-8 limit per value, preserving complete Unicode code points. Increased manifest support to 64 chunks, comfortably covering the API's 12,000-character message limit for multilingual text.
+- Added tests for long Malayalam/English round-trip, multi-byte Malayalam/emoji byte limits, manifest cleanup, legacy reads, and replacement of prior requests.
+- Added a synchronous send lock shared by typed and confirmed-transcript paths to prevent rapid duplicate taps before React state updates.
+- Added focus-generation and conversation-action generation checks after the asynchronous secure-storage write. If the learner navigates away or switches conversations during that write, the pending message remains recoverable but is not submitted from the stale screen.
+- Exact PR head `9e89b8b7c35eee250226c720dc591c826a366956` passed API and mobile CI in workflow `47081852543`. Mobile typecheck, tests and Expo Android bundle export passed; API typecheck and test suite passed.
+- Android bundle export is CI smoke validation only; no physical-device acceptance has been claimed.
+- PR #140 remains draft/unmerged. No production deployment or paid provider activation.
