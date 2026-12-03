@@ -540,3 +540,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added a lesson-screen entry point and typed mobile navigation so a learner can start a conversation with the lesson attached. The context remains available on subsequent turns and after reopening the conversation.
 - PostgreSQL integration coverage verifies the saved lesson association and that the approved lesson content reaches the provider context.
 - Exact feature head `2bb87de4ca5171f9c6ce30cebb06c8d402e1c301` passed API and mobile CI in workflow `47086711399`.
+
+
+### Automation continuation — lesson-aware teaching behaviour and answer-key isolation
+
+- Extended the teaching policy with explicit lesson-context metadata and bounded lesson titles.
+- When an approved lesson is attached, Gabroo is guided to explain one relevant concept in the learner's support language, use a fresh example, invite learner production, and offer one practice prompt at a time.
+- The policy tells Gabroo not to expose exercise answer keys or educator-only metadata, to avoid repeating the full lesson, and to guide the learner back to the lesson naturally.
+- Added policy tests for lesson-aware guidance and no-lesson fallback.
+- Added curriculum projection regression coverage proving exercise answer keys and educator-only fields are stripped before provider context.
+- Exact feature head `0e036eacd9d742f18c59278a51fd16026ffcbabd` passed API and mobile CI in workflow `47087796242`.
