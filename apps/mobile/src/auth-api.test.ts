@@ -7,6 +7,8 @@ vi.mock("expo-secure-store",()=>({
  deleteItemAsync:async(key:string)=>{secureStore.delete(key);}
 }));
 
+vi.mock("expo-file-system",()=>({FileSystemUploadType:{BINARY_CONTENT:0},uploadAsync:vi.fn()}));
+
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
 const {AuthApiError,sendGabrooMessage}=await import("./auth-api");
 
