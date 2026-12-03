@@ -127,6 +127,18 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(lesson.json().lesson.version_id).toBe(ids.version);
   expect(JSON.stringify(lesson.json())).not.toContain("accepted_answers");
 
+  const initialRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(initialRecommendation.statusCode).toBe(200);
+  expect(initialRecommendation.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson,progress_percent:0}});
+
+  const partialProgress=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:40}
+  });
+  expect(partialProgress.statusCode).toBe(200);
+  const resumeRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(resumeRecommendation.statusCode).toBe(200);
+  expect(resumeRecommendation.json().recommendation).toMatchObject({kind:"resume",lesson:{id:ids.lesson,progress_percent:40}});
+
   const premature=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}
   });
@@ -159,6 +171,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
 
+  const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(completedRecommendation.statusCode).toBe(200);
+  expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
+
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
@@ -171,6 +187,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    }]
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+
+  const newVersionRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(newVersionRecommendation.statusCode).toBe(200);
+  expect(newVersionRecommendation.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson,progress_percent:0}});
 
   const otherLearnerId=randomUUID();
   const otherSessionId=randomUUID();
