@@ -184,6 +184,8 @@ export default function GabrooScreen(){
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy||messagePersistenceRef.current)return;
   messagePersistenceRef.current=true;
+  const focusGeneration=screenFocusGeneration.current;
+  const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
   const pending=pendingMessageRequestRef.current;
   if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
@@ -192,6 +194,7 @@ export default function GabrooScreen(){
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   pendingMessageRequestRef.current=messageRequest;
+  if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current===messageRequest){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey).catch(()=>undefined);}}
@@ -336,6 +339,8 @@ export default function GabrooScreen(){
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
   messagePersistenceRef.current=true;
+  const focusGeneration=screenFocusGeneration.current;
+  const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
   const pending=pendingMessageRequestRef.current;
@@ -345,6 +350,7 @@ export default function GabrooScreen(){
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   pendingMessageRequestRef.current=messageRequest;
+  if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
