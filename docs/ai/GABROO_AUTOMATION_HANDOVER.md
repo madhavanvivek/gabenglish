@@ -414,3 +414,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - API typecheck and API test suite passed, including PostgreSQL migration runner and conversation integration coverage for same-key replay, unchanged provider-call count, payload mismatch rejection, and independent concurrent submissions.
 - Mobile typecheck, unit tests and Expo Android production bundle export passed. This is a CI bundle smoke test only, not physical-device acceptance.
 - PR #140 remains draft and unmerged. No production deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (persistent pending-message recovery)
+
+- Added encrypted, user-scoped persistence for pending Gabroo text and confirmed-transcript submissions. The request UUID and exact message body are restored after app restart; learner must explicitly review and tap Send, and the same server idempotency key is reused.
+- Pending request restoration reopens the owning conversation and loads authoritative server history. Pending text is locked from edits until the same request is retried, avoiding payload/hash mismatch or accidental key reuse.
+- Storage uses chunked SecureStore entries (1,000-character chunks plus a small manifest) to avoid platform keychain limits for longer messages. Legacy single-item records are readable during upgrade; corrupt manifests are recoverable. New message content is only sent after secure persistence succeeds.
+- Added mobile tests for long Malayalam/English round-trip, chunking, clearing all chunks, legacy upgrade reads and replacing old request data.
+- Commits: `926d75ff`, `2e0f1abe`, `aa16e99e`, `91094a43`, `ba0ebf56`, `cb7bd843`, `ade6b2ec`, `a6f7dbbb`, `bad4ee3d`, `6a6e8efa`, `b25c2f16`.
+- Earlier CI attempts exposed and fixed a narrowed conversation-ID type error and stale direct SecureStore calls in the transcript path. The helper now owns all storage operations.
+- Latest exact PR head `b25c2f168a651b57276ad29fec5941666224dc26`; CI run `47081209640` is in progress. Do not mark validated until both API and mobile jobs pass.
+- No merge, deployment, physical-device acceptance, or paid provider activation.
