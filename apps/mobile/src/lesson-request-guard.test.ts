@@ -8,7 +8,7 @@ describe("lesson request guard",()=>{
  it("rejects a delayed response after navigation changes the lesson",()=>{
   expect(isCurrentLessonRequest(4,4,"lesson-a","lesson-b")).toBe(false);
  });
- it("rejects a delayed response after a newer history request supersedes it",()=>{
+ it("rejects a delayed action after a newer lesson action supersedes it",()=>{
   expect(isCurrentLessonRequest(7,8,"lesson-a","lesson-a")).toBe(false);
  });
 });
