@@ -253,6 +253,27 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"introduction"})
   ]));
 
+  const revisionAttempt=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Good afternoon"}
+  });
+  expect(revisionAttempt.statusCode).toBe(200);
+  expect(revisionAttempt.json()).toMatchObject({attempt_mode:"revision",result:{correct:false,feedback_category:"grammar"}});
+  const revisionHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/revision-attempts",headers
+  });
+  expect(revisionHistory.statusCode).toBe(200);
+  expect(revisionHistory.json()).toMatchObject({attempt_mode:"revision",attempts:[expect.objectContaining({response:"Good afternoon",is_correct:false,feedback_category:"grammar"})]});
+  const originalHistoryAfterRevision=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
+  });
+  expect(originalHistoryAfterRevision.statusCode).toBe(200);
+  expect(originalHistoryAfterRevision.json().attempts).toHaveLength(2);
+  const revisionRows=await pool.query(
+   "SELECT user_id,lesson_id,lesson_version_id,exercise_id,is_correct FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2",
+   [ids.user,ids.lesson]
+  );
+  expect(revisionRows.rows).toHaveLength(1);
+  expect(revisionRows.rows[0]).toMatchObject({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false});
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
