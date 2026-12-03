@@ -76,6 +76,7 @@ export default function ProgressScreen(){
    {practiceFocus.categories.map(item=><View key={item.category} style={s.courseRow}>
     <View style={s.courseHeader}><Text style={s.courseTitle}>{({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[item.category]}</Text><Text style={s.coursePercent}>{item.incorrect_attempts} attempts</Text></View>
     <Text style={s.courseMeta}>{item.lessons_affected} {item.lessons_affected===1?"lesson":"lessons"} · based on educator feedback</Text>
+    {item.suggested_lesson_id?<Link href={{pathname:"/lesson/[id]",params:{id:item.suggested_lesson_id}}} style={s.action}>Practise again: {item.suggested_lesson_title??"Open lesson"} →</Link>:null}
    </View>)}
   </SurfaceCard>:null}
   {nextRecommendation?.recommendation&&!(vocabularyStats?.due_items??0)?<SurfaceCard soft>
