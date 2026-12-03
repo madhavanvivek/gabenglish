@@ -283,3 +283,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Commits on PR #140: `a00601ed82f612c02613e796ea607ca260e146fe` and follow-up `c7b3f9619791c9cf37acdef4ede070a601b65f10`.
 - CI for latest exact head is pending; validate both jobs before considering this change verified.
 - No merge, deployment, device acceptance, provider selection or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (voice UI state reset on focus loss)
+
+- CI run `47077623452` passed API and mobile on exact head `c7b3f9619791c9cf37acdef4ede070a601b65f10`.
+- Added an explicit Gabroo screen-focus lifecycle flag. Voice capture startup now discards a recorder if the screen loses focus while recorder initialization is in progress, not only when the whole app backgrounds.
+- On screen blur, invalidate transcription responses and reset voice busy/recording UI state while stopping and deleting temporary audio. App background also resets transcription busy state.
+- Commit: `a1cfa3cd7f70333f6501dd56d81d71fbf93fd0ea`.
+- Fresh CI for this exact head is pending; verify both jobs.
+- PR #140 remains open/draft/unmerged; no merge or deployment.
