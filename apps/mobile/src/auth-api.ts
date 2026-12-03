@@ -211,7 +211,7 @@ export type PracticeFocusCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"w
 export type LearningPracticeFocusSummary={
  learning_direction:"ml_to_en"|"en_to_ml";
  summary:{categorized_incorrect_attempts:number;categories:number};
- categories:Array<{category:PracticeFocusCategory;incorrect_attempts:number;lessons_affected:number;last_attempted_at:string|null;suggested_lesson_id:string|null;suggested_lesson_title:string|null}>;
+ categories:Array<{category:PracticeFocusCategory;incorrect_attempts:number;lessons_affected:number;last_attempted_at:string|null;suggested_lesson_id:string|null;suggested_lesson_title:string|null;suggested_exercise_id:string|null}>;
 };
 export async function getLearningPracticeFocusSummary(){
  return await authorized("/api/v1/progress/practice-focus","GET") as LearningPracticeFocusSummary;
