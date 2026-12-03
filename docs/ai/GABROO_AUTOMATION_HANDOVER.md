@@ -476,9 +476,9 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #140 remains draft/unmerged. No physical-device acceptance, production deployment or paid provider activation.
 
 
-### Automation continuation — learner-facing offline and timeout handling (validation pending)
+### Automation continuation — learner-facing offline and timeout handling (validated)
 
 - Added an optional request timeout to the authenticated API helper and applied a 20-second timeout specifically to Gabroo message sends.
 - Gabroo network failures and timeouts now produce explicit connection/retry guidance that reminds the learner the pending message remains securely saved and can be retried with the same request ID.
 - Other authenticated endpoints retain their existing behavior; the timeout is opt-in for message sending.
-- Validation is pending on exact feature head `4979a96772205af258817c6222fa3031a444a19d`, workflow `47083238135`.
+- Exact feature head `4979a96772205af258817c6222fa3031a444a19d` passed API and mobile CI in workflow `47083238135`. Mobile typecheck, tests and Android bundle export passed; API typecheck and tests passed.
