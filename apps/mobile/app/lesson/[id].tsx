@@ -60,7 +60,8 @@ export default function LessonScreen(){
  const lessonActionRequestId=useRef(0);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
- const [busyExercise,setBusyExercise]=useState<string|null>(null);\n const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
+ const [busyExercise,setBusyExercise]=useState<string|null>(null);
+ const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
  const [savedVocabulary,setSavedVocabulary]=useState<Record<string,boolean>>({});
  const [savingVocabulary,setSavingVocabulary]=useState<string|null>(null);
  const exerciseIds=data?.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise").map(block=>block.id)??[];
