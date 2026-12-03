@@ -26,7 +26,7 @@ export default function HomeScreen(){
  const [savingDirection,setSavingDirection]=useState(false);
  const [refreshKey,setRefreshKey]=useState(0);
  const load=useCallback(async()=>{
-  setLoading(true);setError("");setNotice("");
+  setLoading(true);setError("");setNotice("");setDueVocabularyCount(0);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);
   try{
    const me=await getLearnerMe();
    setLearner(me);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
