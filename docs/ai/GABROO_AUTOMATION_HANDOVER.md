@@ -529,4 +529,4 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Recommendation progress is tied to the exact published lesson version. A newly published version is therefore not silently treated as already completed based on an older version.
 - Added typed mobile API integration and a recommendation card on the Progress screen with Resume/Start lesson navigation.
 - Added unit coverage for ordering, resume priority, completed-path handling, and defensive progress bounds, plus PostgreSQL integration coverage for new, in-progress, completed and revised-version states.
-- Feature head `5507f8cbd65be6effcce25d0e85e772567fba58c`; CI workflow `47086089958` queued.
+- Feature head `5507f8cbd65be6effcce25d0e85e772567fba58c` passed API and mobile CI in workflow `47086089958`; API typecheck/tests, contracts typecheck, mobile typecheck/tests and Android bundle export passed.
