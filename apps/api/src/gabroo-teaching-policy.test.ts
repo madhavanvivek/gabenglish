@@ -285,4 +285,16 @@ describe("Gabroo teaching policy",()=>{
   }
  });
 
+
+ it("uses focused revision history as coaching context without treating it as lesson completion",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",currentExerciseId:"exercise-1",revisionAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:false}});
+  expect(policy.revisionPracticeContext).toEqual({attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:false});
+  expect(policy.responseGuidance.join(" ")).toContain("separate focused revision attempts");
+  expect(policy.responseGuidance.join(" ")).toContain("Several focused revision attempts have been incorrect");
+  expect(policy.responseGuidance.join(" ")).toContain("Never reveal or guess the exercise answer");
+ });
+ it("keeps revision context empty when the learner has not used focused practice",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en"});
+  expect(policy.revisionPracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null});
+ });
 });
