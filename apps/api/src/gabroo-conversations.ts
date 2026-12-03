@@ -57,7 +57,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    currentLessonId=lesson.rows[0].id;
    if(parsed.data.current_exercise_id){
     const exercise=await pool.query<{exercise_id:string}>(
-     `SELECT block->>'id' AS exercise_id
+     `SELECT exercise_block.value->>'id' AS exercise_id
       FROM lessons l
       JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
       CROSS JOIN LATERAL jsonb_array_elements(lv.content->'blocks') AS exercise_block(value)
