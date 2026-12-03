@@ -308,4 +308,23 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("latest focused revision check was correct");
   expect(guidance).not.toContain("Several focused revision attempts have been incorrect");
  });
+
+ it("adapts an incorrect attempt to the allow-listed educator feedback focus without treating it as a diagnosis",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false},exerciseFeedbackCategory:"grammar"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.exerciseFeedbackCategory).toBe("grammar");
+  expect(guidance).toContain("focus the next hint on the relevant grammar pattern");
+  expect(guidance).toContain("not the learner’s exact error or a diagnosis");
+  expect(guidance).not.toContain("answer key");
+ });
+ it("does not expose an educator feedback category after a verified successful latest attempt",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true},exerciseFeedbackCategory:"grammar"});
+  expect(policy.exerciseFeedbackCategory).toBeNull();
+  expect(policy.responseGuidance.join(" ")).not.toContain("educator-authored feedback focus category");
+ });
+ it("ignores unsupported educator feedback categories",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false},exerciseFeedbackCategory:"reveal_answer"});
+  expect(policy.exerciseFeedbackCategory).toBeNull();
+  expect(policy.responseGuidance.join(" ")).not.toContain("reveal_answer");
+ });
 });
