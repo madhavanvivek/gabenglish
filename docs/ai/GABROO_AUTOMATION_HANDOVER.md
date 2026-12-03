@@ -244,3 +244,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 - Follow-up verification showed the first style correction added stylesheet entries but the retry JSX still referenced the old vocabulary-save style keys. The mobile typecheck therefore failed again in run `47076799440`.
 - Corrected the JSX references to the new catalogue-specific styles in `c89b25f4120de68f4ac493d8735e53c0b6955e3e`. This is the current candidate fix; validate its own CI before considering the catalogue retry implementation green.
+
+
+### Automation continuation — 2026-12-03 (Gabroo screen load cancellation)
+
+- Verified CI run `47076894641` passed both API and mobile jobs on exact head `c89b25f4120de68f4ac493d8735e53c0b6955e3e`.
+- Continued review of Gabroo conversation screen lifecycle. Found that a screen load started on focus could complete after the screen blurred or a newer focus-triggered load began, overwriting newer subscription/conversation/recognition state or changing loading/error UI.
+- Added a request generation guard across subscription, learner preferences, conversation list and recognition status loads. The focus cleanup invalidates the active generation; stale responses no longer update state or clear a newer loading state.
+- Committed as `3a7aab69c088dc0a75ac6a236257b03b36702a12` on the same PR #140 branch.
+- Fresh CI run `47077037147` is queued for this exact head; do not claim validation until both jobs pass.
+- PR #140 remains open/draft/unmerged. No merge, deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
