@@ -49,6 +49,8 @@ export default function GabrooScreen(){
  const screenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
  const loadRequestId=useRef(0);
+ const screenFocusGeneration=useRef(0);
+ const speechRateRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
  const transcriptionRequestId=useRef(0);
  const load=useCallback(async()=>{
@@ -78,9 +80,11 @@ export default function GabrooScreen(){
  },[]);
  useFocusEffect(useCallback(()=>{
   screenFocusedRef.current=true;
+  screenFocusGeneration.current+=1;
   void load();
   return ()=>{
    screenFocusedRef.current=false;
+   screenFocusGeneration.current+=1;
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
@@ -167,7 +171,9 @@ export default function GabrooScreen(){
  const speakMessage=async(message:GabrooConversationMessage)=>{
   if(speakingMessageId===message.id){await stopSpeech();return;}
   const run=++speechRunRef.current;
-  await Speech.stop();setSpeakingMessageId(null);setSpeechNotice("");
+  await Speech.stop();
+  if(run!==speechRunRef.current)return;
+  setSpeakingMessageId(null);setSpeechNotice("");
   try{
    const segments=splitGabrooSpeechText(message.content);
    if(segments.length===0)return;
@@ -288,6 +294,7 @@ export default function GabrooScreen(){
  };
  const requestVoicePermission=async()=>{
   if(!voiceConsent||voicePermissionBusy)return;
+  const focusGeneration=screenFocusGeneration.current;
   setVoicePermissionBusy(true);setSpeechNotice("");
   try{
    const baseState=voiceSessionState==="error"||voiceSessionState==="ready"
@@ -296,6 +303,7 @@ export default function GabrooScreen(){
    const requesting=transitionGabrooVoiceSession(baseState,{type:"start",consentGranted:true});
    setVoiceSessionState(requesting);
    const permission=await Audio.requestPermissionsAsync();
+   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current)return;
    if(permission.granted){
     setVoiceSessionState(transitionGabrooVoiceSession(requesting,{type:"permission_granted"}));
     setVoicePermissionStatus("granted");
@@ -306,7 +314,7 @@ export default function GabrooScreen(){
   }catch(reason){
    setVoiceSessionState("error");
    setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
-  }finally{setVoicePermissionBusy(false);}
+  }finally{if(focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
  };
  const startLocalCapture=async()=>{
   if(!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
@@ -403,10 +411,12 @@ export default function GabrooScreen(){
  const changeSpeechRate=async(delta:number)=>{
   const next=adjustGabrooSpeechRate(speechRate,delta);
   if(next===speechRate)return;
+  const requestId=++speechRateRequestId.current;
+  const previousRate=speechRate;
   setSpeechRate(next);setSpeechNotice("");setSpeechSaving(true);
   try{await updateLearnerPreferences({gabroo_speech_rate:next});}
-  catch(reason){setSpeechRate(speechRate);setSpeechNotice(reason instanceof Error?reason.message:"Could not save your speaking speed.");}
-  finally{setSpeechSaving(false);}
+  catch(reason){if(requestId===speechRateRequestId.current){setSpeechRate(previousRate);setSpeechNotice(reason instanceof Error?reason.message:"Could not save your speaking speed.");}}
+  finally{if(requestId===speechRateRequestId.current)setSpeechSaving(false);}
  };
  const remove=async()=>{
   if(!active||busy)return;
