@@ -54,7 +54,16 @@ export default function LessonScreen(){
  const exerciseSequence=getLessonExerciseSequence(exerciseIds,exerciseHistory,exerciseResults);
  const completedExerciseIds=exerciseSequence.completedIds;
  const activeExerciseId=exerciseSequence.activeId;
- const setAnswer=(exerciseId:string,value:string)=>setAnswersState(current=>({...current,[exerciseId]:value}));
+ const setAnswer=(exerciseId:string,value:string)=>{
+  setAnswersState(current=>({...current,[exerciseId]:value}));
+  // Once the learner edits an answer, the previous checker feedback is stale.
+  setExerciseResults(current=>{
+   if(!current[exerciseId])return current;
+   const updated={...current};
+   delete updated[exerciseId];
+   return updated;
+  });
+ };
  async function saveVocabulary(term:string,meaning:string,example?:string){if(!id||savingVocabulary)return;const requestId=lessonActionRequestId.current;setSavingVocabulary(term);setError("");try{await saveLearnerVocabulary({source_term:term,target_term:meaning,example,lesson_id:id});if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setSavedVocabulary(current=>({...current,[term]:true}));}catch(e){if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setError(e instanceof Error?e.message:"Could not save this word.");}finally{if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setSavingVocabulary(null);}}
  async function loadExerciseHistory(lessonId:string,ids:string[]){const requestId=++historyRequestId.current;setHistoryLoading(ids.length>0);setHistoryError("");if(ids.length===0){setExerciseHistory({});return;}const outcomes=await Promise.all(ids.map(async exerciseId=>{try{return {exerciseId,attempts:(await getLearningExerciseAttempts(lessonId,exerciseId)).attempts,error:""};}catch(reason){return {exerciseId,attempts:null,error:reason instanceof Error?reason.message:"Could not restore exercise history."};}}));if(requestId!==historyRequestId.current)return;setExerciseHistory(current=>({...current,...Object.fromEntries(outcomes.filter(item=>item.attempts!==null).map(item=>[item.exerciseId,item.attempts!]))}));const failures=outcomes.filter(item=>item.error);if(failures.length)setHistoryError("We could not restore your saved exercise history. Retry before continuing so completed exercises are not repeated or skipped.");setHistoryLoading(false);}
  async function submitExercise(exerciseId:string){if(!id||busyExercise||historyLoading||historyError)return;const requestId=lessonActionRequestId.current;setBusyExercise(exerciseId);setError("");try{const result=await submitLearningExerciseAttempt(id,exerciseId,answers[exerciseId]??"");if(!isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))return;setExerciseResults(current=>({...current,[exerciseId]:result.result}));try{const history=await getLearningExerciseAttempts(id,exerciseId);if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setExerciseHistory(current=>({...current,[exerciseId]:history.attempts}));}catch{/* The answer was saved; history refresh can retry next time the lesson opens. */}}catch(e){if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setError(e instanceof Error?e.message:"Could not check this answer.");}finally{if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setBusyExercise(null);}}
