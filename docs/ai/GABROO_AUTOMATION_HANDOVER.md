@@ -501,3 +501,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #140 remains draft/unmerged. No production deployment, physical-device acceptance or paid provider activation.
 
 - Final feature head `49cec22e36d652217731b14367f1646e05eb4db7`, including the new learner-preference assertions, also passed both API and mobile CI in workflow `47084201982`.
+
+
+### Automation continuation — effective correction-level alignment (validation pending)
+
+- Follow-up review found the learner's saved correction preference was present in natural-language guidance but the structured `teachingPolicy.correction` field could still disagree.
+- The effective structured correction level now follows the saved gentle/detailed preference for correction-focused modes; balanced maps to gentle-level correction with balanced guidance.
+- Free-flow remains `none` regardless of profile preference, and topic/role-play/vocabulary modes retain their task-focused correction contract.
+- Added assertions for the structured correction field and the free-flow/task-focused safeguards.
+- Feature head `b03c749c84a476b3c8bfc771b33cc2b0cd93e46f`; CI workflow `47084657410` is running.
