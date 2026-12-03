@@ -550,3 +550,14 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added policy tests for lesson-aware guidance and no-lesson fallback.
 - Added curriculum projection regression coverage proving exercise answer keys and educator-only fields are stripped before provider context.
 - Exact feature head `0e036eacd9d742f18c59278a51fd16026ffcbabd` passed API and mobile CI in workflow `47087796242`.
+
+
+### Automation continuation — focused lesson exercise practice with Gabroo (validated)
+
+- Added migration `0023_gabroo_conversation_exercise_context.sql` to persist an optional exercise ID alongside the conversation's lesson association. A database constraint prevents an exercise ID without a lesson ID.
+- Conversation creation accepts a focused exercise only when the lesson is published, educator-approved, matches the learner's learning direction, and the exercise ID exists in that lesson's current published JSON content. Invalid or stale exercise references fail closed.
+- Each active exercise in the lesson UI now links to Gabroo with both lesson and exercise IDs. The mobile conversation creation API sends both.
+- Gabroo's teaching policy now handles focused exercise practice: invite an attempt first, withhold the correct answer, offer a progressive hint if needed, explain reasoning after the learner attempts, and avoid claiming a verified score. The existing lesson exercise checker remains authoritative for correctness and progress.
+- Exercise context is reloaded from the stored conversation on each turn. The provider receives the pinned exercise identifier through the policy, while learner-safe curriculum projection continues to strip answer keys and educator-only fields.
+- Added policy tests and PostgreSQL integration coverage for the stored focused exercise context. Migration history expectation includes migration 0023.
+- Exact feature head `9f36598b36ee6fd90f1e0648b30554a89fd42b87` passed API and mobile CI in workflow `47088751151`.
