@@ -1,4 +1,4 @@
-import {useCallback,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -15,6 +15,7 @@ export default function RevisionScreen(){
  const [exerciseHistory,setExerciseHistory]=useState<Record<string,LearningExerciseAttempt[]>>({});
  const [historyLoading,setHistoryLoading]=useState(false);
  const [historyError,setHistoryError]=useState("");
+ const historyRequestId=useRef(0);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   try{setCatalog(await getPublishedLearningCatalog());}
@@ -25,19 +26,22 @@ export default function RevisionScreen(){
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
  async function toggleLesson(lessonId:string){
+  const requestId=++historyRequestId.current;
   if(expandedLessonId===lessonId){setExpandedLessonId(null);setHistoryError("");return;}
   setExpandedLessonId(lessonId);setHistoryLoading(true);setHistoryError("");setExerciseHistory({});
   try{
    const detail=await getLearningLesson(lessonId);
+   if(requestId!==historyRequestId.current)return;
    const exercises=detail.lesson.content.blocks.filter((block):block is Extract<typeof detail.lesson.content.blocks[number],{type:"exercise"}>=>block.type==="exercise");
    const outcomes=await Promise.all(exercises.map(async exercise=>{
     try{return {id:exercise.id,attempts:(await getLearningExerciseAttempts(lessonId,exercise.id)).attempts};}
     catch(reason){return {id:exercise.id,error:reason instanceof Error?reason.message:"Could not load saved attempts."};}
    }));
+   if(requestId!==historyRequestId.current)return;
    setExerciseHistory(Object.fromEntries(outcomes.filter(item=>"attempts" in item).map(item=>[item.id,item.attempts])));
    if(outcomes.some(item=>"error" in item))setHistoryError("Some saved exercise histories could not be loaded. Open the lesson to retry its complete history.");
-  }catch(reason){setHistoryError(reason instanceof Error?reason.message:"Could not load this lesson's revision history.");}
-  finally{setHistoryLoading(false);}
+  }catch(reason){if(requestId===historyRequestId.current)setHistoryError(reason instanceof Error?reason.message:"Could not load this lesson's revision history.");}
+  finally{if(requestId===historyRequestId.current)setHistoryLoading(false);}
  }
 
  const lessons=catalog?.courses.flatMap(course=>course.modules.flatMap(module=>module.lessons.map(lesson=>({course,module,lesson}))))??[];
