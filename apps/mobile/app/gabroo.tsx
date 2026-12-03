@@ -120,6 +120,11 @@ export default function GabrooScreen(){
    }
   };
  },[load]));
+ const updateConversationAfterReply=(conversationId:string,addedMessages:number)=>{
+  const updatedAt=new Date().toISOString();
+  setConversations(current=>current.map(item=>item.id===conversationId?{...item,turn_count:item.turn_count+addedMessages,updated_at:updatedAt}:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
+  setActive(current=>current?.id===conversationId?{...current,turn_count:current.turn_count+addedMessages,updated_at:updatedAt}:current);
+ };
  const openConversation=async(item:GabrooConversation)=>{
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
@@ -153,7 +158,7 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);setDraft("");}
+  try{const result=await sendGabrooMessage(conversationId,text);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId,result.messages.length);setDraft("");}
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message was not saved. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");}
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
@@ -299,6 +304,7 @@ export default function GabrooScreen(){
    const result=await sendGabrooMessage(conversationId,confirmed.text);
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
+   updateConversationAfterReply(conversationId,result.messages.length);
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
