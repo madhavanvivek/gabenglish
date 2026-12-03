@@ -256,7 +256,7 @@ describe("Gabroo teaching policy",()=>{
   expect(further.responseGuidance.join(" ")).toContain("second-level hint");
   expect(further.responseGuidance.join(" ")).toContain("parallel example that is not the exercise answer");
   const bounded=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:99}});
-  expect(bounded.exercisePracticeContext).toEqual({attemptCount:1,incorrectAttemptCount:1,hintLevel:1});
+  expect(bounded.exercisePracticeContext).toEqual({attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:null,hintLevel:1});
  });
 
 });
