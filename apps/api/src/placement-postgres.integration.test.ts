@@ -39,7 +39,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql"]);
  });
 
 
@@ -316,13 +316,13 @@ integration("PostgreSQL placement session integration",()=>{
   const email="gabroo-paid-"+randomUUID()+"@example.test";
   const otherEmail="gabroo-other-"+randomUUID()+"@example.test";
   let userId:string|undefined,otherUserId:string|undefined,planId:string|undefined,priceId:string|undefined,subscriptionId:string|undefined,paymentId:string|undefined;
-  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}|undefined;
+  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
   let releaseSameKey!:()=>void;let signalSameKeyStarted!:()=>void;
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
-  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}})=>{
-   providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;
+  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}})=>{
+   providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
@@ -348,9 +348,18 @@ integration("PostgreSQL placement session integration",()=>{
    const payment=await pool.query<{id:string}>("INSERT INTO payment_transactions(subscription_id,provider_code,provider_payment_ref,provider_event_id,amount_minor,currency,status,verified_at) VALUES($1,'test-provider',$2,$3,9900,'INR','succeeded',now()) RETURNING id",[subscriptionId,"gabroo-pay-"+randomUUID(),"gabroo-evt-"+randomUUID()]);
    paymentId=payment.rows[0]!.id;
    await activateVerifiedSubscriptionPayment(pool,paymentId);
+   const lessonStageId=randomUUID(),lessonCourseId=randomUUID(),lessonModuleId=randomUUID(),lessonId=randomUUID(),lessonVersionId=randomUUID();
+   await pool.query("INSERT INTO learning_stages(id,code,name,description,sort_order,is_active) VALUES($1,$2,'Gabroo context stage','Test lesson stage',1,true)",[lessonStageId,"gabroo-context-"+randomUUID()]);
+   await pool.query("INSERT INTO courses(id,learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) VALUES($1,$2,$3,'Everyday introductions','Context test course',1,'published','ml_to_en','ml','en','ml')",[lessonCourseId,lessonStageId,"gabroo-context-course-"+randomUUID()]);
+   await pool.query("INSERT INTO modules(id,course_id,title,sort_order) VALUES($1,$2,'Introductions',1)",[lessonModuleId,lessonCourseId]);
+   await pool.query("INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Introducing yourself',1,'draft')",[lessonId,lessonModuleId,"gabroo-context-"+randomUUID()]);
+   const lessonContent={schema_version:1,blocks:[{type:"text",heading:"Introduce yourself",body:"Use My name is followed by your name."},{type:"vocabulary",items:[{term:"introduce",meaning:"to tell someone who you are"}]}]};
+   await pool.query("INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",[lessonVersionId,lessonId,lessonContent]);
+   await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[lessonId,lessonVersionId]);
    const headers={authorization:"Bearer "+token};
-   const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction",support_language:"ml"}});
+   const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction",support_language:"ml",current_lesson_id:lessonId}});
    expect(created.statusCode).toBe(201);
+   expect(created.json().conversation.current_lesson_id).toBe(lessonId);
    const conversationId=created.json().conversation.id as string;
    const changed=await app.inject({method:"PATCH",url:"/api/v1/gabroo/conversations/"+conversationId,headers,payload:{mode:"free_flow"}});
    expect(changed.statusCode).toBe(200);expect(changed.json().conversation.mode).toBe("free_flow");
@@ -370,6 +379,8 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedPolicy?.learnerContext).toEqual({preferredName:"Anu K",learningGoal:"Speak confidently at work",profileCorrectionPreference:"detailed"});
    expect(receivedPolicy?.stageGuidance).toContain("not yet available");
    expect(receivedPolicy?.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
+   expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
+   expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
    failNextProvider=true;
