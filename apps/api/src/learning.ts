@@ -375,7 +375,13 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     LIMIT 20`,
    [learner.id,id,published.version_id,published.learning_direction,exerciseId]
   );
-  return {lesson_id:id,exercise_id:exerciseId,learning_direction:published.learning_direction,attempts:attempts.rows};
+  const categoryByExercise=new Map((Array.isArray(content?.blocks)?content.blocks:[]).filter((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&& (block as Record<string,unknown>).type==="exercise").map(block=>[String(block.id),block.incorrect_feedback_category]));
+  const allowedCategories=new Set(["grammar","vocabulary","spelling","meaning","word_order","other"]);
+  const feedbackAttempts=attempts.rows.map(attempt=>{
+   const category=categoryByExercise.get(exerciseId);
+   return {...attempt,...(!attempt.is_correct&&typeof category==="string"&&allowedCategories.has(category)?{feedback_category:category}:{})};
+  });
+  return {lesson_id:id,exercise_id:exerciseId,learning_direction:published.learning_direction,attempts:feedbackAttempts};
  });
 
 }
