@@ -303,7 +303,7 @@ export async function saveLearningLessonProgress(id:string,progress_percent:numb
 }
 
 
-export type LearningExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;attempted_at:string};
+export type LearningExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
 export async function getLearningExerciseAttempts(lessonId:string,exerciseId:string){
  return await authorized(
   "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts",
