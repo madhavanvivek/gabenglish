@@ -68,6 +68,47 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const overallProgress=totalLessons?Number((courses.reduce((sum,course)=>sum+course.progress_percent*course.total_lessons,0)/totalLessons).toFixed(2)):0;
   return {learning_direction:direction,summary:{total_courses:courses.length,total_lessons:totalLessons,started_lessons:startedLessons,completed_lessons:completedLessons,progress_percent:overallProgress},courses};
  });
+ app.get("/api/v1/progress/practice-focus",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your practice focus.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view your practice focus.");
+  const preference=await pool.query<{learning_direction:Direction}>(
+   "SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]
+  );
+  const direction=preference.rows[0]?.learning_direction??"ml_to_en";
+  const categories=["grammar","vocabulary","spelling","meaning","word_order","other"];
+  const result=await pool.query<{category:string;incorrect_attempts:number;lessons_affected:number;last_attempted_at:Date|null}>(
+   `SELECT block->>'incorrect_feedback_category' AS category,
+     COUNT(*)::int AS incorrect_attempts,
+     COUNT(DISTINCT a.lesson_id)::int AS lessons_affected,
+     MAX(a.attempted_at) AS last_attempted_at
+    FROM learner_exercise_attempts a
+    JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id AND l.status='published'
+    JOIN modules m ON m.id=l.module_id
+    JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=a.learning_direction
+    JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
+      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+    CROSS JOIN LATERAL jsonb_array_elements(
+      CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
+    ) AS block
+    WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.is_correct=false
+      AND block->>'type'='exercise' AND block->>'id'=a.exercise_id
+      AND block->>'incorrect_feedback_category'=ANY($3::text[])
+    GROUP BY block->>'incorrect_feedback_category'
+    ORDER BY incorrect_attempts DESC,category ASC`,
+   [learner.id,direction,categories]
+  );
+  const categoriesSummary=result.rows.map(row=>({
+   category:row.category as "grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other",
+   incorrect_attempts:row.incorrect_attempts,lessons_affected:row.lessons_affected,
+   last_attempted_at:row.last_attempted_at
+  }));
+  return {
+   learning_direction:direction,
+   summary:{categorized_incorrect_attempts:categoriesSummary.reduce((sum,item)=>sum+item.incorrect_attempts,0),categories:categoriesSummary.length},
+   categories:categoriesSummary
+  };
+ });
  app.get("/api/v1/learning/recommendations/next",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your next lesson.");
