@@ -264,3 +264,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Committed as `4e484951d06eb9a123855da87b34f87514919819` on the same PR #140 branch.
 - Fresh CI is queued for this exact head; verify API and mobile jobs on the exact SHA before considering this change validated.
 - PR #140 remains open/draft/unmerged. No merge, deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
+
+
+### Automation continuation — 2026-12-03 (remaining conversation action guards)
+
+- Confirmed CI run `47077214166` passed API and mobile jobs on exact head `4e484951d06eb9a123855da87b34f87514919819`.
+- Extended the Gabroo conversation action-generation guard to conversation creation, mode updates, reviewed-transcript sending and conversation deletion. Superseded responses no longer commit stale message, error, mode, selection or busy-state updates after navigation.
+- Commit: `9bfa96190e053f283efe38b3811e6838b01cd015` on `foundation/gabroo-postgres-learning-integration`.
+- Fresh CI checks for this exact head are pending/running; validate both API and mobile before treating the change as verified.
+- PR #140 remains open/draft/unmerged; no deployment or learner-device acceptance has been performed.
