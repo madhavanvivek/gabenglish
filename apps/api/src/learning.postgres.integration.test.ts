@@ -365,8 +365,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 AND user_id=$2 AND lesson_version_id=$3 ORDER BY exercise_id",
    [ids.lesson,ids.user,ids.version]
   );
-  expect(stored.rows).toHaveLength(2);
-  expect(stored.rows.every(row=>row.user_id===ids.user&&row.lesson_version_id===ids.version&&row.learning_direction==="ml_to_en"&&row.is_correct)).toBe(true);
+  expect(stored.rows).toHaveLength(4);
+  expect(stored.rows.every(row=>row.user_id===ids.user&&row.lesson_version_id===ids.version&&row.learning_direction==="ml_to_en")).toBe(true);
+  expect(stored.rows.filter(row=>row.is_correct)).toHaveLength(2);
+  expect(stored.rows.filter(row=>!row.is_correct)).toHaveLength(2);
   const currentVersionAttempts=await pool.query(
    "SELECT user_id,lesson_version_id FROM learner_exercise_attempts WHERE lesson_id=$1 AND lesson_version_id=$2 ORDER BY user_id",
    [ids.lesson,ids.version2]
