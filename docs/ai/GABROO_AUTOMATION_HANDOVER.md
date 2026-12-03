@@ -530,3 +530,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added typed mobile API integration and a recommendation card on the Progress screen with Resume/Start lesson navigation.
 - Added unit coverage for ordering, resume priority, completed-path handling, and defensive progress bounds, plus PostgreSQL integration coverage for new, in-progress, completed and revised-version states.
 - Feature head `5507f8cbd65be6effcce25d0e85e772567fba58c` passed API and mobile CI in workflow `47086089958`; API typecheck/tests, contracts typecheck, mobile typecheck/tests and Android bundle export passed.
+
+
+### Automation continuation — lesson-linked Gabroo conversations (validated)
+
+- Added migration `0022_gabroo_conversation_lesson_context.sql` to persist an optional current lesson on a Gabroo conversation.
+- Conversation creation validates that the selected lesson is currently published, educator-approved, belongs to an active stage, and matches the learner's saved learning direction.
+- Gabroo curriculum retrieval prioritises the pinned lesson before text-search matches, while retaining the existing fail-closed learner-safe content projection.
+- Added a lesson-screen entry point and typed mobile navigation so a learner can start a conversation with the lesson attached. The context remains available on subsequent turns and after reopening the conversation.
+- PostgreSQL integration coverage verifies the saved lesson association and that the approved lesson content reaches the provider context.
+- Exact feature head `2bb87de4ca5171f9c6ce30cebb06c8d402e1c301` passed API and mobile CI in workflow `47086711399`.
