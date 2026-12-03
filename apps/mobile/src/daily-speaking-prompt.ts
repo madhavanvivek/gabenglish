@@ -1,6 +1,7 @@
 import type {GabenglishLearningDirection} from "./learner-settings.js";
 
 export type DailySpeakingPrompt={title:string;prompt:string;practiceHint:string};
+export type DailySpeakingContext={dueVocabularyCount?:number;inProgressLessonCount?:number};
 
 const promptsByDirection:Record<GabenglishLearningDirection,DailySpeakingPrompt[]> = {
  ml_to_en:[
@@ -26,9 +27,21 @@ const promptsByDirection:Record<GabenglishLearningDirection,DailySpeakingPrompt[
 /** Stable local-calendar rotation: the same learner sees one predictable prompt each day. */
 export function getDailySpeakingPrompt(
  direction:GabenglishLearningDirection,
- date:Date = new Date()
+ date:Date = new Date(),
+ context:DailySpeakingContext = {}
 ):DailySpeakingPrompt {
  const dayNumber=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86_400_000);
  const list=promptsByDirection[direction];
- return list[((dayNumber%list.length)+list.length)%list.length];
+ const daily=list[((dayNumber%list.length)+list.length)%list.length];
+ if((context.dueVocabularyCount??0)>0){
+  return direction==="ml_to_en"
+   ?{title:"Use a word you're reviewing",prompt:"നിങ്ങൾ ആവർത്തിച്ച് പഠിക്കുന്ന ഒരു ഇംഗ്ലീഷ് വാക്ക് തിരഞ്ഞെടുത്ത്, അത് ഉപയോഗിച്ച് നിങ്ങളുടെ ജീവിതവുമായി ബന്ധപ്പെട്ട ഒരു വാക്യം പറയൂ.",practiceHint:"Try the word in your own sentence. If you cannot remember it, ask Gabroo for a clue."}
+   :{title:"Practise a word you're reviewing",prompt:"Choose one Malayalam word you have been reviewing and use it in a sentence. Reply in Malayalam.",practiceHint:"Try your own sentence first. If the word is difficult to recall, ask Gabroo for a clue."};
+ }
+ if((context.inProgressLessonCount??0)>0){
+  return direction==="ml_to_en"
+   ?{title:"Explain what you're learning",prompt:"നിങ്ങൾ ഇപ്പോൾ പഠിച്ചുകൊണ്ടിരിക്കുന്ന പാഠത്തിൽ നിന്നുള്ള ഒരു ആശയം ലളിതമായ ഇംഗ്ലീഷ് വാക്യങ്ങളിൽ വിശദീകരിക്കൂ.",practiceHint:"Explain it in your own words. Gabroo can help if you get stuck."}
+   :{title:"Explain what you're learning",prompt:"Explain one idea from a lesson you are currently studying. Reply in Malayalam.",practiceHint:"Try your own words first. Gabroo can help you find a natural Malayalam expression."};
+ }
+ return daily;
 }
