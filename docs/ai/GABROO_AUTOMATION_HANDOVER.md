@@ -406,3 +406,11 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Updated `placement-postgres.integration.test.ts` to expect migration `0021_gabroo_message_idempotency.sql`, provide UUID request IDs, verify completed replay returns the exact saved response without a second provider call, reject same-key/different-text reuse, and keep independent concurrent submissions on distinct keys.
 - Test correction commit: `e8084e15dbe722302ac00c590f35cec83ac6e491`.
 - New exact-head CI must pass before this feature is considered validated.
+
+
+### Validation result — Gabroo message idempotency
+
+- Exact PR head `e8084e15dbe722302ac00c590f35cec83ac6e491` passed both API and mobile jobs in workflow `47080182037`.
+- API typecheck and API test suite passed, including PostgreSQL migration runner and conversation integration coverage for same-key replay, unchanged provider-call count, payload mismatch rejection, and independent concurrent submissions.
+- Mobile typecheck, unit tests and Expo Android production bundle export passed. This is a CI bundle smoke test only, not physical-device acceptance.
+- PR #140 remains draft and unmerged. No production deployment or paid provider activation.
