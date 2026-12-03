@@ -134,4 +134,16 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("do not claim that an answer comes from the official Gabenglish curriculum");
  });
 
+ it("applies the learner's saved correction preference without overriding free-flow mode",()=>{
+  const gentle=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"gentle"});
+  const balanced=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"balanced"});
+  const detailed=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"detailed"});
+  const freeFlow=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",profileCorrectionPreference:"detailed"});
+  expect(gentle.responseGuidance.join(" ")).toContain("saved gentle correction preference");
+  expect(balanced.responseGuidance.join(" ")).toContain("saved balanced correction preference");
+  expect(detailed.responseGuidance.join(" ")).toContain("saved detailed correction preference");
+  expect(freeFlow.responseGuidance.join(" ")).not.toContain("saved detailed correction preference");
+  expect(freeFlow.correction).toBe("none");
+ });
+
 });
