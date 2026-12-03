@@ -39,7 +39,7 @@ export default function RevisionScreen(){
    }));
    if(requestId!==historyRequestId.current)return;
    const restored:Record<string,LearningExerciseAttempt[]>={};
-   for(const outcome of outcomes){if("attempts" in outcome)restored[outcome.id]=outcome.attempts;}
+   for(const outcome of outcomes){if("attempts" in outcome&&Array.isArray(outcome.attempts))restored[outcome.id]=outcome.attempts as LearningExerciseAttempt[];}
    setExerciseHistory(restored);
    if(outcomes.some(item=>"error" in item))setHistoryError("Some saved exercise histories could not be loaded. Open the lesson to retry its complete history.");
   }catch(reason){if(requestId===historyRequestId.current)setHistoryError(reason instanceof Error?reason.message:"Could not load this lesson's revision history.");}
