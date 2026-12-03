@@ -338,3 +338,11 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Hardened transcription discard and recorder start/stop failure paths: temporary audio is still deleted, but stale asynchronous cleanup no longer updates transcription controls, transcript editor, or speech notices after the learner has navigated away.
 - Commit: `762766c7fead06bb233a2ed85ba35d9a20b252ba`.
 - Exact-head CI pending. No merge, deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (conversation recency)
+
+- Hardened the learner's conversation list after successful text and reviewed-transcript replies. The active conversation's `updated_at` is advanced and the local list is re-sorted, so a recently used thread does not remain buried under older conversations until a full screen reload.
+- Deliberately did not guess or increment `turn_count`; server semantics may differ from message count.
+- Commit: `deaf02c6d5e21d9523b3b38d7d1a2e369b535f0a`.
+- Exact-head CI pending. No merge, deployment or paid provider activation.
