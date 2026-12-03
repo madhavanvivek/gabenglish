@@ -510,3 +510,5 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Free-flow remains `none` regardless of profile preference, and topic/role-play/vocabulary modes retain their task-focused correction contract.
 - Added assertions for the structured correction field and the free-flow/task-focused safeguards.
 - Feature head `b03c749c84a476b3c8bfc771b33cc2b0cd93e46f`; CI workflow `47084657410` is running.
+
+- Final exact feature head `b03c749c84a476b3c8bfc771b33cc2b0cd93e46f` passed API and mobile CI in workflow `47084657410`; API typecheck/tests, contracts tests, mobile typecheck/tests and Android bundle export passed.
