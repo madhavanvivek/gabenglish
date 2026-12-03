@@ -1,5 +1,7 @@
 import type {GabrooConversationMode} from "./gabroo-conversations.js";
 
+export type GabrooExerciseFeedbackCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";
+
 export type GabrooTeachingPolicy={
   mode:GabrooConversationMode;
   supportLanguage:"ml"|"en";
@@ -16,6 +18,7 @@ export type GabrooTeachingPolicy={
   lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};
   exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2};
   revisionPracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null};
+  exerciseFeedbackCategory:GabrooExerciseFeedbackCategory|null;
 };
 
 const policyByMode:Record<GabrooConversationMode,Omit<GabrooTeachingPolicy,"mode"|"supportLanguage"|"learningDirection"|"targetLanguage"|"addressPolicy"|"stageGuidance"|"learnerContext"|"learnerMemory"|"vocabularyReviewContext"|"lessonContext"|"exercisePracticeContext"|"revisionPracticeContext">>={
@@ -28,7 +31,7 @@ const policyByMode:Record<GabrooConversationMode,Omit<GabrooTeachingPolicy,"mode
   confidence_practice:{correction:"gentle",primaryGoal:"build_confidence",responseGuidance:["Make participation feel safe and achievable.","Praise specific communication successes without exaggeration.","Choose easy next steps and avoid correcting every mistake."]}
 };
 
-export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection?:"ml_to_en"|"en_to_ml";targetLanguage?:"ml"|"en";stage?:1|2|3|4|5;preferredName?:string|null;learningGoal?:string|null;profileCorrectionPreference?:"gentle"|"balanced"|"detailed";learnerMemory?:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;vocabularyReviewContext?:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};lessonContext?:Array<{title:string}>;currentExerciseId?:string|null;exerciseAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null};revisionAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null}}):GabrooTeachingPolicy{
+export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection?:"ml_to_en"|"en_to_ml";targetLanguage?:"ml"|"en";stage?:1|2|3|4|5;preferredName?:string|null;learningGoal?:string|null;profileCorrectionPreference?:"gentle"|"balanced"|"detailed";learnerMemory?:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;vocabularyReviewContext?:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};lessonContext?:Array<{title:string}>;currentExerciseId?:string|null;exerciseAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null};revisionAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null};exerciseFeedbackCategory?:string|null}):GabrooTeachingPolicy{
  const selected=policyByMode[input.mode];
  const learningDirection=input.learningDirection??"ml_to_en";
  const targetLanguage=input.targetLanguage??(learningDirection==="ml_to_en"?"en":"ml");
@@ -66,6 +69,8 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const revisionAttemptCount=Math.max(0,Math.floor(input.revisionAttemptContext?.attemptCount??0));
  const revisionIncorrectAttemptCount=Math.min(revisionAttemptCount,Math.max(0,Math.floor(input.revisionAttemptContext?.incorrectAttemptCount??0)));
  const revisionLastAttemptCorrect=input.revisionAttemptContext?.lastAttemptCorrect??null;
+ const allowedFeedbackCategories:GabrooExerciseFeedbackCategory[]=["grammar","vocabulary","spelling","meaning","word_order","other"];
+ const exerciseFeedbackCategory=allowedFeedbackCategories.includes(input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory)?input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory:null;
  const responseGuidance=[...selected.responseGuidance,
   "Adapt the next question to the learner’s latest answer: if it is brief or hesitant, offer a simple prompt, a useful phrase starter, or one clear choice; if it is detailed, invite one slightly deeper example or reason. Ask only one follow-up question at a time. Treat answer length as conversational context, never as a proficiency score or a reason to assign a learning stage.",
   "Make the learner do most of the speaking: keep Gabroo’s teaching turns concise, then invite the learner to say or write a complete thought. Prefer a concrete everyday situation or learner-chosen interest over long explanations or presenter-style monologues. Offer a short phrase starter when useful, allow the learner to pass or change topic, and never frame silence or a short answer as failure.",
@@ -89,6 +94,17 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   if(hintLevel===0)responseGuidance.push("No incorrect lesson-checker attempts are recorded yet. Start with a small clue only if the learner asks; otherwise let them try independently.");
   else if(hintLevel===1)responseGuidance.push("One incorrect attempt is recorded. Give a first-level hint: identify the relevant grammar pattern or meaning, but do not supply the missing word or finished sentence.");
   else responseGuidance.push("Multiple incorrect attempts are recorded. Give a clearer second-level hint: explain the underlying rule in the learner’s support language and offer a parallel example that is not the exercise answer. Break the task into one small step and invite another attempt.");
+ }
+ if(exerciseFeedbackCategory&&(lastAttemptCorrect===false||revisionLastAttemptCorrect===false)){
+  const focusGuidance:Record<GabrooExerciseFeedbackCategory,string>={
+   grammar:"For this incorrect exercise attempt, focus the next hint on the relevant grammar pattern; explain the rule in the learner’s support language and use a different example, without completing the exercise.",
+   vocabulary:"For this incorrect exercise attempt, focus the next hint on choosing a word or phrase that fits the intended meaning and context; use a different example, without supplying the exercise answer.",
+   spelling:"For this incorrect exercise attempt, focus the next hint on noticing the relevant spelling pattern or sound-letter relationship; guide the learner to inspect their own attempt without spelling out the answer.",
+   meaning:"For this incorrect exercise attempt, focus the next hint on understanding the intended meaning and context; ask the learner to explain what they want to say before offering a parallel example.",
+   word_order:"For this incorrect exercise attempt, focus the next hint on the target language’s word order; use a short parallel sentence and invite the learner to arrange their own words.",
+   other:"For this incorrect exercise attempt, ask which part felt confusing and give one small, supportive clue based on the exercise topic without guessing the answer."
+  };
+  responseGuidance.push("The current published exercise has an educator-authored feedback focus category: "+exerciseFeedbackCategory+". This is a broad teaching focus, not the learner’s exact error or a diagnosis. "+focusGuidance[exerciseFeedbackCategory]+" Never expose internal rubric fields or claim the category identifies the precise mistake.");
  }
  if(revisionAttemptCount>0){
   responseGuidance.push("The learner has made separate focused revision attempts for this exercise. Treat this history as optional coaching context, not as lesson completion, a proficiency score, or proof of mastery. Ask what felt difficult, give one progressive hint or a fresh parallel example, and invite the learner to explain their reasoning before trying again. Never reveal or guess the exercise answer.");
