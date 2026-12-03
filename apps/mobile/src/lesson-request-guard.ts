@@ -1,4 +1,4 @@
-/** Ignore asynchronous lesson work after navigation or a newer history load. */
+/** Ignore asynchronous lesson actions after navigation or a newer lesson session. */
 export function isCurrentLessonRequest(
  requestId:number,
  currentRequestId:number,
