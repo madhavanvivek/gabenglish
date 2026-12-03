@@ -20,7 +20,14 @@ export const authoredExerciseSchema=z.union([authoredChoiceExerciseSchema,author
 export type AuthoredExercise=z.infer<typeof authoredExerciseSchema>;
 
 function normaliseTextAnswer(value:string):string{
- return value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
+ return value.normalize("NFKC")
+  .replace(/[’‘‛＇]/gu,"'")
+  .replace(/[‐‑‒–—―]/gu,"-")
+  .trim()
+  .toLocaleLowerCase("en")
+  .replace(/\s+/gu," ")
+  .replace(/[.!?。！？]+$/u,"")
+  .trim();
 }
 
 export function evaluateAuthoredExercise(input:unknown,response:unknown):{correct:boolean;feedback:string}|null{
