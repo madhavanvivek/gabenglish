@@ -39,6 +39,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
  const headers={authorization:"Bearer "+accessToken(ids.user,ids.session,config.AUTH_TOKEN_SECRET)};
  let app:Awaited<ReturnType<typeof buildApp>>;
+ const providerInputs:Parameters<GabrooConversationProvider["reply"]>[0][]=[];
+ const gabrooProvider:GabrooConversationProvider={reply:async input=>{providerInputs.push(input);return {content:"Let us practise this together."};}};
  beforeAll(async()=>{
   const adminPool=createPool(adminDatabaseUrl.toString());
   try{await adminPool.query(`CREATE DATABASE "${databaseName}"`);}
