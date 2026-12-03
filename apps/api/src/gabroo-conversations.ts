@@ -122,6 +122,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
+  let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0};
   try{
    await client.query("BEGIN");
    const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}>(
@@ -177,6 +178,18 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     [snapshot.learning_direction,parsedBody.data.message.slice(0,240),snapshot.current_lesson_id]
    );
    curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
+   if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
+    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number}>(
+     `SELECT COUNT(*)::int AS attempt_count,
+       COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count
+      FROM learner_exercise_attempts a
+      JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
+      WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
+        AND a.learning_direction=$4`,
+     [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
+    );
+    exerciseAttemptContext={attemptCount:attempts.rows[0]?.attempt_count??0,incorrectAttemptCount:attempts.rows[0]?.incorrect_attempt_count??0};
+   }
    const existing=await client.query<{role:"user"|"assistant";content:string}>(
     "SELECT role,content FROM gabroo_conversation_messages WHERE conversation_id=$1 ORDER BY sequence_number DESC LIMIT 20",[snapshot.id]);
    history=[...existing.rows].reverse();
@@ -214,6 +227,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       profileCorrectionPreference:learnerProfile?.correction_mode,
       lessonContext:curriculumContext.map(item=>({title:item.title})),
       currentExerciseId:snapshot!.current_exercise_id,
+      exerciseAttemptContext,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext
      })
