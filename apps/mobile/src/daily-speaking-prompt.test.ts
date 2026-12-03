@@ -34,6 +34,16 @@ describe("daily speaking prompt",()=>{
   expect(prompt.prompt).toContain("ഇംഗ്ലീഷ് വാക്ക്");
   expect(prompt.practiceHint).toContain("clue");
  });
+ it("adapts vocabulary practice in the Malayalam-learning direction",()=>{
+  const prompt=getDailySpeakingPrompt("en_to_ml",new Date(2026,11,3),{dueVocabularyCount:1});
+  expect(prompt.title).toBe("Practise a word you're reviewing");
+  expect(prompt.prompt).toContain("Reply in Malayalam");
+ });
+ it("adapts lesson practice in the Malayalam-learning direction",()=>{
+  const prompt=getDailySpeakingPrompt("en_to_ml",new Date(2026,11,3),{inProgressLessonCount:2});
+  expect(prompt.title).toBe("Explain what you're learning");
+  expect(prompt.prompt).toContain("Reply in Malayalam");
+ });
  it("uses current lesson progress when no vocabulary is due",()=>{
   const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3),{dueVocabularyCount:0,inProgressLessonCount:1});
   expect(prompt.title).toBe("Explain what you're learning");
