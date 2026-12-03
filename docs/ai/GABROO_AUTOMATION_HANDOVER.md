@@ -240,3 +240,7 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Verify run `47076799440` on exact head `222e36857eb125f12cb89339d9ef630886dde41b`. If it passes, continue the learner catalogue/error-recovery review; keep Android device/emulator acceptance separate.
+
+
+- Follow-up verification showed the first style correction added stylesheet entries but the retry JSX still referenced the old vocabulary-save style keys. The mobile typecheck therefore failed again in run `47076799440`.
+- Corrected the JSX references to the new catalogue-specific styles in `c89b25f4120de68f4ac493d8735e53c0b6955e3e`. This is the current candidate fix; validate its own CI before considering the catalogue retry implementation green.
