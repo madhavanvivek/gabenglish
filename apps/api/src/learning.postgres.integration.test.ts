@@ -130,6 +130,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     answer_key:{greeting:"Hello"}
    }]
   );
+  await pool.query(
+   "UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",
+   [ids.gabrooLesson,ids.gabrooVersion]
+  );
   app=await buildApp(config,async()=>true,pool,undefined,gabrooProvider);
  },30000);
  afterAll(async()=>{
