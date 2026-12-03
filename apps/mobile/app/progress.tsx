@@ -2,7 +2,7 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
@@ -11,6 +11,7 @@ import {getNextLearningStep} from "../src/next-learning-step";
 export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
  const [learningProgress,setLearningProgress]=useState<LearningProgressOverview|null>(null);
+ const [practiceFocus,setPracticeFocus]=useState<LearningPracticeFocusSummary|null>(null);
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
  const [reportLoading,setReportLoading]=useState(true);
@@ -31,9 +32,9 @@ export default function ProgressScreen(){
    try{
     const subscription=await getSubscriptionStatus();
     if(subscription.active){
-     const [progress,vocabulary,recommendation]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null)]);
-     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);
-    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);}
+     const [progress,vocabulary,recommendation,focus]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null),getLearningPracticeFocusSummary().catch(()=>null)]);
+     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);setPracticeFocus(focus);
+    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);}
    }catch(reason){
     setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
@@ -67,6 +68,15 @@ export default function ProgressScreen(){
     <Text style={s.courseMeta}>{course.completed_lessons}/{course.total_lessons} lessons completed · {course.started_lessons} started</Text>
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
+  </SurfaceCard>:null}
+  {practiceFocus&&practiceFocus.summary.categorized_incorrect_attempts>0?<SurfaceCard>
+   <Eyebrow>AREAS TO PRACTISE</Eyebrow>
+   <Text style={s.cardTitle}>Your recorded practice focus</Text>
+   <Text style={s.body}>{practiceFocus.summary.categorized_incorrect_attempts} incorrect attempts across {practiceFocus.summary.categories} educator-labelled focus areas. These are practice signals from checked exercises, not an assessment of your overall English ability.</Text>
+   {practiceFocus.categories.map(item=><View key={item.category} style={s.courseRow}>
+    <View style={s.courseHeader}><Text style={s.courseTitle}>{({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[item.category]}</Text><Text style={s.coursePercent}>{item.incorrect_attempts} attempts</Text></View>
+    <Text style={s.courseMeta}>{item.lessons_affected} {item.lessons_affected===1?"lesson":"lessons"} · based on educator feedback</Text>
+   </View>)}
   </SurfaceCard>:null}
   {nextRecommendation?.recommendation&&!(vocabularyStats?.due_items??0)?<SurfaceCard soft>
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
