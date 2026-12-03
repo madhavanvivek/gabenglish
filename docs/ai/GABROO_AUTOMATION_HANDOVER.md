@@ -489,3 +489,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added dedicated mobile API tests for Gabroo message payload/request-ID preservation, the 20-second abort timeout, and offline transport error guidance.
 - Tests use mocked SecureStore and native file-system dependencies; no real learner credentials or provider calls are involved.
 - Latest feature head `7af45e43d4b38a2e876e53124f3ffdf4d750eb33`; CI workflow `47083824422` is running.
+
+
+### Automation continuation — learner correction preferences (validated)
+
+- Applied each learner's saved correction preference to Gabroo's teaching guidance: gentle keeps corrections brief and confidence-first; balanced combines concise explanation with conversation; detailed gives the reason and a natural alternative without overloading the turn.
+- Free-flow mode remains correction-light even when a learner profile prefers detailed corrections; an explicit conversation mode is not silently overridden.
+- Added policy tests covering all three preferences and the free-flow safeguard.
+- Exact feature head `201756231e767c94e170cfed16508dede12372b3` passed API and mobile CI in workflow `47084177067`. API typecheck, API tests, contracts tests, mobile typecheck, all mobile tests and Expo Android bundle export passed.
+- The handover-branch CI run `47084005095` separately failed in the pre-existing contracts punctuation test; the exact feature-branch run above passed the contracts suite. Do not confuse the two.
+- PR #140 remains draft/unmerged. No production deployment, physical-device acceptance or paid provider activation.
