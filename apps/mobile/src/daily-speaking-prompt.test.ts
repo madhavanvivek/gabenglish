@@ -28,6 +28,21 @@ describe("daily speaking prompt",()=>{
    expect(item.practiceHint.trim().length).toBeGreaterThan(12);
   }
  });
+ it("prioritises due vocabulary without exposing or inventing saved terms",()=>{
+  const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3),{dueVocabularyCount:2});
+  expect(prompt.title).toBe("Use a word you're reviewing");
+  expect(prompt.prompt).toContain("ഇംഗ്ലീഷ് വാക്ക്");
+  expect(prompt.practiceHint).toContain("clue");
+ });
+ it("uses current lesson progress when no vocabulary is due",()=>{
+  const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3),{dueVocabularyCount:0,inProgressLessonCount:1});
+  expect(prompt.title).toBe("Explain what you're learning");
+  expect(prompt.prompt).toContain("പാഠത്തിൽ");
+ });
+ it("falls back to the daily prompt when no adaptive learning signal exists",()=>{
+  const date=new Date(2026,11,3);
+  expect(getDailySpeakingPrompt("ml_to_en",date,{})).toEqual(getDailySpeakingPrompt("ml_to_en",date));
+ });
  it("provides a small practical hint without assigning a proficiency level",()=>{
   const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3));
   expect(prompt.title.length).toBeGreaterThan(0);
