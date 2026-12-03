@@ -68,7 +68,7 @@ export default function ProgressScreen(){
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
   </SurfaceCard>:null}
-  {nextRecommendation?.recommendation?<SurfaceCard soft>
+  {nextRecommendation?.recommendation&&!(vocabularyStats?.due_items??0)?<SurfaceCard soft>
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
    <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
    <Text style={s.body}>{nextRecommendation.recommendation.course.title} · {nextRecommendation.recommendation.module.title}</Text>
@@ -94,7 +94,7 @@ export default function ProgressScreen(){
    <Text style={s.body}>Milestones are based on completed published lessons and recorded vocabulary reviews — not logins or unverified activity.</Text>
    {getLearningMilestones({completedLessons:learningProgress.summary.completed_lessons,courses:learningProgress.courses.map(course=>({totalLessons:course.total_lessons,completedLessons:course.completed_lessons})),vocabularyReviewsLast7Days:vocabularyStats?.reviewed_last_7_days??0,vocabularyPracticeDaysLast7Days:vocabularyStats?.practice_days_last_7_days??0}).map(item=><View key={item.id} style={s.milestoneRow}><View style={s.milestoneCopy}><Text style={s.milestoneTitle}>{item.title}</Text><Text style={s.milestoneDescription}>{item.description}</Text><Text style={s.milestoneProgress}>{item.progressLabel}</Text></View><Text accessibilityLabel={item.achieved?"Milestone achieved":"Milestone not yet achieved"} style={[s.milestoneMark,item.achieved&&s.milestoneAchieved]}>{item.achieved?"✓":"○"}</Text></View>)}
   </SurfaceCard>:null}
-  {learningProgress?<SurfaceCard soft>
+  {learningProgress&&((vocabularyStats?.due_items??0)>0||!nextRecommendation?.recommendation)?<SurfaceCard soft>
    <Eyebrow>YOUR NEXT SMALL STEP</Eyebrow>
    {(()=>{const step=getNextLearningStep({dueVocabularyCount:vocabularyStats?.due_items??0,nextLesson:nextRecommendation?.recommendation?{id:nextRecommendation.recommendation.lesson.id,title:nextRecommendation.recommendation.lesson.title,kind:nextRecommendation.recommendation.kind}:null});return <><Text style={s.cardTitle}>{step.title}</Text><Text style={s.body}>{step.description}</Text><Link href={step.href} style={s.action}>{step.actionLabel} →</Link></>;})()}
   </SurfaceCard>:null}
