@@ -186,10 +186,10 @@ export default function GabrooScreen(){
   const pending=pendingMessageRequestRef.current;
   if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId()};
-  pendingMessageRequestRef.current=messageRequest;
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
+  pendingMessageRequestRef.current=messageRequest;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current===messageRequest){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey).catch(()=>undefined);}}
@@ -338,10 +338,10 @@ export default function GabrooScreen(){
   const pending=pendingMessageRequestRef.current;
   if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text)){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId()};
-  pendingMessageRequestRef.current=messageRequest;
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
+  pendingMessageRequestRef.current=messageRequest;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
