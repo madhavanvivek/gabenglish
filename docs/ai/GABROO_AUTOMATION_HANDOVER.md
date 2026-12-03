@@ -166,3 +166,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Continue the learner experience review with repository-level gaps only. Prioritize reproducible correctness/accessibility issues; do not add unverified device claims or new dependencies merely to expand scope. Keep voice/provider and curriculum approval as explicit owner gates.
+
+
+### Automation continuation — 2026-12-03 (history retry de-duplication)
+
+- Confirmed CI run `47075634572` passed both API and mobile jobs on exact head `9890021c7661b49fcb2e4b80cbfe2139825a72d1`.
+- During continued lesson UX review, found the history-retry action remained tappable while a history restoration was already running. Multiple taps could launch redundant parallel request batches and supersede one another.
+- Fixed in commit `5f45dbb14d43b0f073bf4bb61bd7fcef50d2a58d`: retry is disabled while history is loading and its label reflects the in-progress restoration.
+- Fresh CI run `47075893248` is queued for exact current head `5f45dbb14d43b0f073bf4bb61bd7fcef50d2a58d`. Do not claim latest-head CI success until both jobs complete.
+- PR #140 remains open/draft/unmerged. No merge or deployment; no production learner data, paid provider calls, voice approval or curriculum publication.
+
+#### Next implementation step
+- Verify run `47075893248` on the exact current head. If green, continue targeted learner-screen accessibility and state-recovery review; real Android device acceptance remains outstanding.
