@@ -186,7 +186,7 @@ export default function GabrooScreen(){
   messagePersistenceRef.current=true;
   const conversationId=active.id;
   const pending=pendingMessageRequestRef.current;
-  if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId()};
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
@@ -339,7 +339,7 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
   const pending=pendingMessageRequestRef.current;
-  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text)){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId()};
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
