@@ -398,3 +398,11 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact-head CI run `47079986847` is running on `7675821b1af9e0361194920342f7b22f4f016f1b`; do not treat as validated until both API and mobile jobs complete.
 - Residual note: the pending UUID is retained in the mounted app session, not persisted across a full process restart. Persistent draft recovery remains a follow-up; server-side completed-request replay is in place for retries that retain the UUID.
 - No merge, deployment, physical-device acceptance, or paid provider activation.
+
+
+### CI correction — idempotency integration coverage
+
+- First exact-head run `47079986847`: mobile passed; API failed because the existing PostgreSQL integration test expected exactly 20 migration files and sent a legacy message payload without the now-required `request_id`.
+- Updated `placement-postgres.integration.test.ts` to expect migration `0021_gabroo_message_idempotency.sql`, provide UUID request IDs, verify completed replay returns the exact saved response without a second provider call, reject same-key/different-text reuse, and keep independent concurrent submissions on distinct keys.
+- Test correction commit: `e8084e15dbe722302ac00c590f35cec83ac6e491`.
+- New exact-head CI must pass before this feature is considered validated.
