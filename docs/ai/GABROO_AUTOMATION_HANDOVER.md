@@ -273,3 +273,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Commit: `9bfa96190e053f283efe38b3811e6838b01cd015` on `foundation/gabroo-postgres-learning-integration`.
 - Fresh CI checks for this exact head are pending/running; validate both API and mobile before treating the change as verified.
 - PR #140 remains open/draft/unmerged; no deployment or learner-device acceptance has been performed.
+
+
+### Automation continuation — 2026-12-03 (voice capture interruption cleanup)
+
+- CI run `47077424098` passed API and mobile on exact head `9bfa96190e053f283efe38b3811e6838b01cd015`.
+- Audited temporary transcription-audio lifecycle. Added cleanup of an active transcription recording or locally retained recording file when Gabroo screen loses focus, and on app backgrounding. Added request-generation invalidation so a transcription response that completes after interruption cannot update the learner UI.
+- Added a final background check after asynchronous recorder startup so a recorder created during an app-state transition is discarded rather than left active.
+- Commits on PR #140: `a00601ed82f612c02613e796ea607ca260e146fe` and follow-up `c7b3f9619791c9cf37acdef4ede070a601b65f10`.
+- CI for latest exact head is pending; validate both jobs before considering this change verified.
+- No merge, deployment, device acceptance, provider selection or paid provider activation.
