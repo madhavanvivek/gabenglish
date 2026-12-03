@@ -321,3 +321,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Also invalidated pending speech-rate UI saves on blur.
 - Commit: `9140f59126a094a934e2d7246dffd75805342c54`.
 - Fresh exact-head CI pending. No merge, deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (local microphone lifecycle)
+
+- Reviewed both transcription capture and the separate local microphone test lifecycle.
+- Fixed the local microphone test cleanup race: screen blur no longer competes with an in-flight recorder stop; the operation that owns the recorder completes file deletion.
+- Added focus-generation guards so delayed recorder startup/stop completion cannot update the departed screen, and only the active screen clears its busy state or shows capture results.
+- Commit: `a3df91354424155dd6cf8f4da0ae98da6381f1f9`.
+- Fresh exact-head CI pending. No merge, deployment or provider activation.
