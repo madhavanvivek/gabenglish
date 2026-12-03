@@ -20,6 +20,14 @@ describe("daily speaking prompt",()=>{
   expect(english.prompt).toContain("ഇംഗ്ലീഷിൽ");
   expect(malayalam.prompt).toContain("Reply in Malayalam");
  });
+ it("keeps a complete week of prompts varied and actionable",()=>{
+  const days=Array.from({length:7},(_,index)=>getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3+index)));
+  expect(new Set(days.map(item=>item.title)).size).toBe(7);
+  for(const item of days){
+   expect(item.prompt.trim().length).toBeGreaterThan(12);
+   expect(item.practiceHint.trim().length).toBeGreaterThan(12);
+  }
+ });
  it("provides a small practical hint without assigning a proficiency level",()=>{
   const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3));
   expect(prompt.title.length).toBeGreaterThan(0);
