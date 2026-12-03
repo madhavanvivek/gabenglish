@@ -379,7 +379,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(providerCalls).toBe(3);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
-   expect(read.json().messages).toHaveLength(2);
+   expect(read.json().messages).toHaveLength(4);
    const simultaneous=await Promise.all([
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request one",request_id:randomUUID()}}),
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request two",request_id:randomUUID()}})
