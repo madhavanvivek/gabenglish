@@ -228,3 +228,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Verify CI for exact head `3e352f27901a3dd8140a9ab380a6a459d04572c7`. If green, continue targeted review of learner loading/error recovery and accessibility. Android device/emulator acceptance remains a separate release gate.
+
+
+### Automation continuation — 2026-12-03 (catalogue recovery typecheck correction)
+
+- CI run `47076515624` passed both API and mobile jobs on exact head `5cbee4db9b871a7bf9060af26eeebe2885b0620b`.
+- First validation of the catalogue loading/retry implementation (`47076690755`) caught a mobile TypeScript error: the new retry control referenced style keys that did not exist in the screen stylesheet. This is a code issue, not an infrastructure failure.
+- Added dedicated `catalogRetry` and `catalogRetryText` styles in commit `222e36857eb125f12cb89339d9ef630886dde41b`.
+- A fresh API/mobile CI run `47076799440` is queued for this exact corrected head. Do not consider the catalogue recovery change validated until both jobs pass.
+- PR #140 remains open/draft/unmerged; no merge, deployment, real-device acceptance, paid provider calls, voice approval or curriculum publication.
+
+#### Next implementation step
+- Verify run `47076799440` on exact head `222e36857eb125f12cb89339d9ef630886dde41b`. If it passes, continue the learner catalogue/error-recovery review; keep Android device/emulator acceptance separate.
