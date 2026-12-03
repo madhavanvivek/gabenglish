@@ -293,3 +293,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Commit: `a1cfa3cd7f70333f6501dd56d81d71fbf93fd0ea`.
 - Fresh CI for this exact head is pending; verify both jobs.
 - PR #140 remains open/draft/unmerged; no merge or deployment.
+
+
+### Automation continuation — 2026-12-03 (speech stop/playback race)
+
+- CI run `47077745377` passed API and mobile jobs on exact head `a1cfa3cd7f70333f6501dd56d81d71fbf93fd0ea`.
+- Found a narrow playback race: an asynchronous device speech-stop operation could clear the speaking indicator after a newer playback had already started.
+- `stopSpeech` now captures the speech generation and only clears playback UI if no newer speech action superseded it.
+- Commit: `ac193beebc5bd59f5a1f97e6546d537810350714`.
+- Fresh exact-head CI is pending. PR #140 remains open/draft/unmerged; no deployment.
