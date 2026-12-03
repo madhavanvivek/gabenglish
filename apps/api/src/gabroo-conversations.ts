@@ -101,7 +101,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     const prior=reservation.rows[0];
     if(prior.request_hash!==requestHash){await client.query("ROLLBACK");return error(reply,request.id,409,"IDEMPOTENCY_KEY_REUSED","This message request ID was already used for different text.");}
     if(prior.state==="completed"&&prior.response){await client.query("COMMIT");return prior.response;}
-    if(new Date(prior.lease_expires_at).getTime()>Date.now()){await client.query("ROLLBACK");return error(reply,request.id,409,"MESSAGE_REQUEST_IN_PROGRESS","This message is already being processed. Wait briefly, then retry with the same request.");}
+    if(new Date(prior.lease_expires_at).getTime()>Date.now()){await client.query("ROLLBACK");return error(reply,request.id,425,"MESSAGE_REQUEST_IN_PROGRESS","This message is already being processed. Wait briefly, then retry with the same request.");}
     await client.query("UPDATE gabroo_message_requests SET lease_expires_at=now()+interval '60 seconds',updated_at=now() WHERE conversation_id=$1 AND request_id=$2",[snapshot.id,parsedBody.data.request_id]);
    }else{
     await client.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()+interval '60 seconds')",[snapshot.id,learner.id,parsedBody.data.request_id,requestHash]);
