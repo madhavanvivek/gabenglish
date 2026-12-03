@@ -455,3 +455,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Updated subsequent concurrency assertions for the additional recovered turn.
 - Exact PR head `8afa47bc19869ba1e5c071a33c2044ea7d54d188` passed both API and mobile CI in workflow `47082378985`. API typecheck/tests (including PostgreSQL integration) passed; mobile typecheck, unit tests and Expo Android bundle export passed.
 - This is CI validation only. Physical Android device acceptance, educator review and provider/voice approval remain outstanding. PR #140 remains draft/unmerged; no production deployment or paid provider activation.
+
+
+### Automation continuation — same-request concurrent retry coverage
+
+- Added a controlled deferred-provider integration test for two concurrent sends using the exact same conversation and request UUID.
+- Confirms the first request reaches the provider, the concurrent duplicate receives HTTP 425 `MESSAGE_REQUEST_IN_PROGRESS`, and the provider is invoked only once for that request ID.
+- After releasing the first provider call, the original request completes; retrying the same UUID returns the stored response without a second provider invocation.
+- Conversation history and turn-count assertions were adjusted to include the provider-recovery and same-key replay scenarios.
+- Exact PR head `eb2ecd2202425a0909bd6247f7f0b847e1d44722` passed API and mobile CI in workflow `47082730965`. API typecheck, API/PostgreSQL tests, contracts tests, mobile typecheck, mobile unit tests and Expo Android bundle export passed.
+- Android export remains a CI bundle smoke test, not physical-device acceptance. PR #140 remains draft/unmerged; no production deployment or paid provider activation.
