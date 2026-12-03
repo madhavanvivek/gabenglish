@@ -1,0 +1,98 @@
+import {useEffect,useState} from "react";
+import {Link,useLocalSearchParams} from "expo-router";
+import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {getLearningLesson,getLearningRevisionAttempts,submitLearningRevisionAttempt,type LearningRevisionAttempt,type LearningLessonDetail} from "../../src/auth-api";
+import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
+import type {LearnerLessonContent} from "@gabenglish/contracts";
+import {colors,space} from "../../src/theme";
+
+type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
+type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
+const categoryLabel={grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const;
+
+export default function FocusedPracticeScreen(){
+ const {id,exerciseId}=useLocalSearchParams<{id:string;exerciseId:string}>();
+ const [lesson,setLesson]=useState<LearningLessonDetail|null>(null);
+ const [exercise,setExercise]=useState<Exercise|null>(null);
+ const [answer,setAnswer]=useState("");
+ const [result,setResult]=useState<RevisionResult|null>(null);
+ const [history,setHistory]=useState<LearningRevisionAttempt[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState("");
+ const [historyError,setHistoryError]=useState("");
+
+ useEffect(()=>{
+  let active=true;
+  setLoading(true);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
+  if(!id||!exerciseId){setError("This practice link is incomplete.");setLoading(false);return ()=>{active=false;};}
+  void (async()=>{
+   try{
+    const detail=await getLearningLesson(id);
+    const target=detail.lesson.content.blocks.find((block):block is Exercise=>block.type==="exercise"&&block.id===exerciseId);
+    if(!target)throw new Error("This exercise is no longer available in the published lesson.");
+    const saved=await getLearningRevisionAttempts(id,exerciseId);
+    if(!active)return;
+    setLesson(detail);setExercise(target);setHistory(saved.attempts);
+   }catch(reason){if(active)setError(reason instanceof Error?reason.message:"Could not open this focused practice session.");}
+   finally{if(active)setLoading(false);}
+  })();
+  return ()=>{active=false;};
+ },[id,exerciseId]);
+
+ async function checkAnswer(){
+  if(!id||!exerciseId||!answer.trim()||busy)return;
+  setBusy(true);setError("");setResult(null);
+  try{
+   const response=await submitLearningRevisionAttempt(id,exerciseId,answer);
+   setResult(response.result);
+   setAnswer("");
+   try{const saved=await getLearningRevisionAttempts(id,exerciseId);setHistory(saved.attempts);setHistoryError("");}
+   catch(reason){setHistoryError(reason instanceof Error?reason.message:"Your answer was saved, but revision history could not refresh.");}
+  }catch(reason){setError(reason instanceof Error?reason.message:"Could not check this practice answer.");}
+  finally{setBusy(false);}
+ }
+
+ return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
+  <Link href="/progress" style={s.back}>‹ Your progress</Link>
+  <View style={s.header}><BrandMark size={42}/><Eyebrow>GABENGLISH · FOCUSED PRACTICE</Eyebrow><Text style={s.title}>A little extra practice</Text><Text style={s.subtitle}>Work on one exercise at your own pace. These revision attempts are saved separately and do not change your original lesson completion.</Text></View>
+  {loading?<SurfaceCard><ActivityIndicator color={colors.primary}/><Text style={s.body}>Preparing your practice session…</Text></SurfaceCard>:null}
+  {error?<SurfaceCard><Text style={s.error}>{error}</Text><Link href="/progress" style={s.action}>Return to progress →</Link></SurfaceCard>:null}
+  {lesson&&exercise?<>
+   <SurfaceCard soft>
+    <Eyebrow>{lesson.lesson.learning_direction==="ml_to_en"?"ENGLISH THROUGH MALAYALAM":"MALAYALAM THROUGH ENGLISH"}</Eyebrow>
+    <Text style={s.lessonTitle}>{lesson.lesson.title}</Text>
+    <Text style={s.body}>Focused exercise · {exercise.id}</Text>
+    <Text style={s.instruction}>{exercise.instruction}</Text>
+    <Text style={s.prompt}>{exercise.prompt}</Text>
+    {exercise.response_type==="single_choice"?exercise.options.map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityState={{checked:answer===option.id,disabled:busy}} disabled={busy} onPress={()=>setAnswer(option.id)} style={[s.option,answer===option.id&&s.optionSelected]}><Text style={s.optionText}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={"Answer: "+exercise.prompt} value={answer} onChangeText={setAnswer} multiline editable={!busy} placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.input}/>}
+    <PrimaryButton label={busy?"Checking…":"Check answer"} onPress={()=>void checkAnswer()} disabled={busy||!answer.trim()}/>
+    {result?<View style={s.feedback}><Text style={result.correct?s.correct:s.incorrect}>{result.correct?"Correct — well done!":"Keep practising"}</Text><Text style={s.body}>{result.feedback}</Text>{result.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[result.feedback_category]}</Text>:null}</View>:null}
+   </SurfaceCard>
+   <SurfaceCard>
+    <Eyebrow>REVISION HISTORY</Eyebrow><Text style={s.lessonTitle}>Your focused attempts</Text>
+    <Text style={s.body}>{history.length} saved revision {history.length===1?"attempt":"attempts"}. Original lesson attempts and completion are unchanged.</Text>
+    {historyError?<Text style={s.error}>{historyError}</Text>:null}
+    {history.length?history.slice(0,10).map((item,index)=><View key={item.attempted_at+"-"+index} style={s.historyRow}>
+     <Text style={item.is_correct?s.correct:s.incorrect}>{item.is_correct?"Correct":"Needs another try"}</Text>
+     <Text style={s.historyAnswer}>{item.response}</Text>
+     {item.feedback?<Text style={s.body}>{item.feedback}</Text>:null}
+     {item.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[item.feedback_category]}</Text>:null}
+     <Text style={s.date}>{new Date(item.attempted_at).toLocaleString()}</Text>
+    </View>):<Text style={s.body}>Your revision attempts will appear here after you check your first answer.</Text>}
+   </SurfaceCard>
+   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId}}} style={s.action}>Need a hint? Practise with Gabroo →</Link>
+  </>:null}
+ </ScrollView></SafeAreaView>;
+}
+
+const s=StyleSheet.create({
+ safe:{flex:1,backgroundColor:colors.background},page:{flexGrow:1,padding:space.xl,paddingBottom:36,gap:space.lg},
+ back:{color:colors.primary,fontSize:13,fontWeight:"900"},header:{alignItems:"center",gap:8},title:{fontSize:24,fontWeight:"900",color:colors.text,textAlign:"center"},subtitle:{fontSize:12,lineHeight:19,color:colors.textMuted,textAlign:"center"},
+ lessonTitle:{fontSize:18,fontWeight:"900",color:colors.text,marginTop:7},body:{fontSize:12,lineHeight:19,color:colors.textMuted,marginTop:7},instruction:{fontSize:13,lineHeight:20,color:colors.text,marginTop:18,fontWeight:"700"},prompt:{fontSize:18,lineHeight:26,color:colors.text,fontWeight:"900",marginTop:8,marginBottom:12},
+ option:{padding:13,borderWidth:1,borderColor:colors.border,borderRadius:12,marginBottom:8,backgroundColor:colors.surface},optionSelected:{borderColor:colors.primary,backgroundColor:colors.surfaceMuted},optionText:{fontSize:13,color:colors.text,fontWeight:"700"},
+ input:{minHeight:100,borderWidth:1,borderColor:colors.border,borderRadius:12,padding:12,color:colors.text,fontSize:14,textAlignVertical:"top",marginBottom:12},
+ feedback:{marginTop:14,padding:12,borderRadius:12,backgroundColor:colors.surfaceMuted},correct:{fontSize:14,fontWeight:"900",color:colors.success},incorrect:{fontSize:14,fontWeight:"900",color:colors.danger},focus:{fontSize:12,fontWeight:"800",color:colors.primary,marginTop:7},
+ historyRow:{borderTopWidth:1,borderTopColor:colors.border,paddingTop:12,marginTop:12,gap:3},historyAnswer:{fontSize:13,color:colors.text,fontWeight:"700"},date:{fontSize:10,color:colors.textMuted,marginTop:4},error:{fontSize:12,lineHeight:18,color:colors.danger},action:{fontSize:13,fontWeight:"900",color:colors.primary,paddingVertical:8}
+});
