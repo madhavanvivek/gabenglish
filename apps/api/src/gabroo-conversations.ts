@@ -60,10 +60,10 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      `SELECT block->>'id' AS exercise_id
       FROM lessons l
       JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
-      CROSS JOIN LATERAL jsonb_array_elements(lv.content->'blocks') AS block
+      CROSS JOIN LATERAL jsonb_array_elements(lv.content->'blocks') AS exercise_block(value)
       WHERE l.id=$1 AND l.status='published' AND lv.status='published'
         AND lv.educator_review_status='approved' AND lv.learning_direction=$2
-        AND block->>'type'='exercise' AND block->>'id'=$3
+        AND exercise_block.value->>'type'='exercise' AND exercise_block.value->>'id'=$3
       LIMIT 1`,
      [currentLessonId,direction,parsed.data.current_exercise_id]
     );
