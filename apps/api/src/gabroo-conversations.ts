@@ -15,7 +15,7 @@ export type GabrooConversationProvider={
 };
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
-const createSchema=z.object({title:z.string().trim().min(1).max(120).optional(),mode:z.enum(modes).default("gentle_correction"),support_language:z.enum(["ml","en"]).optional()}).strict();
+const createSchema=z.object({title:z.string().trim().min(1).max(120).optional(),mode:z.enum(modes).default("gentle_correction"),support_language:z.enum(["ml","en"]).optional(),current_lesson_id:z.string().uuid().optional()}).strict();
 const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid()}).strict();
 const idSchema=z.string().uuid();
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
@@ -26,7 +26,7 @@ async function learnerFor(request:any,reply:any,pool:Pool,config:AppConfig){
  if(!entitlement){error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to chat with Gabroo.");return undefined;}
  return learner;
 }
-const conversationSelect="id,title,mode,support_language,learning_direction,target_language,status,turn_count,created_at,updated_at,closed_at";
+const conversationSelect="id,title,mode,support_language,learning_direction,target_language,current_lesson_id,status,turn_count,created_at,updated_at,closed_at";
 export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:Pool,config:AppConfig,provider?:GabrooConversationProvider){
  app.post("/api/v1/gabroo/conversations",async(request,reply)=>{
   const learner=await learnerFor(request,reply,pool,config);if(!learner)return;
@@ -37,7 +37,24 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const direction=saved.learning_direction;
   const targetLanguage=direction==="ml_to_en"?"en":"ml";
   const supportLanguage=parsed.data.support_language??saved.support_language;
-  const created=await pool.query("INSERT INTO gabroo_conversations(user_id,title,mode,support_language,learning_direction,target_language) VALUES($1,$2,$3,$4,$5,$6) RETURNING "+conversationSelect,[learner.id,parsed.data.title??null,parsed.data.mode,supportLanguage,direction,targetLanguage]);
+  let currentLessonId:string|null=null;
+  if(parsed.data.current_lesson_id){
+   const lesson=await pool.query<{id:string}>(
+    `SELECT l.id FROM lessons l
+     JOIN modules m ON m.id=l.module_id
+     JOIN courses c ON c.id=m.course_id
+     JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
+     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+     WHERE l.id=$1 AND l.status='published' AND c.status='published'
+       AND lv.status='published' AND lv.educator_review_status='approved'
+       AND c.learning_direction=$2 AND lv.learning_direction=$2
+     LIMIT 1`,
+    [parsed.data.current_lesson_id,direction]
+   );
+   if(!lesson.rows[0])return error(reply,request.id,404,"LESSON_CONTEXT_UNAVAILABLE","This lesson is not available for your current learning direction.");
+   currentLessonId=lesson.rows[0].id;
+  }
+  const created=await pool.query("INSERT INTO gabroo_conversations(user_id,title,mode,support_language,learning_direction,target_language,current_lesson_id) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING "+conversationSelect,[learner.id,parsed.data.title??null,parsed.data.mode,supportLanguage,direction,targetLanguage,currentLessonId]);
   return reply.code(201).send({conversation:created.rows[0]});
  });
  app.get("/api/v1/gabroo/conversations",async(request,reply)=>{
@@ -82,7 +99,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. No message was saved.");
   const requestHash=createHash("sha256").update(parsedBody.data.message).digest("hex");
   const client:PoolClient=await pool.connect();
-  let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";status:string;turn_count:number}|undefined;
+  let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;status:string;turn_count:number}|undefined;
   let history:GabrooMessage[]=[];
   let learnerProfile:{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}|undefined;
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
@@ -90,8 +107,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   try{
    await client.query("BEGIN");
-   const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";status:string;turn_count:number}>(
-    "SELECT id,mode,support_language,learning_direction,target_language,status,turn_count FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE",[parsedId.data,learner.id]);
+   const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;status:string;turn_count:number}>(
+    "SELECT id,mode,support_language,learning_direction,target_language,current_lesson_id,status,turn_count FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE",[parsedId.data,learner.id]);
    snapshot=found.rows[0];
    if(!snapshot){await client.query("ROLLBACK");return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");}
    if(snapshot.status!=="open"){await client.query("ROLLBACK");return error(reply,request.id,409,"CONVERSATION_CLOSED","This conversation is closed.");}
@@ -134,12 +151,13 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      WHERE l.status='published' AND c.status='published' AND lv.status='published'
        AND c.learning_direction=$1 AND lv.learning_direction=$1
        AND lv.educator_review_status='approved'
-     ORDER BY ts_rank(
-       to_tsvector('simple',concat_ws(' ',l.title,m.title,c.title,lv.content::text)),
-       plainto_tsquery('simple',left($2,240))
-     ) DESC,ls.sort_order,c.sort_order,m.sort_order,l.sort_order
+     ORDER BY CASE WHEN l.id=$3 THEN 0 ELSE 1 END,
+       ts_rank(
+        to_tsvector('simple',concat_ws(' ',l.title,m.title,c.title,lv.content::text)),
+        plainto_tsquery('simple',left($2,240))
+       ) DESC,ls.sort_order,c.sort_order,m.sort_order,l.sort_order
      LIMIT 3`,
-    [snapshot.learning_direction,parsedBody.data.message.slice(0,240)]
+    [snapshot.learning_direction,parsedBody.data.message.slice(0,240),snapshot.current_lesson_id]
    );
    curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
    const existing=await client.query<{role:"user"|"assistant";content:string}>(
