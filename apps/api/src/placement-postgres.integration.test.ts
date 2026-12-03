@@ -318,10 +318,14 @@ integration("PostgreSQL placement session integration",()=>{
   let userId:string|undefined,otherUserId:string|undefined,planId:string|undefined,priceId:string|undefined,subscriptionId:string|undefined,paymentId:string|undefined;
   let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
+  let releaseSameKey!:()=>void;let signalSameKeyStarted!:()=>void;
+  const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
+  const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
+   if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
    expect(input.history.at(-1)?.role).toBe("user");
    return {content:"That sounds interesting. What happened next?"};
@@ -377,16 +381,31 @@ integration("PostgreSQL placement session integration",()=>{
    expect(recovered.statusCode).toBe(200);
    expect(recovered.json().messages).toHaveLength(2);
    expect(providerCalls).toBe(3);
+   const sameKeyId=randomUUID();
+   const sameKeyPayload={message:"same-key-in-flight",request_id:sameKeyId};
+   const sameKeyFirst=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:sameKeyPayload});
+   await sameKeyStarted;
+   const sameKeyConcurrent=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:sameKeyPayload});
+   expect(sameKeyConcurrent.statusCode).toBe(425);
+   expect(sameKeyConcurrent.json().error.code).toBe("MESSAGE_REQUEST_IN_PROGRESS");
+   expect(providerCalls).toBe(4);
+   releaseSameKey();
+   const sameKeyCompleted=await sameKeyFirst;
+   expect(sameKeyCompleted.statusCode).toBe(200);
+   const sameKeyReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:sameKeyPayload});
+   expect(sameKeyReplay.statusCode).toBe(200);
+   expect(sameKeyReplay.json()).toEqual(sameKeyCompleted.json());
+   expect(providerCalls).toBe(4);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
-   expect(read.json().messages).toHaveLength(4);
+   expect(read.json().messages).toHaveLength(6);
    const simultaneous=await Promise.all([
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request one",request_id:randomUUID()}}),
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request two",request_id:randomUUID()}})
    ]);
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
-   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:3,message_count:"6"});
+   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:4,message_count:"8"});
    const otherRead=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
