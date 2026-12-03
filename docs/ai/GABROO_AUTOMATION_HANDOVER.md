@@ -190,3 +190,16 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Verify run `47076123364` on exact head `4de41ecd785264a60fb31874b189350315f2a8fc`. If green, continue a focused screen-reader and learner state-recovery review. Physical Android/emulator acceptance remains a release gate.
+
+
+### Automation continuation — 2026-12-03 (progress control accessibility)
+
+- Verified CI run `47076123364` passed both API and mobile jobs on exact head `4de41ecd785264a60fb31874b189350315f2a8fc`.
+- Continued screen-reader review and found the progress milestone buttons exposed an incomplete disabled state: the 100% completion control could be disabled visually/functionally while assistive technology was told it was enabled.
+- Added explicit accessible names and hints for progress milestones and aligned the exposed disabled state with the actual completion gate (busy state, exercise-history restoration/error, and all-exercises-complete requirement).
+- Committed as `20c27c64bf4622b039990ff996ebc3a13f78c8aa` on the same PR #140 branch.
+- PR #140 body updated to record the successful exact-head CI and the new accessibility work. Fresh CI for the new head is queued.
+- PR remains open/draft/unmerged; no deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
+
+#### Next implementation step
+- Verify the new exact-head CI run for `20c27c64bf4622b039990ff996ebc3a13f78c8aa`. Continue reviewing accessible state announcements and error recovery only where a concrete issue is found. Android device/emulator acceptance remains outstanding.
