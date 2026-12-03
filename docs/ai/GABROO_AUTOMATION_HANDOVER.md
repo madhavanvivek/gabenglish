@@ -376,3 +376,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact-head CI pending.
 - Previous run `47079222637`: mobile passed; API was still running when last queried.
 - No merge, deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (initial-load retry CI + message replay review)
+
+- Exact PR #140 head: `e575d9e359a471742c561be7f90f86416ad6ec4e`.
+- Workflow run `47079445777`: API and mobile jobs both completed successfully on this exact head.
+- The initial-load error panel now offers `Reload Gabroo`; the retry uses the existing load request generation and loading indicator.
+- Reviewed the message send path and migration `0009_gabroo_conversations.sql`. The current message endpoint has conversation turn-count conflict detection but no client request idempotency key / unique replay record. This leaves a possible duplicate-turn risk if the server commits a reply but the response is lost and the learner retries.
+- Next implementation should be a coordinated API + mobile idempotency change: stable client-generated request UUID, server-side request-key persistence scoped to conversation and learner, safe replay of the original committed result, concurrent same-key serialization, payload mismatch rejection, and tests for response-loss replay and concurrent requests. Do not implement as a client-only retry or guess schema; add a migration and transaction tests.
+- No merge, deployment, physical-device acceptance, or paid provider activation.
