@@ -144,6 +144,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   },
   lessonContext:{available:lessonTitles.length>0,lessonTitles,currentExerciseId},
   exercisePracticeContext:{attemptCount,incorrectAttemptCount,lastAttemptCorrect,hintLevel},
-  revisionPracticeContext:{attemptCount:revisionAttemptCount,incorrectAttemptCount:revisionIncorrectAttemptCount,lastAttemptCorrect:revisionLastAttemptCorrect}
+  revisionPracticeContext:{attemptCount:revisionAttemptCount,incorrectAttemptCount:revisionIncorrectAttemptCount,lastAttemptCorrect:revisionLastAttemptCorrect},
+  exerciseFeedbackCategory:exerciseFeedbackCategory&&(lastAttemptCorrect===false||revisionLastAttemptCorrect===false)?exerciseFeedbackCategory:null
  };
 }
