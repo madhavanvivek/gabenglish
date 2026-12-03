@@ -316,10 +316,11 @@ integration("PostgreSQL placement session integration",()=>{
   const email="gabroo-paid-"+randomUUID()+"@example.test";
   const otherEmail="gabroo-other-"+randomUUID()+"@example.test";
   let userId:string|undefined,otherUserId:string|undefined,planId:string|undefined,priceId:string|undefined,subscriptionId:string|undefined,paymentId:string|undefined;
-  let providerCalls=0;let receivedMode:string|undefined;let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}|undefined;
+  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;
+   if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
    expect(input.history.at(-1)?.role).toBe("user");
@@ -365,6 +366,17 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedPolicy?.learnerContext).toEqual({preferredName:"Anu K",learningGoal:"Speak confidently at work",profileCorrectionPreference:"detailed"});
    expect(receivedPolicy?.stageGuidance).toContain("not yet available");
    expect(receivedPolicy?.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
+   const recoverableRequestId=randomUUID();
+   const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
+   failNextProvider=true;
+   const interrupted=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:recoverablePayload});
+   expect(interrupted.statusCode).toBe(503);
+   const released=await pool.query("SELECT request_id FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2",[conversationId,recoverableRequestId]);
+   expect(released.rows).toHaveLength(0);
+   const recovered=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:recoverablePayload});
+   expect(recovered.statusCode).toBe(200);
+   expect(recovered.json().messages).toHaveLength(2);
+   expect(providerCalls).toBe(3);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
    expect(read.json().messages).toHaveLength(2);
