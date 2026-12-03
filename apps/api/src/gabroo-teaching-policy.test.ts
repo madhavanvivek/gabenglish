@@ -185,4 +185,20 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("Keep the learner in this exercise");
  });
 
+ it("scales exercise hints from the learner's verified incorrect-attempt history",()=>{
+  const base={mode:"gentle_correction" as const,supportLanguage:"ml" as const,currentExerciseId:"intro-practice"};
+  const first=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:0,incorrectAttemptCount:0}});
+  const second=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1}});
+  const further=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:4,incorrectAttemptCount:3}});
+  expect(first.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,hintLevel:0});
+  expect(first.responseGuidance.join(" ")).toContain("No incorrect lesson-checker attempts are recorded yet");
+  expect(second.exercisePracticeContext.hintLevel).toBe(1);
+  expect(second.responseGuidance.join(" ")).toContain("first-level hint");
+  expect(further.exercisePracticeContext).toEqual({attemptCount:4,incorrectAttemptCount:3,hintLevel:2});
+  expect(further.responseGuidance.join(" ")).toContain("second-level hint");
+  expect(further.responseGuidance.join(" ")).toContain("parallel example that is not the exercise answer");
+  const bounded=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:99}});
+  expect(bounded.exercisePracticeContext).toEqual({attemptCount:1,incorrectAttemptCount:1,hintLevel:1});
+ });
+
 });
