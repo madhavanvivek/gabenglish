@@ -153,3 +153,16 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Verify CI run `47075634572` on exact head `9890021c7661b49fcb2e4b80cbfe2139825a72d1`. If green, continue focused learner lesson review; keep Android device acceptance pending until performed on a real device/emulator.
+
+
+### Automation continuation — 2026-12-03 (latest CI verified)
+
+- Verified workflow run `47075634572` completed successfully on exact PR #140 head `9890021c7661b49fcb2e4b80cbfe2139825a72d1`.
+- API and mobile jobs both passed: API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests, and Expo Android production-bundle export.
+- PR body refreshed to record this exact-head validation and the latest learner UI fixes.
+- Review threads and submitted reviews were checked; none are present on PR #140.
+- PR remains open, draft and unmerged. No production deployment, device acceptance, paid AI usage, provider choice, voice approval or curriculum publication.
+- Android acceptance checklist remains prepared but not executed; real device/emulator verification is still a release gate.
+
+#### Next implementation step
+- Continue the learner experience review with repository-level gaps only. Prioritize reproducible correctness/accessibility issues; do not add unverified device claims or new dependencies merely to expand scope. Keep voice/provider and curriculum approval as explicit owner gates.
