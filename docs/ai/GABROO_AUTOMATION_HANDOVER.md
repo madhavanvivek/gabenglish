@@ -484,7 +484,7 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact feature head `4979a96772205af258817c6222fa3031a444a19d` passed API and mobile CI in workflow `47083238135`. Mobile typecheck, tests and Android bundle export passed; API typecheck and tests passed.
 
 
-### Automation continuation — mobile message transport regression tests (validation pending)
+### Automation continuation — mobile message transport regression tests (validated)
 
 - Added dedicated mobile API tests for Gabroo message payload/request-ID preservation, the 20-second abort timeout, and offline transport error guidance.
 - Tests use mocked SecureStore and native file-system dependencies; no real learner credentials or provider calls are involved.
