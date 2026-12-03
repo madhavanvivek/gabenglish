@@ -561,3 +561,9 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exercise context is reloaded from the stored conversation on each turn. The provider receives the pinned exercise identifier through the policy, while learner-safe curriculum projection continues to strip answer keys and educator-only fields.
 - Added policy tests and PostgreSQL integration coverage for the stored focused exercise context. Migration history expectation includes migration 0023.
 - Exact feature head `9f36598b36ee6fd90f1e0648b30554a89fd42b87` passed API and mobile CI in workflow `47088751151`.
+
+
+### Exercise-practice navigation completion
+
+- Added a direct return link inside the active Gabroo conversation, using the persisted lesson and exercise IDs. Learners can jump back to the exact lesson after practising with Gabroo, including when reopening a saved conversation.
+- The current feature head `eb58db8c8d9ccdf3e99e9fb72c3963eb134814c2` passed API and mobile CI in workflow `47088993480`.
