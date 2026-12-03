@@ -474,3 +474,11 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact PR head `8c69cff53b54204b6cf7575250247cb4f43c0047` passed API and mobile CI in workflow `47082975474`. API typecheck, API/PostgreSQL tests, contracts tests, mobile typecheck, mobile tests and Expo Android bundle export passed.
 - Provider timeout is currently 15 seconds and the processing lease is 60 seconds, so normal provider timeouts occur before a lease can be reclaimed. This remains an important invariant to preserve if timeout/lease values change.
 - PR #140 remains draft/unmerged. No physical-device acceptance, production deployment or paid provider activation.
+
+
+### Automation continuation — learner-facing offline and timeout handling (validation pending)
+
+- Added an optional request timeout to the authenticated API helper and applied a 20-second timeout specifically to Gabroo message sends.
+- Gabroo network failures and timeouts now produce explicit connection/retry guidance that reminds the learner the pending message remains securely saved and can be retried with the same request ID.
+- Other authenticated endpoints retain their existing behavior; the timeout is opt-in for message sending.
+- Validation is pending on exact feature head `4979a96772205af258817c6222fa3031a444a19d`, workflow `47083238135`.
