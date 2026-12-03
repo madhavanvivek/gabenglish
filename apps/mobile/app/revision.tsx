@@ -75,6 +75,7 @@ export default function RevisionScreen(){
         <Text style={s.historyResponse}>Latest answer: {item.latestResponse}</Text>
         {item.latestFeedback?<Text style={s.historyFeedback}>{item.latestFeedback}</Text>:null}
         <Text style={s.historyMeta}>Last practised {new Date(item.lastAttemptedAt).toLocaleDateString()}</Text>
+        <Link href={{pathname:"/lesson/[id]",params:{id:lesson.id,exerciseId:item.exerciseId}}} style={s.historyAction}>Retry this exact exercise in lesson →</Link>
         <Link href={{pathname:"/gabroo",params:{lessonId:lesson.id,exerciseId:item.exerciseId}}} style={s.historyAction}>Practise this exercise with Gabroo →</Link>
        </View>):<Text style={s.historyEmpty}>No saved exercise attempts yet. Open the lesson to start practising.</Text>;
       })():null}
