@@ -465,3 +465,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Conversation history and turn-count assertions were adjusted to include the provider-recovery and same-key replay scenarios.
 - Exact PR head `eb2ecd2202425a0909bd6247f7f0b847e1d44722` passed API and mobile CI in workflow `47082730965`. API typecheck, API/PostgreSQL tests, contracts tests, mobile typecheck, mobile unit tests and Expo Android bundle export passed.
 - Android export remains a CI bundle smoke test, not physical-device acceptance. PR #140 remains draft/unmerged; no production deployment or paid provider activation.
+
+
+### Automation continuation — expired processing lease recovery validated
+
+- Added PostgreSQL integration coverage that seeds a processing request with an expired lease, retries using the same request UUID and exact message, and verifies the reservation is reclaimed.
+- Confirms the reclaimed request invokes the provider once, stores one user/assistant turn, and subsequent retries replay the stored response without another provider call.
+- Exact PR head `8c69cff53b54204b6cf7575250247cb4f43c0047` passed API and mobile CI in workflow `47082975474`. API typecheck, API/PostgreSQL tests, contracts tests, mobile typecheck, mobile tests and Expo Android bundle export passed.
+- Provider timeout is currently 15 seconds and the processing lease is 60 seconds, so normal provider timeouts occur before a lease can be reclaimed. This remains an important invariant to preserve if timeout/lease values change.
+- PR #140 remains draft/unmerged. No physical-device acceptance, production deployment or paid provider activation.
