@@ -152,9 +152,9 @@ export default function GabrooScreen(){
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const stopSpeech=async()=>{
-  speechRunRef.current+=1;
+  const run=++speechRunRef.current;
   await Speech.stop();
-  setSpeakingMessageId(null);
+  if(run===speechRunRef.current)setSpeakingMessageId(null);
  };
  const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<void>((resolve,reject)=>{
   Speech.speak(text,{
