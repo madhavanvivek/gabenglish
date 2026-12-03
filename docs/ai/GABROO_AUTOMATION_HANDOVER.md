@@ -302,3 +302,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - `stopSpeech` now captures the speech generation and only clears playback UI if no newer speech action superseded it.
 - Commit: `ac193beebc5bd59f5a1f97e6546d537810350714`.
 - Fresh exact-head CI is pending. PR #140 remains open/draft/unmerged; no deployment.
+
+
+### Automation continuation — 2026-12-03 (permission and speech preference races)
+
+- CI run `47078038511` mobile job passed; API job was still running at the previous check.
+- Review found three remaining asynchronous UI races: an older playback-start operation could resume after a newer playback; a microphone permission prompt could resolve after the learner left the screen; overlapping speech-rate preference saves could roll back a newer selection.
+- Added generation/focus guards for speech playback startup, microphone permission responses, and speech-rate preference save/rollback. The permission prompt is still system-controlled; late results no longer mutate an inactive Gabroo screen.
+- Commit: `afe3f0ebb2cdbda95fc87365b03f74b2cdf97db8`.
+- Fresh CI for this exact head is pending. No merge or deployment.
