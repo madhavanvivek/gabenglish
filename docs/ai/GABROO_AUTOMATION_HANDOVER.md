@@ -346,3 +346,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Deliberately did not guess or increment `turn_count`; server semantics may differ from message count.
 - Commit: `deaf02c6d5e21d9523b3b38d7d1a2e369b535f0a`.
 - Exact-head CI pending. No merge, deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (conversation recency CI correction)
+
+- CI run `47078900984` exposed a mobile TypeScript error in the reviewed-transcript reply path: the new one-argument conversation-recency helper was still called with a second argument.
+- Corrected the call site without changing behavior.
+- Commit: `d1c96e2ae96f2b26d97ec9b8019362dc5f8e58f2`.
+- Exact-head CI pending. Prior API job status: in_progress/pending.
+- No merge, deployment or paid provider activation.
