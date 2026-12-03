@@ -262,6 +262,22 @@ export async function deleteGabrooMemory(id:string){await authorized("/api/v1/ga
 
 export async function clearGabrooMemory(){return await authorized("/api/v1/gabroo/memory","DELETE") as {deleted_count:number};}
 
+export type NextLearningRecommendation={
+ learning_direction:"ml_to_en"|"en_to_ml";
+ recommendation:null|{
+  kind:"resume"|"next";
+  learning_direction:"ml_to_en"|"en_to_ml";
+  course:{id:string;code:string;title:string;description:string|null};
+  module:{id:string;title:string};
+  lesson:{id:string;slug:string|null;title:string;progress_percent:number};
+  reason:string;
+ };
+ availability:"available"|"no_unfinished_published_lessons";
+};
+export async function getNextLearningRecommendation(){
+ return await authorized("/api/v1/learning/recommendations/next","GET") as NextLearningRecommendation;
+}
+
 export type PublishedLearningLesson={
  id:string;slug:string|null;title:string;version_id:string;version:number|null;
  content:unknown;script_mode:string|null;register:string|null;dialect_scope:string|null;romanisation:string|null;
