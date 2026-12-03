@@ -56,6 +56,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const dueItems=Math.max(0,Math.floor(vocabulary.dueItems));
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
+ const dueWords=(vocabulary.dueWords??[]).map(word=>({sourceTerm:word.sourceTerm.trim().slice(0,160),targetTerm:word.targetTerm.trim().slice(0,240)})).filter(word=>word.sourceTerm.length>0&&word.targetTerm.length>0).slice(0,5);
  const currentExerciseId=input.currentExerciseId?.trim().slice(0,64)||null;
  const attemptCount=Math.max(0,Math.floor(input.exerciseAttemptContext?.attemptCount??0));
  const incorrectAttemptCount=Math.min(attemptCount,Math.max(0,Math.floor(input.exerciseAttemptContext?.incorrectAttemptCount??0)));
@@ -106,7 +107,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    dueItems,
    reviewedLast7Days,
    againLast7Days,
-   dueWords:(vocabulary.dueWords??[]).slice(0,5).map(word=>({sourceTerm:word.sourceTerm.slice(0,160),targetTerm:word.targetTerm.slice(0,240)}))
+   dueWords
   },
   lessonContext:{available:lessonTitles.length>0,lessonTitles,currentExerciseId},
   exercisePracticeContext:{attemptCount,incorrectAttemptCount,hintLevel}
