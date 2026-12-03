@@ -311,3 +311,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added generation/focus guards for speech playback startup, microphone permission responses, and speech-rate preference save/rollback. The permission prompt is still system-controlled; late results no longer mutate an inactive Gabroo screen.
 - Commit: `afe3f0ebb2cdbda95fc87365b03f74b2cdf97db8`.
 - Fresh CI for this exact head is pending. No merge or deployment.
+
+
+### Automation continuation — 2026-12-03 (transcription stop/blur serialization)
+
+- Run `47078207299` was still running when checked; both jobs had no failures yet. Its exact head is `afe3f0ebb2cdbda95fc87365b03f74b2cdf97db8`.
+- Found a race between screen-blur cleanup and an in-flight transcription recorder stop. The blur handler could stop/unload the same recorder while the stop operation was already in progress; the latter could then retain a temporary file or update the inactive screen.
+- Serialized cleanup ownership: blur cleanup leaves an in-flight recorder operation to its owner; start/stop operations now check the screen-focus generation before changing UI or retaining audio, and late stopped recordings are deleted.
+- Also invalidated pending speech-rate UI saves on blur.
+- Commit: `9140f59126a094a934e2d7246dffd75805342c54`.
+- Fresh exact-head CI pending. No merge, deployment or paid provider activation.
