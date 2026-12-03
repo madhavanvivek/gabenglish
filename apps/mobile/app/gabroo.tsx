@@ -58,6 +58,8 @@ export default function GabrooScreen(){
  const pendingMessageRequestRef=useRef<{conversationId:string;text:string;requestId:string}|null>(null);
  const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const load=useCallback(async()=>{
+  pendingMessageRequestRef.current=null;
+  pendingMessageStorageKeyRef.current=null;
   const requestId=++loadRequestId.current;
   setLoading(true);setError("");
   try{
