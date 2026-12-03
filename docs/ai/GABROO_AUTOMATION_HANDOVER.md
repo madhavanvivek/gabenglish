@@ -386,3 +386,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Reviewed the message send path and migration `0009_gabroo_conversations.sql`. The current message endpoint has conversation turn-count conflict detection but no client request idempotency key / unique replay record. This leaves a possible duplicate-turn risk if the server commits a reply but the response is lost and the learner retries.
 - Next implementation should be a coordinated API + mobile idempotency change: stable client-generated request UUID, server-side request-key persistence scoped to conversation and learner, safe replay of the original committed result, concurrent same-key serialization, payload mismatch rejection, and tests for response-loss replay and concurrent requests. Do not implement as a client-only retry or guess schema; add a migration and transaction tests.
 - No merge, deployment, physical-device acceptance, or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (Gabroo send idempotency)
+
+- Added migration `0021_gabroo_message_idempotency.sql` with learner-owned request records, SHA-256 payload fingerprints, processing leases, and stored completed responses.
+- API now requires a UUID `request_id` for message sends, reserves it before calling the provider, rejects reuse with different text, reports an active duplicate as HTTP 425, reclaims expired processing leases, and atomically stores the final response alongside the conversation messages.
+- Completed retries replay the original saved message pair rather than invoking the provider again. Provider failures, invalid provider output, turn conflicts and entitlement expiry release the reservation; interrupted workers can be recovered after the 60-second lease expires.
+- Mobile generates one request UUID per pending message and reuses it for retries of the same conversation/text, for both typed and confirmed-transcript submissions. A successful send clears the pending key.
+- Commits: API `b81dcc12`, migration `3f6e20f7`, mobile API `b73d9876`, mobile UI `25975503`, lease response/entitlement cleanup `7675821b`.
+- Exact-head CI run `47079986847` is running on `7675821b1af9e0361194920342f7b22f4f016f1b`; do not treat as validated until both API and mobile jobs complete.
+- Residual note: the pending UUID is retained in the mounted app session, not persisted across a full process restart. Persistent draft recovery remains a follow-up; server-side completed-request replay is in place for retries that retain the UUID.
+- No merge, deployment, physical-device acceptance, or paid provider activation.
