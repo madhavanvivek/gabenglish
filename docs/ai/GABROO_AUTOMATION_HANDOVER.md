@@ -203,3 +203,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Verify the new exact-head CI run for `20c27c64bf4622b039990ff996ebc3a13f78c8aa`. Continue reviewing accessible state announcements and error recovery only where a concrete issue is found. Android device/emulator acceptance remains outstanding.
+
+
+### Automation continuation — 2026-12-03 (learning path stage accessibility)
+
+- Mobile job passed in CI run `47076351703`; API job was still running when checked. The run validates commit `20c27c64bf4622b039990ff996ebc3a13f78c8aa` only when both jobs complete; do not call the run fully green yet.
+- Reviewed the learning-path stage selector and added explicit screen-reader names and hints identifying each stage and the overview action. The stage's selected state remains exposed to assistive technology.
+- Committed as `5cbee4db9b871a7bf9060af26eeebe2885b0620b` on the same PR #140 branch.
+- PR #140 body refreshed for the latest head. CI for this new head is expected separately; verify exact SHA before reporting validation.
+- PR remains open/draft/unmerged; no deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
+
+#### Next implementation step
+- Check completion of run `47076351703` (especially API) and verify the CI run triggered by `5cbee4db9b871a7bf9060af26eeebe2885b0620b`. Continue focused accessibility review and preserve real Android/emulator acceptance as a separate release gate.
