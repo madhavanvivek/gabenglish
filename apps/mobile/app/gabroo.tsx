@@ -88,6 +88,8 @@ export default function GabrooScreen(){
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
+   speechRateRequestId.current+=1;
+   setSpeechSaving(false);
    setTranscriptionBusy(false);
    setTranscriptionRecording(false);
    setRecordingBusy(false);
@@ -98,13 +100,13 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const transcriptionUri=transcriptionUriRef.current;
    transcriptionUriRef.current=null;
-   if(transcriptionRecording){
+   if(transcriptionRecording&&!transcriptionOperationRef.current){
     transcriptionRecording.setOnRecordingStatusUpdate(null);
     const uri=transcriptionRecording.getURI()??transcriptionUri;
     void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
      if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
     }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
-   }else if(transcriptionUri){
+   }else if(transcriptionUri&&!transcriptionOperationRef.current){
     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
    }
    const recording=recordingRef.current;
@@ -218,6 +220,7 @@ export default function GabrooScreen(){
   setTranscript(null);setReviewedTranscript("");
  };
  const startTranscriptionCapture=async()=>{
+  const focusGeneration=screenFocusGeneration.current;
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");
   try{
@@ -231,13 +234,14 @@ export default function GabrooScreen(){
      void stopTranscriptionCapture();
     }
    });
-   setTranscriptionRecording(true);
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionRecording(true);
   }catch(reason){
    await discardTranscriptionAudio();
    setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
-  }finally{transcriptionOperationRef.current=false;setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
+  }finally{transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
  };
  const stopTranscriptionCapture=async()=>{
+  const focusGeneration=screenFocusGeneration.current;
   const recording=transcriptionRecordingRef.current;
   if(!recording||transcriptionOperationRef.current)return;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);
@@ -248,6 +252,10 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
+   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current){
+    await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    return;
+   }
    transcriptionUriRef.current=savedUri;
    setTranscriptionRecording(false);
    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
@@ -256,7 +264,7 @@ export default function GabrooScreen(){
    setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
-   transcriptionOperationRef.current=false;setTranscriptionBusy(false);
+   transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
   }
  };
  const reviewAndTranscribe=async()=>{
