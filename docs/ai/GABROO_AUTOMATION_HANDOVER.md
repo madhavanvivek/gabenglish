@@ -512,3 +512,11 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Feature head `b03c749c84a476b3c8bfc771b33cc2b0cd93e46f`; CI workflow `47084657410` is running.
 
 - Final exact feature head `b03c749c84a476b3c8bfc771b33cc2b0cd93e46f` passed API and mobile CI in workflow `47084657410`; API typecheck/tests, contracts tests, mobile typecheck/tests and Android bundle export passed.
+
+
+### Automation continuation — adaptive follow-up pacing (validation pending)
+
+- Added explicit provider guidance to adapt the next question to the learner's latest answer: scaffold brief/hesitant answers with a simple prompt or phrase starter; invite one slightly deeper example or reason after detailed answers.
+- The tutor must ask only one follow-up question at a time and must never convert response length into a proficiency score or stage assignment.
+- Added a policy regression test for these safeguards.
+- Feature head `50f951c31e96a9a7fb235561726cfd35dd3d2543`; CI workflow `47085051912` queued.
