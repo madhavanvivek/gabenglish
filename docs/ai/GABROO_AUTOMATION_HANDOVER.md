@@ -1,6 +1,6 @@
 # Gabenglish automated development handover
 
-Last updated: 2026-12-02 (development continuation – learner-flow CI verified)
+Last updated: 2026-12-03 (learner action/history request isolation)
 
 ## Current verified state
 
@@ -97,3 +97,17 @@ Last updated: 2026-12-02 (development continuation – learner-flow CI verified)
 
 ### Single next implementation step
 - Finish CI run `47036172263` for exact head `caf1f86e5de06884332fff64eaf5698e94cc7f0d`; inspect and fix any failures. If green, continue the same learner lesson vertical slice by adding focused stale-response coverage for progress/vocabulary save lifecycle if needed, then prepare Android device acceptance for Malayalam rendering, sequential exercise flow, history retry and screen/audio behaviour. Do not merge/deploy.
+
+### Automation continuation — 2026-12-03 (latest)
+
+- Re-inspected repository branches, latest commits, open PRs, PR #140 review state and recent workflow runs. PR #140 remains open/draft/unmerged, base `foundation/gabroo-beginner-correction-guidance-v2`, with no submitted reviews.
+- Exact head `caf1f86e5de06884332fff64eaf5698e94cc7f0d` passed both API and mobile jobs in CI run `47036172263`. This validates the previous extension of stale-response protection to lesson progress and vocabulary saves.
+- Found a lifecycle coupling issue in that implementation: it used the exercise-history request generation to validate unrelated lesson actions. A learner retrying exercise history during an in-flight save/answer operation could invalidate that action's cleanup and leave its busy state stuck.
+- Fixed by introducing a separate `lessonActionRequestId` generation. Lesson navigation invalidates both action and history requests; history retries only supersede history restoration and no longer invalidate save-progress, save-vocabulary or exercise-submit cleanup. Existing pure guard tests were clarified to describe the action-generation semantics.
+- Code commits on PR #140: `2f981d9c67e7f037d635ad3ab782bedc9d9015c8` (separate action generation), `d291312f242ce0f8e5d5355650bf72f13f23750e` (guard helper documentation), and `f03ef8184bfac8e619607f570223330b045473b7` (test wording). Current exact PR head at handover: `f03ef8184bfac8e619607f570223330b045473b7`.
+- Fresh CI runs `47045542555`, `47045553514` and `47045558492` were observed in progress for successive commits; the latest run is `47045558492` on exact current head `f03ef8184bfac8e619607f570223330b045473b7`. No passing result is claimed for the new change until that exact-head run completes.
+- Separate handover-branch workflow run `47036229545` on branch `foundation/gabroo-automation-handover` failed its contracts test `lesson-exercises.test.ts` (`HELLO!!!` punctuation acceptance expected true, received undefined); mobile job passed. This is a stale source snapshot on the documentation branch, not a result for the current PR #140 code head. Keep it visible as a branch hygiene issue; do not claim the handover branch CI is green.
+- No merge, deployment, production-data changes, paid API usage, provider selection, voice approval or curriculum publication occurred.
+
+### Single next implementation step
+- Complete CI run `47045558492` against exact PR #140 head `f03ef8184bfac8e619607f570223330b045473b7`; inspect and fix any failure on the same learner-lesson branch. If green, continue with focused lifecycle tests for action/history overlap, then prepare the Android device acceptance checklist. Android export is only a bundle smoke test, not real-device acceptance.
