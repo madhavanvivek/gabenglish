@@ -243,11 +243,16 @@ describe("Gabroo teaching policy",()=>{
   const first=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:0,incorrectAttemptCount:0}});
   const second=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1}});
   const further=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:4,incorrectAttemptCount:3}});
-  expect(first.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,hintLevel:0});
+  expect(first.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null,hintLevel:0});
   expect(first.responseGuidance.join(" ")).toContain("No incorrect lesson-checker attempts are recorded yet");
   expect(second.exercisePracticeContext.hintLevel).toBe(1);
+   const recovered=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:true}});
+   expect(recovered.exercisePracticeContext.lastAttemptCorrect).toBe(true);
+   expect(recovered.responseGuidance.join(" ")).toContain("most recent lesson-checker attempt was correct");
+   const retry=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false}});
+   expect(retry.responseGuidance.join(" ")).toContain("most recent lesson-checker attempt was incorrect");
   expect(second.responseGuidance.join(" ")).toContain("first-level hint");
-  expect(further.exercisePracticeContext).toEqual({attemptCount:4,incorrectAttemptCount:3,hintLevel:2});
+  expect(further.exercisePracticeContext).toEqual({attemptCount:4,incorrectAttemptCount:3,lastAttemptCorrect:null,hintLevel:2});
   expect(further.responseGuidance.join(" ")).toContain("second-level hint");
   expect(further.responseGuidance.join(" ")).toContain("parallel example that is not the exercise answer");
   const bounded=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:99}});
