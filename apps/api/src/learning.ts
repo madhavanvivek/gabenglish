@@ -334,13 +334,13 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    }
    return failure(reply,request.id,503,"EXERCISE_NOT_CONFIGURED","This exercise is awaiting a valid answer key or accepted-answer rubric.");
   }
-  const {correct,feedback}=evaluated;
+  const {correct,feedback,feedback_category}=evaluated;
   await pool.query(
    `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback)
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback]
   );
-  return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback}};
+  return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback,...(feedback_category?{feedback_category}:{})}};
  });
 
  app.get("/api/v1/learning/lessons/:id/exercises/:exerciseId/attempts",async(request,reply)=>{
