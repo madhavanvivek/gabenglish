@@ -355,3 +355,14 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Commit: `d1c96e2ae96f2b26d97ec9b8019362dc5f8e58f2`.
 - Exact-head CI pending. Prior API job status: in_progress/pending.
 - No merge, deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (conversation conflict recovery)
+
+- Added mobile recovery for API `409` conversation conflicts in both text and confirmed-transcript send flows.
+- On conflict, the client reloads the server-authoritative conversation and messages, updates the local list ordering, and preserves the unsent text/transcript for learner review. It does not automatically resend, preventing an unsafe duplicate action.
+- If the refresh itself fails, the learner receives a clear reload-before-retry message.
+- Commit: `b443d8efb49a5eb9c7518ec28daf012139e1c296`.
+- Exact-head CI pending.
+- Previous run `47079044728`: mobile failed on the prior helper call-site type error; API job status: completed/success.
+- No merge, deployment or paid provider activation.
