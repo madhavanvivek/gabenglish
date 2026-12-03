@@ -153,13 +153,23 @@ export default function GabrooScreen(){
   catch(reason){if(requestId===conversationActionRequestId.current){setMode(previousMode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}}
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
+ const refreshConversationAfterConflict=async(conversationId:string,requestId:number)=>{
+  const result=await getGabrooConversation(conversationId);
+  if(requestId!==conversationActionRequestId.current)return;
+  setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);
+  setConversations(current=>current.map(item=>item.id===conversationId?result.conversation:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
+  setError("This conversation changed while Gabroo was replying. The latest history is loaded. Your unsent message is still here; review it and send again.");
+ };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy)return;
   const conversationId=active.id;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{const result=await sendGabrooMessage(conversationId,text);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");}
-  catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message was not saved. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");}
+  catch(reason){if(requestId===conversationActionRequestId.current){
+   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
+   else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message was not saved. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
+  }}
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const stopSpeech=async()=>{
@@ -306,7 +316,10 @@ export default function GabrooScreen(){
    setMessages(current=>[...current,...result.messages]);
    updateConversationAfterReply(conversationId);
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
-  }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
+  }catch(reason){if(requestId===conversationActionRequestId.current){
+   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
+   else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
+  }}
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const requestVoicePermission=async()=>{
