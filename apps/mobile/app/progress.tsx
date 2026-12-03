@@ -36,7 +36,7 @@ export default function ProgressScreen(){
      setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);setPracticeFocus(focus);
     }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);}
    }catch(reason){
-    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
+    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
    }finally{setProgressLoading(false);}
   })();
