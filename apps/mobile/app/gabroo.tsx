@@ -76,8 +76,10 @@ export default function GabrooScreen(){
     const pendingRaw=await SecureStore.getItemAsync(pendingKey);
     if(requestId!==loadRequestId.current)return;
     if(pendingRaw){
-     try{
-      const saved=JSON.parse(pendingRaw) as {conversationId?:unknown;text?:unknown;requestId?:unknown};
+     let saved:{conversationId?:unknown;text?:unknown;requestId?:unknown}|null=null;
+     try{saved=JSON.parse(pendingRaw) as {conversationId?:unknown;text?:unknown;requestId?:unknown};}
+     catch{await SecureStore.deleteItemAsync(pendingKey).catch(()=>undefined);}
+     if(saved){
       const valid=typeof saved.conversationId==="string"&&typeof saved.text==="string"&&saved.text.trim().length>0&&typeof saved.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.requestId);
       if(valid&&result.conversations.some(item=>item.id===saved.conversationId)){
        const restored=await getGabrooConversation(saved.conversationId);
@@ -87,8 +89,6 @@ export default function GabrooScreen(){
        setActive(restored.conversation);setMode(restored.conversation.mode);setMessages(restored.messages);setDraft(pending.text);
        setError("An unsent Gabroo message was restored. Review it and tap Send to safely retry.");
       }else await SecureStore.deleteItemAsync(pendingKey);
-     }catch{
-      await SecureStore.deleteItemAsync(pendingKey).catch(()=>undefined);
      }
     }
     try{
