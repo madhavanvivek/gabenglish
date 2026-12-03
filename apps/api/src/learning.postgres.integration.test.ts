@@ -101,8 +101,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    schema_version:1,
    blocks:[
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
-    {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting."},
-    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again."}
+    {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
+    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"}
    ]
   };
   await pool.query(
@@ -205,6 +205,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(premature.statusCode).toBe(409);
   expect(premature.json().error.code).toBe("PREVIOUS_EXERCISE_INCOMPLETE");
 
+  const firstIncorrect=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Good evening"}
+  });
+  expect(firstIncorrect.statusCode).toBe(200);
+  expect(firstIncorrect.json().result).toMatchObject({correct:false,feedback_category:"grammar"});
   const first=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"  HELLO!!! "}
   });
@@ -215,9 +220,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
   });
   expect(firstHistory.statusCode).toBe(200);
-  expect(firstHistory.json().attempts).toHaveLength(1);
+  expect(firstHistory.json().attempts).toHaveLength(2);
   expect(firstHistory.json().attempts[0]).toMatchObject({response:"HELLO!!!",is_correct:true});
 
+  const secondIncorrect=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I am student"}
+  });
+  expect(secondIncorrect.statusCode).toBe(200);
+  expect(secondIncorrect.json().result).toMatchObject({correct:false,feedback_category:"vocabulary"});
   const second=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I'm Sam"}
   });
@@ -234,6 +244,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
   expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
+
+  const practiceFocus=await app.inject({method:"GET",url:"/api/v1/progress/practice-focus",headers});
+  expect(practiceFocus.statusCode).toBe(200);
+  expect(practiceFocus.json().summary).toEqual({categorized_incorrect_attempts:2,categories:2});
+  expect(practiceFocus.json().categories).toEqual(expect.arrayContaining([
+   expect.objectContaining({category:"grammar",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson"}),
+   expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson"})
+  ]));
 
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
