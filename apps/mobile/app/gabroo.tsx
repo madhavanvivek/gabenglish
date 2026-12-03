@@ -341,7 +341,7 @@ export default function GabrooScreen(){
   pendingMessageRequestRef.current=messageRequest;
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
-  try{await SecureStore.setItemAsync(storageKey,JSON.stringify(messageRequest));}catch{setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
+  try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
@@ -349,7 +349,7 @@ export default function GabrooScreen(){
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
    updateConversationAfterReply(conversationId);
-   if(pendingMessageRequestRef.current===messageRequest){pendingMessageRequestRef.current=null;await SecureStore.deleteItemAsync(storageKey).catch(()=>undefined);}
+   if(pendingMessageRequestRef.current===messageRequest){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey).catch(()=>undefined);}
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
