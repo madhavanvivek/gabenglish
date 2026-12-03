@@ -366,3 +366,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact-head CI pending.
 - Previous run `47079044728`: mobile failed on the prior helper call-site type error; API job status: completed/success.
 - No merge, deployment or paid provider activation.
+
+
+### Automation continuation — 2026-12-03 (Gabroo load retry)
+
+- Added a learner-facing `Reload Gabroo` action to the top-level error panel when no conversation is active. This lets learners recover from initial subscription/profile/conversation-list network failures without navigating away and back.
+- The retry reuses the existing request-generation-protected load path and shows a loading indicator while it runs.
+- Commit: `e575d9e359a471742c561be7f90f86416ad6ec4e`.
+- Exact-head CI pending.
+- Previous run `47079222637`: mobile passed; API was still running when last queried.
+- No merge, deployment or paid provider activation.
