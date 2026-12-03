@@ -100,20 +100,25 @@ export default function GabrooScreen(){
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const start=async()=>{
+  const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
    const result=await createGabrooConversation({mode,support_language:"ml"});
+   if(requestId!==conversationActionRequestId.current)return;
    setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);setConversations(current=>[result.conversation,...current]);
-  }catch(reason){setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
-  finally{setBusy(false);}
+  }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
+  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const changeMode=async(next:GabrooConversationMode)=>{
   setMode(next);
   if(!active)return;
+  const conversationId=active.id;
+  const previousMode=active.mode;
+  const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await updateGabrooConversation(active.id,{mode:next});setActive(result.conversation);}
-  catch(reason){setMode(active.mode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}
-  finally{setBusy(false);}
+  try{const result=await updateGabrooConversation(conversationId,{mode:next});if(requestId!==conversationActionRequestId.current)return;setActive(current=>current?.id===conversationId?result.conversation:current);}
+  catch(reason){if(requestId===conversationActionRequestId.current){setMode(previousMode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}}
+  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy)return;
@@ -243,14 +248,17 @@ export default function GabrooScreen(){
  };
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy)return;
+  const conversationId=active.id;
+  const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
    const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
-   const result=await sendGabrooMessage(active.id,confirmed.text);
+   const result=await sendGabrooMessage(conversationId,confirmed.text);
+   if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
-  finally{setBusy(false);}
+  }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
+  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const requestVoicePermission=async()=>{
   if(!voiceConsent||voicePermissionBusy)return;
@@ -368,10 +376,12 @@ export default function GabrooScreen(){
  };
  const remove=async()=>{
   if(!active||busy)return;
+  const conversationId=active.id;
+  const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{await deleteGabrooConversation(active.id);setConversations(current=>current.filter(item=>item.id!==active.id));setActive(null);setMessages([]);}
-  catch(reason){setError(reason instanceof Error?reason.message:"Could not delete this conversation.");}
-  finally{setBusy(false);}
+  try{await deleteGabrooConversation(conversationId);if(requestId!==conversationActionRequestId.current)return;setConversations(current=>current.filter(item=>item.id!==conversationId));setActive(current=>current?.id===conversationId?null:current);setMessages(current=>active?.id===conversationId?[]:current);}
+  catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not delete this conversation.");}
+  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
   <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>Your everyday English companion</Text></View>
