@@ -520,3 +520,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - The tutor must ask only one follow-up question at a time and must never convert response length into a proficiency score or stage assignment.
 - Added a policy regression test for these safeguards.
 - Feature head `50f951c31e96a9a7fb235561726cfd35dd3d2543`; CI workflow `47085051912` queued.
+
+
+### Automation continuation — learner-aware next lesson recommendations (validation pending)
+
+- Added a pure recommendation selector that resumes the earliest in-progress lesson before selecting the next unfinished published lesson in course/module/lesson order.
+- Added authenticated API endpoint `GET /api/v1/learning/recommendations/next`; it respects the learner's saved learning direction, active subscription, published lesson versions, and educator approval requirement for Malayalam-learning content.
+- Recommendation progress is tied to the exact published lesson version. A newly published version is therefore not silently treated as already completed based on an older version.
+- Added typed mobile API integration and a recommendation card on the Progress screen with Resume/Start lesson navigation.
+- Added unit coverage for ordering, resume priority, completed-path handling, and defensive progress bounds, plus PostgreSQL integration coverage for new, in-progress, completed and revised-version states.
+- Feature head `5507f8cbd65be6effcce25d0e85e772567fba58c`; CI workflow `47086089958` queued.
