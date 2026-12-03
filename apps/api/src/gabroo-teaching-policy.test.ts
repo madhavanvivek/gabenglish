@@ -248,7 +248,10 @@ describe("Gabroo teaching policy",()=>{
   expect(second.exercisePracticeContext.hintLevel).toBe(1);
    const recovered=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:true}});
    expect(recovered.exercisePracticeContext.lastAttemptCorrect).toBe(true);
+   expect(recovered.exercisePracticeContext.hintLevel).toBe(0);
    expect(recovered.responseGuidance.join(" ")).toContain("most recent lesson-checker attempt was correct");
+   expect(recovered.responseGuidance.join(" ")).toContain("No incorrect lesson-checker attempts are recorded yet");
+   expect(recovered.responseGuidance.join(" ")).not.toContain("second-level hint");
    const retry=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false}});
    expect(retry.responseGuidance.join(" ")).toContain("most recent lesson-checker attempt was incorrect");
   expect(second.responseGuidance.join(" ")).toContain("first-level hint");
@@ -296,5 +299,13 @@ describe("Gabroo teaching policy",()=>{
  it("keeps revision context empty when the learner has not used focused practice",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en"});
   expect(policy.revisionPracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null});
+ });
+
+ it("resets revision hint escalation after a verified successful revision retry",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",revisionAttemptContext:{attemptCount:5,incorrectAttemptCount:4,lastAttemptCorrect:true}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.revisionPracticeContext).toEqual({attemptCount:5,incorrectAttemptCount:4,lastAttemptCorrect:true});
+  expect(guidance).toContain("latest focused revision check was correct");
+  expect(guidance).not.toContain("Several focused revision attempts have been incorrect");
  });
 });
