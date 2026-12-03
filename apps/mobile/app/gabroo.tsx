@@ -75,11 +75,9 @@ export default function GabrooScreen(){
     setConversations(result.conversations);
     const pendingKey="gabroo_pending_message_v1_"+learner.user.id;
     pendingMessageStorageKeyRef.current=pendingKey;
-    const pendingRaw=await SecureStore.getItemAsync(pendingKey);
-    if(requestId!==loadRequestId.current)return;
     const saved=await readPendingGabrooMessage(pendingKey);
     if(requestId!==loadRequestId.current)return;
-    if(pendingRaw&&!saved)await clearPendingGabrooMessage(pendingKey);
+    if(!saved)await clearPendingGabrooMessage(pendingKey);
     if(saved){
      if(result.conversations.some(item=>item.id===saved.conversationId)){
       const restored=await getGabrooConversation(saved.conversationId);
