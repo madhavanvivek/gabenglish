@@ -85,3 +85,29 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Do not infer educator approval from authored draft content or passing CI.
 - Report the exact CI run/head SHA. A successful earlier commit does not validate a later branch head.
 - Prefer extending a coherent existing PR over creating another stacked PR. Keep PRs focused and draft until review gates are satisfied.
+
+
+## Automation continuity checkpoint — 2026-12-03 night
+
+### Repository and review state verified
+- Default branch `main` is at `51fcacb9aa898c1b3a8c2d802ff9328ca200a9e8` (commit: `test(gabroo): cover segmented speech cancellation`, 2026-11-30).
+- The active coherent learner/Gabroo development stack is PR #142, branch `foundation/gabroo-vocabulary-review-guidance`, based on `foundation/gabroo-postgres-learning-integration` at base SHA `e633e7019e6bc58f51673ab979bb3879ed5a9516`.
+- PR #142 exact head before this handover refresh: `2fb4fea881158c2612e7f4a1c5cbefef9aed0b7c`. It is open, draft, unmerged, mergeable, with 124 commits / 27 changed files. No submitted PR reviews or requested reviewers were returned.
+- Latest verified code CI for that exact head: run [47105824650](https://github.com/madhavanvivek/gabenglish/actions/runs/47105824650), completed successfully. Both jobs passed: API typecheck/tests (including PostgreSQL integration) and contracts typecheck/tests; mobile typecheck, unit tests and Android Expo production-bundle smoke test. This does not constitute physical-device acceptance.
+- The same branch's handover file was present and has now been refreshed here. The requested path was absent from default branch `main`; continuity is therefore maintained on the active PR branch, not falsely claimed as a main-branch file.
+- The repository contains numerous independent feature branches; the PR #142 head/base and default-branch SHAs above are the exact refs relevant to this active stack. PR #142 is the latest open PR surfaced by updated-time search.
+
+### Verified work represented by PR #142
+- Learner home and Gabroo now share a deterministic, learner-local daily speaking prompt that adapts to due vocabulary and in-progress lesson context; prompts are editable and never auto-sent.
+- Due vocabulary context is bounded, trimmed, incomplete pairs are excluded, learner terms are treated as untrusted literal data, and at most one due pair is suggested per exchange. Review completion remains owned by the explicit vocabulary-review action.
+- Lesson-linked Gabroo sessions receive exercise-specific guidance and verified latest exercise/revision outcomes, while answer keys, accepted answers, educator notes and learner response text remain outside the coaching context.
+- PostgreSQL integration coverage exercises a real lesson-linked conversation and checks the provider boundary and prompt-injection handling for lesson content.
+- These are changes on the open draft PR branch; do not describe them as merged or deployed.
+
+### Blockers and approvals
+- Android physical-device/emulator acceptance remains unverified: Malayalam script shaping, sequential exercise interactions, history retry under network failure, and screen/audio lifecycle behaviour.
+- The beginner curriculum pack remains draft pending English educator, fluent Kerala Malayalam editor and learning-design review.
+- Provider, voice, credentials/paid usage, PR merge and production deployment remain explicit user-approval gates. No paid services or provider calls were made.
+
+### Single next implementation step
+- Perform and record Android device/emulator acceptance of the existing learner-to-Gabroo vertical slice (Malayalam rendering, lesson/exercise handoff, saved attempt/revision flow, and audio/permission interruption recovery). Do not add another feature branch until this acceptance pass identifies a concrete defect; fix any defect in the existing PR stack with a focused regression test.
