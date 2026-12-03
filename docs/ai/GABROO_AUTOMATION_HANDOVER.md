@@ -254,3 +254,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Committed as `3a7aab69c088dc0a75ac6a236257b03b36702a12` on the same PR #140 branch.
 - Fresh CI run `47077037147` is queued for this exact head; do not claim validation until both jobs pass.
 - PR #140 remains open/draft/unmerged. No merge, deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
+
+
+### Automation continuation — 2026-12-03 (conversation action response isolation)
+
+- CI run `47077037147` mobile job passed; API job was still running when checked. It validates commit `3a7aab69c088dc0a75ac6a236257b03b36702a12` only once API also passes.
+- Continued review of Gabroo conversation switching. Found a concrete stale-response risk: opening another conversation or returning to the conversation list while a send/open request was pending could allow the earlier request to append messages, show an error, or clear the busy indicator for the newer screen.
+- Added a conversation-action generation guard for opening and sending messages. Responses and cleanup from superseded requests are ignored. Focus cleanup and returning to the conversation list invalidate in-flight conversation actions.
+- Committed as `4e484951d06eb9a123855da87b34f87514919819` on the same PR #140 branch.
+- Fresh CI is queued for this exact head; verify API and mobile jobs on the exact SHA before considering this change validated.
+- PR #140 remains open/draft/unmerged. No merge, deployment, device acceptance, paid provider calls, voice approval or curriculum publication.
