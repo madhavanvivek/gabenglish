@@ -207,6 +207,7 @@ export default function GabrooScreen(){
   }
  };
  const discardTranscriptionAudio=async()=>{
+  const focusGeneration=screenFocusGeneration.current;
   const recording=transcriptionRecordingRef.current;
   transcriptionRecordingRef.current=null;
   const uri=transcriptionUriRef.current??recording?.getURI()??null;
@@ -216,8 +217,10 @@ export default function GabrooScreen(){
    await recording.stopAndUnloadAsync().catch(()=>undefined);
   }
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-  setTranscriptionRecording(false);
-  setTranscript(null);setReviewedTranscript("");
+  if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
+   setTranscriptionRecording(false);
+   setTranscript(null);setReviewedTranscript("");
+  }
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
@@ -237,7 +240,7 @@ export default function GabrooScreen(){
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionRecording(true);
   }catch(reason){
    await discardTranscriptionAudio();
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
   }finally{transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
  };
  const stopTranscriptionCapture=async()=>{
@@ -261,7 +264,7 @@ export default function GabrooScreen(){
    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
   }catch(reason){
    await discardTranscriptionAudio();
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
    transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
