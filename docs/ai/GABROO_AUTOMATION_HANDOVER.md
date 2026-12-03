@@ -178,3 +178,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Verify run `47075893248` on the exact current head. If green, continue targeted learner-screen accessibility and state-recovery review; real Android device acceptance remains outstanding.
+
+
+### Automation continuation — 2026-12-03 (exercise history retry and accessibility)
+
+- Verified run `47075893248` completed successfully on exact PR #140 head `5f45dbb14d43b0f073bf4bb61bd7fcef50d2a58d`: API and mobile jobs both passed, including typechecks, API/contracts tests, mobile unit tests and Android bundle export.
+- Continued lesson-screen accessibility review. Added contextual screen-reader labels and hints to single-choice options and free-text answers. Radio options now expose their disabled state while history is unavailable/loading or an answer is being checked; text-answer hints explain the pending-check lock.
+- Change committed on PR branch as `4de41ecd785264a60fb31874b189350315f2a8fc`.
+- Fresh CI run `47076123364` is queued on the exact latest head. Do not claim this commit is validated until both API and mobile jobs complete.
+- PR #140 remains open/draft/unmerged. No merge, deployment, real-device acceptance, paid provider calls, voice approval or curriculum publication.
+
+#### Next implementation step
+- Verify run `47076123364` on exact head `4de41ecd785264a60fb31874b189350315f2a8fc`. If green, continue a focused screen-reader and learner state-recovery review. Physical Android/emulator acceptance remains a release gate.
