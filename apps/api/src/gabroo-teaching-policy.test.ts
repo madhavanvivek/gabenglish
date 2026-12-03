@@ -118,6 +118,21 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("preserve its intended translation direction");
   expect(policy.vocabularyReviewContext.dueWords).toEqual([{sourceTerm:"വീട്",targetTerm:"house"},{sourceTerm:"സുഹൃത്ത്",targetTerm:"friend"}]);
  });
+ it("trims and excludes incomplete due-word pairs before applying the sample limit",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",vocabularyReviewContext:{
+   activeItems:8,dueItems:4,reviewedLast7Days:0,againLast7Days:0,
+   dueWords:[
+    {sourceTerm:"   ",targetTerm:"ignored"},
+    {sourceTerm:" വീട്ടിൽ ",targetTerm:" at home "},
+    {sourceTerm:"നന്ദി",targetTerm:"   "},
+    {sourceTerm:"സുഹൃത്ത്",targetTerm:" friend "}
+   ]
+  }});
+  expect(policy.vocabularyReviewContext.dueWords).toEqual([
+   {sourceTerm:"വീട്ടിൽ",targetTerm:"at home"},
+   {sourceTerm:"സുഹൃത്ത്",targetTerm:"friend"}
+  ]);
+ });
  it("does not add word-sample instructions when no due words are supplied",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"en",vocabularyReviewContext:{
    activeItems:2,dueItems:1,reviewedLast7Days:0,againLast7Days:0,dueWords:[]
