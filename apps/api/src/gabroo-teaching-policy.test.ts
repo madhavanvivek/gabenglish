@@ -205,7 +205,7 @@ describe("Gabroo teaching policy",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"},{title:"Daily routines"}]});
   const guidance=policy.responseGuidance.join(" ");
   expect(policy.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself","Daily routines"],currentExerciseId:null});
-  expect(guidance).toContain("explain one relevant concept in plain Malayalam");
+  expect(guidance).toContain("explain one concept in plain Malayalam");
   expect(guidance).toContain("fresh short example");
   expect(guidance).toContain("invite the learner to produce their own sentence");
   expect(guidance).toContain("Do not reveal exercise answer keys");
