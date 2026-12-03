@@ -77,13 +77,14 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
   const categories=["grammar","vocabulary","spelling","meaning","word_order","other"];
-  const result=await pool.query<{category:string;incorrect_attempts:number;lessons_affected:number;last_attempted_at:Date|null;suggested_lesson_id:string|null;suggested_lesson_title:string|null}>(
+  const result=await pool.query<{category:string;incorrect_attempts:number;lessons_affected:number;last_attempted_at:Date|null;suggested_lesson_id:string|null;suggested_lesson_title:string|null;suggested_exercise_id:string|null}>(
    `SELECT block->>'incorrect_feedback_category' AS category,
      COUNT(*)::int AS incorrect_attempts,
      COUNT(DISTINCT a.lesson_id)::int AS lessons_affected,
      MAX(a.attempted_at) AS last_attempted_at,
      (array_agg(a.lesson_id ORDER BY a.attempted_at DESC))[1] AS suggested_lesson_id,
-     (array_agg(l.title ORDER BY a.attempted_at DESC))[1] AS suggested_lesson_title
+     (array_agg(l.title ORDER BY a.attempted_at DESC))[1] AS suggested_lesson_title,
+     (array_agg(a.exercise_id ORDER BY a.attempted_at DESC))[1] AS suggested_exercise_id
     FROM learner_exercise_attempts a
     JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id AND l.status='published'
     JOIN modules m ON m.id=l.module_id
@@ -104,7 +105,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    category:row.category as "grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other",
    incorrect_attempts:row.incorrect_attempts,lessons_affected:row.lessons_affected,
    last_attempted_at:row.last_attempted_at,suggested_lesson_id:row.suggested_lesson_id,
-   suggested_lesson_title:row.suggested_lesson_title
+   suggested_lesson_title:row.suggested_lesson_title,suggested_exercise_id:row.suggested_exercise_id
   }));
   return {
    learning_direction:direction,
