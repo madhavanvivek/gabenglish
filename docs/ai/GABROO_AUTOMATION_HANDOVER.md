@@ -125,3 +125,6 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Prepare a device acceptance checklist and perform real Android emulator/device verification when the configured development machine/device is available. Cover Malayalam native-script shaping, sequential exercises, history restoration/retry, lesson navigation during in-flight save/answer operations, audio speed/voice behaviour and screen-locked audio mode. Keep all unverified device checks explicitly pending. Continue code work only where a reproducible repository-level gap is found; no speculative refactor, merge or production deployment.
+
+
+- Prepared `docs/testing/ANDROID_LEARNER_ACCEPTANCE.md` on the continuity branch (commit `264992a322dc03005f55e1f8d402f4c43289628c`). It records 14 Android learner-flow acceptance scenarios, explicit pending/blocked statuses, setup safeguards and exit criteria. This is a test plan only; no emulator/device execution is claimed.
