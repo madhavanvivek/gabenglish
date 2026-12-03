@@ -33,6 +33,11 @@ describe("authored exercise evaluation",()=>{
   expect(evaluateAuthoredExercise(exercise,"well‑known")?.correct).toBe(true);
   expect(evaluateAuthoredExercise({...exercise,accepted_answers:["Let's eat"]},"Lets eat")?.correct).toBe(false);
  });
+ it("rejects duplicate choice IDs and duplicate text aliases after normalisation",()=>{
+  expect(authoredExerciseSchema.safeParse({...choice,options:[{id:"same",label:"Morning"},{id:"same",label:"Night"}],correct_option_id:"same"}).success).toBe(false);
+  const duplicateAliases={type:"exercise",id:"aliases",instruction:"Translate",prompt:"Hello",response_type:"text",accepted_answers:["Hello","  HELLO!!! "]};
+  expect(authoredExerciseSchema.safeParse(duplicateAliases).success).toBe(false);
+ });
  it("rejects missing or malformed answer rubrics and unsafe runtime responses",()=>{
   expect(evaluateAuthoredExercise({type:"exercise",id:"q",response_type:"text"},"answer")).toBeNull();
   expect(evaluateAuthoredExercise(choice," ".repeat(3))).toBeNull();
