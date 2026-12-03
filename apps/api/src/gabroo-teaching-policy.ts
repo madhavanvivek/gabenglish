@@ -105,6 +105,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    againLast7Days,
    dueWords:(vocabulary.dueWords??[]).slice(0,5).map(word=>({sourceTerm:word.sourceTerm.slice(0,160),targetTerm:word.targetTerm.slice(0,240)}))
   },
-  lessonContext:{available:lessonTitles.length>0,lessonTitles,currentExerciseId}
+  lessonContext:{available:lessonTitles.length>0,lessonTitles,currentExerciseId},
+  exercisePracticeContext:{attemptCount,incorrectAttemptCount,hintLevel}
  };
 }
