@@ -140,3 +140,16 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 #### Next implementation step
 - Finish CI run `47075432989` on exact head `9dadca62f12686712f6a5f2ef435f1138dbf6c55`. If green, inspect and continue the next reproducible learner lesson issue. Keep Android device acceptance pending until a real device/emulator is actually exercised.
+
+
+### Automation continuation — 2026-12-03 (progress status consistency)
+
+- CI run `47075432989` completed successfully on exact head `9dadca62f12686712f6a5f2ef435f1138dbf6c55`: API and mobile jobs both passed, including API/contracts checks, mobile unit tests and Android bundle export.
+- Inspected the progress-save response and found the lesson screen updated the percentage and success message but continued rendering the status label from the original lesson-load snapshot. A learner could see the percentage reach 100% while the label still said "In progress".
+- Fixed by refreshing the in-memory lesson progress object from the successful server response and narrowing the API response status type to the same three-state union used by the lesson detail model.
+- Commits: `72c3d91c888e19a42b4dded288ea4490c262c623` (typed response status), `9890021c7661b49fcb2e4b80cbfe2139825a72d1` (refresh visible lesson status).
+- Latest exact head is `9890021c7661b49fcb2e4b80cbfe2139825a72d1`; CI run `47075634572` has been queued for this exact head. Another run for the intermediate commit `72c3d91...` is also in progress but does not validate the latest head.
+- PR #140 remains open/draft/unmerged. No merge, deployment, production-data mutation, provider selection, paid calls, voice approval or curriculum publication occurred.
+
+#### Next implementation step
+- Verify CI run `47075634572` on exact head `9890021c7661b49fcb2e4b80cbfe2139825a72d1`. If green, continue focused learner lesson review; keep Android device acceptance pending until performed on a real device/emulator.
