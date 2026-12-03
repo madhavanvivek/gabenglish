@@ -567,3 +567,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 - Added a direct return link inside the active Gabroo conversation, using the persisted lesson and exercise IDs. Learners can jump back to the exact lesson after practising with Gabroo, including when reopening a saved conversation.
 - The current feature head `eb58db8c8d9ccdf3e99e9fb72c3963eb134814c2` passed API and mobile CI in workflow `47088993480`.
+
+
+### Automation continuation — attempt-aware progressive exercise hints
+
+- Gabroo now receives aggregate exercise-attempt context from the learner's verified attempt history for the exact currently published lesson version and exercise. The context contains counts only, not the learner's submitted answer text.
+- Hint level is bounded to three steps: no incorrect checker attempts (let the learner try independently unless they ask), one incorrect attempt (first-level grammar/meaning clue), and multiple incorrect attempts (clearer rule explanation plus a parallel example that is not the answer).
+- The teaching policy continues to forbid revealing or guessing answer keys, and only the lesson exercise checker can record correctness. Counts are clamped defensively so malformed values cannot produce negative or impossible incorrect-attempt totals.
+- Added policy tests for all hint levels and bounds. The PostgreSQL integration test seeds two incorrect attempts and confirms the API supplies attemptCount=2, incorrectAttemptCount=2, hintLevel=2 to the provider policy.
+- Exact feature head `e633e7019e6bc58f51673ab979bb3879ed5a9516` passed API and mobile CI in workflow `47090522191`.
