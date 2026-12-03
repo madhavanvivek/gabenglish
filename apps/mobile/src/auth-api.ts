@@ -90,10 +90,20 @@ export async function loginLearner(input:{email:string;password:string}){
  const tokens=await saveTokens(payload);
  return {tokens,email_verified:Boolean(payload.email_verified)};
 }
-async function authorized(path:string,method:"GET"|"POST"|"PATCH"|"DELETE",body?:unknown):Promise<unknown>{
+async function authorized(path:string,method:"GET"|"POST"|"PATCH"|"DELETE",body?:unknown,timeoutMs?:number):Promise<unknown>{
  let access=await SecureStore.getItemAsync(ACCESS_KEY);
  if(!access){await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);}
- const send=()=>fetch(baseUrl()+path,{method,headers:{"content-type":"application/json",accept:"application/json",authorization:"Bearer "+access},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const send=async()=>{
+  const controller=timeoutMs?new AbortController():undefined;
+  const timeout=timeoutMs?setTimeout(()=>controller?.abort(),timeoutMs):undefined;
+  try{
+   return await fetch(baseUrl()+path,{method,headers:{"content-type":"application/json",accept:"application/json",authorization:"Bearer "+access},...(body===undefined?{}:{body:JSON.stringify(body)}),...(controller?{signal:controller.signal}:{})});
+  }catch(error){
+   if(!timeoutMs)throw error;
+   if(error instanceof Error&&error.name==="AbortError")throw new AuthApiError("Gabroo is taking longer than expected. Check your connection and retry; your message is safely saved for recovery.");
+   throw new AuthApiError("Could not reach Gabroo. Check your internet connection and retry; your message is safely saved for recovery.");
+  }finally{if(timeout!==undefined)clearTimeout(timeout);}
+ };
  let response=await send();
  if(response.status===401){
   await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);response=await send();
@@ -122,7 +132,7 @@ export async function logoutLearner(){
 }
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
-export type GabrooConversation={id:string;title:string|null;mode:GabrooConversationMode;support_language:"ml"|"en";status:"open"|"closed";turn_count:number;created_at:string;updated_at:string;closed_at:string|null};
+export type GabrooConversation={id:string;title:string|null;mode:GabrooConversationMode;current_lesson_id:string|null;current_exercise_id:string|null;support_language:"ml"|"en";status:"open"|"closed";turn_count:number;created_at:string;updated_at:string;closed_at:string|null};
 export type GabrooConversationMessage={id:string;sequence_number:number;role:"user"|"assistant";content:string;created_at:string};
 export type SubscriptionStatus={access:"free"|"paid";active:boolean;entitlement:null|{plan_code:string;currency:string;amount_minor:number;period_start:string;period_end:string}};
 
@@ -228,11 +238,11 @@ export async function archiveLearnerVocabulary(id:string){
 export async function getSubscriptionStatus(){return await authorized("/api/v1/subscriptions/current","GET") as SubscriptionStatus;}
 export async function listGabrooConversations(){return await authorized("/api/v1/gabroo/conversations","GET") as {conversations:GabrooConversation[]};}
 export async function getGabrooConversation(id:string){return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"GET") as {conversation:GabrooConversation;messages:GabrooConversationMessage[]};}
-export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string}={}){
+export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string;current_lesson_id?:string;current_exercise_id?:string}={}){
  return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
 }
-export async function sendGabrooMessage(id:string,message:string){
- return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message}) as {messages:GabrooConversationMessage[]};
+export async function sendGabrooMessage(id:string,message:string,requestId:string){
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId},20_000) as {messages:GabrooConversationMessage[]};
 }
 export async function deleteGabrooConversation(id:string){
  await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"DELETE");
@@ -251,6 +261,22 @@ export async function updateGabrooMemory(id:string,input:{category?:GabrooMemory
 export async function deleteGabrooMemory(id:string){await authorized("/api/v1/gabroo/memory/"+encodeURIComponent(id),"DELETE");}
 
 export async function clearGabrooMemory(){return await authorized("/api/v1/gabroo/memory","DELETE") as {deleted_count:number};}
+
+export type NextLearningRecommendation={
+ learning_direction:"ml_to_en"|"en_to_ml";
+ recommendation:null|{
+  kind:"resume"|"next";
+  learning_direction:"ml_to_en"|"en_to_ml";
+  course:{id:string;code:string;title:string;description:string|null};
+  module:{id:string;title:string};
+  lesson:{id:string;slug:string|null;title:string;progress_percent:number};
+  reason:string;
+ };
+ availability:"available"|"no_unfinished_published_lessons";
+};
+export async function getNextLearningRecommendation(){
+ return await authorized("/api/v1/learning/recommendations/next","GET") as NextLearningRecommendation;
+}
 
 export type PublishedLearningLesson={
  id:string;slug:string|null;title:string;version_id:string;version:number|null;
@@ -273,7 +299,7 @@ export async function getLearningLesson(id:string){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id),"GET") as LearningLessonDetail;
 }
 export async function saveLearningLessonProgress(id:string,progress_percent:number){
- return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/progress","POST",{progress_percent}) as {lesson_id:string;learning_direction:"ml_to_en"|"en_to_ml";progress:{status:string;progress_percent:number;updated_at:string};course_progress:{progress_percent:number;completed_lessons:number;total_started_lessons:number}};
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/progress","POST",{progress_percent}) as {lesson_id:string;learning_direction:"ml_to_en"|"en_to_ml";progress:{status:"not_started"|"in_progress"|"completed";progress_percent:number;updated_at:string};course_progress:{progress_percent:number;completed_lessons:number;total_started_lessons:number}};
 }
 
 

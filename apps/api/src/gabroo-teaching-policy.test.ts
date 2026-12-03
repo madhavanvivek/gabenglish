@@ -134,4 +134,71 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("do not claim that an answer comes from the official Gabenglish curriculum");
  });
 
+ it("adapts follow-up difficulty without treating response length as a proficiency score",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("if it is brief or hesitant");
+  expect(guidance).toContain("if it is detailed");
+  expect(guidance).toContain("Ask only one follow-up question at a time");
+  expect(guidance).toContain("never as a proficiency score");
+ });
+
+ it("applies the learner's saved correction preference without overriding free-flow mode",()=>{
+  const gentle=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"gentle"});
+  const balanced=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"balanced"});
+  const detailed=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"detailed"});
+  const freeFlow=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",profileCorrectionPreference:"detailed"});
+  expect(gentle.responseGuidance.join(" ")).toContain("saved gentle correction preference");
+  expect(gentle.correction).toBe("gentle");
+  expect(balanced.responseGuidance.join(" ")).toContain("saved balanced correction preference");
+  expect(detailed.responseGuidance.join(" ")).toContain("saved detailed correction preference");
+  expect(detailed.correction).toBe("detailed");
+  expect(freeFlow.responseGuidance.join(" ")).not.toContain("saved detailed correction preference");
+  expect(freeFlow.correction).toBe("none");
+  expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"detailed"}).correction).toBe("task_focused");
+ });
+
+ it("turns approved lesson context into focused explanation and learner-practice guidance",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"},{title:"Daily routines"}]});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself","Daily routines"],currentExerciseId:null});
+  expect(guidance).toContain("explain one relevant concept in plain Malayalam");
+  expect(guidance).toContain("fresh short example");
+  expect(guidance).toContain("invite the learner to produce their own sentence");
+  expect(guidance).toContain("Do not reveal exercise answer keys");
+  expect(guidance).toContain("gently point them back to the lesson");
+ });
+ it("does not add lesson-specific teaching guidance when no approved lesson is available",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
+  expect(policy.lessonContext).toEqual({available:false,lessonTitles:[],currentExerciseId:null});
+  expect(policy.responseGuidance.join(" ")).not.toContain("working with an approved published lesson");
+ });
+
+ it("guides a focused exercise through an attempt, progressive hint and feedback without giving away the answer",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"intro-practice"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.lessonContext.currentExerciseId).toBe("intro-practice");
+  expect(guidance).toContain("Invite them to attempt that exercise in their own words first");
+  expect(guidance).toContain("Do not reveal or guess the correct answer or option");
+  expect(guidance).toContain("one progressive hint");
+  expect(guidance).toContain("only the lesson exercise checker can record correctness");
+  expect(guidance).toContain("Keep the learner in this exercise");
+ });
+
+ it("scales exercise hints from the learner's verified incorrect-attempt history",()=>{
+  const base={mode:"gentle_correction" as const,supportLanguage:"ml" as const,currentExerciseId:"intro-practice"};
+  const first=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:0,incorrectAttemptCount:0}});
+  const second=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1}});
+  const further=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:4,incorrectAttemptCount:3}});
+  expect(first.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,hintLevel:0});
+  expect(first.responseGuidance.join(" ")).toContain("No incorrect lesson-checker attempts are recorded yet");
+  expect(second.exercisePracticeContext.hintLevel).toBe(1);
+  expect(second.responseGuidance.join(" ")).toContain("first-level hint");
+  expect(further.exercisePracticeContext).toEqual({attemptCount:4,incorrectAttemptCount:3,hintLevel:2});
+  expect(further.responseGuidance.join(" ")).toContain("second-level hint");
+  expect(further.responseGuidance.join(" ")).toContain("parallel example that is not the exercise answer");
+  const bounded=buildGabrooTeachingPolicy({...base,exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:99}});
+  expect(bounded.exercisePracticeContext).toEqual({attemptCount:1,incorrectAttemptCount:1,hintLevel:1});
+ });
+
 });

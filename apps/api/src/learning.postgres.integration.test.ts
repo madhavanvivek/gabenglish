@@ -1,0 +1,301 @@
+import {createHmac,randomUUID} from "node:crypto";
+import pg from "pg";
+import {afterAll,beforeAll,describe,expect,it} from "vitest";
+import {buildApp} from "./app.js";
+import {loadConfig} from "./config.js";
+import {runMigrations} from "./migrate.js";
+
+const databaseUrl=process.env.DATABASE_URL;
+const enabled=process.env.GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS==="true"&&Boolean(databaseUrl);
+const integration=describe.skipIf(!enabled);
+
+function createPool(connectionString:string){return new pg.Pool({connectionString,max:4});}
+
+function accessToken(userId:string,sessionId:string,secret:string){
+ const payload=Buffer.from(JSON.stringify({
+  sub:userId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
+  iss:"gabenglish-api",aud:"gabenglish-app"
+ })).toString("base64url");
+ const signature=createHmac("sha256",secret).update(payload).digest("base64url");
+ return payload+"."+signature;
+}
+
+integration("PostgreSQL learner lesson exercise flow",()=>{
+ const databaseName="gabenglish_learning_"+randomUUID().replace(/-/g,"");
+ const adminDatabaseUrl=new URL(databaseUrl!);
+ adminDatabaseUrl.pathname="/postgres";
+ let pool:ReturnType<typeof createPool>;
+ const ids={
+  user:randomUUID(),session:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
+  payment:randomUUID(),stage:randomUUID(),course:randomUUID(),module:randomUUID(),
+  lesson:randomUUID(),version:randomUUID(),version2:randomUUID()
+ };
+ const suffix=randomUUID();
+ const config=loadConfig({
+  NODE_ENV:"test",
+  DATABASE_URL:databaseUrl,
+  AUTH_TOKEN_SECRET:"gabenglish-postgres-integration-secret-2026"
+ });
+ const headers={authorization:"Bearer "+accessToken(ids.user,ids.session,config.AUTH_TOKEN_SECRET)};
+ let app:Awaited<ReturnType<typeof buildApp>>;
+ beforeAll(async()=>{
+  const adminPool=createPool(adminDatabaseUrl.toString());
+  try{await adminPool.query(`CREATE DATABASE "${databaseName}"`);}
+  finally{await adminPool.end();}
+  const isolatedDatabaseUrl=new URL(databaseUrl!);
+  isolatedDatabaseUrl.pathname="/"+databaseName;
+  pool=createPool(isolatedDatabaseUrl.toString());
+  await runMigrations(pool);
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [ids.user,"integration-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO user_profiles(user_id,display_name) VALUES($1,'Integration learner')",
+   [ids.user]
+  );
+  await pool.query(
+   "INSERT INTO user_preferences(user_id,support_language,learning_direction) VALUES($1,'ml','ml_to_en')",
+   [ids.user]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [ids.session,ids.user,suffix]
+  );
+  await pool.query(
+   "INSERT INTO subscription_plans(id,code,name) VALUES($1,'monthly',$2)",
+   [ids.plan,"Integration plan "+suffix]
+  );
+  await pool.query(
+   "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
+   [ids.subscription,ids.user,ids.plan]
+  );
+  await pool.query(
+   "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
+   [ids.payment,ids.subscription,suffix]
+  );
+  await pool.query(
+   "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
+   [randomUUID(),ids.user,ids.subscription,ids.payment,suffix]
+  );
+  await pool.query(
+   "INSERT INTO learning_stages(id,code,name,description,sort_order) VALUES($1,$2,'Integration Stage','Test-only stage',$3)",
+   [ids.stage,"integration-"+suffix,100000+parseInt(suffix.slice(0,7),16)]
+  );
+  await pool.query(
+   "INSERT INTO courses(id,learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) VALUES($1,$2,$3,'Integration course','Test-only course',0,'published','ml_to_en','ml','en','ml')",
+   [ids.course,ids.stage,"integration-"+suffix]
+  );
+  await pool.query(
+   "INSERT INTO modules(id,course_id,title,sort_order) VALUES($1,$2,'Integration module',0)",
+   [ids.module,ids.course]
+  );
+  await pool.query(
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Integration lesson',0,'draft')",
+   [ids.lesson,ids.module,"integration-"+suffix]
+  );
+  const content={
+   schema_version:1,
+   blocks:[
+    {type:"text",heading:"Greetings",body:"Use a simple greeting."},
+    {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting."},
+    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again."}
+   ]
+  };
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ids.version,ids.lesson,content]
+  );
+  await pool.query(
+   "UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",
+   [ids.lesson,ids.version]
+  );
+  app=await buildApp(config,async()=>true,pool);
+ },30000);
+ afterAll(async()=>{
+  if(app)await app.close();
+  if(pool)await pool.end();
+  const adminPool=createPool(adminDatabaseUrl.toString());
+  try{await adminPool.query(`DROP DATABASE IF EXISTS "${databaseName}" WITH (FORCE)`);}
+  finally{await adminPool.end();}
+ },30000);
+
+ it("enforces exercise order and persists completion against the exact published version",async()=>{
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(lesson.statusCode).toBe(200);
+  expect(lesson.json().lesson.version_id).toBe(ids.version);
+  expect(JSON.stringify(lesson.json())).not.toContain("accepted_answers");
+
+  const initialRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(initialRecommendation.statusCode).toBe(200);
+  expect(initialRecommendation.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson,progress_percent:0}});
+
+  const partialProgress=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:40}
+  });
+  expect(partialProgress.statusCode).toBe(200);
+  const resumeRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(resumeRecommendation.statusCode).toBe(200);
+  expect(resumeRecommendation.json().recommendation).toMatchObject({kind:"resume",lesson:{id:ids.lesson,progress_percent:40}});
+
+  const premature=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}
+  });
+  expect(premature.statusCode).toBe(409);
+  expect(premature.json().error.code).toBe("PREVIOUS_EXERCISE_INCOMPLETE");
+
+  const first=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"  HELLO!!! "}
+  });
+  expect(first.statusCode).toBe(200);
+  expect(first.json().result).toEqual({correct:true,feedback:"Well done."});
+
+  const firstHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
+  });
+  expect(firstHistory.statusCode).toBe(200);
+  expect(firstHistory.json().attempts).toHaveLength(1);
+  expect(firstHistory.json().attempts[0]).toMatchObject({response:"HELLO!!!",is_correct:true});
+
+  const second=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I'm Sam"}
+  });
+  expect(second.statusCode).toBe(200);
+  expect(second.json().result.correct).toBe(true);
+
+  const completion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(completion.statusCode).toBe(200);
+  expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
+  expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
+
+  const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(completedRecommendation.statusCode).toBe(200);
+  expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
+
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ids.version2,ids.lesson,{
+    schema_version:1,
+    blocks:[
+     {type:"text",heading:"Updated greetings",body:"This is a new published lesson version."},
+     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",accepted_answers:["Hello","Hi"]},
+     {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",accepted_answers:["I am Sam","I'm Sam"]}
+    ]
+   }]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+
+  const newVersionRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(newVersionRecommendation.statusCode).toBe(200);
+  expect(newVersionRecommendation.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson,progress_percent:0}});
+
+  const otherLearnerId=randomUUID();
+  const otherSessionId=randomUUID();
+  const otherHeaders={authorization:"Bearer "+accessToken(otherLearnerId,otherSessionId,config.AUTH_TOKEN_SECRET)};
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [otherLearnerId,"other-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [otherSessionId,otherLearnerId,"other-session-"+suffix]
+  );
+  const otherSubscriptionId=randomUUID();
+  const otherPaymentId=randomUUID();
+  const otherEntitlementId=randomUUID();
+  const otherPaymentRef="other-payment-"+suffix;
+  await pool.query(
+   "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
+   [otherSubscriptionId,otherLearnerId,ids.plan]
+  );
+  await pool.query(
+   "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
+   [otherPaymentId,otherSubscriptionId,otherPaymentRef]
+  );
+  await pool.query(
+   "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
+   [otherEntitlementId,otherLearnerId,otherSubscriptionId,otherPaymentId,"other-event-"+suffix]
+  );
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','greeting','Hello from another learner',true,'Private to that learner'),($5,$2,$3,$4,'ml_to_en','greeting','Hello from the primary learner',true,'Private to the primary learner')",
+   [otherLearnerId,ids.course,ids.lesson,ids.version2,ids.user]
+  );
+
+  const currentLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(currentLesson.statusCode).toBe(200);
+  expect(currentLesson.json().lesson.version_id).toBe(ids.version2);
+
+  const refreshedHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
+  });
+  expect(refreshedHistory.statusCode).toBe(200);
+  expect(refreshedHistory.json().attempts).toHaveLength(1);
+  expect(refreshedHistory.json().attempts[0]).toMatchObject({
+   response:"Hello from the primary learner",is_correct:true
+  });
+  expect(JSON.stringify(refreshedHistory.json())).not.toContain("Hello from another learner");
+
+  const otherLearnerHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers:otherHeaders
+  });
+  expect(otherLearnerHistory.statusCode).toBe(200);
+  expect(otherLearnerHistory.json().attempts).toHaveLength(1);
+  expect(otherLearnerHistory.json().attempts[0]).toMatchObject({
+   response:"Hello from another learner",is_correct:true
+  });
+  expect(JSON.stringify(otherLearnerHistory.json())).not.toContain("Hello from the primary learner");
+
+  const spoofedAttempt=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
+   payload:{response:"I'm Sam",user_id:otherLearnerId}
+  });
+  expect(spoofedAttempt.statusCode).toBe(400);
+  const primaryIntroductionHistory=await app.inject({
+   method:"GET",url:lessonUrl+"/exercises/introduction/attempts",headers
+  });
+  expect(primaryIntroductionHistory.statusCode).toBe(200);
+  expect(primaryIntroductionHistory.json().attempts).toHaveLength(0);
+
+  const otherIntroductionAttempt=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers:otherHeaders,
+   payload:{response:"I'm Sam"}
+  });
+  expect(otherIntroductionAttempt.statusCode).toBe(200);
+  expect(otherIntroductionAttempt.json().result).toMatchObject({correct:true});
+  const otherLearnerCompletion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers:otherHeaders,payload:{progress_percent:100}
+  });
+  expect(otherLearnerCompletion.statusCode).toBe(200);
+  expect(otherLearnerCompletion.json().progress).toMatchObject({status:"completed",progress_percent:100});
+
+  const overview=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers});
+  expect(overview.statusCode).toBe(200);
+  expect(overview.json().summary).toMatchObject({
+   total_lessons:1,started_lessons:0,completed_lessons:0,progress_percent:0
+  });
+
+  const staleVersionCompletion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(staleVersionCompletion.statusCode).toBe(409);
+  expect(staleVersionCompletion.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
+
+  const stored=await pool.query(
+   "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 AND user_id=$2 AND lesson_version_id=$3 ORDER BY exercise_id",
+   [ids.lesson,ids.user,ids.version]
+  );
+  expect(stored.rows).toHaveLength(2);
+  expect(stored.rows.every(row=>row.user_id===ids.user&&row.lesson_version_id===ids.version&&row.learning_direction==="ml_to_en"&&row.is_correct)).toBe(true);
+  const currentVersionAttempts=await pool.query(
+   "SELECT user_id,lesson_version_id FROM learner_exercise_attempts WHERE lesson_id=$1 AND lesson_version_id=$2 ORDER BY user_id",
+   [ids.lesson,ids.version2]
+  );
+  expect(currentVersionAttempts.rows).toHaveLength(3);
+  expect(currentVersionAttempts.rows.filter(row=>row.user_id===ids.user)).toHaveLength(1);
+  expect(currentVersionAttempts.rows.filter(row=>row.user_id===otherLearnerId)).toHaveLength(2);
+  expect(currentVersionAttempts.rows.every(row=>[ids.user,otherLearnerId].includes(row.user_id)&&row.lesson_version_id===ids.version2)).toBe(true);
+ });
+});

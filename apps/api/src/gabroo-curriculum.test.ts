@@ -45,4 +45,18 @@ describe("Gabroo approved curriculum context",()=>{
  it("does not retrieve content when no approved version exists",()=>{
   expect(buildGabrooCurriculumContext([row({version_status:"retired"})],"ml_to_en")).toEqual([]);
  });
+ it("never forwards exercise answer keys or educator-only metadata into Gabroo context",()=>{
+  const result=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[
+   {type:"exercise",id:"ex-1",instruction:"Choose the correct phrase",prompt:"I ___ happy.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}],correct_option_id:"a",answer:"am",teacher_notes:"Explain only after learner attempts"}
+  ],answer_key:{"ex-1":"a"},educator_notes:"Internal reviewer comments"}})],"ml_to_en");
+  expect(result).toHaveLength(1);
+  const serialized=JSON.stringify(result[0]?.content);
+  expect(serialized).toContain("Choose the correct phrase");
+  expect(serialized).not.toContain("correct_option_id");
+  expect(serialized).not.toContain("answer");
+  expect(serialized).not.toContain("teacher_notes");
+  expect(serialized).not.toContain("answer_key");
+  expect(serialized).not.toContain("educator_notes");
+ });
+
 });

@@ -2,7 +2,7 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getSubscriptionStatus,type LearnerVocabularyStats,type LearningProgressOverview,type SavedFreeDiagnosticReport} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 
@@ -10,6 +10,7 @@ export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
  const [learningProgress,setLearningProgress]=useState<LearningProgressOverview|null>(null);
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
+ const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
  const [reportLoading,setReportLoading]=useState(true);
  const [progressLoading,setProgressLoading]=useState(true);
  const [error,setError]=useState("");
@@ -28,11 +29,11 @@ export default function ProgressScreen(){
    try{
     const subscription=await getSubscriptionStatus();
     if(subscription.active){
-     const [progress,vocabulary]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null)]);
-     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);
-    }else{setLearningProgress(null);setVocabularyStats(null);}
+     const [progress,vocabulary,recommendation]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null)]);
+     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);
+    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);}
    }catch(reason){
-    setLearningProgress(null);setVocabularyStats(null);
+    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
    }finally{setProgressLoading(false);}
   })();
@@ -64,6 +65,14 @@ export default function ProgressScreen(){
     <Text style={s.courseMeta}>{course.completed_lessons}/{course.total_lessons} lessons completed · {course.started_lessons} started</Text>
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
+  </SurfaceCard>:null}
+  {nextRecommendation?.recommendation?<SurfaceCard soft>
+   <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
+   <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
+   <Text style={s.body}>{nextRecommendation.recommendation.course.title} · {nextRecommendation.recommendation.module.title}</Text>
+   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{nextRecommendation.recommendation.lesson.progress_percent}% completed</Text>:null}
+   <Text style={s.body}>{nextRecommendation.recommendation.reason}</Text>
+   <Link href={{pathname:"/lesson/[id]",params:{id:nextRecommendation.recommendation.lesson.id}}} style={s.action}> {nextRecommendation.recommendation.kind==="resume"?"Resume lesson":"Start next lesson"} →</Link>
   </SurfaceCard>:null}
   {vocabularyStats?<SurfaceCard>
    <Eyebrow>VOCABULARY PRACTICE</Eyebrow>
