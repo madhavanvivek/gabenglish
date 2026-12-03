@@ -304,7 +304,7 @@ export default function GabrooScreen(){
    const result=await sendGabrooMessage(conversationId,confirmed.text);
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
-   updateConversationAfterReply(conversationId,result.messages.length);
+   updateConversationAfterReply(conversationId);
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");}
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
