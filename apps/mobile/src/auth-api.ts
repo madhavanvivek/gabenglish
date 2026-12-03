@@ -217,6 +217,13 @@ export async function getLearningPracticeFocusSummary(){
  return await authorized("/api/v1/progress/practice-focus","GET") as LearningPracticeFocusSummary;
 }
 
+export type LearningRevisionAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:PracticeFocusCategory;attempted_at:string};
+export async function getLearningRevisionAttempts(lessonId:string,exerciseId:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/revision-attempts","GET") as {lesson_id:string;exercise_id:string;learning_direction:"ml_to_en"|"en_to_ml";attempt_mode:"revision";attempts:LearningRevisionAttempt[]};
+}
+export async function submitLearningRevisionAttempt(lessonId:string,exerciseId:string,response:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/revision-attempts","POST",{response}) as {lesson_id:string;exercise_id:string;attempt_mode:"revision";result:{correct:boolean;feedback:string;feedback_category?:PracticeFocusCategory}};
+}
 export type LearnerVocabularyItem={
  id:string;learning_direction:"ml_to_en"|"en_to_ml";source_term:string;target_term:string;example:string|null;
  status?:"active"|"archived";due_at:string;interval_days:number;ease_factor:string|number;
