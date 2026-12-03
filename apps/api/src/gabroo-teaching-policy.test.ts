@@ -134,6 +134,15 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("do not claim that an answer comes from the official Gabenglish curriculum");
  });
 
+ it("adapts follow-up difficulty without treating response length as a proficiency score",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("if it is brief or hesitant");
+  expect(guidance).toContain("if it is detailed");
+  expect(guidance).toContain("Ask only one follow-up question at a time");
+  expect(guidance).toContain("never as a proficiency score");
+ });
+
  it("applies the learner's saved correction preference without overriding free-flow mode",()=>{
   const gentle=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"gentle"});
   const balanced=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"balanced"});
