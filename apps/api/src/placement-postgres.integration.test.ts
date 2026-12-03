@@ -316,12 +316,12 @@ integration("PostgreSQL placement session integration",()=>{
   const email="gabroo-paid-"+randomUUID()+"@example.test";
   const otherEmail="gabroo-other-"+randomUUID()+"@example.test";
   let userId:string|undefined,otherUserId:string|undefined,planId:string|undefined,priceId:string|undefined,subscriptionId:string|undefined,paymentId:string|undefined;
-  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null}}|undefined;
+  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;hintLevel:0|1|2}}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
   let releaseSameKey!:()=>void;let signalSameKeyStarted!:()=>void;
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
-  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null}}})=>{
+  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;hintLevel:0|1|2}}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
@@ -383,6 +383,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
    expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
+   expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,hintLevel:0});
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
    failNextProvider=true;
