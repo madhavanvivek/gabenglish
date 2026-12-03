@@ -11,7 +11,7 @@ import {colors} from "../src/theme";
 import {adjustGabrooSpeechRate,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
-import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
+import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
 function createGabrooMessageRequestId(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
 const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"free_flow",label:"Free flow"},{value:"gentle_correction",label:"Gentle correction"},{value:"detailed_correction",label:"Detailed correction"},{value:"topic_practice",label:"Topic practice"},{value:"role_play",label:"Role-play"},{value:"vocabulary_building",label:"Vocabulary"},{value:"confidence_practice",label:"Confidence"}];
@@ -32,6 +32,8 @@ export default function GabrooScreen(){
  const [error,setError]=useState("");
  const [speechRate,setSpeechRate]=useState(1);
  const [learningDirection,setLearningDirection]=useState<GabenglishLearningDirection>("ml_to_en");
+ const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
+ const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [speakingMessageId,setSpeakingMessageId]=useState<string|null>(null);
  const [speechNotice,setSpeechNotice]=useState("");
  const [speechSaving,setSpeechSaving]=useState(false);
@@ -80,6 +82,10 @@ export default function GabrooScreen(){
     const result=await listGabrooConversations();
     if(requestId!==loadRequestId.current)return;
     setConversations(result.conversations);
+    const [vocabularyResult,progressResult]=await Promise.allSettled([getLearnerVocabularyStats(),getLearningProgressOverview()]);
+    if(requestId!==loadRequestId.current)return;
+    setDueVocabularyCount(vocabularyResult.status==="fulfilled"?Math.max(0,vocabularyResult.value.stats.due_items):0);
+    setInProgressLessonCount(progressResult.status==="fulfilled"?Math.max(0,progressResult.value.summary.started_lessons-progressResult.value.summary.completed_lessons):0);
     const pendingKey="gabroo_pending_message_v1_"+learner.user.id;
     pendingMessageStorageKeyRef.current=pendingKey;
     const saved=await readPendingGabrooMessage(pendingKey);
@@ -100,7 +106,7 @@ export default function GabrooScreen(){
     }catch{if(requestId===loadRequestId.current)setRecognitionStatus(null);}
    }else{
     setRecognitionStatus(null);
-    setConversations([]);setActive(null);setMessages([]);
+    setConversations([]);setActive(null);setMessages([]);setDueVocabularyCount(0);setInProgressLessonCount(0);
    }
   }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
   finally{if(requestId===loadRequestId.current)setLoading(false);}
@@ -147,6 +153,7 @@ export default function GabrooScreen(){
    }
   };
  },[load]));
+ const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount});
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
   setConversations(current=>current.map(item=>item.id===conversationId?{...item,updated_at:updatedAt}:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
@@ -522,10 +529,10 @@ export default function GabrooScreen(){
   {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>Your English companion awaits</Text><Text style={s.copy}>Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.</Text><Link href="/account" style={s.action}>Go to your account</Link></View>:<>
    {!active?<><View style={s.panel}><Text style={s.title}>Talk about anything suitable for practice.</Text><Text style={s.copy}>{currentExerciseId?"This conversation is focused on the exercise you selected. Try it with Gabroo, ask for a hint, and return to the lesson to submit your final answer.":currentLessonId?"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.":"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience."}</Text><View style={s.dailyPromptCard}>
     <Text style={s.dailyPromptEyebrow}>TODAY’S SPEAKING PRACTICE</Text>
-    <Text style={s.dailyPromptTitle}>{getDailySpeakingPrompt(learningDirection).title}</Text>
-    <Text style={s.copy}>{getDailySpeakingPrompt(learningDirection).prompt}</Text>
-    <Text style={s.dailyPromptHint}>{getDailySpeakingPrompt(learningDirection).practiceHint}</Text>
-    <Pressable disabled={busy} accessibilityRole="button" accessibilityLabel="Start today's speaking practice" onPress={()=>{setMode("topic_practice");setDraft(getDailySpeakingPrompt(learningDirection).prompt);void start("topic_practice");}} style={[s.dailyPromptButton,busy&&s.disabled]}><Text style={s.buttonText}>Practise with Gabroo</Text></Pressable>
+    <Text style={s.dailyPromptTitle}>{dailyPrompt.title}</Text>
+    <Text style={s.copy}>{dailyPrompt.prompt}</Text>
+    <Text style={s.dailyPromptHint}>{dailyPrompt.practiceHint}</Text>
+    <Pressable disabled={busy} accessibilityRole="button" accessibilityLabel="Start today's speaking practice" onPress={()=>{setMode("topic_practice");setDraft(dailyPrompt.prompt);void start("topic_practice");}} style={[s.dailyPromptButton,busy&&s.disabled]}><Text style={s.buttonText}>Practise with Gabroo</Text></Pressable>
    </View><Text style={s.modeLabel}>Choose your conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>setMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View><Pressable disabled={busy} onPress={start} style={[s.button,busy&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{currentExerciseId?"Practise this exercise with Gabroo":currentLessonId?"Ask Gabroo about this lesson":"Start a conversation"}</Text>}</Pressable></View><Text style={s.section}>Your conversations</Text>{conversations.length===0?<Text style={s.empty}>Your saved conversations will appear here.</Text>:conversations.map(item=><Pressable key={item.id} onPress={()=>openConversation(item)} style={s.listItem}><Text style={s.listTitle}>{item.title??"Conversation"}</Text><Text style={s.listMeta}>{item.turn_count} exchanges · {new Date(item.updated_at).toLocaleDateString()}</Text></Pressable>)}</>:<>
     <View style={s.conversationHeader}><Pressable onPress={()=>{conversationActionRequestId.current+=1;setBusy(false);setActive(null);setMessages([]);}}><Text style={s.back}>‹ All conversations</Text></Pressable><Pressable onPress={remove} disabled={busy}><Text style={s.delete}>Delete</Text></Pressable></View>
     {active.current_lesson_id?<Link href={{pathname:"/lesson/[id]",params:{id:active.current_lesson_id}}} style={s.action}>{active.current_exercise_id?"← Return to this exercise":"← Return to this lesson"}</Link>:null}
