@@ -362,6 +362,10 @@ integration("PostgreSQL placement session integration",()=>{
    expect(created.json().conversation.current_lesson_id).toBe(lessonId);
    expect(created.json().conversation.current_exercise_id).toBe("intro-practice");
    const conversationId=created.json().conversation.id as string;
+   await pool.query(
+    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','intro-practice','My name are Anu.',false,'Try the correct verb form.'),($1,$2,$3,$4,'ml_to_en','intro-practice','My name be Anu.',false,'Try the correct verb form.')",
+    [userId,lessonCourseId,lessonId,lessonVersionId]
+   );
    const changed=await app.inject({method:"PATCH",url:"/api/v1/gabroo/conversations/"+conversationId,headers,payload:{mode:"free_flow"}});
    expect(changed.statusCode).toBe(200);expect(changed.json().conversation.mode).toBe("free_flow");
    const messageRequestId=randomUUID();
@@ -383,7 +387,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
    expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
-   expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,hintLevel:0});
+   expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:2,incorrectAttemptCount:2,hintLevel:2});
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
    failNextProvider=true;
