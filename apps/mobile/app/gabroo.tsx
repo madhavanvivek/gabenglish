@@ -11,6 +11,7 @@ import {adjustGabrooSpeechRate} from "../src/learner-settings";
 import {BrandMark} from "../src/ui";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
+function createGabrooMessageRequestId(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
 const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"free_flow",label:"Free flow"},{value:"gentle_correction",label:"Gentle correction"},{value:"detailed_correction",label:"Detailed correction"},{value:"topic_practice",label:"Topic practice"},{value:"role_play",label:"Role-play"},{value:"vocabulary_building",label:"Vocabulary"},{value:"confidence_practice",label:"Confidence"}];
 
 export default function GabrooScreen(){
@@ -53,6 +54,7 @@ export default function GabrooScreen(){
  const speechRateRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
  const transcriptionRequestId=useRef(0);
+ const pendingMessageRequestRef=useRef<{conversationId:string;text:string;requestId:string}|null>(null);
  const load=useCallback(async()=>{
   const requestId=++loadRequestId.current;
   setLoading(true);setError("");
@@ -163,9 +165,12 @@ export default function GabrooScreen(){
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy)return;
   const conversationId=active.id;
+  const pending=pendingMessageRequestRef.current;
+  const messageRequest=pending&&pending.conversationId===conversationId&&pending.text===text?pending:{conversationId,text,requestId:createGabrooMessageRequestId()};
+  pendingMessageRequestRef.current=messageRequest;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current===messageRequest)pendingMessageRequestRef.current=null;}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message was not saved. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -307,14 +312,18 @@ export default function GabrooScreen(){
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy)return;
   const conversationId=active.id;
+  const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
+  const pending=pendingMessageRequestRef.current;
+  const messageRequest=pending&&pending.conversationId===conversationId&&pending.text===confirmed.text?pending:{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId()};
+  pendingMessageRequestRef.current=messageRequest;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
-   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
-   const result=await sendGabrooMessage(conversationId,confirmed.text);
+   const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId);
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
    updateConversationAfterReply(conversationId);
+   if(pendingMessageRequestRef.current===messageRequest)pendingMessageRequestRef.current=null;
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
