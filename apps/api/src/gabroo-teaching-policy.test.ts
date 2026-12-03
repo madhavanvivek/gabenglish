@@ -161,7 +161,7 @@ describe("Gabroo teaching policy",()=>{
  it("turns approved lesson context into focused explanation and learner-practice guidance",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"},{title:"Daily routines"}]});
   const guidance=policy.responseGuidance.join(" ");
-  expect(policy.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself","Daily routines"]});
+  expect(policy.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself","Daily routines"],currentExerciseId:null});
   expect(guidance).toContain("explain one relevant concept in plain Malayalam");
   expect(guidance).toContain("fresh short example");
   expect(guidance).toContain("invite the learner to produce their own sentence");
@@ -170,8 +170,19 @@ describe("Gabroo teaching policy",()=>{
  });
  it("does not add lesson-specific teaching guidance when no approved lesson is available",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
-  expect(policy.lessonContext).toEqual({available:false,lessonTitles:[]});
+  expect(policy.lessonContext).toEqual({available:false,lessonTitles:[],currentExerciseId:null});
   expect(policy.responseGuidance.join(" ")).not.toContain("working with an approved published lesson");
+ });
+
+ it("guides a focused exercise through an attempt, progressive hint and feedback without giving away the answer",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"intro-practice"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.lessonContext.currentExerciseId).toBe("intro-practice");
+  expect(guidance).toContain("Invite them to attempt that exercise in their own words first");
+  expect(guidance).toContain("Do not reveal or guess the correct answer or option");
+  expect(guidance).toContain("one progressive hint");
+  expect(guidance).toContain("only the lesson exercise checker can record correctness");
+  expect(guidance).toContain("Keep the learner in this exercise");
  });
 
 });
