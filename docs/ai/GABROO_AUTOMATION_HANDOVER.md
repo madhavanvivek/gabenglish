@@ -330,3 +330,11 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added focus-generation guards so delayed recorder startup/stop completion cannot update the departed screen, and only the active screen clears its busy state or shows capture results.
 - Commit: `a3df91354424155dd6cf8f4da0ae98da6381f1f9`.
 - Fresh exact-head CI pending. No merge, deployment or provider activation.
+
+
+### Automation continuation — 2026-12-03 (transcription cleanup UI isolation)
+
+- Previous CI run `47078588510` on commit `a3df91354424155dd6cf8f4da0ae98da6381f1f9` was queried; status recorded separately after completion.
+- Hardened transcription discard and recorder start/stop failure paths: temporary audio is still deleted, but stale asynchronous cleanup no longer updates transcription controls, transcript editor, or speech notices after the learner has navigated away.
+- Commit: `762766c7fead06bb233a2ed85ba35d9a20b252ba`.
+- Exact-head CI pending. No merge, deployment or paid provider activation.
