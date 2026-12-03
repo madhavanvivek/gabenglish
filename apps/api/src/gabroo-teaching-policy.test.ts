@@ -167,6 +167,16 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("do not claim that an answer comes from the official Gabenglish curriculum");
  });
 
+ it("keeps Gabroo learner-led and encourages low-pressure speaking practice",()=>{
+  const modes=["free_flow","topic_practice","role_play","confidence_practice"] as const;
+  for(const mode of modes){
+   const guidance=buildGabrooTeachingPolicy({mode,supportLanguage:"ml"}).responseGuidance.join(" ");
+   expect(guidance).toContain("Make the learner do most of the speaking");
+   expect(guidance).toContain("keep Gabroo’s teaching turns concise");
+   expect(guidance).toContain("allow the learner to pass or change topic");
+   expect(guidance).toContain("never frame silence or a short answer as failure");
+  }
+ });
  it("adapts follow-up difficulty without treating response length as a proficiency score",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   const guidance=policy.responseGuidance.join(" ");
