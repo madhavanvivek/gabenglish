@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
+import * as SecureStore from "expo-secure-store";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
 import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
@@ -55,6 +56,7 @@ export default function GabrooScreen(){
  const conversationActionRequestId=useRef(0);
  const transcriptionRequestId=useRef(0);
  const pendingMessageRequestRef=useRef<{conversationId:string;text:string;requestId:string}|null>(null);
+ const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const load=useCallback(async()=>{
   const requestId=++loadRequestId.current;
   setLoading(true);setError("");
@@ -69,6 +71,26 @@ export default function GabrooScreen(){
     const result=await listGabrooConversations();
     if(requestId!==loadRequestId.current)return;
     setConversations(result.conversations);
+    const pendingKey="gabroo_pending_message_v1_"+learner.user.id;
+    pendingMessageStorageKeyRef.current=pendingKey;
+    const pendingRaw=await SecureStore.getItemAsync(pendingKey);
+    if(requestId!==loadRequestId.current)return;
+    if(pendingRaw){
+     try{
+      const saved=JSON.parse(pendingRaw) as {conversationId?:unknown;text?:unknown;requestId?:unknown};
+      const valid=typeof saved.conversationId==="string"&&typeof saved.text==="string"&&saved.text.trim().length>0&&typeof saved.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(saved.requestId);
+      if(valid&&result.conversations.some(item=>item.id===saved.conversationId)){
+       const restored=await getGabrooConversation(saved.conversationId);
+       if(requestId!==loadRequestId.current)return;
+       const pending={conversationId:saved.conversationId as string,text:saved.text as string,requestId:saved.requestId as string};
+       pendingMessageRequestRef.current=pending;
+       setActive(restored.conversation);setMode(restored.conversation.mode);setMessages(restored.messages);setDraft(pending.text);
+       setError("An unsent Gabroo message was restored. Review it and tap Send to safely retry.");
+      }else await SecureStore.deleteItemAsync(pendingKey);
+     }catch{
+      await SecureStore.deleteItemAsync(pendingKey).catch(()=>undefined);
+     }
+    }
     try{
      const recognition=await getGabrooRecognitionStatus();
      if(requestId===loadRequestId.current)setRecognitionStatus(recognition);
@@ -166,11 +188,15 @@ export default function GabrooScreen(){
   const text=draft.trim();if(!text||!active||busy)return;
   const conversationId=active.id;
   const pending=pendingMessageRequestRef.current;
-  const messageRequest=pending&&pending.conversationId===conversationId&&pending.text===text?pending:{conversationId,text,requestId:createGabrooMessageRequestId()};
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId()};
   pendingMessageRequestRef.current=messageRequest;
+  const storageKey=pendingMessageStorageKeyRef.current;
+  if(!storageKey){setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
+  try{await SecureStore.setItemAsync(storageKey,JSON.stringify(messageRequest));}catch{setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current===messageRequest)pendingMessageRequestRef.current=null;}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current===messageRequest){pendingMessageRequestRef.current=null;await SecureStore.deleteItemAsync(storageKey).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message was not saved. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -314,8 +340,12 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
   const pending=pendingMessageRequestRef.current;
-  const messageRequest=pending&&pending.conversationId===conversationId&&pending.text===confirmed.text?pending:{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId()};
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text)){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId()};
   pendingMessageRequestRef.current=messageRequest;
+  const storageKey=pendingMessageStorageKeyRef.current;
+  if(!storageKey){setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
+  try{await SecureStore.setItemAsync(storageKey,JSON.stringify(messageRequest));}catch{setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
@@ -323,7 +353,7 @@ export default function GabrooScreen(){
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
    updateConversationAfterReply(conversationId);
-   if(pendingMessageRequestRef.current===messageRequest)pendingMessageRequestRef.current=null;
+   if(pendingMessageRequestRef.current===messageRequest){pendingMessageRequestRef.current=null;await SecureStore.deleteItemAsync(storageKey).catch(()=>undefined);}
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
