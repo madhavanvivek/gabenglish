@@ -1,0 +1,34 @@
+import type {GabenglishLearningDirection} from "./learner-settings.js";
+
+export type DailySpeakingPrompt={title:string;prompt:string;practiceHint:string};
+
+const promptsByDirection:Record<GabenglishLearningDirection,DailySpeakingPrompt[]> = {
+ ml_to_en:[
+  {title:"A small win",prompt:"ഇന്ന് നടന്ന ഒരു ചെറിയ നല്ല കാര്യം ഇംഗ്ലീഷിൽ പറയൂ.",practiceHint:"Try two or three sentences. Start with “Today, I…”"},
+  {title:"Your morning",prompt:"നിങ്ങളുടെ ഇന്നത്തെ രാവിലെ എങ്ങനെയായിരുന്നു എന്ന് ഇംഗ്ലീഷിൽ പറയൂ.",practiceHint:"Use simple past tense and one detail about your routine."},
+  {title:"A favourite place",prompt:"നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു സ്ഥലത്തെ കുറിച്ച് ഇംഗ്ലീഷിൽ വിവരിക്കൂ.",practiceHint:"Say where it is, why you like it, and what you do there."},
+  {title:"A food memory",prompt:"മറക്കാനാകാത്ത ഒരു ഭക്ഷണ അനുഭവം ഇംഗ്ലീഷിൽ പറയൂ.",practiceHint:"Describe the food, the people and how you felt."},
+  {title:"A helpful person",prompt:"നിങ്ങളെ സഹായിച്ച ഒരാളെ കുറിച്ച് ഇംഗ്ലീഷിൽ പറയൂ.",practiceHint:"Explain what happened and why it mattered."},
+  {title:"Weekend plans",prompt:"ഈ വാരാന്ത്യത്തിൽ ചെയ്യാൻ ആഗ്രഹിക്കുന്ന കാര്യങ്ങൾ ഇംഗ്ലീഷിൽ പറയൂ.",practiceHint:"Use “I’m planning to…” and give one reason."},
+  {title:"Learned something",prompt:"അടുത്തിടെ നിങ്ങൾ പഠിച്ച ഒരു പുതിയ കാര്യം ഇംഗ്ലീഷിൽ വിശദീകരിക്കൂ.",practiceHint:"Explain what it is and how you learned it."}
+ ],
+ en_to_ml:[
+  {title:"A small win",prompt:"Tell Gabroo about one small good thing that happened today. Reply in Malayalam.",practiceHint:"Try two or three Malayalam sentences. Use Malayalam script if you can."},
+  {title:"Your morning",prompt:"Describe how your morning went today. Reply in Malayalam.",practiceHint:"Use a simple past-tense sentence and one detail about your routine."},
+  {title:"A favourite place",prompt:"Describe a place you enjoy visiting and why. Reply in Malayalam.",practiceHint:"Say where it is, why you like it, and what you do there."},
+  {title:"A food memory",prompt:"Share a memorable food experience. Reply in Malayalam.",practiceHint:"Describe the food, the people and how you felt."},
+  {title:"A helpful person",prompt:"Talk about someone who helped you. Reply in Malayalam.",practiceHint:"Explain what happened and why it mattered."},
+  {title:"Weekend plans",prompt:"Tell Gabroo what you would like to do this weekend. Reply in Malayalam.",practiceHint:"Say what you plan to do and give one reason."},
+  {title:"Learned something",prompt:"Explain something new you learned recently. Reply in Malayalam.",practiceHint:"Explain what it is and how you learned it."}
+ ]
+};
+
+/** Stable local-calendar rotation: the same learner sees one predictable prompt each day. */
+export function getDailySpeakingPrompt(
+ direction:GabenglishLearningDirection,
+ date:Date = new Date()
+):DailySpeakingPrompt {
+ const dayNumber=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86_400_000);
+ const list=promptsByDirection[direction];
+ return list[((dayNumber%list.length)+list.length)%list.length];
+}
