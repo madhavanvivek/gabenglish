@@ -82,7 +82,7 @@ export default function FocusedPracticeScreen(){
      <Text style={s.date}>{new Date(item.attempted_at).toLocaleString()}</Text>
     </View>):<Text style={s.body}>Your revision attempts will appear here after you check your first answer.</Text>}
    </SurfaceCard>
-   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId}}} style={s.action}>Need a hint? Practise with Gabroo →</Link>
+   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision"}}} style={s.action}>Need a hint? Practise with Gabroo →</Link>
   </>:null}
  </ScrollView></SafeAreaView>;
 }
