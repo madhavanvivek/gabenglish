@@ -3,7 +3,7 @@ import {Pool} from "pg";
 import {mkdtemp,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {randomUUID,scryptSync} from "node:crypto";
+import {createHash,randomUUID,scryptSync} from "node:crypto";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
 import {runMigrations} from "./migrate.js";
@@ -396,16 +396,31 @@ integration("PostgreSQL placement session integration",()=>{
    expect(sameKeyReplay.statusCode).toBe(200);
    expect(sameKeyReplay.json()).toEqual(sameKeyCompleted.json());
    expect(providerCalls).toBe(4);
+   const expiredRequestId=randomUUID();
+   const expiredMessage="recover an expired processing lease";
+   const expiredHash=createHash("sha256").update(expiredMessage).digest("hex");
+   await pool.query(
+    "INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()-interval '1 minute')",
+    [conversationId,userId,expiredRequestId,expiredHash]
+   );
+   const reclaimed=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredMessage,request_id:expiredRequestId}});
+   expect(reclaimed.statusCode).toBe(200);
+   expect(reclaimed.json().messages).toHaveLength(2);
+   expect(providerCalls).toBe(5);
+   const expiredReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredMessage,request_id:expiredRequestId}});
+   expect(expiredReplay.statusCode).toBe(200);
+   expect(expiredReplay.json()).toEqual(reclaimed.json());
+   expect(providerCalls).toBe(5);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
-   expect(read.json().messages).toHaveLength(6);
+   expect(read.json().messages).toHaveLength(8);
    const simultaneous=await Promise.all([
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request one",request_id:randomUUID()}}),
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request two",request_id:randomUUID()}})
    ]);
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
-   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:4,message_count:"8"});
+   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:5,message_count:"10"});
    const otherRead=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
