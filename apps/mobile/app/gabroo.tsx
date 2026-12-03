@@ -222,7 +222,7 @@ export default function GabrooScreen(){
   }catch(reason){
    await discardTranscriptionAudio();
    setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
-  }finally{transcriptionOperationRef.current=false;setTranscriptionBusy(false);}
+  }finally{transcriptionOperationRef.current=false;setTranscriptionBusy(false);if(!appIsActiveRef.current&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
  };
  const stopTranscriptionCapture=async()=>{
   const recording=transcriptionRecordingRef.current;
@@ -364,9 +364,15 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    transcriptionRequestId.current+=1;
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(transcriptionRecordingRef.current&&!transcriptionOperationRef.current)void discardTranscriptionAudio();
-    else if(transcriptionUriRef.current&&!transcriptionOperationRef.current)void discardTranscriptionAudio();
+    if(!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
+    else if(transcriptionUriRef.current){
+     const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
+     void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+     setTranscriptionBusy(false);
+     setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
+    }
    }
   });
   return ()=>subscription.remove();
