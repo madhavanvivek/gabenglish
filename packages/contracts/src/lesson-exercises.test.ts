@@ -26,6 +26,13 @@ describe("authored exercise evaluation",()=>{
   expect(evaluateAuthoredExercise(exercise,"What's your name")?.correct).toBe(true);
   expect(evaluateAuthoredExercise({...exercise,accepted_answers:["Let's eat"]},"Lets eat")?.correct).toBe(false);
  });
+ it("normalises equivalent apostrophe and dash typography without erasing meaningful punctuation",()=>{
+  const exercise={type:"exercise",id:"punctuation",instruction:"Answer the prompt",prompt:"Use the phrase",response_type:"text",accepted_answers:["I'm ready","well-known"]};
+  expect(evaluateAuthoredExercise(exercise,"I’m ready")?.correct).toBe(true);
+  expect(evaluateAuthoredExercise(exercise,"I＇m ready")?.correct).toBe(true);
+  expect(evaluateAuthoredExercise(exercise,"well‑known")?.correct).toBe(true);
+  expect(evaluateAuthoredExercise({...exercise,accepted_answers:["Let's eat"]},"Lets eat")?.correct).toBe(false);
+ });
  it("rejects missing or malformed answer rubrics and unsafe runtime responses",()=>{
   expect(evaluateAuthoredExercise({type:"exercise",id:"q",response_type:"text"},"answer")).toBeNull();
   expect(evaluateAuthoredExercise(choice," ".repeat(3))).toBeNull();
