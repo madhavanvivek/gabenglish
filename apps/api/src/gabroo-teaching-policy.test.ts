@@ -158,4 +158,20 @@ describe("Gabroo teaching policy",()=>{
   expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"detailed"}).correction).toBe("task_focused");
  });
 
+ it("turns approved lesson context into focused explanation and learner-practice guidance",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"},{title:"Daily routines"}]});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself","Daily routines"]});
+  expect(guidance).toContain("explain one relevant concept in plain Malayalam");
+  expect(guidance).toContain("fresh short example");
+  expect(guidance).toContain("invite the learner to produce their own sentence");
+  expect(guidance).toContain("Do not reveal exercise answer keys");
+  expect(guidance).toContain("gently point them back to the lesson");
+ });
+ it("does not add lesson-specific teaching guidance when no approved lesson is available",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
+  expect(policy.lessonContext).toEqual({available:false,lessonTitles:[]});
+  expect(policy.responseGuidance.join(" ")).not.toContain("working with an approved published lesson");
+ });
+
 });
