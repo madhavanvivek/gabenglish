@@ -9,12 +9,16 @@ export const authoredChoiceExerciseSchema=z.object({
  correct_feedback:z.string().trim().max(1000).optional(),incorrect_feedback:z.string().trim().max(1000).optional()
 }).superRefine((value,ctx)=>{
  if(!value.options.some(option=>option.id===value.correct_option_id))ctx.addIssue({code:z.ZodIssueCode.custom,path:["correct_option_id"],message:"Correct option must be one of the exercise options."});
+ if(new Set(value.options.map(option=>option.id)).size!==value.options.length)ctx.addIssue({code:z.ZodIssueCode.custom,path:["options"],message:"Exercise option IDs must be unique."});
 });
 export const authoredTextExerciseSchema=z.object({
  type:z.literal("exercise"),id:z.string().regex(/^[a-z0-9_-]{1,64}$/i),
  instruction:z.string().trim().min(1).max(500),prompt:z.string().trim().min(1).max(1000),
  response_type:z.literal("text"),accepted_answers:z.array(z.string().trim().min(1).max(500)).min(1).max(30),
  correct_feedback:z.string().trim().max(1000).optional(),incorrect_feedback:z.string().trim().max(1000).optional()
+}).superRefine((value,ctx)=>{
+ const normalized=value.accepted_answers.map(normaliseTextAnswer);
+ if(new Set(normalized).size!==normalized.length)ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Accepted answers must be unique after answer normalisation."});
 });
 export const authoredExerciseSchema=z.union([authoredChoiceExerciseSchema,authoredTextExerciseSchema]);
 export type AuthoredExercise=z.infer<typeof authoredExerciseSchema>;
