@@ -49,6 +49,7 @@ export default function GabrooScreen(){
  const speechRunRef=useRef(0);
  const loadRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
+ const transcriptionRequestId=useRef(0);
  const load=useCallback(async()=>{
   const requestId=++loadRequestId.current;
   setLoading(true);setError("");
@@ -79,8 +80,22 @@ export default function GabrooScreen(){
   return ()=>{
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
+   transcriptionRequestId.current+=1;
    speechRunRef.current+=1;
    void Speech.stop();
+   const transcriptionRecording=transcriptionRecordingRef.current;
+   transcriptionRecordingRef.current=null;
+   const transcriptionUri=transcriptionUriRef.current;
+   transcriptionUriRef.current=null;
+   if(transcriptionRecording){
+    transcriptionRecording.setOnRecordingStatusUpdate(null);
+    const uri=transcriptionRecording.getURI()??transcriptionUri;
+    void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
+     if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
+   }else if(transcriptionUri){
+    void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
+   }
    const recording=recordingRef.current;
    recordingRef.current=null;
    if(recording){
@@ -234,17 +249,21 @@ export default function GabrooScreen(){
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
   if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
+  const requestId=++transcriptionRequestId.current;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
    const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true});
+   if(requestId!==transcriptionRequestId.current)return;
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
-   await discardTranscriptionAudio();
-  }finally{setTranscriptionBusy(false);}
+   if(requestId===transcriptionRequestId.current){
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
+    await discardTranscriptionAudio();
+   }
+  }finally{if(requestId===transcriptionRequestId.current)setTranscriptionBusy(false);}
  };
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy)return;
@@ -344,8 +363,10 @@ export default function GabrooScreen(){
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
-   if(state!=="active"&&recordingRef.current&&!recordingOperationRef.current){
-    void stopAndDiscardLocalCapture();
+   if(state!=="active"){
+    if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
+    if(transcriptionRecordingRef.current&&!transcriptionOperationRef.current)void discardTranscriptionAudio();
+    else if(transcriptionUriRef.current&&!transcriptionOperationRef.current)void discardTranscriptionAudio();
    }
   });
   return ()=>subscription.remove();
