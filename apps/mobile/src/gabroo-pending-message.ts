@@ -32,7 +32,8 @@ function chunkKey(key:string,requestId:string,index:number){
 
 export async function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
  const previousRaw=await SecureStore.getItemAsync(key);
- const previous=previousRaw?JSON.parse(previousRaw) as unknown:null;
+ let previous:unknown=null;
+ if(previousRaw){try{previous=JSON.parse(previousRaw) as unknown;}catch{/* replace a damaged previous manifest */}}
  const previousManifest=isManifest(previous)?previous:null;
  const serialized=JSON.stringify(message);
  const chunks=Array.from({length:Math.ceil(serialized.length/CHUNK_SIZE)},(_,index)=>serialized.slice(index*CHUNK_SIZE,(index+1)*CHUNK_SIZE));
