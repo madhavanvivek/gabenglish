@@ -213,6 +213,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       learningGoal:learnerProfile?.learning_goal,
       profileCorrectionPreference:learnerProfile?.correction_mode,
       lessonContext:curriculumContext.map(item=>({title:item.title})),
+      currentExerciseId:snapshot!.current_exercise_id,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext
      })
