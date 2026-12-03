@@ -47,26 +47,36 @@ export default function GabrooScreen(){
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
  const speechRunRef=useRef(0);
+ const loadRequestId=useRef(0);
  const load=useCallback(async()=>{
+  const requestId=++loadRequestId.current;
   setLoading(true);setError("");
   try{
-   const status=await getSubscriptionStatus();setSubscription(status);
-   const learner=await getLearnerMe();setSpeechRate(learner.preferences?.gabroo_speech_rate??1);
+   const status=await getSubscriptionStatus();
+   if(requestId!==loadRequestId.current)return;
+   setSubscription(status);
+   const learner=await getLearnerMe();
+   if(requestId!==loadRequestId.current)return;
+   setSpeechRate(learner.preferences?.gabroo_speech_rate??1);
    if(status.active){
     const result=await listGabrooConversations();
+    if(requestId!==loadRequestId.current)return;
     setConversations(result.conversations);
-    try{setRecognitionStatus(await getGabrooRecognitionStatus());}
-    catch{setRecognitionStatus(null);}
+    try{
+     const recognition=await getGabrooRecognitionStatus();
+     if(requestId===loadRequestId.current)setRecognitionStatus(recognition);
+    }catch{if(requestId===loadRequestId.current)setRecognitionStatus(null);}
    }else{
     setRecognitionStatus(null);
     setConversations([]);setActive(null);setMessages([]);
    }
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
-  finally{setLoading(false);}
+  }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
+  finally{if(requestId===loadRequestId.current)setLoading(false);}
  },[]);
  useFocusEffect(useCallback(()=>{
   void load();
   return ()=>{
+   loadRequestId.current+=1;
    speechRunRef.current+=1;
    void Speech.stop();
    const recording=recordingRef.current;
