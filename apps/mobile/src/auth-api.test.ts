@@ -10,7 +10,7 @@ vi.mock("expo-secure-store",()=>({
 vi.mock("expo-file-system",()=>({FileSystemUploadType:{BINARY_CONTENT:0},uploadAsync:vi.fn()}));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {AuthApiError,sendGabrooMessage}=await import("./auth-api");
+const {sendGabrooMessage}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -42,11 +42,12 @@ describe("Gabroo message request resilience",()=>{
    init?.signal?.addEventListener("abort",()=>reject(Object.assign(new Error("aborted"),{name:"AbortError"})),{once:true});
   }));
   const pending=sendGabrooMessage(conversationId,"മലയാളം practice",requestId);
-  await vi.advanceTimersByTimeAsync(20_000);
-  await expect(pending).rejects.toMatchObject({
+  const rejection=expect(pending).rejects.toMatchObject({
    name:"AuthApiError",
    message:expect.stringContaining("message is safely saved for recovery")
   });
+  await vi.advanceTimersByTimeAsync(20_000);
+  await rejection;
  });
 
  it("turns offline transport failures into retry guidance without losing the request identity",async()=>{
