@@ -78,3 +78,22 @@ Last updated: 2026-12-02 (development continuation – learner-flow CI verified)
 - Do not infer educator approval from authored draft content or passing CI.
 - Report the exact CI run/head SHA. A successful earlier commit does not validate a later branch head.
 - Prefer extending a coherent existing PR over creating another stacked PR. Keep PRs focused and draft until review gates are satisfied.
+
+
+## Automation continuation — 2026-12-03
+
+### Repository state inspected
+- Open PR #140 remains draft, open, unmerged and without submitted reviews. Its base is `foundation/gabroo-beginner-correction-guidance-v2`; current feature head after this iteration is `caf1f86e5de06884332fff64eaf5698e94cc7f0d`.
+- Before this iteration, PR #140 head `ed4706d182c8ba5e580555d279e510bbb5f61bc8` had successful API and mobile CI in run `46916766860`. Earlier CI run `46915917973` passed on exact head `2b63ef7cd1b541f30e64c2fd5b2b8182502395c2`; no reviews were submitted.
+- Latest code change: `caf1f86e5de06884332fff64eaf5698e94cc7f0d` guards lesson progress-save and vocabulary-save UI responses after navigation. A late response from a previous lesson can no longer update the newly opened lesson's progress, success/error message, saved-word indicator or busy state. The guard uses the same monotonically increasing lesson/history request identity already used for exercise submissions and history restoration.
+- CI run `47036172263` is in progress against exact code head `caf1f86e5de06884332fff64eaf5698e94cc7f0d`. API and mobile jobs were still running at handover update time; do not claim this commit passed until both complete.
+- The handover-only branch's CI run `46831061285` failed in the pre-existing contracts test `lesson-exercises.test.ts`: the punctuation-normalisation test expected `HELLO!!!` to evaluate true but received undefined. The mobile job passed. This is a stale documentation branch baseline and is not the current PR #140 code head; do not represent it as a failure of the new lesson save guard.
+- PR #140's previous successful code head `ed4706d182c8ba5e580555d279e510bbb5f61bc8` included PostgreSQL integration tests for cross-account attempt and completion isolation, plus stale lesson request guards for answer submission/history. The new change extends that lifecycle protection to save progress and save vocabulary.
+
+### Branch and review posture
+- The repository has many open draft PRs and stacked branches. Preserve their current bases and ordering; do not bulk-retarget or merge them.
+- PR #140 has no submitted review and remains a draft. No merge, deployment, production data mutation, provider selection, paid API call or voice approval occurred.
+- No Android device/emulator acceptance evidence is available. CI Android export remains only a bundle smoke test, not real device acceptance.
+
+### Single next implementation step
+- Finish CI run `47036172263` for exact head `caf1f86e5de06884332fff64eaf5698e94cc7f0d`; inspect and fix any failures. If green, continue the same learner lesson vertical slice by adding focused stale-response coverage for progress/vocabulary save lifecycle if needed, then prepare Android device acceptance for Malayalam rendering, sequential exercise flow, history retry and screen/audio behaviour. Do not merge/deploy.
