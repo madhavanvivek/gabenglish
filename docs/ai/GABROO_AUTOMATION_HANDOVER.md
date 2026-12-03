@@ -446,3 +446,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact PR head `9e89b8b7c35eee250226c720dc591c826a366956` passed API and mobile CI in workflow `47081852543`. Mobile typecheck, tests and Expo Android bundle export passed; API typecheck and test suite passed.
 - Android bundle export is CI smoke validation only; no physical-device acceptance has been claimed.
 - PR #140 remains draft/unmerged. No production deployment or paid provider activation.
+
+
+### Automation continuation — provider interruption recovery
+
+- Extended the PostgreSQL Gabroo integration test to simulate a provider failure after a request reservation is created. It verifies the API returns 503, removes the failed processing reservation, and accepts a retry using the exact same request UUID.
+- Verified the successful retry writes one user/assistant turn and the conversation history contains both the original completed turn and the recovered turn.
+- Updated subsequent concurrency assertions for the additional recovered turn.
+- Exact PR head `8afa47bc19869ba1e5c071a33c2044ea7d54d188` passed both API and mobile CI in workflow `47082378985`. API typecheck/tests (including PostgreSQL integration) passed; mobile typecheck, unit tests and Expo Android bundle export passed.
+- This is CI validation only. Physical Android device acceptance, educator review and provider/voice approval remain outstanding. PR #140 remains draft/unmerged; no production deployment or paid provider activation.
