@@ -80,7 +80,10 @@ export function createGabrooChatCompletionsProvider(config:AppConfig,fetchImpl:F
    }catch{
     throw new Error("Gabroo provider request failed");
    }
-   if(!response.ok)throw new Error("Gabroo provider returned an unsuccessful response");
+   if(!response.ok){
+    await response.body?.cancel().catch(()=>undefined);
+    throw new Error("Gabroo provider returned an unsuccessful response");
+   }
    const payload=await readProviderJson(response);
    const content=typeof payload==="object"&&payload!==null&&"choices" in payload
     ?(payload as {choices?:Array<{message?:{content?:unknown}}>} ).choices?.[0]?.message?.content
