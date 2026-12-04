@@ -496,3 +496,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The vocabulary screen now uses the tested helper for list loads and for ignoring review/archive responses and follow-up statistics that belong to an obsolete screen generation.
 - Commits: `4b42bad177b863eb126deed54646eec2116e2c5a` (helper), `5a51d1bb0607bc5ca71c7d317ae392e9da66b73a` (unit tests), `725217167a834ac883217a9dad3f9bb4c02a1f0a` (screen integration).
 - Automated CI for these newest changes is still unconfirmed; do not mark green until branch-head mobile/API checks complete.
+
+
+## Progress screen stale-response protection — 2026-12-04
+
+- Commit `59cb681c1ecb30fd5b89f2e0d3702c623713c2e3` applies the shared request-generation guard to the learner Progress screen.
+- The diagnostic report and course-progress data load independently, but both are now scoped to the same screen generation. A retry starts a newer generation; leaving the screen invalidates both tasks.
+- Stale success, failure and loading-finally handlers cannot clear newer errors, replace newer report/progress data, or hide a newer loading state.
+- Existing request-generation unit tests cover the shared sequencing/invalidation behavior. CI for this screen integration has not yet been confirmed.
