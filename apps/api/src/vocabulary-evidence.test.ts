@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabularyEvidenceRecord } from "./vocabulary-evidence";
+import { buildVocabularyEvidenceRecord } from "./vocabulary-evidence.js";
 
 describe("buildVocabularyEvidenceRecord", () => {
   const row = {
