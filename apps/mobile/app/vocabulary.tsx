@@ -38,6 +38,7 @@ export default function VocabularyScreen(){
  const load=useCallback(async()=>{
   const generation=beginRequestGeneration(loadGeneration);
   setLoading(true);setError("");
+  setHistoryById({});setHistoryOpenId(null);setHistoryLoadingId(null);
   try{
    const [due,collection,analytics,priority,evidence]=await Promise.all([
     getDueLearnerVocabulary(50),
@@ -73,12 +74,14 @@ export default function VocabularyScreen(){
   if(historyOpenId===item.id){setHistoryOpenId(null);return;}
   setHistoryOpenId(item.id);
   if(historyById[item.id])return;
+  const generation=loadGeneration.current;
   setHistoryLoadingId(item.id);
   try{
    const result=await getLearnerVocabularyHistory(item.id);
+   if(!isRequestGenerationCurrent(loadGeneration,generation))return;
    setHistoryById(current=>({...current,[item.id]:result.timeline}));
   }catch(reason){
-   setNotice(reason instanceof Error?reason.message:"Could not load this word's learning history.");
+   if(isRequestGenerationCurrent(loadGeneration,generation))setNotice(reason instanceof Error?reason.message:"Could not load this word's learning history.");
   }finally{setHistoryLoadingId(current=>current===item.id?null:current);}
  }
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
