@@ -77,7 +77,7 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[0]).toContain("Respond to the learner's current meaning or question");
   });
   it("continues coaching for a fresh saved word while suppressing a recently practised one", () => {
-    const matches = detectVocabularyUsage("What is happiness and beautiful?", [
+    const matches = detectVocabularyUsage("What is happiness? Beautiful?", [
       { id: "1", targetTerm: "happiness" },
       { id: "2", targetTerm: "beautiful" },
     ]);
