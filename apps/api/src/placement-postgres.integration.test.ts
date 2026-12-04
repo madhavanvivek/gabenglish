@@ -159,6 +159,9 @@ integration("PostgreSQL placement session integration",()=>{
    const headers={authorization:"Bearer "+token};
    const started=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers,payload:{}});
    expect(started.statusCode).toBe(201);
+   const bypass=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers,payload:{}});
+   expect(bypass.statusCode).toBe(409);
+   expect(bypass.json().error.code).toBe("CHECKPOINT_ALREADY_ACTIVE");
    expect(started.json()).toMatchObject({reassessment_of:priorId,progression_decision:"not_made",practice_plan:[{domain:"functional_vocabulary",lesson_ids:["vocabulary.home-and-household.essentials","vocabulary.food-and-drink.essentials","vocabulary.family-and-work.essentials"]}]});
    const childId=started.json().assessment.id as string;
    const stored=await pool.query<{reassessment_of_assessment_id:string;status:string}>("SELECT reassessment_of_assessment_id,status FROM learner_stage_assessments WHERE id=$1 AND user_id=$2",[childId,learnerId]);
