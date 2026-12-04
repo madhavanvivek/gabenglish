@@ -54,7 +54,7 @@ export default function FocusedPracticeScreen(){
  async function checkAnswer(){
   const submittedAnswer=answer.trim();
   if(!id||!exerciseId||!submittedAnswer)return;
-  const submissionKey=id+"\\u0000"+exerciseId;
+  const submissionKey=id+"::"+exerciseId;
   if(submitInFlight.current===submissionKey)return;
   submitInFlight.current=submissionKey;
   const screenGeneration=loadGeneration.current;
