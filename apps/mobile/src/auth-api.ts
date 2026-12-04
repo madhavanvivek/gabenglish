@@ -333,6 +333,21 @@ export type LearnerVocabularyEvidenceRecord={
  };
  mastery_status:"not_assessed";
 };
+export type LearnerVocabularyChallengeReport={
+ conversation_id:string;
+ words:Array<{
+  vocabulary_item_id:string;source_term:string;target_term:string;
+  detected_use_count:number;mention_count:number;sentence_attempt_count:number;feedback_count:number;
+  latest_feedback:string|null;
+  latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+  last_used_at:string|null;status:"used_in_conversation"|"not_yet_detected";
+ }>;
+ used_word_count:number;selected_word_count:number;interpretation:string;
+};
+export async function getLearnerVocabularyChallengeReport(conversationId:string,itemIds:string[]){
+ if(itemIds.length<2||itemIds.length>3)throw new AuthApiError("A challenge must contain two or three saved words.");
+ return await authorized("/api/v1/vocabulary/challenge/"+encodeURIComponent(conversationId)+"?item_ids="+encodeURIComponent(itemIds.join(",")),"GET") as LearnerVocabularyChallengeReport;
+}
 export type LearnerVocabularyHistoryEvent={
  id:string;type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:string;
  rating?: "again"|"hard"|"good"|"easy";
