@@ -17,12 +17,12 @@ export type StageOneAssessmentDomain = typeof stageOneAssessmentDomains[number];
 
 export type ReviewedDomainEvidence = {
   domain: StageOneAssessmentDomain;
+  /** Stable identifier for one distinct reviewed task response. */
+  sampleId: string;
+  /** Stable identifier for the learning session in which the sample was collected. */
+  sessionId: string;
   /** Educator rubric score: 0 (not demonstrated) through 4 (independent). */
   score: number;
-  /** Number of distinct reviewed task responses supporting this score. */
-  reviewedSamples: number;
-  /** Number of distinct learning sessions represented by those samples. */
-  sessionCount: number;
   /** Explicit confirmation that the task and answer rubric were reviewed. */
   educatorReviewed: boolean;
 };
@@ -51,42 +51,31 @@ const MIN_SESSIONS = 2;
 const TARGET_SCORE = 3;
 
 /**
- * Requires evidence across every Stage 1 domain, multiple samples and sessions,
+ * Requires distinct reviewed samples across distinct sessions for every domain,
  * and learner confidence confirmation. Passing only recommends educator review;
- * it never advances a learner automatically.
+ * it never advances a learner automatically. Duplicate sample IDs are counted once.
  */
 export function evaluateStageOneAssessment(
   input: StageOneAssessmentInput,
 ): StageOneAssessmentResult {
-  const grouped = new Map<StageOneAssessmentDomain, ReviewedDomainEvidence[]>();
-  for (const item of input.evidence) {
-    if (!stageOneAssessmentDomains.includes(item.domain)) continue;
-    const list = grouped.get(item.domain) ?? [];
-    list.push(item);
-    grouped.set(item.domain, list);
-  }
-
   const domainResults = stageOneAssessmentDomains.map((domain) => {
-    const entries = (grouped.get(domain) ?? []).filter((item) =>
-      item.educatorReviewed &&
-      Number.isFinite(item.score) &&
-      item.score >= 0 &&
-      item.score <= 4 &&
-      Number.isInteger(item.reviewedSamples) &&
-      item.reviewedSamples >= 0 &&
-      Number.isInteger(item.sessionCount) &&
-      item.sessionCount >= 0
-    );
-    const samples = entries.reduce((sum, item) => sum + item.reviewedSamples, 0);
-    const sessions = entries.reduce((sum, item) => sum + item.sessionCount, 0);
-    const weightedScore = entries.reduce(
-      (sum, item) => sum + item.score * item.reviewedSamples,
-      0,
-    );
-    const averageScore = samples > 0 ? Number((weightedScore / samples).toFixed(2)) : null;
+    const unique = new Map<string, ReviewedDomainEvidence>();
+    for (const item of input.evidence) {
+      if (item.domain !== domain || !item.educatorReviewed) continue;
+      if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
+          typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
+      if (!Number.isFinite(item.score) || item.score < 0 || item.score > 4) continue;
+      if (!unique.has(item.sampleId)) unique.set(item.sampleId, item);
+    }
+    const entries = [...unique.values()];
+    const samples = entries.length;
+    const sessions = new Set(entries.map((item) => item.sessionId)).size;
+    const averageScore = samples
+      ? Number((entries.reduce((sum, item) => sum + item.score, 0) / samples).toFixed(2))
+      : null;
 
     let status: "missing" | "needs_more_evidence" | "below_target" | "meets_target";
-    if (entries.length === 0 || samples === 0) status = "missing";
+    if (samples === 0) status = "missing";
     else if (samples < MIN_REVIEWED_SAMPLES || sessions < MIN_SESSIONS) status = "needs_more_evidence";
     else if (averageScore === null || averageScore < TARGET_SCORE) status = "below_target";
     else status = "meets_target";
@@ -99,7 +88,7 @@ export function evaluateStageOneAssessment(
     .map((item) => item.domain);
   const belowTarget = domainResults.filter((item) => item.status === "below_target");
   const reasons: string[] = [];
-  if (missingDomains.length) reasons.push("Collect at least two educator-reviewed samples across two sessions for every missing domain.");
+  if (missingDomains.length) reasons.push("Collect at least two distinct educator-reviewed samples across two distinct sessions for every missing domain.");
   if (belowTarget.length) reasons.push("Provide targeted practice and reassess domains below the Stage 1 target.");
   if (!input.learnerConfidenceConfirmed) reasons.push("Ask the learner to confirm confidence and identify any area where they still need support.");
 
@@ -114,11 +103,5 @@ export function evaluateStageOneAssessment(
     reasons.push("Evidence meets the draft rubric; a qualified educator must make the progression decision.");
   }
 
-  return {
-    status,
-    domainResults,
-    missingDomains,
-    reasons,
-    progressionDecision: "not_made",
-  };
+  return { status, domainResults, missingDomains, reasons, progressionDecision: "not_made" };
 }
