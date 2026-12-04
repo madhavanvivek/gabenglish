@@ -50,7 +50,7 @@ function chunkKey(key:string,requestId:string,index:number){
  return key+".v2."+requestId+"."+index;
 }
 
-export async function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
+async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabrooMessage){
  const previousRaw=await SecureStore.getItemAsync(key);
  let previous:unknown=null;
  if(previousRaw){try{previous=JSON.parse(previousRaw) as unknown;}catch{/* replace a damaged previous manifest */}}
@@ -67,7 +67,8 @@ export async function savePendingGabrooMessage(key:string,message:PendingGabrooM
  }
 }
 
-export async function readPendingGabrooMessage(key:string):Promise<PendingGabrooMessage|null>{
+
+async function readPendingGabrooMessageUnlocked(key:string):Promise<PendingGabrooMessage|null>{
  const raw=await SecureStore.getItemAsync(key);
  if(!raw)return null;
  let parsed:unknown;
@@ -83,7 +84,8 @@ export async function readPendingGabrooMessage(key:string):Promise<PendingGabroo
  }catch{return null;}
 }
 
-export async function clearPendingGabrooMessage(key:string,expectedRequestId?:string){
+
+async function clearPendingGabrooMessageUnlocked(key:string,expectedRequestId?:string){
  const raw=await SecureStore.getItemAsync(key);
  let parsed:unknown=null;
  if(raw){try{parsed=JSON.parse(raw) as unknown;}catch{/* remove malformed manifest below */}}
@@ -95,4 +97,25 @@ export async function clearPendingGabrooMessage(key:string,expectedRequestId?:st
  if(isManifest(parsed)){
   await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,parsed.requestId,index)).catch(()=>undefined)));
  }
+}
+
+const storageOperations=new Map<string,Promise<void>>();
+
+function withStorageKeyLock<T>(key:string,operation:()=>Promise<T>):Promise<T>{
+ const previous=storageOperations.get(key)??Promise.resolve();
+ const current=previous.catch(()=>undefined).then(operation);
+ storageOperations.set(key,current.then(()=>undefined,()=>undefined));
+ return current;
+}
+
+export function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
+ return withStorageKeyLock(key,()=>savePendingGabrooMessageUnlocked(key,message));
+}
+
+export function readPendingGabrooMessage(key:string){
+ return withStorageKeyLock(key,()=>readPendingGabrooMessageUnlocked(key));
+}
+
+export function clearPendingGabrooMessage(key:string,expectedRequestId?:string){
+ return withStorageKeyLock(key,()=>clearPendingGabrooMessageUnlocked(key,expectedRequestId));
 }
