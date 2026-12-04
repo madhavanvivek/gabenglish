@@ -49,7 +49,7 @@ export function buildVocabularyTimeline(events: VocabularyTimelineEventSource[])
     }
     if (event.event_type === "gabroo_feedback" && event.meaning_fit && event.grammar && event.context_naturalness && event.feedback) {
       return [{
-        id: event.id,
+        id: event.event_type + ":" + event.id,
         type: "gabroo_feedback" as const,
         occurred_at,
         dimensions: {
