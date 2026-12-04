@@ -35,6 +35,7 @@ export default function GabrooScreen(){
  const [error,setError]=useState("");
  const [speechRate,setSpeechRate]=useState(1);
  const [learningDirection,setLearningDirection]=useState<GabenglishLearningDirection>("ml_to_en");
+ const [learnerTimeZone,setLearnerTimeZone]=useState("");
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [speakingMessageId,setSpeakingMessageId]=useState<string|null>(null);
@@ -81,6 +82,7 @@ export default function GabrooScreen(){
    const learner=await getLearnerMe();
    if(requestId!==loadRequestId.current)return;
    setSpeechRate(learner.preferences?.gabroo_speech_rate??1);
+   setLearnerTimeZone(learner.user.timezone);
    setLearningDirection(resolveLearningDirection(learner.preferences?.learning_direction));
    if(status.active){
     const result=await listGabrooConversations();
@@ -163,7 +165,7 @@ export default function GabrooScreen(){
    }
   };
  },[load]));
- const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount});
+ const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learnerTimeZone);
  const companionCopy=getGabrooCompanionCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
