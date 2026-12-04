@@ -421,3 +421,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 
 - CI follow-up: workflow `47287850858` exposed one missing required `vocabularyRetentionContext` in the provider unit-test policy fixture (TypeScript TS2741). Updated the fixture with zeroed counters in commit `419ef328aaefbbe871cd853d30132b46c4babed1`. Workflow `47288161886` is validating that correction; mobile typecheck and unit tests passed, while the Android bundle smoke test and API pipeline were still running at the latest check.
+
+
+## Vocabulary review queue milestone — 2026-12-04
+
+- Added `GET /api/v1/vocabulary/review/priority?limit=20` for authenticated, subscribed learners. It returns due active vocabulary ordered by bounded coaching priority, then due date, and includes the recall signal and recommended action.
+- Priority 1: `needs_revisit` → `revisit_with_hint`; priority 2: `effortful_recall` → `practise_with_context`; priority 3: `recalled_after_interval` or `early_practice` → `recall_without_hint`; priority 4: `insufficient_history` → `establish_recall_baseline`.
+- The endpoint is additive and does not alter the existing `/api/v1/vocabulary/review` contract. It limits output to 100 requested rows and examines at most 200 due rows before ranking.
+- Added unit coverage for all action mappings and PostgreSQL integration assertions for the prioritised queue. Also isolated fixed vocabulary terms in the retention endpoint fixture after CI found a duplicate-key collision with another test fixture.
+- Queue commits: `4f0b8775949e0ddbccabe4369560f8707a8861d8`, `6ec645fb2cb6a8d8f35bf0ca685b9790ec18950a`, `79bfcaa4407e4ce6491a1ff9cb48e2e9671f7964`, `c223287c4b591b399606cf70323aa089eaed7758`; fixture correction `a7ade79d1da43c9dc9810a7ed839619537189033`.
+- Validation must complete on the newest branch head before this iteration is called green. The previous run exposed a fixture collision and is being corrected; no production deployment or merge has been performed.
