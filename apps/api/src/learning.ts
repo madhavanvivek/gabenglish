@@ -382,8 +382,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This exercise link is invalid.");
   const body=request.body as {response?:unknown;activity_session_id?:unknown}|null;
   if(!body||typeof body.response!=="string"||!body.response.trim()||body.response.trim().length>2000||Object.keys(body).some(key=>key!=="response"&&key!=="activity_session_id")||(body.activity_session_id!==undefined&&(typeof body.activity_session_id!=="string"||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(body.activity_session_id))))return failure(reply,request.id,400,"VALIDATION_ERROR","Enter an answer of up to 2,000 characters and a valid optional activity session.");
-  const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;content:unknown}>(
-   `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content
+  const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;educator_review_status:string;content:unknown}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content
     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -429,12 +429,38 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    return failure(reply,request.id,503,"EXERCISE_NOT_CONFIGURED","This exercise is awaiting a valid answer key or accepted-answer rubric.");
   }
   const {correct,feedback,feedback_category}=evaluated;
-  await pool.query(
-   `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,activity_session_id)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback,body.activity_session_id??null]
-  );
-  return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback,...(feedback_category?{feedback_category}:{})}};
+  const evidenceDomain=exercise.stage_one_domain;
+  const supportedEvidenceDomains=new Set(["functional_vocabulary","grammar_and_patterns","sentence_construction"]);
+  const shouldCreateEvidence=correct&&Boolean(body.activity_session_id)&&lesson.learning_direction==="ml_to_en"
+    &&lesson.educator_review_status==="approved"&&typeof evidenceDomain==="string"&&supportedEvidenceDomains.has(evidenceDomain);
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   await client.query(
+    `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,activity_session_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback,body.activity_session_id??null]
+   );
+   let evidenceCreated=false;
+   if(shouldCreateEvidence){
+    const activeCheckpoint=await client.query<{id:string}>(
+     "SELECT id FROM learner_stage_assessments WHERE user_id=$1 AND learning_direction='ml_to_en' AND status='in_progress' ORDER BY created_at DESC,id DESC LIMIT 1 FOR UPDATE",
+     [learner.id]
+    );
+    if(activeCheckpoint.rows[0]){
+     await client.query(
+      `INSERT INTO learner_stage_assessment_evidence
+       (assessment_id,domain,learning_session_id,source_type,source_reference,response_mode,transcript_only)
+       VALUES($1,$2,$3,'lesson_exercise',$4,'text',false)`,
+      [activeCheckpoint.rows[0].id,evidenceDomain,body.activity_session_id,id+":"+exerciseId]
+     );
+     evidenceCreated=true;
+    }
+   }
+   await client.query("COMMIT");
+   return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback,...(feedback_category?{feedback_category}:{})},...(evidenceCreated?{stage_one_evidence:{status:"pending",domain:evidenceDomain}}:{})};
+  }catch(error){await client.query("ROLLBACK");throw error;}
+  finally{client.release();}
  });
 
  app.post("/api/v1/learning/lessons/:id/exercises/:exerciseId/revision-attempts",async(request,reply)=>{
