@@ -8,6 +8,7 @@ import {classifyVocabularyRecall,vocabularyReviewAction} from "./vocabulary-rete
 import {scheduleVocabularyReview} from "./vocabulary-review-schedule.js";
 import {buildVocabularyEvidenceRecord,type VocabularyEvidenceSourceRow} from "./vocabulary-evidence.js";
 import {buildVocabularyTimeline,buildVocabularyTransferReport,type VocabularyTransferFeedbackSource} from "./vocabulary-timeline.js";
+import {buildVocabularyChallengeReport,type VocabularyChallengeWordRow} from "./vocabulary-challenge.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -148,6 +149,56 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
    evidence_basis:"persisted_review_events_usage_events_and_model_generated_contextual_feedback",
    items:result.rows.map(buildVocabularyEvidenceRecord)
   };
+ });
+ app.get("/api/v1/vocabulary/challenge/:conversationId",async(request,reply)=>{
+  const context=await learnerContext(request,reply,pool,config);if(!context)return;
+  const parsedConversation=idSchema.safeParse((request.params as {conversationId?:string}).conversationId);
+  if(!parsedConversation.success)return fail(reply,request.id,400,"VALIDATION_ERROR","A valid conversation ID is required.");
+  const raw=(request.query as {item_ids?:string}).item_ids;
+  const parsedItems=z.array(z.string().uuid()).min(2).max(3).safeParse(typeof raw==="string"?raw.split(","):[]);
+  if(!parsedItems.success||new Set(parsedItems.data).size!==parsedItems.data.length)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose two or three distinct saved vocabulary items.");
+  const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedConversation.data,context.learner.id]);
+  if(!conversation.rows[0])return fail(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
+  const result=await pool.query<VocabularyChallengeWordRow>(
+   \`WITH selected AS (
+      SELECT i.id,i.source_term,i.target_term,s.position
+      FROM unnest($3::uuid[]) WITH ORDINALITY AS s(id,position)
+      JOIN learner_vocabulary_items i ON i.id=s.id
+      WHERE i.user_id=$2 AND i.learning_direction=$4 AND i.status='active'
+    ), usage AS (
+      SELECT u.vocabulary_item_id,
+       COUNT(*)::int AS detected_use_count,
+       COUNT(*) FILTER (WHERE u.usage_kind='mention')::int AS mention_count,
+       COUNT(*) FILTER (WHERE u.usage_kind='sentence_attempt')::int AS sentence_attempt_count,
+       MAX(u.detected_at) AS last_used_at
+      FROM learner_vocabulary_usage u
+      WHERE u.user_id=$2 AND u.conversation_id=$1 AND u.vocabulary_item_id=ANY($3::uuid[])
+      GROUP BY u.vocabulary_item_id
+    ), feedback AS (
+      SELECT f.vocabulary_item_id,COUNT(*)::int AS feedback_count,
+       (array_agg(f.meaning_fit ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_meaning_fit,
+       (array_agg(f.grammar ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_grammar,
+       (array_agg(f.context_naturalness ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_context_naturalness,
+       (array_agg(f.feedback ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_feedback
+      FROM learner_vocabulary_feedback f
+      WHERE f.user_id=$2 AND f.conversation_id=$1 AND f.vocabulary_item_id=ANY($3::uuid[])
+      GROUP BY f.vocabulary_item_id
+    )
+    SELECT s.id,s.source_term,s.target_term,
+     COALESCE(u.detected_use_count,0)::int AS detected_use_count,
+     COALESCE(u.mention_count,0)::int AS mention_count,
+     COALESCE(u.sentence_attempt_count,0)::int AS sentence_attempt_count,
+     COALESCE(f.feedback_count,0)::int AS feedback_count,
+     f.latest_meaning_fit,f.latest_grammar,f.latest_context_naturalness,
+     f.latest_feedback,u.last_used_at
+    FROM selected s
+    LEFT JOIN usage u ON u.vocabulary_item_id=s.id
+    LEFT JOIN feedback f ON f.vocabulary_item_id=s.id
+    ORDER BY s.position\`,
+   [parsedConversation.data,context.learner.id,parsedItems.data,context.direction]
+  );
+  if(result.rows.length!==parsedItems.data.length)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","One or more selected words are no longer available.");
+  return buildVocabularyChallengeReport(parsedConversation.data,result.rows);
  });
  app.get("/api/v1/vocabulary/:id/history",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
