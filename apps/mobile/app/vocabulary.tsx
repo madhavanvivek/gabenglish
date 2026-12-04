@@ -5,6 +5,7 @@ import {SafeAreaView} from "react-native-safe-area-context";
 import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyStats,getPriorityLearnerVocabulary,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyItem,type LearnerVocabularyStats,type VocabularyReviewPriorityItem} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {filterVocabularyItems} from "../src/learner-settings";
+import {formatVocabularyNextReview} from "../src/vocabulary-review-feedback";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 import {colors,radius,space} from "../src/theme";
 
@@ -70,7 +71,7 @@ export default function VocabularyScreen(){
    setHintRevealed(false);
    setPriorityById(current=>{const next={...current};delete next[item.id];return next;});
    setSavedItems(current=>current.map(value=>value.id===item.id?{...value,...result.item}:value));
-   setNotice(`Saved. You'll see “${item.source_term}” again in ${result.review.next_interval_days} day(s).`);
+   setNotice(`Saved. You'll see “${item.source_term}” again ${formatVocabularyNextReview(result.review.next_due_at)}.`);
    void getLearnerVocabularyStats().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setStats(value.stats);}).catch(()=>undefined);
   }catch(reason){if(isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not save your review.");}
   finally{operationInFlight.current=false;setBusy(null);if(screenFocused.current&&!isRequestGenerationCurrent(loadGeneration,generation))void load();}
