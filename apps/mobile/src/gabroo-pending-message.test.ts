@@ -96,4 +96,15 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(newer);
  });
 
+ it("keeps the previous recoverable message if writing a replacement chunk fails",async()=>{
+  const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The earlier message is still pending.",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const replacementId="323e4567-e89b-42d3-a456-426614174000";
+  const replacement={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A replacement message that must not displace the earlier one.",requestId:replacementId};
+  failOnSetKey.value=key+".v2."+replacementId+".0";
+  await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
+  failOnSetKey.value=null;
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+ });
+
 });
