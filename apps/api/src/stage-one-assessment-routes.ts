@@ -65,8 +65,8 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
   app.get("/api/v1/stage-one/assessments/feedback",async(request,reply)=>{
     const learner=await authenticateLearner(request,pool,config);
     if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view educator feedback.");
-    const found=await pool.query<{id:string;status:string;submitted_at:Date|null;learner_reflection:string|null;created_at:Date}>(
-      "SELECT id,status,submitted_at,learner_reflection,created_at FROM learner_stage_assessments WHERE user_id=$1 AND status IN ('submitted','under_educator_review','reviewed') ORDER BY created_at DESC,id DESC LIMIT 1",
+    const found=await pool.query<{id:string;status:string;submitted_at:Date|null;learner_reflection:string|null;final_decision:string|null;final_decision_note:string|null;final_decided_at:Date|null;created_at:Date}>(
+      "SELECT id,status,submitted_at,learner_reflection,final_decision,final_decision_note,final_decided_at,created_at FROM learner_stage_assessments WHERE user_id=$1 AND status IN ('submitted','under_educator_review','reviewed') ORDER BY created_at DESC,id DESC LIMIT 1",
       [learner.id]
     );
     if(!found.rows[0])return {assessment:null,feedback:[],pending_evidence_count:0};
@@ -81,7 +81,7 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
       )
     ]);
     return {
-      assessment:{status:found.rows[0].status,submitted_at:found.rows[0].submitted_at,learner_reflection:found.rows[0].learner_reflection},
+      assessment:{status:found.rows[0].status,submitted_at:found.rows[0].submitted_at,learner_reflection:found.rows[0].learner_reflection,final_decision:found.rows[0].final_decision,final_decision_note:found.rows[0].final_decision_note,final_decided_at:found.rows[0].final_decided_at},
       feedback:items.rows,
       pending_evidence_count:Number(pending.rows[0]?.count??0)
     };
