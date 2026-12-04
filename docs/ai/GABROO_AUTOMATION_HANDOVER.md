@@ -363,3 +363,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - The daylight-saving-time prompt regression commit `9abe5389922b2310e10c794a6374547a7b452689` passed Gabenglish CI run [#47286452251](https://github.com/madhavanvivek/gabenglish/actions/runs/47286452251).
 - API counter hardening commit `c9305aae6bcbb08652c961063e939669261ef988` is validating in CI [#47286578617](https://github.com/madhavanvivek/gabenglish/actions/runs/47286578617); regression-test commit `d54bc78b36322aad73b17f60bdd322ba5dcaa041` is validating in [#47286593939](https://github.com/madhavanvivek/gabenglish/actions/runs/47286593939). Both API and mobile jobs were still in progress at the latest inspection. No green claim is made for these commits yet.
+
+
+## Automation checkpoint — 2026-12-04 vocabulary review threshold regression
+
+- Added a boundary test for Gabroo's adaptive vocabulary coaching threshold: with at least three reviews in the last seven days, an `Again` rate of exactly 40% triggers gentler vocabulary pacing, while 20% does not. This locks the current policy threshold without changing product behaviour.
+- Regression-test commit: `7e8ced6bfff169e0d720a23ce360b27a4a478b46`.
+- CI #4416 passed on commit `d54bc78b36322aad73b17f60bdd322ba5dcaa041`; both API and mobile jobs completed successfully. Workflow: https://github.com/madhavanvivek/gabenglish/actions/runs/47286593939.
+- CI for the new threshold test commit has not yet appeared in the workflow listing. Do not mark it green until an exact-SHA run completes.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
