@@ -372,3 +372,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - CI #4416 passed on commit `d54bc78b36322aad73b17f60bdd322ba5dcaa041`; both API and mobile jobs completed successfully. Workflow: https://github.com/madhavanvivek/gabenglish/actions/runs/47286593939.
 - CI for the new threshold test commit has not yet appeared in the workflow listing. Do not mark it green until an exact-SHA run completes.
 - No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Automation checkpoint — 2026-12-04 opt-in recurring practice guidance
+
+- Added a distinct evidence threshold for proactive recurring-theme practice invitations in `apps/api/src/gabroo-teaching-policy.ts`: only a theme spanning at least three distinct current published exercises can generate a tailored optional activity invitation. Two-exercise themes remain contextual only.
+- The invitation is category-specific (e.g. sentence order, word choice, spelling) but explicitly avoids inferring the learner's exact mistake, assigning a level, or switching activities without permission. Existing recurring-focus context remains optional and non-diagnostic.
+- Added boundary regression coverage for exactly three versus two affected exercises and learner permission before switching.
+- Implementation commit: `c28e3d732558c3e76b386ebed50d35d0b70b6e78`; test commit: `e974b240147ada5000e7ac15d1845e1947b194bd`.
+- The preceding threshold-test workflow `#47286749372` completed with both API and mobile jobs successful. CI for the new recurring-practice commits has not yet appeared at this checkpoint; do not claim green until exact-SHA validation completes.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
