@@ -396,11 +396,12 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    const inserted=await writeClient.query(
     "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,$2,'user',$3),($1,$4,'assistant',$5) RETURNING id,sequence_number,role,content,created_at",
     [parsedId.data,userSequence,parsedBody.data.message,assistantSequence,answer]);
-   const vocabularyUsageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
+   const userMessage=inserted.rows.find((message:any)=>message.role==="user");
+   const vocabularyUsageMatches=userMessage?detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates):[];
    for(const match of vocabularyUsageMatches){
     await writeClient.query(
      "INSERT INTO learner_vocabulary_usage(vocabulary_item_id,user_id,conversation_id,conversation_message_id,matched_term) VALUES($1,$2,$3,$4,$5) ON CONFLICT(vocabulary_item_id,conversation_message_id) DO NOTHING",
-     [match.vocabularyItemId,learner.id,parsedId.data,inserted.rows[0].id,match.matchedTerm]
+     [match.vocabularyItemId,learner.id,parsedId.data,userMessage.id,match.matchedTerm]
     );
    }
    await writeClient.query("UPDATE gabroo_conversations SET turn_count=turn_count+1,updated_at=now() WHERE id=$1",[parsedId.data]);
