@@ -87,6 +87,53 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
     };
   });
 
+  app.post("/api/v1/stage-one/assessments/reassessment",async(request,reply)=>{
+    const learner=await authenticateLearner(request,pool,config);
+    if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to start your practice checkpoint.");
+    const client=await pool.connect();
+    try{
+      await client.query("BEGIN");
+      const previous=await client.query<{id:string;final_decision:string;final_decision_note:string|null;final_decided_at:Date}>(
+        "SELECT id,final_decision,final_decision_note,final_decided_at FROM learner_stage_assessments WHERE user_id=$1 AND status='reviewed' AND final_decision IS NOT NULL ORDER BY final_decided_at DESC,id DESC LIMIT 1 FOR UPDATE",
+        [learner.id]
+      );
+      const prior=previous.rows[0];
+      if(!prior||prior.final_decision!=="more_practice_required"){
+        await client.query("ROLLBACK");
+        return failure(reply,request.id,409,"REASSESSMENT_NOT_AVAILABLE","A new practice checkpoint is available only after an educator requests more practice.");
+      }
+      const existing=await client.query<{id:string}>("SELECT id FROM learner_stage_assessments WHERE reassessment_of_assessment_id=$1",[prior.id]);
+      if(existing.rows[0]){
+        await client.query("ROLLBACK");
+        return failure(reply,request.id,409,"REASSESSMENT_ALREADY_STARTED","A practice checkpoint has already been created for this educator decision.");
+      }
+      const weak=await client.query<{domain:string;score:number|null;review_status:string;feedback:string|null}>(
+        "SELECT domain,MIN(rubric_score)::int AS score,CASE WHEN bool_or(review_status='rejected') THEN 'rejected' WHEN bool_or(review_status='needs_revision') THEN 'needs_revision' ELSE 'approved' END AS review_status,string_agg(DISTINCT educator_feedback,' · ') FILTER (WHERE educator_feedback IS NOT NULL) AS feedback FROM learner_stage_assessment_evidence WHERE assessment_id=$1 GROUP BY domain ORDER BY domain",
+        [prior.id]
+      );
+      const domainPlan:Record<string,{lesson_ids:string[];practice:string}> = {
+        functional_vocabulary:{lesson_ids:["vocabulary.home-and-household.essentials","vocabulary.food-and-drink.essentials","vocabulary.family-and-work.essentials"],practice:"Name familiar objects, people and everyday actions; use each new word in a complete sentence."},
+        grammar_and_patterns:{lesson_ids:["grammar.simple-present.daily-routines","grammar.simple-present.negatives","grammar.have-has.possession","grammar.there-is-there-are"],practice:"Build short affirmative, negative and question patterns; say each pattern about your own routine."},
+        listening_comprehension:{lesson_ids:["listening.shop-and-cafe.short-dialogues"],practice:"Listen to short everyday exchanges, identify the key information, then answer in your own words."},
+        sentence_construction:{lesson_ids:["grammar.simple-past.completed-actions","grammar.simple-present.daily-routines","grammar.there-is-there-are"],practice:"Build clear subject–verb–object sentences and practise changing the tense or sentence form."},
+        guided_conversation:{lesson_ids:["conversation.self-introduction.basic","conversation.ask-for-repetition","conversation.daily-routine.speaking"],practice:"Speak in short turns, ask for repetition when needed, and extend each answer with one extra detail."}
+      };
+      const targets=weak.rows.filter(item=>item.review_status!=="approved"||(item.score??0)<3).map(item=>item.domain);
+      const practiceDomains=targets.length?targets:Object.keys(domainPlan);
+      const practicePlan=practiceDomains.map(domain=>({domain,lesson_ids:domainPlan[domain]!.lesson_ids,practice:domainPlan[domain]!.practice,educator_feedback:weak.rows.find(item=>item.domain===domain)?.feedback??null}));
+      const created=await client.query<{id:string;status:string;created_at:Date}>(
+        "INSERT INTO learner_stage_assessments(id,user_id,learning_direction,stage_number,reassessment_of_assessment_id) VALUES($1,$2,'ml_to_en',1,$3) RETURNING id,status,created_at",
+        [randomUUID(),learner.id,prior.id]
+      );
+      await client.query("COMMIT");
+      return reply.code(201).send({assessment:created.rows[0],reassessment_of:prior.id,practice_plan:practicePlan,progression_decision:"not_made",message:"Your practice checkpoint is ready. Work through the suggested lessons, then add new evidence and submit it for educator review."});
+    }catch(error){
+      await client.query("ROLLBACK");
+      if((error as {code?:string}).code==="23505")return failure(reply,request.id,409,"REASSESSMENT_ALREADY_STARTED","A practice checkpoint has already been created for this educator decision.");
+      throw error;
+    }finally{client.release();}
+  });
+
   app.post("/api/v1/stage-one/assessments/:assessmentId/evidence",async(request,reply)=>{
     const learner=await authenticateLearner(request,pool,config);
     if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to submit checkpoint evidence.");
