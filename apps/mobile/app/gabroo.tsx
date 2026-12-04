@@ -117,6 +117,7 @@ export default function GabrooScreen(){
  },[]);
  useFocusEffect(useCallback(()=>{
   screenFocusedRef.current=true;
+  setSpeakingMessageId(null);
   setTranscriptionBusy(false);
   screenFocusGeneration.current+=1;
   void load();
@@ -500,6 +501,9 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    speechRunRef.current+=1;
+    void Speech.stop();
+    setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
     const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
     transcriptionUploadControllerRef.current?.abort();
