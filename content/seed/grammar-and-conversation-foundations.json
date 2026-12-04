@@ -831,6 +831,466 @@
         "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam and answer alternatives is required before publication."
       },
       "status": "draft"
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English naturalness, Kerala Malayalam wording, examples and stage fit before publication."
+      },
+      "status": "draft",
+      "id": "grammar.there-is-there-are",
+      "title": "Say what is in a place",
+      "summary": "Use there is and there are to describe things in a room, home or familiar place.",
+      "skills": [
+        "grammar",
+        "speaking",
+        "sentence_construction",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "there-is",
+        "there-are",
+        "describing-places",
+        "singular-plural"
+      ],
+      "learning_objectives": [
+        "Choose there is for one item and there are for more than one item.",
+        "Describe at least three things in a familiar room.",
+        "Ask and answer a simple question about what is in a place."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity",
+        "grammar.plural-nouns.everyday",
+        "vocabulary.prepositions.place.basic"
+      ],
+      "body": {
+        "teaching_goal": "Help the learner describe the presence and location of familiar things using natural short sentences.",
+        "explanation_en": "Use there is before one thing: There is a chair. Use there are before two or more things: There are two chairs. In questions, say Is there...? or Are there...? Use a/an with one singular countable item when needed.",
+        "explanation_ml": "ഒരു സ്ഥലത്ത് എന്തെങ്കിലും ഉണ്ടെന്ന് പറയാൻ there is / there are ഉപയോഗിക്കാം. ഒരു വസ്തുവാണെങ്കിൽ there is; ഒന്നിലധികമാണെങ്കിൽ there are. ചോദിക്കുമ്പോൾ Is there...? / Are there...? എന്ന രൂപം ഉപയോഗിക്കുക.",
+        "patterns": [
+          {
+            "pattern": "There is + one thing",
+            "example": "There is a table."
+          },
+          {
+            "pattern": "There are + plural noun",
+            "example": "There are three cups."
+          },
+          {
+            "pattern": "Is there + one thing?",
+            "example": "Is there a bathroom?"
+          },
+          {
+            "pattern": "Are there + plural noun?",
+            "example": "Are there any shops nearby?"
+          }
+        ],
+        "examples": [
+          {
+            "en": "There is a fan in my room.",
+            "ml": "എന്റെ മുറിയിൽ ഒരു ഫാൻ ഉണ്ട്."
+          },
+          {
+            "en": "There are two windows.",
+            "ml": "രണ്ട് ജനലുകൾ ഉണ്ട്."
+          },
+          {
+            "en": "Is there a bus stop near here?",
+            "ml": "ഇവിടെ അടുത്ത് ബസ് സ്റ്റോപ്പ് ഉണ്ടോ?"
+          },
+          {
+            "en": "Are there any chairs?",
+            "ml": "കസേരകൾ ഉണ്ടോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "There ____ a phone on the table.",
+            "answers": [
+              "is"
+            ],
+            "hint": "Phone is one item.",
+            "feedback": "There is a phone on the table."
+          },
+          {
+            "prompt": "There ____ four people in the room.",
+            "answers": [
+              "are"
+            ],
+            "hint": "Four people means more than one.",
+            "feedback": "There are four people in the room."
+          },
+          {
+            "prompt": "____ there a bank near here?",
+            "answers": [
+              "Is"
+            ],
+            "hint": "Ask about one bank.",
+            "feedback": "Is there a bank near here?"
+          },
+          {
+            "prompt": "____ there any buses now?",
+            "answers": [
+              "Are"
+            ],
+            "hint": "Buses is plural.",
+            "feedback": "Are there any buses now?"
+          }
+        ],
+        "speaking_prompt": "Describe your room or workplace. Say what is there and how many items you can see.",
+        "roleplay": {
+          "setting": "You are telling a friend about a new room.",
+          "gabroo_role": "Ask the learner what the room contains.",
+          "learner_goal": "Use there is for one item and there are for plural items.",
+          "opening_line": "What's in your room?",
+          "follow_up_prompts": [
+            "Is there a desk?",
+            "Are there any books?",
+            "How many windows are there?"
+          ]
+        },
+        "completion_criteria": [
+          "Uses there is and there are accurately in four short examples.",
+          "Describes a familiar place with at least three complete sentences."
+        ]
+      },
+      "accepted_alternatives": [
+        "There is a chair.",
+        "There's a chair.",
+        "There are two chairs.",
+        "There're two chairs."
+      ],
+      "common_errors": [
+        "Using there is with a plural noun (There is two chairs); model There are two chairs.",
+        "Using there are with one singular item (There are a table); model There is a table.",
+        "Confusing there is with their is; explain that there introduces existence or location, while their shows possession."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English naturalness, Kerala Malayalam wording, examples and stage fit before publication."
+      },
+      "status": "draft",
+      "id": "conversation.shopping-prices.basic",
+      "title": "Ask prices and buy everyday items",
+      "summary": "Practise asking how much something costs and responding politely in a simple shop conversation.",
+      "skills": [
+        "conversation",
+        "speaking",
+        "listening",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "shopping",
+        "prices",
+        "money",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask how much a familiar item costs.",
+        "Understand and say a simple price in rupees.",
+        "Complete a short shop exchange using please and thank you."
+      ],
+      "prerequisites": [
+        "conversation.simple-requests.can",
+        "grammar.be-verb.questions",
+        "grammar.plural-nouns.everyday"
+      ],
+      "body": {
+        "teaching_goal": "Give learners practical language for buying an everyday item without translating word for word from Malayalam.",
+        "explanation_en": "Use How much is this? for one item and How much are these? for more than one item. A shopkeeper may say It's 50 rupees or They're 100 rupees. You can say I'll take it, please, or That's all, thank you.",
+        "explanation_ml": "വില ചോദിക്കാൻ How much is this? എന്ന് പറയാം. ഒന്നിലധികം വസ്തുക്കളാണെങ്കിൽ How much are these? ഉപയോഗിക്കുക. വില കേട്ട ശേഷം I'll take it, please എന്ന് പറഞ്ഞ് വാങ്ങാം.",
+        "key_phrases": [
+          {
+            "en": "How much is this?",
+            "ml": "ഇതിന് എത്രയാണ്?"
+          },
+          {
+            "en": "How much are these?",
+            "ml": "ഇവയ്ക്ക് എത്രയാണ്?"
+          },
+          {
+            "en": "It's 50 rupees.",
+            "ml": "ഇതിന് 50 രൂപയാണ്."
+          },
+          {
+            "en": "I'll take it, please.",
+            "ml": "ഇത് തരൂ, ദയവായി."
+          },
+          {
+            "en": "Do you have a smaller one?",
+            "ml": "ഇതിലും ചെറിയത് ഉണ്ടോ?"
+          },
+          {
+            "en": "That's all, thank you.",
+            "ml": "അത്ര മതി, നന്ദി."
+          }
+        ],
+        "examples": [
+          {
+            "en": "How much is this notebook?",
+            "ml": "ഈ നോട്ട്ബുക്കിന് എത്രയാണ്?"
+          },
+          {
+            "en": "It's 40 rupees.",
+            "ml": "40 രൂപയാണ്."
+          },
+          {
+            "en": "How much are these bananas?",
+            "ml": "ഈ വാഴപ്പഴങ്ങൾക്ക് എത്രയാണ്?"
+          },
+          {
+            "en": "They're 60 rupees a dozen.",
+            "ml": "ഒരു ഡസന് 60 രൂപയാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "How much ____ this pen?",
+            "answers": [
+              "is"
+            ],
+            "hint": "Pen is one item.",
+            "feedback": "How much is this pen?"
+          },
+          {
+            "prompt": "How much ____ these apples?",
+            "answers": [
+              "are"
+            ],
+            "hint": "Apples is plural.",
+            "feedback": "How much are these apples?"
+          },
+          {
+            "prompt": "Shopkeeper: It's 80 rupees. You want to buy it: 'I'll ____ it, please.'",
+            "answers": [
+              "take"
+            ],
+            "hint": "Use the phrase for choosing to buy.",
+            "feedback": "I'll take it, please."
+          }
+        ],
+        "roleplay": {
+          "setting": "You are buying a notebook and a bottle of water at a local shop.",
+          "gabroo_role": "Friendly shopkeeper. Give clear prices and wait for each learner response.",
+          "learner_goal": "Ask the price of two items, choose one and close politely.",
+          "opening_line": "Hello! What would you like?",
+          "follow_up_prompts": [
+            "Ask me the price of the notebook.",
+            "I say: It's 50 rupees. What will you say?",
+            "Would you like anything else?"
+          ]
+        },
+        "independent_prompt": "Imagine you are buying fruit. Ask the price of one item and two items, then say what you would like to buy.",
+        "completion_criteria": [
+          "Asks a correct price question for one item and plural items.",
+          "Responds to a spoken or written price with a polite buying phrase."
+        ]
+      },
+      "accepted_alternatives": [
+        "How much is this?",
+        "What's the price of this?",
+        "How much does this cost?",
+        "I'll take it, please.",
+        "I would like this, please."
+      ],
+      "common_errors": [
+        "Saying How much this is?; model How much is this?",
+        "Using is with plural items (How much is these?); model How much are these?",
+        "Saying Give me this in a blunt way; offer I'll take it, please as a polite everyday option."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English naturalness, Kerala Malayalam wording, examples and stage fit before publication."
+      },
+      "status": "draft",
+      "id": "conversation.time-and-appointments.basic",
+      "title": "Talk about time and simple appointments",
+      "summary": "Ask and answer what time something starts and make a simple appointment.",
+      "skills": [
+        "conversation",
+        "speaking",
+        "listening",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "time",
+        "appointments",
+        "daily-life",
+        "scheduling"
+      ],
+      "learning_objectives": [
+        "Ask what time an event or activity starts.",
+        "Give a simple clock time using at.",
+        "Suggest and confirm a basic meeting time."
+      ],
+      "prerequisites": [
+        "grammar.simple-present.daily-routines",
+        "grammar.be-verb.questions",
+        "conversation.ask-for-repetition"
+      ],
+      "body": {
+        "teaching_goal": "Help learners coordinate a simple meeting or appointment with clear time expressions.",
+        "explanation_en": "Ask What time does it start? or What time is the appointment? Use at before a clock time: at 9 o'clock, at 2:30, at noon. To suggest a time, say Can we meet at 5? Confirm with Yes, that works for me.",
+        "explanation_ml": "സമയം ചോദിക്കാൻ What time...? ഉപയോഗിക്കാം. കൃത്യമായ clock time-ന് മുമ്പ് സാധാരണ at വരും: at 9 o'clock, at 2:30. സമയം നിർദ്ദേശിക്കാൻ Can we meet at 5? എന്ന് ചോദിക്കാം.",
+        "key_phrases": [
+          {
+            "en": "What time does it start?",
+            "ml": "അത് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?"
+          },
+          {
+            "en": "The meeting is at 10.",
+            "ml": "മീറ്റിംഗ് 10 മണിക്കാണ്."
+          },
+          {
+            "en": "Can we meet at 5?",
+            "ml": "നമുക്ക് 5 മണിക്ക് കാണാമോ?"
+          },
+          {
+            "en": "Yes, that works for me.",
+            "ml": "അതെ, എനിക്ക് ആ സമയം ശരിയാണ്."
+          },
+          {
+            "en": "Sorry, I'm not free then.",
+            "ml": "ക്ഷമിക്കണം, അപ്പോൾ എനിക്ക് ഒഴിവില്ല."
+          },
+          {
+            "en": "Can we meet later?",
+            "ml": "നമുക്ക് പിന്നീട് കാണാമോ?"
+          }
+        ],
+        "examples": [
+          {
+            "en": "What time is your appointment?",
+            "ml": "നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് എത്ര മണിക്കാണ്?"
+          },
+          {
+            "en": "It's at 11:30.",
+            "ml": "11:30-നാണ്."
+          },
+          {
+            "en": "Can we meet at 6 this evening?",
+            "ml": "ഇന്ന് വൈകുന്നേരം 6 മണിക്ക് കാണാമോ?"
+          },
+          {
+            "en": "Yes, that works for me.",
+            "ml": "അതെ, എനിക്ക് ആ സമയം ശരിയാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "The class starts ____ 9 o'clock.",
+            "answers": [
+              "at"
+            ],
+            "hint": "Use at before an exact clock time.",
+            "feedback": "The class starts at 9 o'clock."
+          },
+          {
+            "prompt": "What time ____ the bus leave?",
+            "answers": [
+              "does"
+            ],
+            "hint": "Use does with the subject the bus.",
+            "feedback": "What time does the bus leave?"
+          },
+          {
+            "prompt": "Complete the suggestion: Can we ____ at 4?",
+            "answers": [
+              "meet"
+            ],
+            "hint": "Use the verb for seeing someone at an agreed time.",
+            "feedback": "Can we meet at 4?"
+          }
+        ],
+        "roleplay": {
+          "setting": "You are arranging a short meeting with a friend.",
+          "gabroo_role": "A friend with a busy schedule.",
+          "learner_goal": "Ask about availability, suggest a time and confirm or suggest another time.",
+          "opening_line": "When shall we meet?",
+          "follow_up_prompts": [
+            "Ask what time I am free.",
+            "I say: I'm free at 4. Confirm or suggest another time.",
+            "Ask whether we can meet tomorrow morning."
+          ]
+        },
+        "independent_prompt": "Say when one activity starts today and suggest a time to meet a friend.",
+        "completion_criteria": [
+          "Asks one natural question about an event time.",
+          "Uses at correctly with two clock times.",
+          "Completes a short time-arrangement exchange."
+        ]
+      },
+      "accepted_alternatives": [
+        "What time does it start?",
+        "When does it start?",
+        "Can we meet at five?",
+        "Could we meet at five?",
+        "That works for me.",
+        "That time is fine for me."
+      ],
+      "common_errors": [
+        "Leaving out at before a clock time (The meeting is 10); model The meeting is at 10.",
+        "Using What time it starts?; model What time does it start?",
+        "Treating 5 o'clock and 5 minutes as the same; use a simple clock visual or spoken contrast when teaching."
+      ]
     }
   ]
 }
