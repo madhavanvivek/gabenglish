@@ -7,7 +7,7 @@ import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {classifyVocabularyRecall,vocabularyReviewAction} from "./vocabulary-retention.js";
 import {scheduleVocabularyReview} from "./vocabulary-review-schedule.js";
 import {buildVocabularyEvidenceRecord,type VocabularyEvidenceSourceRow} from "./vocabulary-evidence.js";
-import {buildVocabularyTimeline} from "./vocabulary-timeline.js";
+import {buildVocabularyTimeline,buildVocabularyTransferReport,type VocabularyTransferFeedbackSource} from "./vocabulary-timeline.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -188,10 +188,19 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     LIMIT 50\`,
    [item.id,context.learner.id]
   );
+  const feedbackHistory=await pool.query<VocabularyTransferFeedbackSource>(
+   \`SELECT conversation_id,created_at,meaning_fit,grammar,context_naturalness,feedback
+    FROM learner_vocabulary_feedback
+    WHERE vocabulary_item_id=$1 AND user_id=$2
+    ORDER BY created_at DESC,id DESC
+    LIMIT 30\`,
+   [item.id,context.learner.id]
+  );
   return {
    learning_direction:context.direction,
    item,
-   timeline:buildVocabularyTimeline(history.rows)
+   timeline:buildVocabularyTimeline(history.rows),
+   transfer_report:buildVocabularyTransferReport(feedbackHistory.rows)
   };
  });
  app.get("/api/v1/vocabulary/stats",async(request,reply)=>{
