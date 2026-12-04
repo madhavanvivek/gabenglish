@@ -56,7 +56,8 @@ export default function VocabularyScreen(){
    if(isRequestGenerationCurrent(loadGeneration,generation)&&!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your vocabulary.");
   }finally{if(isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
  },[]);
- useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load]));
+ const screenFocused=useRef(false);
+ useFocusEffect(useCallback(()=>{screenFocused.current=true;void load();return ()=>{screenFocused.current=false;invalidateRequestGeneration(loadGeneration);};},[load]));
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
   if(operationInFlight.current)return;
   operationInFlight.current=true;const generation=loadGeneration.current;setBusy(item.id);setError("");setNotice("");
@@ -72,7 +73,7 @@ export default function VocabularyScreen(){
    setNotice(`Saved. You'll see “${item.source_term}” again in ${result.review.next_interval_days} day(s).`);
    void getLearnerVocabularyStats().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setStats(value.stats);}).catch(()=>undefined);
   }catch(reason){if(isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not save your review.");}
-  finally{operationInFlight.current=false;setBusy(null);}
+  finally{operationInFlight.current=false;setBusy(null);if(screenFocused.current&&!isRequestGenerationCurrent(loadGeneration,generation))void load();}
  }
  async function archive(item:LearnerVocabularyItem){
   if(operationInFlight.current)return;
@@ -90,7 +91,7 @@ export default function VocabularyScreen(){
    setNotice(`“${item.source_term}” was removed from your active vocabulary.`);
    void getLearnerVocabularyStats().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setStats(value.stats);}).catch(()=>undefined);
   }catch(reason){if(isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not archive this word.");}
-  finally{operationInFlight.current=false;setBusy(null);}
+  finally{operationInFlight.current=false;setBusy(null);if(screenFocused.current&&!isRequestGenerationCurrent(loadGeneration,generation))void load();}
  }
  const currentDueItem=items[0]??null;
  const sessionProgressWidth=`${sessionTotal>0?Math.min(100,Math.round(reviewedInSession/sessionTotal*100)):0}%` as `${number}%`;
