@@ -41,6 +41,8 @@ describe("buildVocabularyTimeline", () => {
       context_naturalness: "unclear",
       feedback: "Try a different verb form.",
     }]);
+    expect(result.type).toBe("gabroo_feedback");
+    if (result.type !== "gabroo_feedback") throw new Error("Expected Gabroo feedback event");
     expect(result.dimensions).toEqual({
       meaning_fit: "appropriate",
       grammar: "needs_work",
