@@ -30,7 +30,7 @@ describe("learner-safe lesson content",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage_one_domain:"guided_conversation"}]}).success).toBe(false);
  });
  it("projects only learner-visible fields and strips authoring answer keys",()=>{
-  const content={schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",options:[{id:"a",label:"A"},{id:"b",label:"B"}],correct_option_id:"a",answer_key:["a"],rubric:{secret:"private"}}]};
+  const content={schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",stage_one_domain:"functional_vocabulary",options:[{id:"a",label:"A"},{id:"b",label:"B"}],correct_option_id:"a",answer_key:["a"],rubric:{secret:"private"}}]};
   const projected=projectLearnerLessonContent(content);
   expect(projected).toEqual({schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",options:[{id:"a",label:"A"},{id:"b",label:"B"}]}]});
   expect(projectLearnerLessonContent({schema_version:1,blocks:[]})).toBeNull();
