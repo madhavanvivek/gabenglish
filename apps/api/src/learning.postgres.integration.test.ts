@@ -167,6 +167,38 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   finally{await adminPool.end();}
  },30000);
 
+ it("hides Malayalam-to-English lessons until their published version has educator approval",async()=>{
+  const visible=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(visible.statusCode).toBe(200);
+  const visibleCourse=visible.json().courses.find((course:{id:string})=>course.id===ids.course);
+  expect(visibleCourse.modules[0].lessons).toHaveLength(1);
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
+  const hiddenCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(hiddenCatalog.statusCode).toBe(200);
+  const hiddenCourse=hiddenCatalog.json().courses.find((course:{id:string})=>course.id===ids.course);
+  expect(hiddenCourse.modules[0].lessons).toHaveLength(0);
+
+  const hiddenDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(hiddenDetail.statusCode).toBe(404);
+  expect(hiddenDetail.json().error.code).toBe("LESSON_NOT_FOUND");
+
+  const hiddenAttempt=await app.inject({
+   method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/exercises/greeting/attempts",headers,
+   payload:{response:"Hello"}
+  });
+  expect(hiddenAttempt.statusCode).toBe(404);
+  expect(hiddenAttempt.json().error.code).toBe("LESSON_NOT_FOUND");
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='rejected' WHERE id=$1",[ids.version]);
+  const rejectedDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(rejectedDetail.statusCode).toBe(404);
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by='integration-test',educator_reviewed_at=now() WHERE id=$1",[ids.version]);
+  const restoredDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(restoredDetail.statusCode).toBe(200);
+  expect(restoredDetail.json().lesson.id).toBe(ids.lesson);
+ });
  it("sends only approved learner-safe lesson projections to Gabroo and isolates lesson titles from instructions",async()=>{
   // Keep the ordinary lesson out of this focused provider-boundary fixture.
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.lesson]);
