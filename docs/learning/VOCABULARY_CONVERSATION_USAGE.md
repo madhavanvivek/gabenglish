@@ -18,6 +18,13 @@ Gabenglish records a lightweight practice signal when a learner-authored Gabroo 
 - When the message meets the sentence-context heuristic, Gabroo is guided to acknowledge the attempt, assess the meaning in context, and offer at most one useful correction or a natural follow-up in a different context.
 - These are turn-specific coaching hints, not a forced quiz, score, or change to the learner's proficiency level. Gabroo should ask one question at a time and follow the learner's conversational intent.
 
+## Conversation continuity
+
+- Before generating a reply, Gabroo loads saved-word usage events from the six most recent learner-authored messages in the same conversation.
+- If the current message mentions a word already detected in that recent window, the coaching policy tells Gabroo not to repeat the same sentence prompt or restart the word explanation. It should answer the current question or engage with the learner's new sentence and move the conversation forward.
+- Fresh saved words can still receive the normal gentle invitation. The recent-use window is conversation-specific; it does not suppress practice in a different conversation.
+- Only words detected and persisted by the vocabulary usage tracker count as recently practised. This is a repetition-reduction signal, not a mastery or correctness judgement.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
