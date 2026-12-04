@@ -363,6 +363,9 @@ export default function GabrooScreen(){
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
+    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
+     await discardTranscriptionAudio();
+    }
     if(screenFocusedRef.current)setTranscriptionBusy(false);
    }
   }
