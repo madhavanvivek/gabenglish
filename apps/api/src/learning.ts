@@ -23,6 +23,47 @@ function failure(reply:any,requestId:string,status:number,code:string,message:st
 
 /** Published, direction-scoped learning catalog. Draft content is never returned. */
 export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
+ app.post("/api/v1/learning/lessons/:id/sessions",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to start a learning session.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to start lesson sessions.");
+  const lessonId=(request.params as {id?:string}).id??"";
+  if(!lessonIdPattern.test(lessonId))return failure(reply,request.id,400,"INVALID_LESSON_REFERENCE","This lesson link is invalid.");
+  const published=await pool.query<{course_id:string;learning_direction:Direction;lesson_version_id:string}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS lesson_version_id
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+   [lessonId,learner.id]
+  );
+  const lesson=published.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const created=await pool.query<{id:string;started_at:Date}>(
+   `INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id)
+    VALUES($1,'lesson_practice','lesson',$2,$3,$4) RETURNING id,started_at`,
+   [learner.id,lesson.course_id,lessonId,lesson.lesson_version_id]
+  );
+  return reply.code(201).send({session:created.rows[0],lesson_id:lessonId,lesson_version_id:lesson.lesson_version_id,learning_direction:lesson.learning_direction,status:"active"});
+ });
+
+ app.post("/api/v1/learning/sessions/:sessionId/complete",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to complete your learning session.");
+  const sessionId=(request.params as {sessionId?:string}).sessionId??"";
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId))return failure(reply,request.id,404,"LEARNING_SESSION_NOT_FOUND","The learning session was not found.");
+  const completed=await pool.query<{id:string;status:string;started_at:Date;ended_at:Date|null;lesson_id:string|null;lesson_version_id:string|null}>(
+   `UPDATE speaking_sessions SET status='completed',ended_at=COALESCE(ended_at,now())
+    WHERE id=$1 AND user_id=$2 AND activity_type IN ('lesson','listening')
+      AND status IN ('active','completed')
+    RETURNING id,status,started_at,ended_at,lesson_id,lesson_version_id`,
+   [sessionId,learner.id]
+  );
+  if(!completed.rows[0])return failure(reply,request.id,404,"LEARNING_SESSION_NOT_FOUND","The active learning session was not found.");
+  return {session:completed.rows[0],progression_decision:"not_made"};
+ });
+
  app.get("/api/v1/progress/overview",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your learning progress.");
