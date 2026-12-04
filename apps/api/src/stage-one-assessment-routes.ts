@@ -202,7 +202,7 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
       return reply.code(201).send({evidence:inserted.rows[0],review_status:"pending"});
     }catch(error){
       await client.query("ROLLBACK");
-      if((error as {code?:string}).code==="23503"||((error as {message?:string}).message?.includes("owner mismatch")||(error as {message?:string}).message?.includes("session context mismatch"))){
+      if((error as {code?:string}).code==="23503"||((error as {message?:string}).message?.includes("owner mismatch")||(error as {message?:string}).message?.includes("session context mismatch")||(error as {message?:string}).message?.includes("source is not supported"))){
         return failure(reply,request.id,400,"INVALID_EVIDENCE_SESSION","The referenced learning session is unavailable for this learner.");
       }
       throw error;
