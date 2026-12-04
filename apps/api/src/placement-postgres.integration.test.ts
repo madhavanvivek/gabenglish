@@ -511,7 +511,7 @@ integration("PostgreSQL placement session integration",()=>{
    const entitlementConversationId=entitlementConversation.json().conversation.id as string;
    const entitlementRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+entitlementConversationId+"/messages",headers,payload:{message:"entitlement-revoked-during-provider",request_id:randomUUID()}});
    await revokedEntitlementStarted;
-   await pool.query("DELETE FROM active_subscription_entitlements WHERE user_id=$1",[userId]);
+   await pool.query("DELETE FROM subscription_entitlements WHERE user_id=$1",[userId]);
    releaseRevokedEntitlement();
    const deniedAfterRevocation=await entitlementRequest;
    expect(deniedAfterRevocation.statusCode).toBe(403);
