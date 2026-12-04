@@ -45,7 +45,7 @@ describe("Gabroo teaching policy",()=>{
    {category:"saved_phrase" as const,memoryKey:"   ",content:"ignored blank key"},
    {category:"interest" as const,memoryKey:"Music",content:"   "},
    {category:"saved_phrase" as const,memoryKey:"  Work phrase  ",content:"  Could you clarify?  "},
-   {category:"saved_phrase" as const,memoryKey:"work phrase",content:"Duplicate key should not replace the first entry"},
+   {category:"saved_phrase" as const,memoryKey:"  Ｗｏｒｋ　 phrase ",content:"Unicode-equivalent duplicate should not replace the first entry"},
    ...Array.from({length:21},(_,index)=>({category:"learning_note" as const,memoryKey:`note-${index}`,content:`Useful note ${index}`}))
   ];
   const memory=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",learnerMemory:entries}).learnerMemory;
