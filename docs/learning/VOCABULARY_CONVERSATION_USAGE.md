@@ -51,6 +51,17 @@ These dimensions are considered independently. Feedback should preserve the lear
 
 This is model-guided conversational feedback, not a separately verified assessment engine. It produces no numeric score, mastery label, CEFR claim, proficiency update, or spaced-repetition change. The sentence-length detector only decides when to offer the rubric; it does not establish correctness.
 
+## Persistent vocabulary evidence record
+
+The learner-facing API exposes a per-word evidence projection at \`GET /api/v1/vocabulary/evidence\`. It reads the existing persisted review and conversation-usage records and keeps their evidence classes separate:
+
+- **Learner self-ratings:** review count, counts for Again/Hard/Good/Easy, latest rating, and latest review time. These are learner-reported recall signals.
+- **Detected usage:** total learner-authored occurrences, mentions, sentence-context attempts, distinct conversations, and latest detected use. These are text-occurrence/context signals.
+- **Contextual feedback:** explicitly reports that structured feedback is not yet persisted. Gabroo's conversational response-time rubric must not be represented as a saved assessment result.
+- **Mastery status:** remains \`not_assessed\`; no aggregate score or mastery claim is derived from these signals.
+
+The mobile saved-word cards display the review and detected-use evidence separately and disclose that contextual feedback is not yet stored as structured assessment evidence. The projection is derived from durable source events rather than copying them into a second mutable ledger, avoiding duplicate or contradictory evidence.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
