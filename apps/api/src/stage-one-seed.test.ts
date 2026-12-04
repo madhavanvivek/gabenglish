@@ -1,0 +1,30 @@
+import {describe,it,expect} from "vitest";
+import {readFile} from "node:fs/promises";
+import {resolve} from "node:path";
+import {stageOneSeedSchema,mapStageOneSeedItem,canonicalJson} from "./stage-one-seed.js";
+import {learnerLessonContentSchema,projectLearnerLessonContent,evaluateAuthoredExercise} from "@gabenglish/contracts";
+
+describe("Stage 1 seed import mapping",()=>{
+ it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  expect(seed.items).toHaveLength(5);
+  const content=mapStageOneSeedItem(seed.items[0]);
+  expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
+  const exercises=content.blocks.filter((block)=>block.type==="exercise");
+  expect(exercises).toHaveLength(3);
+  expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Anu.","I'm Anu."]});
+  const projected=projectLearnerLessonContent(content);
+  expect(projected).not.toBeNull();
+  expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
+  expect(evaluateAuthoredExercise(exercises[0],"I'm Anu.")).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
+ });
+ it("rejects incomplete editorial records and invalid evidence domains",()=>{
+  const invalid={schema_version:"1.0",locale:"ml-IN",language_pair:["ml","en"],content_id:"x",version:"0.1.0",correction_policy:{},items:[{id:"lesson",version:"0.1.0",type:"lesson",title:"Lesson",summary:"Summary",locale:"ml-IN",language_pair:["ml","en"],stage:1,difficulty:"beginner",learning_objectives:["Speak"],prerequisites:[],body:{explanation_ml:"മലയാളം",explanation_en:"English",examples:[{en:"Hello",ml:"നമസ്കാരം"}],guided_practice:[{prompt:"വാ",answers:["Come."],stage_one_domain:"listening_comprehension"}],speaking_prompt:"Speak",speaking_sentence_frame:"I am ...",quick_check:{prompt:"ചോദ്യം",reference_answer:"Answer"}},editorial:{review_status:"pending",reviewer_roles:["educator"]},status:"draft"}]};
+  expect(stageOneSeedSchema.safeParse(invalid).success).toBe(false);
+ });
+ it("canonicalises JSON objects independently of property order",()=>{
+  expect(canonicalJson({b:2,a:1})).toBe(canonicalJson({a:1,b:2}));
+ });
+});
