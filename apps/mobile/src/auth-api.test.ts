@@ -1,22 +1,43 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 
 const secureStore=vi.hoisted(()=>new Map<string,string>([["gabenglish.auth.access","test-access-token"]]));
+const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})}}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>secureStore.get(key)??null,
  setItemAsync:async(key:string,value:string)=>{secureStore.set(key,value);},
  deleteItemAsync:async(key:string)=>{secureStore.delete(key);}
 }));
 
-vi.mock("expo-file-system",()=>({FileSystemUploadType:{BINARY_CONTENT:0},uploadAsync:vi.fn()}));
+vi.mock("expo-file-system",()=>({deleteAsync:vi.fn()}));
+vi.mock("expo-file-system/legacy",()=>({
+ FileSystemUploadType:{BINARY_CONTENT:0},
+ createUploadTask:vi.fn((_url:string,_uri:string,options:unknown)=>{
+  let rejectUpload:(reason:unknown)=>void=()=>{};
+  const task:any={
+   options,
+   cancelled:false,
+   uploadAsync:vi.fn(()=>uploadState.hang?new Promise((_resolve,reject)=>{rejectUpload=reject;}):Promise.resolve(uploadState.result)),
+   cancelAsync:vi.fn(async()=>{
+    task.cancelled=true;
+    rejectUpload(Object.assign(new Error("cancelled"),{name:"AbortError"}));
+   })
+  };
+  uploadState.tasks.push(task);
+  return task;
+ })
+}));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {sendGabrooMessage}=await import("./auth-api");
+const {sendGabrooMessage,recognizeGabrooAudio}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
 
 beforeEach(()=>{
  secureStore.set("gabenglish.auth.access","test-access-token");
+ uploadState.tasks.length=0;
+ uploadState.hang=false;
+ uploadState.result={status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})};
  vi.stubGlobal("fetch",vi.fn());
 });
 afterEach(()=>{
@@ -56,5 +77,42 @@ describe("Gabroo message request resilience",()=>{
    name:"AuthApiError",
    message:expect.stringContaining("safely saved for recovery")
   });
+ });
+});
+
+describe("Gabroo audio upload cancellation",()=>{
+ const input={uri:"file:///cache/gabroo.m4a",mimeType:"audio/mp4" as const,language:"ml-en" as const,consentGranted:true as const};
+
+ it("uploads with the learner consent headers and validates the unconfirmed transcript",async()=>{
+  await expect(recognizeGabrooAudio(input)).resolves.toMatchObject({review_required:true,transcript:{text:"Hello Gabroo"}});
+  expect(uploadState.tasks).toHaveLength(1);
+  expect(uploadState.tasks[0].options).toMatchObject({
+   httpMethod:"POST",
+   uploadType:0,
+   headers:{
+    authorization:"Bearer test-access-token",
+    "content-type":"audio/mp4",
+    "x-gabroo-consent":"true",
+    "x-gabroo-language":"ml-en"
+   }
+  });
+ });
+
+ it("cancels the native upload promptly when the app aborts transcription",async()=>{
+  uploadState.hang=true;
+  const controller=new AbortController();
+  const pending=recognizeGabrooAudio({...input,signal:controller.signal});
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(uploadState.tasks).toHaveLength(1);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks[0].cancelAsync).toHaveBeenCalledOnce();
+ });
+
+ it("does not create an upload task for an already-cancelled request",async()=>{
+  const controller=new AbortController();controller.abort();
+  await expect(recognizeGabrooAudio({...input,signal:controller.signal})).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks).toHaveLength(0);
  });
 });
