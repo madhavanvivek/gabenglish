@@ -1,7 +1,6 @@
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import * as SecureStore from "expo-secure-store";
 import * as FileSystem from "expo-file-system";
-import * as LegacyFileSystem from "expo-file-system/legacy";
 import {authTokenResponseSchema,gabrooRecognitionResponseSchema,gabrooRecognitionStatusSchema,type AuthTokenResponse,type GabrooRecognitionLanguage,type GabrooRecognitionResponse,type GabrooRecognitionStatus} from "@gabenglish/contracts";
 
 const API_BASE_URL=process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/$/,"");
@@ -152,9 +151,9 @@ export async function recognizeGabrooAudio(input:{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
  const upload=async(accessToken:string)=>{
   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
-  const task=LegacyFileSystem.createUploadTask(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
+  const task=FileSystem.createUploadTask(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
    httpMethod:"POST",
-   uploadType:LegacyFileSystem.FileSystemUploadType.BINARY_CONTENT,
+   uploadType:FileSystem.FileSystemUploadType.BINARY_CONTENT,
    headers:{
     authorization:"Bearer "+accessToken,
     "content-type":input.mimeType,
