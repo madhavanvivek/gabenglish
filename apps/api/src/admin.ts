@@ -3,6 +3,7 @@ import type {FastifyInstance,FastifyRequest} from "fastify";
 import type {Pool} from "pg";
 import {z} from "zod";
 import type {AppConfig} from "./config.js";
+import {evaluateStageOneAssessment} from "./stage-one-assessment.js";
 
 const ADMIN_SESSION_TTL_DAYS=8;
 type AdminClaims={sub:string;sid:string;exp:number;iss:"gabenglish-admin";aud:"gabenglish-console"};
@@ -234,6 +235,67 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     [educator.id,updated.rows[0].id,request.id,JSON.stringify({assessment_id:updated.rows[0].assessment_id,domain:updated.rows[0].domain,review_status:parsed.data.review_status,rubric_score:parsed.data.rubric_score})]);
    await client.query("COMMIT");
    return {evidence:updated.rows[0],progression_decision:"not_made",message:"Evidence review saved. Stage progression remains a separate educator decision."};
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+
+ app.post("/api/v1/admin/educator/stage-one/assessments/:assessmentId/decision",async(request,reply)=>{
+  const educator=await authenticateAdmin(request,pool,secret);
+  if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
+  const assessmentId=z.string().uuid().safeParse((request.params as {assessmentId?:string}).assessmentId);
+  if(!assessmentId.success)return reply.code(404).send({error:{code:"ASSESSMENT_NOT_FOUND",message:"The checkpoint was not found.",request_id:request.id}});
+  const parsed=z.object({
+   decision:z.enum(["stage_1_completed","more_practice_required","deferred"]),
+   decision_note:z.string().trim().min(1).max(2000)
+  }).strict().safeParse(request.body);
+  if(!parsed.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Choose a final decision and provide a short explanation.",request_id:request.id}});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const assessment=await client.query<{id:string;status:string;learner_confidence_confirmed_at:Date|null;final_decision:string|null}>(
+    "SELECT id,status,learner_confidence_confirmed_at,final_decision FROM learner_stage_assessments WHERE id=$1 FOR UPDATE",
+    [assessmentId.data]
+   );
+   const row=assessment.rows[0];
+   if(!row||!["submitted","under_educator_review"].includes(row.status)){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"ASSESSMENT_NOT_DECIDABLE",message:"The submitted checkpoint is not available for a final decision.",request_id:request.id}});
+   }
+   if(row.final_decision){
+    await client.query("ROLLBACK");
+    return reply.code(409).send({error:{code:"FINAL_DECISION_ALREADY_RECORDED",message:"A final decision has already been recorded. Use the audited amendment process if a correction is necessary.",request_id:request.id}});
+   }
+   const [evidence,pending]=await Promise.all([
+    client.query<{domain:string;sample_id:string;learning_session_id:string|null;rubric_score:number|null;review_status:string}>(
+     "SELECT domain,sample_id,learning_session_id,rubric_score,review_status FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
+     [assessmentId.data]
+    ),
+    client.query<{count:string}>("SELECT count(*)::text AS count FROM learner_stage_assessment_evidence WHERE assessment_id=$1 AND review_status='pending'",[assessmentId.data])
+   ]);
+   if(Number(pending.rows[0]?.count??0)>0){
+    await client.query("ROLLBACK");
+    return reply.code(409).send({error:{code:"EVIDENCE_REVIEW_PENDING",message:"Review every evidence item before recording a final checkpoint decision.",request_id:request.id}});
+   }
+   const evaluation=evaluateStageOneAssessment({
+    evidence:evidence.rows.map(item=>({domain:item.domain as any,sampleId:item.sample_id,sessionId:item.learning_session_id??"",score:Number(item.rubric_score),educatorReviewed:item.review_status!=="pending"&&item.rubric_score!==null})),
+    learnerConfidenceConfirmed:row.learner_confidence_confirmed_at!==null
+   });
+   if(parsed.data.decision==="stage_1_completed"&&evaluation.status!=="ready_for_educator_review"){
+    await client.query("ROLLBACK");
+    return reply.code(409).send({error:{code:"STAGE_ONE_COMPLETION_NOT_SUPPORTED",message:"Stage 1 cannot be marked complete: the evidence does not yet meet every domain requirement or learner confidence confirmation.",evaluation}});
+   }
+   const updated=await client.query(
+    "UPDATE learner_stage_assessments SET final_decision=$2,final_decision_note=$3,final_decided_by_admin_account_id=$4,final_decided_at=now(),status='reviewed',updated_at=now() WHERE id=$1 AND final_decision IS NULL RETURNING id,status,final_decision,final_decision_note,final_decided_at",
+    [assessmentId.data,parsed.data.decision,parsed.data.decision_note,educator.id]
+   );
+   if(!updated.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(409).send({error:{code:"FINAL_DECISION_ALREADY_RECORDED",message:"Another reviewer recorded a final decision first.",request_id:request.id}});
+   }
+   await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'stage_one.final_decision.recorded','stage_assessment',$2,$3,$4::jsonb)",
+    [educator.id,assessmentId.data,request.id,JSON.stringify({decision:parsed.data.decision,evaluation_status:evaluation.status,domain_results:evaluation.domainResults.map(item=>({domain:item.domain,status:item.status,reviewed_samples:item.reviewedSamples,session_count:item.sessionCount}))})]);
+   await client.query("COMMIT");
+   return {assessment:updated.rows[0],evaluation,stage_progression:"not_advanced",message:parsed.data.decision==="stage_1_completed"?"Stage 1 completion recorded. Stage 2 access remains a separate release decision.":"Final educator decision recorded. No automatic stage advancement occurred."};
   }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
  });
 
