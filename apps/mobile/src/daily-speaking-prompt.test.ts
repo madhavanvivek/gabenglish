@@ -76,4 +76,16 @@ describe("daily speaking prompt",()=>{
   expect(getDailySpeakingPrompt("ml_to_en",invalidDate)).toEqual(getDailySpeakingPrompt("ml_to_en",new Date(0)));
  });
 
+ it("uses the learner timezone when an instant falls on different calendar days",()=>{
+  const instant=new Date("2026-12-04T00:30:00.000Z");
+  const india=getDailySpeakingPrompt("ml_to_en",instant,{},"Asia/Kolkata");
+  const losAngeles=getDailySpeakingPrompt("ml_to_en",instant,{},"America/Los_Angeles");
+  expect(india).not.toEqual(losAngeles);
+  expect(india).toEqual(getDailySpeakingPrompt("ml_to_en",new Date("2026-12-04T18:00:00.000Z"),{},"Asia/Kolkata"));
+ });
+ it("falls back to device-local rotation for an invalid saved timezone",()=>{
+  const date=new Date("2026-12-04T00:30:00.000Z");
+  expect(getDailySpeakingPrompt("ml_to_en",date,{},"Not/A_Timezone")).toEqual(getDailySpeakingPrompt("ml_to_en",date));
+ });
+
 });
