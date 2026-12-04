@@ -1,4 +1,4 @@
-import {useCallback,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -24,6 +24,7 @@ export default function VocabularyScreen(){
  const [hintRevealed,setHintRevealed]=useState(false);
  const [sessionTotal,setSessionTotal]=useState(0);
  const [reviewedInSession,setReviewedInSession]=useState(0);
+ const operationInFlight=useRef(false);
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   try{
@@ -53,7 +54,8 @@ export default function VocabularyScreen(){
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load]));
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
-  if(busy)return;setBusy(item.id);setError("");setNotice("");
+  if(operationInFlight.current)return;
+  operationInFlight.current=true;setBusy(item.id);setError("");setNotice("");
   try{
    const result=await reviewLearnerVocabulary(item.id,rating);
    setItems(current=>current.filter(value=>value.id!==item.id));
@@ -65,10 +67,11 @@ export default function VocabularyScreen(){
    setNotice(`Saved. You'll see “${item.source_term}” again in ${result.review.next_interval_days} day(s).`);
    void getLearnerVocabularyStats().then(value=>setStats(value.stats)).catch(()=>undefined);
   }catch(reason){setError(reason instanceof Error?reason.message:"Could not save your review.");}
-  finally{setBusy(null);}
+  finally{operationInFlight.current=false;setBusy(null);}
  }
  async function archive(item:LearnerVocabularyItem){
-  if(busy)return;setBusy(item.id);setError("");setNotice("");
+  if(operationInFlight.current)return;
+  operationInFlight.current=true;setBusy(item.id);setError("");setNotice("");
   try{
    await archiveLearnerVocabulary(item.id);
    const wasDueInSession=items.some(value=>value.id===item.id);
@@ -81,7 +84,7 @@ export default function VocabularyScreen(){
    setNotice(`“${item.source_term}” was removed from your active vocabulary.`);
    void getLearnerVocabularyStats().then(value=>setStats(value.stats)).catch(()=>undefined);
   }catch(reason){setError(reason instanceof Error?reason.message:"Could not archive this word.");}
-  finally{setBusy(null);}
+  finally{operationInFlight.current=false;setBusy(null);}
  }
  const currentDueItem=items[0]??null;
  const sessionProgressWidth=`${sessionTotal>0?Math.min(100,Math.round(reviewedInSession/sessionTotal*100)):0}%` as `${number}%`;
