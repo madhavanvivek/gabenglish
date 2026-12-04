@@ -382,3 +382,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Implementation commit: `c28e3d732558c3e76b386ebed50d35d0b70b6e78`; test commit: `e974b240147ada5000e7ac15d1845e1947b194bd`.
 - The preceding threshold-test workflow `#47286749372` completed with both API and mobile jobs successful. CI for the new recurring-practice commits has not yet appeared at this checkpoint; do not claim green until exact-SHA validation completes.
 - No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Automation checkpoint — 2026-12-04 successful-retry transfer practice
+
+- When a focused lesson exercise has a verified successful latest attempt after one or more earlier incorrect checks, Gabroo now acknowledges progress and invites one short transfer attempt in a different everyday context using the same underlying pattern.
+- Hints are withheld until requested; the new attempt must be independently checker-verified. The policy explicitly avoids treating a retry or one transfer success as proof of mastery.
+- Added regression coverage for this successful-retry path. Implementation: `0e22825cf6f8e5034aa16f0d2d5b4915978d65fd`; test: `b9fcab9cf67f85c9ca8c3495b0faa7fe07e45051`.
+- Previous recurring-practice CI workflow `#47286971557` was still running at the start of this iteration; the new test commit's CI status is checked separately and must pass before calling the iteration green.
+- No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
