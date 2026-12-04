@@ -5,6 +5,12 @@ type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
 const MAX_PROVIDER_RESPONSE_BYTES=256_000;
 
 async function readProviderJson(response:Response,signal:AbortSignal):Promise<unknown>{
+ const contentType=response.headers.get("content-type");
+ if(contentType&&!/^application\/(?:json|[a-z0-9!#async function readProviderJson(response:Response,signal:AbortSignal):Promise<unknown>{
+^_.+-]+\+json)(?:\s*;|$)/i.test(contentType.trim())){
+  await response.body?.cancel().catch(()=>undefined);
+  throw new Error("Gabroo provider returned an unsupported content type");
+ }
  const declaredLength=Number(response.headers.get("content-length"));
  if(Number.isFinite(declaredLength)&&declaredLength>MAX_PROVIDER_RESPONSE_BYTES){
   await response.body?.cancel().catch(()=>undefined);
