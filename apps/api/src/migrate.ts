@@ -10,7 +10,7 @@ const LOCK_KEY="gabenglish:database:migrations";
 export function assertUniqueMigrationSequences(files:string[]){
  const seen=new Map<string,string>();
  for(const file of files){
-  const sequence=/^(\\d+)_/.exec(file)?.[1];
+  const sequence=/^(\d+)_/.exec(file)?.[1];
   if(!sequence)throw new Error("Migration filename must start with a numeric sequence and underscore: "+file);
   const previous=seen.get(sequence);
   if(previous)throw new Error("Duplicate migration sequence "+sequence+": "+previous+" and "+file);
