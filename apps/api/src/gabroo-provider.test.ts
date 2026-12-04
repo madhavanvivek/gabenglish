@@ -7,7 +7,7 @@ const policy:GabrooTeachingPolicy={
  mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
  correction:"gentle",primaryGoal:"build_accuracy",responseGuidance:["Correct at most one important issue."],
  addressPolicy:"Use respectful neutral language.",stageGuidance:"Stage not yet available.",
- learnerContext:{},learnerMemory:[],vocabularyReviewContext:{activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[]},
+ learnerContext:{},learnerMemory:[],vocabularyRetentionContext:{needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0},vocabularyReviewContext:{activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[]},
  lessonContext:{available:false,lessonTitles:[],currentExerciseId:null},
  exercisePracticeContext:{attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null,hintLevel:0},
  revisionPracticeContext:{attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null},
