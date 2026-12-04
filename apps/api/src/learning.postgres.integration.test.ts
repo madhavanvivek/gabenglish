@@ -29,7 +29,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  const ids={
   user:randomUUID(),session:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
   payment:randomUUID(),stage:randomUUID(),course:randomUUID(),module:randomUUID(),
-  lesson:randomUUID(),version:randomUUID(),version2:randomUUID(),gabrooLesson:randomUUID(),gabrooVersion:randomUUID()
+  lesson:randomUUID(),version:randomUUID(),version2:randomUUID(),gabrooLesson:randomUUID(),gabrooVersion:randomUUID(),focusLesson:randomUUID(),focusVersion:randomUUID()
  };
  const suffix=randomUUID();
  const config=loadConfig({
@@ -134,6 +134,22 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",
    [ids.gabrooLesson,ids.gabrooVersion]
   );
+  await pool.query(
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Adaptive focus integration lesson',2,'published')",
+   [ids.focusLesson,ids.module,"adaptive-focus-"+suffix]
+  );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ids.focusVersion,ids.focusLesson,{
+    schema_version:1,
+    blocks:[
+     {type:"exercise",id:"grammar-original",instruction:"Practise a sentence",prompt:"Write a sentence",response_type:"text",accepted_answers:["I am ready"],incorrect_feedback_category:"grammar"},
+     {type:"exercise",id:"grammar-revision",instruction:"Practise another sentence",prompt:"Write another sentence",response_type:"text",accepted_answers:["She is ready"],incorrect_feedback_category:"grammar"},
+     {type:"exercise",id:"vocabulary-resolved",instruction:"Practise a word",prompt:"Use a word",response_type:"text",accepted_answers:["I enjoy reading"],incorrect_feedback_category:"vocabulary"}
+    ]
+   }]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.focusLesson,ids.focusVersion]);
   app=await buildApp(config,async()=>true,pool,undefined,gabrooProvider);
  },30000);
  afterAll(async()=>{
@@ -178,6 +194,43 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("Do not reveal exercise answer keys");
   expect(context.teachingPolicy.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null,hintLevel:0});
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.gabrooLesson]);
+ });
+
+
+ it("passes only recurring current-version focus across original and revision attempts into Gabroo",async()=>{
+  providerInputs.length=0;
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Try again.',now()-interval '3 minutes'),($1,$2,$3,$4,'ml_to_en','vocabulary-resolved',$6,false,'Try again.',now()-interval '3 minutes'),($1,$2,$3,$4,'ml_to_en','vocabulary-resolved',$7,true,'Well done.',now()-interval '1 minute')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE ORIGINAL ANSWER A","PRIVATE RESOLVED WRONG ANSWER","PRIVATE RESOLVED CORRECT ANSWER"]
+  );
+  await pool.query(
+   "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-revision',$5,false,'Try another example.',now()-interval '2 minutes')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE REVISION ANSWER"]
+  );
+  const created=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations",headers,
+   payload:{mode:"topic_practice",current_lesson_id:ids.focusLesson,current_exercise_id:"grammar-original"}
+  });
+  expect(created.statusCode).toBe(201);
+  const conversationId=created.json().conversation.id as string;
+  const sent=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
+   payload:{message:"Can we practise?",request_id:randomUUID()}
+  });
+  expect(sent.statusCode).toBe(200);
+  expect(providerInputs).toHaveLength(1);
+  const context=providerInputs[0]!;
+  expect(context.teachingPolicy.recentExerciseFocus).toEqual([
+   {category:"grammar",affectedExercises:2}
+  ]);
+  expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("optional, recent practice signals only");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).not.toContain("PRIVATE ORIGINAL ANSWER");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).not.toContain("PRIVATE REVISION ANSWER");
+  const providerPayload=JSON.stringify({history:context.history,teachingPolicy:context.teachingPolicy,curriculumContext:context.curriculumContext});
+  expect(providerPayload).not.toContain("PRIVATE ORIGINAL ANSWER");
+  expect(providerPayload).not.toContain("PRIVATE RESOLVED WRONG ANSWER");
+  expect(providerPayload).not.toContain("PRIVATE RESOLVED CORRECT ANSWER");
+  expect(providerPayload).not.toContain("PRIVATE REVISION ANSWER");
  });
 
  it("enforces exercise order and persists completion against the exact published version",async()=>{
