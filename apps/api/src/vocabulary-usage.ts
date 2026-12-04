@@ -2,7 +2,7 @@ export type VocabularyUsageCandidate = { id: string; targetTerm: string };
 export type VocabularyUsageMatch = { vocabularyItemId: string; matchedTerm: string };
 
 function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
+  return value.replace(/[|\\{}()[\]^$+*?.-]/g, "\\return value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");");
 }
 
 /** Match saved target-language words or phrases as whole Unicode tokens. */
