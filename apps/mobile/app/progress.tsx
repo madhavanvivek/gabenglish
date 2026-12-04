@@ -2,7 +2,7 @@ import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport,type StageOneLearnerFeedback,getStageOneLearnerFeedback} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport,type StageOneLearnerFeedback,type StageOneReassessment,getStageOneLearnerFeedback,startStageOneReassessment} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
@@ -16,12 +16,20 @@ export default function ProgressScreen(){
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
  const [stageOneFeedback,setStageOneFeedback]=useState<StageOneLearnerFeedback|null>(null);
+ const [reassessment,setReassessment]=useState<StageOneReassessment|null>(null);
+ const [reassessmentLoading,setReassessmentLoading]=useState(false);
  const [reportLoading,setReportLoading]=useState(true);
  const [progressLoading,setProgressLoading]=useState(true);
  const [error,setError]=useState("");
  const [progressError,setProgressError]=useState("");
  const [refreshKey,setRefreshKey]=useState(0);
  const loadGeneration=useRef(0);
+ const beginReassessment=useCallback(async()=>{
+  setReassessmentLoading(true);setProgressError("");
+  try{const value=await startStageOneReassessment();setReassessment(value);}
+  catch(reason){setProgressError(reason instanceof Error?reason.message:"Could not start your practice checkpoint.");}
+  finally{setReassessmentLoading(false);}
+ },[]);
  const load=useCallback(async()=>{
   const generation=beginRequestGeneration(loadGeneration);
   const isCurrent=()=>isRequestGenerationCurrent(loadGeneration,generation);
