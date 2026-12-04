@@ -172,9 +172,14 @@ integration("PostgreSQL placement session integration",()=>{
    const childEvidence=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+childId+"/evidence",headers,payload:{domain:"grammar_and_patterns",source_type:"lesson_exercise",response_mode:"text"}});
    expect(childEvidence.statusCode).toBe(201);
    expect(childEvidence.json()).toMatchObject({review_status:"pending",evidence:{domain:"grammar_and_patterns",review_status:"pending"}});
-   const childSubmit=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+childId+"/submit",headers,payload:{learner_confidence_confirmed:true,learner_reflection:"I practised the suggested patterns and am ready for review."}});
+   const [racingEvidence,childSubmit]=await Promise.all([
+    app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+childId+"/evidence",headers,payload:{domain:"sentence_construction",source_type:"lesson_exercise",response_mode:"text"}}),
+    app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+childId+"/submit",headers,payload:{learner_confidence_confirmed:true,learner_reflection:"I practised the suggested patterns and am ready for review."}})
+   ]);
+   expect([201,404]).toContain(racingEvidence.statusCode);
    expect(childSubmit.statusCode).toBe(200);
    expect(childSubmit.json()).toMatchObject({assessment:{id:childId,status:"submitted"},progression_decision:"not_made"});
+   if(racingEvidence.statusCode===404)expect(racingEvidence.json().error.code).toBe("ASSESSMENT_NOT_FOUND");
    const latest=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/latest",headers});
    expect(latest.statusCode).toBe(200);
    expect(latest.json().assessment).toMatchObject({id:childId,status:"submitted",reassessment_of_assessment_id:priorId});
