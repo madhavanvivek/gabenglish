@@ -101,6 +101,17 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
       FROM learner_vocabulary_usage u
       WHERE u.user_id=$1
       GROUP BY u.vocabulary_item_id
+    ), feedback_evidence AS (
+      SELECT f.vocabulary_item_id,
+       COUNT(*)::int AS feedback_count,
+       (array_agg(f.created_at ORDER BY f.created_at DESC,f.id DESC))[1]::text AS latest_feedback_created_at,
+       (array_agg(f.meaning_fit ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_meaning_fit,
+       (array_agg(f.grammar ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_grammar,
+       (array_agg(f.context_naturalness ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_context_naturalness,
+       (array_agg(f.feedback ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_feedback
+      FROM learner_vocabulary_feedback f
+      WHERE f.user_id=$1
+      GROUP BY f.vocabulary_item_id
     )
     SELECT i.id,i.source_term,i.target_term,
      COALESCE(r.review_count,0)::int AS review_count,
@@ -113,10 +124,14 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
      COALESCE(u.mention_count,0)::int AS mention_count,
      COALESCE(u.sentence_attempt_count,0)::int AS sentence_attempt_count,
      COALESCE(u.conversation_count,0)::int AS conversation_count,
-     u.last_detected_at
+     u.last_detected_at,
+     COALESCE(f.feedback_count,0)::int AS feedback_count,
+     f.latest_feedback_created_at,f.latest_meaning_fit,f.latest_grammar,
+     f.latest_context_naturalness,f.latest_feedback
     FROM learner_vocabulary_items i
     LEFT JOIN review_evidence r ON r.vocabulary_item_id=i.id
     LEFT JOIN usage_evidence u ON u.vocabulary_item_id=i.id
+    LEFT JOIN feedback_evidence f ON f.vocabulary_item_id=i.id
     WHERE i.user_id=$1 AND i.learning_direction=$2 AND i.status='active'
     ORDER BY i.updated_at DESC,i.id LIMIT 200\`,
    [context.learner.id,context.direction]
