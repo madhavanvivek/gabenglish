@@ -112,7 +112,7 @@ describe("buildVocabularyUsageCoaching", () => {
     ]);
     const guidance = buildVocabularyUsageCoaching(matches, ["1"]);
     expect(guidance.some(item => item.includes("already appeared in their recent messages"))).toBe(true);
-    expect(guidance.some(item => item.includes("not appeared in their recent messages"))).toBe(true);
+    expect(guidance.some(item => item.includes("no detected use in the recent conversation window"))).toBe(true);
   });
   it("encourages flexible use when a saved word appeared in another conversation", () => {
     const matches = detectVocabularyUsage("What does happiness mean?", [{ id: "1", targetTerm: "happiness" }]);
