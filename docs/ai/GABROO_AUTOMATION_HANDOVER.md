@@ -408,3 +408,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Implementation: `669e9fa9c1fb636d4950c3ec93188ce17374901c`; classifier: `f8475361b5829c86c1320088fa14c486ba721c49`; classifier tests: `cedd0a48727967ff662bc9c79441247b3395e134`; route integration test: `4d7151740326e3c7b51e66ac0fdadd6c74258fe6`.
 - CI for the route and integration test commit must pass before this iteration is marked green.
 - No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Automation checkpoint — 2026-12-04 retention-aware Gabroo coaching
+
+- Connected the persisted vocabulary review history to the conversation teaching policy. The conversation context now classifies active saved vocabulary from each item's latest rating and the elapsed time since its prior review compared with the prior scheduled interval.
+- Gabroo receives bounded counts for `needsRevisit`, `effortfulRecall`, `recalledAfterInterval`, and `insufficientHistory`. Guidance recommends revisiting at most one Again-rated word, keeping Hard-rated delayed recall in light rotation, and offering fresh contexts for Good/Easy delayed recall. It explicitly avoids mastery claims and keeps learner-reported ratings distinct from independently verified recall.
+- Added policy tests for all three coaching paths and malformed counters, plus PostgreSQL integration assertions that the conversation provider receives the expected signals.
+- Implementation commits: `a1bf40ba66b880906e8d22286cadb40907269b71`, `6dca4f8e2f2b03456e4e9da88ed5c639aa8ed31e`; tests: `4569d58239c9d2fc38b714cba016b211ad0c4c5a`, `cff89bc8c37a49acc3db95ebb13bb81587d3218c`; policy output type fix: `024f66f292d17200e65fdbf2cf9ab221458cc682`.
+- The preceding retention endpoint workflow `47287603501` completed successfully for API and mobile. CI for the latest integration commit must pass before this coaching iteration is marked green.
+- No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
