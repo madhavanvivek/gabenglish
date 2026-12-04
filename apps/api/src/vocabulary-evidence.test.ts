@@ -35,7 +35,7 @@ describe("buildVocabularyEvidenceRecord", () => {
     expect(record.evidence.learner_self_ratings.source).not.toBe(record.evidence.detected_usage.source);
   });
 
-  it("does not invent persisted contextual feedback or a mastery judgement", () => {
+  it("reports model-generated contextual feedback without claiming verified mastery", () => {
     const record = buildVocabularyEvidenceRecord(row);
     expect(record.evidence.contextual_feedback.status).toBe("persisted_model_generated");
     expect(record.evidence.contextual_feedback.recorded_count).toBe(2);
