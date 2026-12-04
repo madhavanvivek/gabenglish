@@ -18,7 +18,7 @@ export type GabrooConversationProvider={
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
 const createSchema=z.object({title:z.string().trim().min(1).max(120).optional(),mode:z.enum(modes).default("gentle_correction"),support_language:z.enum(["ml","en"]).optional(),current_lesson_id:z.string().uuid().optional(),current_exercise_id:z.string().regex(/^[a-z0-9_-]{1,64}$/i).optional()}).strict();
-const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid()}).strict();
+const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid(),voice_receipt_id:z.string().uuid().optional()}).strict();
 const idSchema=z.string().uuid();
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
 async function learnerFor(request:any,reply:any,pool:Pool,config:AppConfig){
@@ -116,7 +116,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const owned=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to chat with Gabroo.");
   if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. No message was saved.");
-  const requestHash=createHash("sha256").update(parsedBody.data.message).digest("hex");
+  const requestHash=createHash("sha256").update(parsedBody.data.message).update("\\0").update(parsedBody.data.voice_receipt_id??"").digest("hex");
   const client:PoolClient=await pool.connect();
   let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}|undefined;
   let history:GabrooMessage[]=[];
@@ -412,6 +412,19 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    if(latest.turn_count!==snapshot!.turn_count){await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);await writeClient.query("COMMIT");return error(reply,request.id,409,"CONVERSATION_UPDATED_RETRY","A newer message was saved first. Please reload the conversation and try again.");}
    const active=await writeClient.query("SELECT user_id FROM active_subscription_entitlements WHERE user_id=$1",[learner.id]);
    if(!active.rows[0]){await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);await writeClient.query("COMMIT");return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","Your Gabroo subscription is no longer active. Your conversation remains saved.");}
+   let voiceReceipt:{id:string;provider_transcript_hash:string}|undefined;
+   if(parsedBody.data.voice_receipt_id){
+    const receipt=await writeClient.query<{id:string;provider_transcript_hash:string}>(
+     "SELECT id,provider_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND consumed_at IS NULL AND expires_at>now() FOR UPDATE",
+     [parsedBody.data.voice_receipt_id,learner.id,parsedId.data]
+    );
+    voiceReceipt=receipt.rows[0];
+    if(!voiceReceipt){
+     await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);
+     await writeClient.query("COMMIT");
+     return error(reply,request.id,409,"VOICE_RECEIPT_INVALID","This voice transcript confirmation has expired or was already used. Please record and review a new message.");
+    }
+   }
    const userSequence=latest.turn_count*2+1;
    const assistantSequence=userSequence+1;
    const inserted=await writeClient.query(
@@ -434,6 +447,13 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       [feedback.vocabulary_item_id,learner.id,parsedId.data,userMessage.id,assistantMessage.id,feedback.meaning_fit,feedback.grammar,feedback.context_naturalness,feedback.feedback]
      );
     }
+   }
+   if(voiceReceipt&&userMessage){
+    const reviewedHash=createHash("sha256").update(parsedBody.data.message).digest("hex");
+    await writeClient.query(
+     "UPDATE gabroo_voice_recognition_receipts SET reviewed_transcript_hash=$2,transcript_edited=(provider_transcript_hash<>$2),consumed_at=now(),consumed_message_id=$3 WHERE id=$1 AND consumed_at IS NULL",
+     [voiceReceipt.id,reviewedHash,userMessage.id]
+    );
    }
    await writeClient.query("UPDATE gabroo_conversations SET turn_count=turn_count+1,updated_at=now() WHERE id=$1",[parsedId.data]);
    const result={messages:inserted.rows};
