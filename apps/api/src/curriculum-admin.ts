@@ -101,9 +101,10 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   const admin=await authenticateAdmin(request,pool,secret);
   if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
   if(!admin.roles.includes("superadmin"))return error(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can inspect curriculum publication readiness.");
-  const result=await pool.query<{course_id:string;course_code:string;course_title:string;lesson_id:string|null;lesson_title:string|null;version_id:string|null;version_status:string|null;educator_review_status:string|null;content:unknown|null}>(
+  const result=await pool.query<{course_id:string;course_code:string;course_title:string;lesson_id:string|null;lesson_title:string|null;version_id:string|null;version_status:string|null;educator_review_status:string|null;content:unknown|null;has_published_version:boolean}>(
    `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,l.id AS lesson_id,l.title AS lesson_title,
-     lv.id AS version_id,lv.status AS version_status,lv.educator_review_status,lv.content
+     lv.id AS version_id,lv.status AS version_status,lv.educator_review_status,lv.content,
+     EXISTS(SELECT 1 FROM lesson_versions previous WHERE previous.lesson_id=l.id AND previous.status='published') AS has_published_version
     FROM courses c JOIN modules m ON m.course_id=c.id
     LEFT JOIN lessons l ON l.module_id=m.id
     LEFT JOIN LATERAL (SELECT id,status,educator_review_status,content,version_number FROM lesson_versions
@@ -117,7 +118,7 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
    if(!course){course={id:row.course_id,code:row.course_code,title:row.course_title,lesson_count:0,approved_count:0,publishable:true,blockers:[]};courses.set(row.course_id,course);}
    if(!row.lesson_id)continue;
    course.lesson_count++;
-   const valid=row.version_id&&row.version_status==="draft"&&row.educator_review_status==="approved"&&validateCurriculumVersionForApproval(row.content).ok;
+   const valid=row.version_id&&row.version_status==="draft"&&row.educator_review_status==="approved"&&!row.has_published_version&&validateCurriculumVersionForApproval(row.content).ok;
    if(valid)course.approved_count++;
    else{course.publishable=false;course.blockers.push(row.lesson_title??"A lesson is missing");}
   }
