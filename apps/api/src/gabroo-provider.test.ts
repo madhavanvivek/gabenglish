@@ -63,6 +63,22 @@ describe("Gabroo chat-completions provider",()=>{
   expect(body.messages[1].content).toBe("turn-5");
   expect(body.messages[20].content).toHaveLength(12000);
  });
+ it("uses Malayalam-script target guidance for English-to-Malayalam learners",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let requestBody: any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   requestBody=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"നമസ്കാരം"}}]}),{status:200});
+  })!;
+  await provider.reply({mode:"gentle_correction",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",history:[],signal:new AbortController().signal,teachingPolicy:{...policy,supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml"},curriculumContext:[]});
+  expect(requestBody.messages[0].content).toContain("English-speaking learner practising Malayalam");
+  expect(requestBody.messages[0].content).toContain("Malayalam script");
+ });
+ it("converts an aborted provider fetch into a safe retryable error",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>{throw new DOMException("aborted","AbortError");})!;
+  await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("provider request failed");
+ });
  it("rejects unsuccessful provider responses without exposing provider details",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("secret provider diagnostic",{status:429}))!;
