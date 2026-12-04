@@ -487,3 +487,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - If the vocabulary screen loses focus or a newer load supersedes that generation before the mutation resolves, the old mutation response/error and its follow-up statistics request do not overwrite the current screen state. The server mutation itself is not cancelled; a fresh focus load reconciles its persisted result.
 - The synchronous mutation lock is still released in `finally`, including when the response is stale, so a subsequent focused session cannot inherit a stuck lock.
 - This is a code change only; automated validation for the newest mobile commits has not yet been confirmed.
+
+
+## Tested request-generation guard — 2026-12-04
+
+- Added `apps/mobile/src/request-generation.ts` with small monotonic-token helpers to begin, validate and invalidate async screen requests.
+- Added `apps/mobile/src/request-generation.test.ts` covering overlapping requests, focus-loss invalidation and starting a fresh request after invalidation.
+- The vocabulary screen now uses the tested helper for list loads and for ignoring review/archive responses and follow-up statistics that belong to an obsolete screen generation.
+- Commits: `4b42bad177b863eb126deed54646eec2116e2c5a` (helper), `5a51d1bb0607bc5ca71c7d317ae392e9da66b73a` (unit tests), `725217167a834ac883217a9dad3f9bb4c02a1f0a` (screen integration).
+- Automated CI for these newest changes is still unconfirmed; do not mark green until branch-head mobile/API checks complete.
