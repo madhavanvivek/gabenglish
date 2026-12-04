@@ -58,9 +58,10 @@ export default function VocabularyScreen(){
  useFocusEffect(useCallback(()=>{void load();return ()=>{loadGeneration.current+=1;};},[load]));
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
   if(operationInFlight.current)return;
-  operationInFlight.current=true;setBusy(item.id);setError("");setNotice("");
+  operationInFlight.current=true;const generation=loadGeneration.current;setBusy(item.id);setError("");setNotice("");
   try{
    const result=await reviewLearnerVocabulary(item.id,rating);
+   if(generation!==loadGeneration.current)return;
    setItems(current=>current.filter(value=>value.id!==item.id));
    setReviewedInSession(current=>current+1);
    setMeaningRevealed(false);
@@ -68,15 +69,16 @@ export default function VocabularyScreen(){
    setPriorityById(current=>{const next={...current};delete next[item.id];return next;});
    setSavedItems(current=>current.map(value=>value.id===item.id?{...value,...result.item}:value));
    setNotice(`Saved. You'll see “${item.source_term}” again in ${result.review.next_interval_days} day(s).`);
-   void getLearnerVocabularyStats().then(value=>setStats(value.stats)).catch(()=>undefined);
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not save your review.");}
+   void getLearnerVocabularyStats().then(value=>{if(generation===loadGeneration.current)setStats(value.stats);}).catch(()=>undefined);
+  }catch(reason){if(generation===loadGeneration.current)setError(reason instanceof Error?reason.message:"Could not save your review.");}
   finally{operationInFlight.current=false;setBusy(null);}
  }
  async function archive(item:LearnerVocabularyItem){
   if(operationInFlight.current)return;
-  operationInFlight.current=true;setBusy(item.id);setError("");setNotice("");
+  operationInFlight.current=true;const generation=loadGeneration.current;setBusy(item.id);setError("");setNotice("");
   try{
    await archiveLearnerVocabulary(item.id);
+   if(generation!==loadGeneration.current)return;
    const wasDueInSession=items.some(value=>value.id===item.id);
    setSavedItems(current=>current.filter(value=>value.id!==item.id));
    setItems(current=>current.filter(value=>value.id!==item.id));
@@ -85,8 +87,8 @@ export default function VocabularyScreen(){
     if(currentDueItem?.id===item.id){setMeaningRevealed(false);setHintRevealed(false);}
    }
    setNotice(`“${item.source_term}” was removed from your active vocabulary.`);
-   void getLearnerVocabularyStats().then(value=>setStats(value.stats)).catch(()=>undefined);
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not archive this word.");}
+   void getLearnerVocabularyStats().then(value=>{if(generation===loadGeneration.current)setStats(value.stats);}).catch(()=>undefined);
+  }catch(reason){if(generation===loadGeneration.current)setError(reason instanceof Error?reason.message:"Could not archive this word.");}
   finally{operationInFlight.current=false;setBusy(null);}
  }
  const currentDueItem=items[0]??null;
