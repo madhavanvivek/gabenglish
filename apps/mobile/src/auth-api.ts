@@ -334,7 +334,7 @@ export type LearnerVocabularyEvidenceRecord={
 export async function getLearnerVocabularyEvidence(){
  return await authorized("/api/v1/vocabulary/evidence","GET") as {
   learning_direction:"ml_to_en"|"en_to_ml";
-  evidence_basis:"persisted_review_events_and_learner_authored_vocabulary_occurrences";
+  evidence_basis:"persisted_review_events_usage_events_and_model_generated_contextual_feedback";
   items:LearnerVocabularyEvidenceRecord[];
  };
 }
