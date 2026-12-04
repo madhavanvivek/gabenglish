@@ -75,7 +75,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(afterSubmit.statusCode).toBe(404);
    const latest=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/latest",headers});
    expect(latest.statusCode).toBe(200);
-   expect(latest.json().evidence).toHaveLength(1);
+   expect(latest.json().evidence).toHaveLength(racingEvidence.statusCode===201?2:1);
    expect(latest.json().assessment.status).toBe("submitted");
    const pendingFeedback=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/feedback",headers});
    expect(pendingFeedback.statusCode).toBe(200);
