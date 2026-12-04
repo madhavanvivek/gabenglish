@@ -141,7 +141,7 @@ describe("Gabroo chat-completions provider",()=>{
 
  it("keeps a conversational reply when the provider ignores structured JSON mode",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Nice try! Let's practise once more."}}]}),{status:200,headers:{"content-type":"application/json"}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Nice try! Let's practise once more."}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
   const result=await provider.reply({
    mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],
    signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
