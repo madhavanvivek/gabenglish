@@ -7,7 +7,7 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
-import {detectVocabularyUsage} from "./vocabulary-usage.js";
+import {buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
@@ -347,7 +347,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      history:[...history,{role:"user",content:parsedBody.data.message}],
      signal:controller.signal,
      curriculumContext,
-     teachingPolicy:buildGabrooTeachingPolicy({
+     teachingPolicy:(()=>{
+      const policy=buildGabrooTeachingPolicy({
       mode:snapshot!.mode,
       supportLanguage:snapshot!.support_language,
       learningDirection:snapshot!.learning_direction,
@@ -364,7 +365,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext,
       vocabularyRetentionContext
-     })
+      });
+      const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
+      policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches));
+      return policy;
+     })()
     }),
     timedOut
    ]);
