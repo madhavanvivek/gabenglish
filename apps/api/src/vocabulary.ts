@@ -84,13 +84,21 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
       SELECT COUNT(*) FILTER (WHERE status='active')::int AS active_items,
        COUNT(*) FILTER (WHERE status='active' AND due_at<=now())::int AS due_items
       FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2
+    ), learner_timezone AS (
+      SELECT COALESCE(
+       (SELECT tz.name FROM pg_timezone_names tz
+        JOIN user_profiles p ON p.timezone=tz.name
+        WHERE p.user_id=$1 LIMIT 1),
+       'UTC'
+      ) AS name
     ), review_stats AS (
       SELECT COUNT(*)::int AS reviewed_last_7_days,
        COUNT(*) FILTER (WHERE r.rating<>'again')::int AS positive_ratings_last_7_days,
        COUNT(*) FILTER (WHERE r.rating='again')::int AS again_ratings_last_7_days,
-       COUNT(DISTINCT (r.reviewed_at AT TIME ZONE 'UTC')::date)::int AS practice_days_last_7_days
+       COUNT(DISTINCT (r.reviewed_at AT TIME ZONE learner_timezone.name)::date)::int AS practice_days_last_7_days
       FROM learner_vocabulary_reviews r
       JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id
+      CROSS JOIN learner_timezone
       WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2
        AND r.reviewed_at>=now()-interval '7 days'
     )
