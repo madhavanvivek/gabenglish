@@ -90,6 +90,12 @@ The saved-word collection offers an adaptive practice action that fetches the pe
 
 The practice prompt still incorporates the learner's latest spaced-repetition rating and recall signal. The adaptive focus only shapes the conversational exercise; it does not modify ratings, vocabulary records, proficiency, or review scheduling. The ordinary practice link remains available when learners do not want the adaptive flow.
 
+## Multi-word conversational challenges
+
+From the saved-word collection, learners can select two or three active vocabulary items and start a multi-word Gabroo conversation challenge. Before launch, the app retrieves each selected word's transfer report and includes only recurring coaching dimensions as tentative guidance. The challenge prompt gives Gabroo the words and meanings, asks for one believable everyday role-play, and encourages the learner to use the words across separate turns rather than forcing them into one sentence.
+
+Gabroo is instructed to respond to meaning first, keep feedback separate for each target word, offer at most one concise correction for a word in a turn, and create a later conversational opening if a selected word has not yet appeared. The challenge is conversational practice, not a checklist, score, proficiency assessment, or automatic spaced-repetition update. Saved-word text is normalized and bounded before it is included in the prompt; no more than three words are sent.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
