@@ -4,6 +4,12 @@ CREATE FUNCTION enforce_stage_assessment_evidence_session_context()
 RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE session_activity text; session_owner uuid;
 BEGIN
+  IF NEW.source_type IN ('listening_task','guided_conversation','educator_observation') THEN
+    RAISE EXCEPTION 'Stage assessment evidence source is not supported by learner capture';
+  END IF;
+  IF NEW.source_type='lesson_exercise' AND NEW.response_mode<>'text' THEN
+    RAISE EXCEPTION 'Stage assessment evidence session context mismatch';
+  END IF;
   IF NEW.learning_session_id IS NULL THEN RETURN NEW; END IF;
   SELECT activity_type,user_id INTO session_activity,session_owner
     FROM speaking_sessions WHERE id=NEW.learning_session_id;
