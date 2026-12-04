@@ -16,7 +16,7 @@ const reviewSchema=z.object({
 function error(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
 }
-function validateForApproval(content:unknown){
+export function validateCurriculumVersionForApproval(content:unknown){
  const parsed=learnerLessonContentSchema.safeParse(content);
  if(!parsed.success)return {ok:false,reason:"The lesson content does not match the learner-safe lesson schema."};
  const exercises=(content as {blocks:Array<Record<string,unknown>>}).blocks.filter(block=>block.type==="exercise");
@@ -77,7 +77,7 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
     await client.query("ROLLBACK");return error(reply,request.id,409,"CURRICULUM_REVIEW_FINAL","This lesson version already has a final educator review. Create a new version to request another review.");
    }
    if(body.data.decision==="approved"){
-    const validation=validateForApproval(row.content);
+    const validation=validateCurriculumVersionForApproval(row.content);
     if(!validation.ok){await client.query("ROLLBACK");return error(reply,request.id,409,"CURRICULUM_CONTENT_NOT_READY",validation.reason);}
    }
    const saved=await client.query(
