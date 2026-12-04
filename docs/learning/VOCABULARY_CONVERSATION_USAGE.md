@@ -62,6 +62,14 @@ The learner-facing API exposes a per-word evidence projection at \`GET /api/v1/v
 
 The mobile saved-word cards display the review and detected-use evidence separately and disclose that contextual feedback is not yet stored as structured assessment evidence. The projection is derived from durable source events rather than copying them into a second mutable ledger, avoiding duplicate or contradictory evidence.
 
+## Structured contextual feedback persistence
+
+Migration \`0034_learner_vocabulary_feedback.sql\` adds one feedback record per saved vocabulary item and learner-authored message. For eligible \`sentence_attempt\` messages, the provider is asked for a JSON response containing the learner-facing reply plus separate \`meaning_fit\`, \`grammar\`, and \`context_naturalness\` dimensions. Each dimension is constrained to \`appropriate\`, \`needs_work\`, or \`unclear\`, with one bounded feedback note.
+
+The API validates the response shape, rejects malformed payloads, ignores vocabulary IDs that were not detected in the current learner message, and prevents duplicate records for the same vocabulary item/message. Persistence is in the same database transaction as the learner and assistant conversation messages. If the provider ignores structured mode or omits valid evaluations, the conversational reply is still saved and no feedback record is created.
+
+These records are **model-generated coaching feedback**, not independent assessment. Validation confirms schema and linkage only; it does not establish that the model's judgement is correct. The evidence endpoint exposes the latest dimensions and feedback note while keeping the source distinct from learner self-ratings and detected usage. Mastery remains \`not_assessed\`, and these records do not change proficiency or spaced-repetition scheduling.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
