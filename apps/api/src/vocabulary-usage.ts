@@ -12,7 +12,7 @@ function escapeRegex(value: string): string {
 }
 
 function countWords(value: string): number {
-  return value.match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
+  return value.match(/[\p{L}\p{M}\p{N}]+/gu)?.length ?? 0;
 }
 
 /**
@@ -27,7 +27,7 @@ export function detectVocabularyUsage(message: string, candidates: VocabularyUsa
   for (const candidate of candidates) {
     const term = candidate.targetTerm.normalize("NFKC").trim().replace(/\s+/gu, " ");
     if (!candidate.id || !term || seen.has(candidate.id)) continue;
-    const pattern = new RegExp("(^|[^\\p{L}\\p{N}])" + escapeRegex(term.toLocaleLowerCase("en")) + "($|[^\\p{L}\\p{N}])", "iu");
+    const pattern = new RegExp("(^|[^\\p{L}\\p{M}\\p{N}])" + escapeRegex(term.toLocaleLowerCase("en")) + "($|[^\\p{L}\\p{N}])", "iu");
     if (!pattern.test(normalizedMessage)) continue;
     seen.add(candidate.id);
     const termTokenCount = countWords(term);
