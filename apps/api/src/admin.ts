@@ -211,11 +211,16 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
   const rows=await pool.query(`SELECT a.id AS assessment_id,a.status,a.submitted_at,a.learner_confidence_confirmed_at,a.learner_reflection,
     count(e.id)::int AS evidence_count,
     count(e.id) FILTER (WHERE e.review_status='pending')::int AS pending_count,
-    count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count
+    count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count,
+    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending')) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
    FROM learner_stage_assessments a LEFT JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
    WHERE a.status IN ('submitted','under_educator_review') AND a.final_decision IS NULL
    GROUP BY a.id ORDER BY a.submitted_at ASC,a.id ASC LIMIT 100`);
-  return {items:rows.rows};
+  return {items:rows.rows.map((item:any)=>{
+   const evaluation=evaluateStageOneAssessment({evidence:item.evidence.map((sample:any)=>({domain:sample.domain,sampleId:sample.sample_id,sessionId:sample.session_id??"",score:Number(sample.score),educatorReviewed:Boolean(sample.educator_reviewed)&&sample.score!==null})),learnerConfidenceConfirmed:item.learner_confidence_confirmed_at!==null});
+   const {evidence,...safeItem}=item;
+   return {...safeItem,evaluation_status:evaluation.status,domain_results:evaluation.domainResults};
+  })};
  });
  app.patch("/api/v1/admin/educator/stage-one/evidence/:evidenceId",async(request,reply)=>{
   const educator=await authenticateAdmin(request,pool,secret);
