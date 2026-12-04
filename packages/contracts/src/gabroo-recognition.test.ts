@@ -119,6 +119,15 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
   expect(gabrooReviewedTranscriptSchema.safeParse({...confirmed,extra:"provider metadata"}).success).toBe(false);
  });
 
+ it("accepts a valid short-lived voice receipt identifier in the recognition response",()=>{
+  const parsed=gabrooRecognitionResponseSchema.safeParse({transcript,review_required:true,request_id:"request-1",receipt_id:"323e4567-e89b-42d3-a456-426614174000"});
+  expect(parsed.success).toBe(true);
+ });
+ it("rejects a malformed voice receipt identifier",()=>{
+  const parsed=gabrooRecognitionResponseSchema.safeParse({transcript,review_required:true,request_id:"request-1",receipt_id:"not-a-uuid"});
+  expect(parsed.success).toBe(false);
+ });
+
  it("derives the edited flag from the learner-reviewed text",()=>{
   const unchanged=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:transcript.text,confirmed:true});
   expect(unchanged).toEqual({text:transcript.text,languageDetected:"mixed",edited:false,confirmed:true});
