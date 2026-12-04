@@ -70,6 +70,12 @@ The API validates the response shape, rejects malformed payloads, ignores vocabu
 
 These records are **model-generated coaching feedback**, not independent assessment. Validation confirms schema and linkage only; it does not establish that the model's judgement is correct. The evidence endpoint exposes the latest dimensions and feedback note while keeping the source distinct from learner self-ratings and detected usage. Mastery remains \`not_assessed\`, and these records do not change proficiency or spaced-repetition scheduling.
 
+## Per-word learning timeline
+
+The authenticated \`GET /api/v1/vocabulary/:id/history\` endpoint returns up to the latest 50 events for an active vocabulary item owned by the learner. It combines review ratings, detected chat mentions/sentence-context attempts, and structured Gabroo feedback in timestamp order. The route first verifies item ownership, learning direction, and active status; each event query is then scoped to that learner and item.
+
+The mobile vocabulary collection exposes this as an on-demand timeline. Events remain explicitly labelled by source: self-ratings are learner reports, usage events are text-detection signals, and contextual feedback is model-generated. The timeline does not collapse these sources into a score, infer mastery, or alter spaced repetition.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
