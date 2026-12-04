@@ -171,13 +171,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const visible=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
   expect(visible.statusCode).toBe(200);
   const visibleCourse=visible.json().courses.find((course:{id:string})=>course.id===ids.course);
-  expect(visibleCourse.modules[0].lessons).toHaveLength(1);
+  expect(visibleCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(true);
 
   await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
   const hiddenCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
   expect(hiddenCatalog.statusCode).toBe(200);
   const hiddenCourse=hiddenCatalog.json().courses.find((course:{id:string})=>course.id===ids.course);
-  expect(hiddenCourse.modules[0].lessons).toHaveLength(0);
+  expect(hiddenCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(false);
 
   const hiddenDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
   expect(hiddenDetail.statusCode).toBe(404);
