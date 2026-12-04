@@ -8,6 +8,7 @@ import {
   isCourseForLearningDirection,
   filterVocabularyItems,
   getGabrooCompanionCopy,
+  getGabrooConversationStarterCopy,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -49,6 +50,23 @@ describe("Gabroo direction-aware companion copy", () => {
     expect(getGabrooCompanionCopy("en_to_ml")).toEqual({
       subtitle: "Your everyday Malayalam companion",
       unavailableTitle: "Your Malayalam companion awaits",
+    });
+  });
+});
+
+
+describe("Gabroo direction-aware conversation starter", () => {
+  it("guides Malayalam-speaking learners into English practice", () => {
+    expect(getGabrooConversationStarterCopy("ml_to_en")).toEqual({
+      message: "Let's practise English together. Start in Malayalam or English, and I'll help you build a natural English reply.",
+      placeholder: "Write in Malayalam or English…",
+    });
+  });
+
+  it("guides English-speaking learners into Malayalam practice", () => {
+    expect(getGabrooConversationStarterCopy("en_to_ml")).toEqual({
+      message: "Let's practise Malayalam together. Start in English or Malayalam, and I'll help you build a natural Malayalam reply.",
+      placeholder: "Write in English or Malayalam…",
     });
   });
 });
