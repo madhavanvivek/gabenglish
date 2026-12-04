@@ -32,6 +32,13 @@ Gabenglish records a lightweight practice signal when a learner-authored Gabroo 
 - Recent use in the current conversation takes priority over cross-conversation history, so a just-practised word is not prompted again merely because older history also exists.
 - This history never establishes correctness, retention, or mastery. It does not change review scheduling, proficiency level, or vocabulary status.
 
+## Graduated vocabulary transfer prompts
+
+- For a saved word with prior detected use but no earlier sentence-context attempt, Gabroo can invite the learner to create an original short sentence rather than repeat a definition.
+- If sentence-context attempts exist in prior conversations, Gabroo can ask for a new personal or everyday context and use the learner's actual response to judge whether the meaning and phrasing fit.
+- When the usage history spans at least two earlier conversations and contains at least three sentence-context attempts, Gabroo can offer a more demanding transfer opportunity, such as a genuinely different situation or a contrast with a related expression.
+- These thresholds select a teaching prompt only. They are not mastery thresholds, learner scores, or evidence that previous uses were correct. Any judgement about the current attempt must come from the learner's actual response and remain separate from spaced repetition.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
