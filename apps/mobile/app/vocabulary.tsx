@@ -222,7 +222,7 @@ export default function VocabularyScreen(){
 
      {(historyById[item.id]??[]).length===0&&historyLoadingId!==item.id?<Text style={s.guidanceBody}>No learning events recorded for this word yet.</Text>:null}
      {(historyById[item.id]??[]).map(event=><View key={event.id} style={s.timelineEvent}>
-      <Text style={s.timelineTitle}>{event.type==="self_rating"?"Review · "+event.rating:event.type==="detected_usage"?"Chat use · "+(event.usage_kind==="sentence_attempt"?"sentence attempt":"mention"):"Gabroo feedback"}</Text>
+      <Text style={s.timelineTitle}>{event.type==="self_rating"?"Review · "+event.rating:event.type==="detected_usage"?"Chat use · "+(event.usage_kind==="sentence_attempt"?"sentence attempt":"mention"):event.type==="challenge_selection"?"Multi-word challenge selected":"Gabroo feedback"}</Text>
       <Text style={s.timelineDate}>{new Date(event.occurred_at).toLocaleString()}</Text>
       {event.dimensions?<Text style={s.guidanceBody}>Meaning: {event.dimensions.meaning_fit} · Grammar: {event.dimensions.grammar} · Context: {event.dimensions.context_naturalness}</Text>:null}
       {event.feedback?<Text style={s.body}>{event.feedback}</Text>:null}
