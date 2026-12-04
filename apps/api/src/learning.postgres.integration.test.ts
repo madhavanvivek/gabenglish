@@ -151,7 +151,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
-   [ids.focusVersion2,{
+   [ids.focusVersion2,ids.focusLesson,{
     schema_version:1,
     blocks:[{type:"exercise",id:"stale-grammar",instruction:"Old version only",prompt:"Old prompt",response_type:"text",accepted_answers:["Old"],incorrect_feedback_category:"grammar"}]
    }]
