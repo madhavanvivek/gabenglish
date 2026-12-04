@@ -277,3 +277,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Added a regression test that aborts from within task creation and asserts `uploadAsync()` and `cancelAsync()` are both never called for the idle task.
 - CI #4385 passed on code commit `d277baaddce4c858ec0717dca7dcb49c275f3af2`; CI #4386 passed on exact test/code head `ca962fc3157abd9b53380885233256b4eca7b706`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283236515. Both API and mobile jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
 - Latest code head: `ca962fc3157abd9b53380885233256b4eca7b706`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no provider selection, paid usage or production deployment was authorized.
+
+## Follow-up checkpoint — 2026-12-04 interruption cleanup ordering
+
+- A further lifecycle review found a race: background/blur cleanup could delete the local audio file immediately after aborting the native upload, before the upload task had settled. This could race native file reads and could also leave the voice UI busy after returning to the foreground.
+- `apps/mobile/app/gabroo.tsx` now retains the active AbortController reference after requesting cancellation. App-background and screen-blur cleanup leave the recording URI in place while the upload is active; the upload rejection path performs the final local discard after the native task has settled. The upload controller is cleared by its own `finally` block.
+- The voice UI prevents a second transcription while an old upload is still settling and restores the busy state when the screen is focused again. A cancelled upload's temporary audio is still discarded; it is not silently retained or submitted.
+- CI #4392 passed on exact code head `50556f18798eb44b963916282e95fdb1a35000d2`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283661454. Both API and mobile jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Earlier intermediate CI runs during this iteration failed on a duplicate local variable introduced while wiring cleanup state; the duplicate was removed, and #4392 validates the corrected head.
+- Latest verified code head: `50556f18798eb44b963916282e95fdb1a35000d2`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not validate Android's native cancellation behavior, microphone permission prompts, real Malayalam speech, or device interruption/recovery.
+- No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
