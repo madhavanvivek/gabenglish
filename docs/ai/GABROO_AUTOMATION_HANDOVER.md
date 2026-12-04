@@ -567,3 +567,35 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - No merge, deployment, paid provider call, curriculum publication or voice/provider approval was performed.
 
 - Test-fixture refinement: the integration assertion now compares the practice-day count before and after adding its two same-local-day reviews, avoiding interference from other review fixtures in the shared isolated learner scenario.
+
+
+## Automation continuation — 2026-12-04 night
+
+### Repository state freshly inspected
+- Default branch `main` recent commit tip: `779dc743f8210dc95793c9494cf07375f5e8a5b8` — “Extract bounded voice receipt retention cleanup” (2026-12-04 11:58:18 UTC). Immediately preceding observed main commits: `d1a7c05814d168cad62f713b745e50ba151237e3` restoring the existing admin console, `8357314bad14d483780fcaa52f4b4b25f7310e28` removing an unintended admin-console file, and `8d36e97bbe4cf84086723c29e1c82f888f1e4d11` adding the educator Stage 1 review console.
+- Branch search returned 100 branches and a continuation cursor; branch enumeration remains incomplete.
+- PR #142 is open/draft/unmerged at head `0042f558f34cf9731958aaa281b63f6805893a90`, base `foundation/gabroo-postgres-learning-integration` at `e633e7019e6bc58f51673ab979bb3879ed5a9516`. It has 421 commits / 63 changed files. No submitted reviews or requested reviewers.
+- PR #143 is open/draft/unmerged at head `722706b8b2ece1d95e19972bb5564c5b5bcdc227`, based on PR #142 at `0042f558f34cf9731958aaa281b63f6805893a90`. It has 392 commits / 72 changed files. No submitted reviews, requested reviewers or inline review threads.
+- PR #143 exact-head workflow run `47335573021` completed successfully on `722706b8b2ece1d95e19972bb5564c5b5bcdc227`. Mobile job passed typecheck, unit tests and Android production-bundle export smoke test. API job passed curriculum seed validation, API typecheck/tests, contracts typecheck/tests. This does not constitute device acceptance.
+- Main's latest commit `779dc743f8210dc95793c9494cf07375f5e8a5b8` had no workflow run returned by the queried push event. PR #142 head `0042f558f34cf9731958aaa281b63f6805893a90` had no run returned in the queried event scope. Do not infer CI status for either from PR #143's successful run.
+
+### Vertical-slice implementation inspected
+- PR #142's existing learner/Gabroo work includes learner-owned vocabulary review, bounded spaced-review context, adaptive daily prompts, lesson/exercise handoff and provider-boundary safeguards. The prior full CI result on `2fb4fea881158c2612e7f4a1c5cbefef9aed0b7c` (run `47105824650`) is an earlier SHA, not the current #142 head.
+- PR #143 adds the educator-facing Stage 1 evidence queue and final-decision queue to the existing admin console. Educators land on review; subscription, sessions and audit tabs are hidden unless the account has the superadmin role. Server routes separately authenticate and require educator/superadmin roles.
+- Evidence review requires an integer rubric score and records an allow-listed review outcome and optional feedback. Final decision handling locks the assessment row, rejects already-decided assessments, rejects pending evidence, and only permits Stage 1 completion when the assessment evaluator reports readiness. It records a redacted audit event and explicitly returns `stage_progression: not_advanced`; Stage 2 is not unlocked.
+- PR #143 changed files include admin console UI, admin API routes, route tests, Stage 1 assessment integration tests, and supporting migrations/contracts. The current exact-head CI run validates this PR branch.
+- No new code defect was established by this inspection; do not create a speculative patch or another stacked PR merely to produce activity.
+
+### Durable handover location
+- The handover file is present on `feature/stage-one-educator-console` (PR #143 branch), blob SHA before this update: `a3348f874a6cf9131df7ca690dfa485ca93ce837`.
+- Fetches from `main` and the vocabulary-review branch returned 404 for this path; maintain continuity on the existing educator-console branch unless the stack is deliberately reorganized after review. This update appends the current repository/PR/CI snapshot without rewriting prior history.
+
+### Blockers / approvals
+- Physical Android device/emulator acceptance is still outstanding; CI bundle export is not device acceptance.
+- Beginner teaching pack remains draft pending English educator, fluent Kerala Malayalam editor and learning-design review. Do not publish it before approval.
+- AI provider, paid API/service usage and voice selection/approval remain explicit user decisions. Provider-independent architecture remains required.
+- PR review/merge and production deployment remain explicit authorization gates. No merge/deployment, paid calls, provider selection or voice approval occurred in this run.
+- PR #143 is a very large stacked branch based on PR #142. Keep it draft; do not merge either PR automatically or add unrelated scope.
+
+### Single next implementation step
+- Run the existing learner-to-Gabroo flow on a real Android device/emulator and capture reproducible acceptance results for Malayalam rendering, lesson/exercise handoff, revision attempt ownership, answer-key secrecy, and audio interruption/network recovery. Fix only a concrete reproducible failure with a focused regression test; do not treat Android bundle export as device acceptance.
