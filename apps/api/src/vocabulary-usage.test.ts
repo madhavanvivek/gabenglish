@@ -124,7 +124,7 @@ describe("buildVocabularyUsageCoaching", () => {
     }]);
     expect(guidance).toHaveLength(1);
     expect(guidance[0]).toContain("prior exposure, never as proof of mastery or correctness");
-    expect(guidance[0]).toContain("a more personal context");
+    expect(guidance[0]).toContain("different personal or everyday context");
     expect(guidance[0]).toContain("Do not restart a basic introduction automatically");
   });
   it("raises the transfer challenge after repeated sentence-context attempts across conversations", () => {
