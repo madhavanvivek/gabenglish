@@ -40,24 +40,42 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
   app.post("/api/v1/stage-one/assessments",async(request,reply)=>{
     const learner=await authenticateLearner(request,pool,config);
     if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with a verified account to start your checkpoint.");
-    const previous=await pool.query<{id:string;status:string;final_decision:string|null}>(
-      "SELECT id,status,final_decision FROM learner_stage_assessments WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1",
-      [learner.id]
-    );
-    if(previous.rows[0]){
-      const prior=previous.rows[0];
-      if(prior.status==="in_progress"||prior.status==="submitted"||prior.status==="under_educator_review")
-        return failure(reply,request.id,409,"CHECKPOINT_ALREADY_ACTIVE","Finish your current checkpoint and wait for educator review before starting another.");
-      if(prior.final_decision==="more_practice_required")
-        return failure(reply,request.id,409,"TARGETED_REASSESSMENT_REQUIRED","Use the targeted practice checkpoint created from your educator's feedback.");
-      if(prior.final_decision==="stage_1_completed"||prior.final_decision==="deferred")
-        return failure(reply,request.id,409,"STAGE_ONE_DECISION_RECORDED","Your latest Stage 1 checkpoint already has a final educator decision.");
-    }
-    const result=await pool.query<{id:string;status:string;created_at:Date}>(
-      "INSERT INTO learner_stage_assessments(id,user_id,learning_direction,stage_number) VALUES($1,$2,'ml_to_en',1) RETURNING id,status,created_at",
-      [randomUUID(),learner.id]
-    );
-    return reply.code(201).send({assessment:result.rows[0],learning_direction:"ml_to_en",stage:1,progression_decision:"not_made"});
+    const client=await pool.connect();
+    try{
+      await client.query("BEGIN");
+      // Serialize checkpoint creation for one learner; otherwise two first-time requests can both pass the active check.
+      const owner=await client.query<{id:string}>("SELECT id FROM users WHERE id=$1 FOR UPDATE",[learner.id]);
+      if(!owner.rows[0]){
+        await client.query("ROLLBACK");
+        return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with a verified account to start your checkpoint.");
+      }
+      const previous=await client.query<{id:string;status:string;final_decision:string|null}>(
+        "SELECT id,status,final_decision FROM learner_stage_assessments WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1",
+        [learner.id]
+      );
+      if(previous.rows[0]){
+        const prior=previous.rows[0];
+        if(prior.status==="in_progress"||prior.status==="submitted"||prior.status==="under_educator_review"){
+          await client.query("ROLLBACK");
+          return failure(reply,request.id,409,"CHECKPOINT_ALREADY_ACTIVE","Finish your current checkpoint and wait for educator review before starting another.");
+        }
+        if(prior.final_decision==="more_practice_required"){
+          await client.query("ROLLBACK");
+          return failure(reply,request.id,409,"TARGETED_REASSESSMENT_REQUIRED","Use the targeted practice checkpoint created from your educator's feedback.");
+        }
+        if(prior.final_decision==="stage_1_completed"||prior.final_decision==="deferred"){
+          await client.query("ROLLBACK");
+          return failure(reply,request.id,409,"STAGE_ONE_DECISION_RECORDED","Your latest Stage 1 checkpoint already has a final educator decision.");
+        }
+      }
+      const result=await client.query<{id:string;status:string;created_at:Date}>(
+        "INSERT INTO learner_stage_assessments(id,user_id,learning_direction,stage_number) VALUES($1,$2,'ml_to_en',1) RETURNING id,status,created_at",
+        [randomUUID(),learner.id]
+      );
+      await client.query("COMMIT");
+      return reply.code(201).send({assessment:result.rows[0],learning_direction:"ml_to_en",stage:1,progression_decision:"not_made"});
+    }catch(error){await client.query("ROLLBACK");throw error;}
+    finally{client.release();}
   });
 
   app.get("/api/v1/stage-one/assessments/latest",async(request,reply)=>{
