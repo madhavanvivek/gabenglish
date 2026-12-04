@@ -2,6 +2,31 @@ import type {AppConfig} from "./config.js";
 import type {GabrooConversationProvider} from "./gabroo-conversations.js";
 
 type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
+const MAX_PROVIDER_RESPONSE_BYTES=256_000;
+
+async function readProviderJson(response:Response):Promise<unknown>{
+ const reader=response.body?.getReader();
+ if(!reader)throw new Error("Gabroo provider returned invalid JSON");
+ const decoder=new TextDecoder();
+ let size=0;
+ let body="";
+ try{
+  while(true){
+   const chunk=await reader.read();
+   if(chunk.done)break;
+   size+=chunk.value.byteLength;
+   if(size>MAX_PROVIDER_RESPONSE_BYTES){
+    await reader.cancel().catch(()=>undefined);
+    throw new Error("Gabroo provider response was too large");
+   }
+   body+=decoder.decode(chunk.value,{stream:true});
+  }
+  body+=decoder.decode();
+ }finally{
+  reader.releaseLock();
+ }
+ try{return JSON.parse(body) as unknown;}catch{throw new Error("Gabroo provider returned invalid JSON");}
+}
 
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const curriculum=input.curriculumContext.map(item=>({
