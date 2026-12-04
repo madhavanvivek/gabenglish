@@ -29,7 +29,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  const ids={
   user:randomUUID(),session:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
   payment:randomUUID(),stage:randomUUID(),course:randomUUID(),module:randomUUID(),
-  lesson:randomUUID(),version:randomUUID(),version2:randomUUID(),gabrooLesson:randomUUID(),gabrooVersion:randomUUID(),focusLesson:randomUUID(),focusVersion:randomUUID()
+  lesson:randomUUID(),version:randomUUID(),version2:randomUUID(),gabrooLesson:randomUUID(),gabrooVersion:randomUUID(),focusLesson:randomUUID(),focusVersion:randomUUID(),focusVersion2:randomUUID()
  };
  const suffix=randomUUID();
  const config=loadConfig({
@@ -149,6 +149,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     ]
    }]
   );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ids.focusVersion2,{
+    schema_version:1,
+    blocks:[{type:"exercise",id:"stale-grammar",instruction:"Old version only",prompt:"Old prompt",response_type:"text",accepted_answers:["Old"],incorrect_feedback_category:"grammar"}]
+   }]
+  );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.focusLesson,ids.focusVersion]);
   app=await buildApp(config,async()=>true,pool,undefined,gabrooProvider);
  },30000);
@@ -208,6 +215,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-revision',$5,false,'Try another example.',now()-interval '2 minutes')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE REVISION ANSWER"]
   );
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','stale-grammar',$5,false,'Old published version attempt')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion2,"PRIVATE STALE VERSION ANSWER"]
+  );
   const created=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations",headers,
    payload:{mode:"topic_practice",current_lesson_id:ids.focusLesson,current_exercise_id:"grammar-original"}
@@ -232,6 +243,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(providerPayload).not.toContain("PRIVATE RESOLVED WRONG ANSWER");
   expect(providerPayload).not.toContain("PRIVATE RESOLVED CORRECT ANSWER");
   expect(providerPayload).not.toContain("PRIVATE REVISION ANSWER");
+  expect(providerPayload).not.toContain("PRIVATE STALE VERSION ANSWER");
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 
