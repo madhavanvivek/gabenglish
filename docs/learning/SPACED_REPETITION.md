@@ -2,18 +2,26 @@
 
 ## Purpose
 
-Gabenglish should help learners remember words and sentence patterns through short, timely retrieval sessions. This policy is the scheduling foundation; it does not itself persist cards or expose a learner API.
+Gabenglish helps learners remember words and sentence patterns through short, timely retrieval sessions. The API now uses one deterministic scheduling policy for saved vocabulary reviews.
 
 ## Review grades
 
 | Grade | Meaning | Next review |
 |---|---|---|
-| 0 | Incorrect / could not recall | 10 minutes |
-| 1 | Difficult recall | 1 day |
-| 2 | Correct recall | 1, 3, then progressively spaced days |
-| 3 | Easy recall | 2, 5, then progressively spaced days |
+| 0 — Again | Incorrect / could not recall | 10 minutes |
+| 1 — Hard | Difficult recall | 1 day |
+| 2 — Good | Correct recall | 1, 3, then progressively spaced days |
+| 3 — Easy | Easy recall | 2, 5, then progressively spaced days |
 
-The successful-recall interval is multiplied by 2.2 for grade 2 or 2.8 for grade 3. Intervals are capped at 60 and 90 days respectively. Incorrect and difficult answers reset the successful-recall streak.
+The successful-recall interval is multiplied by 2.2 for Good or 2.8 for Easy. Intervals are capped at 60 and 90 days respectively. Again and Hard reset the successful-recall streak. Ease-factor and lapse history remain stored for learner analytics and continuity.
+
+## API integration
+
+- `POST /api/v1/vocabulary/:id/review` maps the learner's Again / Hard / Good / Easy rating to the shared scheduler.
+- The vocabulary item update and review-history insert run in one database transaction.
+- The due timestamp is calculated from the database review timestamp and persisted with the next interval.
+- `GET /api/v1/vocabulary/review` returns due saved items; `GET /api/v1/vocabulary/review/priority` provides coaching priority based on learner ratings and review timing.
+- `GET /api/v1/vocabulary/stats` and `GET /api/v1/vocabulary/retention` provide review activity and cautious recall signals.
 
 ## Learner experience rules
 
@@ -22,8 +30,9 @@ The successful-recall interval is multiplied by 2.2 for grade 2 or 2.8 for grade
 - Ask the learner to produce the English word or phrase before revealing the answer.
 - Treat a wrong answer as a learning opportunity; do not use punitive language.
 - Allow the learner to hear a reviewed pronunciation model when audio is available.
+- Retention signals are based on learner self-ratings and review timing; they are not proof of mastery.
 - Never infer a learner's CEFR level or promote a learner to another stage from review volume.
 
-## Implementation boundary
+## Remaining work
 
-The scheduler is a deterministic, pure function with unit tests. A later integration must persist per-learner, per-card review state, use server timestamps, make attempts idempotent where appropriate, and expose a due-review API before the mobile app can present a real review queue. No production scheduling or persistence is claimed by this change.
+The API persistence and scheduling path are implemented. The next integration is the Android learner experience: due-review queue, reveal/answer interaction, rating controls, progress feedback, and Gabroo coaching. End-to-end device testing is still required before release.
