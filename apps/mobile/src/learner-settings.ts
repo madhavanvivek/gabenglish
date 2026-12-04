@@ -17,6 +17,13 @@ export function adjustGabrooSpeechRate(current: number, delta: number): number {
 
 export type GabenglishLearningDirection = "ml_to_en" | "en_to_ml";
 
+/** Direction-aware labels for Gabroo entry points and account states. */
+export function getGabrooCompanionCopy(direction: GabenglishLearningDirection): { subtitle: string; unavailableTitle: string } {
+  return direction === "en_to_ml"
+    ? { subtitle: "Your everyday Malayalam companion", unavailableTitle: "Your Malayalam companion awaits" }
+    : { subtitle: "Your everyday English companion", unavailableTitle: "Your English companion awaits" };
+}
+
 /** Preserve the established English-learning default for older or incomplete profiles. */
 export function resolveLearningDirection(value: unknown): GabenglishLearningDirection {
   return value === "en_to_ml" ? "en_to_ml" : "ml_to_en";
