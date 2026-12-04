@@ -458,7 +458,7 @@ describe("API foundation",()=>{
    expect(response.statusCode).toBe(200);
    expect(response.json()).toMatchObject({item:{id:"00000000-0000-4000-8000-000000000099",interval_days:6,repetitions:2},review:{rating:"good",next_interval_days:3}});
    expect(clientQueries.map(query=>query.sql.split(" ")[0])).toEqual(["BEGIN","SELECT","UPDATE","INSERT","COMMIT"]);
-   expect(clientQueries[3]?.values).toEqual(["00000000-0000-4000-8000-000000000099",learnerId,"good",1,6]);
+   expect(clientQueries[3]?.values).toEqual(["00000000-0000-4000-8000-000000000099",learnerId,"good",1,3]);
   }finally{await app.close();}
  });
 
