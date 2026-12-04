@@ -57,7 +57,11 @@ describe("Gabroo voice session state machine",()=>{
   for(const state of active){
    expect(transitionGabrooVoiceSession(state,{type:"interrupt"})).toBe("interrupted");
   }
-  expect(transitionGabrooVoiceSession("interrupted",{type:"resume"})).toBe("requesting_permission");
+  let resumed=transitionGabrooVoiceSession("interrupted",{type:"resume"});
+  expect(resumed).toBe("requesting_permission");
+  resumed=transitionGabrooVoiceSession(resumed,{type:"permission_granted"});
+  expect(resumed).toBe("ready");
+  expect(transitionGabrooVoiceSession(resumed,{type:"begin_capture"})).toBe("listening");
  });
 
  it("allows recovery through reset from ready, interrupted or error states",()=>{
