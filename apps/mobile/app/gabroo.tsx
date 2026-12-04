@@ -320,8 +320,12 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current){
+   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
+     setTranscriptionRecording(false);
+     setSpeechNotice("Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.");
+    }
     return;
    }
    transcriptionUriRef.current=savedUri;
