@@ -35,8 +35,6 @@ describe("createVocabularyPracticePrompt", () => {
     expect(prompt.length).toBeLessThan(700);
     expect(prompt).not.toContain("   ");
   });
-});
-
 
   it("adapts to recurring grammar feedback without treating it as a confirmed weakness", () => {
     const prompt = createVocabularyPracticePrompt({
@@ -72,3 +70,4 @@ describe("createVocabularyPracticePrompt", () => {
     expect(prompt).toContain("choosing the intended meaning");
     expect(prompt).not.toContain("choosing a natural situation");
   });
+});
