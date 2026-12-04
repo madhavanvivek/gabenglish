@@ -178,3 +178,20 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue from exact branch head `274d1a76418fdf8fd3e2592a50ddc53f63fc39d7`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 due-vocabulary sample completeness
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `666fedce878cf842f912f6239322afbc42cfbd45` increases the bounded due-vocabulary candidate query from five to 25 so duplicate candidates do not consume the entire pre-sanitization sample.
+- Commit `02a54112d7cc95db761b00f2532da46b7cc32872` expands the teaching-policy regression test to include multiple repeated pairs before later unique terms. The policy still returns at most five normalized, unique pairs.
+- CI #4365 passed for the retrieval-query change: [#4365](https://github.com/madhavanvivek/gabenglish/actions/runs/47280744479). CI #4366 passed for the regression-test change: [#4366](https://github.com/madhavanvivek/gabenglish/actions/runs/47280789696). Both API and mobile jobs passed on each run.
+- The candidate query remains bounded at 25 rows; policy normalization, filtering, deduplication and the five-word context cap remain the final guardrails.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `02a54112d7cc95db761b00f2532da46b7cc32872`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
