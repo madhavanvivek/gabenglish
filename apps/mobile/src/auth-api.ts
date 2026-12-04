@@ -233,6 +233,12 @@ export type LatestStageOneCheckpoint={
 export async function getLatestStageOneCheckpoint(){
  return await authorized("/api/v1/stage-one/assessments/latest","GET") as LatestStageOneCheckpoint;
 }
+export async function startStageOneAssessment(){
+ return await authorized("/api/v1/stage-one/assessments","POST",{}) as {assessment:{id:string;status:"in_progress";created_at:string};learning_direction:"ml_to_en";stage:1;progression_decision:"not_made"};
+}
+export async function submitStageOneAssessment(assessmentId:string,input:{learner_confidence_confirmed:true;learner_reflection?:string}){
+ return await authorized("/api/v1/stage-one/assessments/"+encodeURIComponent(assessmentId)+"/submit","POST",input) as {assessment:{id:string;status:"submitted";submitted_at:string};progression_decision:"not_made";message:string};
+}
 
 export type StageOneReassessment={
  assessment:{id:string;status:"in_progress"|"submitted"|"under_educator_review"|"reviewed"|"closed";created_at:string};
