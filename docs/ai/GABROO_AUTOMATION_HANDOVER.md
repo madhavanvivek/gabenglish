@@ -556,3 +556,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Check GitHub Actions for exact head `476ea74fde3ff6bd658e05adcc92976722c96b22`; fix any failure and record the exact run. Then continue with the physical Android acceptance gate rather than adding another disconnected feature.
+
+
+## Automation continuation — 2026-12-04 learner-local vocabulary practice days
+
+- Corrected the learner vocabulary statistics query so distinct practice days are calculated in the learner's saved profile timezone rather than hard-coded UTC. The query resolves the stored timezone through PostgreSQL's `pg_timezone_names` catalogue and safely falls back to UTC if the profile timezone is missing or invalid.
+- Added PostgreSQL integration coverage with two reviews on the same Asia/Kolkata calendar day but on different UTC dates. The fixture uses a prior local date to avoid depending on the test runner's wall-clock hour and remain inside the rolling seven-day window.
+- Implementation commit: `36c0ef91fe44ecc8f109664a83328e2daecef69d`; integration test commits: `386c972d428fab4fd25d8cbd8ad7427635154020`, `5f4e77d5848ffeab6d316c523d5b6535ba10e06c`.
+- This is an additive correction to the existing statistics response; review scheduling and learner ratings are unchanged. Exact-head CI must pass before this change is called verified.
+- No merge, deployment, paid provider call, curriculum publication or voice/provider approval was performed.
