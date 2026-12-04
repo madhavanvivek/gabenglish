@@ -1,6 +1,6 @@
 # Stage 1 curriculum seed import and educator review
 
-The Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. Its records are draft editorial source material, not published curriculum.
+The Stage 1 Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. It now contains 10 lessons and 30 guided exercises: introductions, daily routines, needs and wants, simple questions, polite requests, food and drinks, shopping and prices, asking directions, family and people, and yesterday/past actions. All records are draft editorial source material, not published curriculum.
 
 ## Import into a development database
 
