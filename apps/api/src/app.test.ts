@@ -527,6 +527,10 @@ describe("API foundation",()=>{
    if(sql.includes("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId}]};
    if(sql.includes("SELECT id FROM learner_vocabulary_items WHERE id=ANY"))return {rows:wordIds.map((id,index)=>({id,source_term:index===0?"സന്തോഷം":"beautiful",target_term:index===0?"happiness":"സുന്ദരം"}))};
    if(sql.includes("SELECT vocabulary_item_id FROM learner_vocabulary_challenge_items"))return {rows:[]};
+   if(sql.includes("WITH recent_sessions AS"))return {rows:[
+    {conversation_id:conversationId,started_at:new Date("2026-12-04T11:00:00.000Z"),updated_at:new Date("2026-12-04T12:00:00.000Z"),vocabulary_item_id:wordIds[0],source_term:"സന്തോഷം",target_term:"happiness",detected_use_count:2,sentence_attempt_count:1,feedback_count:1,latest_meaning_fit:"appropriate",latest_grammar:"needs_work",latest_context_naturalness:"unclear",latest_feedback:"Try the past tense.",last_used_at:new Date("2026-12-04T11:55:00.000Z")},
+    {conversation_id:conversationId,started_at:new Date("2026-12-04T11:00:00.000Z"),updated_at:new Date("2026-12-04T12:00:00.000Z"),vocabulary_item_id:wordIds[1],source_term:"beautiful",target_term:"സുന്ദരം",detected_use_count:0,sentence_attempt_count:0,feedback_count:0,latest_meaning_fit:null,latest_grammar:null,latest_context_naturalness:null,latest_feedback:null,last_used_at:null}
+   ]};
    if(sql.includes("WITH selected AS"))return {rows:[
     {id:wordIds[0],source_term:"സന്തോഷം",target_term:"happiness",detected_use_count:2,mention_count:1,sentence_attempt_count:1,feedback_count:1,latest_meaning_fit:"appropriate",latest_grammar:"needs_work",latest_context_naturalness:"unclear",latest_feedback:"Try the past tense.",last_used_at:new Date("2026-12-04T12:00:00.000Z")},
     {id:wordIds[1],source_term:"beautiful",target_term:"സുന്ദരം",detected_use_count:0,mention_count:0,sentence_attempt_count:0,feedback_count:0,latest_meaning_fit:null,latest_grammar:null,latest_context_naturalness:null,latest_feedback:null,last_used_at:null}
@@ -556,6 +560,13 @@ describe("API foundation",()=>{
      {vocabulary_item_id:wordIds[1],status:"not_yet_detected",detected_use_count:0}
     ]
    });
+   const history=await app.inject({method:"GET",url:"/api/v1/vocabulary/challenge-history",headers});
+   expect(history.statusCode).toBe(200);
+   expect(history.json().sessions).toMatchObject([{
+    conversation_id:conversationId,selected_word_count:2,used_word_count:1,
+    words:[{vocabulary_item_id:wordIds[0],status:"used_in_conversation",latest_feedback:"Try the past tense."},{vocabulary_item_id:wordIds[1],status:"not_yet_detected",detected_use_count:0}]
+   }]);
+
   }finally{await app.close();}
  });
 
