@@ -40,3 +40,12 @@ The migrations are executed against an ephemeral PostgreSQL 16 service in GitHub
 ## Verified subscription entitlement ledger — migration 0008
 
 Migration `0008_verified_subscription_entitlements.sql` restricts the initial commercial model to Monthly (30 days) and Yearly (360 days), INR, and adds the verified-payment entitlement ledger and active-entitlement read view. It does not seed plans, prices, transactions or entitlements and does not integrate a payment provider. Entitlement rows must only be created by a future server-side payment verification flow after signed-event and server-to-server verification. Do not expose paid features until server-side entitlement gates are implemented and tested.
+
+
+## Stage 1 educator decisions and reassessment — migrations 0028–0029
+
+Migration `0028_stage_one_final_decisions.sql` records a separately authorised final educator decision, explanation, reviewer identity and timestamp. A completion decision is constrained by the API evaluator and does not automatically unlock Stage 2.
+
+Migration `0029_stage_one_reassessment_links.sql` links one new practice checkpoint to the prior Stage 1 decision that requested more practice. The unique partial index prevents more than one reassessment child per prior decision. The link cascades with learner checkpoint deletion. The API returns targeted lesson IDs and practice guidance based on reviewed domain evidence; learners must submit new evidence for another educator review.
+
+Neither migration has been applied to production. Apply through the normal reviewed migration release process after validating against a disposable PostgreSQL database and the complete CI suite.
