@@ -65,6 +65,31 @@ integration("PostgreSQL placement session integration",()=>{
    await app.close();
   }
  });
+ it("rejects lesson-exercise evidence linked to a conversation session",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const email="evidence-context-"+randomUUID()+"@example.test";
+  try{
+   const token=await createVerifiedTestSession(app,email,pool);
+   const headers={authorization:"Bearer "+token};
+   const checkpoint=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers});
+   expect(checkpoint.statusCode).toBe(201);
+   const assessmentId=checkpoint.json().assessment.id as string;
+   const user=await pool.query<{id:string}>("SELECT id FROM users WHERE email_normalized=$1",[email]);
+   const session=await pool.query<{id:string}>(
+    "INSERT INTO speaking_sessions(user_id,mode) VALUES($1,'test_conversation') RETURNING id",
+    [user.rows[0].id]
+   );
+   const mismatched=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{
+    domain:"functional_vocabulary",learning_session_id:session.rows[0].id,source_type:"lesson_exercise",response_mode:"text"
+   }});
+   expect(mismatched.statusCode).toBe(400);
+   expect(mismatched.json().error.code).toBe("INVALID_EVIDENCE_SESSION");
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
  it("exposes learner-owned Stage 1 checkpoint APIs without learner-controlled educator review",async()=>{
   if(!pool||!migrationApplied)return;
   const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
