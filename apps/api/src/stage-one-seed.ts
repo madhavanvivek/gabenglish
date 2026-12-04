@@ -18,6 +18,9 @@ const seedItemSchema=z.object({
  language_pair:z.tuple([z.literal("ml"),z.literal("en")]),
  stage:z.literal(1),
  difficulty:z.string().min(1),
+ skills:z.array(z.string().min(1)).min(1),
+ topic_tags:z.array(z.string().min(1)).min(1),
+ age_suitability:z.array(z.string().min(1)).min(1),
  learning_objectives:z.array(z.string().min(1)).min(1),
  prerequisites:z.array(z.string()),
  body:z.object({
@@ -30,7 +33,7 @@ const seedItemSchema=z.object({
   speaking_sentence_frame:z.string().min(1),
   quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
  }),
- editorial:z.object({review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
+ editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
  status:z.literal("draft")
 });
 export const stageOneSeedSchema=z.object({
@@ -68,7 +71,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"Speak with Gabroo",body:item.body.speaking_prompt+" "+item.body.speaking_sentence_frame},
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer}
  ];
- return {schema_version:1,content_version:item.version,source_content_id:item.id,blocks};
+ return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }
 
 export function canonicalJson(value:unknown):string{
