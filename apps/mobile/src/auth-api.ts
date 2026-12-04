@@ -218,7 +218,7 @@ export async function getGabrooRecognitionStatus(){
 
 
 export type StageOneLearnerFeedback={
- assessment:null|{status:"submitted"|"under_educator_review"|"reviewed";submitted_at:string|null;learner_reflection:string|null};
+ assessment:null|{status:"submitted"|"under_educator_review"|"reviewed";submitted_at:string|null;learner_reflection:string|null;final_decision:"stage_1_completed"|"more_practice_required"|"deferred"|null;final_decision_note:string|null;final_decided_at:string|null};
  feedback:Array<{domain:"functional_vocabulary"|"grammar_and_patterns"|"listening_comprehension"|"sentence_construction"|"guided_conversation";review_status:"approved"|"needs_revision"|"rejected";rubric_score:number;educator_feedback:string|null;reviewed_at:string}>;
  pending_evidence_count:number;
 };
