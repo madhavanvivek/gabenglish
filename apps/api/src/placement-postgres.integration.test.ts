@@ -97,6 +97,27 @@ integration("PostgreSQL placement session integration",()=>{
    await app.close();
   }
  });
+ it("serializes concurrent first-time Stage 1 checkpoint creation for one learner",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const email="stage-concurrent-create-"+randomUUID()+"@example.test";
+  try{
+   const token=await createVerifiedTestSession(app,email,pool);
+   const headers={authorization:"Bearer "+token};
+   const results=await Promise.all([
+    app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers,payload:{}}),
+    app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers,payload:{}})
+   ]);
+   expect(results.map(result=>result.statusCode).sort()).toEqual([201,409]);
+   expect(results.find(result=>result.statusCode===409)?.json().error.code).toBe("CHECKPOINT_ALREADY_ACTIVE");
+   const learner=await pool.query<{id:string}>("SELECT id FROM users WHERE email_normalized=$1",[email]);
+   const checkpoints=await pool.query<{count:number}>("SELECT COUNT(*)::int AS count FROM learner_stage_assessments WHERE user_id=$1",[learner.rows[0]!.id]);
+   expect(checkpoints.rows[0]!.count).toBe(1);
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
  it("limits Stage 1 evidence review to explicitly assigned educators and audits each review",async()=>{
   if(!pool||!migrationApplied)return;
   const learnerEmail="stage-review-learner-"+randomUUID()+"@example.test";
