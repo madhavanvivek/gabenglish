@@ -64,7 +64,7 @@ The mobile saved-word cards display the review and detected-use evidence separat
 
 ## Structured contextual feedback persistence
 
-Migration \`0034_learner_vocabulary_feedback.sql\` adds one feedback record per saved vocabulary item and learner-authored message. For eligible \`sentence_attempt\` messages, the provider is asked for a JSON response containing the learner-facing reply plus separate \`meaning_fit\`, \`grammar\`, and \`context_naturalness\` dimensions. Each dimension is constrained to \`appropriate\`, \`needs_work\`, or \`unclear\`, with one bounded feedback note.
+Migration \`0035_learner_vocabulary_feedback.sql\` adds one feedback record per saved vocabulary item and learner-authored message. For eligible \`sentence_attempt\` messages, the provider is asked for a JSON response containing the learner-facing reply plus separate \`meaning_fit\`, \`grammar\`, and \`context_naturalness\` dimensions. Each dimension is constrained to \`appropriate\`, \`needs_work\`, or \`unclear\`, with one bounded feedback note.
 
 The API validates the response shape, rejects malformed payloads, ignores vocabulary IDs that were not detected in the current learner message, and prevents duplicate records for the same vocabulary item/message. Persistence is in the same database transaction as the learner and assistant conversation messages. If the provider rejects the optional JSON response mode, the API retries the same turn without that constraint. If the provider then returns ordinary conversational text or omits valid evaluations, the conversational reply is still saved and no feedback record is created.
 
