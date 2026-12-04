@@ -255,6 +255,22 @@ export async function saveLearnerVocabulary(input:{source_term:string;target_ter
 export async function getDueLearnerVocabulary(limit=20){
  return await authorized("/api/v1/vocabulary/review?limit="+encodeURIComponent(String(limit)),"GET") as {learning_direction:"ml_to_en"|"en_to_ml";items:LearnerVocabularyItem[]};
 }
+
+export type VocabularyReviewPriorityItem={
+ id:string;source_term:string;target_term:string;due_at:string;review_count:number;
+ latest_rating:"again"|"hard"|"good"|"easy"|null;
+ recall_signal:"insufficient_history"|"needs_revisit"|"early_practice"|"effortful_recall"|"recalled_after_interval";
+ priority:1|2|3|4;
+ action:"revisit_with_hint"|"practise_with_context"|"recall_without_hint"|"establish_recall_baseline";
+};
+export async function getPriorityLearnerVocabulary(limit=20){
+ return await authorized("/api/v1/vocabulary/review/priority?limit="+encodeURIComponent(String(limit)),"GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  signal_basis:"learner_self_rating_and_review_timing";
+  items:VocabularyReviewPriorityItem[];
+ };
+}
+
 export type LearnerVocabularyStats={
  active_items:number;due_items:number;reviewed_last_7_days:number;positive_ratings_last_7_days:number;
  again_ratings_last_7_days:number;practice_days_last_7_days:number;
