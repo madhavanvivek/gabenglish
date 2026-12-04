@@ -8,9 +8,9 @@ describe("detectVocabularyUsage", () => {
     { id: "3", targetTerm: "സന്തോഷം" },
   ];
   it("detects target-language words and multi-word phrases as sentence attempts when context is substantial", () => {
-    expect(detectVocabularyUsage("I feel happiness when I spend time with my family.", candidates)).toEqual([
-      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 10, contextTokenCount: 9, usageKind: "sentence_attempt" },
-      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 10, contextTokenCount: 8, usageKind: "sentence_attempt" },
+    expect(detectVocabularyUsage("I feel happiness when I look after my family every day.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 11, contextTokenCount: 10, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 11, contextTokenCount: 9, usageKind: "sentence_attempt" },
     ]);
   });
   it("matches Malayalam script with Unicode boundaries", () => {
