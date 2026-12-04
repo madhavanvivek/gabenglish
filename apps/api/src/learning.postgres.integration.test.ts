@@ -278,6 +278,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days,reviewed_at) VALUES($1,$3,$4,0,3,now()-interval '10 days'),($1,$3,$5,3,6,now()-interval '4 days'),($2,$3,$6,0,1,now()-interval '1 day')",
    [recalledItem,revisitItem,ids.user,"good","good","again"]
   );
+  await pool.query("UPDATE learner_vocabulary_items SET due_at=now() WHERE id IN ($1,$2)",[recalledItem,revisitItem]);
+  const priority=await app.inject({method:"GET",url:"/api/v1/vocabulary/review/priority?limit=100",headers});
+  expect(priority.statusCode).toBe(200);
+  expect(priority.json().items).toEqual(expect.arrayContaining([
+   expect.objectContaining({id:revisitItem,priority:1,action:"revisit_with_hint",recall_signal:"needs_revisit"}),
+   expect.objectContaining({id:recalledItem,priority:3,action:"recall_without_hint",recall_signal:"recalled_after_interval"})
+  ]));
   const response=await app.inject({method:"GET",url:"/api/v1/vocabulary/retention",headers});
   expect(response.statusCode).toBe(200);
   expect(response.json().signal_basis).toBe("learner_self_rating_and_review_timing");
