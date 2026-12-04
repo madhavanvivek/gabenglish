@@ -1,5 +1,5 @@
 import {useCallback,useRef,useState} from "react";
-import {Link,useFocusEffect} from "expo-router";
+import {Link,router,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyEvidence,getLearnerVocabularyHistory,getLearnerVocabularyStats,getPriorityLearnerVocabulary,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyEvidenceRecord,type LearnerVocabularyHistoryEvent,type LearnerVocabularyTransferReport,type LearnerVocabularyItem,type LearnerVocabularyStats,type VocabularyReviewPriorityItem} from "../src/auth-api";
@@ -23,6 +23,7 @@ export default function VocabularyScreen(){
  const [transferReportById,setTransferReportById]=useState<Record<string,LearnerVocabularyTransferReport>>({});
  const [historyOpenId,setHistoryOpenId]=useState<string|null>(null);
  const [historyLoadingId,setHistoryLoadingId]=useState<string|null>(null);
+ const [practiceLoadingId,setPracticeLoadingId]=useState<string|null>(null);
  const [priorityById,setPriorityById]=useState<Record<string,VocabularyReviewPriorityItem>>({});
  const [view,setView]=useState<VocabularyView>("due");
  const [search,setSearch]=useState("");
@@ -85,6 +86,24 @@ export default function VocabularyScreen(){
   }catch(reason){
    if(isRequestGenerationCurrent(loadGeneration,generation))setNotice(reason instanceof Error?reason.message:"Could not load this word's learning history.");
   }finally{setHistoryLoadingId(current=>current===item.id?null:current);}
+ }
+ async function startAdaptivePractice(item:LearnerVocabularyItem){
+  if(loading||error||practiceLoadingId)return;
+  setPracticeLoadingId(item.id);setNotice("");
+  try{
+   const report=transferReportById[item.id]??(await getLearnerVocabularyHistory(item.id)).transfer_report;
+   const focus=(["meaning_fit","grammar","context_naturalness"] as const).filter(dimension=>report.dimensions[dimension].recurring_focus);
+   setTransferReportById(current=>({...current,[item.id]:report}));
+   router.push({pathname:"/gabroo",params:{
+    vocabularyTerm:item.source_term,vocabularyMeaning:item.target_term,
+    vocabularyDirection:learningDirection,
+    ...(item.example?{vocabularyExample:item.example}:{}),
+    ...(priorityById[item.id]?{vocabularyRating:priorityById[item.id].latest_rating??"",vocabularySignal:priorityById[item.id].recall_signal}:{}),
+    ...(focus.length?{vocabularyFocus:focus.join(",")}:{})
+   }});
+  }catch(reason){
+   setNotice(reason instanceof Error?reason.message:"Could not prepare adaptive practice. Please try again.");
+  }finally{setPracticeLoadingId(null);}
  }
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
   if(loading||error||operationInFlight.current)return;
@@ -186,6 +205,9 @@ export default function VocabularyScreen(){
    </View>:null}
    <Text style={s.meta}>{item.repetitions} successful review(s) · {item.lapses} lapse(s) · {item.interval_days}-day interval{view==="saved"?" · "+formatVocabularyUsageContext(item.conversation_use_count,item.conversation_context_count)+" · "+formatVocabularySentenceAttempts(item.sentence_context_use_count):""}</Text>
    {(view==="saved"||meaningRevealed)?<Link href={{pathname:"/gabroo",params:{vocabularyTerm:item.source_term,vocabularyMeaning:item.target_term,vocabularyDirection:learningDirection,...(item.example?{vocabularyExample:item.example}:{}),...(priorityById[item.id]?{vocabularyRating:priorityById[item.id].latest_rating??"",vocabularySignal:priorityById[item.id].recall_signal}:{})}}} style={s.practiceLink}>Practise this word with Gabroo →</Link>:null}
+   {(view==="saved"||meaningRevealed)?<Pressable accessibilityRole="button" disabled={practiceLoadingId!==null||loading} onPress={()=>void startAdaptivePractice(item)} style={s.practiceLink}>
+    <Text style={s.practiceLink}>{practiceLoadingId===item.id?"Preparing practice…":"Try an adaptive practice with Gabroo →"}</Text>
+   </Pressable>:null}
    {view==="due"?(meaningRevealed?<><Text style={s.rateHeading}>How well did you remember?</Text><View style={s.ratings}>{ratings.map(rating=><Pressable key={rating.id} accessibilityRole="button" disabled={busy!==null||loading||!!error} onPress={()=>void review(item,rating.id)} style={[s.rating,busy===item.id&&s.ratingBusy]}><Text style={s.ratingText}>{busy===item.id?"…":rating.label}</Text></Pressable>)}</View></>:<Text style={s.ratePrompt}>Reveal the meaning after you have tried to recall it. Then choose a rating.</Text>):<Pressable accessibilityRole="button" disabled={busy!==null||loading||!!error} onPress={()=>void archive(item)} style={s.archive}><Text style={s.archiveText}>{busy===item.id?"Archiving…":"Archive word"}</Text></Pressable>}
   </SurfaceCard>):<SurfaceCard soft><Text style={s.emptyTitle}>{view==="due"?(reviewedInSession>0?"Session complete!":"You're all caught up!"):search.trim()?"No matching words":"Your collection is empty"}</Text><Text style={s.body}>{view==="due"?(reviewedInSession>0?"Nice work. You have completed this review session. Your next due words will appear here when ready.":"Saved words will appear here when their next review is due. You can add words from your lessons."):search.trim()?"Try another word, meaning or example.":"Save useful words while learning a lesson and they will appear here for later practice."}</Text>{view==="due"||!search.trim()?<Link href="/learn" style={s.action}>Explore lessons →</Link>:null}</SurfaceCard>}
   {notice?<Text accessibilityLiveRegion="polite" style={s.notice}>{notice}</Text>:null}{error?<View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={()=>void load()}><Text style={s.action}>Try again</Text></Pressable></View>:null}
