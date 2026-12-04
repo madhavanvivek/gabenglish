@@ -5,6 +5,7 @@ import {SafeAreaView} from "react-native-safe-area-context";
 import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyStats,getPriorityLearnerVocabulary,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyItem,type LearnerVocabularyStats,type VocabularyReviewPriorityItem} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {filterVocabularyItems} from "../src/learner-settings";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 import {colors,radius,space} from "../src/theme";
 
 const ratings=[{id:"again",label:"Again"},{id:"hard",label:"Hard"},{id:"good",label:"Good"},{id:"easy",label:"Easy"}] as const;
@@ -27,7 +28,7 @@ export default function VocabularyScreen(){
  const operationInFlight=useRef(false);
  const loadGeneration=useRef(0);
  const load=useCallback(async()=>{
-  const generation=++loadGeneration.current;
+  const generation=beginRequestGeneration(loadGeneration);
   setLoading(true);setError("");
   try{
    const [due,collection,analytics,priority]=await Promise.all([
@@ -36,7 +37,7 @@ export default function VocabularyScreen(){
     getLearnerVocabularyStats().catch(()=>null),
     getPriorityLearnerVocabulary(50).catch(()=>null)
    ]);
-   if(generation!==loadGeneration.current)return;
+   if(!isRequestGenerationCurrent(loadGeneration,generation))return;
    const priorityItems=priority?.items??[];
    const priorityMap=Object.fromEntries(priorityItems.map(item=>[item.id,item]));
    setPriorityById(priorityMap);
@@ -52,16 +53,16 @@ export default function VocabularyScreen(){
    setSavedItems(collection.items.filter(item=>item.status==="active"));
    setStats(analytics?.stats??null);
   }catch(reason){
-   if(generation===loadGeneration.current&&!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your vocabulary.");
-  }finally{if(generation===loadGeneration.current)setLoading(false);}
+   if(isRequestGenerationCurrent(loadGeneration,generation)&&!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your vocabulary.");
+  }finally{if(isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
  },[]);
- useFocusEffect(useCallback(()=>{void load();return ()=>{loadGeneration.current+=1;};},[load]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load]));
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
   if(operationInFlight.current)return;
   operationInFlight.current=true;const generation=loadGeneration.current;setBusy(item.id);setError("");setNotice("");
   try{
    const result=await reviewLearnerVocabulary(item.id,rating);
-   if(generation!==loadGeneration.current)return;
+   if(!isRequestGenerationCurrent(loadGeneration,generation))return;
    setItems(current=>current.filter(value=>value.id!==item.id));
    setReviewedInSession(current=>current+1);
    setMeaningRevealed(false);
@@ -69,8 +70,8 @@ export default function VocabularyScreen(){
    setPriorityById(current=>{const next={...current};delete next[item.id];return next;});
    setSavedItems(current=>current.map(value=>value.id===item.id?{...value,...result.item}:value));
    setNotice(`Saved. You'll see “${item.source_term}” again in ${result.review.next_interval_days} day(s).`);
-   void getLearnerVocabularyStats().then(value=>{if(generation===loadGeneration.current)setStats(value.stats);}).catch(()=>undefined);
-  }catch(reason){if(generation===loadGeneration.current)setError(reason instanceof Error?reason.message:"Could not save your review.");}
+   void getLearnerVocabularyStats().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setStats(value.stats);}).catch(()=>undefined);
+  }catch(reason){if(isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not save your review.");}
   finally{operationInFlight.current=false;setBusy(null);}
  }
  async function archive(item:LearnerVocabularyItem){
@@ -78,7 +79,7 @@ export default function VocabularyScreen(){
   operationInFlight.current=true;const generation=loadGeneration.current;setBusy(item.id);setError("");setNotice("");
   try{
    await archiveLearnerVocabulary(item.id);
-   if(generation!==loadGeneration.current)return;
+   if(!isRequestGenerationCurrent(loadGeneration,generation))return;
    const wasDueInSession=items.some(value=>value.id===item.id);
    setSavedItems(current=>current.filter(value=>value.id!==item.id));
    setItems(current=>current.filter(value=>value.id!==item.id));
@@ -87,8 +88,8 @@ export default function VocabularyScreen(){
     if(currentDueItem?.id===item.id){setMeaningRevealed(false);setHintRevealed(false);}
    }
    setNotice(`“${item.source_term}” was removed from your active vocabulary.`);
-   void getLearnerVocabularyStats().then(value=>{if(generation===loadGeneration.current)setStats(value.stats);}).catch(()=>undefined);
-  }catch(reason){if(generation===loadGeneration.current)setError(reason instanceof Error?reason.message:"Could not archive this word.");}
+   void getLearnerVocabularyStats().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setStats(value.stats);}).catch(()=>undefined);
+  }catch(reason){if(isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not archive this word.");}
   finally{operationInFlight.current=false;setBusy(null);}
  }
  const currentDueItem=items[0]??null;
