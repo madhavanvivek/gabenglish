@@ -1,0 +1,608 @@
+{
+  "schema_version": "1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "content_id": "ml-en-stage1-starter-001",
+  "version": "0.1.0",
+  "source_schema": "gabenglish.lesson-content.v1",
+  "correction_policy": {
+    "evaluateDimensions": [
+      "meaning",
+      "grammar",
+      "naturalness",
+      "register",
+      "intelligibility"
+    ],
+    "principles": [
+      "Accept valid alternative translations when they preserve the intended meaning.",
+      "Do not classify a correct but less natural answer as grammatically wrong.",
+      "Explain one high-value correction at a time in Malayalam.",
+      "Ask the learner to retry with a new example after feedback."
+    ]
+  },
+  "review_required": [
+    "kerala_malayalam_editor",
+    "english_language_editor",
+    "audio_qa"
+  ],
+  "items": [
+    {
+      "id": "ml-en.stage1.introductions",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Introduce yourself",
+      "summary": "Say your name, where you are from and what you are learning.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "introductions",
+        "personal-information"
+      ],
+      "learning_objectives": [
+        "Say your name, where you are from and what you are learning."
+      ],
+      "prerequisites": [],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Say your name, where you are from and what you are learning.",
+        "explanation_en": "പേര് പറയാൻ ഉപയോഗിക്കുന്ന ലളിതമായ വാക്യം. സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയാൻ from ഉപയോഗിക്കാം. ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം.",
+        "explanation_ml": "പേര് പറയാൻ ഉപയോഗിക്കുന്ന ലളിതമായ വാക്യം. സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയാൻ from ഉപയോഗിക്കാം. ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "My name is Anu.",
+            "ml": "എന്റെ പേര് അനു ആണ്."
+          },
+          {
+            "en": "I am from Kozhikode.",
+            "ml": "ഞാൻ കോഴിക്കോട് നിന്നാണ്."
+          },
+          {
+            "en": "I am learning English.",
+            "ml": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എന്റെ പേര് രാഹുൽ ആണ്.",
+            "answers": [
+              "My name is Rahul."
+            ],
+            "accepted_answers": [
+              "My name is Rahul.",
+              "I'm Rahul."
+            ],
+            "hint": "My name is ... അല്ലെങ്കിൽ I'm ... എന്ന് തുടങ്ങാം.",
+            "feedback": "My name is Rahul."
+          },
+          {
+            "prompt": "ഞാൻ കണ്ണൂരിൽ നിന്നാണ്.",
+            "answers": [
+              "I am from Kannur."
+            ],
+            "accepted_answers": [
+              "I am from Kannur.",
+              "I'm from Kannur."
+            ],
+            "hint": "സ്ഥലം പറയാൻ from ഉപയോഗിക്കുക.",
+            "feedback": "I am from Kannur."
+          },
+          {
+            "prompt": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
+            "answers": [
+              "I am learning English."
+            ],
+            "accepted_answers": [
+              "I am learning English.",
+              "I'm learning English."
+            ],
+            "hint": "I am + learning എന്ന രൂപം ശ്രദ്ധിക്കുക.",
+            "feedback": "I am learning English."
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo your name, where you are from and what you are learning.",
+        "speaking_sentence_frame": "My name is ___. I am from ___. I am learning ___.",
+        "speaking_completion_evidence": [
+          "produces_a_name_sentence",
+          "produces_an_origin_sentence",
+          "communicates_the_learning_activity"
+        ],
+        "quick_check": {
+          "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
+          "reference_answer": "My name is Meera. I am from Kerala."
+        }
+      },
+      "accepted_alternatives": [
+        "I'm Anu.",
+        "I'm from Kozhikode.",
+        "I come from Kozhikode.",
+        "I'm learning English."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.daily-routine",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about your day",
+      "summary": "Describe a simple routine and say what is happening today.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "grammar"
+      ],
+      "topic_tags": [
+        "daily-routine",
+        "simple-present"
+      ],
+      "learning_objectives": [
+        "Describe a simple routine and say what is happening today."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.introductions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Describe a simple routine and say what is happening today.",
+        "explanation_en": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം. പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം. I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
+        "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം. പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം. I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
+        "examples": [
+          {
+            "en": "I wake up at six in the morning.",
+            "ml": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും."
+          },
+          {
+            "en": "I work.",
+            "ml": "ഞാൻ ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "I'm busy today.",
+            "ml": "ഇന്ന് എനിക്ക് തിരക്കാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ രാവിലെ ഏഴിന് എഴുന്നേൽക്കും.",
+            "answers": [
+              "I wake up at seven in the morning."
+            ],
+            "accepted_answers": [
+              "I wake up at seven in the morning.",
+              "I get up at seven in the morning."
+            ],
+            "hint": "പതിവ് പ്രവൃത്തി പറയാൻ I wake up എന്ന് തുടങ്ങാം.",
+            "feedback": "I wake up at seven in the morning."
+          },
+          {
+            "prompt": "ഞാൻ പഠിക്കുന്നു.",
+            "answers": [
+              "I study."
+            ],
+            "accepted_answers": [
+              "I study.",
+              "I'm studying."
+            ],
+            "hint": "പതിവായി പഠിക്കുന്നു എന്നാണെങ്കിൽ I study; ഇപ്പോൾ പഠിക്കുകയാണ് എന്നാണെങ്കിൽ I'm studying.",
+            "acceptance_note": "Accept I'm studying when the learner means an activity happening now or during this period.",
+            "feedback": "I study."
+          },
+          {
+            "prompt": "ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
+            "answers": [
+              "I'm busy today."
+            ],
+            "accepted_answers": [
+              "I'm busy today.",
+              "I am busy today."
+            ],
+            "hint": "I'm busy today എന്ന രൂപം ഉപയോഗിക്കാം.",
+            "feedback": "I'm busy today."
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo what you usually do in the morning.",
+        "speaking_sentence_frame": "I wake up at ___. Then I ___.",
+        "speaking_completion_evidence": [
+          "uses_a_routine_verb",
+          "describes_one_daily_activity"
+        ],
+        "quick_check": {
+          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
+          "reference_answer": "I wake up at six in the morning. I'm busy today."
+        }
+      },
+      "accepted_alternatives": [
+        "I get up at six in the morning.",
+        "I am busy today."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.needs-and-wants",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Say what you want or need",
+      "summary": "Express a basic need, request or difficulty.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "needs",
+        "everyday-communication"
+      ],
+      "learning_objectives": [
+        "Express a basic need, request or difficulty."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.daily-routine"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Express a basic need, request or difficulty.",
+        "explanation_en": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം. സഹായം ആവശ്യപ്പെടാൻ I need help സ്വാഭാവികമാണ്. കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും.",
+        "explanation_ml": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം. സഹായം ആവശ്യപ്പെടാൻ I need help സ്വാഭാവികമാണ്. കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും.",
+        "examples": [
+          {
+            "en": "I need some water.",
+            "ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം."
+          },
+          {
+            "en": "I need some help.",
+            "ml": "എനിക്ക് കുറച്ച് സഹായം വേണം."
+          },
+          {
+            "en": "I didn't understand this.",
+            "ml": "എനിക്ക് ഇത് മനസ്സിലായില്ല."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് കുറച്ച് സമയം വേണം.",
+            "answers": [
+              "I need some time."
+            ],
+            "accepted_answers": [
+              "I need some time.",
+              "I need a little time."
+            ],
+            "hint": "I need ... എന്ന് തുടങ്ങുക.",
+            "feedback": "I need some time."
+          },
+          {
+            "prompt": "എനിക്ക് സഹായം വേണം.",
+            "answers": [
+              "I need help."
+            ],
+            "accepted_answers": [
+              "I need help.",
+              "I need some help."
+            ],
+            "hint": "Help എന്ന വാക്ക് ഉപയോഗിക്കുക.",
+            "feedback": "I need help."
+          },
+          {
+            "prompt": "എനിക്ക് ആ ചോദ്യം മനസ്സിലായില്ല.",
+            "answers": [
+              "I didn't understand that question."
+            ],
+            "accepted_answers": [
+              "I didn't understand that question.",
+              "I didn't understand the question.",
+              "I did not understand that question."
+            ],
+            "hint": "didn't + understand എന്ന ക്രമം ശ്രദ്ധിക്കുക.",
+            "feedback": "I didn't understand that question."
+          }
+        ],
+        "speaking_prompt": "Imagine you are in a classroom or shop. Tell Gabroo what you need and what you did not understand.",
+        "speaking_sentence_frame": "I need ___. I didn't understand ___.",
+        "speaking_completion_evidence": [
+          "communicates_a_need",
+          "forms_a_past_negative_with_didnt"
+        ],
+        "quick_check": {
+          "prompt": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.",
+          "reference_answer": "I didn't understand this word. I need help."
+        }
+      },
+      "accepted_alternatives": [
+        "I want some water.",
+        "I need help.",
+        "I did not understand this."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.simple-questions",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask simple questions",
+      "summary": "Ask about a person's home, wellbeing and a price.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "grammar"
+      ],
+      "topic_tags": [
+        "questions",
+        "conversation"
+      ],
+      "learning_objectives": [
+        "Ask about a person's home, wellbeing and a price."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.needs-and-wants"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask about a person's home, wellbeing and a price.",
+        "explanation_en": "സ്ഥലം ചോദിക്കാൻ Where ഉപയോഗിക്കുക. താൽക്കാലിക താമസം ചോദിക്കുമ്പോൾ Where are you staying? എന്നും പറയാം. സുഖവിവരം ചോദിക്കാൻ ഉപയോഗിക്കാം; സാഹചര്യത്തിനനുസരിച്ച് ഭാവം മാറാം. വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം.",
+        "explanation_ml": "സ്ഥലം ചോദിക്കാൻ Where ഉപയോഗിക്കുക. താൽക്കാലിക താമസം ചോദിക്കുമ്പോൾ Where are you staying? എന്നും പറയാം. സുഖവിവരം ചോദിക്കാൻ ഉപയോഗിക്കാം; സാഹചര്യത്തിനനുസരിച്ച് ഭാവം മാറാം. വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം.",
+        "examples": [
+          {
+            "en": "Where do you live?",
+            "ml": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്?"
+          },
+          {
+            "en": "Are you okay?",
+            "ml": "നിങ്ങൾക്ക് സുഖമാണോ?"
+          },
+          {
+            "en": "How much is this?",
+            "ml": "ഇതിന് എത്രയാണ്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്?",
+            "answers": [
+              "Where do you work?"
+            ],
+            "accepted_answers": [
+              "Where do you work?"
+            ],
+            "hint": "Where do you ...? എന്ന ക്രമം ഉപയോഗിക്കുക.",
+            "feedback": "Where do you work?"
+          },
+          {
+            "prompt": "നിങ്ങൾക്ക് സുഖമാണോ?",
+            "answers": [
+              "Are you okay?"
+            ],
+            "accepted_answers": [
+              "Are you okay?",
+              "Are you doing well?"
+            ],
+            "hint": "Are you ...? എന്ന് തുടങ്ങുക.",
+            "feedback": "Are you okay?"
+          },
+          {
+            "prompt": "ഈ പേനയ്ക്ക് എത്രയാണ്?",
+            "answers": [
+              "How much is this pen?"
+            ],
+            "accepted_answers": [
+              "How much is this pen?"
+            ],
+            "hint": "വില ചോദിക്കാൻ How much ഉപയോഗിക്കുക.",
+            "feedback": "How much is this pen?"
+          }
+        ],
+        "speaking_prompt": "Roleplay a short shop conversation. Ask the price of an item and one follow-up question.",
+        "speaking_sentence_frame": "How much is this ___? Is it ___?",
+        "speaking_completion_evidence": [
+          "asks_a_where_question",
+          "asks_a_price_question"
+        ],
+        "quick_check": {
+          "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?",
+          "reference_answer": "Where do you live? Are you okay?"
+        }
+      },
+      "accepted_alternatives": [
+        "Are you doing well?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.polite-requests",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Make polite requests",
+      "summary": "Ask someone to speak slowly, repeat something or give time.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "polite-requests",
+        "clarification"
+      ],
+      "learning_objectives": [
+        "Ask someone to speak slowly, repeat something or give time."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask someone to speak slowly, repeat something or give time.",
+        "explanation_en": "മാന്യമായി അഭ്യർത്ഥിക്കാൻ Could you ... please? ഉപയോഗിക്കാം. വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന സ്വാഭാവികമായ അഭ്യർത്ഥനകളാണ് ഇവ. സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം.",
+        "explanation_ml": "മാന്യമായി അഭ്യർത്ഥിക്കാൻ Could you ... please? ഉപയോഗിക്കാം. വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന സ്വാഭാവികമായ അഭ്യർത്ഥനകളാണ് ഇവ. സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "Could you speak slowly, please?",
+            "ml": "ദയവായി പതുക്കെ സംസാരിക്കാമോ?"
+          },
+          {
+            "en": "Could you repeat that, please?",
+            "ml": "അത് ഒന്ന് ആവർത്തിക്കാമോ?"
+          },
+          {
+            "en": "Could you give me a little time?",
+            "ml": "എനിക്ക് കുറച്ച് സമയം തരാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി വീണ്ടും പറയാമോ?",
+            "answers": [
+              "Could you say that again, please?"
+            ],
+            "accepted_answers": [
+              "Could you say that again, please?",
+              "Could you repeat that, please?",
+              "Can you repeat that, please?"
+            ],
+            "hint": "Could you ... please? എന്ന രൂപം പരീക്ഷിക്കുക.",
+            "feedback": "Could you say that again, please?"
+          },
+          {
+            "prompt": "ദയവായി പതുക്കെ സംസാരിക്കൂ.",
+            "answers": [
+              "Please speak slowly."
+            ],
+            "accepted_answers": [
+              "Please speak slowly.",
+              "Could you speak slowly, please?"
+            ],
+            "hint": "Please speak slowly എന്നത് ലളിതവും മാന്യവുമായ രൂപമാണ്.",
+            "feedback": "Please speak slowly."
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു മിനിറ്റ് തരാമോ?",
+            "answers": [
+              "Could you give me a minute?"
+            ],
+            "accepted_answers": [
+              "Could you give me a minute?",
+              "Can you give me a minute, please?"
+            ],
+            "hint": "Could you give me ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "Could you give me a minute?"
+          }
+        ],
+        "speaking_prompt": "When Gabroo speaks too quickly, ask for a slower repeat. Asking for clarification is a useful communication skill.",
+        "speaking_sentence_frame": "Could you speak slowly, please? Could you repeat that?",
+        "speaking_completion_evidence": [
+          "makes_a_polite_request",
+          "asks_for_clarification"
+        ],
+        "quick_check": {
+          "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
+          "reference_answer": "Could you speak slowly, please? I need a little time."
+        }
+      },
+      "accepted_alternatives": [
+        "Please speak slowly.",
+        "Could you say that again, please?",
+        "Can you repeat that, please?",
+        "Can you give me a little time, please?",
+        "Could you give me a minute?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
+      },
+      "status": "draft"
+    }
+  ]
+}
