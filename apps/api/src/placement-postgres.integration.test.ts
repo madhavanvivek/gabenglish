@@ -164,6 +164,10 @@ integration("PostgreSQL placement session integration",()=>{
    const login=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:adminEmail,password}});
    expect(login.statusCode).toBe(200);
    const headers={authorization:"Bearer "+login.json().access_token};
+   const decisionQueue=await app.inject({method:"GET",url:"/api/v1/admin/educator/stage-one/decision-queue",headers});
+   expect(decisionQueue.statusCode).toBe(200);
+   expect(decisionQueue.json().items[0]).toMatchObject({assessment_id:assessmentId,evidence_count:1,pending_count:1,evaluation_status:"insufficient_evidence"});
+   expect(decisionQueue.json().items[0].domain_results).toHaveLength(5);
    const prematureCompletion=await app.inject({method:"POST",url:"/api/v1/admin/educator/stage-one/assessments/"+assessmentId+"/decision",headers,payload:{decision:"stage_1_completed",decision_note:"All done."}});
    expect(prematureCompletion.statusCode).toBe(409);
    expect(prematureCompletion.json().error.code).toBe("EVIDENCE_REVIEW_PENDING");
