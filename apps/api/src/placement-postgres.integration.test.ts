@@ -50,6 +50,8 @@ integration("PostgreSQL placement session integration",()=>{
   try{
    const anonymous=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments"});
    expect(anonymous.statusCode).toBe(401);
+   const anonymousFeedback=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/feedback"});
+   expect(anonymousFeedback.statusCode).toBe(401);
    const token=await createVerifiedTestSession(app,email,pool);
    const headers={authorization:"Bearer "+token};
    const created=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers});
