@@ -1,6 +1,6 @@
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {Pool} from "pg";
-import {mkdtemp,rm,writeFile} from "node:fs/promises";
+import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {createHash,randomUUID,scryptSync} from "node:crypto";
@@ -1194,7 +1194,7 @@ integration("PostgreSQL placement session integration",()=>{
   const client=await pool.connect();
   try{
    const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
-   const seed=stageOneSeedSchema.parse(JSON.parse(await (await import("node:fs/promises")).readFile(seedPath,"utf8")));
+   const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
    await client.query("BEGIN");
    expect(await importStageOneSeed(client,seed)).toBe(5);
    expect(await importStageOneSeed(client,seed)).toBe(5);
@@ -1203,7 +1203,7 @@ integration("PostgreSQL placement session integration",()=>{
    );
    expect(counts.rows[0]).toMatchObject({lessons:5,versions:5,exercises:15,drafts:15});
    await client.query("SAVEPOINT reviewed_version_guard");
-   await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-starter-lesson-1')");
+   await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
    await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
    await client.query("ROLLBACK TO SAVEPOINT reviewed_version_guard");
    await client.query("ROLLBACK");
