@@ -89,6 +89,8 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
        (array_agg(r.rating ORDER BY r.reviewed_at DESC,r.id DESC))[1] AS latest_rating,
        MAX(r.reviewed_at)::text AS last_reviewed_at
       FROM learner_vocabulary_reviews r
+      JOIN learner_vocabulary_items owner_item ON owner_item.id=r.vocabulary_item_id
+       AND owner_item.user_id=r.user_id AND owner_item.learning_direction=$2 AND owner_item.status='active'
       WHERE r.user_id=$1
       GROUP BY r.vocabulary_item_id
     ), usage_evidence AS (
@@ -99,6 +101,8 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
        COUNT(DISTINCT u.conversation_id)::int AS conversation_count,
        MAX(u.detected_at)::text AS last_detected_at
       FROM learner_vocabulary_usage u
+      JOIN learner_vocabulary_items owner_item ON owner_item.id=u.vocabulary_item_id
+       AND owner_item.user_id=u.user_id AND owner_item.learning_direction=$2 AND owner_item.status='active'
       WHERE u.user_id=$1
       GROUP BY u.vocabulary_item_id
     ), feedback_evidence AS (
@@ -110,6 +114,8 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
        (array_agg(f.context_naturalness ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_context_naturalness,
        (array_agg(f.feedback ORDER BY f.created_at DESC,f.id DESC))[1] AS latest_feedback
       FROM learner_vocabulary_feedback f
+      JOIN learner_vocabulary_items owner_item ON owner_item.id=f.vocabulary_item_id
+       AND owner_item.user_id=f.user_id AND owner_item.learning_direction=$2 AND owner_item.status='active'
       WHERE f.user_id=$1
       GROUP BY f.vocabulary_item_id
     )
