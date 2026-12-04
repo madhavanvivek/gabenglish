@@ -331,6 +331,20 @@ export type LearnerVocabularyEvidenceRecord={
  };
  mastery_status:"not_assessed";
 };
+export type LearnerVocabularyHistoryEvent={
+ id:string;type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:string;
+ rating?: "again"|"hard"|"good"|"easy";
+ usage_kind?:"mention"|"sentence_attempt";
+ dimensions?:{meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";context_naturalness:"appropriate"|"needs_work"|"unclear"};
+ feedback?:string;evidence_note:string;
+};
+export async function getLearnerVocabularyHistory(id:string){
+ return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/history","GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  item:{id:string;source_term:string;target_term:string};
+  timeline:LearnerVocabularyHistoryEvent[];
+ };
+}
 export async function getLearnerVocabularyEvidence(){
  return await authorized("/api/v1/vocabulary/evidence","GET") as {
   learning_direction:"ml_to_en"|"en_to_ml";
