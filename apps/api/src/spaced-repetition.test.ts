@@ -30,6 +30,7 @@ describe("scheduleNextReview",()=>{
  it("rejects invalid dates and malformed review state",()=>{
   expect(()=>scheduleNextReview({repetitions:-1,intervalDays:1},2,start)).toThrow();
   expect(()=>scheduleNextReview({repetitions:0,intervalDays:1},2,new Date("invalid"))).toThrow();
+  expect(()=>scheduleNextReview({repetitions:0,intervalDays:1},4 as 2,start)).toThrow();
  });
 });
 
