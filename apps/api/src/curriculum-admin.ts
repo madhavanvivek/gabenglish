@@ -44,12 +44,12 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
      FROM lesson_versions lv JOIN lessons l ON l.id=lv.lesson_id
      JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
      WHERE c.learning_direction='ml_to_en' AND lv.status='draft' AND l.status='draft' AND c.status='draft'
-       AND ($1::text IS NULL OR lv.educator_review_status=$1)
+       AND lv.educator_review_status=ANY($1::text[])
      ORDER BY CASE lv.educator_review_status WHEN 'not_reviewed' THEN 0 WHEN 'in_review' THEN 1 ELSE 2 END,lv.created_at,l.sort_order
      LIMIT $2 OFFSET $3`,
-    [query.data.status??null,query.data.limit,query.data.offset]
+    [query.data.status?[query.data.status]:["not_reviewed","in_review"],query.data.limit,query.data.offset]
    ),
-   pool.query<{count:string}>(`SELECT count(*)::text AS count FROM lesson_versions lv JOIN lessons l ON l.id=lv.lesson_id JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id WHERE c.learning_direction='ml_to_en' AND lv.status='draft' AND l.status='draft' AND c.status='draft' AND ($1::text IS NULL OR lv.educator_review_status=$1)`,[query.data.status??null])
+   pool.query<{count:string}>(`SELECT count(*)::text AS count FROM lesson_versions lv JOIN lessons l ON l.id=lv.lesson_id JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id WHERE c.learning_direction='ml_to_en' AND lv.status='draft' AND l.status='draft' AND c.status='draft' AND lv.educator_review_status=ANY($1::text[])`,[query.data.status?[query.data.status]:["not_reviewed","in_review"]])
   ]);
   return {items:items.rows,total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset,publication_policy:"Review approval does not publish a course, lesson or lesson version."};
  });
