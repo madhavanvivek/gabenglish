@@ -797,6 +797,10 @@ integration("PostgreSQL placement session integration",()=>{
     "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en') RETURNING id",
     [userId,conversationId,createHash("sha256").update(providerTranscript).digest("hex")]
    );
+   await expect(pool.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en')",
+    [otherUserId,conversationId,createHash("sha256").update(providerTranscript).digest("hex")]
+   )).rejects.toThrow("Gabroo voice receipt owner does not match conversation owner");
    const expiredVoiceReceipt=await pool.query<{id:string}>(
     "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected,expires_at) VALUES($1,$2,$3,'en',now()-interval '1 minute') RETURNING id",
     [userId,conversationId,createHash("sha256").update(providerTranscript).digest("hex")]
