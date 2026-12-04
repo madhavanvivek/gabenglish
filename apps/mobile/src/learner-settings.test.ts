@@ -7,6 +7,7 @@ import {
   resolveLearningDirection,
   isCourseForLearningDirection,
   filterVocabularyItems,
+  getGabrooCompanionCopy,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -33,6 +34,22 @@ describe("Gabroo speech-rate preference", () => {
   it("falls back to normal speed for non-finite values", () => {
     expect(clampGabrooSpeechRate(Number.NaN)).toBe(1);
     expect(clampGabrooSpeechRate(Number.POSITIVE_INFINITY)).toBe(1);
+  });
+});
+
+describe("Gabroo direction-aware companion copy", () => {
+  it("uses English companion wording for the default English-learning direction", () => {
+    expect(getGabrooCompanionCopy("ml_to_en")).toEqual({
+      subtitle: "Your everyday English companion",
+      unavailableTitle: "Your English companion awaits",
+    });
+  });
+
+  it("uses Malayalam companion wording for the Malayalam-learning direction", () => {
+    expect(getGabrooCompanionCopy("en_to_ml")).toEqual({
+      subtitle: "Your everyday Malayalam companion",
+      unavailableTitle: "Your Malayalam companion awaits",
+    });
   });
 });
 
