@@ -121,6 +121,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let learnerProfile:{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}|undefined;
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
+  let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
   let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
@@ -156,6 +157,39 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]' ORDER BY due_at ASC,updated_at ASC LIMIT 25",[learner.id,snapshot.learning_direction]);
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
+   const retention=await client.query<{needs_revisit:number;effortful_recall:number;recalled_after_interval:number;insufficient_history:number}>(
+    `WITH ranked AS (
+      SELECT r.vocabulary_item_id,r.rating,r.reviewed_at,
+       LAG(r.reviewed_at) OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at,r.id) AS previous_reviewed_at,
+       LAG(r.next_interval_days) OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at,r.id) AS previous_interval_days,
+       COUNT(*) OVER(PARTITION BY r.vocabulary_item_id)::int AS review_count,
+       ROW_NUMBER() OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at DESC,r.id DESC) AS position
+      FROM learner_vocabulary_reviews r
+      JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id
+      WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND i.status='active'
+    ), classified AS (
+      SELECT CASE
+       WHEN rating='again' THEN 'needs_revisit'
+       WHEN review_count<2 OR previous_reviewed_at IS NULL OR previous_interval_days IS NULL THEN 'insufficient_history'
+       WHEN reviewed_at<previous_reviewed_at+(previous_interval_days::text||' days')::interval THEN 'insufficient_history'
+       WHEN rating='hard' THEN 'effortful_recall'
+       WHEN rating IN ('good','easy') THEN 'recalled_after_interval'
+       ELSE 'insufficient_history' END AS signal
+      FROM ranked WHERE position=1
+    )
+    SELECT COUNT(*) FILTER(WHERE signal='needs_revisit')::int AS needs_revisit,
+     COUNT(*) FILTER(WHERE signal='effortful_recall')::int AS effortful_recall,
+     COUNT(*) FILTER(WHERE signal='recalled_after_interval')::int AS recalled_after_interval,
+     COUNT(*) FILTER(WHERE signal='insufficient_history')::int AS insufficient_history
+    FROM classified`,
+    [learner.id,snapshot.learning_direction]
+   );
+   vocabularyRetentionContext={
+    needsRevisit:retention.rows[0]?.needs_revisit??0,
+    effortfulRecall:retention.rows[0]?.effortful_recall??0,
+    recalledAfterInterval:retention.rows[0]?.recalled_after_interval??0,
+    insufficientHistory:retention.rows[0]?.insufficient_history??0
+   };
    const curriculumRows=await client.query<{
     lesson_id:string;slug:string;title:string;version_number:number;stage:number;
     learning_direction:"ml_to_en"|"en_to_ml";lesson_status:string;course_status:string;
@@ -324,7 +358,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       exerciseFeedbackCategory,
       recentExerciseFocus,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
-      vocabularyReviewContext
+      vocabularyReviewContext,
+      vocabularyRetentionContext
      })
     }),
     timedOut
