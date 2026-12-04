@@ -115,11 +115,6 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
         await client.query("ROLLBACK");
         return failure(reply,request.id,409,"REASSESSMENT_NOT_AVAILABLE","A new practice checkpoint is available only after an educator requests more practice.");
       }
-      const existing=await client.query<{id:string}>("SELECT id FROM learner_stage_assessments WHERE reassessment_of_assessment_id=$1",[prior.id]);
-      if(existing.rows[0]){
-        await client.query("ROLLBACK");
-        return failure(reply,request.id,409,"REASSESSMENT_ALREADY_STARTED","A practice checkpoint has already been created for this educator decision.");
-      }
       const weak=await client.query<{domain:string;score:number|null;review_status:string;feedback:string|null}>(
         "SELECT domain,MIN(rubric_score)::int AS score,CASE WHEN bool_or(review_status='rejected') THEN 'rejected' WHEN bool_or(review_status='needs_revision') THEN 'needs_revision' ELSE 'approved' END AS review_status,string_agg(DISTINCT educator_feedback,' · ') FILTER (WHERE educator_feedback IS NOT NULL) AS feedback FROM learner_stage_assessment_evidence WHERE assessment_id=$1 GROUP BY domain ORDER BY domain",
         [prior.id]
@@ -134,6 +129,11 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
       const targets=weak.rows.filter(item=>item.review_status!=="approved"||(item.score??0)<3).map(item=>item.domain);
       const practiceDomains=targets.length?targets:Object.keys(domainPlan);
       const practicePlan=practiceDomains.map(domain=>({domain,lesson_ids:domainPlan[domain]!.lesson_ids,practice:domainPlan[domain]!.practice,educator_feedback:weak.rows.find(item=>item.domain===domain)?.feedback??null}));
+      const existing=await client.query<{id:string;status:string;created_at:Date}>("SELECT id,status,created_at FROM learner_stage_assessments WHERE reassessment_of_assessment_id=$1",[prior.id]);
+      if(existing.rows[0]){
+        await client.query("COMMIT");
+        return {assessment:existing.rows[0],reassessment_of:prior.id,practice_plan:practicePlan,progression_decision:"not_made",message:"Your targeted practice checkpoint is already available. Continue with the suggested lessons and submit new evidence when ready."};
+      }
       const created=await client.query<{id:string;status:string;created_at:Date}>(
         "INSERT INTO learner_stage_assessments(id,user_id,learning_direction,stage_number,reassessment_of_assessment_id) VALUES($1,$2,'ml_to_en',1,$3) RETURNING id,status,created_at",
         [randomUUID(),learner.id,prior.id]
