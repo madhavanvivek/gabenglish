@@ -6,6 +6,7 @@ import {AuthApiError,getLearningExerciseAttempts,getLearningLesson,getPublishedL
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getRevisionExerciseSummary} from "../src/revision-exercise-summary";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function RevisionScreen(){
  const [catalog,setCatalog]=useState<PublishedLearningCatalog|null>(null);
@@ -15,35 +16,41 @@ export default function RevisionScreen(){
  const [exerciseHistory,setExerciseHistory]=useState<Record<string,LearningExerciseAttempt[]>>({});
  const [historyLoading,setHistoryLoading]=useState(false);
  const [historyError,setHistoryError]=useState("");
- const historyRequestId=useRef(0);
+ const catalogGeneration=useRef(0);
+ const historyGeneration=useRef(0);
  const load=useCallback(async()=>{
+  const generation=beginRequestGeneration(catalogGeneration);
+  const isCurrent=()=>isRequestGenerationCurrent(catalogGeneration,generation);
   setLoading(true);setError("");
-  try{setCatalog(await getPublishedLearningCatalog());}
-  catch(reason){
+  try{
+   const value=await getPublishedLearningCatalog();
+   if(isCurrent())setCatalog(value);
+  }catch(reason){
+   if(!isCurrent())return;
    setCatalog(null);
    if(!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your revision library.");
-  }finally{setLoading(false);}
+  }finally{if(isCurrent())setLoading(false);}
  },[]);
- useFocusEffect(useCallback(()=>{void load();},[load]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(catalogGeneration);invalidateRequestGeneration(historyGeneration);};},[load]));
  async function toggleLesson(lessonId:string,force=false){
-  const requestId=++historyRequestId.current;
+  const requestId=beginRequestGeneration(historyGeneration);
   if(expandedLessonId===lessonId&&!force){setExpandedLessonId(null);setHistoryError("");return;}
   setExpandedLessonId(lessonId);setHistoryLoading(true);setHistoryError("");setExerciseHistory({});
   try{
    const detail=await getLearningLesson(lessonId);
-   if(requestId!==historyRequestId.current)return;
+   if(!isRequestGenerationCurrent(historyGeneration,requestId))return;
    const exercises=detail.lesson.content.blocks.filter((block):block is Extract<typeof detail.lesson.content.blocks[number],{type:"exercise"}>=>block.type==="exercise");
    const outcomes=await Promise.all(exercises.map(async exercise=>{
     try{return {id:exercise.id,attempts:(await getLearningExerciseAttempts(lessonId,exercise.id)).attempts};}
     catch(reason){return {id:exercise.id,error:reason instanceof Error?reason.message:"Could not load saved attempts."};}
    }));
-   if(requestId!==historyRequestId.current)return;
+   if(!isRequestGenerationCurrent(historyGeneration,requestId))return;
    const restored:Record<string,LearningExerciseAttempt[]>={};
    for(const outcome of outcomes){if("attempts" in outcome&&Array.isArray(outcome.attempts))restored[outcome.id]=outcome.attempts as LearningExerciseAttempt[];}
    setExerciseHistory(restored);
    if(outcomes.some(item=>"error" in item))setHistoryError("Some saved exercise histories could not be loaded. Open the lesson to retry its complete history.");
-  }catch(reason){if(requestId===historyRequestId.current)setHistoryError(reason instanceof Error?reason.message:"Could not load this lesson's revision history.");}
-  finally{if(requestId===historyRequestId.current)setHistoryLoading(false);}
+  }catch(reason){if(isRequestGenerationCurrent(historyGeneration,requestId))setHistoryError(reason instanceof Error?reason.message:"Could not load this lesson's revision history.");}
+  finally{if(isRequestGenerationCurrent(historyGeneration,requestId))setHistoryLoading(false);}
  }
 
  const lessons=catalog?.courses.flatMap(course=>course.modules.flatMap(module=>module.lessons.map(lesson=>({course,module,lesson}))))??[];
