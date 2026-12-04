@@ -25,13 +25,13 @@ export default function FocusedPracticeScreen(){
  const [historyError,setHistoryError]=useState("");
  const loadGeneration=useRef(0);
  const actionGeneration=useRef(0);
- const submitInFlight=useRef(false);
+ const submitInFlight=useRef<string|null>(null);
 
  useEffect(()=>{
   const generation=beginRequestGeneration(loadGeneration);
   let active=true;
-  setLoading(true);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
-  if(!id||!exerciseId){setError("This practice link is incomplete.");setLoading(false);return ()=>{active=false;};}
+  setLoading(true);setBusy(false);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
+  if(!id||!exerciseId){setError("This practice link is incomplete.");setLoading(false);return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};}
   void (async()=>{
    try{
     const detail=await getLearningLesson(id);
@@ -53,10 +53,13 @@ export default function FocusedPracticeScreen(){
  }
  async function checkAnswer(){
   const submittedAnswer=answer.trim();
-  if(!id||!exerciseId||!submittedAnswer||submitInFlight.current)return;
-  submitInFlight.current=true;
+  if(!id||!exerciseId||!submittedAnswer)return;
+  const submissionKey=id+"\\u0000"+exerciseId;
+  if(submitInFlight.current===submissionKey)return;
+  submitInFlight.current=submissionKey;
+  const screenGeneration=loadGeneration.current;
   const generation=beginRequestGeneration(actionGeneration);
-  const isCurrent=()=>isRequestGenerationCurrent(actionGeneration,generation)&&isRequestGenerationCurrent(loadGeneration,loadGeneration.current);
+  const isCurrent=()=>isRequestGenerationCurrent(actionGeneration,generation)&&isRequestGenerationCurrent(loadGeneration,screenGeneration);
   setBusy(true);setError("");setHistoryError("");setResult(null);
   try{
    const response=await submitLearningRevisionAttempt(id,exerciseId,submittedAnswer);
@@ -72,7 +75,7 @@ export default function FocusedPracticeScreen(){
   }catch(reason){
    if(isCurrent())setError(reason instanceof Error?reason.message:"Could not check this practice answer.");
   }finally{
-   submitInFlight.current=false;
+   if(submitInFlight.current===submissionKey)submitInFlight.current=null;
    if(isCurrent())setBusy(false);
   }
  }
