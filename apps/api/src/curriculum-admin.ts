@@ -96,6 +96,34 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
    return {lesson_version:saved.rows[0],published:false,message:"Curriculum review saved. The lesson remains a draft and is not available to learners."};
   }catch(errorValue){await client.query("ROLLBACK");throw errorValue;}finally{client.release();}
  });
+
+ app.get("/api/v1/admin/curriculum/publishable-courses",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return error(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can inspect curriculum publication readiness.");
+  const result=await pool.query<{course_id:string;course_code:string;course_title:string;lesson_id:string|null;lesson_title:string|null;version_id:string|null;version_status:string|null;educator_review_status:string|null;content:unknown|null}>(
+   `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,l.id AS lesson_id,l.title AS lesson_title,
+     lv.id AS version_id,lv.status AS version_status,lv.educator_review_status,lv.content
+    FROM courses c JOIN modules m ON m.course_id=c.id
+    LEFT JOIN lessons l ON l.module_id=m.id
+    LEFT JOIN LATERAL (SELECT id,status,educator_review_status,content,version_number FROM lesson_versions
+      WHERE lesson_id=l.id ORDER BY version_number DESC LIMIT 1) lv ON true
+    WHERE c.status='draft' AND c.learning_direction='ml_to_en'
+    ORDER BY c.sort_order,m.sort_order,l.sort_order`
+  );
+  const courses=new Map<string,{id:string;code:string;title:string;lesson_count:number;approved_count:number;publishable:boolean;blockers:string[]}>();
+  for(const row of result.rows){
+   let course=courses.get(row.course_id);
+   if(!course){course={id:row.course_id,code:row.course_code,title:row.course_title,lesson_count:0,approved_count:0,publishable:true,blockers:[]};courses.set(row.course_id,course);}
+   if(!row.lesson_id)continue;
+   course.lesson_count++;
+   const valid=row.version_id&&row.version_status==="draft"&&row.educator_review_status==="approved"&&validateCurriculumVersionForApproval(row.content).ok;
+   if(valid)course.approved_count++;
+   else{course.publishable=false;course.blockers.push(row.lesson_title??"A lesson is missing");}
+  }
+  for(const course of courses.values())if(course.lesson_count===0)course.publishable=false;
+  return {courses:[...courses.values()]};
+ });
  app.post("/api/v1/admin/curriculum/courses/:courseId/publish",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,secret);
   if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
