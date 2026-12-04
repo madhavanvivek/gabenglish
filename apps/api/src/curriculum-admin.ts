@@ -96,4 +96,64 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
    return {lesson_version:saved.rows[0],published:false,message:"Curriculum review saved. The lesson remains a draft and is not available to learners."};
   }catch(errorValue){await client.query("ROLLBACK");throw errorValue;}finally{client.release();}
  });
+ app.post("/api/v1/admin/curriculum/courses/:courseId/publish",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return error(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can publish an approved curriculum course.");
+  const courseId=versionIdSchema.safeParse((request.params as {courseId?:string}).courseId);
+  if(!courseId.success)return error(reply,request.id,404,"COURSE_NOT_FOUND","The draft course was not found.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const course=await client.query<{id:string;status:string;learning_direction:string}>(
+    "SELECT id,status,learning_direction FROM courses WHERE id=$1 FOR UPDATE",[courseId.data]
+   );
+   const target=course.rows[0];
+   if(!target||target.status!=="draft"||target.learning_direction!=="ml_to_en"){
+    await client.query("ROLLBACK");
+    return error(reply,request.id,404,"COURSE_NOT_FOUND","The unpublished Malayalam-to-English course was not found.");
+   }
+   const versions=await client.query<{lesson_id:string;lesson_status:string;version_id:string;version_status:string;educator_review_status:string;content:unknown}>(
+    `SELECT l.id AS lesson_id,l.status AS lesson_status,lv.id AS version_id,lv.status AS version_status,
+      lv.educator_review_status,lv.content
+     FROM modules m JOIN lessons l ON l.module_id=m.id
+     JOIN LATERAL (SELECT id,status,educator_review_status,content,version_number FROM lesson_versions
+       WHERE lesson_id=l.id ORDER BY version_number DESC LIMIT 1) lv ON true
+     WHERE m.course_id=$1 ORDER BY m.sort_order,l.sort_order
+     FOR UPDATE OF l`,
+    [courseId.data]
+   );
+   if(versions.rows.length===0){
+    await client.query("ROLLBACK");
+    return error(reply,request.id,409,"CURRICULUM_EMPTY","Add at least one lesson before publishing this course.");
+   }
+   const invalid=versions.rows.find(row=>row.lesson_status!=="draft"||row.version_status!=="draft"||row.educator_review_status!=="approved"||!validateCurriculumVersionForApproval(row.content).ok);
+   if(invalid){
+    await client.query("ROLLBACK");
+    return error(reply,request.id,409,"CURRICULUM_NOT_APPROVED","Every lesson must have a valid, draft version with final educator approval before course publication.");
+   }
+   const alreadyPublished=await client.query(
+    `SELECT 1 FROM modules m JOIN lessons l ON l.module_id=m.id
+     WHERE m.course_id=$1 AND (l.current_published_version_id IS NOT NULL OR EXISTS(
+      SELECT 1 FROM lesson_versions old WHERE old.lesson_id=l.id AND old.status='published')) LIMIT 1`,
+    [courseId.data]
+   );
+   if(alreadyPublished.rows.length){
+    await client.query("ROLLBACK");
+    return error(reply,request.id,409,"CURRICULUM_ALREADY_PUBLISHED","This course contains a previously published lesson version and needs a new release workflow.");
+   }
+   for(const row of versions.rows){
+    await client.query("UPDATE lesson_versions SET status='published',published_at=now() WHERE id=$1",[row.version_id]);
+    await client.query("UPDATE lessons SET status='published',current_published_version_id=$2 WHERE id=$1",[row.lesson_id,row.version_id]);
+   }
+   await client.query("UPDATE courses SET status='published' WHERE id=$1",[courseId.data]);
+   await client.query(
+    "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.course.published','course',$2,$3,$4::jsonb)",
+    [admin.id,courseId.data,request.id,JSON.stringify({lesson_count:versions.rows.length,learning_direction:"ml_to_en"})]
+   );
+   await client.query("COMMIT");
+   return {course_id:courseId.data,status:"published",published_lessons:versions.rows.length,publication_policy:"All lessons were published atomically after final educator approval."};
+  }catch(errorValue){await client.query("ROLLBACK");throw errorValue;}finally{client.release();}
+ });
+
 }
