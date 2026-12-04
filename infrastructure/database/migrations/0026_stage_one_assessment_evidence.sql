@@ -37,7 +37,7 @@ CREATE TABLE learner_stage_assessment_evidence (
     CHECK (review_status IN ('pending','approved','needs_revision','rejected')),
   rubric_score smallint CHECK (rubric_score BETWEEN 0 AND 4),
   educator_feedback text CHECK (educator_feedback IS NULL OR length(educator_feedback) <= 2000),
-  reviewer_admin_account_id uuid REFERENCES admin_accounts(id) ON DELETE SET NULL,
+  reviewer_admin_account_id uuid REFERENCES admin_accounts(id) ON DELETE RESTRICT,
   reviewed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE(assessment_id, domain, sample_id),
