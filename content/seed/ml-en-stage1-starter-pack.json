@@ -60,7 +60,7 @@
       ],
       "body": {
         "teaching_goal": "Say your name, where you are from and what you are learning.",
-        "explanation_en": "പേര് പറയാൻ ഉപയോഗിക്കുന്ന ലളിതമായ വാക്യം. സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയാൻ from ഉപയോഗിക്കാം. ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം.",
+        "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. My name is Anu. I am from Kozhikode. I am learning English.",
         "explanation_ml": "പേര് പറയാൻ ഉപയോഗിക്കുന്ന ലളിതമായ വാക്യം. സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയാൻ from ഉപയോഗിക്കാം. ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം.",
         "examples": [
           {
@@ -124,7 +124,34 @@
         "quick_check": {
           "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
           "reference_answer": "My name is Meera. I am from Kerala."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എന്റെ പേര് അനു ആണ്.",
+            "target_en": "My name is Anu.",
+            "accepted_alternatives": [
+              "I'm Anu."
+            ],
+            "note_ml": "പേര് പറയാൻ ഉപയോഗിക്കുന്ന ലളിതമായ വാക്യം."
+          },
+          {
+            "prompt_ml": "ഞാൻ കോഴിക്കോട് നിന്നാണ്.",
+            "target_en": "I am from Kozhikode.",
+            "accepted_alternatives": [
+              "I'm from Kozhikode.",
+              "I come from Kozhikode."
+            ],
+            "note_ml": "സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയാൻ from ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
+            "target_en": "I am learning English.",
+            "accepted_alternatives": [
+              "I'm learning English."
+            ],
+            "note_ml": "ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം."
+          }
+        ]
       },
       "accepted_alternatives": [
         "I'm Anu.",
@@ -177,7 +204,7 @@
       ],
       "body": {
         "teaching_goal": "Describe a simple routine and say what is happening today.",
-        "explanation_en": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം. പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം. I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
+        "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. I wake up at six in the morning. I work. I'm busy today.",
         "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം. പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം. I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
         "examples": [
           {
@@ -241,7 +268,31 @@
         "quick_check": {
           "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
           "reference_answer": "I wake up at six in the morning. I'm busy today."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും.",
+            "target_en": "I wake up at six in the morning.",
+            "accepted_alternatives": [
+              "I get up at six in the morning."
+            ],
+            "note_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ജോലി ചെയ്യുന്നു.",
+            "target_en": "I work.",
+            "accepted_alternatives": [],
+            "note_ml": "പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇന്ന് എനിക്ക് തിരക്കാണ്.",
+            "target_en": "I'm busy today.",
+            "accepted_alternatives": [
+              "I am busy today."
+            ],
+            "note_ml": "I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്."
+          }
+        ]
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
@@ -292,7 +343,7 @@
       ],
       "body": {
         "teaching_goal": "Express a basic need, request or difficulty.",
-        "explanation_en": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം. സഹായം ആവശ്യപ്പെടാൻ I need help സ്വാഭാവികമാണ്. കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും.",
+        "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. I need some water. I need some help. I didn't understand this.",
         "explanation_ml": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം. സഹായം ആവശ്യപ്പെടാൻ I need help സ്വാഭാവികമാണ്. കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും.",
         "examples": [
           {
@@ -356,7 +407,33 @@
         "quick_check": {
           "prompt": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.",
           "reference_answer": "I didn't understand this word. I need help."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "target_en": "I need some water.",
+            "accepted_alternatives": [
+              "I want some water."
+            ],
+            "note_ml": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് സഹായം വേണം.",
+            "target_en": "I need some help.",
+            "accepted_alternatives": [
+              "I need help."
+            ],
+            "note_ml": "സഹായം ആവശ്യപ്പെടാൻ I need help സ്വാഭാവികമാണ്."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഇത് മനസ്സിലായില്ല.",
+            "target_en": "I didn't understand this.",
+            "accepted_alternatives": [
+              "I did not understand this."
+            ],
+            "note_ml": "കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും."
+          }
+        ]
       },
       "accepted_alternatives": [
         "I want some water.",
@@ -408,7 +485,7 @@
       ],
       "body": {
         "teaching_goal": "Ask about a person's home, wellbeing and a price.",
-        "explanation_en": "സ്ഥലം ചോദിക്കാൻ Where ഉപയോഗിക്കുക. താൽക്കാലിക താമസം ചോദിക്കുമ്പോൾ Where are you staying? എന്നും പറയാം. സുഖവിവരം ചോദിക്കാൻ ഉപയോഗിക്കാം; സാഹചര്യത്തിനനുസരിച്ച് ഭാവം മാറാം. വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം.",
+        "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. Where do you live? Are you okay? How much is this?",
         "explanation_ml": "സ്ഥലം ചോദിക്കാൻ Where ഉപയോഗിക്കുക. താൽക്കാലിക താമസം ചോദിക്കുമ്പോൾ Where are you staying? എന്നും പറയാം. സുഖവിവരം ചോദിക്കാൻ ഉപയോഗിക്കാം; സാഹചര്യത്തിനനുസരിച്ച് ഭാവം മാറാം. വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം.",
         "examples": [
           {
@@ -469,7 +546,29 @@
         "quick_check": {
           "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?",
           "reference_answer": "Where do you live? Are you okay?"
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്?",
+            "target_en": "Where do you live?",
+            "accepted_alternatives": [],
+            "note_ml": "സ്ഥലം ചോദിക്കാൻ Where ഉപയോഗിക്കുക. താൽക്കാലിക താമസം ചോദിക്കുമ്പോൾ Where are you staying? എന്നും പറയാം."
+          },
+          {
+            "prompt_ml": "നിങ്ങൾക്ക് സുഖമാണോ?",
+            "target_en": "Are you okay?",
+            "accepted_alternatives": [
+              "Are you doing well?"
+            ],
+            "note_ml": "സുഖവിവരം ചോദിക്കാൻ ഉപയോഗിക്കാം; സാഹചര്യത്തിനനുസരിച്ച് ഭാവം മാറാം."
+          },
+          {
+            "prompt_ml": "ഇതിന് എത്രയാണ്?",
+            "target_en": "How much is this?",
+            "accepted_alternatives": [],
+            "note_ml": "വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം."
+          }
+        ]
       },
       "accepted_alternatives": [
         "Are you doing well?"
@@ -519,7 +618,7 @@
       ],
       "body": {
         "teaching_goal": "Ask someone to speak slowly, repeat something or give time.",
-        "explanation_en": "മാന്യമായി അഭ്യർത്ഥിക്കാൻ Could you ... please? ഉപയോഗിക്കാം. വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന സ്വാഭാവികമായ അഭ്യർത്ഥനകളാണ് ഇവ. സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം.",
+        "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. Could you speak slowly, please? Could you repeat that, please? Could you give me a little time?",
         "explanation_ml": "മാന്യമായി അഭ്യർത്ഥിക്കാൻ Could you ... please? ഉപയോഗിക്കാം. വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന സ്വാഭാവികമായ അഭ്യർത്ഥനകളാണ് ഇവ. സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം.",
         "examples": [
           {
@@ -583,7 +682,35 @@
         "quick_check": {
           "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
           "reference_answer": "Could you speak slowly, please? I need a little time."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ദയവായി പതുക്കെ സംസാരിക്കാമോ?",
+            "target_en": "Could you speak slowly, please?",
+            "accepted_alternatives": [
+              "Please speak slowly."
+            ],
+            "note_ml": "മാന്യമായി അഭ്യർത്ഥിക്കാൻ Could you ... please? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "അത് ഒന്ന് ആവർത്തിക്കാമോ?",
+            "target_en": "Could you repeat that, please?",
+            "accepted_alternatives": [
+              "Could you say that again, please?",
+              "Can you repeat that, please?"
+            ],
+            "note_ml": "വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന സ്വാഭാവികമായ അഭ്യർത്ഥനകളാണ് ഇവ."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് സമയം തരാമോ?",
+            "target_en": "Could you give me a little time?",
+            "accepted_alternatives": [
+              "Can you give me a little time, please?",
+              "Could you give me a minute?"
+            ],
+            "note_ml": "സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം."
+          }
+        ]
       },
       "accepted_alternatives": [
         "Please speak slowly.",
