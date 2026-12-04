@@ -8,11 +8,12 @@ import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
+import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
 export type GabrooConversationProvider={
-  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[]}):Promise<{content:string}>;
+  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[];vocabularyEvaluationTargets?:Array<{vocabularyItemId:string;matchedTerm:string}>}):Promise<{content:string;vocabularyEvaluations?:unknown}>;
 };
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
@@ -343,9 +344,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   }finally{
    client.release();
   }
+  const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
+  const sentenceAttemptMatches=usageMatches.filter(match=>match.usageKind==="sentence_attempt");
   const controller=new AbortController();
   let timeout:ReturnType<typeof setTimeout>|undefined;
-  let response:{content:string};
+  let response:{content:string;vocabularyEvaluations?:unknown};
   try{
    const timedOut=new Promise<never>((_,reject)=>{
     timeout=setTimeout(()=>{controller.abort();reject(new Error("Gabroo provider timed out"));},PROVIDER_TIMEOUT_MS);
@@ -359,6 +362,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      history:[...history,{role:"user",content:parsedBody.data.message}],
      signal:controller.signal,
      curriculumContext,
+     vocabularyEvaluationTargets:sentenceAttemptMatches.map(match=>({vocabularyItemId:match.vocabularyItemId,matchedTerm:match.matchedTerm})),
      teachingPolicy:(()=>{
       const policy=buildGabrooTeachingPolicy({
       mode:snapshot!.mode,
@@ -378,7 +382,6 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       vocabularyReviewContext,
       vocabularyRetentionContext
       });
-      const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
       policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds,priorConversationVocabularyUsage));
       policy.responseGuidance.push(...buildVocabularyTransferEvaluationGuidance(usageMatches));
       return policy;
@@ -415,12 +418,22 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,$2,'user',$3),($1,$4,'assistant',$5) RETURNING id,sequence_number,role,content,created_at",
     [parsedId.data,userSequence,parsedBody.data.message,assistantSequence,answer]);
    const userMessage=inserted.rows.find((message:any)=>message.role==="user");
+   const assistantMessage=inserted.rows.find((message:any)=>message.role==="assistant");
    const vocabularyUsageMatches=userMessage?detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates):[];
    for(const match of vocabularyUsageMatches){
     await writeClient.query(
      "INSERT INTO learner_vocabulary_usage(vocabulary_item_id,user_id,conversation_id,conversation_message_id,matched_term,usage_kind,message_token_count,context_token_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(vocabulary_item_id,conversation_message_id) DO NOTHING",
      [match.vocabularyItemId,learner.id,parsedId.data,userMessage.id,match.matchedTerm,match.usageKind,match.messageTokenCount,match.contextTokenCount]
     );
+   }
+   const validatedFeedback=validateVocabularyFeedback(response.vocabularyEvaluations,sentenceAttemptMatches.map(match=>match.vocabularyItemId));
+   if(userMessage&&assistantMessage){
+    for(const feedback of validatedFeedback){
+     await writeClient.query(
+      "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(vocabulary_item_id,learner_message_id) DO NOTHING",
+      [feedback.vocabulary_item_id,learner.id,parsedId.data,userMessage.id,assistantMessage.id,feedback.meaning_fit,feedback.grammar,feedback.context_naturalness,feedback.feedback]
+     );
+    }
    }
    await writeClient.query("UPDATE gabroo_conversations SET turn_count=turn_count+1,updated_at=now() WHERE id=$1",[parsedId.data]);
    const result={messages:inserted.rows};
