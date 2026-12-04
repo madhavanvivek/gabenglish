@@ -98,6 +98,19 @@ describe("Gabroo chat-completions provider",()=>{
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("private upstream detail",{status:200}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("invalid JSON");
  });
+ it("rejects non-JSON provider media types and cancels their bodies",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let cancelled=false;
+  const stream=new ReadableStream<Uint8Array>({start(controller){controller.enqueue(new TextEncoder().encode(JSON.stringify({choices:[{message:{content:"Ready."}}]})));},cancel(){cancelled=true;}});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"text/html"}}))!;
+  await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("unsupported content type");
+  expect(cancelled).toBe(true);
+ });
+ it("accepts structured JSON media types from compatible providers",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200,headers:{"content-type":"application/vnd.provider+json; charset=utf-8"}}))!;
+  await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).resolves.toEqual({content:"Ready."});
+ });
  it("accepts a valid provider response exactly at the byte safety limit",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const prefix='{"choices":[{"message":{"content":"Ready."}}]}';
