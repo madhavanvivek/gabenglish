@@ -41,6 +41,7 @@ export async function registerGabrooRecognitionRoutes(
 
 
  app.get("/api/v1/gabroo/recognition/status",async(request,reply)=>{
+  reply.header("Cache-Control","no-store, private").header("Pragma","no-cache");
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return sendError(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account to check Gabroo voice availability.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);
@@ -57,6 +58,7 @@ export async function registerGabrooRecognitionRoutes(
  app.post("/api/v1/gabroo/recognition",{
   bodyLimit:GABROO_AUDIO_MAX_BYTES
  },async(request,reply)=>{
+  reply.header("Cache-Control","no-store, private").header("Pragma","no-cache");
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return sendError(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account to use Gabroo voice recognition.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);
