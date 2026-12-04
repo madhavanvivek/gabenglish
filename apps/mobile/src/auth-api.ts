@@ -146,6 +146,7 @@ export async function recognizeGabrooAudio(input:{
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
  language:GabrooRecognitionLanguage;
  consentGranted:true;
+ conversationId?:string;
  signal?:AbortSignal;
 }):Promise<GabrooRecognitionResponse>{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
@@ -159,7 +160,8 @@ export async function recognizeGabrooAudio(input:{
     "content-type":input.mimeType,
     accept:"application/json",
     "x-gabroo-consent":"true",
-    "x-gabroo-language":input.language
+    "x-gabroo-language":input.language,
+    ...(input.conversationId?{"x-gabroo-conversation-id":input.conversationId}:{})
    }
   });
   const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
@@ -372,8 +374,8 @@ export async function getGabrooConversation(id:string){return await authorized("
 export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string;current_lesson_id?:string;current_exercise_id?:string}={}){
  return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
 }
-export async function sendGabrooMessage(id:string,message:string,requestId:string){
- return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId},20_000) as {messages:GabrooConversationMessage[]};
+export async function sendGabrooMessage(id:string,message:string,requestId:string,voiceReceiptId?:string){
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId,...(voiceReceiptId?{voice_receipt_id:voiceReceiptId}:{})},20_000) as {messages:GabrooConversationMessage[]};
 }
 export async function deleteGabrooConversation(id:string){
  await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"DELETE");
