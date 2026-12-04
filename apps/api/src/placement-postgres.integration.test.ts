@@ -1265,6 +1265,7 @@ integration("PostgreSQL placement session integration",()=>{
    await app.close();
    if(courseId){
     await pool.query("DELETE FROM admin_audit_events WHERE resource_id=$1 AND action='curriculum.course.published'",[courseId]);
+    await pool.query("UPDATE lessons SET current_published_version_id=NULL WHERE module_id IN (SELECT id FROM modules WHERE course_id=$1)",[courseId]);
     await pool.query("DELETE FROM lesson_versions WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$1)",[courseId]);
     await pool.query("DELETE FROM lessons WHERE module_id IN (SELECT id FROM modules WHERE course_id=$1)",[courseId]);
     await pool.query("DELETE FROM modules WHERE course_id=$1",[courseId]);
