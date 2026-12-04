@@ -68,6 +68,7 @@ export default function LessonScreen(){
  const [historyError,setHistoryError]=useState("");
  const historyRequestId=useRef(0);
  const lessonActionRequestId=useRef(0);
+ const exerciseSubmissionInFlight=useRef<string|null>(null);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
  const [busyExercise,setBusyExercise]=useState<string|null>(null);
@@ -90,7 +91,31 @@ export default function LessonScreen(){
  };
  async function saveVocabulary(term:string,meaning:string,example?:string){if(!id||savingVocabulary)return;const requestId=lessonActionRequestId.current;setSavingVocabulary(term);setError("");try{await saveLearnerVocabulary({source_term:term,target_term:meaning,example,lesson_id:id});if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setSavedVocabulary(current=>({...current,[term]:true}));}catch(e){if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setError(e instanceof Error?e.message:"Could not save this word.");}finally{if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setSavingVocabulary(null);}}
  async function loadExerciseHistory(lessonId:string,ids:string[]){const requestId=++historyRequestId.current;setHistoryLoading(ids.length>0);setHistoryError("");if(ids.length===0){setExerciseHistory({});return;}const outcomes=await Promise.all(ids.map(async exerciseId=>{try{return {exerciseId,attempts:(await getLearningExerciseAttempts(lessonId,exerciseId)).attempts,error:""};}catch(reason){return {exerciseId,attempts:null,error:reason instanceof Error?reason.message:"Could not restore exercise history."};}}));if(requestId!==historyRequestId.current)return;setExerciseHistory(current=>({...current,...Object.fromEntries(outcomes.filter(item=>item.attempts!==null).map(item=>[item.exerciseId,item.attempts!]))}));const failures=outcomes.filter(item=>item.error);if(failures.length)setHistoryError("We could not restore your saved exercise history. Retry before continuing so completed exercises are not repeated or skipped.");setHistoryLoading(false);}
- async function submitExercise(exerciseId:string){if(!id||busyExercise||historyLoading||historyError)return;const requestId=lessonActionRequestId.current;setBusyExercise(exerciseId);setError("");try{const result=await submitLearningExerciseAttempt(id,exerciseId,answers[exerciseId]??"");if(!isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))return;setExerciseResults(current=>({...current,[exerciseId]:result.result}));try{const history=await getLearningExerciseAttempts(id,exerciseId);if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setExerciseHistory(current=>({...current,[exerciseId]:history.attempts}));}catch{/* The answer was saved; history refresh can retry next time the lesson opens. */}}catch(e){if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setError(e instanceof Error?e.message:"Could not check this answer.");}finally{if(isCurrentLessonRequest(requestId,lessonActionRequestId.current,id,currentLessonId.current))setBusyExercise(null);}}
+ async function submitExercise(exerciseId:string){
+  if(!id||busyExercise||exerciseSubmissionInFlight.current||historyLoading||historyError)return;
+  const lessonId=id;
+  const requestId=lessonActionRequestId.current;
+  const submissionKey=lessonId+"::"+exerciseId;
+  exerciseSubmissionInFlight.current=submissionKey;
+  setBusyExercise(exerciseId);setError("");
+  const isCurrent=()=>isCurrentLessonRequest(requestId,lessonActionRequestId.current,lessonId,currentLessonId.current);
+  try{
+   const result=await submitLearningExerciseAttempt(lessonId,exerciseId,answers[exerciseId]??"");
+   if(!isCurrent())return;
+   setExerciseResults(current=>({...current,[exerciseId]:result.result}));
+   try{
+    const history=await getLearningExerciseAttempts(lessonId,exerciseId);
+    if(isCurrent())setExerciseHistory(current=>({...current,[exerciseId]:history.attempts}));
+   }catch{
+    if(isCurrent())setHistoryError("Your answer was saved, but its history could not be refreshed. Restore saved exercise history before continuing.");
+   }
+  }catch(e){
+   if(isCurrent())setError(e instanceof Error?e.message:"Could not check this answer.");
+  }finally{
+   if(exerciseSubmissionInFlight.current===submissionKey)exerciseSubmissionInFlight.current=null;
+   if(isCurrent())setBusyExercise(null);
+  }
+ }
  useEffect(()=>{let active=true;historyRequestId.current+=1;lessonActionRequestId.current+=1;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setBusyExercise(null);setReviewingExerciseId(null);if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Could not load this lesson.");});return()=>{active=false;};},[id,requestedExerciseId]);
  async function save(value:number){
   if(!id||busy)return;
