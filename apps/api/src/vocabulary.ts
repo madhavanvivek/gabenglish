@@ -437,7 +437,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     [id.data,context.learner.id,rating,current.interval_days,nextInterval]
    );
    await client.query("COMMIT");
-   return {item:saved.rows[0],review:{rating,next_interval_days:nextInterval,next_due_at:dueAt.toISOString()}};
+   return {item:saved.rows[0],review:{rating,next_interval_days:nextInterval,next_due_at:dueAt}};
   }catch(error){
    await client.query("ROLLBACK").catch(()=>undefined);
    request.log.error({request_id:request.id},"Vocabulary review could not be saved");
