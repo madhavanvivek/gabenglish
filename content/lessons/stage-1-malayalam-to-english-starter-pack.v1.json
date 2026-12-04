@@ -1,0 +1,478 @@
+{
+  "schemaVersion": "gabenglish.lesson-content.v1",
+  "contentId": "ml-en-stage1-starter-001",
+  "version": "0.1.0",
+  "stage": 1,
+  "supportLanguage": "ml-IN",
+  "targetLanguage": "en-IN",
+  "status": "draft_for_educator_review",
+  "reviewRequired": [
+    "kerala_malayalam_editor",
+    "english_language_editor",
+    "audio_qa"
+  ],
+  "correctionPolicy": {
+    "evaluateDimensions": [
+      "meaning",
+      "grammar",
+      "naturalness",
+      "register",
+      "intelligibility"
+    ],
+    "principles": [
+      "Accept valid alternative translations when they preserve the intended meaning.",
+      "Do not classify a correct but less natural answer as grammatically wrong.",
+      "Explain one high-value correction at a time in Malayalam.",
+      "Ask the learner to retry with a new example after feedback."
+    ]
+  },
+  "lessons": [
+    {
+      "id": "ml-en-s1-l01",
+      "title": {
+        "en": "Introduce yourself",
+        "ml": "സ്വയം പരിചയപ്പെടുത്താം"
+      },
+      "objective": "Say your name, where you are from and what you are learning.",
+      "gabrooOpening": {
+        "ml": "ആദ്യം പരിചയപ്പെടാം! നിന്റെ പേര് ഇംഗ്ലീഷിൽ പറയാൻ നോക്കൂ. പേടിക്കണ്ട, ഞാൻ കൂടെയുണ്ട്."
+      },
+      "teachingPoints": [
+        {
+          "id": "intro-name",
+          "promptMl": "എന്റെ പേര് അനു ആണ്.",
+          "targetEn": "My name is Anu.",
+          "alternatives": [
+            "I'm Anu."
+          ],
+          "noteMl": "പേര് പറയാൻ ഉപയോഗിക്കുന്ന ലളിതമായ വാക്യം."
+        },
+        {
+          "id": "intro-origin",
+          "promptMl": "ഞാൻ കോഴിക്കോട് നിന്നാണ്.",
+          "targetEn": "I am from Kozhikode.",
+          "alternatives": [
+            "I'm from Kozhikode.",
+            "I come from Kozhikode."
+          ],
+          "noteMl": "സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയാൻ from ഉപയോഗിക്കാം."
+        },
+        {
+          "id": "intro-learning",
+          "promptMl": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
+          "targetEn": "I am learning English.",
+          "alternatives": [
+            "I'm learning English."
+          ],
+          "noteMl": "ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "l01-e01",
+          "type": "translation",
+          "promptMl": "എന്റെ പേര് രാഹുൽ ആണ്.",
+          "expected": [
+            "My name is Rahul."
+          ],
+          "accepted": [
+            "I'm Rahul."
+          ],
+          "hintMl": "My name is ... അല്ലെങ്കിൽ I'm ... എന്ന് തുടങ്ങാം."
+        },
+        {
+          "id": "l01-e02",
+          "type": "translation",
+          "promptMl": "ഞാൻ കണ്ണൂരിൽ നിന്നാണ്.",
+          "expected": [
+            "I am from Kannur."
+          ],
+          "accepted": [
+            "I'm from Kannur."
+          ],
+          "hintMl": "സ്ഥലം പറയാൻ from ഉപയോഗിക്കുക."
+        },
+        {
+          "id": "l01-e03",
+          "type": "translation",
+          "promptMl": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
+          "expected": [
+            "I am learning English."
+          ],
+          "accepted": [
+            "I'm learning English."
+          ],
+          "hintMl": "I am + learning എന്ന രൂപം ശ്രദ്ധിക്കുക."
+        }
+      ],
+      "speakingTask": {
+        "promptEn": "Tell Gabroo your name, where you are from and what you are learning.",
+        "sentenceFrame": "My name is ___. I am from ___. I am learning ___.",
+        "completionEvidence": [
+          "produces_a_name_sentence",
+          "produces_an_origin_sentence",
+          "communicates_the_learning_activity"
+        ]
+      },
+      "quickCheck": {
+        "promptMl": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
+        "referenceAnswer": "My name is Meera. I am from Kerala."
+      }
+    },
+    {
+      "id": "ml-en-s1-l02",
+      "title": {
+        "en": "Talk about your day",
+        "ml": "ദിവസചര്യയെക്കുറിച്ച് പറയാം"
+      },
+      "objective": "Describe a simple routine and say what is happening today.",
+      "gabrooOpening": {
+        "ml": "നിന്റെ ദിവസം എങ്ങനെയാണ് തുടങ്ങുന്നത്? നമുക്ക് മൂന്ന് ചെറിയ വാക്യങ്ങൾ പഠിക്കാം."
+      },
+      "teachingPoints": [
+        {
+          "id": "routine-wakeup",
+          "promptMl": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും.",
+          "targetEn": "I wake up at six in the morning.",
+          "alternatives": [
+            "I get up at six in the morning."
+          ],
+          "noteMl": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം."
+        },
+        {
+          "id": "routine-work",
+          "promptMl": "ഞാൻ ജോലി ചെയ്യുന്നു.",
+          "targetEn": "I work.",
+          "alternatives": [],
+          "noteMl": "പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം."
+        },
+        {
+          "id": "routine-busy",
+          "promptMl": "ഇന്ന് എനിക്ക് തിരക്കാണ്.",
+          "targetEn": "I'm busy today.",
+          "alternatives": [
+            "I am busy today."
+          ],
+          "noteMl": "I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "l02-e01",
+          "type": "translation",
+          "promptMl": "ഞാൻ രാവിലെ ഏഴിന് എഴുന്നേൽക്കും.",
+          "expected": [
+            "I wake up at seven in the morning."
+          ],
+          "accepted": [
+            "I get up at seven in the morning."
+          ],
+          "hintMl": "പതിവ് പ്രവൃത്തി പറയാൻ I wake up എന്ന് തുടങ്ങാം."
+        },
+        {
+          "id": "l02-e02",
+          "type": "translation",
+          "promptMl": "ഞാൻ പഠിക്കുന്നു.",
+          "expected": [
+            "I study."
+          ],
+          "accepted": [
+            "I'm studying."
+          ],
+          "acceptanceNote": "Accept I'm studying when the learner means an activity happening now or during this period.",
+          "hintMl": "പതിവായി പഠിക്കുന്നു എന്നാണെങ്കിൽ I study; ഇപ്പോൾ പഠിക്കുകയാണ് എന്നാണെങ്കിൽ I'm studying."
+        },
+        {
+          "id": "l02-e03",
+          "type": "translation",
+          "promptMl": "ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
+          "expected": [
+            "I'm busy today."
+          ],
+          "accepted": [
+            "I am busy today."
+          ],
+          "hintMl": "I'm busy today എന്ന രൂപം ഉപയോഗിക്കാം."
+        }
+      ],
+      "speakingTask": {
+        "promptEn": "Tell Gabroo what you usually do in the morning.",
+        "sentenceFrame": "I wake up at ___. Then I ___.",
+        "completionEvidence": [
+          "uses_a_routine_verb",
+          "describes_one_daily_activity"
+        ]
+      },
+      "quickCheck": {
+        "promptMl": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
+        "referenceAnswer": "I wake up at six in the morning. I'm busy today."
+      }
+    },
+    {
+      "id": "ml-en-s1-l03",
+      "title": {
+        "en": "Say what you want or need",
+        "ml": "ആവശ്യങ്ങളും ആഗ്രഹങ്ങളും പറയാം"
+      },
+      "objective": "Express a basic need, request or difficulty.",
+      "gabrooOpening": {
+        "ml": "ആവശ്യം പറയാൻ വലിയ ഇംഗ്ലീഷ് വേണ്ട. ഈ മൂന്ന് വാക്യങ്ങൾ മതി തുടക്കത്തിന്!"
+      },
+      "teachingPoints": [
+        {
+          "id": "needs-water",
+          "promptMl": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+          "targetEn": "I need some water.",
+          "alternatives": [
+            "I want some water."
+          ],
+          "noteMl": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം."
+        },
+        {
+          "id": "needs-help",
+          "promptMl": "എനിക്ക് കുറച്ച് സഹായം വേണം.",
+          "targetEn": "I need some help.",
+          "alternatives": [
+            "I need help."
+          ],
+          "noteMl": "സഹായം ആവശ്യപ്പെടാൻ I need help സ്വാഭാവികമാണ്."
+        },
+        {
+          "id": "needs-understand",
+          "promptMl": "എനിക്ക് ഇത് മനസ്സിലായില്ല.",
+          "targetEn": "I didn't understand this.",
+          "alternatives": [
+            "I did not understand this."
+          ],
+          "noteMl": "കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "l03-e01",
+          "type": "translation",
+          "promptMl": "എനിക്ക് കുറച്ച് സമയം വേണം.",
+          "expected": [
+            "I need some time."
+          ],
+          "accepted": [
+            "I need a little time."
+          ],
+          "hintMl": "I need ... എന്ന് തുടങ്ങുക."
+        },
+        {
+          "id": "l03-e02",
+          "type": "translation",
+          "promptMl": "എനിക്ക് സഹായം വേണം.",
+          "expected": [
+            "I need help."
+          ],
+          "accepted": [
+            "I need some help."
+          ],
+          "hintMl": "Help എന്ന വാക്ക് ഉപയോഗിക്കുക."
+        },
+        {
+          "id": "l03-e03",
+          "type": "translation",
+          "promptMl": "എനിക്ക് ആ ചോദ്യം മനസ്സിലായില്ല.",
+          "expected": [
+            "I didn't understand that question."
+          ],
+          "accepted": [
+            "I didn't understand the question.",
+            "I did not understand that question."
+          ],
+          "hintMl": "didn't + understand എന്ന ക്രമം ശ്രദ്ധിക്കുക."
+        }
+      ],
+      "speakingTask": {
+        "promptEn": "Imagine you are in a classroom or shop. Tell Gabroo what you need and what you did not understand.",
+        "sentenceFrame": "I need ___. I didn't understand ___.",
+        "completionEvidence": [
+          "communicates_a_need",
+          "forms_a_past_negative_with_didnt"
+        ]
+      },
+      "quickCheck": {
+        "promptMl": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.",
+        "referenceAnswer": "I didn't understand this word. I need help."
+      }
+    },
+    {
+      "id": "ml-en-s1-l04",
+      "title": {
+        "en": "Ask simple questions",
+        "ml": "ലളിതമായ ചോദ്യങ്ങൾ ചോദിക്കാം"
+      },
+      "objective": "Ask about a person's home, wellbeing and a price.",
+      "gabrooOpening": {
+        "ml": "ഇനി നീയും ചോദ്യം ചോദിക്കണം. സംസാരിക്കാൻ ഉത്തരം മാത്രം പോരല്ലോ!"
+      },
+      "teachingPoints": [
+        {
+          "id": "questions-live",
+          "promptMl": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്?",
+          "targetEn": "Where do you live?",
+          "alternatives": [],
+          "noteMl": "സ്ഥലം ചോദിക്കാൻ Where ഉപയോഗിക്കുക. താൽക്കാലിക താമസം ചോദിക്കുമ്പോൾ Where are you staying? എന്നും പറയാം."
+        },
+        {
+          "id": "questions-wellbeing",
+          "promptMl": "നിങ്ങൾക്ക് സുഖമാണോ?",
+          "targetEn": "Are you okay?",
+          "alternatives": [
+            "Are you doing well?"
+          ],
+          "noteMl": "സുഖവിവരം ചോദിക്കാൻ ഉപയോഗിക്കാം; സാഹചര്യത്തിനനുസരിച്ച് ഭാവം മാറാം."
+        },
+        {
+          "id": "questions-price",
+          "promptMl": "ഇതിന് എത്രയാണ്?",
+          "targetEn": "How much is this?",
+          "alternatives": [],
+          "noteMl": "വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "l04-e01",
+          "type": "translation",
+          "promptMl": "നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്?",
+          "expected": [
+            "Where do you work?"
+          ],
+          "accepted": [],
+          "hintMl": "Where do you ...? എന്ന ക്രമം ഉപയോഗിക്കുക."
+        },
+        {
+          "id": "l04-e02",
+          "type": "translation",
+          "promptMl": "നിങ്ങൾക്ക് സുഖമാണോ?",
+          "expected": [
+            "Are you okay?"
+          ],
+          "accepted": [
+            "Are you doing well?"
+          ],
+          "hintMl": "Are you ...? എന്ന് തുടങ്ങുക."
+        },
+        {
+          "id": "l04-e03",
+          "type": "translation",
+          "promptMl": "ഈ പേനയ്ക്ക് എത്രയാണ്?",
+          "expected": [
+            "How much is this pen?"
+          ],
+          "accepted": [],
+          "hintMl": "വില ചോദിക്കാൻ How much ഉപയോഗിക്കുക."
+        }
+      ],
+      "speakingTask": {
+        "promptEn": "Roleplay a short shop conversation. Ask the price of an item and one follow-up question.",
+        "sentenceFrame": "How much is this ___? Is it ___?",
+        "completionEvidence": [
+          "asks_a_where_question",
+          "asks_a_price_question"
+        ]
+      },
+      "quickCheck": {
+        "promptMl": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?",
+        "referenceAnswer": "Where do you live? Are you okay?"
+      }
+    },
+    {
+      "id": "ml-en-s1-l05",
+      "title": {
+        "en": "Make polite requests",
+        "ml": "മാന്യമായി അഭ്യർത്ഥിക്കാം"
+      },
+      "objective": "Ask someone to speak slowly, repeat something or give time.",
+      "gabrooOpening": {
+        "ml": "മനസ്സിലായില്ലെങ്കിൽ മിണ്ടാതിരിക്കണ്ട. മാന്യമായി വീണ്ടും ചോദിക്കാൻ പഠിക്കാം."
+      },
+      "teachingPoints": [
+        {
+          "id": "requests-slow",
+          "promptMl": "ദയവായി പതുക്കെ സംസാരിക്കാമോ?",
+          "targetEn": "Could you speak slowly, please?",
+          "alternatives": [
+            "Please speak slowly."
+          ],
+          "noteMl": "മാന്യമായി അഭ്യർത്ഥിക്കാൻ Could you ... please? ഉപയോഗിക്കാം."
+        },
+        {
+          "id": "requests-repeat",
+          "promptMl": "അത് ഒന്ന് ആവർത്തിക്കാമോ?",
+          "targetEn": "Could you repeat that, please?",
+          "alternatives": [
+            "Could you say that again, please?",
+            "Can you repeat that, please?"
+          ],
+          "noteMl": "വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന സ്വാഭാവികമായ അഭ്യർത്ഥനകളാണ് ഇവ."
+        },
+        {
+          "id": "requests-time",
+          "promptMl": "എനിക്ക് കുറച്ച് സമയം തരാമോ?",
+          "targetEn": "Could you give me a little time?",
+          "alternatives": [
+            "Can you give me a little time, please?",
+            "Could you give me a minute?"
+          ],
+          "noteMl": "സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "l05-e01",
+          "type": "translation",
+          "promptMl": "ദയവായി വീണ്ടും പറയാമോ?",
+          "expected": [
+            "Could you say that again, please?"
+          ],
+          "accepted": [
+            "Could you repeat that, please?",
+            "Can you repeat that, please?"
+          ],
+          "hintMl": "Could you ... please? എന്ന രൂപം പരീക്ഷിക്കുക."
+        },
+        {
+          "id": "l05-e02",
+          "type": "translation",
+          "promptMl": "ദയവായി പതുക്കെ സംസാരിക്കൂ.",
+          "expected": [
+            "Please speak slowly."
+          ],
+          "accepted": [
+            "Could you speak slowly, please?"
+          ],
+          "hintMl": "Please speak slowly എന്നത് ലളിതവും മാന്യവുമായ രൂപമാണ്."
+        },
+        {
+          "id": "l05-e03",
+          "type": "translation",
+          "promptMl": "എനിക്ക് ഒരു മിനിറ്റ് തരാമോ?",
+          "expected": [
+            "Could you give me a minute?"
+          ],
+          "accepted": [
+            "Can you give me a minute, please?"
+          ],
+          "hintMl": "Could you give me ...? എന്ന് തുടങ്ങാം."
+        }
+      ],
+      "speakingTask": {
+        "promptEn": "When Gabroo speaks too quickly, ask for a slower repeat. Asking for clarification is a useful communication skill.",
+        "sentenceFrame": "Could you speak slowly, please? Could you repeat that?",
+        "completionEvidence": [
+          "makes_a_polite_request",
+          "asks_for_clarification"
+        ]
+      },
+      "quickCheck": {
+        "promptMl": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
+        "referenceAnswer": "Could you speak slowly, please? I need a little time."
+      }
+    }
+  ]
+}
