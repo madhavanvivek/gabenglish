@@ -400,8 +400,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    const vocabularyUsageMatches=userMessage?detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates):[];
    for(const match of vocabularyUsageMatches){
     await writeClient.query(
-     "INSERT INTO learner_vocabulary_usage(vocabulary_item_id,user_id,conversation_id,conversation_message_id,matched_term) VALUES($1,$2,$3,$4,$5) ON CONFLICT(vocabulary_item_id,conversation_message_id) DO NOTHING",
-     [match.vocabularyItemId,learner.id,parsedId.data,userMessage.id,match.matchedTerm]
+     "INSERT INTO learner_vocabulary_usage(vocabulary_item_id,user_id,conversation_id,conversation_message_id,matched_term,usage_kind,message_token_count,context_token_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(vocabulary_item_id,conversation_message_id) DO NOTHING",
+     [match.vocabularyItemId,learner.id,parsedId.data,userMessage.id,match.matchedTerm,match.usageKind,match.messageTokenCount,match.contextTokenCount]
     );
    }
    await writeClient.query("UPDATE gabroo_conversations SET turn_count=turn_count+1,updated_at=now() WHERE id=$1",[parsedId.data]);
