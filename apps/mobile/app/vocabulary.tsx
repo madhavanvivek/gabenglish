@@ -2,7 +2,7 @@ import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyStats,getPriorityLearnerVocabulary,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyItem,type LearnerVocabularyStats,type VocabularyReviewPriorityItem} from "../src/auth-api";
+import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyEvidence,getLearnerVocabularyStats,getPriorityLearnerVocabulary,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyEvidenceRecord,type LearnerVocabularyItem,type LearnerVocabularyStats,type VocabularyReviewPriorityItem} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {filterVocabularyItems} from "../src/learner-settings";
 import {formatVocabularyNextReview} from "../src/vocabulary-review-feedback";
@@ -18,6 +18,7 @@ export default function VocabularyScreen(){
  const [learningDirection,setLearningDirection]=useState<"ml_to_en"|"en_to_ml">("ml_to_en");
  const [savedItems,setSavedItems]=useState<LearnerVocabularyItem[]>([]);
  const [stats,setStats]=useState<LearnerVocabularyStats|null>(null);
+ const [evidenceById,setEvidenceById]=useState<Record<string,LearnerVocabularyEvidenceRecord>>({});
  const [priorityById,setPriorityById]=useState<Record<string,VocabularyReviewPriorityItem>>({});
  const [view,setView]=useState<VocabularyView>("due");
  const [search,setSearch]=useState("");
@@ -35,11 +36,12 @@ export default function VocabularyScreen(){
   const generation=beginRequestGeneration(loadGeneration);
   setLoading(true);setError("");
   try{
-   const [due,collection,analytics,priority]=await Promise.all([
+   const [due,collection,analytics,priority,evidence]=await Promise.all([
     getDueLearnerVocabulary(50),
     listLearnerVocabulary(),
     getLearnerVocabularyStats().catch(()=>null),
-    getPriorityLearnerVocabulary(50).catch(()=>null)
+    getPriorityLearnerVocabulary(50).catch(()=>null),
+    getLearnerVocabularyEvidence().catch(()=>null)
    ]);
    if(!isRequestGenerationCurrent(loadGeneration,generation))return;
    const priorityItems=priority?.items??[];
@@ -57,6 +59,7 @@ export default function VocabularyScreen(){
    setHintRevealed(false);
    setSavedItems(collection.items.filter(item=>item.status==="active"));
    setStats(analytics?.stats??null);
+   setEvidenceById(Object.fromEntries((evidence?.items??[]).map(item=>[item.id,item])));
   }catch(reason){
    if(isRequestGenerationCurrent(loadGeneration,generation)&&!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your vocabulary.");
   }finally{if(isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
@@ -122,6 +125,12 @@ export default function VocabularyScreen(){
   {loading?<View style={s.loading}><ActivityIndicator color={colors.primary}/><Text style={s.body}>Loading your vocabulary…</Text></View>:visible.length?visible.map(item=><SurfaceCard key={item.id}>
    <Text style={s.cueLabel}>{vocabularyCueLabels(learningDirection).source}</Text><View style={s.termRow}><Text style={s.term}>{item.source_term}</Text>{view==="due"&&priorityById[item.id]?<View style={s.priorityPill}><Text style={s.priorityText}>PRIORITY {priorityById[item.id].priority}</Text></View>:null}</View>{view==="due"?<><Pressable accessibilityRole="button" onPress={()=>setMeaningRevealed(value=>!value)} style={s.revealButton}><Text style={s.revealButtonText}>{meaningRevealed?"Hide meaning":"Reveal meaning"}</Text></Pressable>{item.example&&!meaningRevealed?<><Pressable accessibilityRole="button" onPress={()=>setHintRevealed(value=>!value)} style={s.hintButton}><Text style={s.hintButtonText}>{hintRevealed?"Hide example hint":"Show example hint"}</Text></Pressable>{hintRevealed?<Text style={s.example}>{item.example}</Text>:null}</>:null}{meaningRevealed?<><Text style={s.answerLabel}>{vocabularyCueLabels(learningDirection).target}</Text><Text style={s.meaning}>{item.target_term}</Text>{item.example?<Text style={s.example}>{item.example}</Text>:null}</>:null}</>:<><Text style={s.answerLabel}>{vocabularyCueLabels(learningDirection).target}</Text><Text style={s.meaning}>{item.target_term}</Text>{item.example?<Text style={s.example}>{item.example}</Text>:null}</>}
    {view==="due"&&priorityById[item.id]?<View style={s.guidance}><Text style={s.guidanceTitle}>{priorityById[item.id].action==="revisit_with_hint"?"Start with a small hint":priorityById[item.id].action==="practise_with_context"?"Practise in a new context":priorityById[item.id].action==="recall_without_hint"?"Try recalling it first":"Build a recall baseline"}</Text><Text style={s.guidanceBody}>{priorityById[item.id].recall_signal==="needs_revisit"?"Your last rating was Again, so this word is placed first for a supportive revisit.":priorityById[item.id].recall_signal==="effortful_recall"?"You marked this Hard after its previous interval; a little contextual practice may help.":priorityById[item.id].recall_signal==="recalled_after_interval"?"Your rating suggests you recalled this after the previous interval. Try it without a hint.":priorityById[item.id].recall_signal==="early_practice"?"This was reviewed before its previous interval. Keep recall practice light.":"There is not enough review history yet, so this item helps establish a baseline."}</Text></View>:null}
+   {view==="saved"&&evidenceById[item.id]?<View style={s.guidance}>
+    <Text style={s.guidanceTitle}>Learning evidence · not a mastery score</Text>
+    <Text style={s.guidanceBody}>{evidenceById[item.id].evidence.learner_self_ratings.review_count} self-rating review(s) · Again {evidenceById[item.id].evidence.learner_self_ratings.ratings.again} · Hard {evidenceById[item.id].evidence.learner_self_ratings.ratings.hard} · Good {evidenceById[item.id].evidence.learner_self_ratings.ratings.good} · Easy {evidenceById[item.id].evidence.learner_self_ratings.ratings.easy}</Text>
+    <Text style={s.guidanceBody}>{evidenceById[item.id].evidence.detected_usage.total} detected chat use(s) · {evidenceById[item.id].evidence.detected_usage.sentence_context_attempts} sentence-context attempt(s) · {evidenceById[item.id].evidence.detected_usage.conversation_count} conversation(s)</Text>
+    <Text style={s.priorityDisclaimer}>Gabroo's contextual feedback is not yet stored as structured assessment evidence. These separate signals do not certify mastery.</Text>
+   </View>:null}
    <Text style={s.meta}>{item.repetitions} successful review(s) · {item.lapses} lapse(s) · {item.interval_days}-day interval{view==="saved"?" · "+formatVocabularyUsageContext(item.conversation_use_count,item.conversation_context_count)+" · "+formatVocabularySentenceAttempts(item.sentence_context_use_count):""}</Text>
    {(view==="saved"||meaningRevealed)?<Link href={{pathname:"/gabroo",params:{vocabularyTerm:item.source_term,vocabularyMeaning:item.target_term,vocabularyDirection:learningDirection,...(item.example?{vocabularyExample:item.example}:{}),...(priorityById[item.id]?{vocabularyRating:priorityById[item.id].latest_rating??"",vocabularySignal:priorityById[item.id].recall_signal}:{})}}} style={s.practiceLink}>Practise this word with Gabroo →</Link>:null}
    {view==="due"?(meaningRevealed?<><Text style={s.rateHeading}>How well did you remember?</Text><View style={s.ratings}>{ratings.map(rating=><Pressable key={rating.id} accessibilityRole="button" disabled={busy!==null||loading||!!error} onPress={()=>void review(item,rating.id)} style={[s.rating,busy===item.id&&s.ratingBusy]}><Text style={s.ratingText}>{busy===item.id?"…":rating.label}</Text></Pressable>)}</View></>:<Text style={s.ratePrompt}>Reveal the meaning after you have tried to recall it. Then choose a rating.</Text>):<Pressable accessibilityRole="button" disabled={busy!==null||loading||!!error} onPress={()=>void archive(item)} style={s.archive}><Text style={s.archiveText}>{busy===item.id?"Archiving…":"Archive word"}</Text></Pressable>}
