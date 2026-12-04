@@ -125,6 +125,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
   let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
   let exerciseFeedbackCategory:string|null=null;
+  let recentExerciseFocus:Array<{category:string;affectedExercises:number}>=[];
   try{
    await client.query("BEGIN");
    const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}>(
@@ -226,6 +227,44 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      if(["grammar","vocabulary","spelling","meaning","word_order","other"].includes(candidate??""))exerciseFeedbackCategory=candidate??null;
     }
    }
+   const recurringFocus=await client.query<{category:string;affected_exercises:number}>(
+    `WITH learner_attempts AS (
+      SELECT a.id,a.lesson_id,a.lesson_version_id,a.learning_direction,a.exercise_id,a.is_correct,a.attempted_at
+      FROM learner_exercise_attempts a
+      WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+      UNION ALL
+      SELECT a.id,a.lesson_id,a.lesson_version_id,a.learning_direction,a.exercise_id,a.is_correct,a.attempted_at
+      FROM learner_revision_attempts a
+      WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+     ), latest_by_exercise AS (
+      SELECT DISTINCT ON (a.lesson_id,a.exercise_id)
+       a.lesson_id,a.lesson_version_id,a.learning_direction,a.exercise_id,a.is_correct,a.attempted_at
+      FROM learner_attempts a
+      ORDER BY a.lesson_id,a.exercise_id,a.attempted_at DESC,a.id DESC
+     ), current_incorrect AS (
+      SELECT latest.lesson_id,latest.exercise_id,latest.attempted_at,block.value->>'incorrect_feedback_category' AS category
+      FROM latest_by_exercise latest
+      JOIN lessons l ON l.id=latest.lesson_id AND l.current_published_version_id=latest.lesson_version_id AND l.status='published'
+      JOIN modules m ON m.id=l.module_id
+      JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=latest.learning_direction
+      JOIN lesson_versions lv ON lv.id=latest.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
+       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      CROSS JOIN LATERAL jsonb_array_elements(
+       CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
+      ) AS block(value)
+      WHERE latest.is_correct=false AND block.value->>'type'='exercise'
+       AND block.value->>'id'=latest.exercise_id
+       AND block.value->>'incorrect_feedback_category'=ANY($3::text[])
+     )
+     SELECT category,COUNT(DISTINCT (lesson_id,exercise_id))::int AS affected_exercises
+     FROM current_incorrect
+     GROUP BY category
+     HAVING COUNT(DISTINCT (lesson_id,exercise_id))>=2
+     ORDER BY affected_exercises DESC,category ASC
+     LIMIT 5`,
+    [learner.id,snapshot.learning_direction,["grammar","vocabulary","spelling","meaning","word_order","other"]]
+   );
+   recentExerciseFocus=recurringFocus.rows.map(row=>({category:row.category,affectedExercises:row.affected_exercises}));
    const existing=await client.query<{role:"user"|"assistant";content:string}>(
     "SELECT role,content FROM gabroo_conversation_messages WHERE conversation_id=$1 ORDER BY sequence_number DESC LIMIT 20",[snapshot.id]);
    history=[...existing.rows].reverse();
@@ -266,6 +305,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       exerciseAttemptContext,
       revisionAttemptContext,
       exerciseFeedbackCategory,
+      recentExerciseFocus,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext
      })
