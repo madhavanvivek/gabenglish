@@ -537,3 +537,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The lock reset is safe because each submission's `finally` handler clears the lock only when its captured lesson/exercise/request-generation key still matches. A delayed response from the old lesson therefore cannot release or overwrite a newer session's lock or UI state.
 - Existing lesson request-generation checks continue to ignore stale response, error and loading updates after navigation. This is a focused lifecycle correction; no server request is cancelled and no attempt data is discarded.
 - Automated validation for this follow-up must be checked against the exact commit SHA before marking it green.
+
+### Focused revision-history recovery — 2026-12-04
+
+- Added an explicit Retry saved history action to the focused-practice screen when a revision attempt was saved successfully but the follow-up history read failed.
+- While history is unresolved, the learner cannot submit another revision answer or change the current answer. This avoids layering new attempts onto a stale visible history; the retry reloads the server-backed attempt list without creating another attempt.
+- The retry is scoped to both the current route generation and action generation, so navigation or a newer action prevents stale history responses/errors/loading state from updating the screen.
+- Automated validation for this change must be checked against the exact implementation commit before calling it verified.
