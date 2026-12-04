@@ -46,12 +46,15 @@ describe("Gabroo teaching policy",()=>{
    {category:"interest" as const,memoryKey:"Music",content:"   "},
    {category:"saved_phrase" as const,memoryKey:"  Work phrase  ",content:"  Could you clarify?  "},
    {category:"saved_phrase" as const,memoryKey:"  Ｗｏｒｋ　 phrase ",content:"Unicode-equivalent duplicate should not replace the first entry"},
+   {category:"learning_note" as const,memoryKey:"K".repeat(100),content:"C".repeat(600)},
    ...Array.from({length:21},(_,index)=>({category:"learning_note" as const,memoryKey:`note-${index}`,content:`Useful note ${index}`}))
   ];
   const memory=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",learnerMemory:entries}).learnerMemory;
   expect(memory[0]).toEqual({category:"saved_phrase",memoryKey:"Work phrase",content:"Could you clarify?"});
   expect(memory.some(item=>item.memoryKey==="work phrase")).toBe(false);
   expect(memory).toHaveLength(20);
+  expect(memory[1]?.memoryKey).toHaveLength(80);
+  expect(memory[1]?.content).toHaveLength(500);
   expect(memory.every(item=>item.memoryKey.trim().length>0&&item.content.trim().length>0)).toBe(true);
  });
  it("defines distinct correction and learning goals for each mode",()=>{
