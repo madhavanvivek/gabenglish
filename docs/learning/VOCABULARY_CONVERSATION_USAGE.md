@@ -76,6 +76,14 @@ The authenticated \`GET /api/v1/vocabulary/:id/history\` endpoint returns up to 
 
 The mobile vocabulary collection exposes this as an on-demand timeline. Events remain explicitly labelled by source: self-ratings are learner reports, usage events are text-detection signals, and contextual feedback is model-generated. The timeline does not collapse these sources into a score, infer mastery, or alter spaced repetition.
 
+## Cross-conversation vocabulary transfer report
+
+The per-word history response also includes a descriptive coaching summary built from the latest 30 persisted \`learner_vocabulary_feedback\` records for that item. It counts \`appropriate\`, \`needs_work\`, and \`unclear\` model feedback separately for meaning fit, grammar, and contextual naturalness, and reports how many distinct conversations contained a \`needs_work\` note for each dimension.
+
+A dimension is labelled a **repeated coaching focus** only when \`needs_work\` appears in at least two distinct conversations within that latest-30 sample. Repeated notes in one conversation do not qualify. This is a prompt for Gabroo to vary or revisit practice, not proof of a persistent learner weakness, a learning trend, or a transfer failure. The report includes no combined score, mastery label, proficiency change, or scheduling change. When no structured feedback exists, the report explicitly returns \`insufficient_feedback\`.
+
+The mobile timeline displays this report alongside the underlying event history and labels it as model-generated coaching. Counts describe only the latest 30 available feedback records, not necessarily the learner's full history.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
