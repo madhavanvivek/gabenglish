@@ -284,9 +284,11 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,educator_review_status:"approved",content:authoredContent}]};
-   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({
+   query:async(sql:string,values?:unknown[])=>{if(sql.includes("INSERT INTO learner_exercise_attempts"))writes.push({sql,values});return {rows:[]};},
+   release:()=>{}
+  })} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -654,9 +656,11 @@ describe("API foundation",()=>{
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
    if(sql.includes("COUNT(DISTINCT exercise_id)")){sequenceQueries.push({sql,values});return {rows:[{completed:completedExerciseCount}]};}
-   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({
+   query:async(sql:string,values?:unknown[])=>{if(sql.includes("INSERT INTO learner_exercise_attempts"))writes.push({sql,values});return {rows:[]};},
+   release:()=>{}
+  })} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
