@@ -20,6 +20,8 @@ Admin-console access uses a separate admin session. The `educator` role must be 
 
 - `GET /api/v1/admin/educator/stage-one/queue` lists pending evidence for submitted checkpoints.
 - `PATCH /api/v1/admin/educator/stage-one/evidence/:evidenceId` records an integer rubric score from 0 to 4, review status (`approved`, `needs_revision`, or `rejected`), and optional feedback.
+- `GET /api/v1/admin/educator/stage-one/decision-queue` lists submitted checkpoints, evidence totals, pending-review counts, and learner confidence confirmation.
+- `POST /api/v1/admin/educator/stage-one/assessments/:assessmentId/decision` records one final decision (`stage_1_completed`, `more_practice_required`, or `deferred`) with a required explanation. Completion is rejected unless every domain has at least two distinct reviewed samples across at least two sessions, average rubric score of at least 3/4, and learner confidence confirmation. All evidence must be reviewed first.
 
 A reviewer must hold `educator` or `superadmin`. Educator-only accounts do not gain subscription-administration access. Each evidence review records reviewer identity and timestamp and writes an admin audit event. Evidence can be reviewed only once; a correction workflow requires a separately designed audited amendment path.
 
@@ -38,8 +40,9 @@ Use the target administrator UUID as the bound parameter. Do not place credentia
 ## Safety boundaries
 
 - A learner submission is not an educator decision.
-- Only reviewed feedback is returned to the learner; pending items remain a count until reviewed.
-- The review API does not automatically advance a learner's stage.
+- Only reviewed feedback is returned to the learner; pending items remain a count until reviewed. The learner feedback endpoint also displays the final Stage 1 decision and its explanation, when recorded.
+- A final `stage_1_completed` decision records Stage 1 completion only. It does not unlock Stage 2 or change the learner's active curriculum automatically.
+- Final decisions are immutable through the standard endpoint, record the deciding administrator and timestamp, and write a redacted audit event. Corrections require a separately designed audited amendment path.
 - The assessment evaluator remains a decision aid; progression is always `not_made` until a separately authorised educator decision process is implemented.
 - The learner-facing response does not expose answer keys or internal educator notes.
 - Audio is not stored by this assessment evidence workflow; session references and response-mode metadata are stored instead.
