@@ -124,6 +124,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
   let vocabularyUsageCandidates:Array<{id:string;targetTerm:string}>=[];
   let recentlyPractisedVocabularyIds:string[]=[];
+  let priorConversationVocabularyUsage:Array<{vocabularyItemId:string;useCount:number;conversationCount:number;sentenceAttemptCount:number}>=[];
   let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
@@ -165,6 +166,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     [learner.id,snapshot.id]
    );
    recentlyPractisedVocabularyIds=recentVocabularyUsage.rows.map(item=>item.vocabulary_item_id);
+   const priorVocabularyUsage=await client.query<{vocabulary_item_id:string;use_count:number;conversation_count:number;sentence_attempt_count:number}>(
+    "SELECT u.vocabulary_item_id,COUNT(*)::int AS use_count,COUNT(DISTINCT u.conversation_id)::int AS conversation_count,COUNT(*) FILTER (WHERE u.usage_kind='sentence_attempt')::int AS sentence_attempt_count FROM learner_vocabulary_usage u WHERE u.user_id=$1 AND u.conversation_id<>$2 AND u.detected_at>=now()-interval '30 days' AND u.vocabulary_item_id=ANY($3::uuid[]) GROUP BY u.vocabulary_item_id",
+    [learner.id,snapshot.id,vocabularyUsageCandidates.map(item=>item.id)]
+   );
+   priorConversationVocabularyUsage=priorVocabularyUsage.rows.map(item=>({vocabularyItemId:item.vocabulary_item_id,useCount:item.use_count,conversationCount:item.conversation_count,sentenceAttemptCount:item.sentence_attempt_count}));
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
    const retention=await client.query<{needs_revisit:number;effortful_recall:number;recalled_after_interval:number;insufficient_history:number}>(
@@ -373,7 +379,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       vocabularyRetentionContext
       });
       const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
-      policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds));
+      policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds,priorConversationVocabularyUsage));
       return policy;
      })()
     }),
