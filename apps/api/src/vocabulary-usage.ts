@@ -69,9 +69,19 @@ export function buildVocabularyUsageCoaching(
   if (crossConversation.length > 0) {
     const evidence = crossConversation.map(match => {
       const prior = priorById.get(match.vocabularyItemId)!;
-      return prior.conversationCount + " earlier conversation(s), " + prior.sentenceAttemptCount + " sentence-context attempt(s)";
+      return prior.conversationCount + " earlier conversation(s), " + prior.useCount + " detected use(s), " + prior.sentenceAttemptCount + " sentence-context attempt(s)";
     });
-    guidance.push("Some saved words in the latest message have appeared in earlier conversations (" + evidence.join("; ") + "). Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically. Respond to the learner's current question or sentence; when it fits naturally, invite a different example, a more personal context, or a contrast that checks flexible use. Keep it encouraging and ask only one question.");
+    const hasPriorSentencePractice = crossConversation.some(match => (priorById.get(match.vocabularyItemId)?.sentenceAttemptCount ?? 0) > 0);
+    const repeatedTransferEvidence = crossConversation.some(match => {
+      const prior = priorById.get(match.vocabularyItemId)!;
+      return prior.conversationCount >= 2 && prior.sentenceAttemptCount >= 3;
+    });
+    const challenge = repeatedTransferEvidence
+      ? "Offer a more demanding transfer opportunity: place the word in a genuinely different everyday situation, ask the learner to explain why it fits, or contrast it with a related expression. Evaluate the meaning and naturalness of the learner's new use from their actual response; do not award a score from history counts."
+      : hasPriorSentencePractice
+        ? "Invite a new sentence in a different personal or everyday context, rather than repeating the same example. Use the learner's actual response to decide whether the meaning and phrasing fit."
+        : "Invite the learner to create their own short sentence in a familiar context, rather than simply repeat the definition.";
+    guidance.push("Some saved words in the latest message have appeared in earlier conversations (" + evidence.join("; ") + "). Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically. " + challenge + " Respond to the learner's current question first, keep the tone encouraging, and ask only one question.");
   }
   const sentenceAttempts = fresh.filter(match => match.usageKind === "sentence_attempt");
   const mentions = fresh.filter(match => match.usageKind === "mention");
