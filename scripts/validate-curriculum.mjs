@@ -72,6 +72,7 @@ for (const file of files) {
       ?? lesson.body?.dialogue
       ?? lesson.body?.listening_scripts
       ?? lesson.body?.vocabulary
+      ?? lesson.body?.useful_verbs
       ?? lesson.body?.sound_targets
       ?? lesson.body?.stress_targets
       ?? lesson.body?.practice_sequence
