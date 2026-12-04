@@ -41,4 +41,20 @@ describe("exercise coach prompts",()=>{
   expect(prompts.every(item=>item.message.includes("If my attempt is already clear and correct"))).toBe(true);
  });
 
+ it("does not let the hint stage correct or reveal an answer before an attempt",()=>{
+  const hint=getExerciseCoachPrompts("ml_to_en").find(item=>item.stage==="hint")!;
+  expect(hint.message).toContain("give only one small clue and one guiding question");
+  expect(hint.message).toContain("Do not provide a sample answer, rewrite, or correction yet");
+ });
+ it("keeps reasoning unfinished until the learner has explained their thinking",()=>{
+  const reasoning=getExerciseCoachPrompts("en_to_ml").find(item=>item.stage==="reasoning")!;
+  expect(reasoning.message).toContain("listen and ask only one clarifying question at a time");
+  expect(reasoning.message).toContain("Do not judge or correct an unfinished explanation");
+ });
+ it("uses a different example for teaching without disclosing the exercise answer",()=>{
+  const correction=getExerciseCoachPrompts("ml_to_en").find(item=>item.stage==="correction")!;
+  expect(correction.message).toContain("Teach the principle with a different example");
+  expect(correction.message).toContain("not the original exercise's answer");
+ });
+
 });
