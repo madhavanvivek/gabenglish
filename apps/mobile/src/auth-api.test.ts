@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {sendGabrooMessage,recognizeGabrooAudio}=await import("./auth-api");
+const {sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -45,6 +45,22 @@ beforeEach(()=>{
 afterEach(()=>{
  vi.useRealTimers();
  vi.unstubAllGlobals();
+});
+
+describe("Vocabulary review priority API",()=>{
+ it("loads the ranked review queue using the authenticated learner session",async()=>{
+  const payload={learning_direction:"ml_to_en",signal_basis:"learner_self_rating_and_review_timing",items:[{
+   id:"word-1",source_term:"vellam",target_term:"water",due_at:"2026-12-04T08:00:00.000Z",
+   review_count:2,latest_rating:"again",recall_signal:"needs_revisit",priority:1,action:"revisit_with_hint"
+  }]};
+  const fetchMock=vi.mocked(fetch);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(getPriorityLearnerVocabulary(12)).resolves.toEqual(payload);
+  expect(fetchMock).toHaveBeenCalledOnce();
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/vocabulary/review/priority?limit=12");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+ });
 });
 
 describe("Gabroo message request resilience",()=>{
