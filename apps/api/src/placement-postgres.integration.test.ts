@@ -42,6 +42,30 @@ integration("PostgreSQL placement session integration",()=>{
   expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql"]);
  });
 
+ it("creates direction-scoped indexes for recent and latest exercise-focus lookups",async()=>{
+  if(!pool||!migrationApplied)return;
+  const indexes=await pool.query<{indexname:string;indexdef:string}>(`
+   SELECT indexname,indexdef FROM pg_indexes
+   WHERE schemaname=current_schema()
+    AND tablename IN ('learner_exercise_attempts','learner_revision_attempts')
+    AND indexname IN (
+     'learner_exercise_attempts_recent_focus_idx',
+     'learner_exercise_attempts_latest_focus_idx',
+     'learner_revision_attempts_recent_focus_idx',
+     'learner_revision_attempts_latest_focus_idx'
+    )
+  `);
+  expect(indexes.rows.map(row=>row.indexname).sort()).toEqual([
+   "learner_exercise_attempts_latest_focus_idx",
+   "learner_exercise_attempts_recent_focus_idx",
+   "learner_revision_attempts_latest_focus_idx",
+   "learner_revision_attempts_recent_focus_idx"
+  ]);
+  for(const index of indexes.rows.filter(row=>row.indexname.endsWith("_latest_focus_idx"))){
+   expect(index.indexdef).toContain("attempted_at DESC");
+   expect(index.indexdef).toContain("INCLUDE (lesson_version_id, is_correct)");
+  }
+ });
 
  it("creates learner-owned vocabulary and durable spaced-review history tables",async()=>{
   if(!pool||!migrationApplied)return;
