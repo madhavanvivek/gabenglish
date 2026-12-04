@@ -7,6 +7,7 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
+import {detectVocabularyUsage} from "./vocabulary-usage.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
@@ -121,6 +122,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let learnerProfile:{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}|undefined;
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
+  let vocabularyUsageCandidates:Array<{id:string;targetTerm:string}>=[];
   let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
@@ -155,6 +157,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "SELECT count(*) FILTER (WHERE status='active' AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]')::int AS active_items,count(*) FILTER (WHERE status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]')::int AS due_items,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.reviewed_at>=now()-interval '7 days') AS reviewed_last_7_days,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.rating='again' AND r.reviewed_at>=now()-interval '7 days') AS again_last_7_days FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2",[learner.id,snapshot.learning_direction]);
    const dueWords=await client.query<{source_term:string;target_term:string}>(
     "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]' ORDER BY due_at ASC,updated_at ASC LIMIT 25",[learner.id,snapshot.learning_direction]);
+   const usageCandidates=await client.query<{id:string;target_term:string}>("SELECT id,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' ORDER BY updated_at DESC LIMIT 200",[learner.id,snapshot.learning_direction]);
+   vocabularyUsageCandidates=usageCandidates.rows.map(item=>({id:item.id,targetTerm:item.target_term}));
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
    const retention=await client.query<{needs_revisit:number;effortful_recall:number;recalled_after_interval:number;insufficient_history:number}>(
@@ -392,6 +396,13 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    const inserted=await writeClient.query(
     "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,$2,'user',$3),($1,$4,'assistant',$5) RETURNING id,sequence_number,role,content,created_at",
     [parsedId.data,userSequence,parsedBody.data.message,assistantSequence,answer]);
+   const vocabularyUsageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
+   for(const match of vocabularyUsageMatches){
+    await writeClient.query(
+     "INSERT INTO learner_vocabulary_usage(vocabulary_item_id,user_id,conversation_id,conversation_message_id,matched_term) VALUES($1,$2,$3,$4,$5) ON CONFLICT(vocabulary_item_id,conversation_message_id) DO NOTHING",
+     [match.vocabularyItemId,learner.id,parsedId.data,inserted.rows[0].id,match.matchedTerm]
+    );
+   }
    await writeClient.query("UPDATE gabroo_conversations SET turn_count=turn_count+1,updated_at=now() WHERE id=$1",[parsedId.data]);
    const result={messages:inserted.rows};
    await writeClient.query("UPDATE gabroo_message_requests SET state='completed',response=$3::jsonb,lease_expires_at=NULL,updated_at=now() WHERE conversation_id=$1 AND request_id=$2",[parsedId.data,parsedBody.data.request_id,JSON.stringify(result)]);
