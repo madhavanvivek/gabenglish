@@ -112,6 +112,7 @@ export function buildVocabularyTransferReport(rows: VocabularyTransferFeedbackSo
     source: "gabroo_model_generated_not_independently_verified" as const,
     status: rows.length > 0 ? "available" as const : "insufficient_feedback" as const,
     feedback_events: rows.length,
+    sample_scope: "latest_30_feedback_events" as const,
     distinct_conversations: new Set(rows.map(row => row.conversation_id)).size,
     dimensions,
     recent_notes: rows.slice(0, 5).map(row => ({
