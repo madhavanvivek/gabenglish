@@ -307,7 +307,7 @@ export async function getPriorityLearnerVocabulary(limit=20){
 
 export type LearnerVocabularyStats={
  active_items:number;due_items:number;reviewed_last_7_days:number;positive_ratings_last_7_days:number;
- again_ratings_last_7_days:number;practice_days_last_7_days:number;
+ again_ratings_last_7_days:number;practice_days_last_7_days:number;conversation_uses_total:number;conversation_uses_last_7_days:number;
 };
 export async function getLearnerVocabularyStats(){
  return await authorized("/api/v1/vocabulary/stats","GET") as {learning_direction:"ml_to_en"|"en_to_ml";stats:LearnerVocabularyStats};
