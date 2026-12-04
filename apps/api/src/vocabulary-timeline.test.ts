@@ -27,6 +27,7 @@ describe("buildVocabularyTimeline", () => {
   it("keeps detected usage separate from model feedback", () => {
     const [result] = buildVocabularyTimeline([{ ...event, event_type: "detected_usage", usage_kind: "sentence_attempt" }]);
     expect(result.type).toBe("detected_usage");
+    if (result.type !== "detected_usage") throw new Error("Expected detected usage event");
     expect(result.usage_kind).toBe("sentence_attempt");
     expect(result.evidence_note).toContain("not proof");
     expect("dimensions" in result).toBe(false);
