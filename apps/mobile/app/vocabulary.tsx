@@ -100,10 +100,15 @@ export default function VocabularyScreen(){
   setChallengeLoading(true);setNotice("");
   try{
    const words=await Promise.all(selected.map(async item=>{
-    const report=transferReportById[item.id]??(await getLearnerVocabularyHistory(item.id)).transfer_report;
+    const history=await getLearnerVocabularyHistory(item.id);
+    const report=transferReportById[item.id]??history.transfer_report;
+    const priorChallengeIds=new Set(history.timeline.filter(event=>event.type==="challenge_selection"&&event.conversation_id).map(event=>event.conversation_id as string));
+    const priorChallengeUsageCount=history.timeline.filter(event=>event.type==="detected_usage"&&event.conversation_id&&priorChallengeIds.has(event.conversation_id)).length;
     return {
      term:item.source_term,meaning:item.target_term,example:item.example??undefined,
-     recurringFocus:(["meaning_fit","grammar","context_naturalness"] as const).filter(dimension=>report.dimensions[dimension].recurring_focus)
+     recurringFocus:(["meaning_fit","grammar","context_naturalness"] as const).filter(dimension=>report.dimensions[dimension].recurring_focus),
+     priorChallengeCount:priorChallengeIds.size,
+     priorChallengeUsageCount
     };
    }));
    const prompt=createVocabularyConversationChallengePrompt({direction:learningDirection,words});
