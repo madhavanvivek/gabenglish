@@ -745,6 +745,556 @@
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.food-and-drinks",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about food and drinks",
+      "summary": "Say what you like, need and would like to eat or drink.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "food",
+        "drinks",
+        "preferences"
+      ],
+      "learning_objectives": [
+        "Express a food preference and make a simple request."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.needs-and-wants"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Express a food preference and make a simple request.",
+        "explanation_ml": "ഭക്ഷണത്തെക്കുറിച്ച് പറയുമ്പോൾ ഇഷ്ടം അറിയിക്കാൻ like ഉപയോഗിക്കാം. എന്തെങ്കിലും വേണമെന്ന് പറയാൻ want അല്ലെങ്കിൽ would like ഉപയോഗിക്കാം. വിനയത്തോടെ ചോദിക്കാൻ please ചേർക്കാം.",
+        "explanation_en": "Use like to describe preferences. Use want for a direct need and would like for a more polite request. Add please when making a request.",
+        "examples": [
+          {
+            "en": "I like tea.",
+            "ml": "എനിക്ക് ചായ ഇഷ്ടമാണ്."
+          },
+          {
+            "en": "I would like some water, please.",
+            "ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം, ദയവായി."
+          },
+          {
+            "en": "I do not eat meat.",
+            "ml": "ഞാൻ മാംസം കഴിക്കാറില്ല."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ചായ ഇഷ്ടമാണ്.",
+            "answers": [
+              "I like tea."
+            ],
+            "accepted_answers": [
+              "Tea is what I like."
+            ],
+            "hint": "ഇഷ്ടം പറയാൻ I like ... ഉപയോഗിക്കുക.",
+            "feedback": "I like tea.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "answers": [
+              "I would like some water.",
+              "I want some water."
+            ],
+            "accepted_answers": [
+              "I want some water."
+            ],
+            "hint": "വിനയത്തോടെ ചോദിക്കാൻ I would like ... ഉപയോഗിക്കാം.",
+            "feedback": "I would like some water.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ മാംസം കഴിക്കാറില്ല.",
+            "answers": [
+              "I do not eat meat.",
+              "I don't eat meat."
+            ],
+            "accepted_answers": [
+              "I don't eat meat."
+            ],
+            "hint": "പതിവായി ചെയ്യാത്ത കാര്യം പറയാൻ do not ഉപയോഗിക്കുക.",
+            "feedback": "I do not eat meat.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo what food and drinks you like and what you would order.",
+        "speaking_sentence_frame": "I like ___. I would like ___, please.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
+          "reference_answer": "I like coffee. I would like a glass of water, please."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.shopping-and-prices",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Shop for everyday things",
+      "summary": "Ask the price of an item and make a simple purchase.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "shopping",
+        "prices",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask how much something costs and say what you want to buy."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask how much something costs and say what you want to buy.",
+        "explanation_ml": "വില ചോദിക്കാൻ How much is this? ഉപയോഗിക്കാം. ഒരു സാധനം വാങ്ങണമെന്ന് പറയാൻ I would like to buy ... എന്ന് പറയാം. ഒന്നിലധികം സാധനങ്ങൾ ആണെങ്കിൽ these ഉപയോഗിക്കാം.",
+        "explanation_en": "Use How much is this? to ask about one item. Use I would like to buy ... to say what you want. Keep the question short and clear.",
+        "examples": [
+          {
+            "en": "How much is this?",
+            "ml": "ഇതിന് എത്രയാണ്?"
+          },
+          {
+            "en": "I would like to buy this shirt.",
+            "ml": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം."
+          },
+          {
+            "en": "Do you have a smaller size?",
+            "ml": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഇതിന് എത്രയാണ്?",
+            "answers": [
+              "How much is this?",
+              "How much does this cost?"
+            ],
+            "accepted_answers": [
+              "What's the price of this?"
+            ],
+            "hint": "വില ചോദിക്കാൻ How much ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "How much is this?",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം.",
+            "answers": [
+              "I would like to buy this shirt.",
+              "I want to buy this shirt."
+            ],
+            "accepted_answers": [
+              "I want to buy this shirt."
+            ],
+            "hint": "വാങ്ങാൻ ആഗ്രഹം പറയാൻ I would like to buy ... ഉപയോഗിക്കുക.",
+            "feedback": "I would like to buy this shirt.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?",
+            "answers": [
+              "Do you have a smaller size?"
+            ],
+            "accepted_answers": [],
+            "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Do you have ...? ഉപയോഗിക്കുക.",
+            "feedback": "Do you have a smaller size?",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Practise buying one item. Ask its price and request another size if needed.",
+        "speaking_sentence_frame": "How much is this? I would like to buy ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.",
+          "reference_answer": "How much is this bag? I would like to buy it."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.asking-directions",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for directions",
+      "summary": "Find a place and understand simple direction words.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "directions",
+        "places",
+        "travel"
+      ],
+      "learning_objectives": [
+        "Ask where a place is and understand basic directions."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask where a place is and understand basic directions.",
+        "explanation_ml": "ഒരു സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം. ഇടത്തോട്ട്, വലത്തോട്ട്, നേരെ എന്നീ നിർദ്ദേശങ്ങൾ left, right, straight ahead എന്നിങ്ങനെ പറയാം.",
+        "explanation_en": "Use Where is ...? to ask for a location. Learn three common direction phrases: turn left, turn right and go straight ahead.",
+        "examples": [
+          {
+            "en": "Where is the bus station?",
+            "ml": "ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?"
+          },
+          {
+            "en": "Go straight ahead.",
+            "ml": "നേരെ പോകുക."
+          },
+          {
+            "en": "Turn left at the next street.",
+            "ml": "അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?",
+            "answers": [
+              "Where is the bus station?"
+            ],
+            "accepted_answers": [],
+            "hint": "സ്ഥലം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കുക.",
+            "feedback": "Where is the bus station?",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "നേരെ പോകുക.",
+            "answers": [
+              "Go straight ahead.",
+              "Go straight."
+            ],
+            "accepted_answers": [
+              "Walk straight ahead."
+            ],
+            "hint": "നിർദ്ദേശം നൽകാൻ Go ... എന്ന് തുടങ്ങാം.",
+            "feedback": "Go straight ahead.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക.",
+            "answers": [
+              "Turn left at the next street."
+            ],
+            "accepted_answers": [],
+            "hint": "ഇടത്തോട്ട് തിരിയുക എന്നതിന് Turn left ഉപയോഗിക്കുക.",
+            "feedback": "Turn left at the next street.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "Ask Gabroo how to reach a nearby place and practise following directions.",
+        "speaking_sentence_frame": "Where is ___? Go straight and turn ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
+          "reference_answer": "Where is the railway station? Turn right at the next road."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.family-and-people",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about your family",
+      "summary": "Describe your family and introduce people close to you.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "family",
+        "people",
+        "descriptions"
+      ],
+      "learning_objectives": [
+        "Describe who is in your family using simple sentences."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.introductions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Describe who is in your family using simple sentences.",
+        "explanation_ml": "കുടുംബത്തെക്കുറിച്ച് പറയുമ്പോൾ There are ... in my family എന്ന് ഉപയോഗിക്കാം. ബന്ധുക്കളെ പരിചയപ്പെടുത്താൻ This is my ... എന്ന് പറയാം.",
+        "explanation_en": "Use There are ... in my family to describe the number of people. Use This is my ... to introduce a family member.",
+        "examples": [
+          {
+            "en": "There are four people in my family.",
+            "ml": "എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്."
+          },
+          {
+            "en": "This is my sister.",
+            "ml": "ഇത് എന്റെ സഹോദരിയാണ്."
+          },
+          {
+            "en": "My father works in a bank.",
+            "ml": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്.",
+            "answers": [
+              "There are four people in my family."
+            ],
+            "accepted_answers": [],
+            "hint": "എണ്ണം പറയാൻ There are ... ഉപയോഗിക്കുക.",
+            "feedback": "There are four people in my family.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇത് എന്റെ സഹോദരിയാണ്.",
+            "answers": [
+              "This is my sister."
+            ],
+            "accepted_answers": [],
+            "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
+            "feedback": "This is my sister.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു.",
+            "answers": [
+              "My father works in a bank."
+            ],
+            "accepted_answers": [],
+            "hint": "He അല്ലെങ്കിൽ My father ഉപയോഗിക്കുമ്പോൾ പതിവ് ജോലിക്ക് works ശ്രദ്ധിക്കുക.",
+            "feedback": "My father works in a bank.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Introduce two people in your family to Gabroo.",
+        "speaking_sentence_frame": "There are ___ people in my family. This is my ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
+          "reference_answer": "There are three people in my family. This is my mother."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.yesterday-and-past",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about yesterday",
+      "summary": "Describe a few simple things you did yesterday.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "grammar_and_patterns",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "past-simple",
+        "daily-life",
+        "time"
+      ],
+      "learning_objectives": [
+        "Use simple past-tense sentences to describe yesterday."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.daily-routine"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use simple past-tense sentences to describe yesterday.",
+        "explanation_ml": "ഇന്നലെ നടന്ന കാര്യങ്ങൾ പറയാൻ സാധാരണയായി past tense ഉപയോഗിക്കുന്നു. ചില ക്രിയകൾക്ക് -ed ചേർക്കും; ചില ക്രിയകൾക്ക് went, ate, saw പോലുള്ള വ്യത്യസ്ത രൂപങ്ങളുണ്ട്.",
+        "explanation_en": "Use the simple past to talk about finished actions. Some verbs take -ed, while others change form, such as go → went and eat → ate.",
+        "examples": [
+          {
+            "en": "I watched a film yesterday.",
+            "ml": "ഞാൻ ഇന്നലെ ഒരു സിനിമ കണ്ടു."
+          },
+          {
+            "en": "I went to the market.",
+            "ml": "ഞാൻ ചന്തയിൽ പോയി."
+          },
+          {
+            "en": "I cooked dinner at home.",
+            "ml": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ഇന്നലെ ഒരു സിനിമ കണ്ടു.",
+            "answers": [
+              "I watched a film yesterday.",
+              "I watched a movie yesterday."
+            ],
+            "accepted_answers": [
+              "I saw a film yesterday."
+            ],
+            "hint": "yesterday ഉള്ളതിനാൽ watched എന്ന past form ഉപയോഗിക്കുക.",
+            "feedback": "I watched a film yesterday.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ഞാൻ ചന്തയിൽ പോയി.",
+            "answers": [
+              "I went to the market."
+            ],
+            "accepted_answers": [],
+            "hint": "go എന്ന ക്രിയയുടെ past form went ആണ്.",
+            "feedback": "I went to the market.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "answers": [
+              "I cooked dinner at home."
+            ],
+            "accepted_answers": [],
+            "hint": "cook എന്ന ക്രിയയുടെ past form cooked ആണ്.",
+            "feedback": "I cooked dinner at home.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo three simple things you did yesterday.",
+        "speaking_sentence_frame": "Yesterday, I ___. Then I ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
+          "reference_answer": "I stayed at home yesterday. I read a book."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
     }
   ]
 }
