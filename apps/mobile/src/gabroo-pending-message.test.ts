@@ -2,8 +2,9 @@ import {beforeEach,describe,expect,it,vi} from "vitest";
 
 const store=vi.hoisted(()=>new Map<string,string>());
 const failOnSetKey=vi.hoisted(()=>({value:null as string|null}));
+const readGate=vi.hoisted(()=>({key:null as string|null,wait:null as (()=>Promise<void>)|null,onStart:null as (()=>void)|null}));
 vi.mock("expo-secure-store",()=>({
- getItemAsync:async(key:string)=>store.get(key)??null,
+ getItemAsync:async(key:string)=>{const value=store.get(key)??null;if(readGate.key===key){const wait=readGate.wait;readGate.key=null;readGate.onStart?.();await wait?.();}return value;},
  setItemAsync:async(key:string,value:string)=>{if(failOnSetKey.value===key)throw new Error("SecureStore write failed");store.set(key,value);},
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
@@ -13,7 +14,7 @@ import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMess
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
 
-beforeEach(()=>{store.clear();failOnSetKey.value=null;});
+beforeEach(()=>{store.clear();failOnSetKey.value=null;readGate.key=null;readGate.wait=null;readGate.onStart=null;});
 
 describe("Gabroo pending message secure storage",()=>{
  it("round-trips a long message through bounded secure-store chunks",async()=>{
@@ -105,6 +106,25 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+ });
+
+ it("serializes a late cleanup against a newer save for the same account",async()=>{
+  const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"An older request.",requestId};
+  const newer={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A newer request.",requestId:"223e4567-e89b-42d3-a456-426614174000"};
+  await savePendingGabrooMessage(key,previous);
+  let markStarted!:()=>void;
+  const started=new Promise<void>(resolve=>{markStarted=resolve;});
+  let releaseRead!:()=>void;
+  const blockedRead=new Promise<void>(resolve=>{releaseRead=resolve;});
+  readGate.key=key;
+  readGate.wait=()=>blockedRead;
+  readGate.onStart=markStarted;
+  const clearing=clearPendingGabrooMessage(key,requestId);
+  await started;
+  const saving=savePendingGabrooMessage(key,newer);
+  releaseRead();
+  await Promise.all([clearing,saving]);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(newer);
  });
 
 });
