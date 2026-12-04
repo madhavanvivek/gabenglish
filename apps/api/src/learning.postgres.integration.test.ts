@@ -206,6 +206,19 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
  it("passes only recurring current-version focus across original and revision attempts into Gabroo",async()=>{
   providerInputs.length=0;
+  await pool.query(
+   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$4,'ml_to_en','pustakam','book'),($2,$4,'ml_to_en','vellam','water'),($3,$4,'ml_to_en','veedu','house')",
+   [randomUUID(),randomUUID(),randomUUID(),ids.user]
+  );
+  const retentionIds=await pool.query<{id:string;source_term:string}>(
+   "SELECT id,source_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction='ml_to_en' ORDER BY created_at DESC LIMIT 3",
+   [ids.user]
+  );
+  const retentionByTerm=new Map(retentionIds.rows.map(row=>[row.source_term,row.id]));
+  await pool.query(
+   "INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days,reviewed_at) VALUES($1,$4,'good',0,3,now()-interval '10 days'),($1,$4,'good',3,6,now()-interval '4 days'),($2,$4,'again',0,1,now()-interval '1 day'),($3,$4,'good',0,3,now()-interval '10 days'),($3,$4,'hard',3,4,now()-interval '4 days')",
+   [retentionByTerm.get("pustakam"),retentionByTerm.get("vellam"),retentionByTerm.get("veedu"),ids.user]
+  );
   await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.focusLesson]);
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Try again.',now()-interval '3 minutes'),($1,$2,$3,$4,'ml_to_en','vocabulary-resolved',$6,false,'Try again.',now()-interval '3 minutes'),($1,$2,$3,$4,'ml_to_en','vocabulary-resolved',$7,true,'Well done.',now()-interval '1 minute')",
@@ -235,6 +248,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(context.teachingPolicy.recentExerciseFocus).toEqual([
    {category:"grammar",affectedExercises:2}
   ]);
+  expect(context.teachingPolicy.vocabularyRetentionContext).toMatchObject({
+   needsRevisit:1,effortfulRecall:1,recalledAfterInterval:1
+  });
+  expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("Some saved vocabulary has recently been rated Again");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("learner-reported delayed recall");
   expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("optional, recent practice signals only");
   expect(context.teachingPolicy.responseGuidance.join(" ")).not.toContain("PRIVATE ORIGINAL ANSWER");
   expect(context.teachingPolicy.responseGuidance.join(" ")).not.toContain("PRIVATE REVISION ANSWER");
