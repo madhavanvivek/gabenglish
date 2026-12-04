@@ -226,6 +226,17 @@ export async function getStageOneLearnerFeedback(){
  return await authorized("/api/v1/stage-one/assessments/feedback","GET") as StageOneLearnerFeedback;
 }
 
+export type StageOneReassessment={
+ assessment:{id:string;status:"in_progress";created_at:string};
+ reassessment_of:string;
+ practice_plan:Array<{domain:StageOneLearnerFeedback["feedback"][number]["domain"];lesson_ids:string[];practice:string;educator_feedback:string|null}>;
+ progression_decision:"not_made";
+ message:string;
+};
+export async function startStageOneReassessment(){
+ return await authorized("/api/v1/stage-one/assessments/reassessment","POST",{}) as StageOneReassessment;
+}
+
 export type LearningProgressOverview={
  learning_direction:"ml_to_en"|"en_to_ml";
  summary:{total_courses:number;total_lessons:number;started_lessons:number;completed_lessons:number;progress_percent:number};
