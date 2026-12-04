@@ -418,3 +418,6 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Implementation commits: `a1bf40ba66b880906e8d22286cadb40907269b71`, `6dca4f8e2f2b03456e4e9da88ed5c639aa8ed31e`; tests: `4569d58239c9d2fc38b714cba016b211ad0c4c5a`, `cff89bc8c37a49acc3db95ebb13bb81587d3218c`; policy output type fix: `024f66f292d17200e65fdbf2cf9ab221458cc682`.
 - The preceding retention endpoint workflow `47287603501` completed successfully for API and mobile. CI for the latest integration commit must pass before this coaching iteration is marked green.
 - No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+- CI follow-up: workflow `47287850858` exposed one missing required `vocabularyRetentionContext` in the provider unit-test policy fixture (TypeScript TS2741). Updated the fixture with zeroed counters in commit `419ef328aaefbbe871cd853d30132b46c4babed1`. Workflow `47288161886` is validating that correction; mobile typecheck and unit tests passed, while the Android bundle smoke test and API pipeline were still running at the latest check.
