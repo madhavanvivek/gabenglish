@@ -301,3 +301,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The upload finalizer now clears both the provider transcript and edited review text whenever its request generation is stale, the screen is no longer focused, or the app is inactive. It then completes local audio cleanup after the native upload has settled. A transcript from an interrupted session is therefore not left in the review editor.
 - CI #4396 passed on exact code head `b728fdd4e5713389b96fe3f695d4640be4dbd3d0`: https://github.com/madhavanvivek/gabenglish/actions/runs/47284277638. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
 - Latest verified code head: `b728fdd4e5713389b96fe3f695d4640be4dbd3d0`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 stop device speech when Gabroo is interrupted
+
+- Fixed the mobile app lifecycle in `apps/mobile/app/gabroo.tsx`: when the app leaves the active state, Gabroo increments the speech run generation, explicitly calls `Speech.stop()`, and clears the speaking-message indicator. This prevents device text-to-speech from continuing after backgrounding and makes any pending segment callbacks stale.
+- Returning to the Gabroo screen resets a stale speaking indicator before loading the conversation.
+- CI #4398 passed on exact code head `d57c033587ae1dc5d86d44af1adb4d633e4cb111`: https://github.com/madhavanvivek/gabenglish/actions/runs/47284597066. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API typecheck/tests and contracts checks.
+- Latest verified code head: `d57c033587ae1dc5d86d44af1adb4d633e4cb111`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
