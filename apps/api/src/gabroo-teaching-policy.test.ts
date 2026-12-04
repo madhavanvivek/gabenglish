@@ -477,6 +477,19 @@ describe("Gabroo teaching policy",()=>{
   expect(belowThreshold.responseGuidance.join(" ")).not.toContain("Reduce the number of new words");
  });
 
+ it("adapts coaching to spaced vocabulary recall without claiming mastery",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"vocabulary_building",supportLanguage:"ml",vocabularyRetentionContext:{needsRevisit:2,effortfulRecall:1,recalledAfterInterval:3,insufficientHistory:4}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("revisit at most one of those familiar words");
+  expect(guidance).toContain("Keep those words in light rotation");
+  expect(guidance).toContain("learner-reported delayed recall");
+  expect(guidance).toContain("Do not certify mastery");
+  expect(policy.vocabularyRetentionContext).toEqual({needsRevisit:2,effortfulRecall:1,recalledAfterInterval:3,insufficientHistory:4});
+ });
+ it("sanitizes malformed vocabulary retention counters",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"vocabulary_building",supportLanguage:"en",vocabularyRetentionContext:{needsRevisit:-2,effortfulRecall:Number.NaN,recalledAfterInterval:Number.POSITIVE_INFINITY,insufficientHistory:2.8}});
+  expect(policy.vocabularyRetentionContext).toEqual({needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:2});
+ });
  it("offers an optional targeted practice choice only after a theme appears across three exercises",()=>{
   const established=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",recentExerciseFocus:[{category:"word_order",affectedExercises:3}]});
   const emerging=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",recentExerciseFocus:[{category:"word_order",affectedExercises:2}]});
