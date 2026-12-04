@@ -76,6 +76,16 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.missingDomains).toContain("guided_conversation");
   });
 
+  it("ignores fractional rubric scores because the rubric is an integer 0–4 scale", () => {
+    const evidence = completeEvidence.map((item) =>
+      item.domain === "functional_vocabulary" ? { ...item, score: 3.5 } : item,
+    );
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
   it("does not count two samples from the same session as independent session evidence", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "functional_vocabulary"
