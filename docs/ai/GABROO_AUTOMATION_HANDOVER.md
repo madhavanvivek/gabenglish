@@ -336,3 +336,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact latest code head: 0b28735794a60557dddc8d673805d107952e7fd3. No workflow runs or commit status checks were returned for this exact SHA at inspection time; do not mark CI as passed until a run is available.
 - No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or device acceptance was performed.
 - Next: verify CI on this exact head, then test timezone rollover on Android and continue with the existing physical-device acceptance checklist.
+
+
+## Automation checkpoint — 2026-12-04 daylight-saving prompt rotation regression
+
+- Added a regression test for the repeated local hour when daylight saving time ends in America/Los_Angeles. The two distinct UTC instants that both map to local 1:30 AM on November 1 must return the same daily prompt; the next local calendar day must return a different prompt.
+- This protects the learner-timezone calendar-day calculation against treating elapsed UTC hours as local day boundaries. No prompt content, rotation order, vocabulary priority, or lesson priority changed.
+- Test commit: 9abe5389922b2310e10c794a6374547a7b452689.
+- GitHub returned no workflow runs and no combined status checks for this exact commit at inspection time. Validation is pending; do not mark this test as passed until CI reports success.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+- Next: obtain a successful CI run for the timezone helper and its regression suite, then continue the Android acceptance checklist.
