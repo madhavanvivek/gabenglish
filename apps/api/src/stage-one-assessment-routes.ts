@@ -192,14 +192,35 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
     if(!uuid.safeParse(assessmentId).success)return failure(reply,request.id,404,"ASSESSMENT_NOT_FOUND","The checkpoint was not found.");
     const parsed=submitSchema.safeParse(request.body);
     if(!parsed.success)return failure(reply,request.id,400,"CONFIDENCE_CONFIRMATION_REQUIRED","Confirm your confidence before submitting the checkpoint.");
-    const updated=await pool.query<{id:string;status:string;submitted_at:Date}>(
-      `UPDATE learner_stage_assessments
-       SET learner_confidence_confirmed_at=now(),learner_reflection=$3,status='submitted',submitted_at=now(),updated_at=now()
-       WHERE id=$1 AND user_id=$2 AND status='in_progress'
-       RETURNING id,status,submitted_at`,
-      [assessmentId,learner.id,parsed.data.learner_reflection??null]
-    );
-    if(!updated.rows[0])return failure(reply,request.id,404,"ASSESSMENT_NOT_FOUND","The active checkpoint was not found.");
-    return {assessment:updated.rows[0],progression_decision:"not_made",message:"Your checkpoint has been submitted for educator review. Your learning stage has not changed."};
+    const client=await pool.connect();
+    try{
+      await client.query("BEGIN");
+      const active=await client.query<{id:string}>(
+        "SELECT id FROM learner_stage_assessments WHERE id=$1 AND user_id=$2 AND status='in_progress' FOR UPDATE",
+        [assessmentId,learner.id]
+      );
+      if(!active.rows[0]){
+        await client.query("ROLLBACK");
+        return failure(reply,request.id,404,"ASSESSMENT_NOT_FOUND","The active checkpoint was not found.");
+      }
+      const evidence=await client.query<{count:number}>(
+        "SELECT COUNT(*)::int AS count FROM learner_stage_assessment_evidence WHERE assessment_id=$1",
+        [assessmentId]
+      );
+      if((evidence.rows[0]?.count??0)===0){
+        await client.query("ROLLBACK");
+        return failure(reply,request.id,409,"CHECKPOINT_EVIDENCE_REQUIRED","Add at least one learning evidence item before submitting your checkpoint.");
+      }
+      const updated=await client.query<{id:string;status:string;submitted_at:Date}>(
+        `UPDATE learner_stage_assessments
+         SET learner_confidence_confirmed_at=now(),learner_reflection=$3,status='submitted',submitted_at=now(),updated_at=now()
+         WHERE id=$1 AND user_id=$2 AND status='in_progress'
+         RETURNING id,status,submitted_at`,
+        [assessmentId,learner.id,parsed.data.learner_reflection??null]
+      );
+      await client.query("COMMIT");
+      return {assessment:updated.rows[0],progression_decision:"not_made",message:"Your checkpoint has been submitted for educator review. Your learning stage has not changed."};
+    }catch(error){await client.query("ROLLBACK");throw error;}
+    finally{client.release();}
   });
 }
