@@ -167,8 +167,8 @@ integration("PostgreSQL placement session integration",()=>{
    const stored=await pool.query<{reassessment_of_assessment_id:string;status:string}>("SELECT reassessment_of_assessment_id,status FROM learner_stage_assessments WHERE id=$1 AND user_id=$2",[childId,learnerId]);
    expect(stored.rows[0]).toMatchObject({reassessment_of_assessment_id:priorId,status:"in_progress"});
    const duplicate=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers,payload:{}});
-   expect(duplicate.statusCode).toBe(409);
-   expect(duplicate.json().error.code).toBe("REASSESSMENT_ALREADY_STARTED");
+   expect(duplicate.statusCode).toBe(200);
+   expect(duplicate.json().assessment.id).toBe(childId);
    const foreign=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers:{authorization:"Bearer invalid"},payload:{}});
    expect(foreign.statusCode).toBe(401);
   }finally{
