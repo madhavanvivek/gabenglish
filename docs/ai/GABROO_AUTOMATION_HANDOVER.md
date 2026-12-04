@@ -287,3 +287,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Earlier intermediate CI runs during this iteration failed on a duplicate local variable introduced while wiring cleanup state; the duplicate was removed, and #4392 validates the corrected head.
 - Latest verified code head: `50556f18798eb44b963916282e95fdb1a35000d2`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not validate Android's native cancellation behavior, microphone permission prompts, real Malayalam speech, or device interruption/recovery.
 - No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 stale transcription result cleanup
+
+- Found a final upload race: if a native transcription upload completed successfully at the same moment the app was backgrounded or Gabroo lost focus, the request-generation guard correctly prevented showing its transcript, but the early return could bypass deletion of the local recording. Background cleanup intentionally waits for the native task to settle, so this edge needed cleanup in the upload `finally` block.
+- `apps/mobile/app/gabroo.tsx` now checks whether the transcription request became stale, the screen blurred, or the app backgrounded in the upload `finally` block. Once the upload task has settled and its controller is cleared, it discards any remaining local recording. This covers both cancellation rejection and a success response that arrives just as interruption occurs.
+- CI #4394 passed on exact code head `471b39cb6f602688afe37a16880d5ea2197ce73e`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283962912. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Latest verified code head: `471b39cb6f602688afe37a16880d5ea2197ce73e`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
