@@ -66,9 +66,19 @@ for (const file of files) {
     if (!lesson.body?.explanation_ml && !lesson.body?.teaching_note_ml) {
       warnings.push(`${lesson.id || label}: no Malayalam explanation/teaching note`);
     }
-    const examples = lesson.body?.examples ?? lesson.body?.dialogue ?? lesson.body?.listening_scripts;
+    // Vocabulary lists, sound targets and authored practice sequences are valid
+    // instructional examples even when a lesson is not dialogue-led.
+    const examples = lesson.body?.examples
+      ?? lesson.body?.dialogue
+      ?? lesson.body?.listening_scripts
+      ?? lesson.body?.vocabulary
+      ?? lesson.body?.sound_targets
+      ?? lesson.body?.stress_targets
+      ?? lesson.body?.practice_sequence
+      ?? lesson.body?.guided_speaking_sequence
+      ?? lesson.body?.audio_recording_script?.items;
     if (!Array.isArray(examples) || examples.length === 0) {
-      warnings.push(`${lesson.id || label}: no example/dialogue/listening sequence`);
+      warnings.push(`${lesson.id || label}: no example, vocabulary, sound target or practice sequence`);
     }
     const exercises = lesson.body?.guided_practice;
     if (exercises !== undefined && !Array.isArray(exercises)) {
