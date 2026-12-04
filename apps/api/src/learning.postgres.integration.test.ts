@@ -313,7 +313,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    // The two instants are different UTC dates, so the safe fallback counts two days.
    expect(response.json().stats.practice_days_last_7_days).toBe(baselineDays+2);
   }finally{
-   await pool.query("UPDATE user_profiles SET timezone=NULL WHERE user_id=$1",[ids.user]);
+   await pool.query("UPDATE user_profiles SET timezone='Asia/Kolkata' WHERE user_id=$1",[ids.user]);
   }
  });
  it("reports conservative vocabulary recall signals from spaced review history",async()=>{
