@@ -12,6 +12,12 @@ Gabenglish records a lightweight practice signal when a learner-authored Gabroo 
 - Repeated appearances in one conversation count as multiple uses but only one conversation context. A word used in three separate conversations is therefore shown as three contexts.
 - Each detected message is heuristically labeled `mention` or `sentence_attempt`. A sentence attempt requires at least five word tokens in the message and at least three tokens outside the matched vocabulary term. Saved-word cards show the number of sentence-context attempts separately from total mentions.
 
+## Gabroo follow-up coaching
+
+- When the latest learner message contains a saved-word mention but not enough surrounding words for a sentence-context attempt, Gabroo receives guidance to answer the learner's actual question first, then optionally invite a short original sentence in a familiar situation.
+- When the message meets the sentence-context heuristic, Gabroo is guided to acknowledge the attempt, assess the meaning in context, and offer at most one useful correction or a natural follow-up in a different context.
+- These are turn-specific coaching hints, not a forced quiz, score, or change to the learner's proficiency level. Gabroo should ask one question at a time and follow the learner's conversational intent.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
