@@ -140,3 +140,23 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Obtain the current PR #142 head SHA and run the existing learner-to-Gabroo flow on a physical Android device/emulator; record evidence for Malayalam rendering, sequential exercise/revision handoff, offline/history retry, microphone consent, and audio interruption recovery. Fix only a reproduced defect in the existing PR branch with a focused regression test, then verify CI against the exact resulting head SHA.
+
+
+## Automation continuity checkpoint — 2026-12-04 security regression follow-up
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no new branch, merge, or deployment.
+- Commit `a69c8a5e4f4abbd8fa1d49591556d00472aaa4e9` explicitly separates server-authored teaching-policy fields from learner- and curriculum-derived context in Gabroo's provider system prompt.
+- Commit `2bb4a84c09413f069091047bb5d019d32ccc74fd` adds a provider-prompt regression assertion for the untrusted-context boundary. CI #4351 and #4352 both completed successfully: [#4351](https://github.com/madhavanvivek/gabenglish/actions/runs/47279481653), [#4352](https://github.com/madhavanvivek/gabenglish/actions/runs/47279486417).
+- Commit `5182bdeb788509e4c8e40f7976619f3c650cbd1d` adds an adversarial learner-context test covering hostile learner goals, saved-memory text and vocabulary terms.
+- Commit `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e` extends the adversarial test to hostile lesson titles and curriculum excerpt text. The test asserts the system's untrusted-data boundary precedes these values in the serialized system prompt.
+- CI #4353 completed successfully for commit `5182bdeb788509e4c8e40f7976619f3c650cbd1d`; CI #4354 completed successfully for exact latest commit `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e`: [#4353](https://github.com/madhavanvivek/gabenglish/actions/runs/47279629747), [#4354](https://github.com/madhavanvivek/gabenglish/actions/runs/47279674094). Both API and mobile jobs passed.
+- The provider boundary test is regression coverage of prompt construction; it does not prove immunity to every possible model-level prompt injection.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance is still outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e`. Prioritize Android device acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and the required curriculum/editor approvals before release.
