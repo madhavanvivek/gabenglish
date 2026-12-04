@@ -344,9 +344,12 @@ export type LearnerVocabularyChallengeReport={
  }>;
  used_word_count:number;selected_word_count:number;interpretation:string;
 };
-export async function getLearnerVocabularyChallengeReport(conversationId:string,itemIds:string[]){
+export async function registerLearnerVocabularyChallenge(conversationId:string,itemIds:string[]){
  if(itemIds.length<2||itemIds.length>3)throw new AuthApiError("A challenge must contain two or three saved words.");
- return await authorized("/api/v1/vocabulary/challenge/"+encodeURIComponent(conversationId)+"?item_ids="+encodeURIComponent(itemIds.join(",")),"GET") as LearnerVocabularyChallengeReport;
+ return await authorized("/api/v1/vocabulary/challenge","POST",{conversation_id:conversationId,vocabulary_item_ids:itemIds}) as {conversation_id:string;selected_word_count:number};
+}
+export async function getLearnerVocabularyChallengeReport(conversationId:string){
+ return await authorized("/api/v1/vocabulary/challenge/"+encodeURIComponent(conversationId),"GET") as LearnerVocabularyChallengeReport;
 }
 export type LearnerVocabularyHistoryEvent={
  id:string;type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:string;
