@@ -62,6 +62,17 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
  const dueWords=(vocabulary.dueWords??[]).map(word=>({sourceTerm:word.sourceTerm.trim().slice(0,160),targetTerm:word.targetTerm.trim().slice(0,240)})).filter(word=>word.sourceTerm.length>0&&word.targetTerm.length>0).slice(0,5);
+ const memoryKeys=new Set<string>();
+ const learnerMemory=(input.learnerMemory??[]).map(item=>({
+  category:item.category,
+  memoryKey:item.memoryKey.trim().slice(0,80),
+  content:item.content.trim().slice(0,500)
+ })).filter(item=>item.memoryKey.length>0&&item.content.length>0).filter(item=>{
+  const key=`${item.category}:${item.memoryKey.toLocaleLowerCase("en")}`;
+  if(memoryKeys.has(key))return false;
+  memoryKeys.add(key);
+  return true;
+ }).slice(0,20);
  const currentExerciseId=input.currentExerciseId?.trim().slice(0,64)||null;
  const attemptCount=Math.max(0,Math.floor(input.exerciseAttemptContext?.attemptCount??0));
  const incorrectAttemptCount=Math.min(attemptCount,Math.max(0,Math.floor(input.exerciseAttemptContext?.incorrectAttemptCount??0)));
@@ -153,7 +164,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    ...(input.learningGoal?.trim()?{learningGoal:input.learningGoal.trim().slice(0,200)}:{}),
    ...(input.profileCorrectionPreference?{profileCorrectionPreference:input.profileCorrectionPreference}:{})
   },
-  learnerMemory:(input.learnerMemory??[]).slice(0,20).map(item=>({category:item.category,memoryKey:item.memoryKey.slice(0,80),content:item.content.slice(0,500)})),
+  learnerMemory,
   vocabularyReviewContext:{
    activeItems:Math.max(0,Math.floor(vocabulary.activeItems)),
    dueItems,
