@@ -161,8 +161,10 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   if(!item)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","This saved vocabulary item is not available.");
   const history=await pool.query<{
    id:string;event_type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:Date|string;
-   rating:string|null;usage_kind:string|null;meaning_fit:string|null;grammar:string|null;
-   context_naturalness:string|null;feedback:string|null;
+   rating:string|null;usage_kind:string|null;
+   meaning_fit:"appropriate"|"needs_work"|"unclear"|null;
+   grammar:"appropriate"|"needs_work"|"unclear"|null;
+   context_naturalness:"appropriate"|"needs_work"|"unclear"|null;feedback:string|null;
   }>(
    \`SELECT id,event_type,occurred_at,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
     FROM (
