@@ -125,11 +125,12 @@ export default function GabrooScreen(){
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
+   const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
    transcriptionUploadControllerRef.current?.abort();
    transcriptionUploadControllerRef.current=null;
    speechRateRequestId.current+=1;
    setSpeechSaving(false);
-   setTranscriptionBusy(false);
+   if(!transcriptionUploadActive)setTranscriptionBusy(false);
    setTranscriptionRecording(false);
    setRecordingBusy(false);
    setRecordingActive(false);
@@ -137,8 +138,9 @@ export default function GabrooScreen(){
    void Speech.stop();
    const transcriptionRecording=transcriptionRecordingRef.current;
    transcriptionRecordingRef.current=null;
-   const transcriptionUri=transcriptionUriRef.current;
-   transcriptionUriRef.current=null;
+   const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
+   const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
+   if(!transcriptionUploadActive)transcriptionUriRef.current=null;
    if(transcriptionRecording&&!transcriptionOperationRef.current){
     transcriptionRecording.setOnRecordingStatusUpdate(null);
     const uri=transcriptionRecording.getURI()??transcriptionUri;
@@ -358,13 +360,13 @@ export default function GabrooScreen(){
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
-   if(requestId===transcriptionRequestId.current){
-    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
-    await discardTranscriptionAudio();
-   }
+   await discardTranscriptionAudio();
+   if(requestId===transcriptionRequestId.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
   }finally{
-   if(transcriptionUploadControllerRef.current===controller)transcriptionUploadControllerRef.current=null;
-   if(requestId===transcriptionRequestId.current)setTranscriptionBusy(false);
+   if(transcriptionUploadControllerRef.current===controller){
+    transcriptionUploadControllerRef.current=null;
+    if(screenFocusedRef.current&&appIsActiveRef.current)setTranscriptionBusy(false);
+   }
   }
  };
  const sendReviewedTranscript=async()=>{
@@ -496,12 +498,13 @@ export default function GabrooScreen(){
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
     transcriptionRequestId.current+=1;
+    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
     transcriptionUploadControllerRef.current?.abort();
     transcriptionUploadControllerRef.current=null;
-    setTranscriptionBusy(false);
+    if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(transcriptionUriRef.current){
+    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
+    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
      const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
      void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
      setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
