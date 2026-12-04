@@ -119,6 +119,26 @@ describe("Gabroo chat-completions provider",()=>{
    feedback:"The meaning fits; use the correct verb form."
   }]);
  });
+ it("retries without JSON response mode when the provider rejects that optional feature",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const requestBodies:any[]=[];
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   const body=JSON.parse(String(init?.body));requestBodies.push(body);
+   if(requestBodies.length===1)return new Response("unsupported response_format",{status:400});
+   return new Response(JSON.stringify({choices:[{message:{content:"Good effort. Try another example."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],
+   signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}]
+  });
+  expect(requestBodies).toHaveLength(2);
+  expect(requestBodies[0].response_format).toEqual({type:"json_object"});
+  expect(requestBodies[1].response_format).toBeUndefined();
+  expect(result.content).toBe("Good effort. Try another example.");
+  expect(result.vocabularyEvaluations).toBeUndefined();
+ });
+
  it("keeps a conversational reply when the provider ignores structured JSON mode",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Nice try! Let's practise once more."}}]}),{status:200,headers:{"content-type":"application/json"}))!;
