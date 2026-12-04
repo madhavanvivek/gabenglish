@@ -303,8 +303,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    );
    await pool.query(
     `INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days,reviewed_at)
-     VALUES($1,$2,'good',0,1,((now() AT TIME ZONE 'Asia/Kolkata')::date-6+time '00:30') AT TIME ZONE 'Asia/Kolkata'),
-           ($1,$2,'good',1,3,((now() AT TIME ZONE 'Asia/Kolkata')::date-6+time '23:30') AT TIME ZONE 'Asia/Kolkata')`,
+     VALUES($1,$2,'good',0,1,((now() AT TIME ZONE 'Asia/Kolkata')::date-5+time '00:30') AT TIME ZONE 'Asia/Kolkata'),
+           ($1,$2,'good',1,3,((now() AT TIME ZONE 'Asia/Kolkata')::date-5+time '23:30') AT TIME ZONE 'Asia/Kolkata')`,
     [itemId,ids.user]
    );
    const response=await app.inject({method:"GET",url:"/api/v1/vocabulary/stats",headers});
