@@ -289,6 +289,33 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   // despite landing on different UTC dates.
   expect(response.json().stats.practice_days_last_7_days).toBe(baselineDays+1);
  });
+ it("falls back to UTC when the learner profile contains an invalid timezone",async()=>{
+  await pool.query("UPDATE user_profiles SET timezone='Not/A_Real_Timezone' WHERE user_id=$1",[ids.user]);
+  try{
+   const before=await app.inject({method:"GET",url:"/api/v1/vocabulary/stats",headers});
+   expect(before.statusCode).toBe(200);
+   const baselineDays=before.json().stats.practice_days_last_7_days;
+   const baselineReviews=before.json().stats.reviewed_last_7_days;
+   const itemId=randomUUID();
+   await pool.query(
+    "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$2,'ml_to_en',$3,'book')",
+    [itemId,ids.user,"invalid-timezone-word-"+randomUUID()]
+   );
+   await pool.query(
+    `INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days,reviewed_at)
+     VALUES($1,$2,'good',0,1,((now() AT TIME ZONE 'Asia/Kolkata')::date-6+time '00:30') AT TIME ZONE 'Asia/Kolkata'),
+           ($1,$2,'good',1,3,((now() AT TIME ZONE 'Asia/Kolkata')::date-6+time '23:30') AT TIME ZONE 'Asia/Kolkata')`,
+    [itemId,ids.user]
+   );
+   const response=await app.inject({method:"GET",url:"/api/v1/vocabulary/stats",headers});
+   expect(response.statusCode).toBe(200);
+   expect(response.json().stats.reviewed_last_7_days).toBe(baselineReviews+2);
+   // The two instants are different UTC dates, so the safe fallback counts two days.
+   expect(response.json().stats.practice_days_last_7_days).toBe(baselineDays+2);
+  }finally{
+   await pool.query("UPDATE user_profiles SET timezone=NULL WHERE user_id=$1",[ids.user]);
+  }
+ });
  it("reports conservative vocabulary recall signals from spaced review history",async()=>{
   const recalledItem=randomUUID();
   const revisitItem=randomUUID();
