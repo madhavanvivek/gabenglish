@@ -50,6 +50,8 @@ export type VocabularyChallengeWord = {
   meaning: string;
   example?: string;
   recurringFocus?: string[];
+  priorChallengeCount?: number;
+  priorChallengeUsageCount?: number;
 };
 
 /** Create a natural role-play prompt from two or three saved words. */
@@ -64,14 +66,20 @@ export function createVocabularyConversationChallengePrompt(input: {
     focus: [...new Set((word.recurringFocus ?? []).filter(value =>
       value === "meaning_fit" || value === "grammar" || value === "context_naturalness"
     ))].slice(0, 2),
+    priorChallengeCount: Math.max(0, Math.min(50, Math.floor(Number(word.priorChallengeCount) || 0))),
+    priorChallengeUsageCount: Math.max(0, Math.min(50, Math.floor(Number(word.priorChallengeUsageCount) || 0))),
   })).filter(word => word.term && word.meaning);
   if (words.length < 2) return "";
   const source = input.direction === "ml_to_en" ? "Malayalam" : "English";
   const target = input.direction === "ml_to_en" ? "English" : "Malayalam";
   const list = words.map((word, index) =>
-    String(index + 1) + ". " + word.term + " = " + word.meaning + (word.example ? " (context: " + word.example + ")" : "")
+    String(index + 1) + ". " + word.term + " = " + word.meaning + (word.example ? " (context: " + word.example + ")" : "") + (word.priorChallengeCount > 0 ? " (recent timeline: selected for " + word.priorChallengeCount + " earlier role-play challenge(s), with " + word.priorChallengeUsageCount + " detected occurrence(s) in those challenge conversations)" : "")
   ).join("\n");
   const focus = words.flatMap(word => word.focus);
+  const hasPriorChallenge = words.some(word => word.priorChallengeCount > 0);
+  const historyGuidance = hasPriorChallenge
+    ? "The recent saved-word timeline shows earlier challenge selections and detected word occurrences. This is activity evidence only, not proof of correct use or mastery. Choose a meaningfully different everyday setting from a generic repeat drill, invite transfer into a fresh situation, and respond to the learner's current answer rather than assuming progress or difficulty."
+    : "";
   const coaching = focus.length
     ? "Use earlier Gabroo feedback only as tentative coaching ideas. Across the role-play, gently notice " + [...new Set(focus)].map(value =>
       value === "meaning_fit" ? "meaning choice" : value === "grammar" ? "word form and sentence structure" : "natural context and phrasing"
@@ -84,6 +92,7 @@ export function createVocabularyConversationChallengePrompt(input: {
     "Keep the conversation moving naturally. Invite me to use the remaining word or words in later turns without turning this into a checklist or quiz. If I do not use a target word, gently create another relevant opening.",
     "When I use a target word, respond to the meaning first and give at most one concise, useful correction for that word. Keep feedback about each word separate; do not assign scores, mastery labels, or a learner level.",
     coaching,
+    historyGuidance,
     "Keep the tone warm, playful and encouraging. Let me speak more than you. Ask only one question at a time."
   ].join(" ");
 }
