@@ -28,7 +28,8 @@ function recognitionPool(hasEntitlement:boolean){
 
 describe("API foundation",()=>{
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
- it("reports ready when database check passes",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);await app.close();});
+ it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
+ it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
  it("returns 503 when database is unavailable",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);await app.close();});
  it("rejects unsupported Gabroo audio media types",async()=>{
   const pool={query:async()=>({rows:[]})} as any;
