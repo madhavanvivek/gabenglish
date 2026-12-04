@@ -358,4 +358,34 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.recentExerciseFocus).toEqual([{category:"grammar",affectedExercises:50}]);
   expect(policy.responseGuidance.join(" ")).not.toContain("reveal_answer");
  });
+ it("accepts natural Malayalam-English code-switching without correcting it as an error",()=>{
+  for(const learningDirection of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:learningDirection==="ml_to_en"?"ml":"en",learningDirection});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("naturally mix Malayalam and English");
+   expect(guidance).toContain("do not treat ordinary code-switching as an error");
+   expect(guidance).toContain("Correct only mistakes relevant to the target language");
+  }
+ });
+ it("waits for an independent attempt before giving feedback on a focused exercise",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("No learner attempt has been recorded");
+  expect(guidance).toContain("do not provide a model answer");
+ });
+ it("gives concise one-correction feedback after an incorrect focused exercise attempt",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("acknowledge one specific thing they did well");
+  expect(guidance).toContain("at most one important target-language correction");
+  expect(guidance).toContain("ask exactly one simple open follow-up question");
+  expect(guidance).toContain("do not reveal the original exercise answer");
+ });
+ it("does not force a correction after a verified successful focused exercise attempt",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:true}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("Do not manufacture an error or force a correction");
+  expect(guidance).toContain("Ask exactly one open follow-up question");
+ });
+
 });
