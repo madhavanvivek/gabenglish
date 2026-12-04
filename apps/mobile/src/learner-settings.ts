@@ -24,6 +24,20 @@ export function getGabrooCompanionCopy(direction: GabenglishLearningDirection): 
     : { subtitle: "Your everyday English companion", unavailableTitle: "Your English companion awaits" };
 }
 
+
+/** Direction-aware first-turn guidance for an empty Gabroo conversation. */
+export function getGabrooConversationStarterCopy(direction: GabenglishLearningDirection): { message: string; placeholder: string } {
+  return direction === "en_to_ml"
+    ? {
+        message: "Let's practise Malayalam together. Start in English or Malayalam, and I'll help you build a natural Malayalam reply.",
+        placeholder: "Write in English or Malayalam…",
+      }
+    : {
+        message: "Let's practise English together. Start in Malayalam or English, and I'll help you build a natural English reply.",
+        placeholder: "Write in Malayalam or English…",
+      };
+}
+
 /** Preserve the established English-learning default for older or incomplete profiles. */
 export function resolveLearningDirection(value: unknown): GabenglishLearningDirection {
   return value === "en_to_ml" ? "en_to_ml" : "ml_to_en";
