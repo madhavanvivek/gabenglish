@@ -57,4 +57,25 @@ describe("Gabroo pending message secure storage",()=>{
   expect([...store.keys()].some(name=>name.includes(requestId))).toBe(false);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(next);
  });
+ it("rejects manifests with an invalid request ID before reading chunk keys",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId:"../../unexpected",chunks:1}));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+  expect([...store.keys()]).toEqual([key]);
+ });
+
+ it("rejects persisted messages with invalid conversation IDs or oversized text",async()=>{
+  const invalidConversation={conversationId:"not-a-uuid",text:"Hello Gabroo",requestId};
+  store.set(key,JSON.stringify(invalidConversation));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+  const oversized={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"x".repeat(12001),requestId};
+  store.set(key,JSON.stringify(oversized));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
+ it("rejects an incomplete or invalid chunk payload without treating it as retryable",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:1}));
+  store.set(key+".v2."+requestId+".0",JSON.stringify({conversationId:"bad",text:"Hello Gabroo",requestId}));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
 });
