@@ -135,7 +135,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    [ids.gabrooLesson,ids.gabrooVersion]
   );
   await pool.query(
-   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Adaptive focus integration lesson',2,'published')",
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Adaptive focus integration lesson',2,'draft')",
    [ids.focusLesson,ids.module,"adaptive-focus-"+suffix]
   );
   await pool.query(
@@ -199,6 +199,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
  it("passes only recurring current-version focus across original and revision attempts into Gabroo",async()=>{
   providerInputs.length=0;
+  await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.focusLesson]);
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Try again.',now()-interval '3 minutes'),($1,$2,$3,$4,'ml_to_en','vocabulary-resolved',$6,false,'Try again.',now()-interval '3 minutes'),($1,$2,$3,$4,'ml_to_en','vocabulary-resolved',$7,true,'Well done.',now()-interval '1 minute')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE ORIGINAL ANSWER A","PRIVATE RESOLVED WRONG ANSWER","PRIVATE RESOLVED CORRECT ANSWER"]
@@ -231,6 +232,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(providerPayload).not.toContain("PRIVATE RESOLVED WRONG ANSWER");
   expect(providerPayload).not.toContain("PRIVATE RESOLVED CORRECT ANSWER");
   expect(providerPayload).not.toContain("PRIVATE REVISION ANSWER");
+  await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 
  it("enforces exercise order and persists completion against the exact published version",async()=>{
