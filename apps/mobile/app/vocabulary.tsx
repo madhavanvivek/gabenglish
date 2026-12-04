@@ -160,7 +160,6 @@ export default function VocabularyScreen(){
      <Text style={s.historyToggleText}>{historyOpenId===item.id?"Hide learning timeline":historyLoadingId===item.id?"Loading timeline…":"View learning timeline"}</Text>
     </Pressable>
     {historyOpenId===item.id?<View style={s.timeline}>
-    {historyOpenId===item.id?<View style={s.timeline}>
      {transferReportById[item.id]?<View style={s.transferReport}>
       <Text style={s.timelineTitle}>Cross-conversation coaching summary</Text>
       {transferReportById[item.id].status==="available"?<>
