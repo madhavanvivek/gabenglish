@@ -469,4 +469,14 @@ describe("Gabroo teaching policy",()=>{
   expect(belowThreshold.responseGuidance.join(" ")).not.toContain("Reduce the number of new words");
  });
 
+ it("offers an optional targeted practice choice only after a theme appears across three exercises",()=>{
+  const established=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",recentExerciseFocus:[{category:"word_order",affectedExercises:3}]});
+  const emerging=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",recentExerciseFocus:[{category:"word_order",affectedExercises:2}]});
+  const establishedGuidance=established.responseGuidance.join(" ");
+  const emergingGuidance=emerging.responseGuidance.join(" ");
+  expect(establishedGuidance).toContain("offer one sentence-order activity");
+  expect(establishedGuidance).toContain("Ask permission before switching activities");
+  expect(establishedGuidance).toContain("does not identify the learner’s exact mistake or justify a level change");
+  expect(emergingGuidance).not.toContain("offer one sentence-order activity");
+ });
 });
