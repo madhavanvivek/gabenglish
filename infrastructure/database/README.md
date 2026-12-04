@@ -8,6 +8,10 @@
 - `0005_placement_owner.sql` adds a learner foreign key to placement sessions. New placement sessions are bound to verified accounts; anonymous placement is disabled and response requests must belong to the authenticated owner.
 - `0006_free_diagnostic_reports.sql` stores completed free analysis reports against learner accounts, with a uniqueness constraint per placement session and a user/created-time index. Reports remain accessible without a paid subscription.
 
+## Stage 1 assessment evidence — migration 0026
+
+Migration `0026_stage_one_assessment_evidence.sql` adds learner-owned Stage 1 checkpoint records and domain evidence references for Malayalam-to-English learners. It stores learner confidence confirmation and a short optional reflection, stable sample IDs, source/session references, response mode, educator review status, integer rubric score and reviewer audit fields. It does not store raw audio or infer listening/speaking ability from transcripts. Evidence linked to a Gabroo speaking session is checked against the assessment owner's learner ID. Scores and reviewer metadata must be present together only after an educator review; pending evidence has no score. No progression or stage-advancement field is stored. This migration is schema foundation only: learner-facing API routes and educator review workflows are not yet implemented. Apply through the checksum-verified migration runner in a controlled environment; it has not been applied to production.
+
 ## Requirements
 - PostgreSQL 15 or later.
 - `pgcrypto` extension permission for UUID generation.
