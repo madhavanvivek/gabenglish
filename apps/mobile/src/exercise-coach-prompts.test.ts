@@ -25,4 +25,20 @@ describe("exercise coach prompts",()=>{
   expect(prompts.every(item=>item.message.includes("Malayalam in its native script"))).toBe(true);
   expect(prompts.every(item=>item.message.includes("in Malayalam"))).toBe(true);
  });
+ it("sets a concise feedback loop after the learner shares an attempt",()=>{
+  for(const direction of ["ml_to_en","en_to_ml"] as const){
+   for(const prompt of getExerciseCoachPrompts(direction)){
+    expect(prompt.message).toContain("one specific thing I did well");
+    expect(prompt.message).toContain("at most one important correction");
+    expect(prompt.message).toContain("exactly one simple, open follow-up question");
+    expect(prompt.message).toContain("Do not invent errors");
+    expect(prompt.message).toContain("Do not give the original exercise answer before I attempt it");
+   }
+  }
+ });
+ it("allows positive feedback without manufacturing a correction",()=>{
+  const prompts=getExerciseCoachPrompts("ml_to_en");
+  expect(prompts.every(item=>item.message.includes("If my attempt is already clear and correct"))).toBe(true);
+ });
+
 });
