@@ -171,6 +171,9 @@ integration("PostgreSQL placement session integration",()=>{
    expect(completedBefore.rows[0].final_decision).toBeNull();
    const reviewed=await pool.query("UPDATE learner_stage_assessment_evidence SET review_status='needs_revision',rubric_score=2,educator_feedback='More practice needed.',reviewer_admin_account_id=$2,reviewed_at=now() WHERE assessment_id=$1",[assessmentId,adminId]);
    expect(reviewed.rowCount).toBe(1);
+   const unsupportedCompletion=await app.inject({method:"POST",url:"/api/v1/admin/educator/stage-one/assessments/"+assessmentId+"/decision",headers,payload:{decision:"stage_1_completed",decision_note:"Attempt completion."}});
+   expect(unsupportedCompletion.statusCode).toBe(409);
+   expect(unsupportedCompletion.json().error.code).toBe("STAGE_ONE_COMPLETION_NOT_SUPPORTED");
    const practiceDecision=await app.inject({method:"POST",url:"/api/v1/admin/educator/stage-one/assessments/"+assessmentId+"/decision",headers,payload:{decision:"more_practice_required",decision_note:"Practise core vocabulary and return for another review."}});
    expect(practiceDecision.statusCode).toBe(200);
    expect(practiceDecision.json()).toMatchObject({assessment:{status:"reviewed",final_decision:"more_practice_required"},stage_progression:"not_advanced"});
