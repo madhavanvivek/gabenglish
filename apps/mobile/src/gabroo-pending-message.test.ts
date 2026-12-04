@@ -140,4 +140,11 @@ describe("Gabroo pending message secure storage",()=>{
   expect(store.size).toBe(0);
  });
 
+ it("continues accepting writes after a queued storage operation rejects",async()=>{
+  await expect(savePendingGabrooMessage(key,{conversationId:"bad",text:"Invalid",requestId})).rejects.toThrow("Pending Gabroo message is invalid.");
+  const valid={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A later valid message.",requestId};
+  await expect(savePendingGabrooMessage(key,valid)).resolves.toBeUndefined();
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(valid);
+ });
+
 });
