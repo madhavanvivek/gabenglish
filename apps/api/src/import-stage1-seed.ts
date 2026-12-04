@@ -24,22 +24,22 @@ try{
    "INSERT INTO learning_stages(proficiency_level_id,code,name,description,sort_order) SELECT $1,'stage-1','Stage 1','Malayalam-supported English foundations',COALESCE(MAX(sort_order),0)+1 FROM learning_stages ON CONFLICT(code) DO NOTHING",
    [level.rows[0].id]
   );
-  const stage=await client.query<{id:string}>("SELECT id FROM learning_stages WHERE code='stage-1'");
-  if(!stage.rows[0])throw new Error("Could not resolve Stage 1.");
+  const stage=await client.query<{id:string;proficiency_level_id:string}>("SELECT id,proficiency_level_id FROM learning_stages WHERE code='stage-1'");
+  if(!stage.rows[0]||stage.rows[0].proficiency_level_id!==level.rows[0].id)throw new Error("The existing Stage 1 record is not linked to the expected beginner level.");
   await client.query(
    "INSERT INTO courses(learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) SELECT $1,'ml-en-stage1-starter','Malayalam to English — Stage 1','Beginner foundations for everyday spoken English',COALESCE(MAX(sort_order),0)+1,'draft','ml_to_en','ml','en','ml' FROM courses ON CONFLICT(code) DO NOTHING",
    [stage.rows[0].id]
   );
-  const course=await client.query<{id:string;status:string;learning_direction:string}>("SELECT id,status,learning_direction FROM courses WHERE code='ml-en-stage1-starter' FOR UPDATE");
-  if(!course.rows[0]||course.rows[0].status!=="draft"||course.rows[0].learning_direction!=="ml_to_en")throw new Error("The target course exists but is not a compatible unpublished Malayalam-to-English course.");
+  const course=await client.query<{id:string;status:string;learning_direction:string;learning_stage_id:string}>("SELECT id,status,learning_direction,learning_stage_id FROM courses WHERE code='ml-en-stage1-starter' FOR UPDATE");
+  if(!course.rows[0]||course.rows[0].status!=="draft"||course.rows[0].learning_direction!=="ml_to_en"||course.rows[0].learning_stage_id!==stage.rows[0].id)throw new Error("The target course exists but is not a compatible unpublished Stage 1 Malayalam-to-English course.");
   const moduleResult=await client.query(
    "INSERT INTO modules(course_id,title,description,sort_order) VALUES($1,'Everyday foundations','Five introductory speaking lessons',1) ON CONFLICT(course_id,sort_order) DO NOTHING RETURNING id",
    [course.rows[0].id]
   );
   const module=moduleResult.rows[0]?.id
-   ?{id:moduleResult.rows[0].id}
-   :(await client.query<{id:string}>("SELECT id FROM modules WHERE course_id=$1 AND sort_order=1",[course.rows[0].id])).rows[0];
-  if(!module)throw new Error("Could not resolve the Stage 1 module.");
+   ?{id:moduleResult.rows[0].id,title:"Everyday foundations"}
+   :(await client.query<{id:string;title:string}>("SELECT id,title FROM modules WHERE course_id=$1 AND sort_order=1",[course.rows[0].id])).rows[0];
+  if(!module||module.title!=="Everyday foundations")throw new Error("The Stage 1 module slot is already occupied by different curriculum content.");
   for(const [index,item] of seed.items.entries()){
    const slug=item.id.replace(/[^a-z0-9-]/gi,"-").toLowerCase();
    const inserted=await client.query<{id:string}>(
