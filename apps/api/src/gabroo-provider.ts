@@ -4,7 +4,7 @@ import type {GabrooConversationProvider} from "./gabroo-conversations.js";
 type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
 const MAX_PROVIDER_RESPONSE_BYTES=256_000;
 
-async function readProviderJson(response:Response):Promise<unknown>{
+async function readProviderJson(response:Response,signal:AbortSignal):Promise<unknown>{
  const declaredLength=Number(response.headers.get("content-length"));
  if(Number.isFinite(declaredLength)&&declaredLength>MAX_PROVIDER_RESPONSE_BYTES){
   await response.body?.cancel().catch(()=>undefined);
@@ -16,9 +16,20 @@ async function readProviderJson(response:Response):Promise<unknown>{
  let size=0;
  let body="";
  let tooLarge=false;
+ let aborted=signal.aborted;
+ const onAbort=()=>{
+  aborted=true;
+  void reader.cancel().catch(()=>undefined);
+ };
+ if(aborted){
+  await reader.cancel().catch(()=>undefined);
+  throw new Error("Gabroo provider request was aborted");
+ }
+ signal.addEventListener("abort",onAbort,{once:true});
  try{
   while(true){
    const chunk=await reader.read();
+   if(aborted)throw new Error("Gabroo provider request was aborted");
    if(chunk.done)break;
    size+=chunk.value.byteLength;
    if(size>MAX_PROVIDER_RESPONSE_BYTES){
@@ -29,9 +40,11 @@ async function readProviderJson(response:Response):Promise<unknown>{
    body+=decoder.decode(chunk.value,{stream:true});
   }
   if(!tooLarge)body+=decoder.decode();
- }catch{
+ }catch(error){
+  if(aborted)throw new Error("Gabroo provider request was aborted");
   throw new Error("Gabroo provider response could not be read");
  }finally{
+  signal.removeEventListener("abort",onAbort);
   reader.releaseLock();
  }
  if(tooLarge)throw new Error("Gabroo provider response was too large");
@@ -84,7 +97,7 @@ export function createGabrooChatCompletionsProvider(config:AppConfig,fetchImpl:F
     await response.body?.cancel().catch(()=>undefined);
     throw new Error("Gabroo provider returned an unsuccessful response");
    }
-   const payload=await readProviderJson(response);
+   const payload=await readProviderJson(response,input.signal);
    const content=typeof payload==="object"&&payload!==null&&"choices" in payload
     ?(payload as {choices?:Array<{message?:{content?:unknown}}>} ).choices?.[0]?.message?.content
     :undefined;
