@@ -95,7 +95,7 @@ export default function LessonScreen(){
   if(!id||busyExercise||exerciseSubmissionInFlight.current||historyLoading||historyError)return;
   const lessonId=id;
   const requestId=lessonActionRequestId.current;
-  const submissionKey=lessonId+"::"+exerciseId;
+  const submissionKey=lessonId+"::"+exerciseId+"::"+requestId;
   exerciseSubmissionInFlight.current=submissionKey;
   setBusyExercise(exerciseId);setError("");
   const isCurrent=()=>isCurrentLessonRequest(requestId,lessonActionRequestId.current,lessonId,currentLessonId.current);
