@@ -31,7 +31,6 @@ export function detectVocabularyUsage(message: string, candidates: VocabularyUsa
     const match = pattern.exec(normalizedMessage);
     if (!match) continue;
     seen.add(candidate.id);
-    const matchedText = match[0].trim();
     const termTokenCount = countWords(term);
     const contextTokenCount = Math.max(0, messageTokenCount - termTokenCount);
     const usageKind = messageTokenCount >= 5 && contextTokenCount >= 3 ? "sentence_attempt" : "mention";
