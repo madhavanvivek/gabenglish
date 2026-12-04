@@ -13,6 +13,7 @@ export function createVocabularyPracticePrompt(input: {
   example?: string;
   latestRating?: ReviewRating | null;
   recallSignal?: RecallSignal;
+  recurringFocus?: string[];
 }): string {
   const term = clean(input.term, 160);
   const meaning = clean(input.meaning, 240);
@@ -29,10 +30,16 @@ export function createVocabularyPracticePrompt(input: {
         : input.recallSignal === "early_practice"
           ? "I practised this word before its previous review interval. Keep the activity light: give me one clear context and one short sentence attempt."
           : "Build a gentle recall baseline. Start with a familiar situation, let me attempt a sentence, and add a hint only if I need one.";
+  const focusLabels = new Set(["meaning_fit", "grammar", "context_naturalness"]);
+  const focus = [...new Set((input.recurringFocus ?? []).filter(value => focusLabels.has(value)))].slice(0, 2);
+  const adaptiveCoaching = focus.length > 0
+    ? "Earlier Gabroo-generated coaching notes mentioned this word in more than one conversation. Treat those notes only as tentative practice ideas, not a confirmed weakness. Choose a fresh, everyday speaking activity that gently explores " + focus.map(value => value === "meaning_fit" ? "choosing the intended meaning" : value === "grammar" ? "using the right word form and sentence structure" : "choosing a natural situation and phrasing").join(" and ") + ". Do not repeat a correction automatically; listen to the learner's current answer and respond to what they actually say."
+    : "";
   return [
     `Gabroo, help me practise the ${cue} word “${term}” and its ${target} meaning “${meaning}”.`,
     example ? `Example for context: “${example}”.` : "",
     coaching,
-    "Ask only one question at a time, wait for my answer, and give friendly, specific corrections. Never treat my self-rating as proof that I have mastered the word."
+    adaptiveCoaching,
+    "Ask only one question at a time, wait for my answer, and give friendly, specific corrections. Never treat my self-rating or earlier model-generated feedback as proof that I have mastered the word or have a confirmed weakness."
   ].filter(Boolean).join(" ");
 }
