@@ -61,7 +61,16 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const dueItems=Math.max(0,Math.floor(vocabulary.dueItems));
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
- const dueWords=(vocabulary.dueWords??[]).map(word=>({sourceTerm:word.sourceTerm.trim().slice(0,160),targetTerm:word.targetTerm.trim().slice(0,240)})).filter(word=>word.sourceTerm.length>0&&word.targetTerm.length>0).slice(0,5);
+ const dueWordKeys=new Set<string>();
+ const dueWords=(vocabulary.dueWords??[]).map(word=>({
+  sourceTerm:word.sourceTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,160),
+  targetTerm:word.targetTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240)
+ })).filter(word=>word.sourceTerm.length>0&&word.targetTerm.length>0).filter(word=>{
+  const key=`${word.sourceTerm.toLocaleLowerCase("en")}\u0000${word.targetTerm.toLocaleLowerCase("en")}`;
+  if(dueWordKeys.has(key))return false;
+  dueWordKeys.add(key);
+  return true;
+ }).slice(0,5);
  const memoryKeys=new Set<string>();
  const learnerMemory=(input.learnerMemory??[]).map(item=>({
   category:item.category,
