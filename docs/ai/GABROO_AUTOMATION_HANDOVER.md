@@ -471,3 +471,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - This closes the small window before React applies the disabled/busy state: rapid repeated taps can no longer start duplicate review or archive requests from the same screen instance.
 - The existing busy UI remains in place; the ref is reset in `finally` on both success and failure so a failed request can be retried.
 - Automated validation for this latest follow-up has not yet been observed. No merge, deployment, provider selection or paid call was performed.
+
+
+## Vocabulary screen request-race hardening — 2026-12-04
+
+- Commit `ae47fb2c3d55230fbd029e296001ead769cbd133` adds a monotonically increasing request generation to vocabulary screen loads.
+- A response from an earlier load can no longer overwrite a newer focus/retry load, and a request finishing after the screen loses focus cannot update the visible loading/error/data state. The focus cleanup invalidates in-flight reads; a later retry/focus starts a fresh generation.
+- Commit `e4466fe6988411a2ff76b230c9514843e0449c71` separately guards review/archive writes synchronously against rapid duplicate taps.
+- Automated validation for these newest mobile changes has not yet been observed. No merge, deployment, provider selection, paid call or curriculum publication was performed.
