@@ -40,6 +40,6 @@ export function createVocabularyPracticePrompt(input: {
     example ? `Example for context: “${example}”.` : "",
     coaching,
     adaptiveCoaching,
-    "Ask one short, everyday question at a time, wait for my answer, and give friendly, specific corrections. Do not give me the answer before I try. Never treat my self-rating or earlier model-generated feedback as proof that I have mastered the word or have a confirmed weakness."
+    "Ask one short, everyday question at a time, wait for my answer, and give friendly, specific corrections. Do not give me the answer before I try. Never treat my self-rating as proof of mastery, and never treat earlier model-generated feedback as proof that I have a confirmed weakness."
   ].filter(Boolean).join(" ");
 }
