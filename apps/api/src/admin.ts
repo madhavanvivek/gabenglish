@@ -40,7 +40,7 @@ async function verifyAdminPassword(password:string,encoded:string|null){
   return expected.length===actual.length&&timingSafeEqual(expected,actual);
  }catch{return false;}
 }
-async function authenticateAdmin(request:FastifyRequest,pool:Pool,secret:string):Promise<AdminIdentity|undefined>{
+export async function authenticateAdmin(request:FastifyRequest,pool:Pool,secret:string):Promise<AdminIdentity|undefined>{
  const header=request.headers.authorization;if(!header?.startsWith("Bearer "))return;
  const claims=verifyAdminToken(header.slice(7),secret);if(!claims)return;
  const touched=await pool.query<{admin_account_id:string}>(
@@ -86,9 +86,9 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
    }
    if(!admin)throw new Error("ADMIN_ACCOUNT_UNAVAILABLE");
    const roles=await client.query<{code:string}>("SELECT r.code FROM admin_account_roles ar JOIN admin_roles r ON r.id=ar.admin_role_id WHERE ar.admin_account_id=$1",[admin.id]);
-   if(!roles.rows.some(row=>row.code==="superadmin")){
+   if(!roles.rows.some(row=>row.code==="superadmin"||row.code==="educator")){
     await client.query("COMMIT");
-    return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"This account is not authorised for subscription administration.",request_id:request.id}});
+    return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"This account is not authorised for administrative access.",request_id:request.id}});
    }
    await client.query("UPDATE admin_accounts SET failed_login_attempts=0,locked_until=NULL WHERE id=$1",[admin.id]);
    const session=await client.query<{id:string}>("INSERT INTO admin_sessions(admin_account_id,token_hash,expires_at) VALUES($1,$2,now()+($3||' days')::interval) RETURNING id",[admin.id,digest(randomBytes(32).toString("base64url")),String(ADMIN_SESSION_TTL_DAYS)]);
@@ -184,4 +184,57 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
    return {offer:{...row,standard_amount_minor:Number(row.standard_amount_minor),currency:String(row.currency).trim()}};
   }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
  });
+
+ app.get("/api/v1/admin/educator/stage-one/queue",async(request,reply)=>{
+  const educator=await authenticateAdmin(request,pool,secret);
+  if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
+  const query=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
+  if(!query.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Check the review queue filters.",request_id:request.id}});
+  const [items,total]=await Promise.all([
+   pool.query(`SELECT a.id AS assessment_id,a.user_id,a.learning_direction,a.stage_number,a.status AS assessment_status,a.submitted_at,
+      e.id AS evidence_id,e.sample_id,e.domain,e.source_type,e.source_reference,e.response_mode,e.transcript_only,e.created_at AS evidence_created_at
+     FROM learner_stage_assessments a JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
+     WHERE a.status IN ('submitted','under_educator_review') AND e.review_status='pending'
+     ORDER BY a.submitted_at ASC,e.created_at ASC,e.id ASC LIMIT $1 OFFSET $2`,[query.data.limit,query.data.offset]),
+   pool.query<{count:string}>(`SELECT count(*)::text AS count FROM learner_stage_assessments a
+     JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
+     WHERE a.status IN ('submitted','under_educator_review') AND e.review_status='pending'`)
+  ]);
+  return {items:items.rows,total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset};
+ });
+ app.patch("/api/v1/admin/educator/stage-one/evidence/:evidenceId",async(request,reply)=>{
+  const educator=await authenticateAdmin(request,pool,secret);
+  if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
+  const evidenceId=z.string().uuid().safeParse((request.params as {evidenceId?:string}).evidenceId);
+  if(!evidenceId.success)return reply.code(404).send({error:{code:"EVIDENCE_NOT_FOUND",message:"The evidence item was not found.",request_id:request.id}});
+  const parsed=z.object({
+   review_status:z.enum(["approved","needs_revision","rejected"]),
+   rubric_score:z.number().int().min(0).max(4),
+   educator_feedback:z.string().trim().max(2000).optional()
+  }).strict().safeParse(request.body);
+  if(!parsed.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Provide a whole-number rubric score from 0 to 4 and a valid review status.",request_id:request.id}});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const updated=await client.query(`UPDATE learner_stage_assessment_evidence e
+     SET review_status=$2,rubric_score=$3,educator_feedback=$4,reviewer_admin_account_id=$5,reviewed_at=now()
+     FROM learner_stage_assessments a
+     WHERE e.id=$1 AND e.assessment_id=a.id AND a.status IN ('submitted','under_educator_review')
+       AND e.review_status='pending'
+     RETURNING e.id,e.assessment_id,e.domain,e.sample_id,e.review_status,e.rubric_score,e.educator_feedback,e.reviewer_admin_account_id,e.reviewed_at`,
+    [evidenceId.data,parsed.data.review_status,parsed.data.rubric_score,parsed.data.educator_feedback??null,educator.id]);
+   if(!updated.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"EVIDENCE_NOT_REVIEWABLE",message:"The pending evidence item was not found or has already been reviewed.",request_id:request.id}});
+   }
+   await client.query("UPDATE learner_stage_assessments SET status='under_educator_review',updated_at=now() WHERE id=$1 AND status='submitted'",[updated.rows[0].assessment_id]);
+   await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'stage_one.evidence.reviewed','stage_assessment_evidence',$2,$3,$4::jsonb)",
+    [educator.id,updated.rows[0].id,request.id,JSON.stringify({assessment_id:updated.rows[0].assessment_id,domain:updated.rows[0].domain,review_status:parsed.data.review_status,rubric_score:parsed.data.rubric_score})]);
+   await client.query("COMMIT");
+   return {evidence:updated.rows[0],progression_decision:"not_made",message:"Evidence review saved. Stage progression remains a separate educator decision."};
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+
 }
