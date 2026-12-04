@@ -2,7 +2,7 @@ import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport,type StageOneLearnerFeedback,getStageOneLearnerFeedback} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
@@ -15,6 +15,7 @@ export default function ProgressScreen(){
  const [practiceFocus,setPracticeFocus]=useState<LearningPracticeFocusSummary|null>(null);
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
+ const [stageOneFeedback,setStageOneFeedback]=useState<StageOneLearnerFeedback|null>(null);
  const [reportLoading,setReportLoading]=useState(true);
  const [progressLoading,setProgressLoading]=useState(true);
  const [error,setError]=useState("");
@@ -35,6 +36,10 @@ export default function ProgressScreen(){
     if(!(reason instanceof AuthApiError&&[401,404].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your progress snapshot.");
    }finally{if(isCurrent())setReportLoading(false);}
   })();
+  const stageFeedbackTask=(async()=>{
+   try{const value=await getStageOneLearnerFeedback();if(isCurrent())setStageOneFeedback(value);}
+   catch(reason){if(isCurrent())setStageOneFeedback(null);}
+  })();
   const learningTask=(async()=>{
    try{
     const subscription=await getSubscriptionStatus();
@@ -52,11 +57,24 @@ export default function ProgressScreen(){
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
    }finally{if(isCurrent())setProgressLoading(false);}
   })();
-  await Promise.all([reportTask,learningTask]);
+  await Promise.all([reportTask,learningTask,stageFeedbackTask]);
  },[]);
  useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>\n  <SurfaceCard soft><Eyebrow>STAGE 1 PREPARATION</Eyebrow><Text style={s.cardTitle}>See what your first checkpoint will cover</Text><Text style={s.body}>Explore the five learning areas and understand what meaningful progress looks like. This guide is not a test or a stage-placement decision.</Text><Link href="/stage-one-checkpoint" style={s.action}>Open Stage 1 checkpoint guide →</Link></SurfaceCard>
+  {stageOneFeedback?.assessment?<SurfaceCard>
+   <Eyebrow>STAGE 1 · EDUCATOR FEEDBACK</Eyebrow>
+   <Text style={s.cardTitle}>Your checkpoint review</Text>
+   <Text style={s.body}>{stageOneFeedback.assessment.status==="submitted"?"Your checkpoint has been submitted and is waiting for educator review.":stageOneFeedback.assessment.status==="under_educator_review"?"An educator has started reviewing your evidence. Feedback will appear here as each item is reviewed.":"Your checkpoint review is complete."}</Text>
+   {stageOneFeedback.assessment.learner_reflection?<Text style={s.courseMeta}>Your reflection: {stageOneFeedback.assessment.learner_reflection}</Text>:null}
+   {stageOneFeedback.feedback.map((item,index)=><View key={item.domain+"-"+index} style={s.courseRow}>
+    <Text style={s.courseTitle}>{({functional_vocabulary:"Everyday vocabulary",grammar_and_patterns:"Grammar and sentence patterns",listening_comprehension:"Listening comprehension",sentence_construction:"Sentence construction",guided_conversation:"Guided conversation"} as const)[item.domain]}</Text>
+    <Text style={s.courseMeta}>Educator score: {item.rubric_score}/4 · {item.review_status==="approved"?"Approved":item.review_status==="needs_revision"?"More practice recommended":"Not approved"}</Text>
+    {item.educator_feedback?<Text style={s.body}>{item.educator_feedback}</Text>:null}
+   </View>)}
+   {stageOneFeedback.pending_evidence_count>0?<Text style={s.courseMeta}>{stageOneFeedback.pending_evidence_count} evidence item(s) are still awaiting review.</Text>:null}
+   <Text style={s.courseMeta}>This feedback does not automatically change your learning stage.</Text>
+  </SurfaceCard>:null}
   {reportLoading?<View style={s.loading}><ActivityIndicator color={colors.primary} size="large"/><Text style={s.muted}>Loading your latest report…</Text></View>:report?<>
    <View style={s.hero}><Eyebrow>YOUR LATEST FREE ANALYSIS</Eyebrow><Text style={s.heroTitle}>Your learning snapshot</Text><Text style={s.heroBody}>This is an evidence summary from your latest conversation-based analysis, not a final proficiency score or a verified stage placement.</Text><Text style={s.date}>Saved {new Date(report.created_at).toLocaleDateString()}</Text></View>
    <View style={s.stats}><SurfaceCard soft><Text style={s.stat}>{report.report.response_count}</Text><Text style={s.statLabel}>Responses analysed</Text></SurfaceCard><SurfaceCard><Text style={s.stat}>{report.report.extended_samples}</Text><Text style={s.statLabel}>Extended samples</Text></SurfaceCard><SurfaceCard><Text style={s.stat}>{report.report.brief_samples}</Text><Text style={s.statLabel}>Brief samples</Text></SurfaceCard></View>
