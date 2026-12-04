@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateVocabularyFeedback } from "./vocabulary-feedback";
+import { validateVocabularyFeedback } from "./vocabulary-feedback.js";
 
 const eligibleId = "11111111-1111-4111-8111-111111111111";
 const otherId = "22222222-2222-4222-8222-222222222222";
