@@ -81,6 +81,18 @@ for (const file of files) {
     if (!Array.isArray(examples) || examples.length === 0) {
       warnings.push(`${lesson.id || label}: no example, vocabulary, sound target or practice sequence`);
     }
+    const vocabularyEntries = [
+      ...(Array.isArray(lesson.body?.vocabulary) ? lesson.body.vocabulary : []),
+      ...(Array.isArray(lesson.body?.useful_verbs) ? lesson.body.useful_verbs : []),
+    ];
+    for (const [wordIndex, word] of vocabularyEntries.entries()) {
+      const wordLabel = `${lesson.id || label} vocabulary[${wordIndex}]`;
+      for (const key of ["en", "ml", "example", "example_ml"]) {
+        if (typeof word[key] !== "string" || !word[key].trim()) {
+          errors.push(`${wordLabel}: missing bilingual field ${key}`);
+        }
+      }
+    }
     const exercises = lesson.body?.guided_practice;
     if (exercises !== undefined && !Array.isArray(exercises)) {
       errors.push(`${label}: guided_practice must be an array when supplied`);
