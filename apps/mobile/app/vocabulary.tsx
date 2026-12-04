@@ -80,6 +80,7 @@ export default function VocabularyScreen(){
    setSavedItems(current=>current.map(value=>value.id===item.id?{...value,...result.item}:value));
    setNotice(`Saved. You'll see “${item.source_term}” again ${formatVocabularyNextReview(result.review.next_due_at)}.`);
    void getLearnerVocabularyStats().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setStats(value.stats);}).catch(()=>undefined);
+   void getLearnerVocabularyEvidence().then(value=>{if(isRequestGenerationCurrent(loadGeneration,generation))setEvidenceById(Object.fromEntries(value.items.map(item=>[item.id,item])));}).catch(()=>undefined);
   }catch(reason){if(isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not save your review.");}
   finally{operationInFlight.current=false;setBusy(null);if(screenFocused.current&&!isRequestGenerationCurrent(loadGeneration,generation))void load();}
  }
