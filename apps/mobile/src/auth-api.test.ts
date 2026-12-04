@@ -8,8 +8,8 @@ vi.mock("expo-secure-store",()=>({
  deleteItemAsync:async(key:string)=>{secureStore.delete(key);}
 }));
 
-vi.mock("expo-file-system",()=>({deleteAsync:vi.fn()}));
-vi.mock("expo-file-system/legacy",()=>({
+vi.mock("expo-file-system",()=>({
+ deleteAsync:vi.fn(),
  FileSystemUploadType:{BINARY_CONTENT:0},
  createUploadTask:vi.fn((_url:string,_uri:string,options:unknown)=>{
   let rejectUpload:(reason:unknown)=>void=()=>{};
