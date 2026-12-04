@@ -5,26 +5,36 @@ type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
 const MAX_PROVIDER_RESPONSE_BYTES=256_000;
 
 async function readProviderJson(response:Response):Promise<unknown>{
+ const declaredLength=Number(response.headers.get("content-length"));
+ if(Number.isFinite(declaredLength)&&declaredLength>MAX_PROVIDER_RESPONSE_BYTES){
+  await response.body?.cancel().catch(()=>undefined);
+  throw new Error("Gabroo provider response was too large");
+ }
  const reader=response.body?.getReader();
  if(!reader)throw new Error("Gabroo provider returned invalid JSON");
  const decoder=new TextDecoder();
  let size=0;
  let body="";
+ let tooLarge=false;
  try{
   while(true){
    const chunk=await reader.read();
    if(chunk.done)break;
    size+=chunk.value.byteLength;
    if(size>MAX_PROVIDER_RESPONSE_BYTES){
+    tooLarge=true;
     await reader.cancel().catch(()=>undefined);
-    throw new Error("Gabroo provider response was too large");
+    break;
    }
    body+=decoder.decode(chunk.value,{stream:true});
   }
-  body+=decoder.decode();
+  if(!tooLarge)body+=decoder.decode();
+ }catch{
+  throw new Error("Gabroo provider response could not be read");
  }finally{
   reader.releaseLock();
  }
+ if(tooLarge)throw new Error("Gabroo provider response was too large");
  try{return JSON.parse(body) as unknown;}catch{throw new Error("Gabroo provider returned invalid JSON");}
 }
 
