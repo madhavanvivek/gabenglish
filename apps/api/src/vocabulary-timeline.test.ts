@@ -65,7 +65,7 @@ describe("buildVocabularyTimeline", () => {
     }));
     const result = buildVocabularyTimeline(rows);
     expect(result).toHaveLength(50);
-    expect(result[0]?.id).toBe("event-0");
-    expect(result[49]?.id).toBe("event-49");
+    expect(result[0]?.id).toBe("self_rating:event-0");
+    expect(result[49]?.id).toBe("self_rating:event-49");
   });
 });
