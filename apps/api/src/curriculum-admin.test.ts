@@ -4,7 +4,7 @@ import {validateCurriculumVersionForApproval} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
- language_pair:["ml","en"] as ["ml","en"],stage:1 as const,difficulty:"beginner",learning_objectives:["Say a sentence"],prerequisites:[],
+ language_pair:["ml","en"] as ["ml","en"],stage:1 as const,difficulty:"beginner",skills:["speaking"],topic_tags:["introductions"],age_suitability:["general"],learning_objectives:["Say a sentence"],prerequisites:[],
  body:{
   explanation_ml:"മലയാളം വിശദീകരണം",explanation_en:"English teaching note",
   examples:[{en:"I am ready.",ml:"ഞാൻ തയ്യാറാണ്."}],
