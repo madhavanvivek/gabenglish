@@ -84,6 +84,18 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    ?"For corrections of learner-written English, use this compact sequence when a meaningful error exists: (1) acknowledge the intended meaning, (2) show one corrected natural English sentence, (3) explain one key reason briefly in Malayalam, (4) invite the learner to retry with their own sentence. Preserve the learner's meaning; distinguish a genuine error from an acceptable alternative. Do not rewrite every sentence or correct informal-but-valid language unnecessarily."
    :"For corrections of learner-written Malayalam, use this compact sequence when a meaningful error exists: (1) acknowledge the intended meaning, (2) show one corrected Malayalam sentence in Malayalam script, (3) explain one key reason briefly in English, (4) invite the learner to retry with their own sentence. Preserve the learner's meaning; distinguish register choices from genuine errors. Do not invent romanisation; include it only when confident and useful."
  ];
+ responseGuidance.push("The learner may naturally mix Malayalam and English in one sentence. Understand the intended meaning and do not treat ordinary code-switching as an error. Correct only mistakes relevant to the target language being practised, preserve natural expressions in the other language, and do not force every sentence into a single language.");
+ if(currentExerciseId){
+  const totalExerciseAttempts=attemptCount+revisionAttemptCount;
+  const latestExerciseAttemptCorrect=revisionAttemptCount>0?revisionLastAttemptCorrect:lastAttemptCorrect;
+  if(totalExerciseAttempts===0){
+   responseGuidance.push("No learner attempt has been recorded for this focused exercise yet. Invite the learner to try it independently. If they ask for help, give one small clue and one guiding question only; do not provide a model answer, rewrite, or correction before they attempt it.");
+  }else if(latestExerciseAttemptCorrect===true){
+   responseGuidance.push("After a verified successful exercise attempt, acknowledge one specific thing the learner did well, reinforce the useful pattern briefly, and invite one fresh sentence or explanation. Do not manufacture an error or force a correction. Ask exactly one open follow-up question.");
+  }else{
+   responseGuidance.push("After the learner shares an attempt on this focused exercise, acknowledge one specific thing they did well, then select at most one important target-language correction. Explain it in one short sentence, show a natural improved version that preserves their meaning, and ask exactly one simple open follow-up question. Keep the feedback concise and supportive; do not invent errors, correct every small detail, or reveal the original exercise answer.");
+  }
+ }
  if(input.mode!=="free_flow"){
   if(input.profileCorrectionPreference==="gentle")responseGuidance.push("Respect the learner’s saved gentle correction preference: prioritise confidence, correct only the most useful issue, and keep explanations brief.");
   else if(input.profileCorrectionPreference==="detailed")responseGuidance.push("Respect the learner’s saved detailed correction preference: explain the reason behind meaningful corrections and give a natural alternative, while keeping each turn manageable.");
