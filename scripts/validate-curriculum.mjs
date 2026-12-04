@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+/**
+ * Validate the authored Gabenglish seed curriculum before it is imported.
+ * Draft content is checked for structural integrity, not editorial approval.
+ */
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const root = process.cwd();
+const seedDirectory = join(root, "content", "seed");
+const errors = [];
+const warnings = [];
+const lessons = [];
+const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
+
+if (files.length === 0) {
+  console.error("No curriculum JSON files found in content/seed.");
+  process.exit(1);
+}
+
+for (const file of files) {
+  let document;
+  try {
+    document = JSON.parse(await readFile(join(seedDirectory, file), "utf8"));
+  } catch (error) {
+    errors.push(`${file}: invalid JSON (${error.message})`);
+    continue;
+  }
+
+  if (!Array.isArray(document.items)) {
+    errors.push(`${file}: expected an items array`);
+    continue;
+  }
+
+  for (const [index, lesson] of document.items.entries()) {
+    const label = `${file} items[${index}]`;
+    if (!lesson || typeof lesson !== "object" || Array.isArray(lesson)) {
+      errors.push(`${label}: expected a lesson object`);
+      continue;
+    }
+    const requiredStrings = ["id", "version", "title", "summary", "difficulty", "status"];
+    for (const key of requiredStrings) {
+      if (typeof lesson[key] !== "string" || !lesson[key].trim()) {
+        errors.push(`${label}: missing non-empty ${key}`);
+      }
+    }
+    if (lesson.type !== "lesson") errors.push(`${label}: type must be lesson`);
+    if (!Number.isInteger(lesson.stage) || lesson.stage < 1 || lesson.stage > 5) {
+      errors.push(`${label}: stage must be an integer from 1 to 5`);
+    }
+    if (!Array.isArray(lesson.learning_objectives) || lesson.learning_objectives.length === 0) {
+      errors.push(`${label}: at least one learning objective is required`);
+    }
+    if (!Array.isArray(lesson.prerequisites)) errors.push(`${label}: prerequisites must be an array`);
+    if (!Array.isArray(lesson.skills) || lesson.skills.length === 0) errors.push(`${label}: at least one skill is required`);
+    if (!lesson.body || typeof lesson.body !== "object") errors.push(`${label}: body is required`);
+    if (!lesson.editorial || typeof lesson.editorial.review_status !== "string") {
+      errors.push(`${label}: editorial.review_status is required`);
+    }
+    if (lesson.status === "draft" && lesson.editorial?.review_status !== "pending") {
+      errors.push(`${label}: draft lessons must have pending editorial review`);
+    }
+    if (lesson.status === "published" && lesson.editorial?.review_status !== "approved") {
+      errors.push(`${label}: published lessons must be educator-approved`);
+    }
+    if (!lesson.body?.explanation_ml && !lesson.body?.teaching_note_ml) {
+      warnings.push(`${lesson.id || label}: no Malayalam explanation/teaching note`);
+    }
+    const examples = lesson.body?.examples ?? lesson.body?.dialogue ?? lesson.body?.listening_scripts;
+    if (!Array.isArray(examples) || examples.length === 0) {
+      warnings.push(`${lesson.id || label}: no example/dialogue/listening sequence`);
+    }
+    const exercises = lesson.body?.guided_practice;
+    if (exercises !== undefined && !Array.isArray(exercises)) {
+      errors.push(`${label}: guided_practice must be an array when supplied`);
+    } else {
+      for (const [exerciseIndex, exercise] of (exercises ?? []).entries()) {
+        const exerciseLabel = `${lesson.id || label} guided_practice[${exerciseIndex}]`;
+        if (!exercise || typeof exercise !== "object") {
+          errors.push(`${exerciseLabel}: expected an object`);
+          continue;
+        }
+        const prompt = exercise.prompt ?? exercise.prompt_en;
+        const answers = exercise.answers ?? exercise.accepted_answers;
+        if (typeof prompt !== "string" || !prompt.trim()) errors.push(`${exerciseLabel}: prompt is required`);
+        if (!Array.isArray(answers) || answers.length === 0 || answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
+          errors.push(`${exerciseLabel}: one or more accepted answers are required`);
+        }
+      }
+    }
+    lessons.push({ ...lesson, _source: file });
+  }
+}
+
+const byId = new Map();
+for (const lesson of lessons) {
+  if (byId.has(lesson.id)) errors.push(`${lesson._source}: duplicate lesson id ${lesson.id}`);
+  else byId.set(lesson.id, lesson);
+}
+
+for (const lesson of lessons) {
+  for (const prerequisite of lesson.prerequisites ?? []) {
+    if (!byId.has(prerequisite)) {
+      errors.push(`${lesson.id}: unresolved prerequisite ${prerequisite}`);
+    } else if (byId.get(prerequisite).stage > lesson.stage) {
+      errors.push(`${lesson.id}: prerequisite ${prerequisite} belongs to a later stage`);
+    }
+  }
+}
+
+// Detect prerequisite cycles so learners cannot be trapped in an impossible path.
+const visiting = new Set();
+const visited = new Set();
+function visit(id, trail = []) {
+  if (visiting.has(id)) {
+    errors.push(`prerequisite cycle: ${[...trail, id].join(" -> ")}`);
+    return;
+  }
+  if (visited.has(id)) return;
+  visiting.add(id);
+  const lesson = byId.get(id);
+  for (const prerequisite of lesson?.prerequisites ?? []) {
+    if (byId.has(prerequisite)) visit(prerequisite, [...trail, id]);
+  }
+  visiting.delete(id);
+  visited.add(id);
+}
+for (const id of byId.keys()) visit(id);
+
+console.log(`Curriculum validation: ${lessons.length} lessons across ${files.length} files`);
+console.log(`Errors: ${errors.length} · Warnings: ${warnings.length}`);
+for (const warning of warnings) console.warn(`WARN  ${warning}`);
+for (const error of errors) console.error(`ERROR ${error}`);
+if (errors.length) process.exit(1);
+console.log("Curriculum structure and prerequisite graph are valid. Editorial review is still required.");
