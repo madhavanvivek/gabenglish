@@ -26,6 +26,12 @@ const evidenceSchema = z.object({
   if(value.domain==="guided_conversation"&&value.response_mode==="text"){
     ctx.addIssue({code:"custom",path:["response_mode"],message:"Guided conversation evidence requires audio or live observation."});
   }
+  if(value.source_type==="lesson_exercise"&&value.response_mode!=="text"){
+    ctx.addIssue({code:"custom",path:["response_mode"],message:"Lesson exercise evidence must use text response mode."});
+  }
+  if(value.source_type==="listening_task"||value.source_type==="guided_conversation"||value.source_type==="educator_observation"){
+    ctx.addIssue({code:"custom",path:["source_type"],message:"This evidence source requires a verified capture or educator workflow that is not available yet."});
+  }
 });
 const submitSchema=z.object({
   learner_confidence_confirmed:z.literal(true),
