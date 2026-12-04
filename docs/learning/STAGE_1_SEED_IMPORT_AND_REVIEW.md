@@ -27,8 +27,10 @@ Quick-check reference answers and exercise accepted-answer keys are stored in au
 ## Checks
 
 ```bash
-pnpm --filter @gabenglish test
-pnpm --filter @gabenglish typecheck
+pnpm --filter @gabenglish/api test
+pnpm --filter @gabenglish/api typecheck
+pnpm --filter @gabenglish/contracts test
+pnpm --filter @gabenglish/contracts typecheck
 pnpm validate:curriculum
 ```
 
