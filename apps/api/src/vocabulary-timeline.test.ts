@@ -35,6 +35,32 @@ describe("buildVocabularyTimeline", () => {
     expect("dimensions" in result).toBe(false);
   });
 
+  it("records challenge selection separately from actual word use", () => {
+    const result = buildVocabularyTimeline([{
+      ...event,
+      event_type: "challenge_selection",
+      conversation_id: "conversation-42",
+    }])[0];
+    if (!result) throw new Error("Expected a challenge-selection event");
+    expect(result).toMatchObject({
+      type: "challenge_selection",
+      conversation_id: "conversation-42",
+      occurred_at: at.toISOString(),
+    });
+    expect(result.evidence_note).toContain("not evidence");
+  });
+
+  it("retains conversation identity on detected usage for role-play history", () => {
+    const result = buildVocabularyTimeline([{
+      ...event,
+      event_type: "detected_usage",
+      usage_kind: "sentence_attempt",
+      conversation_id: "conversation-42",
+    }])[0];
+    if (!result || result.type !== "detected_usage") throw new Error("Expected detected usage");
+    expect(result.conversation_id).toBe("conversation-42");
+  });
+
   it("projects all three feedback dimensions without calling them verified", () => {
     const result = buildVocabularyTimeline([{
       ...event,
