@@ -62,6 +62,9 @@ integration("PostgreSQL placement session integration",()=>{
    expect(invalidListening.statusCode).toBe(400);
    const forgedScore=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"functional_vocabulary",source_type:"lesson_exercise",response_mode:"text",rubric_score:4,review_status:"approved"}});
    expect(forgedScore.statusCode).toBe(400);
+   const emptySubmit=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/submit",headers,payload:{learner_confidence_confirmed:true}});
+   expect(emptySubmit.statusCode).toBe(409);
+   expect(emptySubmit.json().error.code).toBe("CHECKPOINT_EVIDENCE_REQUIRED");
    const added=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"functional_vocabulary",source_type:"lesson_exercise",response_mode:"text"}});
    expect(added.statusCode).toBe(201);
    expect(added.json().evidence).toMatchObject({review_status:"pending",domain:"functional_vocabulary"});
