@@ -347,7 +347,8 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("optional, recent practice signals only");
   expect(guidance).toContain("not a diagnosis");
   expect(guidance).toContain("invite the learner to choose whether to practise it");
-  expect(guidance).not.toContain("weak at a category");
+  expect(guidance).toContain("Do not say the learner is weak at a category");
+  expect(guidance).not.toContain("the learner is weak at grammar");
  });
  it("rejects unsupported recurring focus categories and bounds their counts",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",recentExerciseFocus:[
