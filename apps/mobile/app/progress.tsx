@@ -16,6 +16,7 @@ export default function ProgressScreen(){
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
  const [stageOneFeedback,setStageOneFeedback]=useState<StageOneLearnerFeedback|null>(null);
+ const [stageOneCheckpoint,setStageOneCheckpoint]=useState<LatestStageOneCheckpoint|null>(null);
  const [reassessment,setReassessment]=useState<StageOneReassessment|null>(null);
  const [reassessmentLoading,setReassessmentLoading]=useState(false);
  const [reportLoading,setReportLoading]=useState(true);
@@ -48,12 +49,12 @@ export default function ProgressScreen(){
    try{
     const [feedback,checkpoint]=await Promise.all([getStageOneLearnerFeedback(),getLatestStageOneCheckpoint()]);
     if(!isCurrent())return;
-    setStageOneFeedback(feedback);
+    setStageOneFeedback(feedback);setStageOneCheckpoint(checkpoint);
     if(checkpoint.assessment?.status==="in_progress"&&checkpoint.assessment.reassessment_of_assessment_id){
      try{const resumed=await startStageOneReassessment();if(isCurrent())setReassessment(resumed);}
      catch{if(isCurrent())setReassessment(null);}
     }else if(isCurrent())setReassessment(null);
-   }catch(reason){if(isCurrent()){setStageOneFeedback(null);setReassessment(null);}}
+   }catch(reason){if(isCurrent()){setStageOneFeedback(null);setStageOneCheckpoint(null);setReassessment(null);}}
   })();
   const learningTask=(async()=>{
    try{
@@ -77,6 +78,17 @@ export default function ProgressScreen(){
  useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>\n  <SurfaceCard soft><Eyebrow>STAGE 1 PREPARATION</Eyebrow><Text style={s.cardTitle}>See what your first checkpoint will cover</Text><Text style={s.body}>Explore the five learning areas and understand what meaningful progress looks like. This guide is not a test or a stage-placement decision.</Text><Link href="/stage-one-checkpoint" style={s.action}>Open Stage 1 checkpoint guide →</Link></SurfaceCard>
+  {stageOneCheckpoint?.assessment?<SurfaceCard soft>
+   <Eyebrow>YOUR STAGE 1 CHECKPOINT</Eyebrow>
+   <Text style={s.cardTitle}>{stageOneCheckpoint.assessment.status==="in_progress"?"Checkpoint in progress":stageOneCheckpoint.assessment.status==="submitted"?"Submitted for review":stageOneCheckpoint.assessment.status==="under_educator_review"?"Educator review in progress":stageOneCheckpoint.assessment.status==="reviewed"?"Checkpoint reviewed":"Checkpoint closed"}</Text>
+   <Text style={s.body}>Evidence collected: {stageOneCheckpoint.evidence.length}. This is a record of submitted evidence, not a score or stage decision.</Text>
+   {stageOneCheckpoint.evidence.map(item=><View key={item.id} style={s.courseRow}>
+    <Text style={s.courseTitle}>{({functional_vocabulary:"Everyday vocabulary",grammar_and_patterns:"Grammar and patterns",listening_comprehension:"Listening comprehension",sentence_construction:"Sentence construction",guided_conversation:"Guided conversation"} as const)[item.domain]}</Text>
+    <Text style={s.courseMeta}>{item.review_status==="pending"?"Awaiting educator review":item.review_status==="approved"?"Approved by educator":item.review_status==="needs_revision"?"More practice requested":"Not approved"} · {new Date(item.created_at).toLocaleDateString()}</Text>
+   </View>)}
+   {stageOneCheckpoint.assessment.status==="in_progress"?<Text style={s.courseMeta}>Your checkpoint is still open. Add evidence through supported learning activities, then confirm your confidence before submitting it for educator review.</Text>:null}
+   <Text style={s.courseMeta}>Your stage changes only through an explicit educator decision.</Text>
+  </SurfaceCard>:null}
   {stageOneFeedback?.assessment?<SurfaceCard>
    <Eyebrow>STAGE 1 · EDUCATOR FEEDBACK</Eyebrow>
    <Text style={s.cardTitle}>Your checkpoint review</Text>
