@@ -4,7 +4,7 @@ import type {Pool} from "pg";
 import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
-import {classifyVocabularyRecall} from "./vocabulary-retention.js";
+import {classifyVocabularyRecall,vocabularyReviewAction} from "./vocabulary-retention.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -42,6 +42,37 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
    [context.learner.id,context.direction,limit]
   );
   return {learning_direction:context.direction,items:rows.rows};
+ });
+ app.get("/api/v1/vocabulary/review/priority",async(request,reply)=>{
+  const context=await learnerContext(request,reply,pool,config);if(!context)return;
+  const raw=(request.query as {limit?:string}).limit;
+  const limit=raw===undefined?20:Number(raw);
+  if(!Number.isInteger(limit)||limit<1||limit>100)return fail(reply,request.id,400,"VALIDATION_ERROR","Limit must be a whole number from 1 to 100.");
+  const result=await pool.query<{id:string;source_term:string;target_term:string;due_at:Date;latest_rating:string|null;review_count:number;previous_interval_days:number|null;elapsed_days:string|null}>(
+   `WITH ordered_reviews AS (
+      SELECT r.vocabulary_item_id,r.rating,r.reviewed_at,
+       LAG(r.reviewed_at) OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at,r.id) AS previous_reviewed_at,
+       LAG(r.next_interval_days) OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at,r.id) AS previous_interval_days,
+       COUNT(*) OVER(PARTITION BY r.vocabulary_item_id)::int AS review_count,
+       ROW_NUMBER() OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at DESC,r.id DESC) AS recency
+      FROM learner_vocabulary_reviews r WHERE r.user_id=$1
+    )
+    SELECT i.id,i.source_term,i.target_term,i.due_at,o.rating AS latest_rating,
+     COALESCE(o.review_count,0)::int AS review_count,o.previous_interval_days,
+     CASE WHEN o.previous_reviewed_at IS NULL THEN NULL
+      ELSE EXTRACT(EPOCH FROM(o.reviewed_at-o.previous_reviewed_at))/86400 END::text AS elapsed_days
+    FROM learner_vocabulary_items i
+    LEFT JOIN ordered_reviews o ON o.vocabulary_item_id=i.id AND o.recency=1
+    WHERE i.user_id=$1 AND i.learning_direction=$2 AND i.status='active' AND i.due_at<=now()
+    ORDER BY i.due_at,i.id LIMIT 200`,
+   [context.learner.id,context.direction]
+  );
+  const items=result.rows.map(row=>{
+   const recallSignal=classifyVocabularyRecall({reviewCount:row.review_count,latestRating:row.latest_rating,elapsedDays:row.elapsed_days===null?null:Number(row.elapsed_days),scheduledIntervalDays:row.previous_interval_days});
+   const recommendation=vocabularyReviewAction(recallSignal);
+   return {id:row.id,source_term:row.source_term,target_term:row.target_term,due_at:row.due_at,review_count:row.review_count,latest_rating:row.latest_rating,recall_signal:recallSignal,...recommendation};
+  }).sort((a,b)=>a.priority-b.priority||new Date(a.due_at).getTime()-new Date(b.due_at).getTime()).slice(0,limit);
+  return {learning_direction:context.direction,signal_basis:"learner_self_rating_and_review_timing",items};
  });
  app.get("/api/v1/vocabulary/stats",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
