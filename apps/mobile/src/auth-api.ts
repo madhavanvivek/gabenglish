@@ -280,7 +280,7 @@ export async function submitLearningRevisionAttempt(lessonId:string,exerciseId:s
 }
 export type LearnerVocabularyItem={
  id:string;learning_direction:"ml_to_en"|"en_to_ml";source_term:string;target_term:string;example:string|null;
- status?:"active"|"archived";due_at:string;interval_days:number;ease_factor:string|number;conversation_use_count?:number;last_conversation_use_at?:string|null;
+ status?:"active"|"archived";due_at:string;interval_days:number;ease_factor:string|number;conversation_use_count?:number;conversation_context_count?:number;last_conversation_use_at?:string|null;
  repetitions:number;lapses:number;last_reviewed_at:string|null;created_at:string;updated_at?:string;
 };
 export async function saveLearnerVocabulary(input:{source_term:string;target_term:string;example?:string;lesson_id?:string}){
