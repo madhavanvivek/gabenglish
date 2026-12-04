@@ -357,3 +357,9 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - CI for this new head has not yet been verified. Do not mark it green until the API, contracts, and mobile workflow checks complete successfully.
 - No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
 - Next: verify the complete CI run, then continue learner-facing adaptive conversation improvements and the outstanding Android acceptance checklist.
+
+
+## Validation update — 2026-12-04
+
+- The daylight-saving-time prompt regression commit `9abe5389922b2310e10c794a6374547a7b452689` passed Gabenglish CI run [#47286452251](https://github.com/madhavanvivek/gabenglish/actions/runs/47286452251).
+- API counter hardening commit `c9305aae6bcbb08652c961063e939669261ef988` is validating in CI [#47286578617](https://github.com/madhavanvivek/gabenglish/actions/runs/47286578617); regression-test commit `d54bc78b36322aad73b17f60bdd322ba5dcaa041` is validating in [#47286593939](https://github.com/madhavanvivek/gabenglish/actions/runs/47286593939). Both API and mobile jobs were still in progress at the latest inspection. No green claim is made for these commits yet.
