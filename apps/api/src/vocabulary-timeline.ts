@@ -40,7 +40,7 @@ export function buildVocabularyTimeline(events: VocabularyTimelineEventSource[])
     }
     if (event.event_type === "detected_usage" && event.usage_kind) {
       return [{
-        id: event.id,
+        id: event.event_type + ":" + event.id,
         type: "detected_usage" as const,
         occurred_at,
         usage_kind: event.usage_kind,
