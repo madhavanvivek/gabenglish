@@ -105,7 +105,9 @@ const storageOperations=new Map<string,Promise<void>>();
 function withStorageKeyLock<T>(key:string,operation:()=>Promise<T>):Promise<T>{
  const previous=storageOperations.get(key)??Promise.resolve();
  const current=previous.catch(()=>undefined).then(operation);
- storageOperations.set(key,current.then(()=>undefined,()=>undefined));
+ const settled=current.then(()=>undefined,()=>undefined);
+ storageOperations.set(key,settled);
+ void settled.then(()=>{if(storageOperations.get(key)===settled)storageOperations.delete(key);});
  return current;
 }
 
