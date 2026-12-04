@@ -7,7 +7,7 @@ import {
 } from "./gabroo-recognition-quota.js";
 
 function poolReturning(minuteCount:number,hourCount:number){
- const query=vi.fn(async()=>({rows:[{minute_count:minuteCount,hour_count:hourCount}]}));
+ const query=vi.fn(async(_sql:string)=>({rows:[{minute_count:minuteCount,hour_count:hourCount}]}));
  return {pool:{query} as unknown as Pool,query};
 }
 
