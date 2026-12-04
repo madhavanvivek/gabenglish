@@ -6,7 +6,7 @@ This is a review-gated evidence workflow for the Malayalam-to-English Stage 1 le
 
 All learner endpoints require a verified learner access token.
 
-- `POST /api/v1/stage-one/assessments` creates a Stage 1 `ml_to_en` checkpoint.
+- `POST /api/v1/stage-one/assessments` creates a Stage 1 `ml_to_en` checkpoint. Creation locks the learner account row in a transaction so concurrent first-time requests cannot create duplicate active checkpoints.
 - `POST /api/v1/stage-one/assessments/reassessment` creates one new practice checkpoint only when the latest final educator decision is `more_practice_required`. It links the new attempt to the prior assessment and returns targeted draft lesson IDs and practice guidance based on reviewed evidence.
 - `GET /api/v1/stage-one/assessments/latest` returns the learner's latest checkpoint and evidence, without educator scoring or reviewer identity.
 - `GET /api/v1/stage-one/assessments/feedback` returns only reviewed outcomes and learner-facing feedback for the learner's own latest submitted checkpoint. Pending evidence is counted separately; reviewer IDs, source references, and internal identifiers are not exposed.
