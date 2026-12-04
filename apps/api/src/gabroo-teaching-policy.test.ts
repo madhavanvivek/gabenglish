@@ -10,6 +10,17 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("natural, conversational Kerala Malayalam");
   expect(guidance).toContain("do not overuse slang");
  });
+ it("keeps Stage 1 English teaching Malayalam-first with short, practical target-language output",()=>{
+  const stageOne=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1});
+  const guidance=stageOne.responseGuidance.join(" ");
+  expect(guidance).toContain("Stage 1 is Malayalam Mode");
+  expect(guidance).toContain("begin explanations and encouragement in natural, conversational Kerala Malayalam");
+  expect(guidance).toContain("keep model English short and beginner-friendly");
+  expect(guidance).toContain("Do not switch into sustained English-only explanations");
+  expect(guidance).toContain("Do not mistake a learner's Malayalam-English code-switching for failure");
+  const stageTwo=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:2});
+  expect(stageTwo.responseGuidance.join(" ")).not.toContain("Stage 1 is Malayalam Mode");
+ });
  it("keeps free-flow conversation natural and correction-light",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   expect(policy.correction).toBe("none");
