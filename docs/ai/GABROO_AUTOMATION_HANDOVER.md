@@ -461,3 +461,5 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Archiving a saved word that is also in the active due queue now removes it from the session denominator, so the displayed word position and completion state do not count an archived word as a completed review. If the archived word was currently revealed, the reveal state is cleared.
 - The visual progress value is based only on learner-submitted review ratings; archiving is not counted as a successful review.
 - Validation for this follow-up is pending. Do not mark the change green until the branch-head API/mobile CI completes. PR #142 remains draft and unmerged; no deployment or provider action was performed.
+
+- Follow-up commit `e40e774bf0af0c6ae1456ac376cbe82bf3f142b1` gives the dynamically calculated progress-bar width an explicit percentage type for strict React Native style typing. The newest UI change remains unverified until CI reports success.
