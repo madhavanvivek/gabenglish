@@ -40,7 +40,7 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
    body+=decoder.decode(chunk.value,{stream:true});
   }
   if(!tooLarge)body+=decoder.decode();
- }catch(error){
+ }catch{
   if(aborted)throw new Error("Gabroo provider request was aborted");
   throw new Error("Gabroo provider response could not be read");
  }finally{
