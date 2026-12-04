@@ -127,4 +127,17 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(newer);
  });
 
+ it("rejects invalid messages before writing secure storage",async()=>{
+  const invalid=[
+   {conversationId:"not-a-conversation",text:"Hello Gabroo",requestId},
+   {conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"   ",requestId},
+   {conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"x".repeat(12001),requestId},
+   {conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Hello Gabroo",requestId:"not-a-request"}
+  ];
+  for(const message of invalid){
+   await expect(savePendingGabrooMessage(key,message)).rejects.toThrow("Pending Gabroo message is invalid.");
+  }
+  expect(store.size).toBe(0);
+ });
+
 });
