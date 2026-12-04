@@ -17,6 +17,9 @@ describe("Stage 1 seed import mapping",()=>{
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
+  const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
+  expect(quickCheck).toHaveProperty("reference_answer");
+  expect(projected!.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check")).not.toHaveProperty("reference_answer");
   expect(evaluateAuthoredExercise(exercises[0],"I'm Anu.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
  });
