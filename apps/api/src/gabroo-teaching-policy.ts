@@ -2,6 +2,11 @@ import type {GabrooConversationMode} from "./gabroo-conversations.js";
 
 export type GabrooExerciseFeedbackCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";
 
+/** Treat malformed persisted counters as absent instead of leaking NaN or Infinity into teaching context. */
+function nonNegativeInteger(value:number|undefined):number {
+ return typeof value==="number"&&Number.isFinite(value)?Math.max(0,Math.floor(value)):0;
+}
+
 export type GabrooTeachingPolicy={
   mode:GabrooConversationMode;
   supportLanguage:"ml"|"en";
@@ -56,9 +61,9 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
       5:"Stage 5 Expert Communication: focus on nuance, register, precision and professional communication; allow Malayalam clarification when requested."
     } as const)[input.stage]);
  const vocabulary=input.vocabularyReviewContext??{activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[]};
- const reviewedLast7Days=Math.max(0,Math.floor(vocabulary.reviewedLast7Days));
- const againLast7Days=Math.min(reviewedLast7Days,Math.max(0,Math.floor(vocabulary.againLast7Days)));
- const dueItems=Math.max(0,Math.floor(vocabulary.dueItems));
+ const reviewedLast7Days=nonNegativeInteger(vocabulary.reviewedLast7Days);
+ const againLast7Days=Math.min(reviewedLast7Days,nonNegativeInteger(vocabulary.againLast7Days));
+ const dueItems=nonNegativeInteger(vocabulary.dueItems);
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
  const dueWordKeys=new Set<string>();
@@ -83,16 +88,16 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   return true;
  }).slice(0,20);
  const currentExerciseId=input.currentExerciseId?.trim().slice(0,64)||null;
- const attemptCount=Math.max(0,Math.floor(input.exerciseAttemptContext?.attemptCount??0));
- const incorrectAttemptCount=Math.min(attemptCount,Math.max(0,Math.floor(input.exerciseAttemptContext?.incorrectAttemptCount??0)));
+ const attemptCount=nonNegativeInteger(input.exerciseAttemptContext?.attemptCount);
+ const incorrectAttemptCount=Math.min(attemptCount,nonNegativeInteger(input.exerciseAttemptContext?.incorrectAttemptCount));
  const lastAttemptCorrect=input.exerciseAttemptContext?.lastAttemptCorrect??null;
  const hintLevel=(lastAttemptCorrect===true?0:incorrectAttemptCount===0?0:incorrectAttemptCount===1?1:2) as 0|1|2;
- const revisionAttemptCount=Math.max(0,Math.floor(input.revisionAttemptContext?.attemptCount??0));
- const revisionIncorrectAttemptCount=Math.min(revisionAttemptCount,Math.max(0,Math.floor(input.revisionAttemptContext?.incorrectAttemptCount??0)));
+ const revisionAttemptCount=nonNegativeInteger(input.revisionAttemptContext?.attemptCount);
+ const revisionIncorrectAttemptCount=Math.min(revisionAttemptCount,nonNegativeInteger(input.revisionAttemptContext?.incorrectAttemptCount));
  const revisionLastAttemptCorrect=input.revisionAttemptContext?.lastAttemptCorrect??null;
  const allowedFeedbackCategories:GabrooExerciseFeedbackCategory[]=["grammar","vocabulary","spelling","meaning","word_order","other"];
  const exerciseFeedbackCategory=allowedFeedbackCategories.includes(input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory)?input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory:null;
- const recentExerciseFocus=(input.recentExerciseFocus??[]).filter(item=>allowedFeedbackCategories.includes(item.category as GabrooExerciseFeedbackCategory)).map(item=>({category:item.category as GabrooExerciseFeedbackCategory,affectedExercises:Math.min(50,Math.max(0,Math.floor(item.affectedExercises)))})).filter(item=>item.affectedExercises>=2).slice(0,5);
+ const recentExerciseFocus=(input.recentExerciseFocus??[]).filter(item=>allowedFeedbackCategories.includes(item.category as GabrooExerciseFeedbackCategory)).map(item=>({category:item.category as GabrooExerciseFeedbackCategory,affectedExercises:Math.min(50,nonNegativeInteger(item.affectedExercises))})).filter(item=>item.affectedExercises>=2).slice(0,5);
  const responseGuidance=[...selected.responseGuidance,
   "Adapt the next question to the learner’s latest answer: if it is brief or hesitant, offer a simple prompt, a useful phrase starter, or one clear choice; if it is detailed, invite one slightly deeper example or reason. Ask only one follow-up question at a time. Treat answer length as conversational context, never as a proficiency score or a reason to assign a learning stage.",
   "Keep Gabroo warm, lively and lightly playful, like a patient friend from Kerala. Use small, situational jokes or gentle wordplay occasionally when it helps the learner relax; never tease, mock, shame or imitate the learner. Do not force humour into every turn, and put clarity and learner confidence first.",
@@ -175,7 +180,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   },
   learnerMemory,
   vocabularyReviewContext:{
-   activeItems:Math.max(0,Math.floor(vocabulary.activeItems)),
+   activeItems:nonNegativeInteger(vocabulary.activeItems),
    dueItems,
    reviewedLast7Days,
    againLast7Days,
