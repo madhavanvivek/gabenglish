@@ -51,3 +51,8 @@ After the Stage 1 path is coherent, author Stage 2 sentence-building and everyda
 - Exercise answers and accepted alternatives are tested; ambiguous responses have a safe fallback.
 - Audio scripts and pronunciation targets are checked before audio production.
 - Only reviewed, approved versions may be published; draft content remains excluded from learner retrieval.
+
+
+### Stage 1 assessment implementation note
+
+The API now contains a review-gated Stage 1 evidence evaluator for the `ml_to_en` direction. It expects educator-reviewed rubric evidence in five domains: functional vocabulary, grammar and sentence patterns, listening comprehension, sentence construction, and guided conversation. The draft threshold requires at least two reviewed samples across at least two sessions per domain, a domain average of 3/4 or higher, and an explicit learner confidence check. The result can only recommend educator review; it does not assign a proficiency level or advance a learner automatically. Unreviewed and invalid evidence is ignored. This is an API-side decision aid only: no assessment endpoint, mobile assessment flow, automated speaking score, or production scoring has been enabled. Listening and guided-conversation tasks still require valid audio/task design and educator review before they can count as evidence.
