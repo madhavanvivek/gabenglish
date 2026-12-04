@@ -167,40 +167,6 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   finally{await adminPool.end();}
  },30000);
 
- it("creates pending Stage 1 evidence only from correct approved lesson exercises across real activity sessions",async()=>{
-  const checkpoint=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers});
-  expect(checkpoint.statusCode).toBe(201);
-  const assessmentId=checkpoint.json().assessment.id as string;
-  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
-  const firstSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
-  expect(firstSession.statusCode).toBe(201);
-  const firstSessionId=firstSession.json().session.id as string;
-  const incorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Good evening",activity_session_id:firstSessionId}});
-  expect(incorrect.statusCode).toBe(200);
-  expect(incorrect.json()).not.toHaveProperty("stage_one_evidence");
-  const none=await pool.query("SELECT id FROM learner_stage_assessment_evidence WHERE assessment_id=$1",[assessmentId]);
-  expect(none.rows).toHaveLength(0);
-  const firstCorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello",activity_session_id:firstSessionId}});
-  expect(firstCorrect.statusCode).toBe(200);
-  expect(firstCorrect.json().stage_one_evidence).toMatchObject({status:"pending",domain:"functional_vocabulary"});
-  const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
-  expect(firstClosed.statusCode).toBe(200);
-  const secondSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
-  expect(secondSession.statusCode).toBe(201);
-  const secondSessionId=secondSession.json().session.id as string;
-  const secondCorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I'm Sam",activity_session_id:secondSessionId}});
-  expect(secondCorrect.statusCode).toBe(200);
-  expect(secondCorrect.json().stage_one_evidence).toMatchObject({status:"pending",domain:"sentence_construction"});
-  const secondClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+secondSessionId+"/complete",headers});
-  expect(secondClosed.statusCode).toBe(200);
-  const evidence=await pool.query<{domain:string;learning_session_id:string;review_status:string;rubric_score:number|null}>(
-   "SELECT domain,learning_session_id,review_status,rubric_score FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
-   [assessmentId]
-  );
-  expect(evidence.rows).toHaveLength(2);
-  expect(new Set(evidence.rows.map(row=>row.learning_session_id)).size).toBe(2);
-  expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
- });
  it("sends only approved learner-safe lesson projections to Gabroo and isolates lesson titles from instructions",async()=>{
   // Keep the ordinary lesson out of this focused provider-boundary fixture.
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.lesson]);
@@ -608,4 +574,41 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(currentVersionAttempts.rows.filter(row=>row.user_id===otherLearnerId)).toHaveLength(2);
   expect(currentVersionAttempts.rows.every(row=>[ids.user,otherLearnerId].includes(row.user_id)&&row.lesson_version_id===ids.version2)).toBe(true);
  });
+ it("creates pending Stage 1 evidence only from correct approved lesson exercises across real activity sessions",async()=>{
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version]);
+  const checkpoint=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers});
+  expect(checkpoint.statusCode).toBe(201);
+  const assessmentId=checkpoint.json().assessment.id as string;
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const firstSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(firstSession.statusCode).toBe(201);
+  const firstSessionId=firstSession.json().session.id as string;
+  const incorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Good evening",activity_session_id:firstSessionId}});
+  expect(incorrect.statusCode).toBe(200);
+  expect(incorrect.json()).not.toHaveProperty("stage_one_evidence");
+  const none=await pool.query("SELECT id FROM learner_stage_assessment_evidence WHERE assessment_id=$1",[assessmentId]);
+  expect(none.rows).toHaveLength(0);
+  const firstCorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello",activity_session_id:firstSessionId}});
+  expect(firstCorrect.statusCode).toBe(200);
+  expect(firstCorrect.json().stage_one_evidence).toMatchObject({status:"pending",domain:"functional_vocabulary"});
+  const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
+  expect(firstClosed.statusCode).toBe(200);
+  const secondSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(secondSession.statusCode).toBe(201);
+  const secondSessionId=secondSession.json().session.id as string;
+  const secondCorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I'm Sam",activity_session_id:secondSessionId}});
+  expect(secondCorrect.statusCode).toBe(200);
+  expect(secondCorrect.json().stage_one_evidence).toMatchObject({status:"pending",domain:"sentence_construction"});
+  const secondClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+secondSessionId+"/complete",headers});
+  expect(secondClosed.statusCode).toBe(200);
+  const evidence=await pool.query<{domain:string;learning_session_id:string;review_status:string;rubric_score:number|null}>(
+   "SELECT domain,learning_session_id,review_status,rubric_score FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
+   [assessmentId]
+  );
+  expect(evidence.rows).toHaveLength(2);
+  expect(new Set(evidence.rows.map(row=>row.learning_session_id)).size).toBe(2);
+  expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+ });
+
 });
