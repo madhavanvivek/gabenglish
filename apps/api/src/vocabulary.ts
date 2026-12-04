@@ -156,23 +156,45 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const parsed=challengeCreateSchema.safeParse(request.body);
   if(!parsed.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose two or three distinct saved vocabulary items and a valid conversation.");
   if(new Set(parsed.data.vocabulary_item_ids).size!==parsed.data.vocabulary_item_ids.length)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose two or three distinct saved vocabulary items.");
-  const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsed.data.conversation_id,context.learner.id]);
-  if(!conversation.rows[0])return fail(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
-  const owned=await pool.query("SELECT id FROM learner_vocabulary_items WHERE id=ANY($1::uuid[]) AND user_id=$2 AND learning_direction=$3 AND status='active'",[parsed.data.vocabulary_item_ids,context.learner.id,context.direction]);
-  if(owned.rows.length!==parsed.data.vocabulary_item_ids.length)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","One or more selected words are no longer available.");
-  const existing=await pool.query<{vocabulary_item_id:string}>("SELECT vocabulary_item_id FROM learner_vocabulary_challenge_items WHERE conversation_id=$1 AND user_id=$2",[parsed.data.conversation_id,context.learner.id]);
-  if(existing.rows.length>0){
-   const existingIds=existing.rows.map(row=>row.vocabulary_item_id).sort();
-   const requestedIds=[...parsed.data.vocabulary_item_ids].sort();
-   if(existingIds.length!==requestedIds.length||existingIds.some((id,index)=>id!==requestedIds[index]))return fail(reply,request.id,409,"CHALLENGE_ALREADY_REGISTERED","This conversation already has a different vocabulary challenge.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   // Serialize registrations for one conversation so simultaneous, different selections
+   // cannot interleave and create a mixed challenge set.
+   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1::text,0))",[parsed.data.conversation_id]);
+   const conversation=await client.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsed.data.conversation_id,context.learner.id]);
+   if(!conversation.rows[0]){
+    await client.query("ROLLBACK");
+    return fail(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
+   }
+   const owned=await client.query("SELECT id FROM learner_vocabulary_items WHERE id=ANY($1::uuid[]) AND user_id=$2 AND learning_direction=$3 AND status='active'",[parsed.data.vocabulary_item_ids,context.learner.id,context.direction]);
+   if(owned.rows.length!==parsed.data.vocabulary_item_ids.length){
+    await client.query("ROLLBACK");
+    return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","One or more selected words are no longer available.");
+   }
+   const existing=await client.query<{vocabulary_item_id:string}>("SELECT vocabulary_item_id FROM learner_vocabulary_challenge_items WHERE conversation_id=$1 AND user_id=$2",[parsed.data.conversation_id,context.learner.id]);
+   if(existing.rows.length>0){
+    const existingIds=existing.rows.map(row=>row.vocabulary_item_id).sort();
+    const requestedIds=[...parsed.data.vocabulary_item_ids].sort();
+    if(existingIds.length!==requestedIds.length||existingIds.some((id,index)=>id!==requestedIds[index])){
+     await client.query("ROLLBACK");
+     return fail(reply,request.id,409,"CHALLENGE_ALREADY_REGISTERED","This conversation already has a different vocabulary challenge.");
+    }
+   }
+   await client.query(
+    \`INSERT INTO learner_vocabulary_challenge_items(conversation_id,user_id,vocabulary_item_id)
+     SELECT $1,$2,selected.id FROM unnest($3::uuid[]) AS selected(id)
+     ON CONFLICT(conversation_id,vocabulary_item_id) DO NOTHING\`,
+    [parsed.data.conversation_id,context.learner.id,parsed.data.vocabulary_item_ids]
+   );
+   await client.query("COMMIT");
+   return {conversation_id:parsed.data.conversation_id,selected_word_count:parsed.data.vocabulary_item_ids.length};
+  }catch(error){
+   await client.query("ROLLBACK").catch(()=>undefined);
+   throw error;
+  }finally{
+   client.release();
   }
-  await pool.query(
-   `INSERT INTO learner_vocabulary_challenge_items(conversation_id,user_id,vocabulary_item_id)
-    SELECT $1,$2,selected.id FROM unnest($3::uuid[]) AS selected(id)
-    ON CONFLICT(conversation_id,vocabulary_item_id) DO NOTHING`,
-   [parsed.data.conversation_id,context.learner.id,parsed.data.vocabulary_item_ids]
-  );
-  return {conversation_id:parsed.data.conversation_id,selected_word_count:parsed.data.vocabulary_item_ids.length};
  });
  app.get("/api/v1/vocabulary/challenge/:conversationId",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
