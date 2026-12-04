@@ -53,3 +53,10 @@ Migration `0028_stage_one_final_decisions.sql` records a separately authorised f
 Migration `0029_stage_one_reassessment_links.sql` links one new practice checkpoint to the prior Stage 1 decision that requested more practice. The unique partial index prevents more than one reassessment child per prior decision. The link cascades with learner checkpoint deletion. The API returns targeted lesson IDs and practice guidance based on reviewed domain evidence; learners must submit new evidence for another educator review.
 
 Neither migration has been applied to production. Apply through the normal reviewed migration release process after validating against a disposable PostgreSQL database and the complete CI suite.
+
+
+## Gabroo multi-word vocabulary challenges — migration 0037
+
+Migration \`0037_learner_vocabulary_challenge_items.sql\` records the two or three saved vocabulary items selected for a Gabroo conversation. It links the conversation, learner and vocabulary item, and cascades when any parent record is deleted. The challenge report is derived from the existing conversation-scoped vocabulary usage and contextual-feedback events; this table stores only the selected-word association, not duplicate practice or assessment events.
+
+The API verifies conversation ownership, active vocabulary ownership and learning direction before registering a challenge. Challenge reports are scoped to the authenticated learner and conversation. The migration has not been applied to production; deploy it through the reviewed migration process before enabling the corresponding API release.
