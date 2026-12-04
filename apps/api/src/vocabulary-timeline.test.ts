@@ -87,6 +87,7 @@ describe("buildVocabularyTransferReport", () => {
       { ...feedback, conversation_id: "conversation-2" },
     ]);
     expect(report.feedback_events).toBe(3);
+    expect(report.sample_scope).toBe("latest_30_feedback_events");
     expect(report.distinct_conversations).toBe(2);
     expect(report.dimensions.grammar.needs_work_events).toBe(3);
     expect(report.dimensions.grammar.conversations_with_needs_work).toBe(2);
