@@ -25,6 +25,13 @@ Gabenglish records a lightweight practice signal when a learner-authored Gabroo 
 - Fresh saved words can still receive the normal gentle invitation. The recent-use window is conversation-specific; it does not suppress practice in a different conversation.
 - Only words detected and persisted by the vocabulary usage tracker count as recently practised. This is a repetition-reduction signal, not a mastery or correctness judgement.
 
+## Cross-conversation coaching context
+
+- Alongside the six-message continuity window, Gabroo checks the learner's saved vocabulary usage from the previous 30 days in other conversations, limited to currently active saved-word candidates.
+- The aggregate includes detected uses, distinct conversation count, and sentence-context attempts. It is used only as a coarse prior-exposure signal; Gabroo is encouraged to offer a new personal or contrasting context rather than automatically repeating a basic introduction.
+- Recent use in the current conversation takes priority over cross-conversation history, so a just-practised word is not prompted again merely because older history also exists.
+- This history never establishes correctness, retention, or mastery. It does not change review scheduling, proficiency level, or vocabulary status.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
