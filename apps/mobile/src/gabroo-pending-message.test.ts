@@ -16,7 +16,7 @@ beforeEach(()=>store.clear());
 
 describe("Gabroo pending message secure storage",()=>{
  it("round-trips a long message through bounded secure-store chunks",async()=>{
-  const message={conversationId:"conversation-123",text:"മലയാളം English ".repeat(700),requestId};
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"മലയാളം English ".repeat(700),requestId};
   await savePendingGabrooMessage(key,message);
   const manifest=JSON.parse(store.get(key)??"{}");
   expect(manifest.format).toBe("gabroo-pending-message-v2");
@@ -28,7 +28,7 @@ describe("Gabroo pending message secure storage",()=>{
 
 
  it("keeps multi-byte emoji and Malayalam chunks within the UTF-8 byte budget",async()=>{
-  const message={conversationId:"conversation-123",text:"😀മലയാളം".repeat(900),requestId};
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"😀മലയാളം".repeat(900),requestId};
   await savePendingGabrooMessage(key,message);
   const chunks=[...store.entries()].filter(([name])=>name.includes(".v2.")).map(([,value])=>value);
   expect(chunks.length).toBeGreaterThan(1);
@@ -37,22 +37,22 @@ describe("Gabroo pending message secure storage",()=>{
  });
 
  it("clears the manifest and all message chunks",async()=>{
-  await savePendingGabrooMessage(key,{conversationId:"conversation-123",text:"Please help me practise English.",requestId});
+  await savePendingGabrooMessage(key,{conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Please help me practise English.",requestId});
   await clearPendingGabrooMessage(key);
   expect(store.size).toBe(0);
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
  it("reads legacy single-item pending messages during upgrade",async()=>{
-  const message={conversationId:"conversation-123",text:"Hello Gabroo",requestId};
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Hello Gabroo",requestId};
   store.set(key,JSON.stringify(message));
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
  it("replaces old chunks without leaving the old request behind",async()=>{
-  await savePendingGabrooMessage(key,{conversationId:"conversation-123",text:"First pending message",requestId});
+  await savePendingGabrooMessage(key,{conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"First pending message",requestId});
   const nextId="223e4567-e89b-42d3-a456-426614174000";
-  const next={conversationId:"conversation-123",text:"Second pending message",requestId:nextId};
+  const next={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Second pending message",requestId:nextId};
   await savePendingGabrooMessage(key,next);
   expect([...store.keys()].some(name=>name.includes(requestId))).toBe(false);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(next);
