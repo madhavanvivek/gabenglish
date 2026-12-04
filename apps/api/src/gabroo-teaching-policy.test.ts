@@ -327,4 +327,34 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.exerciseFeedbackCategory).toBeNull();
   expect(policy.responseGuidance.join(" ")).not.toContain("reveal_answer");
  });
+
+ it("keeps recurring exercise focus empty when no recent repeated themes exist",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
+  expect(policy.recentExerciseFocus).toEqual([]);
+  expect(policy.responseGuidance.join(" ")).not.toContain("Recent attempts across multiple current published exercises");
+ });
+ it("offers recurring educator-authored themes only when they span at least two exercises",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",recentExerciseFocus:[
+   {category:"grammar",affectedExercises:1},
+   {category:"vocabulary",affectedExercises:3},
+   {category:"spelling",affectedExercises:2}
+  ]});
+  expect(policy.recentExerciseFocus).toEqual([
+   {category:"vocabulary",affectedExercises:3},
+   {category:"spelling",affectedExercises:2}
+  ]);
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("optional, recent practice signals only");
+  expect(guidance).toContain("not a diagnosis");
+  expect(guidance).toContain("invite the learner to choose whether to practise it");
+  expect(guidance).not.toContain("weak at a category");
+ });
+ it("rejects unsupported recurring focus categories and bounds their counts",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",recentExerciseFocus:[
+   {category:"reveal_answer",affectedExercises:9},
+   {category:"grammar",affectedExercises:999}
+  ]});
+  expect(policy.recentExerciseFocus).toEqual([{category:"grammar",affectedExercises:50}]);
+  expect(policy.responseGuidance.join(" ")).not.toContain("reveal_answer");
+ });
 });
