@@ -93,7 +93,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   }else if(latestExerciseAttemptCorrect===true){
    responseGuidance.push("After a verified successful exercise attempt, acknowledge one specific thing the learner did well, reinforce the useful pattern briefly, and invite one fresh sentence or explanation. Do not manufacture an error or force a correction. Ask exactly one open follow-up question.");
   }else{
-   responseGuidance.push("After the learner shares an attempt on this focused exercise, acknowledge one specific thing they did well, then select at most one important target-language correction. Explain it in one short sentence, show a natural improved version that preserves their meaning, and ask exactly one simple open follow-up question. Keep the feedback concise and supportive; do not invent errors, correct every small detail, or reveal the original exercise answer.");
+   responseGuidance.push("After the learner shares an attempt on this focused exercise, acknowledge one specific thing they did well, then select at most one important target-language correction. Explain it in one short sentence, show a natural improved version that preserves their meaning, and ask exactly one simple open follow-up question. Keep the feedback concise and supportive; do not invent errors or correct every small detail. Do not reveal the original exercise answer.");
   }
  }
  if(input.mode!=="free_flow"){
