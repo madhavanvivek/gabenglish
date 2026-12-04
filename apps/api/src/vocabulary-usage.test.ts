@@ -106,7 +106,31 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance).toHaveLength(1);
     expect(guidance[0]).toContain("prior exposure, never as proof of mastery or correctness");
     expect(guidance[0]).toContain("a more personal context");
-    expect(guidance[0]).not.toContain("basic introduction automatically");
+    expect(guidance[0]).toContain("Do not restart a basic introduction automatically");
+  });
+  it("raises the transfer challenge after repeated sentence-context attempts across conversations", () => {
+    const matches = detectVocabularyUsage("What does happiness mean?", [{ id: "1", targetTerm: "happiness" }]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [{
+      vocabularyItemId: "1",
+      useCount: 6,
+      conversationCount: 2,
+      sentenceAttemptCount: 3,
+    }]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("more demanding transfer opportunity");
+    expect(guidance[0]).toContain("genuinely different everyday situation");
+    expect(guidance[0]).toContain("do not award a score from history counts");
+  });
+  it("uses a lighter new-context prompt when there is some prior sentence practice", () => {
+    const matches = detectVocabularyUsage("What does happiness mean?", [{ id: "1", targetTerm: "happiness" }]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [{
+      vocabularyItemId: "1",
+      useCount: 2,
+      conversationCount: 1,
+      sentenceAttemptCount: 1,
+    }]);
+    expect(guidance[0]).toContain("different personal or everyday context");
+    expect(guidance[0]).not.toContain("more demanding transfer opportunity");
   });
   it("does not let cross-conversation history override a recent same-conversation signal", () => {
     const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
