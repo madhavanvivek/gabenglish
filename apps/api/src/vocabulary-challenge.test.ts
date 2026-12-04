@@ -37,6 +37,7 @@ describe("buildVocabularyChallengeReport",()=>{
       row({detected_use_count:"3" as unknown as number,last_used_at:new Date("2026-12-04T10:00:00.000Z")}),
     ]);
     expect(report.words[0].detected_use_count).toBe(3);
+    expect(report.words[0].status).toBe("used_in_conversation");
     expect(report.words[0].last_used_at).toBe("2026-12-04T10:00:00.000Z");
   });
 });
