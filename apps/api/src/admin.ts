@@ -275,13 +275,17 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     [assessmentId.data]
    );
    const row=assessment.rows[0];
-   if(!row||!["submitted","under_educator_review"].includes(row.status)){
+   if(!row){
     await client.query("ROLLBACK");
     return reply.code(404).send({error:{code:"ASSESSMENT_NOT_DECIDABLE",message:"The submitted checkpoint is not available for a final decision.",request_id:request.id}});
    }
    if(row.final_decision){
     await client.query("ROLLBACK");
     return reply.code(409).send({error:{code:"FINAL_DECISION_ALREADY_RECORDED",message:"A final decision has already been recorded. Use the audited amendment process if a correction is necessary.",request_id:request.id}});
+   }
+   if(!["submitted","under_educator_review"].includes(row.status)){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"ASSESSMENT_NOT_DECIDABLE",message:"The submitted checkpoint is not available for a final decision.",request_id:request.id}});
    }
    const [evidence,pending]=await Promise.all([
     client.query<{domain:string;sample_id:string;learning_session_id:string|null;rubric_score:number|null;review_status:string}>(
