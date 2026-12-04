@@ -69,6 +69,22 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[0]).toContain("answer the question first");
     expect(guidance[1]).toContain("different context");
   });
+  it("avoids repeating a prompt for a word used in recent turns", () => {
+    const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
+    const guidance = buildVocabularyUsageCoaching(matches, ["1"]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("Do not repeat the same");
+    expect(guidance[0]).toContain("Respond to the learner's current meaning or question");
+  });
+  it("continues coaching for a fresh saved word while suppressing a recently practised one", () => {
+    const matches = detectVocabularyUsage("What is happiness and beautiful?", [
+      { id: "1", targetTerm: "happiness" },
+      { id: "2", targetTerm: "beautiful" },
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches, ["1"]);
+    expect(guidance.some(item => item.includes("already appeared in their recent messages"))).toBe(true);
+    expect(guidance.some(item => item.includes("not appeared in their recent messages"))).toBe(true);
+  });
   it("does not add vocabulary coaching when no saved term is matched", () => {
     expect(buildVocabularyUsageCoaching([])).toEqual([]);
   });
