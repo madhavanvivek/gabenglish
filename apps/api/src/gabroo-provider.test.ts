@@ -163,7 +163,7 @@ describe("Gabroo chat-completions provider",()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let bodyCancelled=false;
   const stream=new ReadableStream<Uint8Array>({start(){},cancel(){bodyCancelled=true;}});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-length":"256001"}}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json","content-length":"256001"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("too large");
   expect(bodyCancelled).toBe(true);
  });
