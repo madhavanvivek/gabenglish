@@ -479,3 +479,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - A response from an earlier load can no longer overwrite a newer focus/retry load, and a request finishing after the screen loses focus cannot update the visible loading/error/data state. The focus cleanup invalidates in-flight reads; a later retry/focus starts a fresh generation.
 - Commit `e4466fe6988411a2ff76b230c9514843e0449c71` separately guards review/archive writes synchronously against rapid duplicate taps.
 - Automated validation for these newest mobile changes has not yet been observed. No merge, deployment, provider selection, paid call or curriculum publication was performed.
+
+
+## Vocabulary mutation lifecycle guard — 2026-12-04
+
+- Commit `7d8736cdce968f55b86582ab0edcac7c7e2939cc` snapshots the current screen-load generation when a review or archive begins.
+- If the vocabulary screen loses focus or a newer load supersedes that generation before the mutation resolves, the old mutation response/error and its follow-up statistics request do not overwrite the current screen state. The server mutation itself is not cancelled; a fresh focus load reconciles its persisted result.
+- The synchronous mutation lock is still released in `finally`, including when the response is stale, so a subsequent focused session cannot inherit a stuck lock.
+- This is a code change only; automated validation for the newest mobile commits has not yet been confirmed.
