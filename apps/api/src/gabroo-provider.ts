@@ -7,7 +7,7 @@ const MAX_PROVIDER_RESPONSE_BYTES=256_000;
 async function readProviderJson(response:Response,signal:AbortSignal):Promise<unknown>{
  const contentType=response.headers.get("content-type");
  const mediaType=contentType?.split(";")[0]?.trim().toLowerCase();
- if(contentType&&mediaType!=="application/json"&&!(mediaType?.startsWith("application/")&&mediaType.endsWith("+json"))){
+ if(!contentType||(mediaType!=="application/json"&&!(mediaType?.startsWith("application/")&&mediaType.endsWith("+json")))){
   await response.body?.cancel().catch(()=>undefined);
   throw new Error("Gabroo provider returned an unsupported content type");
  }
