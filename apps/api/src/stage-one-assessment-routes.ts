@@ -62,6 +62,31 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
     return {assessment:found.rows[0],evidence:evidence.rows,progression_decision:"not_made"};
   });
 
+  app.get("/api/v1/stage-one/assessments/feedback",async(request,reply)=>{
+    const learner=await authenticateLearner(request,pool,config);
+    if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view educator feedback.");
+    const found=await pool.query<{id:string;status:string;submitted_at:Date|null;learner_reflection:string|null;created_at:Date}>(
+      "SELECT id,status,submitted_at,learner_reflection,created_at FROM learner_stage_assessments WHERE user_id=$1 AND status IN ('submitted','under_educator_review','reviewed') ORDER BY created_at DESC,id DESC LIMIT 1",
+      [learner.id]
+    );
+    if(!found.rows[0])return {assessment:null,feedback:[],pending_evidence_count:0};
+    const [items,pending]=await Promise.all([
+      pool.query<{domain:string;review_status:string;rubric_score:number;educator_feedback:string|null;reviewed_at:Date}>(
+        "SELECT domain,review_status,rubric_score,educator_feedback,reviewed_at FROM learner_stage_assessment_evidence WHERE assessment_id=$1 AND review_status<>'pending' ORDER BY reviewed_at,domain,id",
+        [found.rows[0].id]
+      ),
+      pool.query<{count:string}>(
+        "SELECT count(*)::text AS count FROM learner_stage_assessment_evidence WHERE assessment_id=$1 AND review_status='pending'",
+        [found.rows[0].id]
+      )
+    ]);
+    return {
+      assessment:{status:found.rows[0].status,submitted_at:found.rows[0].submitted_at,learner_reflection:found.rows[0].learner_reflection},
+      feedback:items.rows,
+      pending_evidence_count:Number(pending.rows[0]?.count??0)
+    };
+  });
+
   app.post("/api/v1/stage-one/assessments/:assessmentId/evidence",async(request,reply)=>{
     const learner=await authenticateLearner(request,pool,config);
     if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to submit checkpoint evidence.");
