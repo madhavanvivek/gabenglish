@@ -43,3 +43,47 @@ export function createVocabularyPracticePrompt(input: {
     "Ask one short, everyday question at a time, wait for my answer, and give friendly, specific corrections. Do not give me the answer before I try. Never treat my self-rating as proof of mastery, and never treat earlier model-generated feedback as proof that I have a confirmed weakness."
   ].filter(Boolean).join(" ");
 }
+
+
+export type VocabularyChallengeWord = {
+  term: string;
+  meaning: string;
+  example?: string;
+  recurringFocus?: string[];
+};
+
+/** Create a natural role-play prompt from two or three saved words. */
+export function createVocabularyConversationChallengePrompt(input: {
+  direction: Direction;
+  words: VocabularyChallengeWord[];
+}): string {
+  const words = input.words.slice(0, 3).map(word => ({
+    term: clean(word.term, 100),
+    meaning: clean(word.meaning, 140),
+    example: clean(word.example, 180),
+    focus: [...new Set((word.recurringFocus ?? []).filter(value =>
+      value === "meaning_fit" || value === "grammar" || value === "context_naturalness"
+    ))].slice(0, 2),
+  })).filter(word => word.term && word.meaning);
+  if (words.length < 2) return "";
+  const source = input.direction === "ml_to_en" ? "Malayalam" : "English";
+  const target = input.direction === "ml_to_en" ? "English" : "Malayalam";
+  const list = words.map((word, index) =>
+    String(index + 1) + ". " + word.term + " = " + word.meaning + (word.example ? " (context: " + word.example + ")" : "")
+  ).join("\n");
+  const focus = words.flatMap(word => word.focus);
+  const coaching = focus.length
+    ? "Use earlier Gabroo feedback only as tentative coaching ideas. Across the role-play, gently notice " + [...new Set(focus)].map(value =>
+      value === "meaning_fit" ? "meaning choice" : value === "grammar" ? "word form and sentence structure" : "natural context and phrasing"
+    ).join(", ") + "; do not assume a problem or repeat an old correction."
+    : "Listen to the learner's current use before offering any correction; do not infer correctness from review ratings or usage counts.";
+  return [
+    "Gabroo, run a friendly " + source + "-to-" + target + " speaking role-play using these saved words:",
+    list,
+    "Choose one believable everyday situation where at least two of these words can arise naturally. Briefly set the scene, then ask one short question and wait for my reply. Do not ask me to put every word into one sentence.",
+    "Keep the conversation moving naturally. Invite me to use the remaining word or words in later turns without turning this into a checklist or quiz. If I do not use a target word, gently create another relevant opening.",
+    "When I use a target word, respond to the meaning first and give at most one concise, useful correction for that word. Keep feedback about each word separate; do not assign scores, mastery labels, or a learner level.",
+    coaching,
+    "Keep the tone warm, playful and encouraging. Let me speak more than you. Ask only one question at a time."
+  ].join(" ");
+}
