@@ -18,6 +18,9 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "3", matchedTerm: "സന്തോഷം", messageTokenCount: 4, contextTokenCount: 3, usageKind: "mention" },
     ]);
   });
+  it("does not match a Malayalam term inside a longer inflected word", () => {
+    expect(detectVocabularyUsage("സന്തോഷമുള്ള ദിവസം", candidates)).toEqual([]);
+  });
   it("does not count substrings inside longer words", () => {
     expect(detectVocabularyUsage("Unhappiness is different; I looked after them.", candidates)).toEqual([]);
   });
