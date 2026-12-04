@@ -1196,12 +1196,12 @@ integration("PostgreSQL placement session integration",()=>{
    const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
    const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
    await client.query("BEGIN");
-   expect(await importStageOneSeed(client,seed)).toBe(10);
+   expect(await importStageOneSeed(client,seed)).toBe(15);
    expect(await importStageOneSeed(client,seed)).toBe(10);
    const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
-   expect(counts.rows[0]).toMatchObject({lessons:10,versions:10,exercises:30,drafts:10});
+   expect(counts.rows[0]).toMatchObject({lessons:15,versions:15,exercises:45,drafts:15});
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
    await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
