@@ -46,3 +46,59 @@ export function buildVocabularyChallengeReport(conversationId: string, rows: Voc
     interpretation: "Conversation-scoped detected word occurrences and Gabroo-generated notes. A detected occurrence is not proof of correct meaning, grammar, or mastery; feedback is not independently verified.",
   };
 }
+
+
+export type VocabularyChallengeHistoryRow = {
+  conversation_id:string;
+  started_at:Date|string;
+  updated_at:Date|string;
+  vocabulary_item_id:string;
+  source_term:string;
+  target_term:string;
+  detected_use_count:number;
+  sentence_attempt_count:number;
+  feedback_count:number;
+  latest_meaning_fit:"appropriate"|"needs_work"|"unclear"|null;
+  latest_grammar:"appropriate"|"needs_work"|"unclear"|null;
+  latest_context_naturalness:"appropriate"|"needs_work"|"unclear"|null;
+  latest_feedback:string|null;
+  last_used_at:Date|string|null;
+};
+
+function isoDate(value:Date|string):string{
+  return value instanceof Date?value.toISOString():new Date(value).toISOString();
+}
+
+export function buildVocabularyChallengeHistory(rows:VocabularyChallengeHistoryRow[]){
+  const sessions=new Map<string,{
+    conversation_id:string;started_at:string;updated_at:string;
+    words:Array<{
+      vocabulary_item_id:string;source_term:string;target_term:string;
+      detected_use_count:number;sentence_attempt_count:number;feedback_count:number;
+      latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+      latest_feedback:string|null;last_used_at:string|null;
+      status:"used_in_conversation"|"not_yet_detected";
+    }>;
+  }>();
+  for(const row of rows){
+    let session=sessions.get(row.conversation_id);
+    if(!session){
+      session={conversation_id:row.conversation_id,started_at:isoDate(row.started_at),updated_at:isoDate(row.updated_at),words:[]};
+      sessions.set(row.conversation_id,session);
+    }
+    const detectedUseCount=Number(row.detected_use_count)||0;
+    session.words.push({
+      vocabulary_item_id:row.vocabulary_item_id,source_term:row.source_term,target_term:row.target_term,
+      detected_use_count:detectedUseCount,sentence_attempt_count:Number(row.sentence_attempt_count)||0,
+      feedback_count:Number(row.feedback_count)||0,
+      latest_dimensions:{meaning_fit:row.latest_meaning_fit,grammar:row.latest_grammar,context_naturalness:row.latest_context_naturalness},
+      latest_feedback:row.latest_feedback,last_used_at:row.last_used_at===null?null:isoDate(row.last_used_at),
+      status:detectedUseCount>0?"used_in_conversation":"not_yet_detected",
+    });
+  }
+  return [...sessions.values()].map(session=>({
+    ...session,selected_word_count:session.words.length,
+    used_word_count:session.words.filter(word=>word.detected_use_count>0).length,
+    interpretation:"Selected words and detected learner-message occurrences are activity records, not proof of correct use or mastery. Gabroo feedback is AI-generated and not independently verified.",
+  }));
+}
