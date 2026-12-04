@@ -132,6 +132,16 @@ describe("Gabroo chat-completions provider",()=>{
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("too large");
   expect(bodyCancelled).toBe(true);
  });
+ it("cancels a response body when the request is already aborted",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const controller=new AbortController();
+  controller.abort();
+  let cancelled=false;
+  const stream=new ReadableStream<Uint8Array>({start(){},cancel(){cancelled=true;}});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
+  await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:controller.signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("request was aborted");
+  expect(cancelled).toBe(true);
+ });
  it("returns a safe error when the provider response stream fails",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const stream=new ReadableStream<Uint8Array>({start(controller){controller.error(new Error("private stream diagnostic"));}});
