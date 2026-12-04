@@ -25,7 +25,9 @@ export default function VocabularyScreen(){
  const [sessionTotal,setSessionTotal]=useState(0);
  const [reviewedInSession,setReviewedInSession]=useState(0);
  const operationInFlight=useRef(false);
+ const loadGeneration=useRef(0);
  const load=useCallback(async()=>{
+  const generation=++loadGeneration.current;
   setLoading(true);setError("");
   try{
    const [due,collection,analytics,priority]=await Promise.all([
@@ -34,6 +36,7 @@ export default function VocabularyScreen(){
     getLearnerVocabularyStats().catch(()=>null),
     getPriorityLearnerVocabulary(50).catch(()=>null)
    ]);
+   if(generation!==loadGeneration.current)return;
    const priorityItems=priority?.items??[];
    const priorityMap=Object.fromEntries(priorityItems.map(item=>[item.id,item]));
    setPriorityById(priorityMap);
@@ -49,10 +52,10 @@ export default function VocabularyScreen(){
    setSavedItems(collection.items.filter(item=>item.status==="active"));
    setStats(analytics?.stats??null);
   }catch(reason){
-   if(!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your vocabulary.");
-  }finally{setLoading(false);}
+   if(generation===loadGeneration.current&&!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your vocabulary.");
+  }finally{if(generation===loadGeneration.current)setLoading(false);}
  },[]);
- useFocusEffect(useCallback(()=>{void load();},[load]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{loadGeneration.current+=1;};},[load]));
  async function review(item:LearnerVocabularyItem,rating:"again"|"hard"|"good"|"easy"){
   if(operationInFlight.current)return;
   operationInFlight.current=true;setBusy(item.id);setError("");setNotice("");
