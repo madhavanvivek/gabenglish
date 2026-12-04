@@ -37,3 +37,19 @@ export function detectVocabularyUsage(message: string, candidates: VocabularyUsa
   }
   return matches;
 }
+
+
+/** Build a brief, evidence-bounded coaching instruction for the learner's latest message. */
+export function buildVocabularyUsageCoaching(matches: VocabularyUsageMatch[]): string[] {
+  if (matches.length === 0) return [];
+  const sentenceAttempts = matches.filter(match => match.usageKind === "sentence_attempt");
+  const mentions = matches.filter(match => match.usageKind === "mention");
+  const guidance: string[] = [];
+  if (mentions.length > 0) {
+    guidance.push("The learner's latest message mentions one or more of their saved target-language vocabulary items without enough surrounding words to count as a sentence-context attempt. When it fits the conversation, gently invite the learner to use one of those words in their own short, meaningful sentence. Give a familiar everyday situation or a phrase starter only if helpful, ask one question, and wait. Do not turn a genuine meaning question into a forced quiz; answer the question first.");
+  }
+  if (sentenceAttempts.length > 0) {
+    guidance.push("The learner's latest message contains saved vocabulary in a longer sentence context. Acknowledge the attempt specifically and respond to its meaning. Do not assume the use is correct just because it is long enough to meet a heuristic. If a meaningful correction is needed, offer one concise correction and invite a retry; otherwise ask one natural follow-up that lets the learner use the word in a different context.");
+  }
+  return guidance;
+}
