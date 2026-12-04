@@ -8,8 +8,9 @@ Gabenglish records a lightweight practice signal when a learner-authored Gabroo 
 - The detector normalizes Unicode text, matches the saved target-language term as a whole token or phrase, and avoids substring matches inside longer words.
 - Each matching vocabulary item is recorded at most once per learner message.
 - Usage evidence is stored with the vocabulary item, learner, conversation, and learner message. Deleting the related vocabulary item, conversation, or message cascades the evidence.
-- The vocabulary screen reports total detected uses and recent uses; saved-word cards show per-word counts.
+- The vocabulary screen reports total detected uses and recent uses; saved-word cards show per-word counts and the number of distinct Gabroo conversations in which each word appeared.
+- Repeated appearances in one conversation count as multiple uses but only one conversation context. A word used in three separate conversations is therefore shown as three contexts.
 
 ## Interpretation limits
 
-A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
+A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
