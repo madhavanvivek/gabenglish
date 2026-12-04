@@ -11,6 +11,11 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(10);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(30);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(10);
+  const ids=new Set(seed.items.map(item=>item.id));
+  for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
+  const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
+  expect(new Set(exerciseIds).size).toBe(30);
+  expect(seed.items.slice(5).every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
   const content=mapStageOneSeedItem(seed.items[0]);
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
