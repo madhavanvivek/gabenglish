@@ -42,6 +42,7 @@ describe("Gabroo chat-completions provider",()=>{
   expect(requestInit?.method).toBe("POST");
   expect(requestInit?.signal).toBe(requestController.signal);
   expect((requestInit?.headers as Record<string,string>).authorization).toBe("Bearer test-secret");
+  expect((requestInit?.headers as Record<string,string>).accept).toBe("application/json");
   const body=JSON.parse(String(requestInit?.body));
   expect(body.model).toBe("gabroo-test");
   expect(body.messages[0].role).toBe("system");
@@ -83,6 +84,11 @@ describe("Gabroo chat-completions provider",()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("secret provider diagnostic",{status:429}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("unsuccessful response");
+ });
+ it("rejects invalid JSON responses without leaking the response body",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("private upstream detail",{status:200}))!;
+  await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("invalid JSON");
  });
  it("rejects empty or malformed model replies",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
