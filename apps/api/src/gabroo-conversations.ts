@@ -121,8 +121,12 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let learnerProfile:{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}|undefined;
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
+  let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
-  let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0};
+  let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
+  let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
+  let exerciseFeedbackCategory:string|null=null;
+  let recentExerciseFocus:Array<{category:string;affectedExercises:number}>=[];
   try{
    await client.query("BEGIN");
    const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}>(
@@ -148,11 +152,44 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "SELECT category,memory_key,content FROM gabroo_learner_memory WHERE user_id=$1 ORDER BY updated_at DESC LIMIT 20",[learner.id]);
    savedMemory=memory.rows;
    const vocabulary=await client.query<{active_items:number;due_items:number;reviewed_last_7_days:number;again_last_7_days:number}>(
-    "SELECT count(*) FILTER (WHERE status='active')::int AS active_items,count(*) FILTER (WHERE status='active' AND due_at<=now())::int AS due_items,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.reviewed_at>=now()-interval '7 days') AS reviewed_last_7_days,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.rating='again' AND r.reviewed_at>=now()-interval '7 days') AS again_last_7_days FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2",[learner.id,snapshot.learning_direction]);
+    "SELECT count(*) FILTER (WHERE status='active' AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]')::int AS active_items,count(*) FILTER (WHERE status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]')::int AS due_items,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.reviewed_at>=now()-interval '7 days') AS reviewed_last_7_days,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.rating='again' AND r.reviewed_at>=now()-interval '7 days') AS again_last_7_days FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2",[learner.id,snapshot.learning_direction]);
    const dueWords=await client.query<{source_term:string;target_term:string}>(
-    "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() ORDER BY due_at ASC,updated_at ASC LIMIT 5",[learner.id,snapshot.learning_direction]);
+    "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]' ORDER BY due_at ASC,updated_at ASC LIMIT 25",[learner.id,snapshot.learning_direction]);
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
+   const retention=await client.query<{needs_revisit:number;effortful_recall:number;recalled_after_interval:number;insufficient_history:number}>(
+    `WITH ranked AS (
+      SELECT r.vocabulary_item_id,r.rating,r.reviewed_at,
+       LAG(r.reviewed_at) OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at,r.id) AS previous_reviewed_at,
+       LAG(r.next_interval_days) OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at,r.id) AS previous_interval_days,
+       COUNT(*) OVER(PARTITION BY r.vocabulary_item_id)::int AS review_count,
+       ROW_NUMBER() OVER(PARTITION BY r.vocabulary_item_id ORDER BY r.reviewed_at DESC,r.id DESC) AS position
+      FROM learner_vocabulary_reviews r
+      JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id
+      WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND i.status='active'
+    ), classified AS (
+      SELECT CASE
+       WHEN rating='again' THEN 'needs_revisit'
+       WHEN review_count<2 OR previous_reviewed_at IS NULL OR previous_interval_days IS NULL THEN 'insufficient_history'
+       WHEN reviewed_at<previous_reviewed_at+(previous_interval_days::text||' days')::interval THEN 'insufficient_history'
+       WHEN rating='hard' THEN 'effortful_recall'
+       WHEN rating IN ('good','easy') THEN 'recalled_after_interval'
+       ELSE 'insufficient_history' END AS signal
+      FROM ranked WHERE position=1
+    )
+    SELECT COUNT(*) FILTER(WHERE signal='needs_revisit')::int AS needs_revisit,
+     COUNT(*) FILTER(WHERE signal='effortful_recall')::int AS effortful_recall,
+     COUNT(*) FILTER(WHERE signal='recalled_after_interval')::int AS recalled_after_interval,
+     COUNT(*) FILTER(WHERE signal='insufficient_history')::int AS insufficient_history
+    FROM classified`,
+    [learner.id,snapshot.learning_direction]
+   );
+   vocabularyRetentionContext={
+    needsRevisit:retention.rows[0]?.needs_revisit??0,
+    effortfulRecall:retention.rows[0]?.effortful_recall??0,
+    recalledAfterInterval:retention.rows[0]?.recalled_after_interval??0,
+    insufficientHistory:retention.rows[0]?.insufficient_history??0
+   };
    const curriculumRows=await client.query<{
     lesson_id:string;slug:string;title:string;version_number:number;stage:number;
     learning_direction:"ml_to_en"|"en_to_ml";lesson_status:string;course_status:string;
@@ -179,17 +216,106 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    );
    curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
    if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
-    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number}>(
+    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null}>(
      `SELECT COUNT(*)::int AS attempt_count,
-       COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count
+       COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count,
+       (SELECT latest.is_correct FROM learner_exercise_attempts latest
+        JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
+        WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct
       FROM learner_exercise_attempts a
       JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
       WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
         AND a.learning_direction=$4`,
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
-    exerciseAttemptContext={attemptCount:attempts.rows[0]?.attempt_count??0,incorrectAttemptCount:attempts.rows[0]?.incorrect_attempt_count??0};
+    exerciseAttemptContext={attemptCount:attempts.rows[0]?.attempt_count??0,incorrectAttemptCount:attempts.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:attempts.rows[0]?.last_attempt_correct??null};
+    const revisions=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null}>(
+     `SELECT COUNT(*)::int AS attempt_count,
+       COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count,
+       (SELECT latest.is_correct FROM learner_revision_attempts latest
+        JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
+        WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct
+      FROM learner_revision_attempts a
+      JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
+      WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
+        AND a.learning_direction=$4`,
+     [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
+    );
+    revisionAttemptContext={attemptCount:revisions.rows[0]?.attempt_count??0,incorrectAttemptCount:revisions.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:revisions.rows[0]?.last_attempt_correct??null};
+    if(exerciseAttemptContext.lastAttemptCorrect===false||revisionAttemptContext.lastAttemptCorrect===false){
+     const authoredFocus=await client.query<{feedback_category:string|null}>(
+      `SELECT exercise.value->>'incorrect_feedback_category' AS feedback_category
+       FROM lesson_versions lv
+       JOIN lessons l ON l.current_published_version_id=lv.id AND l.id=$1
+       CROSS JOIN LATERAL jsonb_array_elements(
+        CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
+       ) AS exercise(value)
+       WHERE lv.status='published' AND lv.learning_direction=$2
+        AND exercise.value->>'type'='exercise' AND exercise.value->>'id'=$3
+       LIMIT 1`,
+      [snapshot.current_lesson_id,snapshot.learning_direction,snapshot.current_exercise_id]
+     );
+     const candidate=authoredFocus.rows[0]?.feedback_category;
+     if(["grammar","vocabulary","spelling","meaning","word_order","other"].includes(candidate??""))exerciseFeedbackCategory=candidate??null;
+    }
    }
+   const recurringFocus=await client.query<{category:string;affected_exercises:number}>(
+    `WITH recent_exercises AS (
+      SELECT DISTINCT recent.lesson_id,recent.exercise_id
+      FROM (
+       SELECT a.lesson_id,a.exercise_id
+       FROM learner_exercise_attempts a
+       WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+       UNION
+       SELECT a.lesson_id,a.exercise_id
+       FROM learner_revision_attempts a
+       WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+      ) recent
+     ), latest_by_exercise AS (
+      SELECT recent.lesson_id,recent.exercise_id,latest.lesson_version_id,latest.learning_direction,latest.is_correct,latest.attempted_at
+      FROM recent_exercises recent
+      CROSS JOIN LATERAL (
+       SELECT attempts.lesson_version_id,attempts.learning_direction,attempts.is_correct,attempts.attempted_at
+       FROM (
+        SELECT a.id,a.lesson_version_id,a.learning_direction,a.is_correct,a.attempted_at,0 AS source_priority
+        FROM learner_exercise_attempts a
+        WHERE a.user_id=$1 AND a.learning_direction=$2
+         AND a.lesson_id=recent.lesson_id AND a.exercise_id=recent.exercise_id
+        UNION ALL
+        SELECT a.id,a.lesson_version_id,a.learning_direction,a.is_correct,a.attempted_at,1 AS source_priority
+        FROM learner_revision_attempts a
+        WHERE a.user_id=$1 AND a.learning_direction=$2
+         AND a.lesson_id=recent.lesson_id AND a.exercise_id=recent.exercise_id
+       ) attempts
+       ORDER BY attempts.attempted_at DESC,attempts.source_priority DESC,attempts.id DESC
+       LIMIT 1
+      ) latest
+     ), current_incorrect AS (
+      SELECT latest.lesson_id,latest.exercise_id,block.value->>'incorrect_feedback_category' AS category
+      FROM latest_by_exercise latest
+      JOIN lessons l ON l.id=latest.lesson_id AND l.current_published_version_id=latest.lesson_version_id AND l.status='published'
+      JOIN modules m ON m.id=l.module_id
+      JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=latest.learning_direction
+      JOIN lesson_versions lv ON lv.id=latest.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
+       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      CROSS JOIN LATERAL jsonb_array_elements(
+       CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
+      ) AS block(value)
+      WHERE latest.is_correct=false AND block.value->>'type'='exercise'
+       AND block.value->>'id'=latest.exercise_id
+       AND block.value->>'incorrect_feedback_category'=ANY($3::text[])
+     )
+     SELECT category,COUNT(DISTINCT (lesson_id,exercise_id))::int AS affected_exercises
+     FROM current_incorrect
+     GROUP BY category
+     HAVING COUNT(DISTINCT (lesson_id,exercise_id))>=2
+     ORDER BY affected_exercises DESC,category ASC
+     LIMIT 5`,
+    [learner.id,snapshot.learning_direction,["grammar","vocabulary","spelling","meaning","word_order","other"]]
+   );
+   recentExerciseFocus=recurringFocus.rows.map(row=>({category:row.category,affectedExercises:row.affected_exercises}));
    const existing=await client.query<{role:"user"|"assistant";content:string}>(
     "SELECT role,content FROM gabroo_conversation_messages WHERE conversation_id=$1 ORDER BY sequence_number DESC LIMIT 20",[snapshot.id]);
    history=[...existing.rows].reverse();
@@ -228,8 +354,12 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       lessonContext:curriculumContext.map(item=>({title:item.title})),
       currentExerciseId:snapshot!.current_exercise_id,
       exerciseAttemptContext,
+      revisionAttemptContext,
+      exerciseFeedbackCategory,
+      recentExerciseFocus,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
-      vocabularyReviewContext
+      vocabularyReviewContext,
+      vocabularyRetentionContext
      })
     }),
     timedOut

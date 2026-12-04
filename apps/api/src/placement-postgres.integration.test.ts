@@ -39,9 +39,164 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql"]);
  });
 
+ it("exposes learner-owned Stage 1 checkpoint APIs without learner-controlled educator review",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const email="stage-api-"+randomUUID()+"@example.test";
+  try{
+   const anonymous=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments"});
+   expect(anonymous.statusCode).toBe(401);
+   const token=await createVerifiedTestSession(app,email,pool);
+   const headers={authorization:"Bearer "+token};
+   const created=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers});
+   expect(created.statusCode).toBe(201);
+   expect(created.json()).toMatchObject({learning_direction:"ml_to_en",stage:1,progression_decision:"not_made"});
+   const assessmentId=created.json().assessment.id as string;
+   const invalidListening=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"listening_comprehension",source_type:"listening_task",response_mode:"text",transcript_only:true,rubric_score:4,review_status:"approved"}});
+   expect(invalidListening.statusCode).toBe(400);
+   const forgedScore=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"functional_vocabulary",source_type:"lesson_exercise",response_mode:"text",rubric_score:4,review_status:"approved"}});
+   expect(forgedScore.statusCode).toBe(400);
+   const added=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"functional_vocabulary",source_type:"lesson_exercise",response_mode:"text"}});
+   expect(added.statusCode).toBe(201);
+   expect(added.json().evidence).toMatchObject({review_status:"pending",domain:"functional_vocabulary"});
+   expect(added.json().evidence.rubric_score).toBeUndefined();
+   const missingConfidence=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/submit",headers,payload:{learner_confidence_confirmed:false}});
+   expect(missingConfidence.statusCode).toBe(400);
+   const submitted=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/submit",headers,payload:{learner_confidence_confirmed:true,learner_reflection:"I need more speaking practice."}});
+   expect(submitted.statusCode).toBe(200);
+   expect(submitted.json()).toMatchObject({assessment:{status:"submitted"},progression_decision:"not_made"});
+   const afterSubmit=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"grammar_and_patterns",source_type:"lesson_exercise",response_mode:"text"}});
+   expect(afterSubmit.statusCode).toBe(404);
+   const latest=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/latest",headers});
+   expect(latest.statusCode).toBe(200);
+   expect(latest.json().evidence).toHaveLength(1);
+   expect(latest.json().assessment.status).toBe("submitted");
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
+ it("limits Stage 1 evidence review to explicitly assigned educators and audits each review",async()=>{
+  if(!pool||!migrationApplied)return;
+  const learnerEmail="stage-review-learner-"+randomUUID()+"@example.test";
+  const adminEmail="educator-"+randomUUID()+"@example.test";
+  const password="EducatorTestPassword!2026";
+  const salt=Buffer.from(randomUUID().replaceAll("-","").slice(0,32),"hex");
+  const derived=scryptSync(password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
+  const passwordHash="scrypt$16384$8$1$"+salt.toString("base64url")+"$"+derived.toString("base64url");
+  let learnerId:string|undefined,adminId:string|undefined,assessmentId:string|undefined,evidenceId:string|undefined;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  try{
+   const learner=await pool.query<{id:string}>("INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",[learnerEmail]);
+   learnerId=learner.rows[0]!.id;
+   const assessment=await pool.query<{id:string}>("INSERT INTO learner_stage_assessments(user_id,status,submitted_at) VALUES($1,'submitted',now()) RETURNING id",[learnerId]);
+   assessmentId=assessment.rows[0]!.id;
+   const evidence=await pool.query<{id:string}>("INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode) VALUES($1,'grammar_and_patterns','lesson_exercise','text') RETURNING id",[assessmentId]);
+   evidenceId=evidence.rows[0]!.id;
+   const admin=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",[adminEmail,passwordHash]);
+   adminId=admin.rows[0]!.id;
+   await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",[adminId]);
+   const login=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:adminEmail,password}});
+   expect(login.statusCode).toBe(200);
+   expect(login.json().admin.roles).toContain("educator");
+   const headers={authorization:"Bearer "+login.json().access_token};
+   const subscriptionAdmin=await app.inject({method:"GET",url:"/api/v1/admin/subscription-offers",headers});
+   expect(subscriptionAdmin.statusCode).toBe(403);
+   const queue=await app.inject({method:"GET",url:"/api/v1/admin/educator/stage-one/queue",headers});
+   expect(queue.statusCode).toBe(200);
+   expect(queue.json().items).toHaveLength(1);
+   expect(queue.json().items[0]).toMatchObject({assessment_id:assessmentId,evidence_id:evidenceId,domain:"grammar_and_patterns"});
+   const fractional=await app.inject({method:"PATCH",url:"/api/v1/admin/educator/stage-one/evidence/"+evidenceId,headers,payload:{review_status:"approved",rubric_score:3.5}});
+   expect(fractional.statusCode).toBe(400);
+   const reviewed=await app.inject({method:"PATCH",url:"/api/v1/admin/educator/stage-one/evidence/"+evidenceId,headers,payload:{review_status:"approved",rubric_score:3,educator_feedback:"Uses the target pattern accurately."}});
+   expect(reviewed.statusCode).toBe(200);
+   expect(reviewed.json()).toMatchObject({evidence:{review_status:"approved",rubric_score:3,reviewer_admin_account_id:adminId},progression_decision:"not_made"});
+   const assessmentState=await pool.query<{status:string}>("SELECT status FROM learner_stage_assessments WHERE id=$1",[assessmentId]);
+   expect(assessmentState.rows[0]?.status).toBe("under_educator_review");
+   const audit=await pool.query("SELECT action,resource_id FROM admin_audit_events WHERE admin_account_id=$1 AND action='stage_one.evidence.reviewed'",[adminId]);
+   expect(audit.rows).toHaveLength(1);
+   const secondReview=await app.inject({method:"PATCH",url:"/api/v1/admin/educator/stage-one/evidence/"+evidenceId,headers,payload:{review_status:"approved",rubric_score:3}});
+   expect(secondReview.statusCode).toBe(404);
+  }finally{
+   await app.close();
+   if(learnerId)await pool.query("DELETE FROM users WHERE id=$1",[learnerId]);
+   if(adminId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[adminId]);
+   void assessmentId;
+  }
+ });
+ it("persists learner-owned Stage 1 checkpoint evidence and rejects cross-learner sessions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const emailA="stage-one-owner-a-"+randomUUID()+"@example.test";
+  const emailB="stage-one-owner-b-"+randomUUID()+"@example.test";
+  let userA:string|undefined,userB:string|undefined,assessmentId:string|undefined,sessionB:string|undefined;
+  try{
+   const a=await pool.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",[emailA]
+   );
+   userA=a.rows[0]!.id;
+   const b=await pool.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",[emailB]
+   );
+   userB=b.rows[0]!.id;
+   const assessment=await pool.query<{id:string}>(
+    "INSERT INTO learner_stage_assessments(user_id) VALUES($1) RETURNING id",[userA]
+   );
+   assessmentId=assessment.rows[0]!.id;
+   const session=await pool.query<{id:string}>(
+    "INSERT INTO speaking_sessions(user_id,mode) VALUES($1,'free_practice') RETURNING id",[userB]
+   );
+   sessionB=session.rows[0]!.id;
+   const inserted=await pool.query<{id:string;sample_id:string;review_status:string;rubric_score:number|null}>(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode) VALUES($1,'functional_vocabulary','lesson_exercise','text') RETURNING id,sample_id,review_status,rubric_score",
+    [assessmentId]
+   );
+   expect(inserted.rows[0]).toMatchObject({review_status:"pending",rubric_score:null});
+   expect(inserted.rows[0]!.sample_id).toBeTruthy();
+   await expect(pool.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','text')",
+    [assessmentId,sessionB]
+   )).rejects.toThrow("owner mismatch");
+   await expect(pool.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode,review_status) VALUES($1,'grammar_and_patterns','lesson_exercise','text','approved')",
+    [assessmentId]
+   )).rejects.toThrow();
+   await expect(pool.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode,transcript_only) VALUES($1,'listening_comprehension','listening_task','text',true)",
+    [assessmentId]
+   )).rejects.toThrow();
+  }finally{
+   if(userA)await pool.query("DELETE FROM users WHERE id=$1",[userA]);
+   if(userB)await pool.query("DELETE FROM users WHERE id=$1",[userB]);
+  }
+ });
+
+ it("creates direction-scoped indexes for recent and latest exercise-focus lookups",async()=>{
+  if(!pool||!migrationApplied)return;
+  const indexes=await pool.query<{indexname:string;indexdef:string}>(`
+   SELECT indexname,indexdef FROM pg_indexes
+   WHERE schemaname=current_schema()
+    AND tablename IN ('learner_exercise_attempts','learner_revision_attempts')
+    AND indexname IN (
+     'learner_exercise_attempts_recent_focus_idx',
+     'learner_exercise_attempts_latest_focus_idx',
+     'learner_revision_attempts_recent_focus_idx',
+     'learner_revision_attempts_latest_focus_idx'
+    )
+  `);
+  expect(indexes.rows.map(row=>row.indexname).sort()).toEqual([
+   "learner_exercise_attempts_latest_focus_idx",
+   "learner_exercise_attempts_recent_focus_idx",
+   "learner_revision_attempts_latest_focus_idx",
+   "learner_revision_attempts_recent_focus_idx"
+  ]);
+  for(const index of indexes.rows.filter(row=>row.indexname.endsWith("_latest_focus_idx"))){
+   expect(index.indexdef).toContain("attempted_at DESC");
+   expect(index.indexdef).toContain("INCLUDE (lesson_version_id, is_correct)");
+  }
+ });
 
  it("creates learner-owned vocabulary and durable spaced-review history tables",async()=>{
   if(!pool||!migrationApplied)return;
@@ -316,16 +471,28 @@ integration("PostgreSQL placement session integration",()=>{
   const email="gabroo-paid-"+randomUUID()+"@example.test";
   const otherEmail="gabroo-other-"+randomUUID()+"@example.test";
   let userId:string|undefined,otherUserId:string|undefined,planId:string|undefined,priceId:string|undefined,subscriptionId:string|undefined,paymentId:string|undefined;
-  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;hintLevel:0|1|2}}|undefined;
+  let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
   let releaseSameKey!:()=>void;let signalSameKeyStarted!:()=>void;
+  let releaseDeletedConversation!:()=>void;let signalDeletedConversationStarted!:()=>void;
+  const deletedConversationGate=new Promise<void>(resolve=>{releaseDeletedConversation=resolve;});
+  const deletedConversationStarted=new Promise<void>(resolve=>{signalDeletedConversationStarted=resolve;});
+  let releaseRevokedEntitlement!:()=>void;let signalRevokedEntitlementStarted!:()=>void;
+  const revokedEntitlementGate=new Promise<void>(resolve=>{releaseRevokedEntitlement=resolve;});
+  const revokedEntitlementStarted=new Promise<void>(resolve=>{signalRevokedEntitlementStarted=resolve;});
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
-  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;hintLevel:0|1|2}}})=>{
+  let releaseExpiredRace!:()=>void;let signalExpiredRaceStarted!:()=>void;
+  const expiredRaceGate=new Promise<void>(resolve=>{releaseExpiredRace=resolve;});
+  const expiredRaceStarted=new Promise<void>(resolve=>{signalExpiredRaceStarted=resolve;});
+  const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
+   if(last==="expired-lease-race"){signalExpiredRaceStarted();await expiredRaceGate;}
+   if(last==="delete-during-provider"){signalDeletedConversationStarted();await deletedConversationGate;}
+   if(last==="entitlement-revoked-during-provider"){signalRevokedEntitlementStarted();await revokedEntitlementGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
    expect(input.history.at(-1)?.role).toBe("user");
    return {content:"That sounds interesting. What happened next?"};
@@ -387,7 +554,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
    expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
-   expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:2,incorrectAttemptCount:2,hintLevel:2});
+   expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false,hintLevel:2});
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
    failNextProvider=true;
@@ -439,6 +606,51 @@ integration("PostgreSQL placement session integration",()=>{
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
    expect(afterConcurrent.rows[0]).toMatchObject({turn_count:5,message_count:"10"});
+   const expiredRaceId=randomUUID();
+   const expiredRaceMessage="expired-lease-race";
+   const expiredRaceHash=createHash("sha256").update(expiredRaceMessage).digest("hex");
+   await pool.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()-interval '1 minute')",[conversationId,userId,expiredRaceId,expiredRaceHash]);
+   const callsBeforeExpiredRace=providerCalls;
+   const expiredRaceFirst=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredRaceMessage,request_id:expiredRaceId}});
+   await expiredRaceStarted;
+   const expiredRaceConcurrent=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredRaceMessage,request_id:expiredRaceId}});
+   expect(expiredRaceConcurrent.statusCode).toBe(425);
+   expect(expiredRaceConcurrent.json().error.code).toBe("MESSAGE_REQUEST_IN_PROGRESS");
+   releaseExpiredRace();
+   const expiredRaceCompleted=await expiredRaceFirst;
+   expect(expiredRaceCompleted.statusCode).toBe(200);
+   const expiredRaceReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredRaceMessage,request_id:expiredRaceId}});
+   expect(expiredRaceReplay.statusCode).toBe(200);
+   expect(expiredRaceReplay.json()).toEqual(expiredRaceCompleted.json());
+   expect(providerCalls).toBe(callsBeforeExpiredRace+1);
+   const inFlightConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_flow"}});
+   expect(inFlightConversation.statusCode).toBe(201);
+   const inFlightConversationId=inFlightConversation.json().conversation.id as string;
+   const inFlightRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+inFlightConversationId+"/messages",headers,payload:{message:"delete-during-provider",request_id:randomUUID()}});
+   await deletedConversationStarted;
+   const removeInFlight=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+inFlightConversationId,headers});
+   expect(removeInFlight.statusCode).toBe(204);
+   releaseDeletedConversation();
+   const completedAfterDelete=await inFlightRequest;
+   expect(completedAfterDelete.statusCode).toBe(404);
+   const orphanMessages=await pool.query("SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$1",[inFlightConversationId]);
+   expect(orphanMessages.rows).toHaveLength(0);
+   const orphanRequests=await pool.query("SELECT request_id FROM gabroo_message_requests WHERE conversation_id=$1",[inFlightConversationId]);
+   expect(orphanRequests.rows).toHaveLength(0);
+   const entitlementConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_flow"}});
+   expect(entitlementConversation.statusCode).toBe(201);
+   const entitlementConversationId=entitlementConversation.json().conversation.id as string;
+   const entitlementRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+entitlementConversationId+"/messages",headers,payload:{message:"entitlement-revoked-during-provider",request_id:randomUUID()}});
+   await revokedEntitlementStarted;
+   await pool.query("DELETE FROM subscription_entitlements WHERE user_id=$1",[userId]);
+   releaseRevokedEntitlement();
+   const deniedAfterRevocation=await entitlementRequest;
+   expect(deniedAfterRevocation.statusCode).toBe(403);
+   expect(deniedAfterRevocation.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+   const rejectedMessages=await pool.query("SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$1",[entitlementConversationId]);
+   expect(rejectedMessages.rows).toHaveLength(0);
+   const rejectedReservation=await pool.query("SELECT request_id FROM gabroo_message_requests WHERE conversation_id=$1",[entitlementConversationId]);
+   expect(rejectedReservation.rows).toHaveLength(0);
    const otherRead=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});

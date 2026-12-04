@@ -1,14 +1,18 @@
-import {useCallback,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
+import {getLearningMilestones} from "../src/learning-milestones";
+import {getNextLearningStep} from "../src/next-learning-step";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
  const [learningProgress,setLearningProgress]=useState<LearningProgressOverview|null>(null);
+ const [practiceFocus,setPracticeFocus]=useState<LearningPracticeFocusSummary|null>(null);
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
  const [reportLoading,setReportLoading]=useState(true);
@@ -16,32 +20,43 @@ export default function ProgressScreen(){
  const [error,setError]=useState("");
  const [progressError,setProgressError]=useState("");
  const [refreshKey,setRefreshKey]=useState(0);
+ const loadGeneration=useRef(0);
  const load=useCallback(async()=>{
+  const generation=beginRequestGeneration(loadGeneration);
+  const isCurrent=()=>isRequestGenerationCurrent(loadGeneration,generation);
   setError("");setProgressError("");setReportLoading(true);setProgressLoading(true);
   const reportTask=(async()=>{
-   try{setReport(await getLatestFreeDiagnosticReport());}
-   catch(reason){
+   try{
+    const value=await getLatestFreeDiagnosticReport();
+    if(isCurrent())setReport(value);
+   }catch(reason){
+    if(!isCurrent())return;
     setReport(null);
     if(!(reason instanceof AuthApiError&&[401,404].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your progress snapshot.");
-   }finally{setReportLoading(false);}
+   }finally{if(isCurrent())setReportLoading(false);}
   })();
   const learningTask=(async()=>{
    try{
     const subscription=await getSubscriptionStatus();
+    if(!isCurrent())return;
     if(subscription.active){
-     const [progress,vocabulary,recommendation]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null)]);
-     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);
-    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);}
+     const [progress,vocabulary,recommendation,focus]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null),getLearningPracticeFocusSummary().catch(()=>null)]);
+     if(!isCurrent())return;
+     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);setPracticeFocus(focus);
+    }else{
+     setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);
+    }
    }catch(reason){
-    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
+    if(!isCurrent())return;
+    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
-   }finally{setProgressLoading(false);}
+   }finally{if(isCurrent())setProgressLoading(false);}
   })();
   await Promise.all([reportTask,learningTask]);
  },[]);
- useFocusEffect(useCallback(()=>{void load();},[load,refreshKey]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
-  <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>
+  <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>\n  <SurfaceCard soft><Eyebrow>STAGE 1 PREPARATION</Eyebrow><Text style={s.cardTitle}>See what your first checkpoint will cover</Text><Text style={s.body}>Explore the five learning areas and understand what meaningful progress looks like. This guide is not a test or a stage-placement decision.</Text><Link href="/stage-one-checkpoint" style={s.action}>Open Stage 1 checkpoint guide →</Link></SurfaceCard>
   {reportLoading?<View style={s.loading}><ActivityIndicator color={colors.primary} size="large"/><Text style={s.muted}>Loading your latest report…</Text></View>:report?<>
    <View style={s.hero}><Eyebrow>YOUR LATEST FREE ANALYSIS</Eyebrow><Text style={s.heroTitle}>Your learning snapshot</Text><Text style={s.heroBody}>This is an evidence summary from your latest conversation-based analysis, not a final proficiency score or a verified stage placement.</Text><Text style={s.date}>Saved {new Date(report.created_at).toLocaleDateString()}</Text></View>
    <View style={s.stats}><SurfaceCard soft><Text style={s.stat}>{report.report.response_count}</Text><Text style={s.statLabel}>Responses analysed</Text></SurfaceCard><SurfaceCard><Text style={s.stat}>{report.report.extended_samples}</Text><Text style={s.statLabel}>Extended samples</Text></SurfaceCard><SurfaceCard><Text style={s.stat}>{report.report.brief_samples}</Text><Text style={s.statLabel}>Brief samples</Text></SurfaceCard></View>
@@ -66,7 +81,17 @@ export default function ProgressScreen(){
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
   </SurfaceCard>:null}
-  {nextRecommendation?.recommendation?<SurfaceCard soft>
+  {practiceFocus&&practiceFocus.summary.categorized_incorrect_attempts>0?<SurfaceCard>
+   <Eyebrow>AREAS TO PRACTISE</Eyebrow>
+   <Text style={s.cardTitle}>Your recorded practice focus</Text>
+   <Text style={s.body}>{practiceFocus.summary.categorized_incorrect_attempts} incorrect attempts across {practiceFocus.summary.categories} educator-labelled focus areas. These are practice signals from checked exercises, not an assessment of your overall English ability.</Text>
+   {practiceFocus.categories.map(item=><View key={item.category} style={s.courseRow}>
+    <View style={s.courseHeader}><Text style={s.courseTitle}>{({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[item.category]}</Text><Text style={s.coursePercent}>{item.incorrect_attempts} attempts</Text></View>
+    <Text style={s.courseMeta}>{item.lessons_affected} {item.lessons_affected===1?"lesson":"lessons"} · based on educator feedback</Text>
+    {item.suggested_lesson_id?<Link href={{pathname:"/practice/[id]",params:{id:item.suggested_lesson_id,exerciseId:item.suggested_exercise_id??undefined}}} style={s.action}>Start focused practice: {item.suggested_lesson_title??"Open lesson"} →</Link>:null}
+   </View>)}
+  </SurfaceCard>:null}
+  {nextRecommendation?.recommendation&&!(vocabularyStats?.due_items??0)?<SurfaceCard soft>
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
    <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
    <Text style={s.body}>{nextRecommendation.recommendation.course.title} · {nextRecommendation.recommendation.module.title}</Text>
@@ -86,12 +111,23 @@ export default function ProgressScreen(){
    <Text style={s.body}>{vocabularyStats.reviewed_last_7_days?Math.round(vocabularyStats.positive_ratings_last_7_days/vocabularyStats.reviewed_last_7_days*100)+"% of recent reviews were rated Hard, Good or Easy. These are self-reported recall signals, not a measure of overall English proficiency.":"Your vocabulary review activity will appear here after your first review."}</Text>
    <Link href="/vocabulary" style={s.action}>Open vocabulary review →</Link>
   </SurfaceCard>:null}
+  {learningProgress?<SurfaceCard soft>
+   <Eyebrow>LEARNING MILESTONES</Eyebrow>
+   <Text style={s.cardTitle}>Celebrate the progress you can verify</Text>
+   <Text style={s.body}>Milestones are based on completed published lessons and recorded vocabulary reviews — not logins or unverified activity.</Text>
+   {getLearningMilestones({completedLessons:learningProgress.summary.completed_lessons,courses:learningProgress.courses.map(course=>({totalLessons:course.total_lessons,completedLessons:course.completed_lessons})),vocabularyReviewsLast7Days:vocabularyStats?.reviewed_last_7_days??0,vocabularyPracticeDaysLast7Days:vocabularyStats?.practice_days_last_7_days??0}).map(item=><View key={item.id} style={s.milestoneRow}><View style={s.milestoneCopy}><Text style={s.milestoneTitle}>{item.title}</Text><Text style={s.milestoneDescription}>{item.description}</Text><Text style={s.milestoneProgress}>{item.progressLabel}</Text></View><Text accessibilityLabel={item.achieved?"Milestone achieved":"Milestone not yet achieved"} style={[s.milestoneMark,item.achieved&&s.milestoneAchieved]}>{item.achieved?"✓":"○"}</Text></View>)}
+  </SurfaceCard>:null}
+  {learningProgress&&((vocabularyStats?.due_items??0)>0||!nextRecommendation?.recommendation)?<SurfaceCard soft>
+   <Eyebrow>YOUR NEXT SMALL STEP</Eyebrow>
+   {(()=>{const step=getNextLearningStep({dueVocabularyCount:vocabularyStats?.due_items??0,nextLesson:nextRecommendation?.recommendation?{id:nextRecommendation.recommendation.lesson.id,title:nextRecommendation.recommendation.lesson.title,kind:nextRecommendation.recommendation.kind}:null});return <><Text style={s.cardTitle}>{step.title}</Text><Text style={s.body}>{step.description}</Text><Link href={step.href} style={s.action}>{step.actionLabel} →</Link></>;})()}
+  </SurfaceCard>:null}
   {!!error&&<View style={s.error}><Text style={s.errorText}>{error}</Text><Pressable onPress={()=>setRefreshKey(value=>value+1)}><Text style={s.retry}>Try again</Text></Pressable></View>}
+  <View style={s.footerCard}><Text style={s.footerTitle}>Revisit what you've learned</Text><Text style={s.footerBody}>Open any published lesson, revisit saved exercise feedback and practise completed exercises again without losing your progress.</Text><Link href="/revision" style={s.action}>Open revision library →</Link></View>
   <View style={s.footerCard}><Text style={s.footerTitle}>Build your vocabulary</Text><Text style={s.footerBody}>Review saved words with a spaced repetition schedule that adapts to your answers.</Text><Link href="/vocabulary" style={s.action}>Review vocabulary →</Link></View>
   <View style={s.footerCard}><Text style={s.footerTitle}>Ready for a little practice?</Text><Text style={s.footerBody}>Talk to Gabroo about your goals and ask for a gentle practice conversation.</Text><Link href="/gabroo" style={s.action}>Talk to Gabroo →</Link></View>
  </ScrollView></SafeAreaView>;
 }
 const s=StyleSheet.create({
  safe:{flex:1,backgroundColor:colors.background},page:{flexGrow:1,padding:space.xl,paddingBottom:36,gap:space.lg},header:{alignItems:"center",gap:7},back:{alignSelf:"flex-start",color:colors.primary,fontSize:13,fontWeight:"900",marginBottom:6},brand:{fontSize:25,fontWeight:"900",color:colors.text},subtitle:{fontSize:12,color:colors.textMuted,textAlign:"center"},loading:{paddingVertical:60,alignItems:"center",gap:12},muted:{fontSize:12,color:colors.textMuted},
- courseOverall:{fontSize:28,fontWeight:"900",color:colors.primaryStrong,marginTop:8},courseTrack:{height:8,borderRadius:8,backgroundColor:colors.border,overflow:"hidden",marginTop:10},courseFill:{height:8,borderRadius:8,backgroundColor:colors.primary},courseRow:{paddingTop:14,marginTop:12,borderTopWidth:1,borderTopColor:colors.border},courseHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},courseTitle:{fontSize:13,fontWeight:"900",color:colors.text,flex:1},coursePercent:{fontSize:12,fontWeight:"900",color:colors.primary},courseMeta:{fontSize:10,color:colors.textMuted,marginTop:7},courseDescription:{fontSize:11,lineHeight:16,color:colors.textMuted,marginTop:4},vocabularyStats:{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:12},vocabularyStat:{width:"47%",padding:10,borderRadius:radius.md,backgroundColor:colors.surfaceSoft},vocabularyValue:{fontSize:20,fontWeight:"900",color:colors.primaryStrong},vocabularyLabel:{fontSize:10,fontWeight:"800",color:colors.textMuted,marginTop:3},hero:{backgroundColor:colors.primaryStrong,borderRadius:radius.xl,padding:space.xl},heroTitle:{fontSize:22,fontWeight:"900",color:"#FFFFFF",marginTop:8},heroBody:{fontSize:12,lineHeight:18,color:"#F0E8FA",marginTop:7},date:{fontSize:10,color:"#DCCCF1",marginTop:13},stats:{flexDirection:"row",gap:8},stat:{fontSize:23,fontWeight:"900",color:colors.primaryStrong},statLabel:{fontSize:9,lineHeight:13,color:colors.textMuted,marginTop:5},cardTitle:{fontSize:15,fontWeight:"900",color:colors.text},body:{fontSize:12,lineHeight:19,color:colors.textMuted,marginTop:8},listRow:{flexDirection:"row",alignItems:"flex-start",gap:9,marginTop:10},bullet:{fontSize:16,color:colors.secondary},bodyFlex:{flex:1,fontSize:12,lineHeight:18,color:colors.textMuted},stepNumber:{width:21,height:21,borderRadius:8,backgroundColor:"#E8DDF7",color:colors.primaryStrong,fontSize:11,fontWeight:"900",textAlign:"center",textAlignVertical:"center",overflow:"hidden"},limits:{backgroundColor:"#FFF1D8",borderRadius:radius.lg,padding:15},limitsTitle:{fontSize:12,fontWeight:"900",color:"#80520C"},limitText:{fontSize:11,lineHeight:17,color:"#765B2C",marginTop:6},empty:{backgroundColor:colors.surfaceSoft,borderRadius:radius.xl,padding:20},emptyTitle:{fontSize:18,fontWeight:"900",color:colors.primaryStrong},action:{fontSize:12,fontWeight:"900",color:colors.primary,marginTop:13},error:{backgroundColor:"#FCE8E6",padding:13,borderRadius:12},errorText:{fontSize:12,color:colors.danger},retry:{fontSize:11,fontWeight:"900",color:colors.primary,marginTop:8},footerCard:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:16},footerTitle:{fontSize:14,fontWeight:"900",color:colors.text},footerBody:{fontSize:11,lineHeight:17,color:colors.textMuted,marginTop:5}
+ courseOverall:{fontSize:28,fontWeight:"900",color:colors.primaryStrong,marginTop:8}, milestoneRow:{flexDirection:"row",alignItems:"center",gap:12,paddingVertical:12,borderTopWidth:1,borderTopColor:colors.border},milestoneCopy:{flex:1,gap:3},milestoneTitle:{fontSize:12,fontWeight:"900",color:colors.text},milestoneDescription:{fontSize:10,lineHeight:15,color:colors.textMuted},milestoneProgress:{fontSize:10,fontWeight:"800",color:colors.primary},milestoneMark:{fontSize:20,color:colors.textMuted},milestoneAchieved:{color:colors.success},courseTrack:{height:8,borderRadius:8,backgroundColor:colors.border,overflow:"hidden",marginTop:10},courseFill:{height:8,borderRadius:8,backgroundColor:colors.primary},courseRow:{paddingTop:14,marginTop:12,borderTopWidth:1,borderTopColor:colors.border},courseHeader:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},courseTitle:{fontSize:13,fontWeight:"900",color:colors.text,flex:1},coursePercent:{fontSize:12,fontWeight:"900",color:colors.primary},courseMeta:{fontSize:10,color:colors.textMuted,marginTop:7},courseDescription:{fontSize:11,lineHeight:16,color:colors.textMuted,marginTop:4},vocabularyStats:{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:12},vocabularyStat:{width:"47%",padding:10,borderRadius:radius.md,backgroundColor:colors.surfaceSoft},vocabularyValue:{fontSize:20,fontWeight:"900",color:colors.primaryStrong},vocabularyLabel:{fontSize:10,fontWeight:"800",color:colors.textMuted,marginTop:3},hero:{backgroundColor:colors.primaryStrong,borderRadius:radius.xl,padding:space.xl},heroTitle:{fontSize:22,fontWeight:"900",color:"#FFFFFF",marginTop:8},heroBody:{fontSize:12,lineHeight:18,color:"#F0E8FA",marginTop:7},date:{fontSize:10,color:"#DCCCF1",marginTop:13},stats:{flexDirection:"row",gap:8},stat:{fontSize:23,fontWeight:"900",color:colors.primaryStrong},statLabel:{fontSize:9,lineHeight:13,color:colors.textMuted,marginTop:5},cardTitle:{fontSize:15,fontWeight:"900",color:colors.text},body:{fontSize:12,lineHeight:19,color:colors.textMuted,marginTop:8},listRow:{flexDirection:"row",alignItems:"flex-start",gap:9,marginTop:10},bullet:{fontSize:16,color:colors.secondary},bodyFlex:{flex:1,fontSize:12,lineHeight:18,color:colors.textMuted},stepNumber:{width:21,height:21,borderRadius:8,backgroundColor:"#E8DDF7",color:colors.primaryStrong,fontSize:11,fontWeight:"900",textAlign:"center",textAlignVertical:"center",overflow:"hidden"},limits:{backgroundColor:"#FFF1D8",borderRadius:radius.lg,padding:15},limitsTitle:{fontSize:12,fontWeight:"900",color:"#80520C"},limitText:{fontSize:11,lineHeight:17,color:"#765B2C",marginTop:6},empty:{backgroundColor:colors.surfaceSoft,borderRadius:radius.xl,padding:20},emptyTitle:{fontSize:18,fontWeight:"900",color:colors.primaryStrong},action:{fontSize:12,fontWeight:"900",color:colors.primary,marginTop:13},error:{backgroundColor:"#FCE8E6",padding:13,borderRadius:12},errorText:{fontSize:12,color:colors.danger},retry:{fontSize:11,fontWeight:"900",color:colors.primary,marginTop:8},footerCard:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:16},footerTitle:{fontSize:14,fontWeight:"900",color:colors.text},footerBody:{fontSize:11,lineHeight:17,color:colors.textMuted,marginTop:5}
 });

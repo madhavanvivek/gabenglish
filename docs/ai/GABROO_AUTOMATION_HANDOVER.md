@@ -85,3 +85,485 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Do not infer educator approval from authored draft content or passing CI.
 - Report the exact CI run/head SHA. A successful earlier commit does not validate a later branch head.
 - Prefer extending a coherent existing PR over creating another stacked PR. Keep PRs focused and draft until review gates are satisfied.
+
+
+## Automation continuity checkpoint — 2026-12-03 night
+
+### Repository and review state verified
+- Default branch `main` is at `51fcacb9aa898c1b3a8c2d802ff9328ca200a9e8` (commit: `test(gabroo): cover segmented speech cancellation`, 2026-11-30).
+- The active coherent learner/Gabroo development stack is PR #142, branch `foundation/gabroo-vocabulary-review-guidance`, based on `foundation/gabroo-postgres-learning-integration` at base SHA `e633e7019e6bc58f51673ab979bb3879ed5a9516`.
+- PR #142 exact head before this handover refresh: `2fb4fea881158c2612e7f4a1c5cbefef9aed0b7c`. It is open, draft, unmerged, mergeable, with 124 commits / 27 changed files. No submitted PR reviews or requested reviewers were returned.
+- Latest verified code CI for that exact head: run [47105824650](https://github.com/madhavanvivek/gabenglish/actions/runs/47105824650), completed successfully. Both jobs passed: API typecheck/tests (including PostgreSQL integration) and contracts typecheck/tests; mobile typecheck, unit tests and Android Expo production-bundle smoke test. This does not constitute physical-device acceptance.
+- The same branch's handover file was present and has now been refreshed here. The requested path was absent from default branch `main`; continuity is therefore maintained on the active PR branch, not falsely claimed as a main-branch file.
+- The repository contains numerous independent feature branches; the PR #142 head/base and default-branch SHAs above are the exact refs relevant to this active stack. PR #142 is the latest open PR surfaced by updated-time search.
+
+### Verified work represented by PR #142
+- Learner home and Gabroo now share a deterministic, learner-local daily speaking prompt that adapts to due vocabulary and in-progress lesson context; prompts are editable and never auto-sent.
+- Due vocabulary context is bounded, trimmed, incomplete pairs are excluded, learner terms are treated as untrusted literal data, and at most one due pair is suggested per exchange. Review completion remains owned by the explicit vocabulary-review action.
+- Lesson-linked Gabroo sessions receive exercise-specific guidance and verified latest exercise/revision outcomes, while answer keys, accepted answers, educator notes and learner response text remain outside the coaching context.
+- PostgreSQL integration coverage exercises a real lesson-linked conversation and checks the provider boundary and prompt-injection handling for lesson content.
+- These are changes on the open draft PR branch; do not describe them as merged or deployed.
+
+### Blockers and approvals
+- Android physical-device/emulator acceptance remains unverified: Malayalam script shaping, sequential exercise interactions, history retry under network failure, and screen/audio lifecycle behaviour.
+- The beginner curriculum pack remains draft pending English educator, fluent Kerala Malayalam editor and learning-design review.
+- Provider, voice, credentials/paid usage, PR merge and production deployment remain explicit user-approval gates. No paid services or provider calls were made.
+
+### Single next implementation step
+- Perform and record Android device/emulator acceptance of the existing learner-to-Gabroo vertical slice (Malayalam rendering, lesson/exercise handoff, saved attempt/revision flow, and audio/permission interruption recovery). Do not add another feature branch until this acceptance pass identifies a concrete defect; fix any defect in the existing PR stack with a focused regression test.
+
+
+## Automation continuity checkpoint — 2026-12-04 daytime
+
+### Repository inspection
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`.
+- Latest repository commit returned by the repository-scoped recent-commit query: `51fcacb9aa898c1b3a8c2d802ff9328ca200a9e8` — `test(gabroo): cover segmented speech cancellation` (2026-11-30). This is the latest observed commit, not a claim that every branch was exhaustively enumerated.
+- The branch search returned at least 100 feature/fix branches and a continuation cursor; the branch inventory is therefore not complete.
+- PR #142, “Improve Gabroo's spaced vocabulary review guidance”, remains the most recently updated open PR surfaced by the repository-scoped search (updated 2026-12-03 21:30 UTC). It is the active learner-to-Gabroo vertical-slice stack, branch `foundation/gabroo-vocabulary-review-guidance`.
+- PR #142 review submissions and inline review threads both returned empty. No review approval was found.
+- The handover file is absent from `main`; it exists on the active PR #142 branch and remains maintained there.
+- The previously recorded PR #142 head `2fb4fea881158c2612e7f4a1c5cbefef9aed0b7c` is the last exact head recorded in this document. The current connector surface did not expose the PR's live head SHA or branch-tip SHA in this run, so do not treat that recorded SHA as a freshly verified current head. The exact-head workflow lookup returned no runs for that SHA in the queried event scope; this does not invalidate the earlier run #47105824650 recorded above, but it also does not prove current-head CI.
+- Recent commit lookup confirms the observed default-branch tip; its push-event workflow lookup returned no runs. No CI status is asserted for the current default branch or PR #142 head.
+
+### Work resumed / code inspection
+- Re-read the existing Gabroo policy and its unit tests, the adaptive daily speaking prompt implementation and tests, and the conversation route on the active PR branch.
+- The existing vertical slice already covers learner-local daily prompt rotation, due-vocabulary-first adaptation, in-progress-lesson fallback, both learning directions, bounded due-word context, exercise-specific conversation context, and provider-boundary safeguards. The tests include daily determinism, direction alignment, adaptive priority, and fallback.
+- The conversation route verifies published, educator-approved lesson context in the learner's saved direction before attaching lesson/exercise context to a conversation.
+- No additional code/test change was made in this run: the required Android device/emulator acceptance cannot be executed in this environment, and the available GitHub interface did not provide a verifiable live PR head from which to safely extend and validate the code stack. Avoid adding another speculative branch or claiming tests were run.
+- No paid provider calls, provider selection, voice approval, curriculum publication, merge, or deployment occurred.
+
+### Current blockers / approvals
+- Physical Android acceptance remains outstanding; CI bundle export is not a substitute.
+- PR #142 needs human review; no submitted review is recorded.
+- Beginner content still requires English educator, fluent Kerala Malayalam editor, and learning-design review before publication.
+- Provider/voice choice and any paid usage require explicit user approval.
+
+### Single next implementation step
+- Obtain the current PR #142 head SHA and run the existing learner-to-Gabroo flow on a physical Android device/emulator; record evidence for Malayalam rendering, sequential exercise/revision handoff, offline/history retry, microphone consent, and audio interruption recovery. Fix only a reproduced defect in the existing PR branch with a focused regression test, then verify CI against the exact resulting head SHA.
+
+
+## Automation continuity checkpoint — 2026-12-04 security regression follow-up
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no new branch, merge, or deployment.
+- Commit `a69c8a5e4f4abbd8fa1d49591556d00472aaa4e9` explicitly separates server-authored teaching-policy fields from learner- and curriculum-derived context in Gabroo's provider system prompt.
+- Commit `2bb4a84c09413f069091047bb5d019d32ccc74fd` adds a provider-prompt regression assertion for the untrusted-context boundary. CI #4351 and #4352 both completed successfully: [#4351](https://github.com/madhavanvivek/gabenglish/actions/runs/47279481653), [#4352](https://github.com/madhavanvivek/gabenglish/actions/runs/47279486417).
+- Commit `5182bdeb788509e4c8e40f7976619f3c650cbd1d` adds an adversarial learner-context test covering hostile learner goals, saved-memory text and vocabulary terms.
+- Commit `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e` extends the adversarial test to hostile lesson titles and curriculum excerpt text. The test asserts the system's untrusted-data boundary precedes these values in the serialized system prompt.
+- CI #4353 completed successfully for commit `5182bdeb788509e4c8e40f7976619f3c650cbd1d`; CI #4354 completed successfully for exact latest commit `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e`: [#4353](https://github.com/madhavanvivek/gabenglish/actions/runs/47279629747), [#4354](https://github.com/madhavanvivek/gabenglish/actions/runs/47279674094). Both API and mobile jobs passed.
+- The provider boundary test is regression coverage of prompt construction; it does not prove immunity to every possible model-level prompt injection.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance is still outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e`. Prioritize Android device acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and the required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 learner-context normalization
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no new branch, merge, or deployment.
+- Commits `5f5a96d2d354ec4f49d147c794828d04e9b07ff8` and `8b79594f874728432f033f39317438365da611ef` clean, filter, deduplicate and bound saved learner memory, with regression coverage.
+- Commit `0f312be4c12aa0579add2e668baebe8bba847a9e` normalizes Unicode memory keys before deduplication; commit `8fd6136760aef6f6c45f4d3a931caeba8fe9f0b4` adds Unicode-equivalent duplicate coverage.
+- Commits `00644e0fc9351b60e2ade7ef4610b924c12829aa` and `a7c04a0c9a8d14de5ccbd68b4dbf10d99daba08e` normalize and deduplicate due vocabulary pairs, remove incomplete pairs, and apply the five-word context cap after deduplication.
+- CI exposed a whitespace-normalization regression in the initial regex implementation. Commit `274d1a76418fdf8fd3e2592a50ddc53f63fc39d7` corrected it for both saved-memory keys and due vocabulary. The exact resulting head passed CI #4363: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47280388904).
+- The sanitizer keeps learner-owned context as bounded reference data; it does not promote memory or vocabulary into instruction authority.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `274d1a76418fdf8fd3e2592a50ddc53f63fc39d7`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 due-vocabulary sample completeness
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `666fedce878cf842f912f6239322afbc42cfbd45` increases the bounded due-vocabulary candidate query from five to 25 so duplicate candidates do not consume the entire pre-sanitization sample.
+- Commit `02a54112d7cc95db761b00f2532da46b7cc32872` expands the teaching-policy regression test to include multiple repeated pairs before later unique terms. The policy still returns at most five normalized, unique pairs.
+- CI #4365 passed for the retrieval-query change: [#4365](https://github.com/madhavanvivek/gabenglish/actions/runs/47280744479). CI #4366 passed for the regression-test change: [#4366](https://github.com/madhavanvivek/gabenglish/actions/runs/47280789696). Both API and mobile jobs passed on each run.
+- The candidate query remains bounded at 25 rows; policy normalization, filtering, deduplication and the five-word context cap remain the final guardrails.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `02a54112d7cc95db761b00f2532da46b7cc32872`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 blank due-vocabulary candidate exclusion
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `5bc606209d8d46d45389f49f6d68bdbf81d9566e` excludes due-vocabulary rows with blank source or target terms in the database query before the bounded 25-candidate sample is selected. This prevents invalid rows from consuming the candidate budget before application-level normalization and deduplication.
+- CI #4368 passed on exact head `5bc606209d8d46d45389f49f6d68bdbf81d9566e`: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47281074130).
+- Combined with commits `666fedce878cf842f912f6239322afbc42cfbd45` and `02a54112d7cc95db761b00f2532da46b7cc32872`, the due vocabulary path samples up to 25 nonblank candidates, normalizes and deduplicates them, and supplies at most five unique pairs to Gabroo.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `5bc606209d8d46d45389f49f6d68bdbf81d9566e`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 whitespace-only vocabulary candidate exclusion
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `8234cab0380a0313f09723047b089885a39006ec` replaces the due-vocabulary SQL candidate filter based on `btrim(...)` with PostgreSQL POSIX whitespace checks (`~ '[^[:space:]]'`). This excludes terms consisting only of spaces, tabs, newlines and other POSIX whitespace before the bounded 25-row candidate sample is selected.
+- CI #4370 passed on exact code head `8234cab0380a0313f09723047b089885a39006ec`: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47281503693).
+- Note on query inspection: the active-vocabulary aggregate query already filters `learning_direction=$2`; no change to that correct behavior was needed.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `8234cab0380a0313f09723047b089885a39006ec`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 valid vocabulary statistics
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `cebeffe4e2786c99f35fc2afde255b580a284213` aligns `active_items` and `due_items` aggregate counts with the same non-whitespace source/target term predicate used by Gabroo's due-word candidate query. Invalid whitespace-only vocabulary records no longer inflate the counts while being omitted from the actual practice list.
+- CI #4372 passed on exact code head `cebeffe4e2786c99f35fc2afde255b580a284213`: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47281823850).
+- CI #4371 also passed for the preceding handover checkpoint.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `cebeffe4e2786c99f35fc2afde255b580a284213`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation checkpoint — 2026-12-04 recording interruption
+
+- Code commit `f6eeb9a5266985ad9d404fce7e9d2d7f00fe67e9` updates `apps/mobile/app/gabroo.tsx`: if transcription capture finishes after the app has gone inactive, the temporary audio is deleted and the learner is asked to record again.
+- CI #4374 passed on that exact code head: https://github.com/madhavanvivek/gabenglish/actions/runs/47282225246. API and mobile jobs passed, including mobile typecheck, unit tests and Android bundle smoke test.
+- PR #142 remains draft and unmerged. Physical Android acceptance is still outstanding; CI does not replace device checks for microphone permissions, Malayalam speech, or interruption/recovery.
+- No production deployment, provider selection, or paid provider configuration was made.
+- Continue from code head `f6eeb9a5266985ad9d404fce7e9d2d7f00fe67e9`; validate recording interruption on a physical Android device when available.
+
+## Automation checkpoint — 2026-12-04 local microphone cleanup
+
+- Code commit `fee5ba87b075c30ff22eca445cc25b3750adf16f` updates `apps/mobile/app/gabroo.tsx`: both the explicit local microphone-test discard path and the screen-focus cleanup path now re-read the recording URI after `stopAndUnloadAsync()` completes before deleting the temporary audio. This covers recorders whose final file URI is not available until finalization.
+- CI #4376 passed on exact code head `fee5ba87b075c30ff22eca445cc25b3750adf16f`: https://github.com/madhavanvivek/gabenglish/actions/runs/47282526704. Mobile and API jobs passed, including mobile typecheck, unit tests and Android bundle smoke test, plus API and contracts checks.
+- PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not replace device checks for microphone permissions, Malayalam speech, and audio interruption/recovery.
+- No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+- Continue from code head `fee5ba87b075c30ff22eca445cc25b3750adf16f`; verify actual microphone test and interruption cleanup on physical Android hardware when available.
+
+## Automation checkpoint — 2026-12-04 cancellable transcription upload
+
+- Found that backgrounding Gabroo during the transcription upload invalidated the UI request but did not cancel the native file upload. The recording could be deleted locally while its network transfer continued.
+- `apps/mobile/src/auth-api.ts` now uses the SDK 53 `expo-file-system` upload-task API and wires an optional `AbortSignal` to the task's `cancelAsync()`. It checks cancellation before task creation, during upload, and around session renewal; incomplete upload results are rejected.
+- `apps/mobile/app/gabroo.tsx` owns an upload `AbortController` and aborts it on app background and screen blur/unmount. A backgrounded upload therefore stops instead of continuing silently.
+- `apps/mobile/src/auth-api.test.ts` covers consent headers and transcript validation, prompt native-task cancellation, and already-cancelled requests.
+- Final CI #4383 passed on exact code head `4f1a346fa92d289252c5da6bf73bc68696ee34ad`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283040116. Both mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not replace testing microphone permissions, actual network cancellation on device, Malayalam speech, or interruption/recovery.
+- No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+- Continue from code head `4f1a346fa92d289252c5da6bf73bc68696ee34ad`; next validate the cancellation behavior on a physical Android device when available.
+
+## Follow-up checkpoint — 2026-12-04 upload cancellation preflight
+
+- Tightened the upload cancellation race in `apps/mobile/src/auth-api.ts`: if the AbortSignal fires after the native upload task is created but before upload starts, the task is not started at all. The listener is removed and a cancellation error is returned. This avoids relying on cancellation semantics for an idle native task.
+- Added a regression test that aborts from within task creation and asserts `uploadAsync()` and `cancelAsync()` are both never called for the idle task.
+- CI #4385 passed on code commit `d277baaddce4c858ec0717dca7dcb49c275f3af2`; CI #4386 passed on exact test/code head `ca962fc3157abd9b53380885233256b4eca7b706`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283236515. Both API and mobile jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Latest code head: `ca962fc3157abd9b53380885233256b4eca7b706`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no provider selection, paid usage or production deployment was authorized.
+
+## Follow-up checkpoint — 2026-12-04 interruption cleanup ordering
+
+- A further lifecycle review found a race: background/blur cleanup could delete the local audio file immediately after aborting the native upload, before the upload task had settled. This could race native file reads and could also leave the voice UI busy after returning to the foreground.
+- `apps/mobile/app/gabroo.tsx` now retains the active AbortController reference after requesting cancellation. App-background and screen-blur cleanup leave the recording URI in place while the upload is active; the upload rejection path performs the final local discard after the native task has settled. The upload controller is cleared by its own `finally` block.
+- The voice UI prevents a second transcription while an old upload is still settling and restores the busy state when the screen is focused again. A cancelled upload's temporary audio is still discarded; it is not silently retained or submitted.
+- CI #4392 passed on exact code head `50556f18798eb44b963916282e95fdb1a35000d2`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283661454. Both API and mobile jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Earlier intermediate CI runs during this iteration failed on a duplicate local variable introduced while wiring cleanup state; the duplicate was removed, and #4392 validates the corrected head.
+- Latest verified code head: `50556f18798eb44b963916282e95fdb1a35000d2`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not validate Android's native cancellation behavior, microphone permission prompts, real Malayalam speech, or device interruption/recovery.
+- No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 stale transcription result cleanup
+
+- Found a final upload race: if a native transcription upload completed successfully at the same moment the app was backgrounded or Gabroo lost focus, the request-generation guard correctly prevented showing its transcript, but the early return could bypass deletion of the local recording. Background cleanup intentionally waits for the native task to settle, so this edge needed cleanup in the upload `finally` block.
+- `apps/mobile/app/gabroo.tsx` now checks whether the transcription request became stale, the screen blurred, or the app backgrounded in the upload `finally` block. Once the upload task has settled and its controller is cleared, it discards any remaining local recording. This covers both cancellation rejection and a success response that arrives just as interruption occurs.
+- CI #4394 passed on exact code head `471b39cb6f602688afe37a16880d5ea2197ce73e`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283962912. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Latest verified code head: `471b39cb6f602688afe37a16880d5ea2197ce73e`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 clear stale reviewed transcript on interruption
+
+- Closed a narrow UI race in `apps/mobile/app/gabroo.tsx`: the transcription response can arrive and populate the review editor just before the learner backgrounds the app or navigates away, while the upload cleanup is still awaiting local file deletion. The request then becomes stale, but previously the editor could retain the transcript after the interruption.
+- The upload finalizer now clears both the provider transcript and edited review text whenever its request generation is stale, the screen is no longer focused, or the app is inactive. It then completes local audio cleanup after the native upload has settled. A transcript from an interrupted session is therefore not left in the review editor.
+- CI #4396 passed on exact code head `b728fdd4e5713389b96fe3f695d4640be4dbd3d0`: https://github.com/madhavanvivek/gabenglish/actions/runs/47284277638. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Latest verified code head: `b728fdd4e5713389b96fe3f695d4640be4dbd3d0`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 stop device speech when Gabroo is interrupted
+
+- Fixed the mobile app lifecycle in `apps/mobile/app/gabroo.tsx`: when the app leaves the active state, Gabroo increments the speech run generation, explicitly calls `Speech.stop()`, and clears the speaking-message indicator. This prevents device text-to-speech from continuing after backgrounding and makes any pending segment callbacks stale.
+- Returning to the Gabroo screen resets a stale speaking indicator before loading the conversation.
+- CI #4398 passed on exact code head `d57c033587ae1dc5d86d44af1adb4d633e4cb111`: https://github.com/madhavanvivek/gabenglish/actions/runs/47284597066. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API typecheck/tests and contracts checks.
+- Latest verified code head: `d57c033587ae1dc5d86d44af1adb4d633e4cb111`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 recover interrupted Gabroo voice sessions
+
+- Fixed the local microphone-test voice lifecycle in `apps/mobile/app/gabroo.tsx`. Leaving the Gabroo screen or backgrounding the app now moves any active voice state (`requesting_permission`, `ready`, `listening`, `transcribing`, `generating`, or `speaking`) to the explicit `interrupted` state. The state machine's existing `resume` event is now used to restart permission validation rather than attempting an invalid `start` transition from `interrupted`.
+- Added an explicit **Resume voice session** action when device microphone permission is already granted but the in-app session was interrupted. Returning to Gabroo clears a stale permission-busy indicator so a permission prompt interrupted by navigation cannot leave the control disabled.
+- Async permission and microphone-start results now verify the app is active before changing the voice state. Local capture cleanup avoids invalid `capture_stopped` / `capture_discarded` transitions after interruption; successful foreground local tests still return to `ready`.
+- Backgrounding clears the local microphone-test recording indicator immediately while native stop/delete cleanup completes. The temporary local test remains device-only and is not uploaded or transcribed.
+- Extended `packages/contracts/src/gabroo-voice-session.test.ts` to verify the complete interrupted → resume → permission granted → ready → listening recovery path.
+- CI #4400, #4401, #4402, #4403 and #4404 all passed on their respective code heads. Latest CI #4404 passed on exact code head `8ee6d75c1371bd94cf06c22e139a380bc1bf7fec`: https://github.com/madhavanvivek/gabenglish/actions/runs/47285368677. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API typecheck/tests and contracts checks.
+- Latest verified code head: `8ee6d75c1371bd94cf06c22e139a380bc1bf7fec`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+## Follow-up checkpoint — 2026-12-04 prevent microphone startup after interruption
+
+- Fixed a native recording race in `apps/mobile/app/gabroo.tsx`: both the learner voice-transcription recorder and the local-only microphone test now re-check screen focus generation, screen focus, and app active state immediately after switching the native audio mode into recording mode and before creating a native recorder.
+- If navigation or backgrounding occurred during the audio-mode transition, recorder creation is skipped and the audio mode is restored to playback-safe settings. This prevents a delayed permission/audio-mode promise from starting a microphone capture after the learner has already left or backgrounded Gabroo.
+- CI #4406 passed on exact code head `29c284d4984c63a5e0782d1fa7d1daa890268afc`: https://github.com/madhavanvivek/gabenglish/actions/runs/47285719847. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API typecheck/tests and contracts checks.
+- Latest verified code head: `29c284d4984c63a5e0782d1fa7d1daa890268afc`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+
+## Automation checkpoint — 2026-12-04 learner-timezone daily prompt rotation
+
+- Fixed daily speaking prompt rotation to use the learner's saved account timezone rather than the device's local calendar date. The shared prompt helper resolves the calendar day with Intl.DateTimeFormat and formatToParts, while retaining a safe device-local fallback for invalid or unsupported timezone values and invalid dates.
+- The learning home passes learner.user.timezone; the Gabroo screen now retains that timezone from the authenticated learner profile and uses it for the same prompt calculation. Vocabulary-due and in-progress-lesson priorities are unchanged.
+- Added regression tests for a UTC instant that falls on different calendar dates in Asia/Kolkata and America/Los_Angeles, same-learner-day stability, and invalid-timezone fallback.
+- Commits: 1730e46b16061370af625411c7bb15f0a29378dc (timezone-aware helper), 3bb37db7a666b0ca9b112e4408f1b1b4d12e2b95 (regression tests), 5ac2050feb14cea0a12b7455508877ef64cb1bc6 (learning home), and 0b28735794a60557dddc8d673805d107952e7fd3 (Gabroo screen).
+- Exact latest code head: 0b28735794a60557dddc8d673805d107952e7fd3. No workflow runs or commit status checks were returned for this exact SHA at inspection time; do not mark CI as passed until a run is available.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or device acceptance was performed.
+- Next: verify CI on this exact head, then test timezone rollover on Android and continue with the existing physical-device acceptance checklist.
+
+
+## Automation checkpoint — 2026-12-04 daylight-saving prompt rotation regression
+
+- Added a regression test for the repeated local hour when daylight saving time ends in America/Los_Angeles. The two distinct UTC instants that both map to local 1:30 AM on November 1 must return the same daily prompt; the next local calendar day must return a different prompt.
+- This protects the learner-timezone calendar-day calculation against treating elapsed UTC hours as local day boundaries. No prompt content, rotation order, vocabulary priority, or lesson priority changed.
+- Test commit: 9abe5389922b2310e10c794a6374547a7b452689.
+- GitHub returned no workflow runs and no combined status checks for this exact commit at inspection time. Validation is pending; do not mark this test as passed until CI reports success.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+- Next: obtain a successful CI run for the timezone helper and its regression suite, then continue the Android acceptance checklist.
+
+
+## Automation checkpoint — 2026-12-04 malformed learning-counter hardening
+
+- Hardened apps/api/src/gabroo-teaching-policy.ts with a shared finite, non-negative integer normalizer for learner progress counters. Negative, NaN, and infinite values now become zero instead of propagating malformed numbers into Gabroo's teaching context.
+- Applied consistently to vocabulary totals and review counts, original exercise attempts, focused revision attempts, and recurring exercise-focus counts. Incorrect-attempt counts remain bounded by their corresponding total; recurring focus remains capped at 50 affected exercises.
+- Added regression tests for negative, NaN, positive/negative infinity, and incorrect-attempt totals that exceed attempt totals.
+- Commits: c9305aae6bcbb08652c961063e939669261ef988 (API hardening) and d54bc78b36322aad73b17f60bdd322ba5dcaa041 (tests).
+- CI for this new head has not yet been verified. Do not mark it green until the API, contracts, and mobile workflow checks complete successfully.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+- Next: verify the complete CI run, then continue learner-facing adaptive conversation improvements and the outstanding Android acceptance checklist.
+
+
+## Validation update — 2026-12-04
+
+- The daylight-saving-time prompt regression commit `9abe5389922b2310e10c794a6374547a7b452689` passed Gabenglish CI run [#47286452251](https://github.com/madhavanvivek/gabenglish/actions/runs/47286452251).
+- API counter hardening commit `c9305aae6bcbb08652c961063e939669261ef988` is validating in CI [#47286578617](https://github.com/madhavanvivek/gabenglish/actions/runs/47286578617); regression-test commit `d54bc78b36322aad73b17f60bdd322ba5dcaa041` is validating in [#47286593939](https://github.com/madhavanvivek/gabenglish/actions/runs/47286593939). Both API and mobile jobs were still in progress at the latest inspection. No green claim is made for these commits yet.
+
+
+## Automation checkpoint — 2026-12-04 vocabulary review threshold regression
+
+- Added a boundary test for Gabroo's adaptive vocabulary coaching threshold: with at least three reviews in the last seven days, an `Again` rate of exactly 40% triggers gentler vocabulary pacing, while 20% does not. This locks the current policy threshold without changing product behaviour.
+- Regression-test commit: `7e8ced6bfff169e0d720a23ce360b27a4a478b46`.
+- CI #4416 passed on commit `d54bc78b36322aad73b17f60bdd322ba5dcaa041`; both API and mobile jobs completed successfully. Workflow: https://github.com/madhavanvivek/gabenglish/actions/runs/47286593939.
+- CI for the new threshold test commit has not yet appeared in the workflow listing. Do not mark it green until an exact-SHA run completes.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Automation checkpoint — 2026-12-04 opt-in recurring practice guidance
+
+- Added a distinct evidence threshold for proactive recurring-theme practice invitations in `apps/api/src/gabroo-teaching-policy.ts`: only a theme spanning at least three distinct current published exercises can generate a tailored optional activity invitation. Two-exercise themes remain contextual only.
+- The invitation is category-specific (e.g. sentence order, word choice, spelling) but explicitly avoids inferring the learner's exact mistake, assigning a level, or switching activities without permission. Existing recurring-focus context remains optional and non-diagnostic.
+- Added boundary regression coverage for exactly three versus two affected exercises and learner permission before switching.
+- Implementation commit: `c28e3d732558c3e76b386ebed50d35d0b70b6e78`; test commit: `e974b240147ada5000e7ac15d1845e1947b194bd`.
+- The preceding threshold-test workflow `#47286749372` completed with both API and mobile jobs successful. CI for the new recurring-practice commits has not yet appeared at this checkpoint; do not claim green until exact-SHA validation completes.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Automation checkpoint — 2026-12-04 successful-retry transfer practice
+
+- When a focused lesson exercise has a verified successful latest attempt after one or more earlier incorrect checks, Gabroo now acknowledges progress and invites one short transfer attempt in a different everyday context using the same underlying pattern.
+- Hints are withheld until requested; the new attempt must be independently checker-verified. The policy explicitly avoids treating a retry or one transfer success as proof of mastery.
+- Added regression coverage for this successful-retry path. Implementation: `0e22825cf6f8e5034aa16f0d2d5b4915978d65fd`; test: `b9fcab9cf67f85c9ca8c3495b0faa7fe07e45051`.
+- Previous recurring-practice CI workflow `#47286971557` was still running at the start of this iteration; the new test commit's CI status is checked separately and must pass before calling the iteration green.
+- No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Validation update — 2026-12-04 successful-retry transfer practice
+
+- Confirmed workflow `47287085607` for test commit `b9fcab9cf67f85c9ca8c3495b0faa7fe07e45051` completed successfully: API and mobile jobs both passed.
+- The preceding recurring-practice implementation/test workflow `47286971557` had not completed at the initial checkpoint; current follow-up should recheck it independently before claiming that earlier iteration is green.
+
+
+## Automation checkpoint — 2026-12-04 spaced vocabulary recall signal
+
+- Added authenticated `GET /api/v1/vocabulary/retention`, scoped to the learner's active vocabulary and current learning direction. It summarizes each item's review count, latest learner rating, elapsed time since the prior review, and the prior scheduled interval.
+- Signals are deliberately conservative: `needs_revisit` for latest `again`; `insufficient_history` without at least two reviews or valid timing evidence; `early_practice` when reviewed before the prior interval; `effortful_recall` for `hard` after the scheduled interval; and `recalled_after_interval` for `good`/`easy` after the scheduled interval.
+- The response labels its evidence basis as `learner_self_rating_and_review_timing`; this is not independently verified recall or mastery. No assistant-hint/assisted-answer telemetry is currently stored in this vocabulary review model, so this endpoint does not claim to distinguish assisted from independent recall.
+- Added unit tests for classification boundaries and PostgreSQL integration coverage for a successful spaced review and an `again` result.
+- Implementation: `669e9fa9c1fb636d4950c3ec93188ce17374901c`; classifier: `f8475361b5829c86c1320088fa14c486ba721c49`; classifier tests: `cedd0a48727967ff662bc9c79441247b3395e134`; route integration test: `4d7151740326e3c7b51e66ac0fdadd6c74258fe6`.
+- CI for the route and integration test commit must pass before this iteration is marked green.
+- No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Automation checkpoint — 2026-12-04 retention-aware Gabroo coaching
+
+- Connected the persisted vocabulary review history to the conversation teaching policy. The conversation context now classifies active saved vocabulary from each item's latest rating and the elapsed time since its prior review compared with the prior scheduled interval.
+- Gabroo receives bounded counts for `needsRevisit`, `effortfulRecall`, `recalledAfterInterval`, and `insufficientHistory`. Guidance recommends revisiting at most one Again-rated word, keeping Hard-rated delayed recall in light rotation, and offering fresh contexts for Good/Easy delayed recall. It explicitly avoids mastery claims and keeps learner-reported ratings distinct from independently verified recall.
+- Added policy tests for all three coaching paths and malformed counters, plus PostgreSQL integration assertions that the conversation provider receives the expected signals.
+- Implementation commits: `a1bf40ba66b880906e8d22286cadb40907269b71`, `6dca4f8e2f2b03456e4e9da88ed5c639aa8ed31e`; tests: `4569d58239c9d2fc38b714cba016b211ad0c4c5a`, `cff89bc8c37a49acc3db95ebb13bb81587d3218c`; policy output type fix: `024f66f292d17200e65fdbf2cf9ab221458cc682`.
+- The preceding retention endpoint workflow `47287603501` completed successfully for API and mobile. CI for the latest integration commit must pass before this coaching iteration is marked green.
+- No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+- CI follow-up: workflow `47287850858` exposed one missing required `vocabularyRetentionContext` in the provider unit-test policy fixture (TypeScript TS2741). Updated the fixture with zeroed counters in commit `419ef328aaefbbe871cd853d30132b46c4babed1`. Workflow `47288161886` is validating that correction; mobile typecheck and unit tests passed, while the Android bundle smoke test and API pipeline were still running at the latest check.
+
+
+## Vocabulary review queue milestone — 2026-12-04
+
+- Added `GET /api/v1/vocabulary/review/priority?limit=20` for authenticated, subscribed learners. It returns due active vocabulary ordered by bounded coaching priority, then due date, and includes the recall signal and recommended action.
+- Priority 1: `needs_revisit` → `revisit_with_hint`; priority 2: `effortful_recall` → `practise_with_context`; priority 3: `recalled_after_interval` or `early_practice` → `recall_without_hint`; priority 4: `insufficient_history` → `establish_recall_baseline`.
+- The endpoint is additive and does not alter the existing `/api/v1/vocabulary/review` contract. It limits output to 100 requested rows and examines at most 200 due rows before ranking.
+- Added unit coverage for all action mappings and PostgreSQL integration assertions for the prioritised queue. Also isolated fixed vocabulary terms in the retention endpoint fixture after CI found a duplicate-key collision with another test fixture.
+- Queue commits: `4f0b8775949e0ddbccabe4369560f8707a8861d8`, `6ec645fb2cb6a8d8f35bf0ca685b9790ec18950a`, `79bfcaa4407e4ce6491a1ff9cb48e2e9671f7964`, `c223287c4b591b399606cf70323aa089eaed7758`; fixture correction `a7ade79d1da43c9dc9810a7ed839619537189033`.
+- Validation must complete on the newest branch head before this iteration is called green. The previous run exposed a fixture collision and is being corrected; no production deployment or merge has been performed.
+
+
+## Learner vocabulary priority queue UI — 2026-12-04
+
+- Added the mobile API client for GET /api/v1/vocabulary/review/priority with a typed response covering the recall signal, bounded priority and suggested review action.
+- Connected the existing My Vocabulary due list to this queue. Due words are ordered by the server's priority ranking, with the existing due-date list retained as a fallback for any due items outside the endpoint's bounded ranked sample.
+- Each due word now shows a concise, signal-specific coaching cue: revisit with a hint for Again, contextual practice for Hard after interval, independent recall for delayed Good/Easy, light practice for early review, or baseline-building when history is insufficient.
+- The existing Again / Hard / Good / Easy controls remain the only way to record a review. Opening the queue or reading a coaching cue never submits or completes a review.
+- Implementation commits: API client dcad19db7c39634173b9c83cb48134f7830a4863; mobile queue UI 768530dbe0f7d47313687652622ba7a81e7b4b10.
+- CI for the mobile integration has not yet appeared in the workflow lookup; do not mark this UI milestone green until the latest branch-head workflow passes.
+- No merge, deployment, provider selection, paid calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Guided one-word vocabulary review session — 2026-12-04
+
+- The mobile My Vocabulary due view now presents one due word at a time in server-priority order, while the saved collection remains a searchable list.
+- Learners first see the source term. The translation is hidden until they tap Reveal meaning. If an example exists, it can be revealed separately as an optional hint.
+- Recall ratings remain hidden until the learner reveals the meaning, then the learner chooses Again, Hard, Good or Easy. Successful submissions advance to the next word and update the session progress; failed submissions leave the current word in place for retry.
+- The session shows the current word position and a completion state. The session counter is in-memory and resets when the screen reloads; review records and scheduling remain server-backed.
+- Added an authenticated API-client test for the priority endpoint. Commits: af6b527 (guided session), 33a23dd (client test), 04d5431 (progress and rating prompt polish).
+- This UI work has not yet been validated by a new CI run. Do not call it green until the branch-head mobile/API workflows pass.
+- No merge, deployment, provider selection, paid calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Guided vocabulary session progress correction — 2026-12-04
+
+- Commit `d092c81f7e4525fdb984382d2daf386cb43c3f16` adds an accessible visual progress indicator to the one-word review session.
+- Archiving a saved word that is also in the active due queue now removes it from the session denominator, so the displayed word position and completion state do not count an archived word as a completed review. If the archived word was currently revealed, the reveal state is cleared.
+- The visual progress value is based only on learner-submitted review ratings; archiving is not counted as a successful review.
+- Validation for this follow-up is pending. Do not mark the change green until the branch-head API/mobile CI completes. PR #142 remains draft and unmerged; no deployment or provider action was performed.
+
+- Follow-up commit `e40e774bf0af0c6ae1456ac376cbe82bf3f142b1` gives the dynamically calculated progress-bar width an explicit percentage type for strict React Native style typing. The newest UI change remains unverified until CI reports success.
+
+
+## Vocabulary mutation duplicate-submit guard — 2026-12-04
+
+- Commit `e4466fe6988411a2ff76b230c9514843e0449c71` adds a synchronous in-flight ref around vocabulary review and archive mutations.
+- This closes the small window before React applies the disabled/busy state: rapid repeated taps can no longer start duplicate review or archive requests from the same screen instance.
+- The existing busy UI remains in place; the ref is reset in `finally` on both success and failure so a failed request can be retried.
+- Automated validation for this latest follow-up has not yet been observed. No merge, deployment, provider selection or paid call was performed.
+
+
+## Vocabulary screen request-race hardening — 2026-12-04
+
+- Commit `ae47fb2c3d55230fbd029e296001ead769cbd133` adds a monotonically increasing request generation to vocabulary screen loads.
+- A response from an earlier load can no longer overwrite a newer focus/retry load, and a request finishing after the screen loses focus cannot update the visible loading/error/data state. The focus cleanup invalidates in-flight reads; a later retry/focus starts a fresh generation.
+- Commit `e4466fe6988411a2ff76b230c9514843e0449c71` separately guards review/archive writes synchronously against rapid duplicate taps.
+- Automated validation for these newest mobile changes has not yet been observed. No merge, deployment, provider selection, paid call or curriculum publication was performed.
+
+
+## Vocabulary mutation lifecycle guard — 2026-12-04
+
+- Commit `7d8736cdce968f55b86582ab0edcac7c7e2939cc` snapshots the current screen-load generation when a review or archive begins.
+- If the vocabulary screen loses focus or a newer load supersedes that generation before the mutation resolves, the old mutation response/error and its follow-up statistics request do not overwrite the current screen state. The server mutation itself is not cancelled; a fresh focus load reconciles its persisted result.
+- The synchronous mutation lock is still released in `finally`, including when the response is stale, so a subsequent focused session cannot inherit a stuck lock.
+- This is a code change only; automated validation for the newest mobile commits has not yet been confirmed.
+
+
+## Tested request-generation guard — 2026-12-04
+
+- Added `apps/mobile/src/request-generation.ts` with small monotonic-token helpers to begin, validate and invalidate async screen requests.
+- Added `apps/mobile/src/request-generation.test.ts` covering overlapping requests, focus-loss invalidation and starting a fresh request after invalidation.
+- The vocabulary screen now uses the tested helper for list loads and for ignoring review/archive responses and follow-up statistics that belong to an obsolete screen generation.
+- Commits: `4b42bad177b863eb126deed54646eec2116e2c5a` (helper), `5a51d1bb0607bc5ca71c7d317ae392e9da66b73a` (unit tests), `725217167a834ac883217a9dad3f9bb4c02a1f0a` (screen integration).
+- Automated CI for these newest changes is still unconfirmed; do not mark green until branch-head mobile/API checks complete.
+
+
+## Progress screen stale-response protection — 2026-12-04
+
+- Commit `59cb681c1ecb30fd5b89f2e0d3702c623713c2e3` applies the shared request-generation guard to the learner Progress screen.
+- The diagnostic report and course-progress data load independently, but both are now scoped to the same screen generation. A retry starts a newer generation; leaving the screen invalidates both tasks.
+- Stale success, failure and loading-finally handlers cannot clear newer errors, replace newer report/progress data, or hide a newer loading state.
+- Existing request-generation unit tests cover the shared sequencing/invalidation behavior. CI for this screen integration has not yet been confirmed.
+
+
+## Revision library stale-response protection — 2026-12-04
+
+- Commit `a3ce76ddaf02d3252839d721d3e12d753b932002` applies request-generation guards to the Revision library.
+- Published-catalog loading is scoped to the focused screen. Stale success, failure and final loading updates are ignored after a newer refresh or navigation away.
+- Expanded-lesson history uses its own generation token. Switching lessons, collapsing an expanded lesson, retrying history, or leaving the screen invalidates prior history requests so old attempts cannot appear under a different lesson.
+- Existing request-generation unit tests cover the shared sequencing primitive. CI for this screen integration remains unconfirmed.
+
+
+## Focused revision practice submission protection — 2026-12-04
+
+- Commits `973ad262f37d45b9dd4e94d4702ded3045f349cb`, `589de5c680ed6c15799aea58cfc93abcf4c47e66`, and `69100a50ce0d7dd7ee5e1290f8fbfd84603a4997` harden the focused-practice screen.
+- Lesson and revision-history reads are scoped to the current screen generation; navigating to another lesson/exercise or leaving the screen prevents stale responses from updating visible state.
+- Submission uses a synchronous per-lesson/exercise in-flight key so rapid taps cannot create duplicate revision attempts for the same exercise. A different exercise can proceed independently.
+- Submission feedback and the follow-up history refresh are ignored if the learner has navigated away or the session has changed. Failed submissions retain the learner's answer for retry; editing an answer clears stale feedback.
+- The existing shared request-generation tests cover the sequencing primitive. Automated CI for these latest screen changes is not yet confirmed.
+
+
+## Lesson attempt/history reconciliation — 2026-12-04
+
+- Commits `ed855bc03a937c59c620941340cbf909479b0915` and `17bde971e1fe4a44b6ea5b90560a0521428c60ca` harden the lesson exercise submission lifecycle.
+- A synchronous submission lock now prevents rapid duplicate taps before React has rendered the busy state, and its key includes lesson, exercise and request generation so an obsolete request cannot release a newer session's lock.
+- When the answer submission succeeds but its follow-up attempt-history read fails, the lesson now exposes an explicit history-recovery error. Existing retry-history action reloads all lesson exercise histories; the history error blocks further exercise submissions and lesson completion until the saved state is restored.
+- The local result may display the immediate answer feedback, but cannot bypass the existing history-error gate for completion. The server remains authoritative for saved attempts.
+- Existing lesson sequence and request-generation unit tests cover adjacent pure logic; automated CI for these latest screen changes is not yet confirmed.
+
+## Lesson navigation submission-lock recovery — 2026-12-04
+
+- Reset the lesson exercise's synchronous in-flight submission lock whenever the lesson route/session effect starts. Previously, a submission still pending for a lesson the learner had left could keep the shared lock occupied and temporarily block an exercise in the newly opened lesson.
+- The lock reset is safe because each submission's `finally` handler clears the lock only when its captured lesson/exercise/request-generation key still matches. A delayed response from the old lesson therefore cannot release or overwrite a newer session's lock or UI state.
+- Existing lesson request-generation checks continue to ignore stale response, error and loading updates after navigation. This is a focused lifecycle correction; no server request is cancelled and no attempt data is discarded.
+- Automated validation for this follow-up must be checked against the exact commit SHA before marking it green.
+
+### Focused revision-history recovery — 2026-12-04
+
+- Added an explicit Retry saved history action to the focused-practice screen when a revision attempt was saved successfully but the follow-up history read failed.
+- While history is unresolved, the learner cannot submit another revision answer or change the current answer. This avoids layering new attempts onto a stale visible history; the retry reloads the server-backed attempt list without creating another attempt.
+- The retry is scoped to both the current route generation and action generation, so navigation or a newer action prevents stale history responses/errors/loading state from updating the screen.
+- Automated validation for this change must be checked against the exact implementation commit before calling it verified.
+
+
+## Automation continuation — 2026-12-04 focused revision navigation lock
+
+- Inspected the active repository state and continued the existing draft PR #142 on `foundation/gabroo-vocabulary-review-guidance`; no new PR, merge, or deployment was created.
+- Fixed a focused-practice lifecycle edge case: when a learner navigates away while a revision submission is still in flight, the next route now resets the screen's synchronous submission lock. Each lock key also includes the action-generation token, so a delayed `finally` from an earlier visit to the same lesson/exercise cannot clear a newer visit's lock.
+- Implementation commit: `476ea74fde3ff6bd658e05adcc92976722c96b22`.
+- The preceding branch head `222cce29520b94cd82a449bb1308ce386de9fc14` had a successful GitHub Actions push workflow `47308010510`. No workflow run was yet returned for the new exact head `476ea74fde3ff6bd658e05adcc92976722c96b22`; this change is **not yet CI-verified**.
+- The active PR #142 remains open, draft and unmerged. Physical Android acceptance, educator review of beginner Malayalam content, and explicit provider/voice approval remain outstanding. No paid calls, provider selection, curriculum publication or production changes occurred.
+
+### Single next implementation step
+- Check GitHub Actions for exact head `476ea74fde3ff6bd658e05adcc92976722c96b22`; fix any failure and record the exact run. Then continue with the physical Android acceptance gate rather than adding another disconnected feature.
+
+
+## Automation continuation — 2026-12-04 learner-local vocabulary practice days
+
+- Corrected the learner vocabulary statistics query so distinct practice days are calculated in the learner's saved profile timezone rather than hard-coded UTC. The query resolves the stored timezone through PostgreSQL's `pg_timezone_names` catalogue and safely falls back to UTC if the profile timezone is missing or invalid.
+- Added PostgreSQL integration coverage with two reviews on the same Asia/Kolkata calendar day but on different UTC dates. The fixture uses a prior local date to avoid depending on the test runner's wall-clock hour and remain inside the rolling seven-day window.
+- Implementation commit: `36c0ef91fe44ecc8f109664a83328e2daecef69d`; integration test commits: `386c972d428fab4fd25d8cbd8ad7427635154020`, `5f4e77d5848ffeab6d316c523d5b6535ba10e06c`, `4cfdd9ffdffc9a46effdde2c17e9c5de3b2bacf2`.
+- This is an additive correction to the existing statistics response; review scheduling and learner ratings are unchanged. Exact-head CI must pass before this change is called verified.
+- No merge, deployment, paid provider call, curriculum publication or voice/provider approval was performed.
+
+- Test-fixture refinement: the integration assertion now compares the practice-day count before and after adding its two same-local-day reviews, avoiding interference from other review fixtures in the shared isolated learner scenario.

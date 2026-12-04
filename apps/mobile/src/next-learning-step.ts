@@ -1,0 +1,39 @@
+export type NextLearningStepInput = {
+ dueVocabularyCount: number;
+ nextLesson: { id: string; title: string; kind: "resume" | "next" } | null;
+};
+export type NextLearningStep = {
+ kind: "vocabulary" | "lesson" | "conversation";
+ title: string;
+ description: string;
+ actionLabel: string;
+ href: "/vocabulary" | `/lesson/${string}` | "/gabroo";
+};
+export function getNextLearningStep(input: NextLearningStepInput): NextLearningStep {
+ const dueCount = Math.max(0, Math.floor(input.dueVocabularyCount));
+ if (dueCount > 0) {
+  return {
+   kind: "vocabulary",
+   title: "Give your saved words a quick review",
+   description: `${dueCount} saved ${dueCount === 1 ? "word is" : "words are"} due. A short review helps you revisit them at the right time.`,
+   actionLabel: "Review saved words",
+   href: "/vocabulary"
+  };
+ }
+ if (input.nextLesson) {
+  return {
+   kind: "lesson",
+   title: input.nextLesson.kind === "resume" ? "Pick up your lesson" : "Continue your learning path",
+   description: input.nextLesson.title,
+   actionLabel: input.nextLesson.kind === "resume" ? "Resume lesson" : "Start next lesson",
+   href: `/lesson/${encodeURIComponent(input.nextLesson.id)}`
+  };
+ }
+ return {
+  kind: "conversation",
+  title: "Keep your English moving",
+  description: "No lesson is waiting right now. Have a relaxed speaking practice with Gabroo.",
+  actionLabel: "Talk to Gabroo",
+  href: "/gabroo"
+ };
+}

@@ -1,0 +1,44 @@
+# Stage 1 checkpoint and educator review API
+
+This is a review-gated evidence workflow for the Malayalam-to-English Stage 1 learning path. It does not automatically promote learners or certify proficiency.
+
+## Learner endpoints
+
+All learner endpoints require a verified learner access token.
+
+- `POST /api/v1/stage-one/assessments` creates a Stage 1 `ml_to_en` checkpoint.
+- `GET /api/v1/stage-one/assessments/latest` returns the learner's latest checkpoint and evidence.
+- `POST /api/v1/stage-one/assessments/:assessmentId/evidence` records a pending evidence item. Learners cannot submit scores, reviewer identity, or review status.
+- `POST /api/v1/stage-one/assessments/:assessmentId/submit` requires explicit confidence confirmation and moves the checkpoint to `submitted`.
+
+Listening and guided-conversation evidence cannot be represented by transcript-only text. A referenced speaking session must belong to the same learner. Evidence cannot be added after submission.
+
+## Educator endpoints
+
+Admin-console access uses a separate admin session. The `educator` role must be assigned explicitly; it is not granted to existing administrators by migration 0027.
+
+- `GET /api/v1/admin/educator/stage-one/queue` lists pending evidence for submitted checkpoints.
+- `PATCH /api/v1/admin/educator/stage-one/evidence/:evidenceId` records an integer rubric score from 0 to 4, review status (`approved`, `needs_revision`, or `rejected`), and optional feedback.
+
+A reviewer must hold `educator` or `superadmin`. Educator-only accounts do not gain subscription-administration access. Each evidence review records reviewer identity and timestamp and writes an admin audit event. Evidence can be reviewed only once; a correction workflow requires a separately designed audited amendment path.
+
+## Role provisioning
+
+Migration `0027_educator_review_role.sql` creates the role but does not assign it. After an administrator account has been created and verified through the normal provisioning process, an authorised operator can assign the role explicitly:
+
+```sql
+INSERT INTO admin_account_roles (admin_account_id, admin_role_id)
+SELECT $1, id FROM admin_roles WHERE code = 'educator'
+ON CONFLICT DO NOTHING;
+```
+
+Use the target administrator UUID as the bound parameter. Do not place credentials or personal data in migration files.
+
+## Safety boundaries
+
+- A learner submission is not an educator decision.
+- The review API does not automatically advance a learner's stage.
+- The assessment evaluator remains a decision aid; progression is always `not_made` until a separately authorised educator decision process is implemented.
+- The learner-facing response does not expose answer keys or internal educator notes.
+- Audio is not stored by this assessment evidence workflow; session references and response-mode metadata are stored instead.
+- Stage 1 seed curriculum remains draft until qualified educator review.

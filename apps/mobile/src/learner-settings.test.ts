@@ -7,6 +7,8 @@ import {
   resolveLearningDirection,
   isCourseForLearningDirection,
   filterVocabularyItems,
+  getGabrooCompanionCopy,
+  getGabrooConversationStarterCopy,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -33,6 +35,39 @@ describe("Gabroo speech-rate preference", () => {
   it("falls back to normal speed for non-finite values", () => {
     expect(clampGabrooSpeechRate(Number.NaN)).toBe(1);
     expect(clampGabrooSpeechRate(Number.POSITIVE_INFINITY)).toBe(1);
+  });
+});
+
+describe("Gabroo direction-aware companion copy", () => {
+  it("uses English companion wording for the default English-learning direction", () => {
+    expect(getGabrooCompanionCopy("ml_to_en")).toEqual({
+      subtitle: "Your everyday English companion",
+      unavailableTitle: "Your English companion awaits",
+    });
+  });
+
+  it("uses Malayalam companion wording for the Malayalam-learning direction", () => {
+    expect(getGabrooCompanionCopy("en_to_ml")).toEqual({
+      subtitle: "Your everyday Malayalam companion",
+      unavailableTitle: "Your Malayalam companion awaits",
+    });
+  });
+});
+
+
+describe("Gabroo direction-aware conversation starter", () => {
+  it("guides Malayalam-speaking learners into English practice", () => {
+    expect(getGabrooConversationStarterCopy("ml_to_en")).toEqual({
+      message: "Let's practise English together. Start in Malayalam or English, and I'll help you build a natural English reply.",
+      placeholder: "Write in Malayalam or English…",
+    });
+  });
+
+  it("guides English-speaking learners into Malayalam practice", () => {
+    expect(getGabrooConversationStarterCopy("en_to_ml")).toEqual({
+      message: "Let's practise Malayalam together. Start in English or Malayalam, and I'll help you build a natural Malayalam reply.",
+      placeholder: "Write in English or Malayalam…",
+    });
   });
 });
 

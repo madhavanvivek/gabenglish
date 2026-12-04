@@ -146,10 +146,12 @@ export async function recognizeGabrooAudio(input:{
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
  language:GabrooRecognitionLanguage;
  consentGranted:true;
+ signal?:AbortSignal;
 }):Promise<GabrooRecognitionResponse>{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
  const upload=async(accessToken:string)=>{
-  const result=await FileSystem.uploadAsync(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  const task=FileSystem.createUploadTask(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
    httpMethod:"POST",
    uploadType:FileSystem.FileSystemUploadType.BINARY_CONTENT,
    headers:{
@@ -160,6 +162,20 @@ export async function recognizeGabrooAudio(input:{
     "x-gabroo-language":input.language
    }
   });
+  const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
+  input.signal?.addEventListener("abort",cancel,{once:true});
+  if(input.signal?.aborted){
+   input.signal.removeEventListener("abort",cancel);
+   throw new AuthApiError("Speech recognition was cancelled.");
+  }
+  let result:Awaited<ReturnType<typeof task.uploadAsync>>;
+  try{result=await task.uploadAsync();}
+  catch(error){
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+   throw error;
+  }finally{input.signal?.removeEventListener("abort",cancel);}
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  if(!result)throw new AuthApiError("Speech recognition upload did not complete.");
   let payload:unknown=null;
   try{payload=JSON.parse(result.body) as unknown;}catch{}
   if(result.status<200||result.status>=300){
@@ -173,17 +189,21 @@ export async function recognizeGabrooAudio(input:{
  let access=await SecureStore.getItemAsync(ACCESS_KEY);
  if(!access){await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);}
  if(!access)throw new AuthApiError("Your session has expired. Please sign in again.",401);
+ if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
  try{
   try{return await upload(access);}
   catch(error){
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    if(!(error instanceof AuthApiError)||error.status!==401)throw error;
    await renewSession();
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    const refreshed=await SecureStore.getItemAsync(ACCESS_KEY);
    if(!refreshed)throw new AuthApiError("Your session has expired. Please sign in again.",401);
    return await upload(refreshed);
   }
  }catch(error){
   if(error instanceof AuthApiError)throw error;
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
   throw new AuthApiError("Could not upload the recording. Check your connection and try again.");
  }
 }
@@ -207,6 +227,23 @@ export async function getLearningProgressOverview(){
 }
 
 
+export type PracticeFocusCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";
+export type LearningPracticeFocusSummary={
+ learning_direction:"ml_to_en"|"en_to_ml";
+ summary:{categorized_incorrect_attempts:number;categories:number};
+ categories:Array<{category:PracticeFocusCategory;incorrect_attempts:number;lessons_affected:number;last_attempted_at:string|null;suggested_lesson_id:string|null;suggested_lesson_title:string|null;suggested_exercise_id:string|null}>;
+};
+export async function getLearningPracticeFocusSummary(){
+ return await authorized("/api/v1/progress/practice-focus","GET") as LearningPracticeFocusSummary;
+}
+
+export type LearningRevisionAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:PracticeFocusCategory;attempted_at:string};
+export async function getLearningRevisionAttempts(lessonId:string,exerciseId:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/revision-attempts","GET") as {lesson_id:string;exercise_id:string;learning_direction:"ml_to_en"|"en_to_ml";attempt_mode:"revision";attempts:LearningRevisionAttempt[]};
+}
+export async function submitLearningRevisionAttempt(lessonId:string,exerciseId:string,response:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/revision-attempts","POST",{response}) as {lesson_id:string;exercise_id:string;attempt_mode:"revision";result:{correct:boolean;feedback:string;feedback_category?:PracticeFocusCategory}};
+}
 export type LearnerVocabularyItem={
  id:string;learning_direction:"ml_to_en"|"en_to_ml";source_term:string;target_term:string;example:string|null;
  status?:"active"|"archived";due_at:string;interval_days:number;ease_factor:string|number;
@@ -218,6 +255,22 @@ export async function saveLearnerVocabulary(input:{source_term:string;target_ter
 export async function getDueLearnerVocabulary(limit=20){
  return await authorized("/api/v1/vocabulary/review?limit="+encodeURIComponent(String(limit)),"GET") as {learning_direction:"ml_to_en"|"en_to_ml";items:LearnerVocabularyItem[]};
 }
+
+export type VocabularyReviewPriorityItem={
+ id:string;source_term:string;target_term:string;due_at:string;review_count:number;
+ latest_rating:"again"|"hard"|"good"|"easy"|null;
+ recall_signal:"insufficient_history"|"needs_revisit"|"early_practice"|"effortful_recall"|"recalled_after_interval";
+ priority:1|2|3|4;
+ action:"revisit_with_hint"|"practise_with_context"|"recall_without_hint"|"establish_recall_baseline";
+};
+export async function getPriorityLearnerVocabulary(limit=20){
+ return await authorized("/api/v1/vocabulary/review/priority?limit="+encodeURIComponent(String(limit)),"GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  signal_basis:"learner_self_rating_and_review_timing";
+  items:VocabularyReviewPriorityItem[];
+ };
+}
+
 export type LearnerVocabularyStats={
  active_items:number;due_items:number;reviewed_last_7_days:number;positive_ratings_last_7_days:number;
  again_ratings_last_7_days:number;practice_days_last_7_days:number;
@@ -303,7 +356,7 @@ export async function saveLearningLessonProgress(id:string,progress_percent:numb
 }
 
 
-export type LearningExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;attempted_at:string};
+export type LearningExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
 export async function getLearningExerciseAttempts(lessonId:string,exerciseId:string){
  return await authorized(
   "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts",
@@ -312,5 +365,5 @@ export async function getLearningExerciseAttempts(lessonId:string,exerciseId:str
 }
 
 export async function submitLearningExerciseAttempt(lessonId:string,exerciseId:string,response:string){
- return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts","POST",{response}) as {lesson_id:string;exercise_id:string;result:{correct:boolean;feedback:string}};
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts","POST",{response}) as {lesson_id:string;exercise_id:string;result:{correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"}};
 }

@@ -302,6 +302,2111 @@
         "ml",
         "en"
       ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam, answer alternatives and stage fit is required before publication."
+      },
+      "status": "draft",
+      "id": "grammar.simple-present.negatives",
+      "title": "Say what you do not do",
+      "summary": "Make simple negative sentences about habits using do not and does not.",
+      "skills": [
+        "grammar",
+        "sentence_construction",
+        "speaking"
+      ],
+      "topic_tags": [
+        "simple-present",
+        "negatives",
+        "do-does"
+      ],
+      "learning_objectives": [
+        "Form a negative sentence with do not for I, you, we and they.",
+        "Form a negative sentence with does not for he, she and it.",
+        "Keep the main verb in its base form after do not or does not."
+      ],
+      "prerequisites": [
+        "grammar.simple-present.daily-routines"
+      ],
+      "body": {
+        "teaching_goal": "Help learners say what they do not usually do without adding an incorrect verb ending.",
+        "explanation_en": "Use do not (don't) with I, you, we and they. Use does not (doesn't) with he, she and it. After don't or doesn't, use the base verb: She doesn't drive, not She doesn't drives.",
+        "explanation_ml": "I, you, we, they എന്നിവയ്ക്കൊപ്പം do not (don't) ഉപയോഗിക്കാം. He, she, it എന്നിവയ്ക്കൊപ്പം does not (doesn't) ഉപയോഗിക്കാം. ഇവയ്ക്ക് ശേഷം പ്രധാന verb-ന്റെ base form ആണ് വരുന്നത്: She doesn't drive എന്നാണ് ശരി.",
+        "examples": [
+          {
+            "en": "I don't drink coffee.",
+            "ml": "ഞാൻ കാപ്പി കുടിക്കാറില്ല."
+          },
+          {
+            "en": "We don't work on Sundays.",
+            "ml": "ഞങ്ങൾ ഞായറാഴ്ചകളിൽ ജോലി ചെയ്യാറില്ല."
+          },
+          {
+            "en": "He doesn't drive.",
+            "ml": "അവൻ വാഹനം ഓടിക്കാറില്ല."
+          },
+          {
+            "en": "She doesn't live here.",
+            "ml": "അവൾ ഇവിടെ താമസിക്കുന്നില്ല."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "They ____ eat meat. (negative)",
+            "answers": [
+              "don't",
+              "do not"
+            ],
+            "hint": "Use the negative form for they.",
+            "feedback": "They don't eat meat."
+          },
+          {
+            "prompt": "She doesn't ____ tea. (drink / drinks)",
+            "answers": [
+              "drink"
+            ],
+            "hint": "After doesn't, use the base verb.",
+            "feedback": "She doesn't drink tea."
+          }
+        ],
+        "independent_prompt": "Tell Gabroo two things you don't usually do. You may choose simple, everyday examples.",
+        "completion_criteria": [
+          "Uses don't with a suitable subject.",
+          "Uses doesn't with he, she or it.",
+          "Keeps the verb in its base form after doesn't."
+        ]
+      },
+      "accepted_alternatives": [
+        "do not",
+        "don't",
+        "does not",
+        "doesn't"
+      ],
+      "common_errors": [
+        "Adding -s after doesn't (She doesn't likes); model She doesn't like.",
+        "Using doesn't with I or they; model I don't and They don't.",
+        "Clarify whether the learner means a regular habit or a temporary situation."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam, answer alternatives and stage fit is required before publication."
+      },
+      "status": "draft",
+      "id": "grammar.have-has.possession",
+      "title": "Talk about what you have",
+      "summary": "Use have and has to describe possessions, family and familiar things.",
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "sentence_construction",
+        "speaking"
+      ],
+      "topic_tags": [
+        "have-has",
+        "possession",
+        "family",
+        "descriptions"
+      ],
+      "learning_objectives": [
+        "Use have with I, you, we and they.",
+        "Use has with he, she and it.",
+        "Make a short sentence about a possession or familiar relationship."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity"
+      ],
+      "body": {
+        "teaching_goal": "Teach a frequent everyday pattern for talking about possessions and relationships.",
+        "explanation_en": "Use have with I, you, we and they. Use has with he, she and it. Have can describe possessions, family relationships and features: I have a sister; She has a blue bag.",
+        "explanation_ml": "I, you, we, they എന്നിവയ്ക്കൊപ്പം have ഉപയോഗിക്കുന്നു. He, she, it എന്നിവയ്ക്കൊപ്പം has ഉപയോഗിക്കുന്നു. കൈവശമുള്ള വസ്തുക്കൾ, കുടുംബബന്ധങ്ങൾ, ചില പ്രത്യേകതകൾ എന്നിവ പറയാൻ ഈ pattern ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "I have a brother.",
+            "ml": "എനിക്ക് ഒരു സഹോദരനുണ്ട്."
+          },
+          {
+            "en": "She has a new phone.",
+            "ml": "അവൾക്ക് പുതിയ ഫോൺ ഉണ്ട്."
+          },
+          {
+            "en": "We have two classes today.",
+            "ml": "ഇന്ന് ഞങ്ങൾക്ക് രണ്ട് ക്ലാസുകളുണ്ട്."
+          },
+          {
+            "en": "He has a small car.",
+            "ml": "അവന് ചെറിയൊരു കാറുണ്ട്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "My friends ____ a football.",
+            "answers": [
+              "have"
+            ],
+            "hint": "Friends means they.",
+            "feedback": "My friends have a football."
+          },
+          {
+            "prompt": "Anu ____ a younger sister.",
+            "answers": [
+              "has"
+            ],
+            "hint": "Use the form for one person: she.",
+            "feedback": "Anu has a younger sister."
+          }
+        ],
+        "independent_prompt": "Make two sentences: one with I have and one with he or she has. You can invent the details.",
+        "completion_criteria": [
+          "Chooses have for I, we, you and they.",
+          "Chooses has for he, she and it.",
+          "Produces one meaningful possession sentence."
+        ]
+      },
+      "accepted_alternatives": [
+        "I have ...",
+        "I've got ...",
+        "She has ...",
+        "She's got ..."
+      ],
+      "common_errors": [
+        "Using have with he or she in a simple present statement; model She has.",
+        "Using has with I; model I have.",
+        "Explain that have can describe relationships and experiences, not only ownership."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam, answer alternatives and stage fit is required before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.prepositions.place.basic",
+      "title": "Describe where things are",
+      "summary": "Use in, on and under to describe the location of familiar objects.",
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "speaking",
+        "listening"
+      ],
+      "topic_tags": [
+        "prepositions",
+        "in-on-under",
+        "location",
+        "objects"
+      ],
+      "learning_objectives": [
+        "Use in for something inside a space or container.",
+        "Use on for something resting on a surface.",
+        "Use under for something below another object."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity"
+      ],
+      "body": {
+        "teaching_goal": "Build useful location language through objects learners can see around them.",
+        "explanation_en": "Use in when something is inside a space or container, on when it rests on a surface, and under when it is below something. The best preposition depends on the physical relationship, not a word-for-word translation.",
+        "explanation_ml": "ഒരു വസ്തു മറ്റൊന്നിന്റെ ഉള്ളിലാണെങ്കിൽ in, ഒരു ഉപരിതലത്തിൽ വെച്ചിരിക്കുകയാണെങ്കിൽ on, മറ്റൊന്നിന്റെ താഴെയാണെങ്കിൽ under ഉപയോഗിക്കാം. വസ്തുക്കൾ തമ്മിലുള്ള സ്ഥാനം ശ്രദ്ധിച്ചാണ് preposition തിരഞ്ഞെടുക്കേണ്ടത്.",
+        "examples": [
+          {
+            "en": "The keys are in the bag.",
+            "ml": "താക്കോലുകൾ ബാഗിനുള്ളിലാണ്."
+          },
+          {
+            "en": "The cup is on the table.",
+            "ml": "കപ്പ് മേശപ്പുറത്താണ്."
+          },
+          {
+            "en": "The shoes are under the bed.",
+            "ml": "ചെരുപ്പുകൾ കട്ടിലിന്റെ അടിയിലാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "The book is ____ the table. (surface)",
+            "answers": [
+              "on"
+            ],
+            "hint": "The book is resting on top of the table.",
+            "feedback": "The book is on the table."
+          },
+          {
+            "prompt": "The phone is ____ my bag. (inside)",
+            "answers": [
+              "in"
+            ],
+            "hint": "It is inside the bag.",
+            "feedback": "The phone is in my bag."
+          }
+        ],
+        "independent_prompt": "Look around or imagine a room. Describe three objects using in, on or under.",
+        "completion_criteria": [
+          "Chooses in for an inside location.",
+          "Chooses on for a surface.",
+          "Chooses under for a lower position."
+        ]
+      },
+      "accepted_alternatives": [
+        "in the bag",
+        "on the table",
+        "under the bed"
+      ],
+      "common_errors": [
+        "Using in for every location; contrast inside a bag with on a table.",
+        "Confusing next to, under and below; demonstrate the physical relationship with an object.",
+        "Avoid mechanical word-for-word translation of Malayalam location markers."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam, answer alternatives and stage fit is required before publication."
+      },
+      "status": "draft",
+      "id": "grammar.plural-nouns.everyday",
+      "title": "Talk about one thing and many things",
+      "summary": "Make common nouns plural and use them in simple everyday sentences.",
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "plural-nouns",
+        "countable-nouns",
+        "everyday-objects"
+      ],
+      "learning_objectives": [
+        "Add -s to form many common regular plurals.",
+        "Recognise common -es and irregular plural forms.",
+        "Use a plural noun with a matching verb in a simple sentence."
+      ],
+      "prerequisites": [
+        "grammar.articles.a-an",
+        "grammar.be-verb.identity"
+      ],
+      "body": {
+        "teaching_goal": "Help learners describe more than one familiar object and avoid common singular/plural mismatches.",
+        "explanation_en": "Many nouns add -s: book/books. Nouns ending in sounds such as s, sh, ch or x often add -es: bus/buses, box/boxes. Some common nouns change differently: child/children, person/people. Use are with plural subjects in simple be sentences.",
+        "explanation_ml": "പല noun-കൾക്കും അവസാനം -s ചേർത്താൽ plural ആകും: book/books. ചില വാക്കുകൾക്ക് -es ചേർക്കും: bus/buses. ചിലത് വ്യത്യസ്തമായി മാറും: child/children. ഒന്നിലധികം ആളുകളെയോ വസ്തുക്കളെയോ കുറിച്ച് പറയുമ്പോൾ plural form ശ്രദ്ധിക്കുക.",
+        "examples": [
+          {
+            "en": "I have two books.",
+            "ml": "എനിക്ക് രണ്ട് പുസ്തകങ്ങളുണ്ട്."
+          },
+          {
+            "en": "The buses are late.",
+            "ml": "ബസുകൾ വൈകിയാണ്."
+          },
+          {
+            "en": "The children are happy.",
+            "ml": "കുട്ടികൾ സന്തോഷത്തിലാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "One box, two ____.",
+            "answers": [
+              "boxes"
+            ],
+            "hint": "Words ending in x usually add -es.",
+            "feedback": "Two boxes."
+          },
+          {
+            "prompt": "The children ____ ready.",
+            "answers": [
+              "are"
+            ],
+            "hint": "Children is plural.",
+            "feedback": "The children are ready."
+          }
+        ],
+        "independent_prompt": "Name five things you can see. Make at least two of the nouns plural in sentences.",
+        "completion_criteria": [
+          "Forms common -s plurals.",
+          "Recognises at least one -es or irregular plural.",
+          "Uses a plural noun with are correctly in a sentence."
+        ]
+      },
+      "accepted_alternatives": [
+        "books",
+        "buses",
+        "boxes",
+        "children",
+        "people"
+      ],
+      "common_errors": [
+        "Adding only -s to every noun (childs); teach high-frequency irregular forms as vocabulary.",
+        "Using is with a plural subject (The books is); model The books are.",
+        "Using a/an directly before a plural noun; contrast a book with two books."
+      ]
+    },
+    {
+      "id": "conversation.ask-for-repetition",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask someone to repeat or speak slowly",
+      "summary": "Use simple polite phrases when you do not understand what someone says.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "listening",
+        "conversation",
+        "speaking"
+      ],
+      "topic_tags": [
+        "clarification",
+        "listening-strategies",
+        "politeness"
+      ],
+      "learning_objectives": [
+        "Ask someone to repeat a sentence politely.",
+        "Ask someone to speak more slowly.",
+        "Check the meaning of an unfamiliar word."
+      ],
+      "prerequisites": [
+        "conversation.greetings.polite-openings",
+        "conversation.simple-requests.can"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Give beginners safe language to keep a conversation going when they miss something.",
+        "explanation_en": "You do not need to pretend you understood. Say Could you repeat that, please? to hear it again. Say Could you speak more slowly, please? when the speed is difficult. Ask What does ... mean? about a word or phrase.",
+        "explanation_ml": "മനസ്സിലായില്ലെങ്കിൽ മനസ്സിലായെന്ന് നടിക്കേണ്ടതില്ല. വീണ്ടും കേൾക്കാൻ Could you repeat that, please? എന്ന് ചോദിക്കാം. പതുക്കെ സംസാരിക്കാൻ Could you speak more slowly, please? ഉപയോഗിക്കാം. ഒരു വാക്കിന്റെ അർത്ഥം അറിയാൻ What does ... mean? എന്ന് ചോദിക്കാം.",
+        "examples": [
+          {
+            "en": "Sorry, could you repeat that, please?",
+            "ml": "ക്ഷമിക്കണം, അത് ഒന്ന് ആവർത്തിക്കാമോ?"
+          },
+          {
+            "en": "Could you speak more slowly, please?",
+            "ml": "ദയവായി കുറച്ച് പതുക്കെ സംസാരിക്കാമോ?"
+          },
+          {
+            "en": "What does appointment mean?",
+            "ml": "Appointment എന്നതിന്റെ അർത്ഥം എന്താണ്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "You did not hear the last sentence. Ask the speaker to say it again.",
+            "answers": [
+              "Could you repeat that, please?",
+              "Can you repeat that, please?",
+              "Please say that again."
+            ],
+            "hint": "Begin with Could you ...?",
+            "feedback": "Could you repeat that, please?"
+          },
+          {
+            "prompt": "The speaker is talking too fast. Ask them to slow down.",
+            "answers": [
+              "Could you speak more slowly, please?",
+              "Can you speak slowly, please?",
+              "Please speak more slowly."
+            ],
+            "hint": "Use the phrase speak more slowly.",
+            "feedback": "Could you speak more slowly, please?"
+          }
+        ],
+        "roleplay": {
+          "setting": "You are speaking to a receptionist about an appointment.",
+          "gabroo_role": "A polite receptionist who gives one piece of information at a time.",
+          "learner_goal": "Ask for repetition once and confirm the key detail.",
+          "opening_line": "Your appointment is at half past two tomorrow.",
+          "follow_up_prompts": [
+            "Would you like me to repeat the time?",
+            "Can you tell me what time you understood?"
+          ]
+        },
+        "independent_prompt": "Ask Gabroo to repeat one sentence, then say the information back in your own words.",
+        "completion_criteria": [
+          "Uses a polite repetition request.",
+          "Uses a slow-down request or asks about a word meaning.",
+          "Confirms one detail rather than silently guessing."
+        ]
+      },
+      "accepted_alternatives": [
+        "Could you repeat that, please?",
+        "Can you say that again?",
+        "Could you speak more slowly?",
+        "What does ... mean?"
+      ],
+      "common_errors": [
+        "Saying only What? in a formal interaction; model a polite full request.",
+        "Using repeat me instead of repeat that or say that again; model the natural object phrase.",
+        "Avoid apologising repeatedly; one brief Sorry or Excuse me is enough."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam and answer alternatives is required before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English naturalness, Kerala Malayalam wording, examples and stage fit before publication."
+      },
+      "status": "draft",
+      "id": "grammar.there-is-there-are",
+      "title": "Say what is in a place",
+      "summary": "Use there is and there are to describe things in a room, home or familiar place.",
+      "skills": [
+        "grammar",
+        "speaking",
+        "sentence_construction",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "there-is",
+        "there-are",
+        "describing-places",
+        "singular-plural"
+      ],
+      "learning_objectives": [
+        "Choose there is for one item and there are for more than one item.",
+        "Describe at least three things in a familiar room.",
+        "Ask and answer a simple question about what is in a place."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity",
+        "grammar.plural-nouns.everyday",
+        "vocabulary.prepositions.place.basic"
+      ],
+      "body": {
+        "teaching_goal": "Help the learner describe the presence and location of familiar things using natural short sentences.",
+        "explanation_en": "Use there is before one thing: There is a chair. Use there are before two or more things: There are two chairs. In questions, say Is there...? or Are there...? Use a/an with one singular countable item when needed.",
+        "explanation_ml": "ഒരു സ്ഥലത്ത് എന്തെങ്കിലും ഉണ്ടെന്ന് പറയാൻ there is / there are ഉപയോഗിക്കാം. ഒരു വസ്തുവാണെങ്കിൽ there is; ഒന്നിലധികമാണെങ്കിൽ there are. ചോദിക്കുമ്പോൾ Is there...? / Are there...? എന്ന രൂപം ഉപയോഗിക്കുക.",
+        "patterns": [
+          {
+            "pattern": "There is + one thing",
+            "example": "There is a table."
+          },
+          {
+            "pattern": "There are + plural noun",
+            "example": "There are three cups."
+          },
+          {
+            "pattern": "Is there + one thing?",
+            "example": "Is there a bathroom?"
+          },
+          {
+            "pattern": "Are there + plural noun?",
+            "example": "Are there any shops nearby?"
+          }
+        ],
+        "examples": [
+          {
+            "en": "There is a fan in my room.",
+            "ml": "എന്റെ മുറിയിൽ ഒരു ഫാൻ ഉണ്ട്."
+          },
+          {
+            "en": "There are two windows.",
+            "ml": "രണ്ട് ജനലുകൾ ഉണ്ട്."
+          },
+          {
+            "en": "Is there a bus stop near here?",
+            "ml": "ഇവിടെ അടുത്ത് ബസ് സ്റ്റോപ്പ് ഉണ്ടോ?"
+          },
+          {
+            "en": "Are there any chairs?",
+            "ml": "കസേരകൾ ഉണ്ടോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "There ____ a phone on the table.",
+            "answers": [
+              "is"
+            ],
+            "hint": "Phone is one item.",
+            "feedback": "There is a phone on the table."
+          },
+          {
+            "prompt": "There ____ four people in the room.",
+            "answers": [
+              "are"
+            ],
+            "hint": "Four people means more than one.",
+            "feedback": "There are four people in the room."
+          },
+          {
+            "prompt": "____ there a bank near here?",
+            "answers": [
+              "Is"
+            ],
+            "hint": "Ask about one bank.",
+            "feedback": "Is there a bank near here?"
+          },
+          {
+            "prompt": "____ there any buses now?",
+            "answers": [
+              "Are"
+            ],
+            "hint": "Buses is plural.",
+            "feedback": "Are there any buses now?"
+          }
+        ],
+        "speaking_prompt": "Describe your room or workplace. Say what is there and how many items you can see.",
+        "roleplay": {
+          "setting": "You are telling a friend about a new room.",
+          "gabroo_role": "Ask the learner what the room contains.",
+          "learner_goal": "Use there is for one item and there are for plural items.",
+          "opening_line": "What's in your room?",
+          "follow_up_prompts": [
+            "Is there a desk?",
+            "Are there any books?",
+            "How many windows are there?"
+          ]
+        },
+        "completion_criteria": [
+          "Uses there is and there are accurately in four short examples.",
+          "Describes a familiar place with at least three complete sentences."
+        ]
+      },
+      "accepted_alternatives": [
+        "There is a chair.",
+        "There's a chair.",
+        "There are two chairs.",
+        "There're two chairs."
+      ],
+      "common_errors": [
+        "Using there is with a plural noun (There is two chairs); model There are two chairs.",
+        "Using there are with one singular item (There are a table); model There is a table.",
+        "Confusing there is with their is; explain that there introduces existence or location, while their shows possession."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English naturalness, Kerala Malayalam wording, examples and stage fit before publication."
+      },
+      "status": "draft",
+      "id": "conversation.shopping-prices.basic",
+      "title": "Ask prices and buy everyday items",
+      "summary": "Practise asking how much something costs and responding politely in a simple shop conversation.",
+      "skills": [
+        "conversation",
+        "speaking",
+        "listening",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "shopping",
+        "prices",
+        "money",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask how much a familiar item costs.",
+        "Understand and say a simple price in rupees.",
+        "Complete a short shop exchange using please and thank you."
+      ],
+      "prerequisites": [
+        "conversation.simple-requests.can",
+        "grammar.be-verb.questions",
+        "grammar.plural-nouns.everyday"
+      ],
+      "body": {
+        "teaching_goal": "Give learners practical language for buying an everyday item without translating word for word from Malayalam.",
+        "explanation_en": "Use How much is this? for one item and How much are these? for more than one item. A shopkeeper may say It's 50 rupees or They're 100 rupees. You can say I'll take it, please, or That's all, thank you.",
+        "explanation_ml": "വില ചോദിക്കാൻ How much is this? എന്ന് പറയാം. ഒന്നിലധികം വസ്തുക്കളാണെങ്കിൽ How much are these? ഉപയോഗിക്കുക. വില കേട്ട ശേഷം I'll take it, please എന്ന് പറഞ്ഞ് വാങ്ങാം.",
+        "key_phrases": [
+          {
+            "en": "How much is this?",
+            "ml": "ഇതിന് എത്രയാണ്?"
+          },
+          {
+            "en": "How much are these?",
+            "ml": "ഇവയ്ക്ക് എത്രയാണ്?"
+          },
+          {
+            "en": "It's 50 rupees.",
+            "ml": "ഇതിന് 50 രൂപയാണ്."
+          },
+          {
+            "en": "I'll take it, please.",
+            "ml": "ഇത് തരൂ, ദയവായി."
+          },
+          {
+            "en": "Do you have a smaller one?",
+            "ml": "ഇതിലും ചെറിയത് ഉണ്ടോ?"
+          },
+          {
+            "en": "That's all, thank you.",
+            "ml": "അത്ര മതി, നന്ദി."
+          }
+        ],
+        "examples": [
+          {
+            "en": "How much is this notebook?",
+            "ml": "ഈ നോട്ട്ബുക്കിന് എത്രയാണ്?"
+          },
+          {
+            "en": "It's 40 rupees.",
+            "ml": "40 രൂപയാണ്."
+          },
+          {
+            "en": "How much are these bananas?",
+            "ml": "ഈ വാഴപ്പഴങ്ങൾക്ക് എത്രയാണ്?"
+          },
+          {
+            "en": "They're 60 rupees a dozen.",
+            "ml": "ഒരു ഡസന് 60 രൂപയാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "How much ____ this pen?",
+            "answers": [
+              "is"
+            ],
+            "hint": "Pen is one item.",
+            "feedback": "How much is this pen?"
+          },
+          {
+            "prompt": "How much ____ these apples?",
+            "answers": [
+              "are"
+            ],
+            "hint": "Apples is plural.",
+            "feedback": "How much are these apples?"
+          },
+          {
+            "prompt": "Shopkeeper: It's 80 rupees. You want to buy it: 'I'll ____ it, please.'",
+            "answers": [
+              "take"
+            ],
+            "hint": "Use the phrase for choosing to buy.",
+            "feedback": "I'll take it, please."
+          }
+        ],
+        "roleplay": {
+          "setting": "You are buying a notebook and a bottle of water at a local shop.",
+          "gabroo_role": "Friendly shopkeeper. Give clear prices and wait for each learner response.",
+          "learner_goal": "Ask the price of two items, choose one and close politely.",
+          "opening_line": "Hello! What would you like?",
+          "follow_up_prompts": [
+            "Ask me the price of the notebook.",
+            "I say: It's 50 rupees. What will you say?",
+            "Would you like anything else?"
+          ]
+        },
+        "independent_prompt": "Imagine you are buying fruit. Ask the price of one item and two items, then say what you would like to buy.",
+        "completion_criteria": [
+          "Asks a correct price question for one item and plural items.",
+          "Responds to a spoken or written price with a polite buying phrase."
+        ]
+      },
+      "accepted_alternatives": [
+        "How much is this?",
+        "What's the price of this?",
+        "How much does this cost?",
+        "I'll take it, please.",
+        "I would like this, please."
+      ],
+      "common_errors": [
+        "Saying How much this is?; model How much is this?",
+        "Using is with plural items (How much is these?); model How much are these?",
+        "Saying Give me this in a blunt way; offer I'll take it, please as a polite everyday option."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; verify English naturalness, Kerala Malayalam wording, examples and stage fit before publication."
+      },
+      "status": "draft",
+      "id": "conversation.time-and-appointments.basic",
+      "title": "Talk about time and simple appointments",
+      "summary": "Ask and answer what time something starts and make a simple appointment.",
+      "skills": [
+        "conversation",
+        "speaking",
+        "listening",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "time",
+        "appointments",
+        "daily-life",
+        "scheduling"
+      ],
+      "learning_objectives": [
+        "Ask what time an event or activity starts.",
+        "Give a simple clock time using at.",
+        "Suggest and confirm a basic meeting time."
+      ],
+      "prerequisites": [
+        "grammar.simple-present.daily-routines",
+        "grammar.be-verb.questions",
+        "conversation.ask-for-repetition"
+      ],
+      "body": {
+        "teaching_goal": "Help learners coordinate a simple meeting or appointment with clear time expressions.",
+        "explanation_en": "Ask What time does it start? or What time is the appointment? Use at before a clock time: at 9 o'clock, at 2:30, at noon. To suggest a time, say Can we meet at 5? Confirm with Yes, that works for me.",
+        "explanation_ml": "സമയം ചോദിക്കാൻ What time...? ഉപയോഗിക്കാം. കൃത്യമായ clock time-ന് മുമ്പ് സാധാരണ at വരും: at 9 o'clock, at 2:30. സമയം നിർദ്ദേശിക്കാൻ Can we meet at 5? എന്ന് ചോദിക്കാം.",
+        "key_phrases": [
+          {
+            "en": "What time does it start?",
+            "ml": "അത് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?"
+          },
+          {
+            "en": "The meeting is at 10.",
+            "ml": "മീറ്റിംഗ് 10 മണിക്കാണ്."
+          },
+          {
+            "en": "Can we meet at 5?",
+            "ml": "നമുക്ക് 5 മണിക്ക് കാണാമോ?"
+          },
+          {
+            "en": "Yes, that works for me.",
+            "ml": "അതെ, എനിക്ക് ആ സമയം ശരിയാണ്."
+          },
+          {
+            "en": "Sorry, I'm not free then.",
+            "ml": "ക്ഷമിക്കണം, അപ്പോൾ എനിക്ക് ഒഴിവില്ല."
+          },
+          {
+            "en": "Can we meet later?",
+            "ml": "നമുക്ക് പിന്നീട് കാണാമോ?"
+          }
+        ],
+        "examples": [
+          {
+            "en": "What time is your appointment?",
+            "ml": "നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് എത്ര മണിക്കാണ്?"
+          },
+          {
+            "en": "It's at 11:30.",
+            "ml": "11:30-നാണ്."
+          },
+          {
+            "en": "Can we meet at 6 this evening?",
+            "ml": "ഇന്ന് വൈകുന്നേരം 6 മണിക്ക് കാണാമോ?"
+          },
+          {
+            "en": "Yes, that works for me.",
+            "ml": "അതെ, എനിക്ക് ആ സമയം ശരിയാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "The class starts ____ 9 o'clock.",
+            "answers": [
+              "at"
+            ],
+            "hint": "Use at before an exact clock time.",
+            "feedback": "The class starts at 9 o'clock."
+          },
+          {
+            "prompt": "What time ____ the bus leave?",
+            "answers": [
+              "does"
+            ],
+            "hint": "Use does with the subject the bus.",
+            "feedback": "What time does the bus leave?"
+          },
+          {
+            "prompt": "Complete the suggestion: Can we ____ at 4?",
+            "answers": [
+              "meet"
+            ],
+            "hint": "Use the verb for seeing someone at an agreed time.",
+            "feedback": "Can we meet at 4?"
+          }
+        ],
+        "roleplay": {
+          "setting": "You are arranging a short meeting with a friend.",
+          "gabroo_role": "A friend with a busy schedule.",
+          "learner_goal": "Ask about availability, suggest a time and confirm or suggest another time.",
+          "opening_line": "When shall we meet?",
+          "follow_up_prompts": [
+            "Ask what time I am free.",
+            "I say: I'm free at 4. Confirm or suggest another time.",
+            "Ask whether we can meet tomorrow morning."
+          ]
+        },
+        "independent_prompt": "Say when one activity starts today and suggest a time to meet a friend.",
+        "completion_criteria": [
+          "Asks one natural question about an event time.",
+          "Uses at correctly with two clock times.",
+          "Completes a short time-arrangement exchange."
+        ]
+      },
+      "accepted_alternatives": [
+        "What time does it start?",
+        "When does it start?",
+        "Can we meet at five?",
+        "Could we meet at five?",
+        "That works for me.",
+        "That time is fine for me."
+      ],
+      "common_errors": [
+        "Leaving out at before a clock time (The meeting is 10); model The meeting is at 10.",
+        "Using What time it starts?; model What time does it start?",
+        "Treating 5 o'clock and 5 minutes as the same; use a simple clock visual or spoken contrast when teaching."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary-led instructional draft. Verify Malayalam usage, regional alternatives, pronunciation guidance and English naturalness before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.home-and-household.essentials",
+      "title": "Name everyday things at home",
+      "summary": "Learn useful English words for rooms, furniture and common household objects.",
+      "skills": [
+        "vocabulary",
+        "pronunciation",
+        "speaking",
+        "listening"
+      ],
+      "topic_tags": [
+        "home",
+        "household-objects",
+        "rooms",
+        "essential-vocabulary"
+      ],
+      "learning_objectives": [
+        "Recognise and say at least ten common household words in English.",
+        "Connect each target word with its Malayalam meaning and a simple pronunciation cue.",
+        "Use at least five household words in short original sentences."
+      ],
+      "prerequisites": [
+        "vocabulary.prepositions.place.basic",
+        "grammar.articles.a-an"
+      ],
+      "body": {
+        "teaching_goal": "Build a small, immediately useful home vocabulary set and move learners from recognition to spoken use.",
+        "teaching_note_ml": "ഓരോ വാക്കും ആദ്യം കേൾക്കുക, പിന്നെ അർത്ഥം മനസ്സിലാക്കുക, തുടർന്ന് ശബ്ദത്തോടെ പറയുക. മലയാളത്തിലെ ഉച്ചാരണസൂചനകൾ ഏകദേശ സഹായം മാത്രമാണ്; ശരിയായ ഇംഗ്ലീഷ് ശബ്ദം audio ഉപയോഗിച്ച് പരിശോധിക്കണം.",
+        "vocabulary": [
+          {
+            "en": "door",
+            "ml": "വാതിൽ",
+            "pronunciation_hint_ml": "ഡോർ",
+            "example": "Please close the door.",
+            "example_ml": "ദയവായി വാതിൽ അടയ്ക്കൂ.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "window",
+            "ml": "ജനൽ",
+            "pronunciation_hint_ml": "വിൻഡോ",
+            "example": "Open the window, please.",
+            "example_ml": "ദയവായി ജനൽ തുറക്കൂ.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "chair",
+            "ml": "കസേര",
+            "pronunciation_hint_ml": "ചെയർ",
+            "example": "This chair is comfortable.",
+            "example_ml": "ഈ കസേര സുഖകരമാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "table",
+            "ml": "മേശ",
+            "pronunciation_hint_ml": "ടേബിൾ",
+            "example": "The keys are on the table.",
+            "example_ml": "താക്കോൽ മേശപ്പുറത്താണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "bed",
+            "ml": "കിടക്ക",
+            "pronunciation_hint_ml": "ബെഡ്",
+            "example": "The bag is under the bed.",
+            "example_ml": "ബാഗ് കിടക്കയുടെ അടിയിലാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "kitchen",
+            "ml": "അടുക്കള",
+            "pronunciation_hint_ml": "കിച്ചൻ",
+            "example": "My mother is in the kitchen.",
+            "example_ml": "എന്റെ അമ്മ അടുക്കളയിലാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "bathroom",
+            "ml": "കുളിമുറി",
+            "pronunciation_hint_ml": "ബാത്ത്റൂം",
+            "example": "The bathroom is upstairs.",
+            "example_ml": "കുളിമുറി മുകളിലത്തെ നിലയിലാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "key",
+            "ml": "താക്കോൽ",
+            "pronunciation_hint_ml": "കീ",
+            "example": "I can't find my key.",
+            "example_ml": "എന്റെ താക്കോൽ കണ്ടെത്താനാകുന്നില്ല.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "light",
+            "ml": "വിളക്ക് / ലൈറ്റ്",
+            "pronunciation_hint_ml": "ലൈറ്റ്",
+            "example": "Please turn on the light.",
+            "example_ml": "ദയവായി ലൈറ്റ് ഓൺ ചെയ്യൂ.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "fan",
+            "ml": "ഫാൻ",
+            "pronunciation_hint_ml": "ഫാൻ",
+            "example": "The fan is on.",
+            "example_ml": "ഫാൻ പ്രവർത്തിക്കുന്നുണ്ട്.",
+            "part_of_speech": "noun"
+          }
+        ],
+        "word_use_notes": [
+          "Use a/an with one singular countable object: a chair, a window, a key.",
+          "Use the when the listener knows which object you mean: Close the door.",
+          "Use on for a surface and under for a lower position: on the table, under the bed."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "You sit on a ____.",
+            "answers": [
+              "chair"
+            ],
+            "hint": "It is furniture with a seat.",
+            "feedback": "You sit on a chair."
+          },
+          {
+            "prompt": "You cook in the ____.",
+            "answers": [
+              "kitchen"
+            ],
+            "hint": "It is the room where you prepare food.",
+            "feedback": "You cook in the kitchen."
+          },
+          {
+            "prompt": "The keys are ____ the table. (on the surface)",
+            "answers": [
+              "on"
+            ],
+            "hint": "Choose the preposition for a surface.",
+            "feedback": "The keys are on the table."
+          }
+        ],
+        "speaking_prompt": "Look around your home. Name five things you can see and make one sentence about where each thing is.",
+        "retrieval_prompt": "Without looking at the list, say the English words for: വാതിൽ, ജനൽ, കസേര, അടുക്കള, താക്കോൽ.",
+        "gabroo_coaching": [
+          "Ask the learner to say each word before showing its spelling, when audio is available.",
+          "If pronunciation is unclear, model the word slowly once, then at natural speed; do not equate Malayalam transliteration with exact English pronunciation.",
+          "Ask for a personal sentence using the word instead of asking the learner to memorise a long list."
+        ]
+      },
+      "accepted_alternatives": [
+        "light",
+        "lamp"
+      ],
+      "common_errors": [
+        "Learners may use room names and objects interchangeably; distinguish kitchen/bathroom (rooms) from chair/table (objects).",
+        "Do not teach Malayalam-script pronunciation hints as exact phonetic transcriptions; they are approximate prompts only."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary-led instructional draft. Verify Malayalam usage, regional alternatives, pronunciation guidance and English naturalness before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.food-and-drink.essentials",
+      "title": "Talk about everyday food and drinks",
+      "summary": "Learn familiar food and drink words and use them to say what you like, want or need.",
+      "skills": [
+        "vocabulary",
+        "pronunciation",
+        "speaking",
+        "conversation"
+      ],
+      "topic_tags": [
+        "food",
+        "drinks",
+        "meals",
+        "essential-vocabulary"
+      ],
+      "learning_objectives": [
+        "Recognise and say common food and drink words used in everyday situations.",
+        "Use I like, I want and I need with familiar food vocabulary.",
+        "Ask politely for a simple food or drink item."
+      ],
+      "prerequisites": [
+        "conversation.simple-requests.can",
+        "grammar.have-has.possession"
+      ],
+      "body": {
+        "teaching_goal": "Give learners practical vocabulary for meals, ordering and everyday conversation.",
+        "teaching_note_ml": "ഭക്ഷണവുമായി ബന്ധപ്പെട്ട വാക്കുകൾ സ്വന്തം ദിവസേനയുള്ള സാഹചര്യങ്ങളുമായി ബന്ധിപ്പിച്ച് പഠിക്കുക. I like എന്നത് ഇഷ്ടമാണ്; I want എന്നത് വേണം; I need എന്നത് ആവശ്യമുണ്ട്.",
+        "vocabulary": [
+          {
+            "en": "rice",
+            "ml": "ചോറ് / അരി",
+            "pronunciation_hint_ml": "റൈസ്",
+            "example": "I eat rice for lunch.",
+            "example_ml": "ഞാൻ ഉച്ചഭക്ഷണത്തിന് ചോറ് കഴിക്കുന്നു."
+          },
+          {
+            "en": "bread",
+            "ml": "ബ്രെഡ്",
+            "pronunciation_hint_ml": "ബ്രെഡ്",
+            "example": "I would like some bread.",
+            "example_ml": "എനിക്ക് കുറച്ച് ബ്രെഡ് വേണം."
+          },
+          {
+            "en": "egg",
+            "ml": "മുട്ട",
+            "pronunciation_hint_ml": "എഗ്",
+            "example": "I eat an egg for breakfast.",
+            "example_ml": "ഞാൻ പ്രഭാതഭക്ഷണത്തിന് ഒരു മുട്ട കഴിക്കുന്നു."
+          },
+          {
+            "en": "fish",
+            "ml": "മീൻ",
+            "pronunciation_hint_ml": "ഫിഷ്",
+            "example": "We cook fish at home.",
+            "example_ml": "ഞങ്ങൾ വീട്ടിൽ മീൻ പാകം ചെയ്യുന്നു."
+          },
+          {
+            "en": "vegetables",
+            "ml": "പച്ചക്കറികൾ",
+            "pronunciation_hint_ml": "വെജിറ്റബിൾസ്",
+            "example": "I need some vegetables.",
+            "example_ml": "എനിക്ക് കുറച്ച് പച്ചക്കറികൾ വേണം."
+          },
+          {
+            "en": "fruit",
+            "ml": "പഴം / പഴവർഗം",
+            "pronunciation_hint_ml": "ഫ്രൂട്ട്",
+            "example": "Fruit is good for a snack.",
+            "example_ml": "ലഘുഭക്ഷണത്തിന് പഴം നല്ലതാണ്."
+          },
+          {
+            "en": "water",
+            "ml": "വെള്ളം",
+            "pronunciation_hint_ml": "വാട്ടർ",
+            "example": "Can I have some water, please?",
+            "example_ml": "ദയവായി കുറച്ച് വെള്ളം തരാമോ?"
+          },
+          {
+            "en": "tea",
+            "ml": "ചായ",
+            "pronunciation_hint_ml": "റ്റീ",
+            "example": "Would you like some tea?",
+            "example_ml": "നിങ്ങൾക്ക് ചായ വേണോ?"
+          },
+          {
+            "en": "milk",
+            "ml": "പാൽ",
+            "pronunciation_hint_ml": "മിൽക്ക്",
+            "example": "The child drinks milk.",
+            "example_ml": "കുട്ടി പാൽ കുടിക്കുന്നു."
+          },
+          {
+            "en": "breakfast",
+            "ml": "പ്രഭാതഭക്ഷണം",
+            "pronunciation_hint_ml": "ബ്രെക്ഫസ്റ്റ്",
+            "example": "I have breakfast at eight.",
+            "example_ml": "ഞാൻ എട്ട് മണിക്ക് പ്രഭാതഭക്ഷണം കഴിക്കുന്നു."
+          }
+        ],
+        "word_use_notes": [
+          "Use eat with meals and solid food: eat rice, eat an egg.",
+          "Use drink with liquids: drink water, drink milk.",
+          "Use some naturally for an unspecified amount: some water, some vegetables.",
+          "Rice can mean uncooked അരി or cooked ചോറ് depending on context; show the sentence context rather than giving only one fixed Malayalam equivalent."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "I am thirsty. Can I have some ____?",
+            "answers": [
+              "water"
+            ],
+            "hint": "Choose a drink.",
+            "feedback": "Can I have some water, please?"
+          },
+          {
+            "prompt": "I usually ____ breakfast at 8.",
+            "answers": [
+              "have",
+              "eat"
+            ],
+            "hint": "Both verbs can be used naturally with breakfast.",
+            "feedback": "I usually have breakfast at 8."
+          },
+          {
+            "prompt": "I need some ____. They are carrots and beans.",
+            "answers": [
+              "vegetables"
+            ],
+            "hint": "This is the general word for carrots and beans.",
+            "feedback": "I need some vegetables."
+          }
+        ],
+        "roleplay": {
+          "setting": "You are ordering a simple snack at a small café.",
+          "gabroo_role": "A polite café server.",
+          "learner_goal": "Ask for a drink and one food item politely.",
+          "opening_line": "Hello! What would you like?",
+          "follow_up_prompts": [
+            "Ask for a cup of tea.",
+            "Tell me what food you would like.",
+            "Ask for some water, please."
+          ]
+        },
+        "speaking_prompt": "Tell Gabroo three foods you like and one drink you usually have. Use I like and I usually have.",
+        "retrieval_prompt": "Say the English words for: ചോറ്, മുട്ട, മീൻ, വെള്ളം, ചായ, പാൽ."
+      },
+      "accepted_alternatives": [
+        "I would like some water.",
+        "Can I have some water, please?",
+        "I'd like tea, please."
+      ],
+      "common_errors": [
+        "Using drink for solid food (drink rice); model eat rice.",
+        "Assuming rice always means cooked ചോറ്; explain the context-dependent meaning.",
+        "Omitting some in a polite request can sound abrupt in some contexts; model Can I have some water, please?."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary-led instructional draft. Verify Malayalam usage, regional alternatives, pronunciation guidance and English naturalness before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.family-and-work.essentials",
+      "title": "Talk about family and work",
+      "summary": "Learn common words for family members, jobs and everyday work situations.",
+      "skills": [
+        "vocabulary",
+        "speaking",
+        "pronunciation",
+        "conversation"
+      ],
+      "topic_tags": [
+        "family",
+        "jobs",
+        "work",
+        "essential-vocabulary"
+      ],
+      "learning_objectives": [
+        "Name common family relationships and familiar occupations in English.",
+        "Introduce a family member using he is or she is.",
+        "Say what you do for work using a simple sentence."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity",
+        "sentence-patterns.live-and-work",
+        "grammar.have-has.possession"
+      ],
+      "body": {
+        "teaching_goal": "Help learners talk about people close to them and explain their work in simple English.",
+        "teaching_note_ml": "ബന്ധങ്ങൾക്കും ജോലികൾക്കും ഉപയോഗിക്കുന്ന വാക്കുകൾ പഠിക്കുമ്പോൾ he/she, my, a/an എന്നിവയും ചേർത്ത് ചെറിയ വാക്യങ്ങൾ നിർമ്മിക്കുക.",
+        "vocabulary": [
+          {
+            "en": "mother",
+            "ml": "അമ്മ",
+            "pronunciation_hint_ml": "മദർ",
+            "example": "My mother is a teacher.",
+            "example_ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
+          },
+          {
+            "en": "father",
+            "ml": "അച്ഛൻ",
+            "pronunciation_hint_ml": "ഫാദർ",
+            "example": "My father works in a shop.",
+            "example_ml": "എന്റെ അച്ഛൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "sister",
+            "ml": "സഹോദരി",
+            "pronunciation_hint_ml": "സിസ്റ്റർ",
+            "example": "I have one sister.",
+            "example_ml": "എനിക്ക് ഒരു സഹോദരിയുണ്ട്."
+          },
+          {
+            "en": "brother",
+            "ml": "സഹോദരൻ",
+            "pronunciation_hint_ml": "ബ്രദർ",
+            "example": "My brother lives in Kochi.",
+            "example_ml": "എന്റെ സഹോദരൻ കൊച്ചിയിൽ താമസിക്കുന്നു."
+          },
+          {
+            "en": "friend",
+            "ml": "സുഹൃത്ത്",
+            "pronunciation_hint_ml": "ഫ്രെൻഡ്",
+            "example": "She is my friend.",
+            "example_ml": "അവൾ എന്റെ സുഹൃത്താണ്."
+          },
+          {
+            "en": "teacher",
+            "ml": "അധ്യാപകൻ / അധ്യാപിക",
+            "pronunciation_hint_ml": "ടീച്ചർ",
+            "example": "He is a teacher.",
+            "example_ml": "അദ്ദേഹം ഒരു അധ്യാപകനാണ്."
+          },
+          {
+            "en": "doctor",
+            "ml": "ഡോക്ടർ",
+            "pronunciation_hint_ml": "ഡോക്ടർ",
+            "example": "My sister is a doctor.",
+            "example_ml": "എന്റെ സഹോദരി ഒരു ഡോക്ടറാണ്."
+          },
+          {
+            "en": "driver",
+            "ml": "ഡ്രൈവർ",
+            "pronunciation_hint_ml": "ഡ്രൈവർ",
+            "example": "He is a bus driver.",
+            "example_ml": "അദ്ദേഹം ഒരു ബസ് ഡ്രൈവറാണ്."
+          },
+          {
+            "en": "shopkeeper",
+            "ml": "കടക്കാരൻ / കടയുടമ",
+            "pronunciation_hint_ml": "ഷോപ്പ്കീപ്പർ",
+            "example": "The shopkeeper is helpful.",
+            "example_ml": "കടക്കാരൻ സഹായകനാണ്."
+          },
+          {
+            "en": "office",
+            "ml": "ഓഫീസ്",
+            "pronunciation_hint_ml": "ഓഫീസ്",
+            "example": "I work in an office.",
+            "example_ml": "ഞാൻ ഒരു ഓഫീസിൽ ജോലി ചെയ്യുന്നു."
+          }
+        ],
+        "word_use_notes": [
+          "Use my before a family relationship when talking about your own family: my mother, my brother.",
+          "Use a/an before a singular job: a teacher, a doctor, an engineer.",
+          "Use work as a verb: I work in an office. Use job as a noun: I have a new job."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "My ____ is a doctor. She is my mother's daughter.",
+            "answers": [
+              "sister"
+            ],
+            "hint": "She is your female sibling.",
+            "feedback": "My sister is a doctor."
+          },
+          {
+            "prompt": "He is ____ teacher.",
+            "answers": [
+              "a"
+            ],
+            "hint": "Teacher begins with a consonant sound.",
+            "feedback": "He is a teacher."
+          },
+          {
+            "prompt": "I ____ in an office.",
+            "answers": [
+              "work"
+            ],
+            "hint": "Use the verb for having a job or doing your job.",
+            "feedback": "I work in an office."
+          }
+        ],
+        "speaking_prompt": "Introduce one family member and say what they do. Then say one sentence about your own work or studies.",
+        "independent_prompt": "Make four sentences: two about family members, one about a friend's job and one about your work or studies.",
+        "retrieval_prompt": "Without looking, name four family words and four job/work words in English."
+      },
+      "accepted_alternatives": [
+        "I work in an office.",
+        "I work at an office.",
+        "I am a teacher.",
+        "I'm a teacher."
+      ],
+      "common_errors": [
+        "Using job and work as if they are always interchangeable; show I have a job and I work every day.",
+        "Forgetting a/an before a singular occupation (She is teacher); model She is a teacher.",
+        "Avoid assigning a gender to an occupation; examples with he/she are illustrative, not job rules."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English pronunciation educator",
+          "Fluent Kerala Malayalam editor",
+          "Listening-content reviewer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original draft. IPA and pronunciation targets must be checked by an English phonetics educator; Malayalam cues are approximate only. Record and review audio before release."
+      },
+      "status": "draft",
+      "id": "pronunciation.final-consonant-sounds",
+      "title": "Hear and pronounce the ends of English words",
+      "summary": "Practise clearly hearing and saying final consonant sounds so important word endings are not lost.",
+      "skills": [
+        "pronunciation",
+        "listening",
+        "speaking"
+      ],
+      "topic_tags": [
+        "pronunciation",
+        "final-consonants",
+        "word-clarity",
+        "beginner-sounds"
+      ],
+      "learning_objectives": [
+        "Notice the final consonant in common one-syllable English words.",
+        "Produce final sounds clearly without adding an extra vowel after the word.",
+        "Distinguish selected word pairs where the final sound changes meaning."
+      ],
+      "prerequisites": [
+        "vocabulary.home-and-household.essentials",
+        "vocabulary.food-and-drink.essentials"
+      ],
+      "body": {
+        "teaching_goal": "Build awareness of final consonants in high-frequency words. The learner should listen, notice the final sound, then practise in short meaningful phrases.",
+        "explanation_ml": "ചില ഇംഗ്ലീഷ് വാക്കുകളുടെ അവസാനം വരുന്ന ശബ്ദം വ്യക്തമായി കേൾക്കുകയും പറയുകയും വേണം. ഉദാഹരണത്തിന് cap എന്ന വാക്കിന്റെ അവസാനം /p/ ശബ്ദമുണ്ട്. അതിന് ശേഷം അധികമായി ഒരു സ്വരം ചേർക്കേണ്ടതില്ല. മലയാളം ലിപിയിലെ സൂചനകൾ ഏകദേശമാണ്; ശരിയായ ശബ്ദം audio മാതൃകയിലൂടെ കേട്ട് പരിശീലിക്കുക.",
+        "explanation_en": "Many English words end with a consonant sound. Keep that final sound audible. Do not automatically add an extra vowel after it. For example, say book with a clear /k/ ending, not book-uh.",
+        "sound_targets": [
+          {
+            "word": "cap",
+            "ipa": "/kæp/",
+            "focus": "final /p/",
+            "approx_ml": "ക്യാപ്",
+            "contrast": "cab /kæb/",
+            "meaning_ml": "തൊപ്പി"
+          },
+          {
+            "word": "bed",
+            "ipa": "/bed/",
+            "focus": "final /d/",
+            "approx_ml": "ബെഡ്",
+            "contrast": "bet /bet/",
+            "meaning_ml": "കിടക്ക"
+          },
+          {
+            "word": "back",
+            "ipa": "/bæk/",
+            "focus": "final /k/",
+            "approx_ml": "ബാക്ക്",
+            "contrast": "bag /bæɡ/",
+            "meaning_ml": "പുറംഭാഗം / ബാഗ് എന്നതിൽ നിന്ന് വ്യത്യസ്തം"
+          },
+          {
+            "word": "rice",
+            "ipa": "/raɪs/",
+            "focus": "final /s/",
+            "approx_ml": "റൈസ്",
+            "contrast": "rise /raɪz/",
+            "meaning_ml": "അരി / ചോറ്"
+          },
+          {
+            "word": "leaf",
+            "ipa": "/liːf/",
+            "focus": "final /f/",
+            "approx_ml": "ലീഫ്",
+            "contrast": "leave /liːv/",
+            "meaning_ml": "ഇല"
+          },
+          {
+            "word": "bus",
+            "ipa": "/bʌs/",
+            "focus": "final /s/",
+            "approx_ml": "ബസ്",
+            "contrast": "buzz /bʌz/",
+            "meaning_ml": "ബസ്"
+          }
+        ],
+        "practice_sequence": [
+          "Listen to the whole word at natural speed.",
+          "Listen again and identify the final sound.",
+          "Say the word slowly, keeping the final consonant.",
+          "Say it again in a short phrase: a red cap, the big bed, the bus stop.",
+          "Record your voice and compare it with the reference audio when audio becomes available."
+        ],
+        "minimal_pair_listening": [
+          {
+            "a": "cap",
+            "b": "cab",
+            "question": "Which word ends with /p/?",
+            "answer": "cap"
+          },
+          {
+            "a": "rice",
+            "b": "rise",
+            "question": "Which word ends with /s/?",
+            "answer": "rice"
+          },
+          {
+            "a": "leaf",
+            "b": "leave",
+            "question": "Which word ends with /f/?",
+            "answer": "leaf"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Choose the word ending with /p/: cap or cab.",
+            "answers": [
+              "cap"
+            ],
+            "hint": "The final sound is unvoiced; feel the small burst of air.",
+            "feedback": "Cap ends with /p/. Cab ends with /b/."
+          },
+          {
+            "prompt": "Choose the word ending with /s/: rice or rise.",
+            "answers": [
+              "rice"
+            ],
+            "hint": "Listen for the unvoiced /s/ rather than the voiced /z/.",
+            "feedback": "Rice ends with /s/. Rise ends with /z/."
+          },
+          {
+            "prompt": "Say the phrase without adding an extra vowel: 'the bus'.",
+            "answers": [
+              "the bus"
+            ],
+            "hint": "Keep the /s/ at the end of bus.",
+            "feedback": "Good. Keep the final /s/ audible."
+          }
+        ],
+        "audio_recording_script": {
+          "instruction": "Record each item twice: first slowly and then at natural conversational speed. Keep a short pause between minimal-pair items.",
+          "items": [
+            "cap — cab",
+            "bed — bet",
+            "back — bag",
+            "rice — rise",
+            "leaf — leave",
+            "bus — buzz",
+            "a red cap",
+            "the big bed",
+            "Wait for the bus."
+          ],
+          "voice_direction": "Clear, friendly Indian English model voice; natural pace; no exaggerated accent imitation."
+        },
+        "speaking_prompt": "Choose five words from the lesson and use each in a short sentence. Say each sentence twice, paying attention to the final sound.",
+        "completion_criteria": [
+          "Correctly identifies the target final sound in at least four of five listening prompts.",
+          "Produces the final consonant clearly in at least four recorded or teacher-observed words.",
+          "Does not add an extra vowel after the target word in the practised examples."
+        ]
+      },
+      "accepted_alternatives": [
+        "A learner may have a regional accent while still producing a clear final consonant; assess intelligibility rather than accent imitation."
+      ],
+      "common_errors": [
+        "Adding an extra vowel after a final consonant; practise ending the airflow cleanly without inserting another syllable.",
+        "Confusing voiced and unvoiced final pairs such as /s/ and /z/; use listening contrast before asking for production.",
+        "Treating Malayalam-script pronunciation hints as exact; use IPA and reviewed audio as the pronunciation reference."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English pronunciation educator",
+          "Fluent Kerala Malayalam editor",
+          "Listening-content reviewer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original draft. IPA and pronunciation targets must be checked by an English phonetics educator; Malayalam cues are approximate only. Record and review audio before release."
+      },
+      "status": "draft",
+      "id": "pronunciation.word-stress.everyday",
+      "title": "Find the strong syllable in everyday words",
+      "summary": "Hear which syllable is prominent in common English words and practise natural word rhythm.",
+      "skills": [
+        "pronunciation",
+        "listening",
+        "speaking"
+      ],
+      "topic_tags": [
+        "word-stress",
+        "syllables",
+        "rhythm",
+        "pronunciation"
+      ],
+      "learning_objectives": [
+        "Identify the number of syllables in familiar English words.",
+        "Notice the stressed syllable in selected everyday words.",
+        "Say common two- and three-syllable words with clear, natural stress."
+      ],
+      "prerequisites": [
+        "vocabulary.family-and-work.essentials",
+        "vocabulary.food-and-drink.essentials"
+      ],
+      "body": {
+        "teaching_goal": "Introduce word stress as a listening and speaking skill, not as a spelling rule.",
+        "explanation_ml": "ഒരു വാക്കിൽ ഒന്നിലധികം syllable (ശബ്ദഘടകം) ഉണ്ടാകാം. അതിൽ ഒരു ഭാഗം കൂടുതൽ വ്യക്തമായി കേൾക്കാം; അതാണ് പ്രധാന stress. ഉദാഹരണത്തിന് TA-ble, WIN-dow. വലിയ ശബ്ദത്തിൽ മാത്രം പറയുക എന്നല്ല; ആ syllable അല്പം കൂടുതൽ വ്യക്തവും സ്വാഭാവികവുമാകുന്നു.",
+        "explanation_en": "In many English words, one syllable is more prominent. This is word stress. The stressed syllable may sound clearer, longer or stronger. Learn stress by listening to a reliable model; spelling alone does not tell you every stress pattern.",
+        "stress_targets": [
+          {
+            "word": "TA-ble",
+            "ipa": "/ˈteɪ.bəl/",
+            "syllables": 2,
+            "stress_position": 1,
+            "meaning_ml": "മേശ"
+          },
+          {
+            "word": "WIN-dow",
+            "ipa": "/ˈwɪn.doʊ/",
+            "syllables": 2,
+            "stress_position": 1,
+            "meaning_ml": "ജനൽ"
+          },
+          {
+            "word": "KIT-chen",
+            "ipa": "/ˈkɪtʃ.ən/",
+            "syllables": 2,
+            "stress_position": 1,
+            "meaning_ml": "അടുക്കള"
+          },
+          {
+            "word": "ba-NA-na",
+            "ipa": "/bəˈnɑː.nə/",
+            "syllables": 3,
+            "stress_position": 2,
+            "meaning_ml": "വാഴപ്പഴം"
+          },
+          {
+            "word": "to-MOR-row",
+            "ipa": "/təˈmɒr.oʊ/",
+            "syllables": 3,
+            "stress_position": 2,
+            "meaning_ml": "നാളെ"
+          },
+          {
+            "word": "a-POIN-ment",
+            "ipa": "/əˈpɔɪnt.mənt/",
+            "syllables": 3,
+            "stress_position": 2,
+            "meaning_ml": "അപ്പോയിന്റ്മെന്റ്"
+          }
+        ],
+        "practice_sequence": [
+          "Listen to the word without looking at the stress marks.",
+          "Tap once for each syllable you hear.",
+          "Tap more clearly on the stressed syllable.",
+          "Repeat the word in a short phrase.",
+          "Listen again at natural speed and avoid separating every syllable unnaturally."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Which syllable is stressed in TABLE: first or second?",
+            "answers": [
+              "first",
+              "1"
+            ],
+            "hint": "Listen for TA-ble.",
+            "feedback": "The first syllable is stressed: TA-ble."
+          },
+          {
+            "prompt": "How many syllables do you hear in banana?",
+            "answers": [
+              "3",
+              "three"
+            ],
+            "hint": "Listen for ba-NA-na.",
+            "feedback": "Banana has three syllables; the second is stressed."
+          },
+          {
+            "prompt": "Which syllable is stressed in tomorrow?",
+            "answers": [
+              "second",
+              "2"
+            ],
+            "hint": "Listen for tə-MOR-row.",
+            "feedback": "The second syllable is stressed."
+          }
+        ],
+        "audio_recording_script": {
+          "instruction": "Record each word once at natural speed, then a second time with a gentle pause between syllables for teaching. Finish with the natural-speed word again.",
+          "items": [
+            "table",
+            "window",
+            "kitchen",
+            "banana",
+            "tomorrow",
+            "appointment",
+            "The table is near the window.",
+            "My appointment is tomorrow."
+          ],
+          "voice_direction": "Natural, clear Indian English; demonstrate stress without shouting or robotic syllable separation."
+        },
+        "speaking_prompt": "Say the six target words, then use three of them in complete sentences.",
+        "completion_criteria": [
+          "Counts syllables correctly in at least five of six words.",
+          "Identifies the stressed syllable in at least five of six words.",
+          "Repeats three target words with intelligible, natural stress."
+        ]
+      },
+      "accepted_alternatives": [
+        "Regional pronunciation differences are acceptable when the word remains intelligible and the target stress pattern is recognisable."
+      ],
+      "common_errors": [
+        "Giving every syllable equal prominence; use listening and gentle tapping to notice the main beat.",
+        "Shouting the stressed syllable; teach prominence through clarity and natural rhythm, not excessive volume.",
+        "Applying one stress rule to every English word; stress patterns must be learned from examples and audio."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English pronunciation educator",
+          "Fluent Kerala Malayalam editor",
+          "Listening-content reviewer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original draft. IPA and pronunciation targets must be checked by an English phonetics educator; Malayalam cues are approximate only. Record and review audio before release."
+      },
+      "status": "draft",
+      "id": "listening.shop-and-cafe.short-dialogues",
+      "title": "Listen to a short shop conversation",
+      "summary": "Understand a short everyday shop or café exchange and identify the item, price and customer response.",
+      "skills": [
+        "listening",
+        "vocabulary",
+        "conversation",
+        "speaking"
+      ],
+      "topic_tags": [
+        "listening",
+        "shopping",
+        "cafe",
+        "comprehension",
+        "audio-script"
+      ],
+      "learning_objectives": [
+        "Identify the item requested in a short spoken exchange.",
+        "Recognise a price and a polite buying response.",
+        "Answer simple comprehension questions after listening without reading the transcript first."
+      ],
+      "prerequisites": [
+        "conversation.shopping-prices.basic",
+        "vocabulary.food-and-drink.essentials",
+        "conversation.ask-for-repetition"
+      ],
+      "body": {
+        "teaching_goal": "Develop confidence understanding a short, predictable real-life exchange before asking learners to respond.",
+        "explanation_ml": "ആദ്യം transcript നോക്കാതെ സംഭാഷണം കേൾക്കുക. ആരാണ് സംസാരിക്കുന്നത്, എന്താണ് വാങ്ങുന്നത്, വില എത്രയാണ് എന്നിങ്ങനെ പ്രധാന വിവരങ്ങൾ കണ്ടെത്തുക. രണ്ടാം തവണ കേൾക്കുമ്പോൾ മാത്രം transcript ഉപയോഗിച്ച് പരിശോധിക്കുക.",
+        "explanation_en": "Listen for the main meaning first. You do not need to understand every word. Identify who is speaking, what the customer wants and how much it costs. Then listen again for details.",
+        "listening_scripts": [
+          {
+            "id": "cafe-water-tea",
+            "title": "At a café",
+            "setting": "A customer orders tea and water.",
+            "transcript": [
+              {
+                "speaker": "Server",
+                "text": "Good morning. What would you like?"
+              },
+              {
+                "speaker": "Customer",
+                "text": "A cup of tea, please."
+              },
+              {
+                "speaker": "Server",
+                "text": "Of course. Would you like some water?"
+              },
+              {
+                "speaker": "Customer",
+                "text": "Yes, please. How much is the tea?"
+              },
+              {
+                "speaker": "Server",
+                "text": "It's 20 rupees."
+              },
+              {
+                "speaker": "Customer",
+                "text": "Here you are. Thank you."
+              }
+            ],
+            "comprehension": [
+              {
+                "question": "What does the customer order?",
+                "answers": [
+                  "tea",
+                  "a cup of tea"
+                ],
+                "answer": "A cup of tea.",
+                "feedback": "The customer asks for a cup of tea."
+              },
+              {
+                "question": "How much is the tea?",
+                "answers": [
+                  "20 rupees",
+                  "twenty rupees",
+                  "20"
+                ],
+                "answer": "20 rupees.",
+                "feedback": "The server says it is 20 rupees."
+              },
+              {
+                "question": "Does the customer ask for water?",
+                "answers": [
+                  "yes"
+                ],
+                "answer": "Yes.",
+                "feedback": "The server offers water and the customer says yes."
+              }
+            ]
+          },
+          {
+            "id": "shop-notebook",
+            "title": "Buying a notebook",
+            "setting": "A customer asks for a notebook in a shop.",
+            "transcript": [
+              {
+                "speaker": "Shopkeeper",
+                "text": "Hello. Can I help you?"
+              },
+              {
+                "speaker": "Customer",
+                "text": "Yes. Do you have a notebook?"
+              },
+              {
+                "speaker": "Shopkeeper",
+                "text": "Yes. Here you are."
+              },
+              {
+                "speaker": "Customer",
+                "text": "How much is this?"
+              },
+              {
+                "speaker": "Shopkeeper",
+                "text": "It's 50 rupees."
+              },
+              {
+                "speaker": "Customer",
+                "text": "I'll take it, please."
+              }
+            ],
+            "comprehension": [
+              {
+                "question": "What does the customer want?",
+                "answers": [
+                  "a notebook",
+                  "notebook"
+                ],
+                "answer": "A notebook.",
+                "feedback": "The customer asks for a notebook."
+              },
+              {
+                "question": "What is the price?",
+                "answers": [
+                  "50 rupees",
+                  "fifty rupees",
+                  "50"
+                ],
+                "answer": "50 rupees.",
+                "feedback": "The shopkeeper says 50 rupees."
+              },
+              {
+                "question": "Does the customer buy it?",
+                "answers": [
+                  "yes"
+                ],
+                "answer": "Yes.",
+                "feedback": "I'll take it, please means the customer chooses to buy it."
+              }
+            ]
+          }
+        ],
+        "listening_method": [
+          "First listen: do not show the written dialogue. Ask the learner to identify the setting and main item.",
+          "Second listen: ask for the price and one detail.",
+          "Third listen: show the transcript and let the learner match sound to words.",
+          "Shadowing: play one line, pause, and invite the learner to repeat it.",
+          "Roleplay: swap roles and change the item or price."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "In the café dialogue, what drink does the customer order?",
+            "answers": [
+              "tea",
+              "a cup of tea"
+            ],
+            "hint": "Listen to the customer's first request.",
+            "feedback": "The customer orders a cup of tea."
+          },
+          {
+            "prompt": "In the notebook dialogue, how much is the notebook?",
+            "answers": [
+              "50",
+              "50 rupees",
+              "fifty rupees"
+            ],
+            "hint": "Listen to the shopkeeper's price.",
+            "feedback": "It costs 50 rupees."
+          },
+          {
+            "prompt": "Which phrase politely confirms a purchase?",
+            "answers": [
+              "I'll take it, please",
+              "i will take it please"
+            ],
+            "hint": "It comes after the shopkeeper gives the price.",
+            "feedback": "I'll take it, please."
+          }
+        ],
+        "audio_recording_script": {
+          "instruction": "Record each dialogue as a two-speaker conversation. Keep the speech clear and natural, with a short pause between turns. Produce a slow learner version and a natural-speed version.",
+          "voice_direction": "Friendly, everyday Indian English voices; avoid exaggerated accents. Do not add background music or sound effects that obscure speech.",
+          "recording_status": "script_only_audio_not_recorded"
+        },
+        "speaking_prompt": "Choose one dialogue. Repeat the customer lines, then perform the whole exchange with Gabroo or a partner.",
+        "completion_criteria": [
+          "Answers at least five of six comprehension questions across the two dialogues.",
+          "Identifies the requested item and price in each dialogue.",
+          "Repeats or roleplays at least three appropriate customer lines."
+        ]
+      },
+      "accepted_alternatives": [
+        "A cup of tea.",
+        "Some tea.",
+        "The customer buys a notebook.",
+        "It costs fifty rupees."
+      ],
+      "common_errors": [
+        "Showing the transcript before the first listen; preserve a transcript-hidden first attempt to practise real listening.",
+        "Penalising a learner for missing an unimportant word; score the target meaning and details.",
+        "Treating written scripts as completed audio; audio recording and human review are separate release requirements."
+      ]
     }
   ]
 }
