@@ -29,14 +29,32 @@ function hasPositiveCount(value:number|undefined):boolean {
  return typeof value === "number" && Number.isFinite(value) && value > 0;
 }
 
-/** Stable local-calendar rotation: the same learner sees one predictable prompt each day. */
+/** Resolve the calendar date in the learner's saved timezone, falling back safely to device-local time. */
+function getCalendarDayNumber(date:Date,timeZone?:string):number {
+ if(!Number.isFinite(date.getTime()))return 0;
+ if(timeZone){
+  try{
+   const parts=new Intl.DateTimeFormat("en-US",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+   const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+   const year=Number(values.year),month=Number(values.month),day=Number(values.day);
+   if(Number.isInteger(year)&&Number.isInteger(month)&&Number.isInteger(day)&&month>=1&&month<=12&&day>=1&&day<=31){
+    return Math.floor(Date.UTC(year,month-1,day)/86_400_000);
+   }
+  }catch{
+   // Invalid or unsupported saved timezone: preserve the previous device-local fallback.
+  }
+ }
+ return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86_400_000);
+}
+
+/** Stable learner-calendar rotation: the same learner sees one predictable prompt each day. */
 export function getDailySpeakingPrompt(
  direction:GabenglishLearningDirection,
  date:Date = new Date(),
- context:DailySpeakingContext = {}
+ context:DailySpeakingContext = {},
+ timeZone?:string
 ):DailySpeakingPrompt {
- const timestamp=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
- const dayNumber=Number.isFinite(timestamp)?Math.floor(timestamp/86_400_000):0;
+ const dayNumber=getCalendarDayNumber(date,timeZone);
  const list=promptsByDirection[direction];
  const daily=list[((dayNumber%list.length)+list.length)%list.length];
  if(hasPositiveCount(context.dueVocabularyCount)){
