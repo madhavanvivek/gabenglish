@@ -83,10 +83,14 @@ export async function readPendingGabrooMessage(key:string):Promise<PendingGabroo
  }catch{return null;}
 }
 
-export async function clearPendingGabrooMessage(key:string){
+export async function clearPendingGabrooMessage(key:string,expectedRequestId?:string){
  const raw=await SecureStore.getItemAsync(key);
  let parsed:unknown=null;
  if(raw){try{parsed=JSON.parse(raw) as unknown;}catch{/* remove malformed manifest below */}}
+ if(expectedRequestId){
+  const storedRequestId=isManifest(parsed)||isPendingMessage(parsed)?parsed.requestId:null;
+  if(storedRequestId!==expectedRequestId)return;
+ }
  await SecureStore.deleteItemAsync(key);
  if(isManifest(parsed)){
   await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,parsed.requestId,index)).catch(()=>undefined)));
