@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabularyTimeline } from "./vocabulary-timeline";
+import { buildVocabularyTimeline, buildVocabularyTransferReport } from "./vocabulary-timeline";
 
 const at = new Date("2026-12-04T12:00:00.000Z");
 const event = {
@@ -67,5 +67,63 @@ describe("buildVocabularyTimeline", () => {
     expect(result).toHaveLength(50);
     expect(result[0]?.id).toBe("self_rating:event-0");
     expect(result[49]?.id).toBe("self_rating:event-49");
+  });
+});
+
+
+describe("buildVocabularyTransferReport", () => {
+  const feedback = {
+    created_at: new Date("2026-12-04T12:00:00.000Z"),
+    meaning_fit: "appropriate" as const,
+    grammar: "needs_work" as const,
+    context_naturalness: "appropriate" as const,
+    feedback: "Try the past tense in this sentence.",
+  };
+
+  it("identifies a recurring coaching focus only across distinct conversations", () => {
+    const report = buildVocabularyTransferReport([
+      { ...feedback, conversation_id: "conversation-1" },
+      { ...feedback, conversation_id: "conversation-1" },
+      { ...feedback, conversation_id: "conversation-2" },
+    ]);
+    expect(report.feedback_events).toBe(3);
+    expect(report.distinct_conversations).toBe(2);
+    expect(report.dimensions.grammar.needs_work_events).toBe(3);
+    expect(report.dimensions.grammar.conversations_with_needs_work).toBe(2);
+    expect(report.dimensions.grammar.recurring_focus).toBe(true);
+    expect(report.dimensions.meaning_fit.recurring_focus).toBe(false);
+    expect(report.source).toBe("gabroo_model_generated_not_independently_verified");
+  });
+
+  it("does not call a single-conversation issue recurring", () => {
+    const report = buildVocabularyTransferReport([
+      { ...feedback, conversation_id: "conversation-1" },
+      { ...feedback, conversation_id: "conversation-1" },
+    ]);
+    expect(report.distinct_conversations).toBe(1);
+    expect(report.dimensions.grammar.recurring_focus).toBe(false);
+  });
+
+  it("keeps an empty report explicitly insufficient rather than implying a skill judgement", () => {
+    const report = buildVocabularyTransferReport([]);
+    expect(report.status).toBe("insufficient_feedback");
+    expect(report.feedback_events).toBe(0);
+    expect(report.distinct_conversations).toBe(0);
+    expect(report.dimensions.grammar.recurring_focus).toBe(false);
+    expect(report.recent_notes).toEqual([]);
+  });
+
+  it("keeps unclear model feedback separate from appropriate and needs-work events", () => {
+    const report = buildVocabularyTransferReport([{
+      ...feedback,
+      conversation_id: "conversation-1",
+      meaning_fit: "unclear",
+    }]);
+    expect(report.dimensions.meaning_fit).toMatchObject({
+      appropriate_events: 0,
+      needs_work_events: 0,
+      unclear_events: 1,
+      recurring_focus: false,
+    });
   });
 });
