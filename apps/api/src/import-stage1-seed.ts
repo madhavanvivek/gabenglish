@@ -4,10 +4,12 @@ import pg from "pg";
 import {stageOneSeedSchema,mapStageOneSeedItem,canonicalJson} from "./stage-one-seed.js";
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
 
+const databaseUrl=process.env.DATABASE_URL;
+if(!databaseUrl)throw new Error("DATABASE_URL is required. Point it at a disposable development database; this importer never selects a production target automatically.");
 const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
 const raw=JSON.parse(await readFile(seedPath,"utf8"));
 const seed=stageOneSeedSchema.parse(raw);
-const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000});
+const pool=new pg.Pool({connectionString:databaseUrl,max:1,connectionTimeoutMillis:5000});
 let imported=0;
 try{
  const client=await pool.connect();
