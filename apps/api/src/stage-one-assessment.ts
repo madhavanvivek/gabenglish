@@ -64,7 +64,7 @@ export function evaluateStageOneAssessment(
       if (item.domain !== domain || !item.educatorReviewed) continue;
       if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
           typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
-      if (!Number.isFinite(item.score) || item.score < 0 || item.score > 4) continue;
+      if (!Number.isInteger(item.score) || item.score < 0 || item.score > 4) continue;
       if (!unique.has(item.sampleId)) unique.set(item.sampleId, item);
     }
     const entries = [...unique.values()];
