@@ -243,3 +243,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue from exact branch head `cebeffe4e2786c99f35fc2afde255b580a284213`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation checkpoint — 2026-12-04 recording interruption
+
+- Code commit `f6eeb9a5266985ad9d404fce7e9d2d7f00fe67e9` updates `apps/mobile/app/gabroo.tsx`: if transcription capture finishes after the app has gone inactive, the temporary audio is deleted and the learner is asked to record again.
+- CI #4374 passed on that exact code head: https://github.com/madhavanvivek/gabenglish/actions/runs/47282225246. API and mobile jobs passed, including mobile typecheck, unit tests and Android bundle smoke test.
+- PR #142 remains draft and unmerged. Physical Android acceptance is still outstanding; CI does not replace device checks for microphone permissions, Malayalam speech, or interruption/recovery.
+- No production deployment, provider selection, or paid provider configuration was made.
+- Continue from code head `f6eeb9a5266985ad9d404fce7e9d2d7f00fe67e9`; validate recording interruption on a physical Android device when available.
