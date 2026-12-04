@@ -39,6 +39,18 @@ Gabenglish records a lightweight practice signal when a learner-authored Gabroo 
 - When the usage history spans at least two earlier conversations and contains at least three sentence-context attempts, Gabroo can offer a more demanding transfer opportunity, such as a genuinely different situation or a contrast with a related expression.
 - These thresholds select a teaching prompt only. They are not mastery thresholds, learner scores, or evidence that previous uses were correct. Any judgement about the current attempt must come from the learner's actual response and remain separate from spaced repetition.
 
+## Three-dimension transfer feedback
+
+When a learner's latest message meets the sentence-context heuristic, Gabroo receives a response-time review rubric that considers:
+
+1. **Meaning fit:** whether the vocabulary expresses the learner's apparent intended meaning
+2. **Grammar:** whether the form and position fit the sentence
+3. **Context and naturalness:** whether the expression plausibly fits the situation
+
+These dimensions are considered independently. Feedback should preserve the learner's intended meaning, focus on the most useful issue, and ask for clarification rather than guessing when intent is ambiguous. If the use appears appropriate across all dimensions, Gabroo should acknowledge the specific success without manufacturing an error.
+
+This is model-guided conversational feedback, not a separately verified assessment engine. It produces no numeric score, mastery label, CEFR claim, proficiency update, or spaced-repetition change. The sentence-length detector only decides when to offer the rubric; it does not establish correctness.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
