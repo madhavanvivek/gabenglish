@@ -136,7 +136,6 @@ export default function GabrooScreen(){
    speechRunRef.current+=1;
    void Speech.stop();
    const transcriptionRecording=transcriptionRecordingRef.current;
-   const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive)transcriptionUriRef.current=null;
    if(transcriptionRecording&&!transcriptionOperationRef.current){
