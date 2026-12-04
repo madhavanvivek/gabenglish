@@ -7,7 +7,8 @@ This is a review-gated evidence workflow for the Malayalam-to-English Stage 1 le
 All learner endpoints require a verified learner access token.
 
 - `POST /api/v1/stage-one/assessments` creates a Stage 1 `ml_to_en` checkpoint.
-- `GET /api/v1/stage-one/assessments/latest` returns the learner's latest checkpoint and evidence.
+- `GET /api/v1/stage-one/assessments/latest` returns the learner's latest checkpoint and evidence, without educator scoring or reviewer identity.
+- `GET /api/v1/stage-one/assessments/feedback` returns only reviewed outcomes and learner-facing feedback for the learner's own latest submitted checkpoint. Pending evidence is counted separately; reviewer IDs, source references, and internal identifiers are not exposed.
 - `POST /api/v1/stage-one/assessments/:assessmentId/evidence` records a pending evidence item. Learners cannot submit scores, reviewer identity, or review status.
 - `POST /api/v1/stage-one/assessments/:assessmentId/submit` requires explicit confidence confirmation and moves the checkpoint to `submitted`.
 
@@ -37,6 +38,7 @@ Use the target administrator UUID as the bound parameter. Do not place credentia
 ## Safety boundaries
 
 - A learner submission is not an educator decision.
+- Only reviewed feedback is returned to the learner; pending items remain a count until reviewed.
 - The review API does not automatically advance a learner's stage.
 - The assessment evaluator remains a decision aid; progression is always `not_made` until a separately authorised educator decision process is implemented.
 - The learner-facing response does not expose answer keys or internal educator notes.
