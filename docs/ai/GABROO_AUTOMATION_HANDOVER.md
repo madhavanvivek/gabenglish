@@ -346,3 +346,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - GitHub returned no workflow runs and no combined status checks for this exact commit at inspection time. Validation is pending; do not mark this test as passed until CI reports success.
 - No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
 - Next: obtain a successful CI run for the timezone helper and its regression suite, then continue the Android acceptance checklist.
+
+
+## Automation checkpoint — 2026-12-04 malformed learning-counter hardening
+
+- Hardened apps/api/src/gabroo-teaching-policy.ts with a shared finite, non-negative integer normalizer for learner progress counters. Negative, NaN, and infinite values now become zero instead of propagating malformed numbers into Gabroo's teaching context.
+- Applied consistently to vocabulary totals and review counts, original exercise attempts, focused revision attempts, and recurring exercise-focus counts. Incorrect-attempt counts remain bounded by their corresponding total; recurring focus remains capped at 50 affected exercises.
+- Added regression tests for negative, NaN, positive/negative infinity, and incorrect-attempt totals that exceed attempt totals.
+- Commits: c9305aae6bcbb08652c961063e939669261ef988 (API hardening) and d54bc78b36322aad73b17f60bdd322ba5dcaa041 (tests).
+- CI for this new head has not yet been verified. Do not mark it green until the API, contracts, and mobile workflow checks complete successfully.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+- Next: verify the complete CI run, then continue learner-facing adaptive conversation improvements and the outstanding Android acceptance checklist.
