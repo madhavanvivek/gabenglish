@@ -175,11 +175,13 @@ export default function GabrooScreen(){
   setActive(current=>current?.id===conversationId?{...current,updated_at:updatedAt}:current);
  };
  const openConversation=async(item:GabrooConversation)=>{
+  if(conversationWriteInFlightRef.current)return;
+  conversationWriteInFlightRef.current=true;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);}
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
-  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const start=async(nextMode:GabrooConversationMode=mode)=>{
   if(conversationWriteInFlightRef.current)return;
