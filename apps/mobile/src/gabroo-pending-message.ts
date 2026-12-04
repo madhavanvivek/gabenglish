@@ -51,6 +51,7 @@ function chunkKey(key:string,requestId:string,index:number){
 }
 
 async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabrooMessage){
+ if(!isPendingMessage(message))throw new Error("Pending Gabroo message is invalid.");
  const previousRaw=await SecureStore.getItemAsync(key);
  let previous:unknown=null;
  if(previousRaw){try{previous=JSON.parse(previousRaw) as unknown;}catch{/* replace a damaged previous manifest */}}
