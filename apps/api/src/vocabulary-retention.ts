@@ -18,3 +18,14 @@ export function classifyVocabularyRecall(input:{
  if(input.elapsedDays<input.scheduledIntervalDays)return "early_practice";
  return input.latestRating==="hard"?"effortful_recall":"recalled_after_interval";
 }
+
+export type VocabularyReviewAction="revisit_with_hint"|"practise_with_context"|"recall_without_hint"|"establish_recall_baseline";
+export function vocabularyReviewAction(signal:VocabularyRecallSignal):{priority:1|2|3|4;action:VocabularyReviewAction}{
+ switch(signal){
+  case "needs_revisit":return {priority:1,action:"revisit_with_hint"};
+  case "effortful_recall":return {priority:2,action:"practise_with_context"};
+  case "recalled_after_interval":return {priority:3,action:"recall_without_hint"};
+  case "early_practice":return {priority:3,action:"recall_without_hint"};
+  case "insufficient_history":return {priority:4,action:"establish_recall_baseline"};
+ }
+}
