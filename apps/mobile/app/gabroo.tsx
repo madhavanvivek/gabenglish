@@ -8,7 +8,7 @@ import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
-import {adjustGabrooSpeechRate,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
+import {adjustGabrooSpeechRate,getGabrooCompanionCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
@@ -157,6 +157,7 @@ export default function GabrooScreen(){
   };
  },[load]));
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount});
+ const companionCopy=getGabrooCompanionCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
   setConversations(current=>current.map(item=>item.id===conversationId?{...item,updated_at:updatedAt}:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
@@ -528,8 +529,8 @@ export default function GabrooScreen(){
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-  <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{learningDirection==="ml_to_en"?"Your everyday English companion":"Your everyday Malayalam companion"}</Text></View>
-  {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>{learningDirection==="ml_to_en"?"Your English companion awaits":"Your Malayalam companion awaits"}</Text><Text style={s.copy}>Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.</Text><Link href="/account" style={s.action}>Go to your account</Link></View>:<>
+  <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{companionCopy.subtitle}</Text></View>
+  {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>{companionCopy.unavailableTitle}</Text><Text style={s.copy}>Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.</Text><Link href="/account" style={s.action}>Go to your account</Link></View>:<>
    {!active?<><View style={s.panel}><Text style={s.title}>Talk about anything suitable for practice.</Text><Text style={s.copy}>{currentExerciseId?"This is a focused revision session for the exercise you selected. Ask Gabroo for a hint, explain what you found difficult, and practise a fresh retry. Your revision attempts remain separate from the original lesson record.":currentLessonId?"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.":"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience."}</Text>{!currentLessonId?<View style={s.dailyPromptCard}>
     <Text style={s.dailyPromptEyebrow}>TODAY’S SPEAKING PRACTICE</Text>
     <Text style={s.dailyPromptTitle}>{dailyPrompt.title}</Text>
