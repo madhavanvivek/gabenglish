@@ -248,7 +248,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
  app.get("/api/v1/vocabulary/challenge-history",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
   const result=await pool.query<VocabularyChallengeHistoryRow>(
-   \`WITH recent_sessions AS (
+   `WITH recent_sessions AS (
       SELECT ci.conversation_id,MIN(ci.created_at) AS started_at,MAX(g.updated_at) AS updated_at
       FROM learner_vocabulary_challenge_items ci
       JOIN gabroo_conversations g ON g.id=ci.conversation_id AND g.user_id=ci.user_id
@@ -287,7 +287,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     JOIN learner_vocabulary_items i ON i.id=ci.vocabulary_item_id AND i.user_id=$1
     LEFT JOIN usage u ON u.conversation_id=s.conversation_id AND u.vocabulary_item_id=i.id
     LEFT JOIN feedback f ON f.conversation_id=s.conversation_id AND f.vocabulary_item_id=i.id
-    ORDER BY s.updated_at DESC,ci.created_at,i.id\`,
+    ORDER BY s.updated_at DESC,ci.created_at,i.id`,
    [context.learner.id]
   );
   return {sessions:buildVocabularyChallengeHistory(result.rows)};
