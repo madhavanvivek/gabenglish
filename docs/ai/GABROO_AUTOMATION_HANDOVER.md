@@ -391,3 +391,9 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Added regression coverage for this successful-retry path. Implementation: `0e22825cf6f8e5034aa16f0d2d5b4915978d65fd`; test: `b9fcab9cf67f85c9ca8c3495b0faa7fe07e45051`.
 - Previous recurring-practice CI workflow `#47286971557` was still running at the start of this iteration; the new test commit's CI status is checked separately and must pass before calling the iteration green.
 - No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Validation update — 2026-12-04 successful-retry transfer practice
+
+- Confirmed workflow `47287085607` for test commit `b9fcab9cf67f85c9ca8c3495b0faa7fe07e45051` completed successfully: API and mobile jobs both passed.
+- The preceding recurring-practice implementation/test workflow `47286971557` had not completed at the initial checkpoint; current follow-up should recheck it independently before claiming that earlier iteration is green.
