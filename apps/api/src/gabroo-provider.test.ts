@@ -31,14 +31,16 @@ describe("Gabroo chat-completions provider",()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let requestUrl="";
   let requestInit:RequestInit|undefined;
+  const requestController=new AbortController();
   const provider=createGabrooChatCompletionsProvider(config,async(url,init)=>{
    requestUrl=String(url);requestInit=init;
    return new Response(JSON.stringify({choices:[{message:{content:"  നന്നായി! Try one more sentence.  "}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const result=await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"I goes school"},{role:"assistant",content:"Tell me more."}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
+  const result=await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"I goes school"},{role:"assistant",content:"Tell me more."}],signal:requestController.signal,teachingPolicy:policy,curriculumContext:[]});
   expect(result.content).toBe("നന്നായി! Try one more sentence.");
   expect(requestUrl).toBe("https://provider.example/v1/chat/completions");
   expect(requestInit?.method).toBe("POST");
+  expect(requestInit?.signal).toBe(requestController.signal);
   expect((requestInit?.headers as Record<string,string>).authorization).toBe("Bearer test-secret");
   const body=JSON.parse(String(requestInit?.body));
   expect(body.model).toBe("gabroo-test");
