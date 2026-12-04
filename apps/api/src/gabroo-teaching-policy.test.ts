@@ -462,4 +462,11 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.revisionPracticeContext.incorrectAttemptCount).toBe(1);
  });
 
+ it("adapts at the documented 40 percent review-difficulty threshold",()=>{
+  const atThreshold=buildGabrooTeachingPolicy({mode:"vocabulary_building",supportLanguage:"ml",vocabularyReviewContext:{activeItems:8,dueItems:3,reviewedLast7Days:5,againLast7Days:2,dueWords:[]}});
+  const belowThreshold=buildGabrooTeachingPolicy({mode:"vocabulary_building",supportLanguage:"ml",vocabularyReviewContext:{activeItems:8,dueItems:3,reviewedLast7Days:5,againLast7Days:1,dueWords:[]}});
+  expect(atThreshold.responseGuidance.join(" ")).toContain("Reduce the number of new words");
+  expect(belowThreshold.responseGuidance.join(" ")).not.toContain("Reduce the number of new words");
+ });
+
 });
