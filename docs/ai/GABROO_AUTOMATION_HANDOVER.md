@@ -442,3 +442,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Implementation commits: API client dcad19db7c39634173b9c83cb48134f7830a4863; mobile queue UI 768530dbe0f7d47313687652622ba7a81e7b4b10.
 - CI for the mobile integration has not yet appeared in the workflow lookup; do not mark this UI milestone green until the latest branch-head workflow passes.
 - No merge, deployment, provider selection, paid calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Guided one-word vocabulary review session — 2026-12-04
+
+- The mobile My Vocabulary due view now presents one due word at a time in server-priority order, while the saved collection remains a searchable list.
+- Learners first see the source term. The translation is hidden until they tap Reveal meaning. If an example exists, it can be revealed separately as an optional hint.
+- Recall ratings remain hidden until the learner reveals the meaning, then the learner chooses Again, Hard, Good or Easy. Successful submissions advance to the next word and update the session progress; failed submissions leave the current word in place for retry.
+- The session shows the current word position and a completion state. The session counter is in-memory and resets when the screen reloads; review records and scheduling remain server-backed.
+- Added an authenticated API-client test for the priority endpoint. Commits: af6b527 (guided session), 33a23dd (client test), 04d5431 (progress and rating prompt polish).
+- This UI work has not yet been validated by a new CI run. Do not call it green until the branch-head mobile/API workflows pass.
+- No merge, deployment, provider selection, paid calls, curriculum publication, or physical-device acceptance was performed.
