@@ -85,6 +85,14 @@ describe("Gabroo chat-completions provider",()=>{
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("secret provider diagnostic",{status:429}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("unsuccessful response");
  });
+ it("cancels unsuccessful provider response bodies without reading diagnostics",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let cancelled=false;
+  const stream=new ReadableStream<Uint8Array>({start(){},cancel(){cancelled=true;}});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:429}))!;
+  await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("unsuccessful response");
+  expect(cancelled).toBe(true);
+ });
  it("rejects invalid JSON responses without leaking the response body",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("private upstream detail",{status:200}))!;
