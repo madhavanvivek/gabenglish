@@ -504,3 +504,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The diagnostic report and course-progress data load independently, but both are now scoped to the same screen generation. A retry starts a newer generation; leaving the screen invalidates both tasks.
 - Stale success, failure and loading-finally handlers cannot clear newer errors, replace newer report/progress data, or hide a newer loading state.
 - Existing request-generation unit tests cover the shared sequencing/invalidation behavior. CI for this screen integration has not yet been confirmed.
+
+
+## Revision library stale-response protection — 2026-12-04
+
+- Commit `a3ce76ddaf02d3252839d721d3e12d753b932002` applies request-generation guards to the Revision library.
+- Published-catalog loading is scoped to the focused screen. Stale success, failure and final loading updates are ignored after a newer refresh or navigation away.
+- Expanded-lesson history uses its own generation token. Switching lessons, collapsing an expanded lesson, retrying history, or leaving the screen invalidates prior history requests so old attempts cannot appear under a different lesson.
+- Existing request-generation unit tests cover the shared sequencing primitive. CI for this screen integration remains unconfirmed.
