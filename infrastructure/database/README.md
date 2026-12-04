@@ -14,7 +14,7 @@ Migration `0026_stage_one_assessment_evidence.sql` adds learner-owned Stage 1 ch
 
 ## Vocabulary contextual feedback — migration 0034
 
-Migration \`0034_learner_vocabulary_feedback.sql\` stores structured Gabroo-generated meaning-fit, grammar, and context/naturalness feedback linked to a saved vocabulary item and the exact learner/assistant conversation messages. It is a coaching record only: model output is schema-validated and linked to a server-detected sentence-context attempt, but it is not independently verified assessment and must not update mastery, proficiency, or spaced repetition. The migration is additive and must be applied through the checksum-verified migration runner after review and CI validation; it has not been applied to production.
+Migration \`0035_learner_vocabulary_feedback.sql\` stores structured Gabroo-generated meaning-fit, grammar, and context/naturalness feedback linked to a saved vocabulary item and the exact learner/assistant conversation messages. It is a coaching record only: model output is schema-validated and linked to a server-detected sentence-context attempt, but it is not independently verified assessment and must not update mastery, proficiency, or spaced repetition. The migration is additive and must be applied through the checksum-verified migration runner after review and CI validation; it has not been applied to production.
 
 ## Requirements
 - PostgreSQL 15 or later.
