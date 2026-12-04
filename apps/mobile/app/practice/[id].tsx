@@ -86,10 +86,10 @@ export default function FocusedPracticeScreen(){
   const screenGeneration=loadGeneration.current;
   const generation=beginRequestGeneration(actionGeneration);
   const isCurrent=()=>isRequestGenerationCurrent(actionGeneration,generation)&&isRequestGenerationCurrent(loadGeneration,screenGeneration);
-  setHistoryLoading(true);setHistoryError("");
+  setHistoryLoading(true);
   try{
    const saved=await getLearningRevisionAttempts(id,exerciseId);
-   if(isCurrent())setHistory(saved.attempts);
+   if(isCurrent()){setHistory(saved.attempts);setHistoryError("");}
   }catch(reason){
    if(isCurrent())setHistoryError(reason instanceof Error?reason.message:"Could not restore saved revision history. Please retry.");
   }finally{
