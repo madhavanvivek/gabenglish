@@ -108,7 +108,7 @@ export default function VocabularyScreen(){
    }));
    const prompt=createVocabularyConversationChallengePrompt({direction:learningDirection,words});
    if(!prompt)throw new Error("Could not prepare a challenge from these words.");
-   router.push({pathname:"/gabroo",params:{vocabularyChallengePrompt:prompt}});
+   router.push({pathname:"/gabroo",params:{vocabularyChallengePrompt:prompt,vocabularyChallengeItemIds:selected.map(item=>item.id).join(",")}});
   }catch(reason){
    setNotice(reason instanceof Error?reason.message:"Could not prepare the conversation challenge. Please try again.");
   }finally{setChallengeLoading(false);}
