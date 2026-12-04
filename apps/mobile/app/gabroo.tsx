@@ -617,8 +617,8 @@ export default function GabrooScreen(){
       </Pressable>
      </View>:null}
      <View style={s.permissionActions}>
-      <Pressable disabled={!voiceConsent||voicePermissionBusy||voicePermissionStatus==="granted"} onPress={()=>void requestVoicePermission()} style={[s.permissionButton,(!voiceConsent||voicePermissionBusy||voicePermissionStatus==="granted")&&s.disabled]}>
-       {voicePermissionBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{voicePermissionStatus==="denied"?"Try permission again":"Continue to microphone permission"}</Text>}
+      <Pressable disabled={!voiceConsent||voicePermissionBusy||(voicePermissionStatus==="granted"&&voiceSessionState!=="interrupted")} onPress={()=>void requestVoicePermission()} style={[s.permissionButton,(!voiceConsent||voicePermissionBusy||(voicePermissionStatus==="granted"&&voiceSessionState!=="interrupted"))&&s.disabled]}>
+       {voicePermissionBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{voiceSessionState==="interrupted"?"Resume voice session":voicePermissionStatus==="denied"?"Try permission again":"Continue to microphone permission"}</Text>}
       </Pressable>
       {voicePermissionStatus!=="not_requested"?<Pressable disabled={recordingActive||recordingBusy} onPress={resetVoiceConsent} style={s.permissionReset}><Text style={s.permissionResetText}>Clear in-app consent</Text></Pressable>:null}
      </View>
