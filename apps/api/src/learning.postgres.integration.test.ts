@@ -361,6 +361,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(lesson.statusCode).toBe(200);
   expect(lesson.json().lesson.version_id).toBe(ids.version);
   expect(JSON.stringify(lesson.json())).not.toContain("accepted_answers");
+  expect(JSON.stringify(lesson.json())).not.toContain("stage_one_domain");
 
   const initialRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(initialRecommendation.statusCode).toBe(200);
