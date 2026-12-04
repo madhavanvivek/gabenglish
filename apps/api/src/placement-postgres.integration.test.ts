@@ -169,6 +169,16 @@ integration("PostgreSQL placement session integration",()=>{
    const duplicate=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers,payload:{}});
    expect(duplicate.statusCode).toBe(200);
    expect(duplicate.json().assessment.id).toBe(childId);
+   const childEvidence=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+childId+"/evidence",headers,payload:{domain:"grammar_and_patterns",source_type:"lesson_exercise",response_mode:"text"}});
+   expect(childEvidence.statusCode).toBe(201);
+   expect(childEvidence.json()).toMatchObject({review_status:"pending",evidence:{domain:"grammar_and_patterns",review_status:"pending"}});
+   const childSubmit=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+childId+"/submit",headers,payload:{learner_confidence_confirmed:true,learner_reflection:"I practised the suggested patterns and am ready for review."}});
+   expect(childSubmit.statusCode).toBe(200);
+   expect(childSubmit.json()).toMatchObject({assessment:{id:childId,status:"submitted"},progression_decision:"not_made"});
+   const lineage=await pool.query<{id:string;status:string;final_decision:string|null;reassessment_of_assessment_id:string|null}>("SELECT id,status,final_decision,reassessment_of_assessment_id FROM learner_stage_assessments WHERE id=ANY($1::uuid[]) ORDER BY id",[[priorId,childId]]);
+   expect(lineage.rows).toHaveLength(2);
+   expect(lineage.rows.find(row=>row.id===priorId)).toMatchObject({status:"reviewed",final_decision:"more_practice_required",reassessment_of_assessment_id:null});
+   expect(lineage.rows.find(row=>row.id===childId)).toMatchObject({status:"submitted",final_decision:null,reassessment_of_assessment_id:priorId});
    const foreign=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers:{authorization:"Bearer invalid"},payload:{}});
    expect(foreign.statusCode).toBe(401);
   }finally{
