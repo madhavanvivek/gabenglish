@@ -163,7 +163,7 @@ export default function VocabularyScreen(){
      {transferReportById[item.id]?<View style={s.transferReport}>
       <Text style={s.timelineTitle}>Cross-conversation coaching summary</Text>
       {transferReportById[item.id].status==="available"?<>
-       <Text style={s.guidanceBody}>{transferReportById[item.id].feedback_events} feedback event(s) across {transferReportById[item.id].distinct_conversations} conversation(s)</Text>
+       <Text style={s.guidanceBody}>Latest 30 feedback records · {transferReportById[item.id].feedback_events} included across {transferReportById[item.id].distinct_conversations} conversation(s)</Text>
        {(["meaning_fit","grammar","context_naturalness"] as const).map((dimension)=><View key={dimension} style={s.transferDimension}>
         <Text style={s.timelineTitle}>{dimension==="meaning_fit"?"Meaning fit":dimension==="grammar"?"Grammar":"Context naturalness"}</Text>
         <Text style={s.guidanceBody}>Appropriate: {transferReportById[item.id].dimensions[dimension].appropriate_events} · Needs work: {transferReportById[item.id].dimensions[dimension].needs_work_events} · Unclear: {transferReportById[item.id].dimensions[dimension].unclear_events}</Text>
