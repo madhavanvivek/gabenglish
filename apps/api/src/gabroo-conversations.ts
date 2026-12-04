@@ -161,7 +161,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    const usageCandidates=await client.query<{id:string;target_term:string}>("SELECT id,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' ORDER BY updated_at DESC LIMIT 200",[learner.id,snapshot.learning_direction]);
    vocabularyUsageCandidates=usageCandidates.rows.map(item=>({id:item.id,targetTerm:item.target_term}));
    const recentVocabularyUsage=await client.query<{vocabulary_item_id:string}>(
-    "SELECT DISTINCT usage.vocabulary_item_id FROM learner_vocabulary_usage usage WHERE usage.user_id=$1 AND usage.conversation_id=$2 AND usage.conversation_message_id IN (SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$2 AND role='user' ORDER BY sequence_number DESC LIMIT 6)",
+    "SELECT DISTINCT u.vocabulary_item_id FROM learner_vocabulary_usage u WHERE u.user_id=$1 AND u.conversation_id=$2 AND u.conversation_message_id IN (SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$2 AND role='user' ORDER BY sequence_number DESC LIMIT 6)",
     [learner.id,snapshot.id]
    );
    recentlyPractisedVocabularyIds=recentVocabularyUsage.rows.map(item=>item.vocabulary_item_id);
