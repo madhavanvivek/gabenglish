@@ -95,6 +95,31 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance.some(item => item.includes("already appeared in their recent messages"))).toBe(true);
     expect(guidance.some(item => item.includes("not appeared in their recent messages"))).toBe(true);
   });
+  it("encourages flexible use when a saved word appeared in another conversation", () => {
+    const matches = detectVocabularyUsage("What does happiness mean?", [{ id: "1", targetTerm: "happiness" }]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [{
+      vocabularyItemId: "1",
+      useCount: 4,
+      conversationCount: 2,
+      sentenceAttemptCount: 3,
+    }]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("prior exposure, never as proof of mastery or correctness");
+    expect(guidance[0]).toContain("a more personal context");
+    expect(guidance[0]).not.toContain("basic introduction automatically");
+  });
+  it("does not let cross-conversation history override a recent same-conversation signal", () => {
+    const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
+    const guidance = buildVocabularyUsageCoaching(matches, ["1"], [{
+      vocabularyItemId: "1",
+      useCount: 5,
+      conversationCount: 3,
+      sentenceAttemptCount: 4,
+    }]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("Do not repeat the same");
+    expect(guidance[0]).not.toContain("earlier conversations");
+  });
   it("does not add vocabulary coaching when no saved term is matched", () => {
     expect(buildVocabularyUsageCoaching([])).toEqual([]);
   });
