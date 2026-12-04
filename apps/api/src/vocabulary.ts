@@ -182,9 +182,9 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     }
    }
    await client.query(
-    \`INSERT INTO learner_vocabulary_challenge_items(conversation_id,user_id,vocabulary_item_id)
+    `INSERT INTO learner_vocabulary_challenge_items(conversation_id,user_id,vocabulary_item_id)
      SELECT $1,$2,selected.id FROM unnest($3::uuid[]) AS selected(id)
-     ON CONFLICT(conversation_id,vocabulary_item_id) DO NOTHING\`,
+     ON CONFLICT(conversation_id,vocabulary_item_id) DO NOTHING`,
     [parsed.data.conversation_id,context.learner.id,parsed.data.vocabulary_item_ids]
    );
    await client.query("COMMIT");
