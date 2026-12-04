@@ -325,3 +325,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - If navigation or backgrounding occurred during the audio-mode transition, recorder creation is skipped and the audio mode is restored to playback-safe settings. This prevents a delayed permission/audio-mode promise from starting a microphone capture after the learner has already left or backgrounded Gabroo.
 - CI #4406 passed on exact code head `29c284d4984c63a5e0782d1fa7d1daa890268afc`: https://github.com/madhavanvivek/gabenglish/actions/runs/47285719847. Mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API typecheck/tests and contracts checks.
 - Latest verified code head: `29c284d4984c63a5e0782d1fa7d1daa890268afc`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+
+
+## Automation checkpoint — 2026-12-04 learner-timezone daily prompt rotation
+
+- Fixed daily speaking prompt rotation to use the learner's saved account timezone rather than the device's local calendar date. The shared prompt helper resolves the calendar day with Intl.DateTimeFormat and formatToParts, while retaining a safe device-local fallback for invalid or unsupported timezone values and invalid dates.
+- The learning home passes learner.user.timezone; the Gabroo screen now retains that timezone from the authenticated learner profile and uses it for the same prompt calculation. Vocabulary-due and in-progress-lesson priorities are unchanged.
+- Added regression tests for a UTC instant that falls on different calendar dates in Asia/Kolkata and America/Los_Angeles, same-learner-day stability, and invalid-timezone fallback.
+- Commits: 1730e46b16061370af625411c7bb15f0a29378dc (timezone-aware helper), 3bb37db7a666b0ca9b112e4408f1b1b4d12e2b95 (regression tests), 5ac2050feb14cea0a12b7455508877ef64cb1bc6 (learning home), and 0b28735794a60557dddc8d673805d107952e7fd3 (Gabroo screen).
+- Exact latest code head: 0b28735794a60557dddc8d673805d107952e7fd3. No workflow runs or commit status checks were returned for this exact SHA at inspection time; do not mark CI as passed until a run is available.
+- No merge, deployment, provider selection, credentials, paid provider calls, curriculum publication, or device acceptance was performed.
+- Next: verify CI on this exact head, then test timezone rollover on Android and continue with the existing physical-device acceptance checklist.
