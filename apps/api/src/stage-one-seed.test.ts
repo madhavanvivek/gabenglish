@@ -10,7 +10,7 @@ describe("Stage 1 seed import mapping",()=>{
   const seed=stageOneSeedSchema.parse(raw);
   expect(seed.items).toHaveLength(20);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(60);
-  expect(new Set(seed.items.map(item=>item.id)).size).toBe(15);
+  expect(new Set(seed.items.map(item=>item.id)).size).toBe(20);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
