@@ -352,7 +352,8 @@ export async function getLearnerVocabularyChallengeReport(conversationId:string)
  return await authorized("/api/v1/vocabulary/challenge/"+encodeURIComponent(conversationId),"GET") as LearnerVocabularyChallengeReport;
 }
 export type LearnerVocabularyHistoryEvent={
- id:string;type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:string;
+ id:string;type:"self_rating"|"detected_usage"|"gabroo_feedback"|"challenge_selection";occurred_at:string;
+ conversation_id?:string;
  rating?: "again"|"hard"|"good"|"easy";
  usage_kind?:"mention"|"sentence_attempt";
  dimensions?:{meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";context_naturalness:"appropriate"|"needs_work"|"unclear"};
