@@ -5,3 +5,8 @@ export function formatVocabularyUsageContext(useCount:number|undefined,contextCo
  if(contexts===1)return "Used "+uses+" time"+(uses===1?"":"s")+" in 1 chat";
  return "Used "+uses+" time"+(uses===1?"":"s")+" across "+contexts+" chats";
 }
+
+export function formatVocabularySentenceAttempts(count:number|undefined):string {
+ const attempts=Number.isFinite(count)?Math.max(0,Math.floor(count??0)):0;
+ return attempts+" sentence-context attempt"+(attempts===1?"":"s");
+}
