@@ -117,6 +117,7 @@ export default function GabrooScreen(){
  },[]);
  useFocusEffect(useCallback(()=>{
   screenFocusedRef.current=true;
+  setTranscriptionBusy(false);
   screenFocusGeneration.current+=1;
   void load();
   return ()=>{
@@ -344,7 +345,7 @@ export default function GabrooScreen(){
  };
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
-  if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
+  if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy||transcriptionUploadControllerRef.current)return;
   const requestId=++transcriptionRequestId.current;
   const controller=new AbortController();
   transcriptionUploadControllerRef.current=controller;
@@ -362,7 +363,7 @@ export default function GabrooScreen(){
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(screenFocusedRef.current&&appIsActiveRef.current)setTranscriptionBusy(false);
+    if(screenFocusedRef.current)setTranscriptionBusy(false);
    }
   }
  };
