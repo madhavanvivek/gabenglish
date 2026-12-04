@@ -42,6 +42,52 @@ integration("PostgreSQL placement session integration",()=>{
   expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql"]);
  });
 
+ it("persists learner-owned Stage 1 checkpoint evidence and rejects cross-learner sessions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const emailA="stage-one-owner-a-"+randomUUID()+"@example.test";
+  const emailB="stage-one-owner-b-"+randomUUID()+"@example.test";
+  let userA:string|undefined,userB:string|undefined,assessmentId:string|undefined,sessionB:string|undefined;
+  try{
+   const a=await pool.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",[emailA]
+   );
+   userA=a.rows[0]!.id;
+   const b=await pool.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",[emailB]
+   );
+   userB=b.rows[0]!.id;
+   const assessment=await pool.query<{id:string}>(
+    "INSERT INTO learner_stage_assessments(user_id) VALUES($1) RETURNING id",[userA]
+   );
+   assessmentId=assessment.rows[0]!.id;
+   const session=await pool.query<{id:string}>(
+    "INSERT INTO speaking_sessions(user_id,mode) VALUES($1,'free_practice') RETURNING id",[userB]
+   );
+   sessionB=session.rows[0]!.id;
+   const inserted=await pool.query<{id:string;sample_id:string;review_status:string;rubric_score:number|null}>(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode) VALUES($1,'functional_vocabulary','lesson_exercise','text') RETURNING id,sample_id,review_status,rubric_score",
+    [assessmentId]
+   );
+   expect(inserted.rows[0]).toMatchObject({review_status:"pending",rubric_score:null});
+   expect(inserted.rows[0]!.sample_id).toBeTruthy();
+   await expect(pool.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','text')",
+    [assessmentId,sessionB]
+   )).rejects.toThrow("owner mismatch");
+   await expect(pool.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode,review_status) VALUES($1,'grammar_and_patterns','lesson_exercise','text','approved')",
+    [assessmentId]
+   )).rejects.toThrow();
+   await expect(pool.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode,transcript_only) VALUES($1,'listening_comprehension','listening_task','text',true)",
+    [assessmentId]
+   )).rejects.toThrow();
+  }finally{
+   if(userA)await pool.query("DELETE FROM users WHERE id=$1",[userA]);
+   if(userB)await pool.query("DELETE FROM users WHERE id=$1",[userB]);
+  }
+ });
+
  it("creates direction-scoped indexes for recent and latest exercise-focus lookups",async()=>{
   if(!pool||!migrationApplied)return;
   const indexes=await pool.query<{indexname:string;indexdef:string}>(`
