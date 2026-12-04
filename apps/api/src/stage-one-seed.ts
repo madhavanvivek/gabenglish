@@ -66,7 +66,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
    incorrect_feedback_category:"other" as const
   })),
   {type:"text" as const,heading:"Speak with Gabroo",body:item.body.speaking_prompt+" "+item.body.speaking_sentence_frame},
-  {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt+" Reference: "+item.body.quick_check.reference_answer}
+  {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer}
  ];
  return {schema_version:1,content_version:item.version,source_content_id:item.id,blocks};
 }
@@ -74,5 +74,5 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
 export function canonicalJson(value:unknown):string{
  if(Array.isArray(value))return "["+value.map(canonicalJson).join(",")+"]";
  if(value&&typeof value==="object")return "{"+Object.entries(value as Record<string,unknown>).sort(([a],[b])=>a.localeCompare(b)).map(([key,val])=>JSON.stringify(key)+":"+canonicalJson(val)).join(",")+"}";
- return JSON.stringify(value);
+ return JSON.stringify(value) ?? "null";
 }
