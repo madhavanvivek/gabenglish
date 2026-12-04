@@ -172,6 +172,7 @@ export async function recognizeGabrooAudio(input:{
    throw error;
   }finally{input.signal?.removeEventListener("abort",cancel);}
   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  if(!result)throw new AuthApiError("Speech recognition upload did not complete.");
   let payload:unknown=null;
   try{payload=JSON.parse(result.body) as unknown;}catch{}
   if(result.status<200||result.status>=300){
