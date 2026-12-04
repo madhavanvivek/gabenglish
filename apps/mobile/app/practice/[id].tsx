@@ -30,6 +30,8 @@ export default function FocusedPracticeScreen(){
 
  useEffect(()=>{
   const generation=beginRequestGeneration(loadGeneration);
+  // A request from the previous route must not keep the next practice session locked.
+  submitInFlight.current=null;
   let active=true;
   setLoading(true);setBusy(false);setHistoryLoading(false);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
   if(!id||!exerciseId){setError("This practice link is incomplete.");setLoading(false);return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};}
@@ -55,11 +57,11 @@ export default function FocusedPracticeScreen(){
  async function checkAnswer(){
   const submittedAnswer=answer.trim();
   if(!id||!exerciseId||!submittedAnswer||historyError||historyLoading)return;
-  const submissionKey=id+"::"+exerciseId;
-  if(submitInFlight.current===submissionKey)return;
-  submitInFlight.current=submissionKey;
   const screenGeneration=loadGeneration.current;
   const generation=beginRequestGeneration(actionGeneration);
+  const submissionKey=id+"::"+exerciseId+"::"+generation;
+  if(submitInFlight.current===submissionKey)return;
+  submitInFlight.current=submissionKey;
   const isCurrent=()=>isRequestGenerationCurrent(actionGeneration,generation)&&isRequestGenerationCurrent(loadGeneration,screenGeneration);
   setBusy(true);setError("");setHistoryError("");setResult(null);
   try{
