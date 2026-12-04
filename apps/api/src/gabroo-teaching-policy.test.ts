@@ -40,6 +40,20 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
   expect(buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"}).learnerMemory).toEqual([]);
  });
+ it("trims, filters and deduplicates saved memory before applying the entry limit",()=>{
+  const entries=[
+   {category:"saved_phrase" as const,memoryKey:"   ",content:"ignored blank key"},
+   {category:"interest" as const,memoryKey:"Music",content:"   "},
+   {category:"saved_phrase" as const,memoryKey:"  Work phrase  ",content:"  Could you clarify?  "},
+   {category:"saved_phrase" as const,memoryKey:"work phrase",content:"Duplicate key should not replace the first entry"},
+   ...Array.from({length:21},(_,index)=>({category:"learning_note" as const,memoryKey:`note-${index}`,content:`Useful note ${index}`}))
+  ];
+  const memory=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",learnerMemory:entries}).learnerMemory;
+  expect(memory[0]).toEqual({category:"saved_phrase",memoryKey:"Work phrase",content:"Could you clarify?"});
+  expect(memory.some(item=>item.memoryKey==="work phrase")).toBe(false);
+  expect(memory).toHaveLength(20);
+  expect(memory.every(item=>item.memoryKey.trim().length>0&&item.content.trim().length>0)).toBe(true);
+ });
  it("defines distinct correction and learning goals for each mode",()=>{
   const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
   const policies=modes.map(mode=>buildGabrooTeachingPolicy({mode,supportLanguage:"en"}));
