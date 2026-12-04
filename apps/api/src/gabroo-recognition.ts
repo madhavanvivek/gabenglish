@@ -16,6 +16,7 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
 import {consumeGabrooRecognitionQuota} from "./gabroo-recognition-quota.js";
+import {pruneGabrooVoiceRecognitionReceipts} from "./gabroo-recognition-receipts.js";
 
 function sendError(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
@@ -115,10 +116,7 @@ export async function registerGabrooRecognitionRoutes(
    });
    let receiptId:string|undefined;
    if(conversationHeader){
-    await pool.query(
-     "DELETE FROM gabroo_voice_recognition_receipts WHERE user_id=$1 AND ((consumed_at IS NULL AND expires_at<now()-interval '1 day') OR consumed_at<now()-interval '30 days')",
-     [learner.id]
-    );
+    await pruneGabrooVoiceRecognitionReceipts(pool);
     const transcriptHash=createHash("sha256").update(transcript.text).digest("hex");
     const receipt=await pool.query<{id:string}>(
      "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) SELECT $1,$2,$3,$4 WHERE EXISTS(SELECT 1 FROM gabroo_conversations WHERE id=$2 AND user_id=$1 AND status='open') RETURNING id",
