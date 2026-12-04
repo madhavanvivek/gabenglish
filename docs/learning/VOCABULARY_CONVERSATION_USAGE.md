@@ -84,6 +84,12 @@ A dimension is labelled a **repeated coaching focus** only when \`needs_work\` a
 
 The mobile timeline displays this report alongside the underlying event history and labels it as model-generated coaching. Counts describe only the latest 30 available feedback records, not necessarily the learner's full history.
 
+## Adaptive vocabulary practice launch
+
+The saved-word collection offers an adaptive practice action that fetches the per-word transfer report before opening Gabroo. Dimensions marked as repeated coaching focus in at least two distinct conversations are passed as bounded practice hints (maximum two dimensions). The prompt asks Gabroo to choose a fresh everyday speaking activity around those dimensions, while explicitly treating prior model feedback as tentative and listening to the learner's current answer rather than repeating an old correction.
+
+The practice prompt still incorporates the learner's latest spaced-repetition rating and recall signal. The adaptive focus only shapes the conversational exercise; it does not modify ratings, vocabulary records, proficiency, or review scheduling. The ordinary practice link remains available when learners do not want the adaptive flow.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
