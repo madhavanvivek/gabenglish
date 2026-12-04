@@ -65,6 +65,7 @@ export default function GabrooScreen(){
  const speechRateRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
  const transcriptionRequestId=useRef(0);
+ const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
  const pendingMessageRequestRef=useRef<{conversationId:string;text:string;requestId:string}|null>(null);
  const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const messagePersistenceRef=useRef(false);
@@ -124,6 +125,8 @@ export default function GabrooScreen(){
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
+   transcriptionUploadControllerRef.current?.abort();
+   transcriptionUploadControllerRef.current=null;
    speechRateRequestId.current+=1;
    setSpeechSaving(false);
    setTranscriptionBusy(false);
@@ -344,9 +347,11 @@ export default function GabrooScreen(){
   const uri=transcriptionUriRef.current;
   if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy)return;
   const requestId=++transcriptionRequestId.current;
+  const controller=new AbortController();
+  transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
-   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true});
+   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,signal:controller.signal});
    if(requestId!==transcriptionRequestId.current)return;
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
@@ -357,7 +362,10 @@ export default function GabrooScreen(){
     setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
     await discardTranscriptionAudio();
    }
-  }finally{if(requestId===transcriptionRequestId.current)setTranscriptionBusy(false);}
+  }finally{
+   if(transcriptionUploadControllerRef.current===controller)transcriptionUploadControllerRef.current=null;
+   if(requestId===transcriptionRequestId.current)setTranscriptionBusy(false);
+  }
  };
  const sendReviewedTranscript=async()=>{
   if(!active||!transcript||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
@@ -488,6 +496,8 @@ export default function GabrooScreen(){
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
     transcriptionRequestId.current+=1;
+    transcriptionUploadControllerRef.current?.abort();
+    transcriptionUploadControllerRef.current=null;
     setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
     if(!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
