@@ -1824,6 +1824,589 @@
         "Forgetting a/an before a singular occupation (She is teacher); model She is a teacher.",
         "Avoid assigning a gender to an occupation; examples with he/she are illustrative, not job rules."
       ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English pronunciation educator",
+          "Fluent Kerala Malayalam editor",
+          "Listening-content reviewer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original draft. IPA and pronunciation targets must be checked by an English phonetics educator; Malayalam cues are approximate only. Record and review audio before release."
+      },
+      "status": "draft",
+      "id": "pronunciation.final-consonant-sounds",
+      "title": "Hear and pronounce the ends of English words",
+      "summary": "Practise clearly hearing and saying final consonant sounds so important word endings are not lost.",
+      "skills": [
+        "pronunciation",
+        "listening",
+        "speaking"
+      ],
+      "topic_tags": [
+        "pronunciation",
+        "final-consonants",
+        "word-clarity",
+        "beginner-sounds"
+      ],
+      "learning_objectives": [
+        "Notice the final consonant in common one-syllable English words.",
+        "Produce final sounds clearly without adding an extra vowel after the word.",
+        "Distinguish selected word pairs where the final sound changes meaning."
+      ],
+      "prerequisites": [
+        "vocabulary.home-and-household.essentials",
+        "vocabulary.food-and-drink.essentials"
+      ],
+      "body": {
+        "teaching_goal": "Build awareness of final consonants in high-frequency words. The learner should listen, notice the final sound, then practise in short meaningful phrases.",
+        "explanation_ml": "ചില ഇംഗ്ലീഷ് വാക്കുകളുടെ അവസാനം വരുന്ന ശബ്ദം വ്യക്തമായി കേൾക്കുകയും പറയുകയും വേണം. ഉദാഹരണത്തിന് cap എന്ന വാക്കിന്റെ അവസാനം /p/ ശബ്ദമുണ്ട്. അതിന് ശേഷം അധികമായി ഒരു സ്വരം ചേർക്കേണ്ടതില്ല. മലയാളം ലിപിയിലെ സൂചനകൾ ഏകദേശമാണ്; ശരിയായ ശബ്ദം audio മാതൃകയിലൂടെ കേട്ട് പരിശീലിക്കുക.",
+        "explanation_en": "Many English words end with a consonant sound. Keep that final sound audible. Do not automatically add an extra vowel after it. For example, say book with a clear /k/ ending, not book-uh.",
+        "sound_targets": [
+          {
+            "word": "cap",
+            "ipa": "/kæp/",
+            "focus": "final /p/",
+            "approx_ml": "ക്യാപ്",
+            "contrast": "cab /kæb/",
+            "meaning_ml": "തൊപ്പി"
+          },
+          {
+            "word": "bed",
+            "ipa": "/bed/",
+            "focus": "final /d/",
+            "approx_ml": "ബെഡ്",
+            "contrast": "bet /bet/",
+            "meaning_ml": "കിടക്ക"
+          },
+          {
+            "word": "back",
+            "ipa": "/bæk/",
+            "focus": "final /k/",
+            "approx_ml": "ബാക്ക്",
+            "contrast": "bag /bæɡ/",
+            "meaning_ml": "പുറംഭാഗം / ബാഗ് എന്നതിൽ നിന്ന് വ്യത്യസ്തം"
+          },
+          {
+            "word": "rice",
+            "ipa": "/raɪs/",
+            "focus": "final /s/",
+            "approx_ml": "റൈസ്",
+            "contrast": "rise /raɪz/",
+            "meaning_ml": "അരി / ചോറ്"
+          },
+          {
+            "word": "leaf",
+            "ipa": "/liːf/",
+            "focus": "final /f/",
+            "approx_ml": "ലീഫ്",
+            "contrast": "leave /liːv/",
+            "meaning_ml": "ഇല"
+          },
+          {
+            "word": "bus",
+            "ipa": "/bʌs/",
+            "focus": "final /s/",
+            "approx_ml": "ബസ്",
+            "contrast": "buzz /bʌz/",
+            "meaning_ml": "ബസ്"
+          }
+        ],
+        "practice_sequence": [
+          "Listen to the whole word at natural speed.",
+          "Listen again and identify the final sound.",
+          "Say the word slowly, keeping the final consonant.",
+          "Say it again in a short phrase: a red cap, the big bed, the bus stop.",
+          "Record your voice and compare it with the reference audio when audio becomes available."
+        ],
+        "minimal_pair_listening": [
+          {
+            "a": "cap",
+            "b": "cab",
+            "question": "Which word ends with /p/?",
+            "answer": "cap"
+          },
+          {
+            "a": "rice",
+            "b": "rise",
+            "question": "Which word ends with /s/?",
+            "answer": "rice"
+          },
+          {
+            "a": "leaf",
+            "b": "leave",
+            "question": "Which word ends with /f/?",
+            "answer": "leaf"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Choose the word ending with /p/: cap or cab.",
+            "answers": [
+              "cap"
+            ],
+            "hint": "The final sound is unvoiced; feel the small burst of air.",
+            "feedback": "Cap ends with /p/. Cab ends with /b/."
+          },
+          {
+            "prompt": "Choose the word ending with /s/: rice or rise.",
+            "answers": [
+              "rice"
+            ],
+            "hint": "Listen for the unvoiced /s/ rather than the voiced /z/.",
+            "feedback": "Rice ends with /s/. Rise ends with /z/."
+          },
+          {
+            "prompt": "Say the phrase without adding an extra vowel: 'the bus'.",
+            "answers": [
+              "the bus"
+            ],
+            "hint": "Keep the /s/ at the end of bus.",
+            "feedback": "Good. Keep the final /s/ audible."
+          }
+        ],
+        "audio_recording_script": {
+          "instruction": "Record each item twice: first slowly and then at natural conversational speed. Keep a short pause between minimal-pair items.",
+          "items": [
+            "cap — cab",
+            "bed — bet",
+            "back — bag",
+            "rice — rise",
+            "leaf — leave",
+            "bus — buzz",
+            "a red cap",
+            "the big bed",
+            "Wait for the bus."
+          ],
+          "voice_direction": "Clear, friendly Indian English model voice; natural pace; no exaggerated accent imitation."
+        },
+        "speaking_prompt": "Choose five words from the lesson and use each in a short sentence. Say each sentence twice, paying attention to the final sound.",
+        "completion_criteria": [
+          "Correctly identifies the target final sound in at least four of five listening prompts.",
+          "Produces the final consonant clearly in at least four recorded or teacher-observed words.",
+          "Does not add an extra vowel after the target word in the practised examples."
+        ]
+      },
+      "accepted_alternatives": [
+        "A learner may have a regional accent while still producing a clear final consonant; assess intelligibility rather than accent imitation."
+      ],
+      "common_errors": [
+        "Adding an extra vowel after a final consonant; practise ending the airflow cleanly without inserting another syllable.",
+        "Confusing voiced and unvoiced final pairs such as /s/ and /z/; use listening contrast before asking for production.",
+        "Treating Malayalam-script pronunciation hints as exact; use IPA and reviewed audio as the pronunciation reference."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English pronunciation educator",
+          "Fluent Kerala Malayalam editor",
+          "Listening-content reviewer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original draft. IPA and pronunciation targets must be checked by an English phonetics educator; Malayalam cues are approximate only. Record and review audio before release."
+      },
+      "status": "draft",
+      "id": "pronunciation.word-stress.everyday",
+      "title": "Find the strong syllable in everyday words",
+      "summary": "Hear which syllable is prominent in common English words and practise natural word rhythm.",
+      "skills": [
+        "pronunciation",
+        "listening",
+        "speaking"
+      ],
+      "topic_tags": [
+        "word-stress",
+        "syllables",
+        "rhythm",
+        "pronunciation"
+      ],
+      "learning_objectives": [
+        "Identify the number of syllables in familiar English words.",
+        "Notice the stressed syllable in selected everyday words.",
+        "Say common two- and three-syllable words with clear, natural stress."
+      ],
+      "prerequisites": [
+        "vocabulary.family-and-work.essentials",
+        "vocabulary.food-and-drink.essentials"
+      ],
+      "body": {
+        "teaching_goal": "Introduce word stress as a listening and speaking skill, not as a spelling rule.",
+        "explanation_ml": "ഒരു വാക്കിൽ ഒന്നിലധികം syllable (ശബ്ദഘടകം) ഉണ്ടാകാം. അതിൽ ഒരു ഭാഗം കൂടുതൽ വ്യക്തമായി കേൾക്കാം; അതാണ് പ്രധാന stress. ഉദാഹരണത്തിന് TA-ble, WIN-dow. വലിയ ശബ്ദത്തിൽ മാത്രം പറയുക എന്നല്ല; ആ syllable അല്പം കൂടുതൽ വ്യക്തവും സ്വാഭാവികവുമാകുന്നു.",
+        "explanation_en": "In many English words, one syllable is more prominent. This is word stress. The stressed syllable may sound clearer, longer or stronger. Learn stress by listening to a reliable model; spelling alone does not tell you every stress pattern.",
+        "stress_targets": [
+          {
+            "word": "TA-ble",
+            "ipa": "/ˈteɪ.bəl/",
+            "syllables": 2,
+            "stress_position": 1,
+            "meaning_ml": "മേശ"
+          },
+          {
+            "word": "WIN-dow",
+            "ipa": "/ˈwɪn.doʊ/",
+            "syllables": 2,
+            "stress_position": 1,
+            "meaning_ml": "ജനൽ"
+          },
+          {
+            "word": "KIT-chen",
+            "ipa": "/ˈkɪtʃ.ən/",
+            "syllables": 2,
+            "stress_position": 1,
+            "meaning_ml": "അടുക്കള"
+          },
+          {
+            "word": "ba-NA-na",
+            "ipa": "/bəˈnɑː.nə/",
+            "syllables": 3,
+            "stress_position": 2,
+            "meaning_ml": "വാഴപ്പഴം"
+          },
+          {
+            "word": "to-MOR-row",
+            "ipa": "/təˈmɒr.oʊ/",
+            "syllables": 3,
+            "stress_position": 2,
+            "meaning_ml": "നാളെ"
+          },
+          {
+            "word": "a-POIN-ment",
+            "ipa": "/əˈpɔɪnt.mənt/",
+            "syllables": 3,
+            "stress_position": 2,
+            "meaning_ml": "അപ്പോയിന്റ്മെന്റ്"
+          }
+        ],
+        "practice_sequence": [
+          "Listen to the word without looking at the stress marks.",
+          "Tap once for each syllable you hear.",
+          "Tap more clearly on the stressed syllable.",
+          "Repeat the word in a short phrase.",
+          "Listen again at natural speed and avoid separating every syllable unnaturally."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Which syllable is stressed in TABLE: first or second?",
+            "answers": [
+              "first",
+              "1"
+            ],
+            "hint": "Listen for TA-ble.",
+            "feedback": "The first syllable is stressed: TA-ble."
+          },
+          {
+            "prompt": "How many syllables do you hear in banana?",
+            "answers": [
+              "3",
+              "three"
+            ],
+            "hint": "Listen for ba-NA-na.",
+            "feedback": "Banana has three syllables; the second is stressed."
+          },
+          {
+            "prompt": "Which syllable is stressed in tomorrow?",
+            "answers": [
+              "second",
+              "2"
+            ],
+            "hint": "Listen for tə-MOR-row.",
+            "feedback": "The second syllable is stressed."
+          }
+        ],
+        "audio_recording_script": {
+          "instruction": "Record each word once at natural speed, then a second time with a gentle pause between syllables for teaching. Finish with the natural-speed word again.",
+          "items": [
+            "table",
+            "window",
+            "kitchen",
+            "banana",
+            "tomorrow",
+            "appointment",
+            "The table is near the window.",
+            "My appointment is tomorrow."
+          ],
+          "voice_direction": "Natural, clear Indian English; demonstrate stress without shouting or robotic syllable separation."
+        },
+        "speaking_prompt": "Say the six target words, then use three of them in complete sentences.",
+        "completion_criteria": [
+          "Counts syllables correctly in at least five of six words.",
+          "Identifies the stressed syllable in at least five of six words.",
+          "Repeats three target words with intelligible, natural stress."
+        ]
+      },
+      "accepted_alternatives": [
+        "Regional pronunciation differences are acceptable when the word remains intelligible and the target stress pattern is recognisable."
+      ],
+      "common_errors": [
+        "Giving every syllable equal prominence; use listening and gentle tapping to notice the main beat.",
+        "Shouting the stressed syllable; teach prominence through clarity and natural rhythm, not excessive volume.",
+        "Applying one stress rule to every English word; stress patterns must be learned from examples and audio."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English pronunciation educator",
+          "Fluent Kerala Malayalam editor",
+          "Listening-content reviewer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original draft. IPA and pronunciation targets must be checked by an English phonetics educator; Malayalam cues are approximate only. Record and review audio before release."
+      },
+      "status": "draft",
+      "id": "listening.shop-and-cafe.short-dialogues",
+      "title": "Listen to a short shop conversation",
+      "summary": "Understand a short everyday shop or café exchange and identify the item, price and customer response.",
+      "skills": [
+        "listening",
+        "vocabulary",
+        "conversation",
+        "speaking"
+      ],
+      "topic_tags": [
+        "listening",
+        "shopping",
+        "cafe",
+        "comprehension",
+        "audio-script"
+      ],
+      "learning_objectives": [
+        "Identify the item requested in a short spoken exchange.",
+        "Recognise a price and a polite buying response.",
+        "Answer simple comprehension questions after listening without reading the transcript first."
+      ],
+      "prerequisites": [
+        "conversation.shopping-prices.basic",
+        "vocabulary.food-and-drink.essentials",
+        "conversation.ask-for-repetition"
+      ],
+      "body": {
+        "teaching_goal": "Develop confidence understanding a short, predictable real-life exchange before asking learners to respond.",
+        "explanation_ml": "ആദ്യം transcript നോക്കാതെ സംഭാഷണം കേൾക്കുക. ആരാണ് സംസാരിക്കുന്നത്, എന്താണ് വാങ്ങുന്നത്, വില എത്രയാണ് എന്നിങ്ങനെ പ്രധാന വിവരങ്ങൾ കണ്ടെത്തുക. രണ്ടാം തവണ കേൾക്കുമ്പോൾ മാത്രം transcript ഉപയോഗിച്ച് പരിശോധിക്കുക.",
+        "explanation_en": "Listen for the main meaning first. You do not need to understand every word. Identify who is speaking, what the customer wants and how much it costs. Then listen again for details.",
+        "listening_scripts": [
+          {
+            "id": "cafe-water-tea",
+            "title": "At a café",
+            "setting": "A customer orders tea and water.",
+            "transcript": [
+              {
+                "speaker": "Server",
+                "text": "Good morning. What would you like?"
+              },
+              {
+                "speaker": "Customer",
+                "text": "A cup of tea, please."
+              },
+              {
+                "speaker": "Server",
+                "text": "Of course. Would you like some water?"
+              },
+              {
+                "speaker": "Customer",
+                "text": "Yes, please. How much is the tea?"
+              },
+              {
+                "speaker": "Server",
+                "text": "It's 20 rupees."
+              },
+              {
+                "speaker": "Customer",
+                "text": "Here you are. Thank you."
+              }
+            ],
+            "comprehension": [
+              {
+                "question": "What does the customer order?",
+                "answers": [
+                  "tea",
+                  "a cup of tea"
+                ],
+                "answer": "A cup of tea.",
+                "feedback": "The customer asks for a cup of tea."
+              },
+              {
+                "question": "How much is the tea?",
+                "answers": [
+                  "20 rupees",
+                  "twenty rupees",
+                  "20"
+                ],
+                "answer": "20 rupees.",
+                "feedback": "The server says it is 20 rupees."
+              },
+              {
+                "question": "Does the customer ask for water?",
+                "answers": [
+                  "yes"
+                ],
+                "answer": "Yes.",
+                "feedback": "The server offers water and the customer says yes."
+              }
+            ]
+          },
+          {
+            "id": "shop-notebook",
+            "title": "Buying a notebook",
+            "setting": "A customer asks for a notebook in a shop.",
+            "transcript": [
+              {
+                "speaker": "Shopkeeper",
+                "text": "Hello. Can I help you?"
+              },
+              {
+                "speaker": "Customer",
+                "text": "Yes. Do you have a notebook?"
+              },
+              {
+                "speaker": "Shopkeeper",
+                "text": "Yes. Here you are."
+              },
+              {
+                "speaker": "Customer",
+                "text": "How much is this?"
+              },
+              {
+                "speaker": "Shopkeeper",
+                "text": "It's 50 rupees."
+              },
+              {
+                "speaker": "Customer",
+                "text": "I'll take it, please."
+              }
+            ],
+            "comprehension": [
+              {
+                "question": "What does the customer want?",
+                "answers": [
+                  "a notebook",
+                  "notebook"
+                ],
+                "answer": "A notebook.",
+                "feedback": "The customer asks for a notebook."
+              },
+              {
+                "question": "What is the price?",
+                "answers": [
+                  "50 rupees",
+                  "fifty rupees",
+                  "50"
+                ],
+                "answer": "50 rupees.",
+                "feedback": "The shopkeeper says 50 rupees."
+              },
+              {
+                "question": "Does the customer buy it?",
+                "answers": [
+                  "yes"
+                ],
+                "answer": "Yes.",
+                "feedback": "I'll take it, please means the customer chooses to buy it."
+              }
+            ]
+          }
+        ],
+        "listening_method": [
+          "First listen: do not show the written dialogue. Ask the learner to identify the setting and main item.",
+          "Second listen: ask for the price and one detail.",
+          "Third listen: show the transcript and let the learner match sound to words.",
+          "Shadowing: play one line, pause, and invite the learner to repeat it.",
+          "Roleplay: swap roles and change the item or price."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "In the café dialogue, what drink does the customer order?",
+            "answers": [
+              "tea",
+              "a cup of tea"
+            ],
+            "hint": "Listen to the customer's first request.",
+            "feedback": "The customer orders a cup of tea."
+          },
+          {
+            "prompt": "In the notebook dialogue, how much is the notebook?",
+            "answers": [
+              "50",
+              "50 rupees",
+              "fifty rupees"
+            ],
+            "hint": "Listen to the shopkeeper's price.",
+            "feedback": "It costs 50 rupees."
+          },
+          {
+            "prompt": "Which phrase politely confirms a purchase?",
+            "answers": [
+              "I'll take it, please",
+              "i will take it please"
+            ],
+            "hint": "It comes after the shopkeeper gives the price.",
+            "feedback": "I'll take it, please."
+          }
+        ],
+        "audio_recording_script": {
+          "instruction": "Record each dialogue as a two-speaker conversation. Keep the speech clear and natural, with a short pause between turns. Produce a slow learner version and a natural-speed version.",
+          "voice_direction": "Friendly, everyday Indian English voices; avoid exaggerated accents. Do not add background music or sound effects that obscure speech.",
+          "recording_status": "script_only_audio_not_recorded"
+        },
+        "speaking_prompt": "Choose one dialogue. Repeat the customer lines, then perform the whole exchange with Gabroo or a partner.",
+        "completion_criteria": [
+          "Answers at least five of six comprehension questions across the two dialogues.",
+          "Identifies the requested item and price in each dialogue.",
+          "Repeats or roleplays at least three appropriate customer lines."
+        ]
+      },
+      "accepted_alternatives": [
+        "A cup of tea.",
+        "Some tea.",
+        "The customer buys a notebook.",
+        "It costs fifty rupees."
+      ],
+      "common_errors": [
+        "Showing the transcript before the first listen; preserve a transcript-hidden first attempt to practise real listening.",
+        "Penalising a learner for missing an unimportant word; score the target meaning and details.",
+        "Treating written scripts as completed audio; audio recording and human review are separate release requirements."
+      ]
     }
   ]
 }
