@@ -96,6 +96,14 @@ From the saved-word collection, learners can select two or three active vocabula
 
 Gabroo is instructed to respond to meaning first, keep feedback separate for each target word, offer at most one concise correction for a word in a turn, and create a later conversational opening if a selected word has not yet appeared. The challenge is conversational practice, not a checklist, score, proficiency assessment, or automatic spaced-repetition update. Saved-word text is normalized and bounded before it is included in the prompt; no more than three words are sent.
 
+## Conversation-scoped multi-word challenge tracking
+
+Each multi-word challenge carries the selected active vocabulary item IDs into Gabroo. Once a conversation exists, the mobile app requests a learner-authenticated report scoped to that exact conversation and those two or three selected words. The API verifies conversation ownership, current learning direction, active word ownership, and the paid learner entitlement before returning the report.
+
+The report is derived from existing durable events in \`learner_vocabulary_usage\` and \`learner_vocabulary_feedback\`; it adds no duplicate event ledger or migration. It reports detected occurrences, mentions, sentence-context attempts, and the latest structured Gabroo feedback independently for each selected word. Words not yet detected remain visible as “not yet detected”; they are not labelled failed or weak. The mobile challenge panel refreshes after each successful learner turn.
+
+A detected occurrence only means the saved term appeared in a learner-authored message. A sentence-context attempt is heuristic and does not verify meaning or grammar. Structured feedback is model-generated and not independently verified. The report does not assign scores, mastery labels, or proficiency levels, and it does not alter spaced-repetition schedules.
+
 ## Interpretation limits
 
 A match means the target-language text appeared in the learner's message. It does not prove the learner used the word with the intended meaning, used it grammatically, or mastered it. It is not an assessment score and must not change a learner's level or spaced-repetition schedule automatically. Different conversations are only a coarse context signal; they do not prove the learner transferred the word correctly to a new real-world situation. A `sentence_attempt` is only a sentence-length/context heuristic: it does not assess grammar, intended meaning, originality, or correctness. Questions and short mentions remain mentions, while a longer message can still contain an incorrect use. Gabroo should use it only as a gentle practice signal and ask for another example when meaning is unclear.
