@@ -322,7 +322,11 @@ export type LearnerVocabularyEvidenceRecord={
    sentence_context_attempts:number;conversation_count:number;last_detected_at:string|null;interpretation:string;
   };
   contextual_feedback:{
-   source:"gabroo_response";status:"not_structured_or_persisted";recorded_count:0;interpretation:string;
+   source:"gabroo_model_generated_not_independently_verified";
+   status:"persisted_model_generated"|"not_structured_or_persisted";recorded_count:number;
+   latest_feedback_created_at:string|null;
+   latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+   latest_feedback:string|null;interpretation:string;
   };
  };
  mastery_status:"not_assessed";
