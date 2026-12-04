@@ -57,4 +57,15 @@ describe("exercise coach prompts",()=>{
   expect(correction.message).toContain("not the original exercise's answer");
  });
 
+ it("handles natural Malayalam-English code-switching without treating it as an error",()=>{
+  for(const direction of ["ml_to_en","en_to_ml"] as const){
+   for(const prompt of getExerciseCoachPrompts(direction)){
+    expect(prompt.message).toContain("naturally mix Malayalam and English");
+    expect(prompt.message).toContain("do not treat ordinary code-switching as an error");
+    expect(prompt.message).toContain("Correct only mistakes relevant to the language I am practising");
+    expect(prompt.message).toContain("preserve natural expressions in the other language");
+   }
+  }
+ });
+
 });
