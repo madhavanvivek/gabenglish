@@ -38,7 +38,7 @@ export function createGabrooChatCompletionsProvider(config:AppConfig,fetchImpl:F
    try{
     response=await fetchImpl(endpoint,{
      method:"POST",
-     headers:{"authorization":"Bearer "+apiKey,"content-type":"application/json"},
+     headers:{"authorization":"Bearer "+apiKey,"content-type":"application/json","accept":"application/json"},
      body:JSON.stringify({model,messages,temperature:0.7,max_tokens:600}),
      signal:input.signal
     });
