@@ -1295,6 +1295,630 @@
         "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.describing-people-and-things",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Describe people and things",
+      "summary": "Use simple adjectives to describe people, objects and familiar places.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "describing-people-and-things"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Use common adjectives in short English sentences.",
+        "Place a basic adjective before a noun.",
+        "Describe a familiar person or object in one or two sentences."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.family-and-people",
+        "ml-en.stage1.food-and-drinks"
+      ],
+      "body": {
+        "explanation_ml": "ഒരു വ്യക്തിയെയോ വസ്തുവിനെയോ കുറിച്ച് കൂടുതൽ വിവരിക്കാൻ വിശേഷണങ്ങൾ ഉപയോഗിക്കാം. English-ൽ സാധാരണയായി adjective നാമത്തിന് മുമ്പാണ് വരുന്നത്: a small bag, a new phone. വാക്യത്തിൽ is ഉപയോഗിച്ചും വിശേഷണം പറയാം: The bag is small. ഒരാളെ വിവരിക്കുമ്പോൾ മാന്യവും പ്രസക്തവുമായ വാക്കുകൾ തിരഞ്ഞെടുക്കുക.",
+        "explanation_en": "Adjectives add useful detail. Put a basic adjective before a noun (a small bag, a new phone), or use be + adjective (The bag is small). Choose respectful, relevant descriptions of people.",
+        "examples": [
+          {
+            "en": "This is a small bag.",
+            "ml": "ഇത് ഒരു ചെറിയ ബാഗാണ്."
+          },
+          {
+            "en": "My phone is new.",
+            "ml": "എന്റെ ഫോൺ പുതിയതാണ്."
+          },
+          {
+            "en": "The room is clean.",
+            "ml": "മുറി വൃത്തിയുള്ളതാണ്."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "ഇത് ഒരു ചെറിയ ബാഗാണ്.",
+            "target_en": "This is a small bag.",
+            "accepted_alternatives": [
+              "It's a small bag."
+            ],
+            "note_ml": "small എന്ന വിശേഷണം bag എന്ന നാമത്തിന് മുമ്പിലാണ്."
+          },
+          {
+            "prompt_ml": "എന്റെ ഫോൺ പുതിയതാണ്.",
+            "target_en": "My phone is new.",
+            "accepted_alternatives": [
+              "My mobile phone is new."
+            ],
+            "note_ml": "ഇവിടെ new എന്ന വിശേഷണം is-ന് ശേഷം വരുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഇത് ഒരു ചെറിയ ബാഗാണ്.",
+            "answers": [
+              "This is a small bag.",
+              "It's a small bag."
+            ],
+            "accepted_answers": [
+              "This is a little bag."
+            ],
+            "hint": "This is + a + size adjective + noun എന്ന ക്രമം നോക്കൂ.",
+            "feedback": "ശരി! small എന്ന വാക്ക് bag-നെ വിവരിക്കുന്നു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എന്റെ മുറി വൃത്തിയുള്ളതാണ്.",
+            "answers": [
+              "My room is clean."
+            ],
+            "accepted_answers": [
+              "The room is clean."
+            ],
+            "hint": "My room എന്നതിന് ശേഷം is ചേർത്ത് clean ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! is clean എന്നത് മുറിയുടെ അവസ്ഥ പറയുന്നു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "അവൾക്ക് ഒരു പുതിയ ഫോൺ ഉണ്ട്.",
+            "answers": [
+              "She has a new phone."
+            ],
+            "accepted_answers": [
+              "She has got a new phone."
+            ],
+            "hint": "She has a... എന്ന രീതിയിൽ തുടങ്ങൂ. new എന്നത് phone-ന് മുമ്പിൽ വരും.",
+            "feedback": "ശരി! She has a new phone എന്നത് സ്വാഭാവികമായ വാക്യമാണ്.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ രണ്ട് ലളിതമായ വിശേഷണങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കൂ.",
+        "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
+        "quick_check": {
+          "prompt": "ഒരു പഴയ പുസ്തകത്തെ കുറിച്ച് പറയുമ്പോൾ adjective എവിടെ വരും?",
+          "reference_answer": "The book is old."
+        }
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.places-and-weather",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about places and weather",
+      "summary": "Describe familiar places, say where something is and talk about everyday weather.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "places-and-weather"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Name familiar places and describe where they are.",
+        "Use simple place words such as near, in and opposite.",
+        "Talk about common weather in short sentences."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.describing-people-and-things"
+      ],
+      "body": {
+        "explanation_ml": "സ്ഥലം പറയാൻ in, near, opposite പോലുള്ള വാക്കുകൾ സഹായിക്കും. ഉദാഹരണം: The shop is near my house. കാലാവസ്ഥയെ കുറിച്ച് പറയുമ്പോൾ It is hot today, It is raining എന്നീ ലളിതമായ വാക്യങ്ങൾ ഉപയോഗിക്കാം. ഓരോ വാക്യത്തിലും വിഷയം വ്യക്തമായി പറയാൻ ശ്രദ്ധിക്കുക.",
+        "explanation_en": "Use place words such as in, near and opposite to explain location. For everyday weather, say It is hot today or It is raining. Keep the subject clear in a complete sentence.",
+        "examples": [
+          {
+            "en": "The shop is near my house.",
+            "ml": "കട എന്റെ വീടിന്റെ അടുത്താണ്."
+          },
+          {
+            "en": "The bus stop is opposite the school.",
+            "ml": "ബസ് സ്റ്റോപ്പ് സ്കൂളിന്റെ എതിർവശത്താണ്."
+          },
+          {
+            "en": "It is raining today.",
+            "ml": "ഇന്ന് മഴ പെയ്യുകയാണ്."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "കട എന്റെ വീടിന്റെ അടുത്താണ്.",
+            "target_en": "The shop is near my house.",
+            "accepted_alternatives": [
+              "A shop is near my house."
+            ],
+            "note_ml": "സ്ഥലം സൂചിപ്പിക്കാൻ near ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇന്ന് നല്ല ചൂടാണ്.",
+            "target_en": "It is hot today.",
+            "accepted_alternatives": [
+              "It's hot today."
+            ],
+            "note_ml": "കാലാവസ്ഥ പറയുമ്പോൾ It is എന്ന ഘടന ഉപയോഗിക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "കട എന്റെ വീടിന്റെ അടുത്താണ്.",
+            "answers": [
+              "The shop is near my house."
+            ],
+            "accepted_answers": [
+              "A shop is near my house."
+            ],
+            "hint": "The shop is near... എന്നതിൽ സ്ഥലം ചേർക്കൂ.",
+            "feedback": "ശരി! near എന്നത് അടുത്തുള്ള സ്ഥലം സൂചിപ്പിക്കുന്നു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇന്ന് നല്ല ചൂടാണ്.",
+            "answers": [
+              "It is hot today.",
+              "It's hot today."
+            ],
+            "accepted_answers": [
+              "The weather is hot today."
+            ],
+            "hint": "കാലാവസ്ഥയ്ക്ക് It is + adjective എന്ന ഘടന ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! It is hot today എന്നത് സ്വാഭാവികമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ബസ് സ്റ്റോപ്പ് ബാങ്കിന്റെ എതിർവശത്താണ്.",
+            "answers": [
+              "The bus stop is opposite the bank."
+            ],
+            "accepted_answers": [
+              "The bus stop is across from the bank."
+            ],
+            "hint": "opposite അല്ലെങ്കിൽ across from ഉപയോഗിച്ച് സ്ഥലം പറയാം.",
+            "feedback": "ശരി! opposite the bank എന്നത് എതിർവശം എന്നാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങളുടെ വീടിനടുത്തുള്ള ഒരു സ്ഥലം വിവരിക്കൂ. ഇന്നത്തെ കാലാവസ്ഥയും പറയൂ.",
+        "speaking_sentence_frame": "The ____ is near my ____. It is ____ today.",
+        "quick_check": {
+          "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
+          "reference_answer": "എതിർവശം."
+        }
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.feelings-and-simple-needs",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about feelings and simple needs",
+      "summary": "Express common feelings and say when you need rest, water or help.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "feelings-and-simple-needs"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Name common feelings such as happy, tired and worried.",
+        "Use I feel and I am to describe a current state.",
+        "Ask for simple help or rest politely."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.needs-and-wants",
+        "ml-en.stage1.describing-people-and-things"
+      ],
+      "body": {
+        "explanation_ml": "സ്വന്തം വികാരം പറയാൻ I feel happy, I feel tired എന്നിങ്ങനെ പറയാം. I am tired എന്നതും ശരിയാണ്. ആവശ്യം പറയാൻ I need some water, I need a rest എന്നീ വാക്യങ്ങൾ ഉപയോഗിക്കാം. സഹായം ചോദിക്കുമ്പോൾ Could you help me, please? എന്ന് മാന്യമായി പറയാം.",
+        "explanation_en": "Use I feel + adjective or I am + adjective for common feelings. Use I need + noun to express a simple need. You can ask politely with Could you help me, please?",
+        "examples": [
+          {
+            "en": "I feel tired.",
+            "ml": "എനിക്ക് ക്ഷീണം തോന്നുന്നു."
+          },
+          {
+            "en": "I need some water.",
+            "ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം."
+          },
+          {
+            "en": "Could you help me, please?",
+            "ml": "ദയവായി എന്നെ സഹായിക്കാമോ?"
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ക്ഷീണം തോന്നുന്നു.",
+            "target_en": "I feel tired.",
+            "accepted_alternatives": [
+              "I am tired."
+            ],
+            "note_ml": "I feel tired, I am tired എന്നീ രണ്ടും സാധാരണ സാഹചര്യങ്ങളിൽ ശരിയാണ്."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "target_en": "I need some water.",
+            "accepted_alternatives": [
+              "I need water."
+            ],
+            "note_ml": "need-ന് ശേഷം ആവശ്യമുള്ള വസ്തുവിന്റെ പേര് വരും."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ക്ഷീണം തോന്നുന്നു.",
+            "answers": [
+              "I feel tired.",
+              "I am tired."
+            ],
+            "accepted_answers": [
+              "I'm tired."
+            ],
+            "hint": "I feel tired അല്ലെങ്കിൽ I am tired എന്ന രണ്ട് രീതികളും ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ഈ രണ്ട് വാക്യങ്ങളും ക്ഷീണം പ്രകടിപ്പിക്കുന്നു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "answers": [
+              "I need some water."
+            ],
+            "accepted_answers": [
+              "I need water."
+            ],
+            "hint": "I need എന്നതിന് ശേഷം എന്താണ് വേണ്ടത് എന്ന് പറയൂ.",
+            "feedback": "നന്നായി! some water എന്നത് സ്വാഭാവികമായ പ്രയോഗമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ദയവായി എന്നെ സഹായിക്കാമോ?",
+            "answers": [
+              "Could you help me, please?"
+            ],
+            "accepted_answers": [
+              "Can you help me, please?"
+            ],
+            "hint": "Could you... please? എന്ന വിനയമുള്ള ചോദ്യരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! Could you help me, please? ഒരു മാന്യമായ അഭ്യർത്ഥനയാണ്.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയൂ.",
+        "speaking_sentence_frame": "I feel ____. I need ____.",
+        "quick_check": {
+          "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
+          "reference_answer": "happy."
+        }
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.plans-and-invitations",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Make simple plans and invitations",
+      "summary": "Talk about tomorrow, suggest an activity and invite someone politely.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "plans-and-invitations"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Use tomorrow and simple future expressions.",
+        "Suggest a plan with Let's.",
+        "Invite someone with Would you like to...?"
+      ],
+      "prerequisites": [
+        "ml-en.stage1.daily-routine",
+        "ml-en.stage1.polite-requests"
+      ],
+      "body": {
+        "explanation_ml": "ഭാവിയിലെ ലളിതമായ കാര്യങ്ങൾ പറയാൻ I will..., I am going to... എന്നീ ഘടനകൾ ഉപയോഗിക്കാം. ഒരുമിച്ച് എന്തെങ്കിലും ചെയ്യാൻ നിർദ്ദേശിക്കുമ്പോൾ Let's go, Let's eat എന്നിങ്ങനെ പറയാം. ക്ഷണിക്കുമ്പോൾ Would you like to join us? എന്ന് ചോദിക്കാം. ക്ഷണം സ്വീകരിക്കാനും നിരസിക്കാനും മാന്യമായ വാക്കുകൾ ഉപയോഗിക്കുക.",
+        "explanation_en": "Use I will or I am going to for simple future plans. Suggest a shared activity with Let's + base verb. Invite someone politely with Would you like to...?",
+        "examples": [
+          {
+            "en": "I will call you tomorrow.",
+            "ml": "ഞാൻ നാളെ നിന്നെ വിളിക്കും."
+          },
+          {
+            "en": "Let's have lunch together.",
+            "ml": "നമുക്ക് ഒരുമിച്ച് ഉച്ചഭക്ഷണം കഴിക്കാം."
+          },
+          {
+            "en": "Would you like to join us?",
+            "ml": "ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?"
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ നാളെ നിന്നെ വിളിക്കും.",
+            "target_en": "I will call you tomorrow.",
+            "accepted_alternatives": [
+              "I'll call you tomorrow."
+            ],
+            "note_ml": "will-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം call വരുന്നു."
+          },
+          {
+            "prompt_ml": "നമുക്ക് ഒരുമിച്ച് ഉച്ചഭക്ഷണം കഴിക്കാം.",
+            "target_en": "Let's have lunch together.",
+            "accepted_alternatives": [
+              "Let's eat lunch together."
+            ],
+            "note_ml": "Let's-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ നാളെ നിന്നെ വിളിക്കും.",
+            "answers": [
+              "I will call you tomorrow.",
+              "I'll call you tomorrow."
+            ],
+            "accepted_answers": [
+              "I am going to call you tomorrow."
+            ],
+            "hint": "I will + call + you + tomorrow എന്ന ക്രമം നോക്കൂ.",
+            "feedback": "ശരി! will-ന് ശേഷം call എന്ന അടിസ്ഥാനരൂപമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "നമുക്ക് ഒരുമിച്ച് ചായ കുടിക്കാം.",
+            "answers": [
+              "Let's have tea together.",
+              "Let's drink tea together."
+            ],
+            "accepted_answers": [
+              "We can have tea together."
+            ],
+            "hint": "ഒരു നിർദ്ദേശത്തിന് Let's + ക്രിയ ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! Let's have tea together ഒരു സ്വാഭാവിക നിർദ്ദേശമാണ്.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
+            "answers": [
+              "Would you like to come with us?"
+            ],
+            "accepted_answers": [
+              "Would you like to join us?"
+            ],
+            "hint": "Would you like to + verb എന്ന ക്ഷണരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! ഇത് മാന്യമായ ക്ഷണമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "ഒരു സുഹൃത്തിനെ നാളെയൊരു കാര്യത്തിന് ക്ഷണിക്കൂ.",
+        "speaking_sentence_frame": "Would you like to ____ tomorrow? We can ____.",
+        "quick_check": {
+          "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
+          "reference_answer": "go."
+        }
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.opinions-and-reasons",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Give simple opinions and reasons",
+      "summary": "Say what you like, share a simple opinion and give one reason.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "opinions-and-reasons"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Express likes and dislikes clearly.",
+        "Give a simple opinion with I think.",
+        "Connect an opinion to a reason with because."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.food-and-drinks",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "body": {
+        "explanation_ml": "ഇഷ്ടം പറയാൻ I like..., I don't like... എന്നീ വാക്യങ്ങൾ ഉപയോഗിക്കാം. അഭിപ്രായം പറയാൻ I think... എന്ന് തുടങ്ങാം. കാരണം ചേർക്കാൻ because ഉപയോഗിക്കുക: I like this book because it is interesting. കാരണം പറയുമ്പോൾ ഒരു ചെറിയ പൂർണ്ണവാക്യം ചേർക്കാൻ ശ്രമിക്കൂ.",
+        "explanation_en": "Use I like and I don't like to express preferences. Start a simple opinion with I think. Add a reason with because, followed by a clause: I like this book because it is interesting.",
+        "examples": [
+          {
+            "en": "I like this song.",
+            "ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്."
+          },
+          {
+            "en": "I think this place is beautiful.",
+            "ml": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു."
+          },
+          {
+            "en": "I like this book because it is interesting.",
+            "ml": "ഈ പുസ്തകം രസകരമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.",
+            "target_en": "I like this song.",
+            "accepted_alternatives": [
+              "I really like this song."
+            ],
+            "note_ml": "ഇഷ്ടം പറയാൻ I like + വസ്തു ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഈ പുസ്തകം രസകരമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്.",
+            "target_en": "I like this book because it is interesting.",
+            "accepted_alternatives": [
+              "I like this book because it's interesting."
+            ],
+            "note_ml": "because ഉപയോഗിച്ച് ഇഷ്ടത്തിനുള്ള കാരണം ചേർക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.",
+            "answers": [
+              "I like this song."
+            ],
+            "accepted_answers": [
+              "I really like this song."
+            ],
+            "hint": "I like എന്നതിന് ശേഷം ഇഷ്ടമുള്ള കാര്യം പറയൂ.",
+            "feedback": "ശരി! I like this song എന്നത് വ്യക്തമായ അഭിപ്രായമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു.",
+            "answers": [
+              "I think this place is beautiful."
+            ],
+            "accepted_answers": [
+              "I think this is a beautiful place."
+            ],
+            "hint": "I think എന്നതിന് ശേഷം ഒരു പൂർണ്ണ ആശയം ചേർക്കൂ.",
+            "feedback": "നന്നായി! I think ഉപയോഗിച്ച് അഭിപ്രായം അവതരിപ്പിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഈ പുസ്തകം രസകരമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്.",
+            "answers": [
+              "I like this book because it is interesting."
+            ],
+            "accepted_answers": [
+              "I like this book because it's interesting."
+            ],
+            "hint": "because ഉപയോഗിച്ച് കാരണം ചേർക്കൂ: it is interesting.",
+            "feedback": "ശരി! because രണ്ട് ആശയങ്ങളെ ബന്ധിപ്പിക്കുന്നു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. എന്തുകൊണ്ട് ഇഷ്ടമാണെന്ന് പറയൂ.",
+        "speaking_sentence_frame": "I like ____. I think it is ____ because ____.",
+        "quick_check": {
+          "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
+          "reference_answer": "ഒരു കാരണമോ വിശദീകരണമോ ചേർക്കാൻ."
+        }
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
     }
   ]
 }
