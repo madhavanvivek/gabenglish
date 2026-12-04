@@ -18,6 +18,12 @@ describe("buildVocabularyEvidenceRecord", () => {
     sentence_attempt_count: 5,
     conversation_count: 2,
     last_detected_at: "2026-12-04T11:00:00.000Z",
+    feedback_count: 2,
+    latest_feedback_created_at: "2026-12-04T12:00:00.000Z",
+    latest_meaning_fit: "appropriate" as const,
+    latest_grammar: "needs_work" as const,
+    latest_context_naturalness: "appropriate" as const,
+    latest_feedback: "The meaning fits; adjust the verb form.",
   };
 
   it("keeps self-ratings and detected usage as separate evidence sources", () => {
@@ -31,8 +37,12 @@ describe("buildVocabularyEvidenceRecord", () => {
 
   it("does not invent persisted contextual feedback or a mastery judgement", () => {
     const record = buildVocabularyEvidenceRecord(row);
-    expect(record.evidence.contextual_feedback.status).toBe("not_structured_or_persisted");
-    expect(record.evidence.contextual_feedback.recorded_count).toBe(0);
+    expect(record.evidence.contextual_feedback.status).toBe("persisted_model_generated");
+    expect(record.evidence.contextual_feedback.recorded_count).toBe(2);
+    expect(record.evidence.contextual_feedback.latest_dimensions).toEqual({
+      meaning_fit: "appropriate", grammar: "needs_work", context_naturalness: "appropriate",
+    });
+    expect(record.evidence.contextual_feedback.latest_feedback).toBe("The meaning fits; adjust the verb form.");
     expect(record.mastery_status).toBe("not_assessed");
   });
 
@@ -51,9 +61,17 @@ describe("buildVocabularyEvidenceRecord", () => {
       sentence_attempt_count: 0,
       conversation_count: 0,
       last_detected_at: null,
+      feedback_count: 0,
+      latest_feedback_created_at: null,
+      latest_meaning_fit: null,
+      latest_grammar: null,
+      latest_context_naturalness: null,
+      latest_feedback: null,
     });
     expect(record.evidence.learner_self_ratings.review_count).toBe(0);
     expect(record.evidence.detected_usage.total).toBe(0);
+    expect(record.evidence.contextual_feedback.recorded_count).toBe(0);
+    expect(record.evidence.contextual_feedback.status).toBe("not_structured_or_persisted");
     expect(record.mastery_status).toBe("not_assessed");
   });
 });
