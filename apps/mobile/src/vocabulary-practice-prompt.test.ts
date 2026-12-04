@@ -109,6 +109,20 @@ describe("createVocabularyConversationChallengePrompt", () => {
     expect(prompt).not.toContain("four = നാല്");
   });
 
+  it("uses prior role-play activity to request fresh transfer without implying mastery", () => {
+    const prompt = createVocabularyConversationChallengePrompt({
+      direction: "ml_to_en",
+      words: [
+        { term: "സന്തോഷം", meaning: "happiness", priorChallengeCount: 2, priorChallengeUsageCount: 3 },
+        { term: "beautiful", meaning: "സുന്ദരം", priorChallengeCount: 0, priorChallengeUsageCount: 0 },
+      ],
+    });
+    expect(prompt).toContain("2 earlier role-play challenge(s)");
+    expect(prompt).toContain("3 detected occurrence(s)");
+    expect(prompt).toContain("fresh situation");
+    expect(prompt).toContain("not proof of correct use or mastery");
+  });
+
   it("sanitizes and bounds saved word context and ignores unknown feedback dimensions", () => {
     const prompt = createVocabularyConversationChallengePrompt({
       direction: "en_to_ml",
