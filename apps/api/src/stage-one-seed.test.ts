@@ -16,6 +16,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Anu.","I'm Anu."]});
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
+  expect(content).toHaveProperty("authoring.prerequisites");
+  expect(projected).not.toHaveProperty("authoring");
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
   const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
   expect(quickCheck).toHaveProperty("reference_answer");
