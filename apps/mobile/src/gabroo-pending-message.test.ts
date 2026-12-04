@@ -89,4 +89,11 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
  });
 
+ it("does not clear a newer pending request when an older send finishes late",async()=>{
+  const newer={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A newer pending message.",requestId:"223e4567-e89b-42d3-a456-426614174000"};
+  await savePendingGabrooMessage(key,newer);
+  await clearPendingGabrooMessage(key,requestId);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(newer);
+ });
+
 });
