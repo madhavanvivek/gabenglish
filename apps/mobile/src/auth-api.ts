@@ -217,6 +217,15 @@ export async function getGabrooRecognitionStatus(){
 }
 
 
+export type StageOneLearnerFeedback={
+ assessment:null|{status:"submitted"|"under_educator_review"|"reviewed";submitted_at:string|null;learner_reflection:string|null};
+ feedback:Array<{domain:"functional_vocabulary"|"grammar_and_patterns"|"listening_comprehension"|"sentence_construction"|"guided_conversation";review_status:"approved"|"needs_revision"|"rejected";rubric_score:number;educator_feedback:string|null;reviewed_at:string}>;
+ pending_evidence_count:number;
+};
+export async function getStageOneLearnerFeedback(){
+ return await authorized("/api/v1/stage-one/assessments/feedback","GET") as StageOneLearnerFeedback;
+}
+
 export type LearningProgressOverview={
  learning_direction:"ml_to_en"|"en_to_ml";
  summary:{total_courses:number;total_lessons:number;started_lessons:number;completed_lessons:number;progress_percent:number};
