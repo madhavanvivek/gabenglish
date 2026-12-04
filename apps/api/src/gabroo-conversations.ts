@@ -7,7 +7,7 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
-import {buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
+import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
@@ -380,6 +380,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       });
       const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
       policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds,priorConversationVocabularyUsage));
+      policy.responseGuidance.push(...buildVocabularyTransferEvaluationGuidance(usageMatches));
       return policy;
      })()
     }),
