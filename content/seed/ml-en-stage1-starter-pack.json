@@ -87,7 +87,8 @@
               "I'm Rahul."
             ],
             "hint": "My name is ... അല്ലെങ്കിൽ I'm ... എന്ന് തുടങ്ങാം.",
-            "feedback": "My name is Rahul."
+            "feedback": "My name is Rahul.",
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "ഞാൻ കണ്ണൂരിൽ നിന്നാണ്.",
@@ -99,7 +100,8 @@
               "I'm from Kannur."
             ],
             "hint": "സ്ഥലം പറയാൻ from ഉപയോഗിക്കുക.",
-            "feedback": "I am from Kannur."
+            "feedback": "I am from Kannur.",
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
@@ -111,7 +113,8 @@
               "I'm learning English."
             ],
             "hint": "I am + learning എന്ന രൂപം ശ്രദ്ധിക്കുക.",
-            "feedback": "I am learning English."
+            "feedback": "I am learning English.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Tell Gabroo your name, where you are from and what you are learning.",
@@ -231,7 +234,8 @@
               "I get up at seven in the morning."
             ],
             "hint": "പതിവ് പ്രവൃത്തി പറയാൻ I wake up എന്ന് തുടങ്ങാം.",
-            "feedback": "I wake up at seven in the morning."
+            "feedback": "I wake up at seven in the morning.",
+            "stage_one_domain": "grammar_and_patterns"
           },
           {
             "prompt": "ഞാൻ പഠിക്കുന്നു.",
@@ -244,7 +248,8 @@
             ],
             "hint": "പതിവായി പഠിക്കുന്നു എന്നാണെങ്കിൽ I study; ഇപ്പോൾ പഠിക്കുകയാണ് എന്നാണെങ്കിൽ I'm studying.",
             "acceptance_note": "Accept I'm studying when the learner means an activity happening now or during this period.",
-            "feedback": "I study."
+            "feedback": "I study.",
+            "stage_one_domain": "grammar_and_patterns"
           },
           {
             "prompt": "ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
@@ -256,7 +261,8 @@
               "I am busy today."
             ],
             "hint": "I'm busy today എന്ന രൂപം ഉപയോഗിക്കാം.",
-            "feedback": "I'm busy today."
+            "feedback": "I'm busy today.",
+            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Tell Gabroo what you usually do in the morning.",
@@ -370,7 +376,8 @@
               "I need a little time."
             ],
             "hint": "I need ... എന്ന് തുടങ്ങുക.",
-            "feedback": "I need some time."
+            "feedback": "I need some time.",
+            "stage_one_domain": "functional_vocabulary"
           },
           {
             "prompt": "എനിക്ക് സഹായം വേണം.",
@@ -382,7 +389,8 @@
               "I need some help."
             ],
             "hint": "Help എന്ന വാക്ക് ഉപയോഗിക്കുക.",
-            "feedback": "I need help."
+            "feedback": "I need help.",
+            "stage_one_domain": "functional_vocabulary"
           },
           {
             "prompt": "എനിക്ക് ആ ചോദ്യം മനസ്സിലായില്ല.",
@@ -395,7 +403,8 @@
               "I did not understand that question."
             ],
             "hint": "didn't + understand എന്ന ക്രമം ശ്രദ്ധിക്കുക.",
-            "feedback": "I didn't understand that question."
+            "feedback": "I didn't understand that question.",
+            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Imagine you are in a classroom or shop. Tell Gabroo what you need and what you did not understand.",
@@ -511,7 +520,8 @@
               "Where do you work?"
             ],
             "hint": "Where do you ...? എന്ന ക്രമം ഉപയോഗിക്കുക.",
-            "feedback": "Where do you work?"
+            "feedback": "Where do you work?",
+            "stage_one_domain": "grammar_and_patterns"
           },
           {
             "prompt": "നിങ്ങൾക്ക് സുഖമാണോ?",
@@ -523,7 +533,8 @@
               "Are you doing well?"
             ],
             "hint": "Are you ...? എന്ന് തുടങ്ങുക.",
-            "feedback": "Are you okay?"
+            "feedback": "Are you okay?",
+            "stage_one_domain": "grammar_and_patterns"
           },
           {
             "prompt": "ഈ പേനയ്ക്ക് എത്രയാണ്?",
@@ -534,7 +545,8 @@
               "How much is this pen?"
             ],
             "hint": "വില ചോദിക്കാൻ How much ഉപയോഗിക്കുക.",
-            "feedback": "How much is this pen?"
+            "feedback": "How much is this pen?",
+            "stage_one_domain": "functional_vocabulary"
           }
         ],
         "speaking_prompt": "Roleplay a short shop conversation. Ask the price of an item and one follow-up question.",
@@ -646,7 +658,8 @@
               "Can you repeat that, please?"
             ],
             "hint": "Could you ... please? എന്ന രൂപം പരീക്ഷിക്കുക.",
-            "feedback": "Could you say that again, please?"
+            "feedback": "Could you say that again, please?",
+            "stage_one_domain": "functional_vocabulary"
           },
           {
             "prompt": "ദയവായി പതുക്കെ സംസാരിക്കൂ.",
@@ -658,7 +671,8 @@
               "Could you speak slowly, please?"
             ],
             "hint": "Please speak slowly എന്നത് ലളിതവും മാന്യവുമായ രൂപമാണ്.",
-            "feedback": "Please speak slowly."
+            "feedback": "Please speak slowly.",
+            "stage_one_domain": "functional_vocabulary"
           },
           {
             "prompt": "എനിക്ക് ഒരു മിനിറ്റ് തരാമോ?",
@@ -670,7 +684,8 @@
               "Can you give me a minute, please?"
             ],
             "hint": "Could you give me ...? എന്ന് തുടങ്ങാം.",
-            "feedback": "Could you give me a minute?"
+            "feedback": "Could you give me a minute?",
+            "stage_one_domain": "functional_vocabulary"
           }
         ],
         "speaking_prompt": "When Gabroo speaks too quickly, ask for a slower repeat. Asking for clarification is a useful communication skill.",
