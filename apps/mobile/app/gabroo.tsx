@@ -72,10 +72,6 @@ export default function GabrooScreen(){
  const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const messagePersistenceRef=useRef(false);
  const load=useCallback(async()=>{
-  if(!messagePersistenceRef.current){
-   pendingMessageRequestRef.current=null;
-   pendingMessageStorageKeyRef.current=null;
-  }
   const requestId=++loadRequestId.current;
   setLoading(true);setError("");
   try{
@@ -96,6 +92,9 @@ export default function GabrooScreen(){
     setDueVocabularyCount(vocabularyResult.status==="fulfilled"?Math.max(0,vocabularyResult.value.stats.due_items):0);
     setInProgressLessonCount(progressResult.status==="fulfilled"?Math.max(0,progressResult.value.summary.started_lessons-progressResult.value.summary.completed_lessons):0);
     const pendingKey="gabroo_pending_message_v1_"+learner.user.id;
+    if(pendingMessageStorageKeyRef.current&&pendingMessageStorageKeyRef.current!==pendingKey&&!messagePersistenceRef.current){
+     pendingMessageRequestRef.current=null;
+    }
     pendingMessageStorageKeyRef.current=pendingKey;
     const saved=await readPendingGabrooMessage(pendingKey);
     if(requestId!==loadRequestId.current)return;
@@ -111,6 +110,8 @@ export default function GabrooScreen(){
       if(requestId!==loadRequestId.current)return;
       setError("A saved Gabroo message is waiting for recovery, but its conversation could not be reopened. The message remains securely stored. Check your connection and reload Gabroo; do not start another conversation until it is recovered.");
      }
+    }else if(!messagePersistenceRef.current){
+     pendingMessageRequestRef.current=null;
     }
     try{
      const recognition=await getGabrooRecognitionStatus();
