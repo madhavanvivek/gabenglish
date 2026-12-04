@@ -348,6 +348,21 @@ export async function registerLearnerVocabularyChallenge(conversationId:string,i
  if(itemIds.length<2||itemIds.length>3)throw new AuthApiError("A challenge must contain two or three saved words.");
  return await authorized("/api/v1/vocabulary/challenge","POST",{conversation_id:conversationId,vocabulary_item_ids:itemIds}) as {conversation_id:string;selected_word_count:number};
 }
+export type LearnerVocabularyChallengeHistory={
+ sessions:Array<{
+  conversation_id:string;started_at:string;updated_at:string;selected_word_count:number;used_word_count:number;
+  interpretation:string;
+  words:Array<{
+   vocabulary_item_id:string;source_term:string;target_term:string;
+   detected_use_count:number;sentence_attempt_count:number;feedback_count:number;
+   latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+   latest_feedback:string|null;last_used_at:string|null;status:"used_in_conversation"|"not_yet_detected";
+  }>;
+ }>;
+};
+export async function getLearnerVocabularyChallengeHistory(){
+ return await authorized("/api/v1/vocabulary/challenge-history","GET") as LearnerVocabularyChallengeHistory;
+}
 export async function getLearnerVocabularyChallengeReport(conversationId:string){
  return await authorized("/api/v1/vocabulary/challenge/"+encodeURIComponent(conversationId),"GET") as LearnerVocabularyChallengeReport;
 }
