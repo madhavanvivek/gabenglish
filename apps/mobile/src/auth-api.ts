@@ -227,7 +227,7 @@ export async function getStageOneLearnerFeedback(){
 }
 
 export type StageOneReassessment={
- assessment:{id:string;status:"in_progress";created_at:string};
+ assessment:{id:string;status:"in_progress"|"submitted"|"under_educator_review"|"reviewed"|"closed";created_at:string};
  reassessment_of:string;
  practice_plan:Array<{domain:StageOneLearnerFeedback["feedback"][number]["domain"];lesson_ids:string[];practice:string;educator_feedback:string|null}>;
  progression_decision:"not_made";
