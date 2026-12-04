@@ -343,6 +343,9 @@ integration("PostgreSQL placement session integration",()=>{
   let providerCalls=0;let failNextProvider=false;let receivedMode:string|undefined;let receivedCurriculum:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>=[];let receivedPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}|undefined;
   let concurrentCalls=0;let releaseConcurrent!:()=>void;const concurrentGate=new Promise<void>(resolve=>{releaseConcurrent=resolve;});
   let releaseSameKey!:()=>void;let signalSameKeyStarted!:()=>void;
+  let releaseDeletedConversation!:()=>void;let signalDeletedConversationStarted!:()=>void;
+  const deletedConversationGate=new Promise<void>(resolve=>{releaseDeletedConversation=resolve;});
+  const deletedConversationStarted=new Promise<void>(resolve=>{signalDeletedConversationStarted=resolve;});
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}})=>{
@@ -350,6 +353,7 @@ integration("PostgreSQL placement session integration",()=>{
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
+   if(last==="delete-during-provider"){signalDeletedConversationStarted();await deletedConversationGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
    expect(input.history.at(-1)?.role).toBe("user");
    return {content:"That sounds interesting. What happened next?"};
@@ -463,6 +467,20 @@ integration("PostgreSQL placement session integration",()=>{
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
    expect(afterConcurrent.rows[0]).toMatchObject({turn_count:5,message_count:"10"});
+   const inFlightConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_flow"}});
+   expect(inFlightConversation.statusCode).toBe(201);
+   const inFlightConversationId=inFlightConversation.json().conversation.id as string;
+   const inFlightRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+inFlightConversationId+"/messages",headers,payload:{message:"delete-during-provider",request_id:randomUUID()}});
+   await deletedConversationStarted;
+   const removeInFlight=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+inFlightConversationId,headers});
+   expect(removeInFlight.statusCode).toBe(204);
+   releaseDeletedConversation();
+   const completedAfterDelete=await inFlightRequest;
+   expect(completedAfterDelete.statusCode).toBe(404);
+   const orphanMessages=await pool.query("SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$1",[inFlightConversationId]);
+   expect(orphanMessages.rows).toHaveLength(0);
+   const orphanRequests=await pool.query("SELECT request_id FROM gabroo_message_requests WHERE conversation_id=$1",[inFlightConversationId]);
+   expect(orphanRequests.rows).toHaveLength(0);
    const otherRead=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
