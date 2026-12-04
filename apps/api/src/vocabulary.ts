@@ -152,10 +152,12 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
  app.get("/api/v1/vocabulary",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
   const rows=await pool.query(
-   `SELECT id,learning_direction,source_term,target_term,example,source_lesson_id,
-     status,due_at,interval_days,ease_factor,repetitions,lapses,last_reviewed_at,created_at,updated_at
-    FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2
-    ORDER BY CASE WHEN status='active' THEN 0 ELSE 1 END,due_at,id LIMIT 200`,
+   `SELECT i.id,i.learning_direction,i.source_term,i.target_term,i.example,i.source_lesson_id,
+     i.status,i.due_at,i.interval_days,i.ease_factor,i.repetitions,i.lapses,i.last_reviewed_at,i.created_at,i.updated_at,
+     (SELECT COUNT(*)::int FROM learner_vocabulary_usage u WHERE u.vocabulary_item_id=i.id AND u.user_id=$1) AS conversation_use_count,
+     (SELECT MAX(u.detected_at) FROM learner_vocabulary_usage u WHERE u.vocabulary_item_id=i.id AND u.user_id=$1) AS last_conversation_use_at
+    FROM learner_vocabulary_items i WHERE i.user_id=$1 AND i.learning_direction=$2
+    ORDER BY CASE WHEN i.status='active' THEN 0 ELSE 1 END,i.due_at,i.id LIMIT 200`,
    [context.learner.id,context.direction]
   );
   return {learning_direction:context.direction,items:rows.rows};
