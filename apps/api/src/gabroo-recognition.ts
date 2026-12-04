@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import type {FastifyInstance,FastifyRequest} from "fastify";
 import type {Pool} from "pg";
 import {
@@ -74,6 +75,13 @@ export async function registerGabrooRecognitionRoutes(
   if(!mimeType||!GABROO_AUDIO_MIME_TYPES.includes(mimeType as typeof GABROO_AUDIO_MIME_TYPES[number])){
    return sendError(reply,request.id,415,"INVALID_AUDIO","This audio format is not supported.");
   }
+  const conversationHeader=headerValue(request,"x-gabroo-conversation-id");
+  if(conversationHeader!==undefined){
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationHeader))return sendError(reply,request.id,400,"INVALID_CONVERSATION","Please select a valid Gabroo conversation.");
+   const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2 AND status='open'",[conversationHeader,learner.id]);
+   if(!conversation.rows[0])return sendError(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available for voice practice.");
+  }
+
   const languageHeader=headerValue(request,"x-gabroo-language")??"ml-en";
   const language=gabrooRecognitionLanguageSchema.safeParse(languageHeader);
   if(!language.success)return sendError(reply,request.id,400,"INVALID_AUDIO","Please select a supported recognition language.");
@@ -105,7 +113,17 @@ export async function registerGabrooRecognitionRoutes(
     provider,
     signal:controller.signal
    });
-   return gabrooRecognitionResponseSchema.parse({transcript,review_required:true,request_id:request.id});
+   let receiptId:string|undefined;
+   if(conversationHeader){
+    const transcriptHash=createHash("sha256").update(transcript.text).digest("hex");
+    const receipt=await pool.query<{id:string}>(
+     "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) SELECT $1,$2,$3,$4 WHERE EXISTS(SELECT 1 FROM gabroo_conversations WHERE id=$2 AND user_id=$1 AND status='open') RETURNING id",
+     [learner.id,conversationHeader,transcriptHash,transcript.languageDetected]
+    );
+    receiptId=receipt.rows[0]?.id;
+    if(!receiptId)return sendError(reply,request.id,409,"CONVERSATION_NOT_AVAILABLE","This conversation is no longer available. Please reopen it and try again.");
+   }
+   return gabrooRecognitionResponseSchema.parse({transcript,review_required:true,request_id:request.id,...(receiptId?{receipt_id:receiptId}:{})});
   }catch(error){
    if(error instanceof GabrooRecognitionError){
     const status=error.code==="CONSENT_REQUIRED"?400:
