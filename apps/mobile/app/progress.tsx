@@ -67,6 +67,11 @@ export default function ProgressScreen(){
    <Text style={s.cardTitle}>Your checkpoint review</Text>
    <Text style={s.body}>{stageOneFeedback.assessment.status==="submitted"?"Your checkpoint has been submitted and is waiting for educator review.":stageOneFeedback.assessment.status==="under_educator_review"?"An educator has started reviewing your evidence. Feedback will appear here as each item is reviewed.":"Your checkpoint review is complete."}</Text>
    {stageOneFeedback.assessment.learner_reflection?<Text style={s.courseMeta}>Your reflection: {stageOneFeedback.assessment.learner_reflection}</Text>:null}
+   {stageOneFeedback.assessment.final_decision?<View style={s.limits}>
+    <Text style={s.limitsTitle}>{stageOneFeedback.assessment.final_decision==="stage_1_completed"?"Stage 1 completed":stageOneFeedback.assessment.final_decision==="more_practice_required"?"More practice recommended":"Checkpoint decision deferred"}</Text>
+    {stageOneFeedback.assessment.final_decision_note?<Text style={s.limitText}>{stageOneFeedback.assessment.final_decision_note}</Text>:null}
+    <Text style={s.limitText}>This is an educator's Stage 1 decision. It does not automatically unlock Stage 2.</Text>
+   </View>:null}
    {stageOneFeedback.feedback.map((item,index)=><View key={item.domain+"-"+index} style={s.courseRow}>
     <Text style={s.courseTitle}>{({functional_vocabulary:"Everyday vocabulary",grammar_and_patterns:"Grammar and sentence patterns",listening_comprehension:"Listening comprehension",sentence_construction:"Sentence construction",guided_conversation:"Guided conversation"} as const)[item.domain]}</Text>
     <Text style={s.courseMeta}>Educator score: {item.rubric_score}/4 · {item.review_status==="approved"?"Approved":item.review_status==="needs_revision"?"More practice recommended":"Not approved"}</Text>
