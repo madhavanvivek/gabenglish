@@ -43,6 +43,19 @@ export function detectVocabularyUsage(message: string, candidates: VocabularyUsa
   return matches;
 }
 
+/**
+ * Give Gabroo a three-dimension, response-time review rubric.
+ * This is coaching guidance for the language model, not a persisted score or verified assessment.
+ */
+export function buildVocabularyTransferEvaluationGuidance(matches: VocabularyUsageMatch[]): string[] {
+  if (!matches.some(match => match.usageKind === "sentence_attempt")) return [];
+  return [
+    "For each saved vocabulary item used in a sentence-context attempt, silently consider three separate dimensions before responding: (1) MEANING FIT — does the word or phrase express the learner's apparent intended meaning? (2) GRAMMAR — does its form and position fit the sentence? (3) CONTEXT & NATURALNESS — would a fluent speaker plausibly use it in this situation? Do not collapse these into one pass/fail judgement, and do not infer any dimension from sentence length or prior-use counts.",
+    "Base feedback only on the learner's actual sentence. If meaning is clear but grammar needs work, preserve the learner's intended meaning and show one natural correction. If grammar is acceptable but the context sounds unnatural, explain the context nuance with one alternative. If the intended meaning is ambiguous, ask one short clarification rather than guessing. If all three dimensions seem appropriate, acknowledge the specific successful use and continue the conversation without inventing an error.",
+    "This is an informal teaching review, not a formal assessment: do not produce numeric scores, mastery labels, CEFR claims, or database updates. Mention only the most useful feedback point, keep the learner's confidence intact, and ask at most one follow-up question."
+  ];
+}
+
 /** Build a brief, evidence-bounded coaching instruction for the learner's latest message. */
 export type PriorConversationVocabularyUse = {
   vocabularyItemId: string;
