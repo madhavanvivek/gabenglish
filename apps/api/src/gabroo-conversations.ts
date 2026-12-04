@@ -345,7 +345,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    client.release();
   }
   const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
-  const sentenceAttemptMatches=usageMatches.filter(match=>match.usageKind==="sentence_attempt");
+  const sentenceAttemptMatches=usageMatches.filter(match=>match.usageKind==="sentence_attempt").slice(0,5);
   const controller=new AbortController();
   let timeout:ReturnType<typeof setTimeout>|undefined;
   let response:{content:string;vocabularyEvaluations?:unknown};
