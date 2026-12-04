@@ -301,11 +301,22 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$2,'ml_to_en',$3,'book')",
     [itemId,ids.user,"invalid-timezone-word-"+randomUUID()]
    );
+   const freeUtcDays=await pool.query<{day:string}>(
+    `SELECT candidate.day::date::text AS day
+     FROM generate_series(date_trunc('day',now())-interval '6 days',date_trunc('day',now())-interval '1 day',interval '1 day') AS candidate(day)
+     WHERE NOT EXISTS(
+      SELECT 1 FROM learner_vocabulary_reviews existing
+      WHERE existing.user_id=$1 AND (existing.reviewed_at AT TIME ZONE 'UTC')::date=candidate.day::date
+     )
+     ORDER BY candidate.day LIMIT 2`,
+    [ids.user]
+   );
+   expect(freeUtcDays.rows).toHaveLength(2);
    await pool.query(
     `INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days,reviewed_at)
-     VALUES($1,$2,'good',0,1,date_trunc('day',now())-interval '2 days'+interval '30 minutes'),
-           ($1,$2,'good',1,3,date_trunc('day',now())-interval '1 day'+interval '18 hours')`,
-    [itemId,ids.user]
+     VALUES($1,$2,'good',0,1,$3::date+time '18:00'),
+           ($1,$2,'good',1,3,$4::date+time '18:00')`,
+    [itemId,ids.user,freeUtcDays.rows[0].day,freeUtcDays.rows[1].day]
    );
    const response=await app.inject({method:"GET",url:"/api/v1/vocabulary/stats",headers});
    expect(response.statusCode).toBe(200);
