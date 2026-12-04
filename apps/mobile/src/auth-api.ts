@@ -486,12 +486,6 @@ export async function submitLearningExerciseAttempt(lessonId:string,exerciseId:s
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts","POST",{response}) as {lesson_id:string;exercise_id:string;result:{correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"}};
 }
 
- return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/history","GET") as {
-  learning_direction:"ml_to_en"|"en_to_ml";
-  item:{id:string;source_term:string;target_term:string};
-  timeline:LearnerVocabularyHistoryEvent[];
- };
-}
 export async function getLearnerVocabularyEvidence(){
  return await authorized("/api/v1/vocabulary/evidence","GET") as {
   learning_direction:"ml_to_en"|"en_to_ml";
