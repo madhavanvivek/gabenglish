@@ -111,3 +111,32 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Perform and record Android device/emulator acceptance of the existing learner-to-Gabroo vertical slice (Malayalam rendering, lesson/exercise handoff, saved attempt/revision flow, and audio/permission interruption recovery). Do not add another feature branch until this acceptance pass identifies a concrete defect; fix any defect in the existing PR stack with a focused regression test.
+
+
+## Automation continuity checkpoint — 2026-12-04 daytime
+
+### Repository inspection
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`.
+- Latest repository commit returned by the repository-scoped recent-commit query: `51fcacb9aa898c1b3a8c2d802ff9328ca200a9e8` — `test(gabroo): cover segmented speech cancellation` (2026-11-30). This is the latest observed commit, not a claim that every branch was exhaustively enumerated.
+- The branch search returned at least 100 feature/fix branches and a continuation cursor; the branch inventory is therefore not complete.
+- PR #142, “Improve Gabroo's spaced vocabulary review guidance”, remains the most recently updated open PR surfaced by the repository-scoped search (updated 2026-12-03 21:30 UTC). It is the active learner-to-Gabroo vertical-slice stack, branch `foundation/gabroo-vocabulary-review-guidance`.
+- PR #142 review submissions and inline review threads both returned empty. No review approval was found.
+- The handover file is absent from `main`; it exists on the active PR #142 branch and remains maintained there.
+- The previously recorded PR #142 head `2fb4fea881158c2612e7f4a1c5cbefef9aed0b7c` is the last exact head recorded in this document. The current connector surface did not expose the PR's live head SHA or branch-tip SHA in this run, so do not treat that recorded SHA as a freshly verified current head. The exact-head workflow lookup returned no runs for that SHA in the queried event scope; this does not invalidate the earlier run #47105824650 recorded above, but it also does not prove current-head CI.
+- Recent commit lookup confirms the observed default-branch tip; its push-event workflow lookup returned no runs. No CI status is asserted for the current default branch or PR #142 head.
+
+### Work resumed / code inspection
+- Re-read the existing Gabroo policy and its unit tests, the adaptive daily speaking prompt implementation and tests, and the conversation route on the active PR branch.
+- The existing vertical slice already covers learner-local daily prompt rotation, due-vocabulary-first adaptation, in-progress-lesson fallback, both learning directions, bounded due-word context, exercise-specific conversation context, and provider-boundary safeguards. The tests include daily determinism, direction alignment, adaptive priority, and fallback.
+- The conversation route verifies published, educator-approved lesson context in the learner's saved direction before attaching lesson/exercise context to a conversation.
+- No additional code/test change was made in this run: the required Android device/emulator acceptance cannot be executed in this environment, and the available GitHub interface did not provide a verifiable live PR head from which to safely extend and validate the code stack. Avoid adding another speculative branch or claiming tests were run.
+- No paid provider calls, provider selection, voice approval, curriculum publication, merge, or deployment occurred.
+
+### Current blockers / approvals
+- Physical Android acceptance remains outstanding; CI bundle export is not a substitute.
+- PR #142 needs human review; no submitted review is recorded.
+- Beginner content still requires English educator, fluent Kerala Malayalam editor, and learning-design review before publication.
+- Provider/voice choice and any paid usage require explicit user approval.
+
+### Single next implementation step
+- Obtain the current PR #142 head SHA and run the existing learner-to-Gabroo flow on a physical Android device/emulator; record evidence for Malayalam rendering, sequential exercise/revision handoff, offline/history retry, microphone consent, and audio interruption recovery. Fix only a reproduced defect in the existing PR branch with a focused regression test, then verify CI against the exact resulting head SHA.
