@@ -116,7 +116,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const owned=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to chat with Gabroo.");
   if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. No message was saved.");
-  const requestHash=createHash("sha256").update(parsedBody.data.message).update(parsedBody.data.voice_receipt_id?"\\0"+parsedBody.data.voice_receipt_id:"").digest("hex");
+  const requestHash=createHash("sha256").update(parsedBody.data.message).update(parsedBody.data.voice_receipt_id?"|voice-receipt:"+parsedBody.data.voice_receipt_id:"").digest("hex");
   const client:PoolClient=await pool.connect();
   let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}|undefined;
   let history:GabrooMessage[]=[];
