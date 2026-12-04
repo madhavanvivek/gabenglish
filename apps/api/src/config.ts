@@ -14,6 +14,12 @@ const schema=z.object({
  if(providerFields.some(Boolean)&&!providerFields.every(Boolean)){
   ctx.addIssue({code:"custom",path:["GABROO_PROVIDER_URL"],message:"GABROO_PROVIDER_URL, GABROO_PROVIDER_API_KEY and GABROO_PROVIDER_MODEL must be configured together."});
  }
+ if(value.GABROO_PROVIDER_URL){
+  const providerUrl=new URL(value.GABROO_PROVIDER_URL);
+  if(!["https:","http:"].includes(providerUrl.protocol)||providerUrl.username||providerUrl.password||providerUrl.hash){
+   ctx.addIssue({code:"custom",path:["GABROO_PROVIDER_URL"],message:"The Gabroo provider URL must use HTTP(S) without embedded credentials or fragments."});
+  }
+ }
  if(value.NODE_ENV==="production"&&value.GABROO_PROVIDER_URL&&!value.GABROO_PROVIDER_URL.startsWith("https://")){
   ctx.addIssue({code:"custom",path:["GABROO_PROVIDER_URL"],message:"The Gabroo provider URL must use HTTPS in production."});
  }
