@@ -75,7 +75,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(afterSubmit.statusCode).toBe(404);
    const latest=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/latest",headers});
    expect(latest.statusCode).toBe(200);
-   expect(latest.json().evidence).toHaveLength(racingEvidence.statusCode===201?2:1);
+   expect(latest.json().evidence).toHaveLength(1);
    expect(latest.json().assessment.status).toBe("submitted");
    const pendingFeedback=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/feedback",headers});
    expect(pendingFeedback.statusCode).toBe(200);
@@ -183,7 +183,7 @@ integration("PostgreSQL placement session integration",()=>{
    const latest=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/latest",headers});
    expect(latest.statusCode).toBe(200);
    expect(latest.json().assessment).toMatchObject({id:childId,status:"submitted",reassessment_of_assessment_id:priorId});
-   expect(latest.json().evidence).toHaveLength(1);
+   expect(latest.json().evidence).toHaveLength(racingEvidence.statusCode===201?2:1);
    const lineage=await pool.query<{id:string;status:string;final_decision:string|null;reassessment_of_assessment_id:string|null}>("SELECT id,status,final_decision,reassessment_of_assessment_id FROM learner_stage_assessments WHERE id=ANY($1::uuid[]) ORDER BY id",[[priorId,childId]]);
    expect(lineage.rows).toHaveLength(2);
    expect(lineage.rows.find(row=>row.id===priorId)).toMatchObject({status:"reviewed",final_decision:"more_practice_required",reassessment_of_assessment_id:null});
