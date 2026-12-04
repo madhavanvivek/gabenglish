@@ -1291,6 +1291,539 @@
         "Using What time it starts?; model What time does it start?",
         "Treating 5 o'clock and 5 minutes as the same; use a simple clock visual or spoken contrast when teaching."
       ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary-led instructional draft. Verify Malayalam usage, regional alternatives, pronunciation guidance and English naturalness before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.home-and-household.essentials",
+      "title": "Name everyday things at home",
+      "summary": "Learn useful English words for rooms, furniture and common household objects.",
+      "skills": [
+        "vocabulary",
+        "pronunciation",
+        "speaking",
+        "listening"
+      ],
+      "topic_tags": [
+        "home",
+        "household-objects",
+        "rooms",
+        "essential-vocabulary"
+      ],
+      "learning_objectives": [
+        "Recognise and say at least ten common household words in English.",
+        "Connect each target word with its Malayalam meaning and a simple pronunciation cue.",
+        "Use at least five household words in short original sentences."
+      ],
+      "prerequisites": [
+        "vocabulary.prepositions.place.basic",
+        "grammar.articles.a-an"
+      ],
+      "body": {
+        "teaching_goal": "Build a small, immediately useful home vocabulary set and move learners from recognition to spoken use.",
+        "teaching_note_ml": "ഓരോ വാക്കും ആദ്യം കേൾക്കുക, പിന്നെ അർത്ഥം മനസ്സിലാക്കുക, തുടർന്ന് ശബ്ദത്തോടെ പറയുക. മലയാളത്തിലെ ഉച്ചാരണസൂചനകൾ ഏകദേശ സഹായം മാത്രമാണ്; ശരിയായ ഇംഗ്ലീഷ് ശബ്ദം audio ഉപയോഗിച്ച് പരിശോധിക്കണം.",
+        "vocabulary": [
+          {
+            "en": "door",
+            "ml": "വാതിൽ",
+            "pronunciation_hint_ml": "ഡോർ",
+            "example": "Please close the door.",
+            "example_ml": "ദയവായി വാതിൽ അടയ്ക്കൂ.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "window",
+            "ml": "ജനൽ",
+            "pronunciation_hint_ml": "വിൻഡോ",
+            "example": "Open the window, please.",
+            "example_ml": "ദയവായി ജനൽ തുറക്കൂ.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "chair",
+            "ml": "കസേര",
+            "pronunciation_hint_ml": "ചെയർ",
+            "example": "This chair is comfortable.",
+            "example_ml": "ഈ കസേര സുഖകരമാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "table",
+            "ml": "മേശ",
+            "pronunciation_hint_ml": "ടേബിൾ",
+            "example": "The keys are on the table.",
+            "example_ml": "താക്കോൽ മേശപ്പുറത്താണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "bed",
+            "ml": "കിടക്ക",
+            "pronunciation_hint_ml": "ബെഡ്",
+            "example": "The bag is under the bed.",
+            "example_ml": "ബാഗ് കിടക്കയുടെ അടിയിലാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "kitchen",
+            "ml": "അടുക്കള",
+            "pronunciation_hint_ml": "കിച്ചൻ",
+            "example": "My mother is in the kitchen.",
+            "example_ml": "എന്റെ അമ്മ അടുക്കളയിലാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "bathroom",
+            "ml": "കുളിമുറി",
+            "pronunciation_hint_ml": "ബാത്ത്റൂം",
+            "example": "The bathroom is upstairs.",
+            "example_ml": "കുളിമുറി മുകളിലത്തെ നിലയിലാണ്.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "key",
+            "ml": "താക്കോൽ",
+            "pronunciation_hint_ml": "കീ",
+            "example": "I can't find my key.",
+            "example_ml": "എന്റെ താക്കോൽ കണ്ടെത്താനാകുന്നില്ല.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "light",
+            "ml": "വിളക്ക് / ലൈറ്റ്",
+            "pronunciation_hint_ml": "ലൈറ്റ്",
+            "example": "Please turn on the light.",
+            "example_ml": "ദയവായി ലൈറ്റ് ഓൺ ചെയ്യൂ.",
+            "part_of_speech": "noun"
+          },
+          {
+            "en": "fan",
+            "ml": "ഫാൻ",
+            "pronunciation_hint_ml": "ഫാൻ",
+            "example": "The fan is on.",
+            "example_ml": "ഫാൻ പ്രവർത്തിക്കുന്നുണ്ട്.",
+            "part_of_speech": "noun"
+          }
+        ],
+        "word_use_notes": [
+          "Use a/an with one singular countable object: a chair, a window, a key.",
+          "Use the when the listener knows which object you mean: Close the door.",
+          "Use on for a surface and under for a lower position: on the table, under the bed."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "You sit on a ____.",
+            "answers": [
+              "chair"
+            ],
+            "hint": "It is furniture with a seat.",
+            "feedback": "You sit on a chair."
+          },
+          {
+            "prompt": "You cook in the ____.",
+            "answers": [
+              "kitchen"
+            ],
+            "hint": "It is the room where you prepare food.",
+            "feedback": "You cook in the kitchen."
+          },
+          {
+            "prompt": "The keys are ____ the table. (on the surface)",
+            "answers": [
+              "on"
+            ],
+            "hint": "Choose the preposition for a surface.",
+            "feedback": "The keys are on the table."
+          }
+        ],
+        "speaking_prompt": "Look around your home. Name five things you can see and make one sentence about where each thing is.",
+        "retrieval_prompt": "Without looking at the list, say the English words for: വാതിൽ, ജനൽ, കസേര, അടുക്കള, താക്കോൽ.",
+        "gabroo_coaching": [
+          "Ask the learner to say each word before showing its spelling, when audio is available.",
+          "If pronunciation is unclear, model the word slowly once, then at natural speed; do not equate Malayalam transliteration with exact English pronunciation.",
+          "Ask for a personal sentence using the word instead of asking the learner to memorise a long list."
+        ]
+      },
+      "accepted_alternatives": [
+        "light",
+        "lamp"
+      ],
+      "common_errors": [
+        "Learners may use room names and objects interchangeably; distinguish kitchen/bathroom (rooms) from chair/table (objects).",
+        "Do not teach Malayalam-script pronunciation hints as exact phonetic transcriptions; they are approximate prompts only."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary-led instructional draft. Verify Malayalam usage, regional alternatives, pronunciation guidance and English naturalness before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.food-and-drink.essentials",
+      "title": "Talk about everyday food and drinks",
+      "summary": "Learn familiar food and drink words and use them to say what you like, want or need.",
+      "skills": [
+        "vocabulary",
+        "pronunciation",
+        "speaking",
+        "conversation"
+      ],
+      "topic_tags": [
+        "food",
+        "drinks",
+        "meals",
+        "essential-vocabulary"
+      ],
+      "learning_objectives": [
+        "Recognise and say common food and drink words used in everyday situations.",
+        "Use I like, I want and I need with familiar food vocabulary.",
+        "Ask politely for a simple food or drink item."
+      ],
+      "prerequisites": [
+        "conversation.simple-requests.can",
+        "grammar.have-has.possession"
+      ],
+      "body": {
+        "teaching_goal": "Give learners practical vocabulary for meals, ordering and everyday conversation.",
+        "teaching_note_ml": "ഭക്ഷണവുമായി ബന്ധപ്പെട്ട വാക്കുകൾ സ്വന്തം ദിവസേനയുള്ള സാഹചര്യങ്ങളുമായി ബന്ധിപ്പിച്ച് പഠിക്കുക. I like എന്നത് ഇഷ്ടമാണ്; I want എന്നത് വേണം; I need എന്നത് ആവശ്യമുണ്ട്.",
+        "vocabulary": [
+          {
+            "en": "rice",
+            "ml": "ചോറ് / അരി",
+            "pronunciation_hint_ml": "റൈസ്",
+            "example": "I eat rice for lunch.",
+            "example_ml": "ഞാൻ ഉച്ചഭക്ഷണത്തിന് ചോറ് കഴിക്കുന്നു."
+          },
+          {
+            "en": "bread",
+            "ml": "ബ്രെഡ്",
+            "pronunciation_hint_ml": "ബ്രെഡ്",
+            "example": "I would like some bread.",
+            "example_ml": "എനിക്ക് കുറച്ച് ബ്രെഡ് വേണം."
+          },
+          {
+            "en": "egg",
+            "ml": "മുട്ട",
+            "pronunciation_hint_ml": "എഗ്",
+            "example": "I eat an egg for breakfast.",
+            "example_ml": "ഞാൻ പ്രഭാതഭക്ഷണത്തിന് ഒരു മുട്ട കഴിക്കുന്നു."
+          },
+          {
+            "en": "fish",
+            "ml": "മീൻ",
+            "pronunciation_hint_ml": "ഫിഷ്",
+            "example": "We cook fish at home.",
+            "example_ml": "ഞങ്ങൾ വീട്ടിൽ മീൻ പാകം ചെയ്യുന്നു."
+          },
+          {
+            "en": "vegetables",
+            "ml": "പച്ചക്കറികൾ",
+            "pronunciation_hint_ml": "വെജിറ്റബിൾസ്",
+            "example": "I need some vegetables.",
+            "example_ml": "എനിക്ക് കുറച്ച് പച്ചക്കറികൾ വേണം."
+          },
+          {
+            "en": "fruit",
+            "ml": "പഴം / പഴവർഗം",
+            "pronunciation_hint_ml": "ഫ്രൂട്ട്",
+            "example": "Fruit is good for a snack.",
+            "example_ml": "ലഘുഭക്ഷണത്തിന് പഴം നല്ലതാണ്."
+          },
+          {
+            "en": "water",
+            "ml": "വെള്ളം",
+            "pronunciation_hint_ml": "വാട്ടർ",
+            "example": "Can I have some water, please?",
+            "example_ml": "ദയവായി കുറച്ച് വെള്ളം തരാമോ?"
+          },
+          {
+            "en": "tea",
+            "ml": "ചായ",
+            "pronunciation_hint_ml": "റ്റീ",
+            "example": "Would you like some tea?",
+            "example_ml": "നിങ്ങൾക്ക് ചായ വേണോ?"
+          },
+          {
+            "en": "milk",
+            "ml": "പാൽ",
+            "pronunciation_hint_ml": "മിൽക്ക്",
+            "example": "The child drinks milk.",
+            "example_ml": "കുട്ടി പാൽ കുടിക്കുന്നു."
+          },
+          {
+            "en": "breakfast",
+            "ml": "പ്രഭാതഭക്ഷണം",
+            "pronunciation_hint_ml": "ബ്രെക്ഫസ്റ്റ്",
+            "example": "I have breakfast at eight.",
+            "example_ml": "ഞാൻ എട്ട് മണിക്ക് പ്രഭാതഭക്ഷണം കഴിക്കുന്നു."
+          }
+        ],
+        "word_use_notes": [
+          "Use eat with meals and solid food: eat rice, eat an egg.",
+          "Use drink with liquids: drink water, drink milk.",
+          "Use some naturally for an unspecified amount: some water, some vegetables.",
+          "Rice can mean uncooked അരി or cooked ചോറ് depending on context; show the sentence context rather than giving only one fixed Malayalam equivalent."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "I am thirsty. Can I have some ____?",
+            "answers": [
+              "water"
+            ],
+            "hint": "Choose a drink.",
+            "feedback": "Can I have some water, please?"
+          },
+          {
+            "prompt": "I usually ____ breakfast at 8.",
+            "answers": [
+              "have",
+              "eat"
+            ],
+            "hint": "Both verbs can be used naturally with breakfast.",
+            "feedback": "I usually have breakfast at 8."
+          },
+          {
+            "prompt": "I need some ____. They are carrots and beans.",
+            "answers": [
+              "vegetables"
+            ],
+            "hint": "This is the general word for carrots and beans.",
+            "feedback": "I need some vegetables."
+          }
+        ],
+        "roleplay": {
+          "setting": "You are ordering a simple snack at a small café.",
+          "gabroo_role": "A polite café server.",
+          "learner_goal": "Ask for a drink and one food item politely.",
+          "opening_line": "Hello! What would you like?",
+          "follow_up_prompts": [
+            "Ask for a cup of tea.",
+            "Tell me what food you would like.",
+            "Ask for some water, please."
+          ]
+        },
+        "speaking_prompt": "Tell Gabroo three foods you like and one drink you usually have. Use I like and I usually have.",
+        "retrieval_prompt": "Say the English words for: ചോറ്, മുട്ട, മീൻ, വെള്ളം, ചായ, പാൽ."
+      },
+      "accepted_alternatives": [
+        "I would like some water.",
+        "Can I have some water, please?",
+        "I'd like tea, please."
+      ],
+      "common_errors": [
+        "Using drink for solid food (drink rice); model eat rice.",
+        "Assuming rice always means cooked ചോറ്; explain the context-dependent meaning.",
+        "Omitting some in a polite request can sound abrupt in some contexts; model Can I have some water, please?."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary-led instructional draft. Verify Malayalam usage, regional alternatives, pronunciation guidance and English naturalness before publication."
+      },
+      "status": "draft",
+      "id": "vocabulary.family-and-work.essentials",
+      "title": "Talk about family and work",
+      "summary": "Learn common words for family members, jobs and everyday work situations.",
+      "skills": [
+        "vocabulary",
+        "speaking",
+        "pronunciation",
+        "conversation"
+      ],
+      "topic_tags": [
+        "family",
+        "jobs",
+        "work",
+        "essential-vocabulary"
+      ],
+      "learning_objectives": [
+        "Name common family relationships and familiar occupations in English.",
+        "Introduce a family member using he is or she is.",
+        "Say what you do for work using a simple sentence."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.identity",
+        "sentence-patterns.live-and-work",
+        "grammar.have-has.possession"
+      ],
+      "body": {
+        "teaching_goal": "Help learners talk about people close to them and explain their work in simple English.",
+        "teaching_note_ml": "ബന്ധങ്ങൾക്കും ജോലികൾക്കും ഉപയോഗിക്കുന്ന വാക്കുകൾ പഠിക്കുമ്പോൾ he/she, my, a/an എന്നിവയും ചേർത്ത് ചെറിയ വാക്യങ്ങൾ നിർമ്മിക്കുക.",
+        "vocabulary": [
+          {
+            "en": "mother",
+            "ml": "അമ്മ",
+            "pronunciation_hint_ml": "മദർ",
+            "example": "My mother is a teacher.",
+            "example_ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
+          },
+          {
+            "en": "father",
+            "ml": "അച്ഛൻ",
+            "pronunciation_hint_ml": "ഫാദർ",
+            "example": "My father works in a shop.",
+            "example_ml": "എന്റെ അച്ഛൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "sister",
+            "ml": "സഹോദരി",
+            "pronunciation_hint_ml": "സിസ്റ്റർ",
+            "example": "I have one sister.",
+            "example_ml": "എനിക്ക് ഒരു സഹോദരിയുണ്ട്."
+          },
+          {
+            "en": "brother",
+            "ml": "സഹോദരൻ",
+            "pronunciation_hint_ml": "ബ്രദർ",
+            "example": "My brother lives in Kochi.",
+            "example_ml": "എന്റെ സഹോദരൻ കൊച്ചിയിൽ താമസിക്കുന്നു."
+          },
+          {
+            "en": "friend",
+            "ml": "സുഹൃത്ത്",
+            "pronunciation_hint_ml": "ഫ്രെൻഡ്",
+            "example": "She is my friend.",
+            "example_ml": "അവൾ എന്റെ സുഹൃത്താണ്."
+          },
+          {
+            "en": "teacher",
+            "ml": "അധ്യാപകൻ / അധ്യാപിക",
+            "pronunciation_hint_ml": "ടീച്ചർ",
+            "example": "He is a teacher.",
+            "example_ml": "അദ്ദേഹം ഒരു അധ്യാപകനാണ്."
+          },
+          {
+            "en": "doctor",
+            "ml": "ഡോക്ടർ",
+            "pronunciation_hint_ml": "ഡോക്ടർ",
+            "example": "My sister is a doctor.",
+            "example_ml": "എന്റെ സഹോദരി ഒരു ഡോക്ടറാണ്."
+          },
+          {
+            "en": "driver",
+            "ml": "ഡ്രൈവർ",
+            "pronunciation_hint_ml": "ഡ്രൈവർ",
+            "example": "He is a bus driver.",
+            "example_ml": "അദ്ദേഹം ഒരു ബസ് ഡ്രൈവറാണ്."
+          },
+          {
+            "en": "shopkeeper",
+            "ml": "കടക്കാരൻ / കടയുടമ",
+            "pronunciation_hint_ml": "ഷോപ്പ്കീപ്പർ",
+            "example": "The shopkeeper is helpful.",
+            "example_ml": "കടക്കാരൻ സഹായകനാണ്."
+          },
+          {
+            "en": "office",
+            "ml": "ഓഫീസ്",
+            "pronunciation_hint_ml": "ഓഫീസ്",
+            "example": "I work in an office.",
+            "example_ml": "ഞാൻ ഒരു ഓഫീസിൽ ജോലി ചെയ്യുന്നു."
+          }
+        ],
+        "word_use_notes": [
+          "Use my before a family relationship when talking about your own family: my mother, my brother.",
+          "Use a/an before a singular job: a teacher, a doctor, an engineer.",
+          "Use work as a verb: I work in an office. Use job as a noun: I have a new job."
+        ],
+        "guided_practice": [
+          {
+            "prompt": "My ____ is a doctor. She is my mother's daughter.",
+            "answers": [
+              "sister"
+            ],
+            "hint": "She is your female sibling.",
+            "feedback": "My sister is a doctor."
+          },
+          {
+            "prompt": "He is ____ teacher.",
+            "answers": [
+              "a"
+            ],
+            "hint": "Teacher begins with a consonant sound.",
+            "feedback": "He is a teacher."
+          },
+          {
+            "prompt": "I ____ in an office.",
+            "answers": [
+              "work"
+            ],
+            "hint": "Use the verb for having a job or doing your job.",
+            "feedback": "I work in an office."
+          }
+        ],
+        "speaking_prompt": "Introduce one family member and say what they do. Then say one sentence about your own work or studies.",
+        "independent_prompt": "Make four sentences: two about family members, one about a friend's job and one about your work or studies.",
+        "retrieval_prompt": "Without looking, name four family words and four job/work words in English."
+      },
+      "accepted_alternatives": [
+        "I work in an office.",
+        "I work at an office.",
+        "I am a teacher.",
+        "I'm a teacher."
+      ],
+      "common_errors": [
+        "Using job and work as if they are always interchangeable; show I have a job and I work every day.",
+        "Forgetting a/an before a singular occupation (She is teacher); model She is a teacher.",
+        "Avoid assigning a gender to an occupation; examples with he/she are illustrative, not job rules."
+      ]
     }
   ]
 }
