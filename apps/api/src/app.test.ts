@@ -521,7 +521,6 @@ describe("API foundation",()=>{
   const transactionQueries:string[]=[];
   let clientReleased=false;
   const query=async(sql:string,values?:unknown[])=>{
-   transactionQueries.push(sql.trim().split(/\s+/).slice(0,4).join(" "));
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
@@ -535,7 +534,7 @@ describe("API foundation",()=>{
    if(sql.includes("INSERT INTO learner_vocabulary_challenge_items")){inserts.push({sql,values});return {rows:[]};}
    return {rows:[]};
   };
-  const pool={query,connect:async()=>({query,release:()=>{clientReleased=true;}})} as any;
+  const pool={query,connect:async()=>({query:async(sql:string,values?:unknown[])=>{transactionQueries.push(sql.trim().split(/\s+/).slice(0,4).join(" "));return query(sql,values);},release:()=>{clientReleased=true;}})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
