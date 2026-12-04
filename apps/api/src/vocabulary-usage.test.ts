@@ -7,25 +7,30 @@ describe("detectVocabularyUsage", () => {
     { id: "2", targetTerm: "look after" },
     { id: "3", targetTerm: "സന്തോഷം" },
   ];
-  it("detects target-language words and multi-word phrases", () => {
-    expect(detectVocabularyUsage("I feel happiness and I look after my sister.", candidates)).toEqual([
-      { vocabularyItemId: "1", matchedTerm: "happiness" },
-      { vocabularyItemId: "2", matchedTerm: "look after" },
+  it("detects target-language words and multi-word phrases as sentence attempts when context is substantial", () => {
+    expect(detectVocabularyUsage("I feel happiness when I spend time with my family.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 10, contextTokenCount: 9, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 10, contextTokenCount: 8, usageKind: "sentence_attempt" },
     ]);
   });
   it("matches Malayalam script with Unicode boundaries", () => {
     expect(detectVocabularyUsage("ഇന്ന് എനിക്ക് സന്തോഷം തോന്നുന്നു", candidates)).toEqual([
-      { vocabularyItemId: "3", matchedTerm: "സന്തോഷം" },
+      { vocabularyItemId: "3", matchedTerm: "സന്തോഷം", messageTokenCount: 4, contextTokenCount: 3, usageKind: "mention" },
     ]);
   });
   it("does not count substrings inside longer words", () => {
     expect(detectVocabularyUsage("Unhappiness is different; I looked after them.", candidates)).toEqual([]);
   });
+  it("classifies a short question as a mention, not a sentence attempt", () => {
+    expect(detectVocabularyUsage("What is happiness?", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" },
+    ]);
+  });
   it("normalizes case and whitespace and avoids duplicate candidates", () => {
     expect(detectVocabularyUsage("HAPPINESS is useful.", [
       { id: "1", targetTerm: "  happiness  " },
       { id: "1", targetTerm: "happiness" },
-    ])).toEqual([{ vocabularyItemId: "1", matchedTerm: "happiness" }]);
+    ])).toEqual([{ vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" }]);
   });
   it("ignores empty terms", () => {
     expect(detectVocabularyUsage("hello", [{ id: "x", targetTerm: " " }])).toEqual([]);
