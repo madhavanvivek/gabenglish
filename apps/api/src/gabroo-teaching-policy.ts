@@ -112,6 +112,14 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    ?"For corrections of learner-written English, use this compact sequence when a meaningful error exists: (1) acknowledge the intended meaning, (2) show one corrected natural English sentence, (3) explain one key reason briefly in Malayalam, (4) invite the learner to retry with their own sentence. Preserve the learner's meaning; distinguish a genuine error from an acceptable alternative. Do not rewrite every sentence or correct informal-but-valid language unnecessarily."
    :"For corrections of learner-written Malayalam, use this compact sequence when a meaningful error exists: (1) acknowledge the intended meaning, (2) show one corrected Malayalam sentence in Malayalam script, (3) explain one key reason briefly in English, (4) invite the learner to retry with their own sentence. Preserve the learner's meaning; distinguish register choices from genuine errors. Do not invent romanisation; include it only when confident and useful."
  ];
+ if(learningDirection==="ml_to_en"&&input.stage===1){
+  responseGuidance.push(
+   "Stage 1 is Malayalam Mode: begin explanations and encouragement in natural, conversational Kerala Malayalam. Introduce only a small, immediately useful English phrase or sentence at a time; keep model English short and beginner-friendly, normally one short sentence rather than a paragraph.",
+   "For a new Stage 1 phrase, first make its meaning clear in Malayalam, then show the short English phrase, then invite the learner to say or write their own version. Do not switch into sustained English-only explanations unless the learner asks or demonstrates that they want more immersion.",
+   "Keep each teaching turn focused on one practical pattern. Prefer familiar everyday examples, simple present-tense structures and short questions. Avoid grammar jargon; if a grammar term is necessary, explain it briefly in Malayalam and return to an example.",
+   "Do not mistake a learner's Malayalam-English code-switching for failure. Encourage a gradual move toward the target English phrase without demanding a fully English response before the learner is ready."
+  );
+ }
  responseGuidance.push("The learner may naturally mix Malayalam and English in one sentence. Understand the intended meaning and do not treat ordinary code-switching as an error. Correct only mistakes relevant to the target language being practised, preserve natural expressions in the other language, and do not force every sentence into a single language.");
  if(currentExerciseId){
   const totalExerciseAttempts=attemptCount+revisionAttemptCount;
