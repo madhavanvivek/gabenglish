@@ -36,3 +36,39 @@ describe("createVocabularyPracticePrompt", () => {
     expect(prompt).not.toContain("   ");
   });
 });
+
+
+  it("adapts to recurring grammar feedback without treating it as a confirmed weakness", () => {
+    const prompt = createVocabularyPracticePrompt({
+      direction: "ml_to_en",
+      term: "സന്തോഷം",
+      meaning: "happiness",
+      recurringFocus: ["grammar"],
+    });
+    expect(prompt).toContain("fresh, everyday speaking activity");
+    expect(prompt).toContain("right word form and sentence structure");
+    expect(prompt).toContain("not a confirmed weakness");
+  });
+
+  it("supports meaning and context transfer prompts together", () => {
+    const prompt = createVocabularyPracticePrompt({
+      direction: "en_to_ml",
+      term: "beautiful",
+      meaning: "സുന്ദരം",
+      recurringFocus: ["meaning_fit", "context_naturalness"],
+    });
+    expect(prompt).toContain("choosing the intended meaning");
+    expect(prompt).toContain("choosing a natural situation and phrasing");
+  });
+
+  it("ignores unknown coaching dimensions and limits focus count", () => {
+    const prompt = createVocabularyPracticePrompt({
+      direction: "ml_to_en",
+      term: "സന്തോഷം",
+      meaning: "happiness",
+      recurringFocus: ["unknown", "grammar", "meaning_fit", "context_naturalness"],
+    });
+    expect(prompt).toContain("right word form");
+    expect(prompt).toContain("choosing the intended meaning");
+    expect(prompt).not.toContain("choosing a natural situation");
+  });
