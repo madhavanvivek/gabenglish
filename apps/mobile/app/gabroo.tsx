@@ -65,6 +65,7 @@ export default function GabrooScreen(){
  const screenFocusGeneration=useRef(0);
  const speechRateRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
+ const conversationWriteInFlightRef=useRef(false);
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
  const pendingMessageRequestRef=useRef<{conversationId:string;text:string;requestId:string}|null>(null);
@@ -181,6 +182,8 @@ export default function GabrooScreen(){
   finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const start=async(nextMode:GabrooConversationMode=mode)=>{
+  if(conversationWriteInFlightRef.current)return;
+  conversationWriteInFlightRef.current=true;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
@@ -188,18 +191,19 @@ export default function GabrooScreen(){
    if(requestId!==conversationActionRequestId.current)return;
    setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);setConversations(current=>[result.conversation,...current]);
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
-  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const changeMode=async(next:GabrooConversationMode)=>{
+  if(!active||conversationWriteInFlightRef.current)return;
+  conversationWriteInFlightRef.current=true;
   setMode(next);
-  if(!active)return;
   const conversationId=active.id;
   const previousMode=active.mode;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{const result=await updateGabrooConversation(conversationId,{mode:next});if(requestId!==conversationActionRequestId.current)return;setActive(current=>current?.id===conversationId?result.conversation:current);}
   catch(reason){if(requestId===conversationActionRequestId.current){setMode(previousMode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}}
-  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const refreshConversationAfterConflict=async(conversationId:string,requestId:number)=>{
   const result=await getGabrooConversation(conversationId);
@@ -563,13 +567,14 @@ export default function GabrooScreen(){
   finally{if(requestId===speechRateRequestId.current)setSpeechSaving(false);}
  };
  const remove=async()=>{
-  if(!active||busy)return;
+  if(!active||conversationWriteInFlightRef.current)return;
+  conversationWriteInFlightRef.current=true;
   const conversationId=active.id;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{await deleteGabrooConversation(conversationId);if(requestId!==conversationActionRequestId.current)return;setConversations(current=>current.filter(item=>item.id!==conversationId));setActive(current=>current?.id===conversationId?null:current);setMessages(current=>active?.id===conversationId?[]:current);}
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not delete this conversation.");}
-  finally{if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
   <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{companionCopy.subtitle}</Text></View>
