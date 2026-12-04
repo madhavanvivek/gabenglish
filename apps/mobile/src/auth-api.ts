@@ -344,6 +344,7 @@ export type LearnerVocabularyTransferReport={
  source:"gabroo_model_generated_not_independently_verified";
  status:"available"|"insufficient_feedback";
  feedback_events:number;
+ sample_scope:"latest_30_feedback_events";
  distinct_conversations:number;
  dimensions:{
   meaning_fit:VocabularyTransferDimensionSummary;
