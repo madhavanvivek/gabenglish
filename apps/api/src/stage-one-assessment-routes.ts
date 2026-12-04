@@ -40,6 +40,19 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
   app.post("/api/v1/stage-one/assessments",async(request,reply)=>{
     const learner=await authenticateLearner(request,pool,config);
     if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with a verified account to start your checkpoint.");
+    const previous=await pool.query<{id:string;status:string;final_decision:string|null}>(
+      "SELECT id,status,final_decision FROM learner_stage_assessments WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1",
+      [learner.id]
+    );
+    if(previous.rows[0]){
+      const prior=previous.rows[0];
+      if(prior.status==="in_progress"||prior.status==="submitted"||prior.status==="under_educator_review")
+        return failure(reply,request.id,409,"CHECKPOINT_ALREADY_ACTIVE","Finish your current checkpoint and wait for educator review before starting another.");
+      if(prior.final_decision==="more_practice_required")
+        return failure(reply,request.id,409,"TARGETED_REASSESSMENT_REQUIRED","Use the targeted practice checkpoint created from your educator's feedback.");
+      if(prior.final_decision==="stage_1_completed"||prior.final_decision==="deferred")
+        return failure(reply,request.id,409,"STAGE_ONE_DECISION_RECORDED","Your latest Stage 1 checkpoint already has a final educator decision.");
+    }
     const result=await pool.query<{id:string;status:string;created_at:Date}>(
       "INSERT INTO learner_stage_assessments(id,user_id,learning_direction,stage_number) VALUES($1,$2,'ml_to_en',1) RETURNING id,status,created_at",
       [randomUUID(),learner.id]
@@ -50,8 +63,8 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
   app.get("/api/v1/stage-one/assessments/latest",async(request,reply)=>{
     const learner=await authenticateLearner(request,pool,config);
     if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your checkpoint.");
-    const found=await pool.query<{id:string;status:string;learner_confidence_confirmed_at:Date|null;learner_reflection:string|null;submitted_at:Date|null;created_at:Date;updated_at:Date}>(
-      "SELECT id,status,learner_confidence_confirmed_at,learner_reflection,submitted_at,created_at,updated_at FROM learner_stage_assessments WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1",
+    const found=await pool.query<{id:string;status:string;learner_confidence_confirmed_at:Date|null;learner_reflection:string|null;submitted_at:Date|null;reassessment_of_assessment_id:string|null;created_at:Date;updated_at:Date}>(
+      "SELECT id,status,learner_confidence_confirmed_at,learner_reflection,submitted_at,reassessment_of_assessment_id,created_at,updated_at FROM learner_stage_assessments WHERE user_id=$1 ORDER BY created_at DESC,id DESC LIMIT 1",
       [learner.id]
     );
     if(!found.rows[0])return {assessment:null,evidence:[],progression_decision:"not_made"};
