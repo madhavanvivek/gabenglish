@@ -160,3 +160,21 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue from exact branch head `cc82bb2dd10a4e5a1befb0efd3f5bada39231c5e`. Prioritize Android device acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and the required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 learner-context normalization
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no new branch, merge, or deployment.
+- Commits `5f5a96d2d354ec4f49d147c794828d04e9b07ff8` and `8b79594f874728432f033f39317438365da611ef` clean, filter, deduplicate and bound saved learner memory, with regression coverage.
+- Commit `0f312be4c12aa0579add2e668baebe8bba847a9e` normalizes Unicode memory keys before deduplication; commit `8fd6136760aef6f6c45f4d3a931caeba8fe9f0b4` adds Unicode-equivalent duplicate coverage.
+- Commits `00644e0fc9351b60e2ade7ef4610b924c12829aa` and `a7c04a0c9a8d14de5ccbd68b4dbf10d99daba08e` normalize and deduplicate due vocabulary pairs, remove incomplete pairs, and apply the five-word context cap after deduplication.
+- CI exposed a whitespace-normalization regression in the initial regex implementation. Commit `274d1a76418fdf8fd3e2592a50ddc53f63fc39d7` corrected it for both saved-memory keys and due vocabulary. The exact resulting head passed CI #4363: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47280388904).
+- The sanitizer keeps learner-owned context as bounded reference data; it does not promote memory or vocabulary into instruction authority.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `274d1a76418fdf8fd3e2592a50ddc53f63fc39d7`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
