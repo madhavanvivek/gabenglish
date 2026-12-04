@@ -512,7 +512,47 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
- it("returns direction-scoped vocabulary review analytics for the authenticated learner",async()=>{
+  it("registers and retrieves a learner-owned multi-word Gabroo challenge",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000022";
+  const wordIds=["00000000-0000-4000-8000-000000000023","00000000-0000-4000-8000-000000000024"];
+  const inserts:Array<{sql:string;values?:unknown[]}>=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId}]};
+   if(sql.includes("SELECT id FROM learner_vocabulary_items WHERE id=ANY"))return {rows:wordIds.map((id,index)=>({id,source_term:index===0?"സന്തോഷം":"beautiful",target_term:index===0?"happiness":"സുന്ദരം"}))};
+   if(sql.includes("SELECT vocabulary_item_id FROM learner_vocabulary_challenge_items"))return {rows:[]};
+   if(sql.includes("WITH selected AS"))return {rows:[
+    {id:wordIds[0],source_term:"സന്തോഷം",target_term:"happiness",detected_use_count:2,mention_count:1,sentence_attempt_count:1,feedback_count:1,latest_meaning_fit:"appropriate",latest_grammar:"needs_work",latest_context_naturalness:"unclear",latest_feedback:"Try the past tense.",last_used_at:new Date("2026-12-04T12:00:00.000Z")},
+    {id:wordIds[1],source_term:"beautiful",target_term:"സുന്ദരം",detected_use_count:0,mention_count:0,sentence_attempt_count:0,feedback_count:0,latest_meaning_fit:null,latest_grammar:null,latest_context_naturalness:null,latest_feedback:null,last_used_at:null}
+   ]};
+   if(sql.includes("INSERT INTO learner_vocabulary_challenge_items")){inserts.push({sql,values});return {rows:[]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const registered=await app.inject({method:"POST",url:"/api/v1/vocabulary/challenge",headers,payload:{conversation_id:conversationId,vocabulary_item_ids:wordIds}});
+   expect(registered.statusCode).toBe(200);
+   expect(registered.json()).toMatchObject({conversation_id:conversationId,selected_word_count:2});
+   expect(inserts).toHaveLength(1);
+   expect(inserts[0]?.values).toEqual([conversationId,learnerId,wordIds]);
+   const report=await app.inject({method:"GET",url:"/api/v1/vocabulary/challenge/"+conversationId,headers});
+   expect(report.statusCode).toBe(200);
+   expect(report.json()).toMatchObject({
+    conversation_id:conversationId,selected_word_count:2,used_word_count:1,
+    words:[
+     {vocabulary_item_id:wordIds[0],status:"used_in_conversation",latest_dimensions:{meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"unclear"}},
+     {vocabulary_item_id:wordIds[1],status:"not_yet_detected",detected_use_count:0}
+    ]
+   });
+  }finally{await app.close();}
+ });
+
+it("returns direction-scoped vocabulary review analytics for the authenticated learner",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
   const analyticsQueries:{sql:string;values?:unknown[]}[]=[];
