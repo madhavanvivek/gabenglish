@@ -123,6 +123,7 @@ export default function GabrooScreen(){
   void load();
   return ()=>{
    screenFocusedRef.current=false;
+   setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
    screenFocusGeneration.current+=1;
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
@@ -408,13 +409,14 @@ export default function GabrooScreen(){
   const focusGeneration=screenFocusGeneration.current;
   setVoicePermissionBusy(true);setSpeechNotice("");
   try{
-   const baseState=voiceSessionState==="error"||voiceSessionState==="ready"
-    ?transitionGabrooVoiceSession(voiceSessionState,{type:"reset"})
-    :voiceSessionState;
-   const requesting=transitionGabrooVoiceSession(baseState,{type:"start",consentGranted:true});
+   const requesting=voiceSessionState==="interrupted"
+    ?transitionGabrooVoiceSession(voiceSessionState,{type:"resume"})
+    :transitionGabrooVoiceSession(voiceSessionState==="error"||voiceSessionState==="ready"
+     ?transitionGabrooVoiceSession(voiceSessionState,{type:"reset"})
+     :voiceSessionState,{type:"start",consentGranted:true});
    setVoiceSessionState(requesting);
    const permission=await Audio.requestPermissionsAsync();
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current)return;
+   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current)return;
    if(permission.granted){
     setVoiceSessionState(transitionGabrooVoiceSession(requesting,{type:"permission_granted"}));
     setVoicePermissionStatus("granted");
@@ -423,8 +425,10 @@ export default function GabrooScreen(){
     setVoicePermissionStatus("denied");
    }
   }catch(reason){
-   setVoiceSessionState("error");
-   setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+    setVoiceSessionState("error");
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
+   }
   }finally{if(focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
  };
  const startLocalCapture=async()=>{
@@ -443,7 +447,7 @@ export default function GabrooScreen(){
      void stopAndDiscardLocalCapture();
     }
    });
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState(current=>transitionGabrooVoiceSession(current,{type:"begin_capture"}));
     setRecordingActive(true);
    }
@@ -452,7 +456,7 @@ export default function GabrooScreen(){
    if(recording){
     try{await recording.stopAndUnloadAsync();const uri=recording.getURI();if(uri)await FileSystem.deleteAsync(uri,{idempotent:true});}catch{}
    }
-   if(focusGeneration===screenFocusGeneration.current){
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not start the microphone test.");
    }
@@ -476,16 +480,16 @@ export default function GabrooScreen(){
    await recording.stopAndUnloadAsync();
    uri=recording.getURI()??uri;
    recordingRef.current=null;
-   if(focusGeneration===screenFocusGeneration.current)setVoiceSessionState(current=>transitionGabrooVoiceSession(current,{type:"capture_stopped"}));
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current)setVoiceSessionState(current=>current==="listening"?transitionGabrooVoiceSession(current,{type:"capture_stopped"}):current);
    if(uri){await FileSystem.deleteAsync(uri,{idempotent:true});deleted=true;}
-   if(focusGeneration===screenFocusGeneration.current){
-    setVoiceSessionState(current=>transitionGabrooVoiceSession(current,{type:"capture_discarded"}));
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+    setVoiceSessionState(current=>current==="transcribing"?transitionGabrooVoiceSession(current,{type:"capture_discarded"}):current);
     setRecordingActive(false);
     setSpeechNotice("Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.");
    }
   }catch(reason){
    recordingRef.current=null;
-   if(focusGeneration===screenFocusGeneration.current){
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setRecordingActive(false);
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not safely finish and discard the recording. Please check device storage.");
@@ -501,6 +505,7 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
     speechRunRef.current+=1;
     void Speech.stop();
     setSpeakingMessageId(null);
