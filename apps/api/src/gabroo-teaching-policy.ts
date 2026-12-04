@@ -65,10 +65,10 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const memoryKeys=new Set<string>();
  const learnerMemory=(input.learnerMemory??[]).map(item=>({
   category:item.category,
-  memoryKey:item.memoryKey.trim().slice(0,80),
+  memoryKey:item.memoryKey.normalize("NFKC").trim().replace(/\\s+/gu," ").slice(0,80),
   content:item.content.trim().slice(0,500)
  })).filter(item=>item.memoryKey.length>0&&item.content.length>0).filter(item=>{
-  const key=`${item.category}:${item.memoryKey.toLocaleLowerCase("en")}`;
+  const key=`${item.category}:${item.memoryKey.normalize("NFKC").toLocaleLowerCase("en")}`;
   if(memoryKeys.has(key))return false;
   memoryKeys.add(key);
   return true;
