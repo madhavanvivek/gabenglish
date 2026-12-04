@@ -463,3 +463,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Validation for this follow-up is pending. Do not mark the change green until the branch-head API/mobile CI completes. PR #142 remains draft and unmerged; no deployment or provider action was performed.
 
 - Follow-up commit `e40e774bf0af0c6ae1456ac376cbe82bf3f142b1` gives the dynamically calculated progress-bar width an explicit percentage type for strict React Native style typing. The newest UI change remains unverified until CI reports success.
+
+
+## Vocabulary mutation duplicate-submit guard — 2026-12-04
+
+- Commit `e4466fe6988411a2ff76b230c9514843e0449c71` adds a synchronous in-flight ref around vocabulary review and archive mutations.
+- This closes the small window before React applies the disabled/busy state: rapid repeated taps can no longer start duplicate review or archive requests from the same screen instance.
+- The existing busy UI remains in place; the ref is reset in `finally` on both success and failure so a failed request can be retried.
+- Automated validation for this latest follow-up has not yet been observed. No merge, deployment, provider selection or paid call was performed.
