@@ -138,7 +138,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   );
   return {
    learning_direction:context.direction,
-   evidence_basis:"persisted_review_events_and_learner_authored_vocabulary_occurrences",
+   evidence_basis:"persisted_review_events_usage_events_and_model_generated_contextual_feedback",
    items:result.rows.map(buildVocabularyEvidenceRecord)
   };
  });
