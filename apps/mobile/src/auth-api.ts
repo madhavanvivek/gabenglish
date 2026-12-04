@@ -310,7 +310,7 @@ export async function listLearnerVocabulary(){
  return await authorized("/api/v1/vocabulary","GET") as {learning_direction:"ml_to_en"|"en_to_ml";items:LearnerVocabularyItem[]};
 }
 export async function reviewLearnerVocabulary(id:string,rating:"again"|"hard"|"good"|"easy"){
- return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/review","POST",{rating}) as {item:LearnerVocabularyItem;review:{rating:string;next_interval_days:number}};
+ return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/review","POST",{rating}) as {item:LearnerVocabularyItem;review:{rating:string;next_interval_days:number;next_due_at:string}};
 }
 export async function archiveLearnerVocabulary(id:string){
  await authorized("/api/v1/vocabulary/"+encodeURIComponent(id),"DELETE");
