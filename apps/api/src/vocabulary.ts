@@ -5,6 +5,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {classifyVocabularyRecall,vocabularyReviewAction} from "./vocabulary-retention.js";
+import {scheduleVocabularyReview} from "./vocabulary-review-schedule.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -191,25 +192,26 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
-   const found=await client.query<{interval_days:number;ease_factor:string;repetitions:number;lapses:number}>(
-    "SELECT interval_days,ease_factor::text,repetitions,lapses FROM learner_vocabulary_items WHERE id=$1 AND user_id=$2 AND learning_direction=$3 AND status='active' FOR UPDATE",
+   const found=await client.query<{interval_days:number;ease_factor:string;repetitions:number;lapses:number;reviewed_at:Date}>(
+    "SELECT interval_days,ease_factor::text,repetitions,lapses,now() AS reviewed_at FROM learner_vocabulary_items WHERE id=$1 AND user_id=$2 AND learning_direction=$3 AND status='active' FOR UPDATE",
     [id.data,context.learner.id,context.direction]
    );
    const current=found.rows[0];
    if(!current){await client.query("ROLLBACK");return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","This saved vocabulary item is not available.");}
    const rating=parsed.data.rating;
-   const ease=Number(current.ease_factor);
-   let nextEase=ease,nextInterval=0,nextRepetitions=current.repetitions,nextLapses=current.lapses;
-   if(rating==="again"){nextInterval=1;nextRepetitions=0;nextLapses+=1;nextEase=Math.max(1.3,ease-0.2);}
-   else if(rating==="hard"){nextInterval=Math.max(1,Math.ceil(Math.max(1,current.interval_days)*1.2));nextRepetitions+=1;nextEase=Math.max(1.3,ease-0.15);}
-   else if(rating==="good"){nextInterval=current.repetitions===0?1:current.repetitions===1?6:Math.ceil(Math.max(1,current.interval_days)*ease);nextRepetitions+=1;}
-   else{nextInterval=current.repetitions===0?2:Math.ceil(Math.max(1,current.interval_days)*(ease+0.3));nextRepetitions+=1;nextEase=Math.min(3,ease+0.15);}
+   const schedule=scheduleVocabularyReview({
+    interval_days:current.interval_days,
+    ease_factor:Number(current.ease_factor),
+    repetitions:current.repetitions,
+    lapses:current.lapses
+   },rating,current.reviewed_at);
+   const {intervalDays:nextInterval,easeFactor:nextEase,repetitions:nextRepetitions,lapses:nextLapses,dueAt}=schedule;
    const saved=await client.query(
     `UPDATE learner_vocabulary_items SET interval_days=$3,ease_factor=$4,repetitions=$5,lapses=$6,
-      last_reviewed_at=now(),due_at=now()+($3::text||' days')::interval,updated_at=now()
+      last_reviewed_at=$8,due_at=$7,updated_at=$8
      WHERE id=$1 AND user_id=$2
      RETURNING id,source_term,target_term,due_at,interval_days,ease_factor,repetitions,lapses,last_reviewed_at`,
-    [id.data,context.learner.id,nextInterval,nextEase,nextRepetitions,nextLapses]
+    [id.data,context.learner.id,nextInterval,nextEase,nextRepetitions,nextLapses,dueAt,current.reviewed_at]
    );
    await client.query(
     "INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days) VALUES($1,$2,$3,$4,$5)",
