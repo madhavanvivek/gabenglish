@@ -268,9 +268,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  it("reports conservative vocabulary recall signals from spaced review history",async()=>{
   const recalledItem=randomUUID();
   const revisitItem=randomUUID();
+  const recalledSource="pustakam-"+randomUUID();
+  const revisitSource="vellam-"+randomUUID();
   await pool.query(
-   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$3,$4,$5,$6),($2,$3,$4,$7,$8)",
-   [recalledItem,revisitItem,ids.user,"ml_to_en","pustakam","book","vellam","water"]
+   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$3,'ml_to_en',$4,'book'),($2,$3,'ml_to_en',$5,'water')",
+   [recalledItem,revisitItem,ids.user,recalledSource,revisitSource]
   );
   await pool.query(
    "INSERT INTO learner_vocabulary_reviews(vocabulary_item_id,user_id,rating,previous_interval_days,next_interval_days,reviewed_at) VALUES($1,$3,$4,0,3,now()-interval '10 days'),($1,$3,$5,3,6,now()-interval '4 days'),($2,$3,$6,0,1,now()-interval '1 day')",
