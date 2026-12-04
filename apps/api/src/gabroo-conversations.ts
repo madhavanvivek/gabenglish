@@ -228,21 +228,38 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     }
    }
    const recurringFocus=await client.query<{category:string;affected_exercises:number}>(
-    `WITH learner_attempts AS (
-      SELECT a.id,a.lesson_id,a.lesson_version_id,a.learning_direction,a.exercise_id,a.is_correct,a.attempted_at
-      FROM learner_exercise_attempts a
-      WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
-      UNION ALL
-      SELECT a.id,a.lesson_id,a.lesson_version_id,a.learning_direction,a.exercise_id,a.is_correct,a.attempted_at
-      FROM learner_revision_attempts a
-      WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+    `WITH recent_exercises AS (
+      SELECT DISTINCT recent.lesson_id,recent.exercise_id
+      FROM (
+       SELECT a.lesson_id,a.exercise_id
+       FROM learner_exercise_attempts a
+       WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+       UNION
+       SELECT a.lesson_id,a.exercise_id
+       FROM learner_revision_attempts a
+       WHERE a.user_id=$1 AND a.learning_direction=$2 AND a.attempted_at>=now()-interval '30 days'
+      ) recent
      ), latest_by_exercise AS (
-      SELECT DISTINCT ON (a.lesson_id,a.exercise_id)
-       a.lesson_id,a.lesson_version_id,a.learning_direction,a.exercise_id,a.is_correct,a.attempted_at
-      FROM learner_attempts a
-      ORDER BY a.lesson_id,a.exercise_id,a.attempted_at DESC,a.id DESC
+      SELECT recent.lesson_id,recent.exercise_id,latest.lesson_version_id,latest.learning_direction,latest.is_correct,latest.attempted_at
+      FROM recent_exercises recent
+      CROSS JOIN LATERAL (
+       SELECT attempts.lesson_version_id,attempts.learning_direction,attempts.is_correct,attempts.attempted_at
+       FROM (
+        SELECT a.id,a.lesson_version_id,a.learning_direction,a.is_correct,a.attempted_at,0 AS source_priority
+        FROM learner_exercise_attempts a
+        WHERE a.user_id=$1 AND a.learning_direction=$2
+         AND a.lesson_id=recent.lesson_id AND a.exercise_id=recent.exercise_id
+        UNION ALL
+        SELECT a.id,a.lesson_version_id,a.learning_direction,a.is_correct,a.attempted_at,1 AS source_priority
+        FROM learner_revision_attempts a
+        WHERE a.user_id=$1 AND a.learning_direction=$2
+         AND a.lesson_id=recent.lesson_id AND a.exercise_id=recent.exercise_id
+       ) attempts
+       ORDER BY attempts.attempted_at DESC,attempts.source_priority DESC,attempts.id DESC
+       LIMIT 1
+      ) latest
      ), current_incorrect AS (
-      SELECT latest.lesson_id,latest.exercise_id,latest.attempted_at,block.value->>'incorrect_feedback_category' AS category
+      SELECT latest.lesson_id,latest.exercise_id,block.value->>'incorrect_feedback_category' AS category
       FROM latest_by_exercise latest
       JOIN lessons l ON l.id=latest.lesson_id AND l.current_published_version_id=latest.lesson_version_id AND l.status='published'
       JOIN modules m ON m.id=l.module_id
