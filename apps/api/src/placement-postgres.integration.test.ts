@@ -39,7 +39,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql"]);
  });
 
  it("exposes learner-owned Stage 1 checkpoint APIs without learner-controlled educator review",async()=>{
@@ -140,6 +140,38 @@ integration("PostgreSQL placement session integration",()=>{
    if(learnerId)await pool.query("DELETE FROM users WHERE id=$1",[learnerId]);
    if(adminId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[adminId]);
    void assessmentId;
+  }
+ });
+ it("creates one learner-owned targeted practice checkpoint after a more-practice decision",async()=>{
+  if(!pool||!migrationApplied)return;
+  const email="stage-reassessment-"+randomUUID()+"@example.test";
+  let reviewerId:string|undefined,priorId:string|undefined,learnerId:string|undefined;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  try{
+   const token=await createVerifiedTestSession(app,email,pool);
+   const user=await pool.query<{id:string}>("SELECT id FROM users WHERE email_normalized=$1",[email]);
+   learnerId=user.rows[0]!.id;
+   const reviewer=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,'test-hash','active') RETURNING id",["stage-reassessment-reviewer-"+randomUUID()+"@example.test"]);
+   reviewerId=reviewer.rows[0]!.id;
+   const prior=await pool.query<{id:string}>("INSERT INTO learner_stage_assessments(user_id,status,learner_confidence_confirmed_at,submitted_at,final_decision,final_decision_note,final_decided_by_admin_account_id,final_decided_at) VALUES($1,'reviewed',now(),now(),'more_practice_required','Build confidence with everyday vocabulary.', $2,now()) RETURNING id",[learnerId,reviewerId]);
+   priorId=prior.rows[0]!.id;
+   await pool.query("INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,source_type,response_mode,review_status,rubric_score,educator_feedback,reviewer_admin_account_id,reviewed_at) VALUES($1,'functional_vocabulary','lesson_exercise','text','needs_revision',2,'Practise household and food words.',$2,now())",[priorId,reviewerId]);
+   const headers={authorization:"Bearer "+token};
+   const started=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers,payload:{}});
+   expect(started.statusCode).toBe(201);
+   expect(started.json()).toMatchObject({reassessment_of:priorId,progression_decision:"not_made",practice_plan:[{domain:"functional_vocabulary",lesson_ids:["vocabulary.home-and-household.essentials","vocabulary.food-and-drink.essentials","vocabulary.family-and-work.essentials"]}]});
+   const childId=started.json().assessment.id as string;
+   const stored=await pool.query<{reassessment_of_assessment_id:string;status:string}>("SELECT reassessment_of_assessment_id,status FROM learner_stage_assessments WHERE id=$1 AND user_id=$2",[childId,learnerId]);
+   expect(stored.rows[0]).toMatchObject({reassessment_of_assessment_id:priorId,status:"in_progress"});
+   const duplicate=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers,payload:{}});
+   expect(duplicate.statusCode).toBe(409);
+   expect(duplicate.json().error.code).toBe("REASSESSMENT_ALREADY_STARTED");
+   const foreign=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/reassessment",headers:{authorization:"Bearer invalid"},payload:{}});
+   expect(foreign.statusCode).toBe(401);
+  }finally{
+   await app.close();
+   if(learnerId)await pool.query("DELETE FROM users WHERE id=$1",[learnerId]);
+   if(reviewerId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[reviewerId]);
   }
  });
  it("requires evidence review before an educator can record a final Stage 1 decision",async()=>{
