@@ -53,34 +53,34 @@ This is model-guided conversational feedback, not a separately verified assessme
 
 ## Persistent vocabulary evidence record
 
-The learner-facing API exposes a per-word evidence projection at \`GET /api/v1/vocabulary/evidence\`. It reads the existing persisted review, conversation-usage, and structured Gabroo feedback records and keeps their evidence classes separate:
+The learner-facing API exposes a per-word evidence projection at `GET /api/v1/vocabulary/evidence`. It reads the existing persisted review, conversation-usage, and structured Gabroo feedback records and keeps their evidence classes separate:
 
 - **Learner self-ratings:** review count, counts for Again/Hard/Good/Easy, latest rating, and latest review time. These are learner-reported recall signals.
 - **Detected usage:** total learner-authored occurrences, mentions, sentence-context attempts, distinct conversations, and latest detected use. These are text-occurrence/context signals.
 - **Contextual feedback:** explicitly reports that structured feedback is not yet persisted. Gabroo's conversational response-time rubric must not be represented as a saved assessment result.
-- **Mastery status:** remains \`not_assessed\`; no aggregate score or mastery claim is derived from these signals.
+- **Mastery status:** remains `not_assessed`; no aggregate score or mastery claim is derived from these signals.
 
 The mobile saved-word cards display the review and detected-use evidence separately and disclose that contextual feedback is not yet stored as structured assessment evidence. The projection is derived from durable source events rather than copying them into a second mutable ledger, avoiding duplicate or contradictory evidence.
 
 ## Structured contextual feedback persistence
 
-Migration \`0035_learner_vocabulary_feedback.sql\` adds one feedback record per saved vocabulary item and learner-authored message. For eligible \`sentence_attempt\` messages, the provider is asked for a JSON response containing the learner-facing reply plus separate \`meaning_fit\`, \`grammar\`, and \`context_naturalness\` dimensions. At most five matched vocabulary items are sent for structured evaluation per turn to keep the response bounded; ordinary usage detection can still record other matches. Each dimension is constrained to \`appropriate\`, \`needs_work\`, or \`unclear\`, with one bounded feedback note.
+Migration `0035_learner_vocabulary_feedback.sql` adds one feedback record per saved vocabulary item and learner-authored message. For eligible `sentence_attempt` messages, the provider is asked for a JSON response containing the learner-facing reply plus separate `meaning_fit`, `grammar`, and `context_naturalness` dimensions. At most five matched vocabulary items are sent for structured evaluation per turn to keep the response bounded; ordinary usage detection can still record other matches. Each dimension is constrained to `appropriate`, `needs_work`, or `unclear`, with one bounded feedback note.
 
 The API validates the response shape, rejects malformed payloads, ignores vocabulary IDs that were not detected in the current learner message, and prevents duplicate records for the same vocabulary item/message. Persistence is in the same database transaction as the learner and assistant conversation messages. If the provider rejects the optional JSON response mode, the API retries the same turn without that constraint. If the provider then returns ordinary conversational text or omits valid evaluations, the conversational reply is still saved and no feedback record is created.
 
-These records are **model-generated coaching feedback**, not independent assessment. Validation confirms schema and linkage only; it does not establish that the model's judgement is correct. The evidence endpoint exposes the latest dimensions and feedback note while keeping the source distinct from learner self-ratings and detected usage. Mastery remains \`not_assessed\`, and these records do not change proficiency or spaced-repetition scheduling.
+These records are **model-generated coaching feedback**, not independent assessment. Validation confirms schema and linkage only; it does not establish that the model's judgement is correct. The evidence endpoint exposes the latest dimensions and feedback note while keeping the source distinct from learner self-ratings and detected usage. Mastery remains `not_assessed`, and these records do not change proficiency or spaced-repetition scheduling.
 
 ## Per-word learning timeline
 
-The authenticated \`GET /api/v1/vocabulary/:id/history\` endpoint returns up to the latest 50 events for an active vocabulary item owned by the learner. It combines review ratings, detected chat mentions/sentence-context attempts, and structured Gabroo feedback in timestamp order. The route first verifies item ownership, learning direction, and active status; each event query is then scoped to that learner and item.
+The authenticated `GET /api/v1/vocabulary/:id/history` endpoint returns up to the latest 50 events for an active vocabulary item owned by the learner. It combines review ratings, detected chat mentions/sentence-context attempts, and structured Gabroo feedback in timestamp order. The route first verifies item ownership, learning direction, and active status; each event query is then scoped to that learner and item.
 
 The mobile vocabulary collection exposes this as an on-demand timeline. Events remain explicitly labelled by source: self-ratings are learner reports, usage events are text-detection signals, and contextual feedback is model-generated. The timeline does not collapse these sources into a score, infer mastery, or alter spaced repetition.
 
 ## Cross-conversation vocabulary transfer report
 
-The per-word history response also includes a descriptive coaching summary built from the latest 30 persisted \`learner_vocabulary_feedback\` records for that item. It counts \`appropriate\`, \`needs_work\`, and \`unclear\` model feedback separately for meaning fit, grammar, and contextual naturalness, and reports how many distinct conversations contained a \`needs_work\` note for each dimension.
+The per-word history response also includes a descriptive coaching summary built from the latest 30 persisted `learner_vocabulary_feedback` records for that item. It counts `appropriate`, `needs_work`, and `unclear` model feedback separately for meaning fit, grammar, and contextual naturalness, and reports how many distinct conversations contained a `needs_work` note for each dimension.
 
-A dimension is labelled a **repeated coaching focus** only when \`needs_work\` appears in at least two distinct conversations within that latest-30 sample. Repeated notes in one conversation do not qualify. This is a prompt for Gabroo to vary or revisit practice, not proof of a persistent learner weakness, a learning trend, or a transfer failure. The report includes no combined score, mastery label, proficiency change, or scheduling change. When no structured feedback exists, the report explicitly returns \`insufficient_feedback\`.
+A dimension is labelled a **repeated coaching focus** only when `needs_work` appears in at least two distinct conversations within that latest-30 sample. Repeated notes in one conversation do not qualify. This is a prompt for Gabroo to vary or revisit practice, not proof of a persistent learner weakness, a learning trend, or a transfer failure. The report includes no combined score, mastery label, proficiency change, or scheduling change. When no structured feedback exists, the report explicitly returns `insufficient_feedback`.
 
 The mobile timeline displays this report alongside the underlying event history and labels it as model-generated coaching. Counts describe only the latest 30 available feedback records, not necessarily the learner's full history.
 
@@ -100,7 +100,7 @@ Gabroo is instructed to respond to meaning first, keep feedback separate for eac
 
 Each multi-word challenge carries the selected active vocabulary item IDs into Gabroo. Once a conversation exists, the mobile app requests a learner-authenticated report scoped to that exact conversation and those two or three selected words. The API verifies conversation ownership, current learning direction, active word ownership, and the paid learner entitlement before returning the report.
 
-The report is derived from existing durable events in \`learner_vocabulary_usage\` and \`learner_vocabulary_feedback\`; it adds no duplicate event ledger or migration. It reports detected occurrences, mentions, sentence-context attempts, and the latest structured Gabroo feedback independently for each selected word. Words not yet detected remain visible as “not yet detected”; they are not labelled failed or weak. The mobile challenge panel refreshes after each successful learner turn.
+The selected-word association is persisted by migration 0037 in `learner_vocabulary_challenge_items`, linking the learner, conversation and selected saved words. The report itself is derived from existing durable events in `learner_vocabulary_usage` and `learner_vocabulary_feedback`; it does not create a duplicate event ledger. It reports detected occurrences, mentions, sentence-context attempts, and the latest structured Gabroo feedback independently for each selected word. Words not yet detected remain visible as “not yet detected”; they are not labelled failed or weak. The mobile challenge panel refreshes after each successful learner turn and can reload the selected-word report when the conversation is reopened.
 
 A detected occurrence only means the saved term appeared in a learner-authored message. A sentence-context attempt is heuristic and does not verify meaning or grammar. Structured feedback is model-generated and not independently verified. The report does not assign scores, mastery labels, or proficiency levels, and it does not alter spaced-repetition schedules.
 
