@@ -154,27 +154,35 @@ export async function registerStageOneAssessmentRoutes(app:FastifyInstance,pool:
     if(!uuid.safeParse(assessmentId).success)return failure(reply,request.id,404,"ASSESSMENT_NOT_FOUND","The checkpoint was not found.");
     const parsed=evidenceSchema.safeParse(request.body);
     if(!parsed.success)return failure(reply,request.id,400,"VALIDATION_ERROR","Check the evidence type and response mode.");
-    const owned=await pool.query<{id:string}>(
-      "SELECT id FROM learner_stage_assessments WHERE id=$1 AND user_id=$2 AND status='in_progress'",
-      [assessmentId,learner.id]
-    );
-    if(!owned.rows[0])return failure(reply,request.id,404,"ASSESSMENT_NOT_FOUND","The active checkpoint was not found.");
-    const value=parsed.data;
+    const client=await pool.connect();
     try{
-      const inserted=await pool.query(
+      await client.query("BEGIN");
+      // Serialize evidence insertion with submission so no item can slip in after submit.
+      const owned=await client.query<{id:string}>(
+        "SELECT id FROM learner_stage_assessments WHERE id=$1 AND user_id=$2 AND status='in_progress' FOR UPDATE",
+        [assessmentId,learner.id]
+      );
+      if(!owned.rows[0]){
+        await client.query("ROLLBACK");
+        return failure(reply,request.id,404,"ASSESSMENT_NOT_FOUND","The active checkpoint was not found.");
+      }
+      const value=parsed.data;
+      const inserted=await client.query(
         `INSERT INTO learner_stage_assessment_evidence
           (assessment_id,domain,learning_session_id,source_type,source_reference,response_mode,transcript_only)
          VALUES($1,$2,$3,$4,$5,$6,$7)
          RETURNING id,sample_id,domain,learning_session_id,source_type,source_reference,response_mode,transcript_only,review_status,created_at`,
         [assessmentId,value.domain,value.learning_session_id??null,value.source_type,value.source_reference??null,value.response_mode,value.transcript_only]
       );
+      await client.query("COMMIT");
       return reply.code(201).send({evidence:inserted.rows[0],review_status:"pending"});
     }catch(error){
+      await client.query("ROLLBACK");
       if((error as {code?:string}).code==="23503"||(error as {message?:string}).message?.includes("owner mismatch")){
         return failure(reply,request.id,400,"INVALID_EVIDENCE_SESSION","The referenced learning session is unavailable for this learner.");
       }
       throw error;
-    }
+    }finally{client.release();}
   });
 
   app.post("/api/v1/stage-one/assessments/:assessmentId/submit",async(request,reply)=>{
