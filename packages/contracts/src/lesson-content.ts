@@ -14,5 +14,10 @@ export type LearnerLessonContent=z.infer<typeof learnerLessonContentSchema>;
 /** Parse and project learner-safe content; authoring-only fields never pass through. */
 export function projectLearnerLessonContent(input:unknown):LearnerLessonContent|null{
  const parsed=learnerLessonContentSchema.safeParse(input);
- return parsed.success?parsed.data:null;
+ if(!parsed.success)return null;
+ return {...parsed.data,blocks:parsed.data.blocks.map(block=>{
+  if(block.type!=="exercise")return block;
+  const {stage_one_domain:_assessmentDomain,...learnerBlock}=block;
+  return learnerBlock;
+ })};
 }
