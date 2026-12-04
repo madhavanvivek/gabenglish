@@ -32,7 +32,7 @@ CREATE INDEX learner_exercise_attempts_activity_session_idx
 
 CREATE FUNCTION enforce_learner_exercise_activity_session()
 RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE session_owner uuid; session_course uuid; session_lesson uuid; session_version uuid; session_direction text; session_activity text; session_status text;
+DECLARE session_owner uuid; session_course uuid; session_lesson uuid; session_version uuid; session_activity text; session_status text; session_direction text;
 BEGIN
   IF NEW.activity_session_id IS NULL THEN RETURN NEW; END IF;
   SELECT s.user_id,s.course_id,s.lesson_id,s.lesson_version_id,s.activity_type,s.status,c.learning_direction
