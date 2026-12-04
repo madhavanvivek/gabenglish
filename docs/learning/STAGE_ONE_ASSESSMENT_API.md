@@ -13,7 +13,7 @@ All learner endpoints require a verified learner access token.
 - `POST /api/v1/stage-one/assessments/:assessmentId/evidence` records a pending evidence item. Learners cannot submit scores, reviewer identity, or review status.
 - `POST /api/v1/stage-one/assessments/:assessmentId/submit` requires explicit confidence confirmation and moves the checkpoint to `submitted`.
 
-Listening and guided-conversation evidence cannot be represented by transcript-only text. A referenced speaking session must belong to the same learner. Evidence cannot be added after submission. A learner cannot create a second active checkpoint or bypass a targeted reassessment after a more-practice decision.
+Listening and guided-conversation evidence cannot be represented by transcript-only text. A referenced speaking session must belong to the same learner. Evidence cannot be added after submission. Evidence insertion locks the learner-owned active checkpoint in the same transaction as the insert, serializing it against submission so a concurrent write cannot slip into a submitted checkpoint. A learner cannot create a second active checkpoint or bypass a targeted reassessment after a more-practice decision.
 
 ## Educator endpoints
 
