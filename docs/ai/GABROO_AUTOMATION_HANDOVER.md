@@ -530,3 +530,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - When the answer submission succeeds but its follow-up attempt-history read fails, the lesson now exposes an explicit history-recovery error. Existing retry-history action reloads all lesson exercise histories; the history error blocks further exercise submissions and lesson completion until the saved state is restored.
 - The local result may display the immediate answer feedback, but cannot bypass the existing history-error gate for completion. The server remains authoritative for saved attempts.
 - Existing lesson sequence and request-generation unit tests cover adjacent pure logic; automated CI for these latest screen changes is not yet confirmed.
+
+## Lesson navigation submission-lock recovery — 2026-12-04
+
+- Reset the lesson exercise's synchronous in-flight submission lock whenever the lesson route/session effect starts. Previously, a submission still pending for a lesson the learner had left could keep the shared lock occupied and temporarily block an exercise in the newly opened lesson.
+- The lock reset is safe because each submission's `finally` handler clears the lock only when its captured lesson/exercise/request-generation key still matches. A delayed response from the old lesson therefore cannot release or overwrite a newer session's lock or UI state.
+- Existing lesson request-generation checks continue to ignore stale response, error and loading updates after navigation. This is a focused lifecycle correction; no server request is cancelled and no attempt data is discarded.
+- Automated validation for this follow-up must be checked against the exact commit SHA before marking it green.
