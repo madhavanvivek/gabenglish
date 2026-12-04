@@ -208,7 +208,7 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
   const educator=await authenticateAdmin(request,pool,secret);
   if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
   if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
-  const rows=await pool.query(`SELECT a.id AS assessment_id,a.user_id,a.status,a.submitted_at,a.learner_confidence_confirmed_at,a.learner_reflection,
+  const rows=await pool.query(`SELECT a.id AS assessment_id,a.status,a.submitted_at,a.learner_confidence_confirmed_at,a.learner_reflection,
     count(e.id)::int AS evidence_count,
     count(e.id) FILTER (WHERE e.review_status='pending')::int AS pending_count,
     count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count
