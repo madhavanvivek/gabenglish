@@ -150,6 +150,17 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    }else{
     await client.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()+interval '60 seconds')",[snapshot.id,learner.id,parsedBody.data.request_id,requestHash]);
    }
+   if(parsedBody.data.voice_receipt_id){
+    const availableReceipt=await client.query(
+     "SELECT id FROM gabroo_voice_recognition_receipts WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND consumed_at IS NULL AND expires_at>now()",
+     [parsedBody.data.voice_receipt_id,learner.id,snapshot.id]
+    );
+    if(!availableReceipt.rows[0]){
+     await client.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[snapshot.id,parsedBody.data.request_id]);
+     await client.query("COMMIT");
+     return error(reply,request.id,410,"VOICE_RECEIPT_INVALID","This voice transcript confirmation has expired or was already used. Please record and review a new message.");
+    }
+   }
    const profile=await client.query<{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}>(
     "SELECT p.display_name,up.learning_goal,up.correction_mode FROM user_profiles p JOIN user_preferences up ON up.user_id=p.user_id WHERE p.user_id=$1",[learner.id]);
    learnerProfile=profile.rows[0];
