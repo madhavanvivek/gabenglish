@@ -2,7 +2,7 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyStats,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyItem,type LearnerVocabularyStats} from "../src/auth-api";
+import {AuthApiError,archiveLearnerVocabulary,getDueLearnerVocabulary,getLearnerVocabularyStats,getPriorityLearnerVocabulary,listLearnerVocabulary,reviewLearnerVocabulary,type LearnerVocabularyItem,type LearnerVocabularyStats,type VocabularyReviewPriorityItem} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {filterVocabularyItems} from "../src/learner-settings";
 import {colors,radius,space} from "../src/theme";
@@ -13,6 +13,7 @@ export default function VocabularyScreen(){
  const [items,setItems]=useState<LearnerVocabularyItem[]>([]);
  const [savedItems,setSavedItems]=useState<LearnerVocabularyItem[]>([]);
  const [stats,setStats]=useState<LearnerVocabularyStats|null>(null);
+ const [priorityById,setPriorityById]=useState<Record<string,VocabularyReviewPriorityItem>>({});
  const [view,setView]=useState<VocabularyView>("due");
  const [search,setSearch]=useState("");
  const [loading,setLoading]=useState(true);
@@ -22,12 +23,19 @@ export default function VocabularyScreen(){
  const load=useCallback(async()=>{
   setLoading(true);setError("");
   try{
-   const [due,collection,analytics]=await Promise.all([
+   const [due,collection,analytics,priority]=await Promise.all([
     getDueLearnerVocabulary(50),
     listLearnerVocabulary(),
-    getLearnerVocabularyStats().catch(()=>null)
+    getLearnerVocabularyStats().catch(()=>null),
+    getPriorityLearnerVocabulary(50).catch(()=>null)
    ]);
-   setItems(due.items);
+   const priorityItems=priority?.items??[];
+   const priorityMap=Object.fromEntries(priorityItems.map(item=>[item.id,item]));
+   setPriorityById(priorityMap);
+   const dueById=new Map(due.items.map(item=>[item.id,item]));
+   const prioritised=priorityItems.flatMap(item=>{const dueItem=dueById.get(item.id);return dueItem?[dueItem]:[];});
+   const prioritisedIds=new Set(prioritised.map(item=>item.id));
+   setItems([...prioritised,...due.items.filter(item=>!prioritisedIds.has(item.id))]);
    setSavedItems(collection.items.filter(item=>item.status==="active"));
    setStats(analytics?.stats??null);
   }catch(reason){
@@ -40,6 +48,7 @@ export default function VocabularyScreen(){
   try{
    const result=await reviewLearnerVocabulary(item.id,rating);
    setItems(current=>current.filter(value=>value.id!==item.id));
+   setPriorityById(current=>{const next={...current};delete next[item.id];return next;});
    setSavedItems(current=>current.map(value=>value.id===item.id?{...value,...result.item}:value));
    setNotice(`Saved. You'll see “${item.source_term}” again in ${result.review.next_interval_days} day(s).`);
    void getLearnerVocabularyStats().then(value=>setStats(value.stats)).catch(()=>undefined);
@@ -76,7 +85,8 @@ export default function VocabularyScreen(){
   </View>:null}
   <SurfaceCard soft><Eyebrow>{view==="due"?"SPACED REPETITION":"YOUR WORD COLLECTION"}</Eyebrow><Text style={s.summary}>{view==="due"?items.length:savedItems.length} {view==="due"?(items.length===1?"word":"words"):(savedItems.length===1?"saved word":"saved words")}</Text><Text style={s.body}>{view==="due"?"Choose how well you remembered each word. Gabenglish schedules the next review based on your answer.":"Words saved from lessons stay here. Review a due word or archive words you no longer need."}</Text></SurfaceCard>
   {loading?<View style={s.loading}><ActivityIndicator color={colors.primary}/><Text style={s.body}>Loading your vocabulary…</Text></View>:visible.length?visible.map(item=><SurfaceCard key={item.id}>
-   <Text style={s.term}>{item.source_term}</Text><Text style={s.meaning}>{item.target_term}</Text>{item.example?<Text style={s.example}>{item.example}</Text>:null}
+   <View style={s.termRow}><Text style={s.term}>{item.source_term}</Text>{view==="due"&&priorityById[item.id]?<View style={s.priorityPill}><Text style={s.priorityText}>PRIORITY {priorityById[item.id].priority}</Text></View>:null}</View><Text style={s.meaning}>{item.target_term}</Text>{item.example?<Text style={s.example}>{item.example}</Text>:null}
+   {view==="due"&&priorityById[item.id]?<View style={s.guidance}><Text style={s.guidanceTitle}>{priorityById[item.id].action==="revisit_with_hint"?"Start with a small hint":priorityById[item.id].action==="practise_with_context"?"Practise in a new context":priorityById[item.id].action==="recall_without_hint"?"Try recalling it first":"Build a recall baseline"}</Text><Text style={s.guidanceBody}>{priorityById[item.id].recall_signal==="needs_revisit"?"Your last rating was Again, so this word is placed first for a supportive revisit.":priorityById[item.id].recall_signal==="effortful_recall"?"You marked this Hard after its previous interval; a little contextual practice may help.":priorityById[item.id].recall_signal==="recalled_after_interval"?"Your rating suggests you recalled this after the previous interval. Try it without a hint.":priorityById[item.id].recall_signal==="early_practice"?"This was reviewed before its previous interval. Keep recall practice light.":"There is not enough review history yet, so this item helps establish a baseline."}</Text></View>:null}
    <Text style={s.meta}>{item.repetitions} successful review(s) · {item.lapses} lapse(s) · {item.interval_days}-day interval</Text>
    {view==="due"?<View style={s.ratings}>{ratings.map(rating=><Pressable key={rating.id} accessibilityRole="button" disabled={busy!==null} onPress={()=>void review(item,rating.id)} style={[s.rating,busy===item.id&&s.ratingBusy]}><Text style={s.ratingText}>{busy===item.id?"…":rating.label}</Text></Pressable>)}</View>:<Pressable accessibilityRole="button" disabled={busy!==null} onPress={()=>void archive(item)} style={s.archive}><Text style={s.archiveText}>{busy===item.id?"Archiving…":"Archive word"}</Text></Pressable>}
   </SurfaceCard>):<SurfaceCard soft><Text style={s.emptyTitle}>{view==="due"?"You're all caught up!":search.trim()?"No matching words":"Your collection is empty"}</Text><Text style={s.body}>{view==="due"?"Saved words will appear here when their next review is due. You can add words from your lessons.":search.trim()?"Try another word, meaning or example.":"Save useful words while learning a lesson and they will appear here for later practice."}</Text>{view==="due"||!search.trim()?<Link href="/learn" style={s.action}>Explore lessons →</Link>:null}</SurfaceCard>}
@@ -84,5 +94,5 @@ export default function VocabularyScreen(){
  </ScrollView></SafeAreaView>;
 }
 const s=StyleSheet.create({
- safe:{flex:1,backgroundColor:colors.background},page:{flexGrow:1,padding:space.xl,paddingBottom:36,gap:space.lg},header:{alignItems:"center",gap:7},back:{alignSelf:"flex-start",color:colors.primary,fontSize:13,fontWeight:"900",marginBottom:6},title:{fontSize:25,fontWeight:"900",color:colors.text},subtitle:{fontSize:12,color:colors.textMuted,textAlign:"center"},searchWrap:{flexDirection:"row",alignItems:"center",gap:8,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.md,paddingHorizontal:12},searchInput:{flex:1,minHeight:46,fontSize:12,color:colors.text},clearSearch:{paddingVertical:8,paddingHorizontal:5},clearSearchText:{fontSize:11,fontWeight:"900",color:colors.primary},statsGrid:{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:10},stat:{width:"47%",padding:10,borderRadius:radius.md,backgroundColor:colors.surface},statValue:{fontSize:20,fontWeight:"900",color:colors.primaryStrong},statLabel:{fontSize:10,fontWeight:"800",color:colors.textMuted,marginTop:3},tabs:{flexDirection:"row",gap:8},tab:{flex:1,alignItems:"center",paddingVertical:12,borderRadius:radius.md,backgroundColor:colors.surfaceSoft},tabActive:{backgroundColor:colors.primary},tabText:{fontSize:12,fontWeight:"800",color:colors.textMuted},tabTextActive:{color:"#FFFFFF"},summary:{fontSize:22,fontWeight:"900",color:colors.primaryStrong,marginTop:7},body:{fontSize:12,lineHeight:19,color:colors.textMuted,marginTop:7},loading:{padding:32,alignItems:"center",gap:10},term:{fontSize:21,fontWeight:"900",color:colors.primaryStrong},meaning:{fontSize:16,fontWeight:"800",color:colors.text,marginTop:5},example:{fontSize:12,lineHeight:18,color:colors.textMuted,marginTop:9},meta:{fontSize:10,color:colors.textMuted,marginTop:10},ratings:{flexDirection:"row",gap:6,marginTop:14},rating:{flex:1,alignItems:"center",paddingVertical:10,borderRadius:radius.md,backgroundColor:colors.surfaceSoft},ratingBusy:{opacity:0.5},ratingText:{fontSize:11,fontWeight:"900",color:colors.primaryStrong},archive:{alignSelf:"flex-start",paddingVertical:9,paddingHorizontal:13,borderRadius:radius.md,backgroundColor:colors.surfaceSoft,marginTop:12},archiveText:{fontSize:11,fontWeight:"900",color:colors.danger},emptyTitle:{fontSize:18,fontWeight:"900",color:colors.primaryStrong},action:{fontSize:12,fontWeight:"900",color:colors.primary,marginTop:12},notice:{fontSize:12,color:colors.secondary,fontWeight:"800"},error:{padding:13,borderRadius:radius.md,backgroundColor:"#FCE8E6"},errorText:{fontSize:12,color:colors.danger}
+ safe:{flex:1,backgroundColor:colors.background},termRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:8},priorityPill:{paddingVertical:5,paddingHorizontal:8,borderRadius:radius.pill,backgroundColor:"#F1EAFE"},priorityText:{fontSize:9,fontWeight:"900",color:colors.primaryStrong},guidance:{marginTop:10,padding:10,borderRadius:radius.md,backgroundColor:colors.surfaceSoft,gap:4},guidanceTitle:{fontSize:11,fontWeight:"900",color:colors.primaryStrong},guidanceBody:{fontSize:10,lineHeight:16,color:colors.textMuted},page:{flexGrow:1,padding:space.xl,paddingBottom:36,gap:space.lg},header:{alignItems:"center",gap:7},back:{alignSelf:"flex-start",color:colors.primary,fontSize:13,fontWeight:"900",marginBottom:6},title:{fontSize:25,fontWeight:"900",color:colors.text},subtitle:{fontSize:12,color:colors.textMuted,textAlign:"center"},searchWrap:{flexDirection:"row",alignItems:"center",gap:8,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.md,paddingHorizontal:12},searchInput:{flex:1,minHeight:46,fontSize:12,color:colors.text},clearSearch:{paddingVertical:8,paddingHorizontal:5},clearSearchText:{fontSize:11,fontWeight:"900",color:colors.primary},statsGrid:{flexDirection:"row",flexWrap:"wrap",gap:8,marginTop:10},stat:{width:"47%",padding:10,borderRadius:radius.md,backgroundColor:colors.surface},statValue:{fontSize:20,fontWeight:"900",color:colors.primaryStrong},statLabel:{fontSize:10,fontWeight:"800",color:colors.textMuted,marginTop:3},tabs:{flexDirection:"row",gap:8},tab:{flex:1,alignItems:"center",paddingVertical:12,borderRadius:radius.md,backgroundColor:colors.surfaceSoft},tabActive:{backgroundColor:colors.primary},tabText:{fontSize:12,fontWeight:"800",color:colors.textMuted},tabTextActive:{color:"#FFFFFF"},summary:{fontSize:22,fontWeight:"900",color:colors.primaryStrong,marginTop:7},body:{fontSize:12,lineHeight:19,color:colors.textMuted,marginTop:7},loading:{padding:32,alignItems:"center",gap:10},term:{fontSize:21,fontWeight:"900",color:colors.primaryStrong},meaning:{fontSize:16,fontWeight:"800",color:colors.text,marginTop:5},example:{fontSize:12,lineHeight:18,color:colors.textMuted,marginTop:9},meta:{fontSize:10,color:colors.textMuted,marginTop:10},ratings:{flexDirection:"row",gap:6,marginTop:14},rating:{flex:1,alignItems:"center",paddingVertical:10,borderRadius:radius.md,backgroundColor:colors.surfaceSoft},ratingBusy:{opacity:0.5},ratingText:{fontSize:11,fontWeight:"900",color:colors.primaryStrong},archive:{alignSelf:"flex-start",paddingVertical:9,paddingHorizontal:13,borderRadius:radius.md,backgroundColor:colors.surfaceSoft,marginTop:12},archiveText:{fontSize:11,fontWeight:"900",color:colors.danger},emptyTitle:{fontSize:18,fontWeight:"900",color:colors.primaryStrong},action:{fontSize:12,fontWeight:"900",color:colors.primary,marginTop:12},notice:{fontSize:12,color:colors.secondary,fontWeight:"800"},error:{padding:13,borderRadius:radius.md,backgroundColor:"#FCE8E6"},errorText:{fontSize:12,color:colors.danger}
 });
