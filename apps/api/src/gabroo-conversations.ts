@@ -123,6 +123,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
   let vocabularyUsageCandidates:Array<{id:string;targetTerm:string}>=[];
+  let recentlyPractisedVocabularyIds:string[]=[];
   let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
@@ -159,6 +160,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]' ORDER BY due_at ASC,updated_at ASC LIMIT 25",[learner.id,snapshot.learning_direction]);
    const usageCandidates=await client.query<{id:string;target_term:string}>("SELECT id,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' ORDER BY updated_at DESC LIMIT 200",[learner.id,snapshot.learning_direction]);
    vocabularyUsageCandidates=usageCandidates.rows.map(item=>({id:item.id,targetTerm:item.target_term}));
+   const recentVocabularyUsage=await client.query<{vocabulary_item_id:string}>(
+    "SELECT DISTINCT usage.vocabulary_item_id FROM learner_vocabulary_usage usage WHERE usage.user_id=$1 AND usage.conversation_id=$2 AND usage.conversation_message_id IN (SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$2 AND role='user' ORDER BY sequence_number DESC LIMIT 6)",
+    [learner.id,snapshot.id]
+   );
+   recentlyPractisedVocabularyIds=recentVocabularyUsage.rows.map(item=>item.vocabulary_item_id);
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
    const retention=await client.query<{needs_revisit:number;effortful_recall:number;recalled_after_interval:number;insufficient_history:number}>(
@@ -367,7 +373,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       vocabularyRetentionContext
       });
       const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
-      policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches));
+      policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds));
       return policy;
      })()
     }),
