@@ -521,3 +521,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Submission uses a synchronous per-lesson/exercise in-flight key so rapid taps cannot create duplicate revision attempts for the same exercise. A different exercise can proceed independently.
 - Submission feedback and the follow-up history refresh are ignored if the learner has navigated away or the session has changed. Failed submissions retain the learner's answer for retry; editing an answer clears stale feedback.
 - The existing shared request-generation tests cover the sequencing primitive. Automated CI for these latest screen changes is not yet confirmed.
+
+
+## Lesson attempt/history reconciliation — 2026-12-04
+
+- Commits `ed855bc03a937c59c620941340cbf909479b0915` and `17bde971e1fe4a44b6ea5b90560a0521428c60ca` harden the lesson exercise submission lifecycle.
+- A synchronous submission lock now prevents rapid duplicate taps before React has rendered the busy state, and its key includes lesson, exercise and request generation so an obsolete request cannot release a newer session's lock.
+- When the answer submission succeeds but its follow-up attempt-history read fails, the lesson now exposes an explicit history-recovery error. Existing retry-history action reloads all lesson exercise histories; the history error blocks further exercise submissions and lesson completion until the saved state is restored.
+- The local result may display the immediate answer feedback, but cannot bypass the existing history-error gate for completion. The server remains authoritative for saved attempts.
+- Existing lesson sequence and request-generation unit tests cover adjacent pure logic; automated CI for these latest screen changes is not yet confirmed.
