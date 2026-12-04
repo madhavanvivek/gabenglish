@@ -340,7 +340,132 @@ export type LearnerVocabularyHistoryEvent={
  dimensions?:{meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";context_naturalness:"appropriate"|"needs_work"|"unclear"};
  feedback?:string;evidence_note:string;
 };
+export type LearnerVocabularyTransferReport={
+ source:"gabroo_model_generated_not_independently_verified";
+ status:"available"|"insufficient_feedback";
+ feedback_events:number;
+ distinct_conversations:number;
+ dimensions:{
+  meaning_fit:VocabularyTransferDimensionSummary;
+  grammar:VocabularyTransferDimensionSummary;
+  context_naturalness:VocabularyTransferDimensionSummary;
+ };
+ recent_notes:Array<{occurred_at:string;feedback:string}>;
+ interpretation:string;
+};
+export type VocabularyTransferDimensionSummary={
+ appropriate_events:number;needs_work_events:number;unclear_events:number;
+ conversations_with_needs_work:number;recurring_focus:boolean;
+};
 export async function getLearnerVocabularyHistory(id:string){
+ return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/history","GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  item:{id:string;source_term:string;target_term:string};
+  timeline:LearnerVocabularyHistoryEvent[];
+  transfer_report:LearnerVocabularyTransferReport;
+ };
+}
+export async function getLearnerVocabularyEvidence(){
+ return await authorized("/api/v1/vocabulary/evidence","GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  evidence_basis:"persisted_review_events_usage_events_and_model_generated_contextual_feedback";
+  items:LearnerVocabularyEvidenceRecord[];
+ };
+}
+
+export async function getLearnerVocabularyStats(){
+ return await authorized("/api/v1/vocabulary/stats","GET") as {learning_direction:"ml_to_en"|"en_to_ml";stats:LearnerVocabularyStats};
+}
+export async function listLearnerVocabulary(){
+ return await authorized("/api/v1/vocabulary","GET") as {learning_direction:"ml_to_en"|"en_to_ml";items:LearnerVocabularyItem[]};
+}
+export async function reviewLearnerVocabulary(id:string,rating:"again"|"hard"|"good"|"easy"){
+ return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/review","POST",{rating}) as {item:LearnerVocabularyItem;review:{rating:string;next_interval_days:number;next_due_at:string}};
+}
+export async function archiveLearnerVocabulary(id:string){
+ await authorized("/api/v1/vocabulary/"+encodeURIComponent(id),"DELETE");
+}
+
+export async function getSubscriptionStatus(){return await authorized("/api/v1/subscriptions/current","GET") as SubscriptionStatus;}
+export async function listGabrooConversations(){return await authorized("/api/v1/gabroo/conversations","GET") as {conversations:GabrooConversation[]};}
+export async function getGabrooConversation(id:string){return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"GET") as {conversation:GabrooConversation;messages:GabrooConversationMessage[]};}
+export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string;current_lesson_id?:string;current_exercise_id?:string}={}){
+ return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
+}
+export async function sendGabrooMessage(id:string,message:string,requestId:string,voiceReceiptId?:string){
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId,...(voiceReceiptId?{voice_receipt_id:voiceReceiptId}:{})},20_000) as {messages:GabrooConversationMessage[]};
+}
+export async function deleteGabrooConversation(id:string){
+ await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"DELETE");
+}
+
+export async function updateGabrooConversation(id:string,input:{title?:string|null;mode?:GabrooConversationMode;support_language?:"ml"|"en"}){
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"PATCH",input) as {conversation:GabrooConversation};
+}
+
+
+export type GabrooMemoryCategory="goal"|"interest"|"saved_phrase"|"learning_note";
+export type GabrooMemoryItem={id:string;category:GabrooMemoryCategory;memory_key:string;content:string;source:"learner_saved"|"learner_confirmed";created_at:string;updated_at:string};
+export async function listGabrooMemory(){return await authorized("/api/v1/gabroo/memory","GET") as {memory:GabrooMemoryItem[];privacy:{owner_only:boolean;editable:boolean;deletable:boolean;retained_after_subscription_expiry:boolean}};}
+export async function createGabrooMemory(input:{category:GabrooMemoryCategory;memory_key:string;content:string}){return await authorized("/api/v1/gabroo/memory","POST",input) as {memory:GabrooMemoryItem};}
+export async function updateGabrooMemory(id:string,input:{category?:GabrooMemoryCategory;memory_key?:string;content?:string}){return await authorized("/api/v1/gabroo/memory/"+encodeURIComponent(id),"PATCH",input) as {memory:GabrooMemoryItem};}
+export async function deleteGabrooMemory(id:string){await authorized("/api/v1/gabroo/memory/"+encodeURIComponent(id),"DELETE");}
+
+export async function clearGabrooMemory(){return await authorized("/api/v1/gabroo/memory","DELETE") as {deleted_count:number};}
+
+export type NextLearningRecommendation={
+ learning_direction:"ml_to_en"|"en_to_ml";
+ recommendation:null|{
+  kind:"resume"|"next";
+  learning_direction:"ml_to_en"|"en_to_ml";
+  course:{id:string;code:string;title:string;description:string|null};
+  module:{id:string;title:string};
+  lesson:{id:string;slug:string|null;title:string;progress_percent:number};
+  reason:string;
+ };
+ availability:"available"|"no_unfinished_published_lessons";
+};
+export async function getNextLearningRecommendation(){
+ return await authorized("/api/v1/learning/recommendations/next","GET") as NextLearningRecommendation;
+}
+
+export type PublishedLearningLesson={
+ id:string;slug:string|null;title:string;version_id:string;version:number|null;
+ content:unknown;script_mode:string|null;register:string|null;dialect_scope:string|null;romanisation:string|null;
+};
+export type PublishedLearningCatalog={
+ learning_direction:"ml_to_en"|"en_to_ml";target_language:"en"|"ml";
+ courses:Array<{id:string;code:string;title:string;description:string|null;direction:"ml_to_en"|"en_to_ml";source_language:string;target_language:string;support_language:string;modules:Array<{id:string;title:string;lessons:PublishedLearningLesson[]}>}>;
+ publication_policy:{drafts_hidden:boolean;malayalam_requires_educator_approval:boolean};
+};
+export async function getPublishedLearningCatalog(){
+ return await authorized("/api/v1/learning/courses","GET") as PublishedLearningCatalog;
+}
+
+export type LearningLessonDetail={
+ lesson:{id:string;slug:string;title:string;version_id:string;version:number;learning_direction:"ml_to_en"|"en_to_ml";source_language:string;target_language:string;support_language:string;script_mode:string;register:string|null;dialect_scope:string|null;romanisation:string|null;content:LearnerLessonContent};
+ progress:null|{status:"not_started"|"in_progress"|"completed";progress_percent:number;updated_at:string};
+};
+export async function getLearningLesson(id:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id),"GET") as LearningLessonDetail;
+}
+export async function saveLearningLessonProgress(id:string,progress_percent:number){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/progress","POST",{progress_percent}) as {lesson_id:string;learning_direction:"ml_to_en"|"en_to_ml";progress:{status:"not_started"|"in_progress"|"completed";progress_percent:number;updated_at:string};course_progress:{progress_percent:number;completed_lessons:number;total_started_lessons:number}};
+}
+
+
+export type LearningExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
+export async function getLearningExerciseAttempts(lessonId:string,exerciseId:string){
+ return await authorized(
+  "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts",
+  "GET"
+ ) as {lesson_id:string;exercise_id:string;learning_direction:"ml_to_en"|"en_to_ml";attempts:LearningExerciseAttempt[]};
+}
+
+export async function submitLearningExerciseAttempt(lessonId:string,exerciseId:string,response:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts","POST",{response}) as {lesson_id:string;exercise_id:string;result:{correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"}};
+}
+
  return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/history","GET") as {
   learning_direction:"ml_to_en"|"en_to_ml";
   item:{id:string;source_term:string;target_term:string};
