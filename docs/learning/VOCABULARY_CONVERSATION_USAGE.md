@@ -53,7 +53,7 @@ This is model-guided conversational feedback, not a separately verified assessme
 
 ## Persistent vocabulary evidence record
 
-The learner-facing API exposes a per-word evidence projection at \`GET /api/v1/vocabulary/evidence\`. It reads the existing persisted review and conversation-usage records and keeps their evidence classes separate:
+The learner-facing API exposes a per-word evidence projection at \`GET /api/v1/vocabulary/evidence\`. It reads the existing persisted review, conversation-usage, and structured Gabroo feedback records and keeps their evidence classes separate:
 
 - **Learner self-ratings:** review count, counts for Again/Hard/Good/Easy, latest rating, and latest review time. These are learner-reported recall signals.
 - **Detected usage:** total learner-authored occurrences, mentions, sentence-context attempts, distinct conversations, and latest detected use. These are text-occurrence/context signals.
