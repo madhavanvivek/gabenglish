@@ -56,7 +56,7 @@ describe("Gabroo chat-completions provider",()=>{
   let body: any;
   const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
    body=JSON.parse(String(init?.body));
-   return new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200});
+   return new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
   const history=Array.from({length:25},(_,index)=>({role:index%2===0?"user" as const:"assistant" as const,content:index===24?"x".repeat(13000):"turn-"+index}));
   await provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history,signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
@@ -69,7 +69,7 @@ describe("Gabroo chat-completions provider",()=>{
   let requestBody: any;
   const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
    requestBody=JSON.parse(String(init?.body));
-   return new Response(JSON.stringify({choices:[{message:{content:"നമസ്കാരം"}}]}),{status:200});
+   return new Response(JSON.stringify({choices:[{message:{content:"നമസ്കാരം"}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
   await provider.reply({mode:"gentle_correction",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",history:[],signal:new AbortController().signal,teachingPolicy:{...policy,supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml"},curriculumContext:[]});
   expect(requestBody.messages[0].content).toContain("English-speaking learner practising Malayalam");
@@ -95,7 +95,7 @@ describe("Gabroo chat-completions provider",()=>{
  });
  it("rejects invalid JSON responses without leaking the response body",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("private upstream detail",{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("private upstream detail",{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("invalid JSON");
  });
  it("rejects non-JSON provider media types and cancels their bodies",async()=>{
@@ -116,14 +116,14 @@ describe("Gabroo chat-completions provider",()=>{
   const prefix='{"choices":[{"message":{"content":"Ready."}}]}';
   const exactBody=prefix+" ".repeat(256_000-new TextEncoder().encode(prefix).length);
   expect(new TextEncoder().encode(exactBody)).toHaveLength(256_000);
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(exactBody,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(exactBody,{status:200,headers:{"content-type":"application/json"}}))!;
   const result=await provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
   expect(result.content).toBe("Ready.");
  });
  it("rejects provider response bodies larger than the safety limit",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const oversized=new ReadableStream<Uint8Array>({start(controller){controller.enqueue(new TextEncoder().encode("x".repeat(256_001)));controller.close();}});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(oversized,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(oversized,{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("too large");
  });
  it("measures the response limit in UTF-8 bytes rather than characters",async()=>{
@@ -132,12 +132,12 @@ describe("Gabroo chat-completions provider",()=>{
   expect(multibyteBody.length).toBeLessThan(256_000);
   expect(new TextEncoder().encode(multibyteBody).byteLength).toBeGreaterThan(256_000);
   const stream=new ReadableStream<Uint8Array>({start(controller){controller.enqueue(new TextEncoder().encode(multibyteBody));controller.close();}});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("too large");
  });
  it("rejects provider payloads without a first choice message",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[]}),{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[]}),{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("invalid reply");
  });
  it("parses valid JSON across byte chunks split inside Malayalam characters",async()=>{
@@ -147,7 +147,7 @@ describe("Gabroo chat-completions provider",()=>{
   expect(firstMalayalamByte).toBeGreaterThan(0);
   const chunks=[encoded.slice(0,firstMalayalamByte+1),encoded.slice(firstMalayalamByte+1,firstMalayalamByte+2),encoded.slice(firstMalayalamByte+2)];
   const stream=new ReadableStream<Uint8Array>({start(controller){for(const chunk of chunks)controller.enqueue(chunk);controller.close();}});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json"}}))!;
   const result=await provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
   expect(result.content).toBe("നന്നായി");
  });
@@ -165,7 +165,7 @@ describe("Gabroo chat-completions provider",()=>{
   controller.abort();
   let cancelled=false;
   const stream=new ReadableStream<Uint8Array>({start(){},cancel(){cancelled=true;}});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:controller.signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("request was aborted");
   expect(cancelled).toBe(true);
  });
@@ -179,7 +179,7 @@ describe("Gabroo chat-completions provider",()=>{
    pull(){notifyPull();return new Promise<void>(()=>undefined);},
    cancel(){cancelled=true;}
   });
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json"}}))!;
   const pending=provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:controller.signal,teachingPolicy:policy,curriculumContext:[]});
   await pulling;
   controller.abort();
@@ -189,12 +189,12 @@ describe("Gabroo chat-completions provider",()=>{
  it("returns a safe error when the provider response stream fails",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const stream=new ReadableStream<Uint8Array>({start(controller){controller.error(new Error("private stream diagnostic"));}});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("could not be read");
  });
  it("rejects empty or malformed model replies",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"  "}}]}),{status:200}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"  "}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("invalid reply");
  });
 });
