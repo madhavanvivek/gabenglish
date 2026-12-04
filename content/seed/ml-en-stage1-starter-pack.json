@@ -1919,6 +1919,526 @@
         ]
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.transport-and-commuting",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about transport and commuting",
+      "summary": "Say how you travel, ask about buses and describe a simple journey.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "transport-and-commuting"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Say how you travel, ask about buses and describe a simple journey."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.places-and-weather",
+        "ml-en.stage1.asking-directions"
+      ],
+      "body": {
+        "explanation_ml": "യാത്രയെ കുറിച്ച് പറയാൻ by bus, by train, by car എന്നീ പ്രയോഗങ്ങൾ ഉപയോഗിക്കാം. I go to work by bus എന്നത് ബസിലാണ് ജോലിക്ക് പോകുന്നത് എന്നാണ്. യാത്രയുടെ സമയം ചോദിക്കാൻ How long does it take? എന്ന് ചോദിക്കാം. ബസ് അല്ലെങ്കിൽ ട്രെയിൻ എവിടെ നിന്ന് കിട്ടുമെന്ന് ചോദിക്കാനും ലളിതമായ ചോദ്യങ്ങൾ പരിശീലിക്കാം.",
+        "explanation_en": "Use by bus, by train or by car to describe how you travel. Ask about travel time with How long does it take? Use simple questions to find a stop or station.",
+        "examples": [
+          {
+            "en": "I go to work by bus.",
+            "ml": "ഞാൻ ബസിലാണ് ജോലിക്ക് പോകുന്നത്."
+          },
+          {
+            "en": "How long does it take?",
+            "ml": "എത്ര സമയം എടുക്കും?"
+          },
+          {
+            "en": "Where is the bus stop?",
+            "ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്.",
+            "answers": [
+              "I travel by train."
+            ],
+            "accepted_answers": [
+              "I go by train."
+            ],
+            "hint": "by train ഉപയോഗിച്ച് യാത്രാമാർഗം പറയൂ.",
+            "feedback": "ശരി! by train യാത്രാമാർഗം സൂചിപ്പിക്കുന്നു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഇവിടെ എത്താൻ എത്ര സമയം എടുക്കും?",
+            "answers": [
+              "How long does it take to get here?"
+            ],
+            "accepted_answers": [
+              "How long will it take to get here?"
+            ],
+            "hint": "How long does it take എന്ന ചോദ്യത്തോടെ തുടങ്ങൂ.",
+            "feedback": "നന്നായി! യാത്രാസമയം ചോദിക്കാൻ ഈ ഘടന ഉപയോഗിക്കാം.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
+            "answers": [
+              "Where is the bus stop?"
+            ],
+            "accepted_answers": [
+              "Could you tell me where the bus stop is?"
+            ],
+            "hint": "Where എന്ന ചോദ്യവാക്ക് ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! ഇത് വ്യക്തവും പ്രായോഗികവുമായ ചോദ്യമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾ സാധാരണ യാത്ര ചെയ്യുന്ന രീതി പറയൂ. യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്നും പറയൂ.",
+        "speaking_sentence_frame": "I travel by ____. It takes ____ minutes.",
+        "quick_check": {
+          "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
+          "reference_answer": "യാത്രാമാർഗം."
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.work-and-study",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about work and study",
+      "summary": "Describe your job or studies and explain simple daily responsibilities.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "work-and-study"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Describe your job or studies and explain simple daily responsibilities."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.describing-people-and-things",
+        "ml-en.stage1.daily-routine"
+      ],
+      "body": {
+        "explanation_ml": "ജോലിയെ കുറിച്ച് പറയാൻ I work as a..., I work at... എന്നീ ഘടനകൾ ഉപയോഗിക്കാം. പഠനത്തെ കുറിച്ച് I study... എന്ന് പറയാം. പതിവായി ചെയ്യുന്ന ജോലികൾ വിവരിക്കാൻ I help customers, I attend classes പോലുള്ള വാക്യങ്ങൾ ഉപയോഗിക്കുക. ജോലി ചെയ്യുന്ന സ്ഥലം പറയുമ്പോൾ at, പഠിക്കുന്ന വിഷയം പറയുമ്പോൾ study ഉപയോഗിക്കുന്നതിൽ ശ്രദ്ധിക്കൂ.",
+        "explanation_en": "Use I work as a... to name your role and I work at... for your workplace. Use I study... for your subject or course. Describe regular responsibilities with simple present-tense verbs.",
+        "examples": [
+          {
+            "en": "I work as a teacher.",
+            "ml": "ഞാൻ അധ്യാപകനായി ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "I work at a small company.",
+            "ml": "ഞാൻ ഒരു ചെറിയ കമ്പനിയിൽ ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "I study computer science.",
+            "ml": "ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു.",
+            "answers": [
+              "I work at a shop."
+            ],
+            "accepted_answers": [
+              "I work in a shop."
+            ],
+            "hint": "ജോലി ചെയ്യുന്ന സ്ഥലം പറയാൻ work at ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! work at a shop എന്നത് സാധാരണ പ്രയോഗമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുന്നു.",
+            "answers": [
+              "I study English."
+            ],
+            "accepted_answers": [
+              "I am studying English."
+            ],
+            "hint": "I study എന്നതിന് ശേഷം പഠിക്കുന്ന വിഷയം ചേർക്കൂ.",
+            "feedback": "നന്നായി! രണ്ട് വാക്യങ്ങളും സാഹചര്യത്തിനനുസരിച്ച് ശരിയാണ്.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുന്നു.",
+            "answers": [
+              "I help customers."
+            ],
+            "accepted_answers": [
+              "I assist customers."
+            ],
+            "hint": "I എന്നതിന് ശേഷം help എന്ന ക്രിയ ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! help customers ഒരു ലളിതമായ ജോലിവിവരണമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങളുടെ ജോലി അല്ലെങ്കിൽ പഠനം രണ്ട് വാക്യങ്ങളിൽ വിവരിക്കൂ.",
+        "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____.",
+        "quick_check": {
+          "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
+          "reference_answer": "as a teacher."
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.phone-and-messages",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk on the phone and send messages",
+      "summary": "Start a simple phone conversation, ask someone to wait and leave a message.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "phone-and-messages"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Start a simple phone conversation, ask someone to wait and leave a message."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions",
+        "ml-en.stage1.polite-requests"
+      ],
+      "body": {
+        "explanation_ml": "ഫോണിൽ സംസാരിക്കുമ്പോൾ Hello, this is... എന്ന് പരിചയപ്പെടുത്താം. ഒരാളോട് കാത്തിരിക്കാനായി Please hold on for a moment എന്ന് പറയാം. പിന്നീട് വിളിക്കാമെന്ന് പറയാൻ I'll call you back ഉപയോഗിക്കാം. സന്ദേശം നൽകാൻ Can I leave a message? എന്ന് ചോദിക്കാം.",
+        "explanation_en": "Use Hello, this is... to introduce yourself on a call. Ask someone to wait with Please hold on for a moment. Use I'll call you back to promise another call and Can I leave a message? to leave information.",
+        "examples": [
+          {
+            "en": "Hello, this is Arun.",
+            "ml": "ഹലോ, ഇത് അരുണാണ്."
+          },
+          {
+            "en": "Please hold on for a moment.",
+            "ml": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ."
+          },
+          {
+            "en": "I'll call you back.",
+            "ml": "ഞാൻ തിരിച്ചു വിളിക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ.",
+            "answers": [
+              "Please hold on for a moment."
+            ],
+            "accepted_answers": [
+              "Please wait for a moment."
+            ],
+            "hint": "Please hold on എന്ന് തുടങ്ങൂ.",
+            "feedback": "ശരി! ഇത് ഫോണിൽ ഉപയോഗിക്കാവുന്ന മാന്യമായ പ്രയോഗമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഞാൻ നിങ്ങളെ തിരിച്ചു വിളിക്കാം.",
+            "answers": [
+              "I'll call you back."
+            ],
+            "accepted_answers": [
+              "I will call you back."
+            ],
+            "hint": "I'll എന്നത് I will എന്നതിന്റെ ചുരുക്കമാണ്.",
+            "feedback": "നന്നായി! call you back എന്നത് തിരിച്ചു വിളിക്കുക എന്നാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു സന്ദേശം നൽകാമോ?",
+            "answers": [
+              "Can I leave a message?"
+            ],
+            "accepted_answers": [
+              "May I leave a message?"
+            ],
+            "hint": "Can I... എന്ന ചോദ്യരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! സന്ദേശം നൽകാൻ അനുമതി ചോദിക്കുന്ന രീതിയാണിത്.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിച്ച്, ഒരു നിമിഷം കാത്തിരിക്കാൻ പറഞ്ഞ്, തിരിച്ചു വിളിക്കാമെന്ന് പറയൂ.",
+        "speaking_sentence_frame": "Hello, this is ____. Please ____. I'll ____.",
+        "quick_check": {
+          "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
+          "reference_answer": "I will."
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.permissions-and-availability",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for permission and check availability",
+      "summary": "Ask whether you may do something and find a suitable time to meet.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "permissions-and-availability"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Ask whether you may do something and find a suitable time to meet."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.polite-requests",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "body": {
+        "explanation_ml": "അനുമതി ചോദിക്കാൻ May I...? അല്ലെങ്കിൽ Can I...? ഉപയോഗിക്കാം. ഉദാഹരണം: May I sit here? ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are you free this evening? എന്ന് ചോദിക്കാം. സമയം അനുയോജ്യമല്ലെങ്കിൽ മറ്റൊരു സമയം നിർദ്ദേശിക്കാം: Is tomorrow okay?",
+        "explanation_en": "Use May I...? or Can I...? to ask permission. Check availability with Are you free this evening? Suggest another time with Is tomorrow okay? Keep the question polite and clear.",
+        "examples": [
+          {
+            "en": "May I sit here?",
+            "ml": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?"
+          },
+          {
+            "en": "Are you free this evening?",
+            "ml": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് സമയമുണ്ടോ?"
+          },
+          {
+            "en": "Is tomorrow okay?",
+            "ml": "നാളെ മതിയോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?",
+            "answers": [
+              "May I sit here?"
+            ],
+            "accepted_answers": [
+              "Can I sit here?"
+            ],
+            "hint": "May I അല്ലെങ്കിൽ Can I ഉപയോഗിച്ച് അനുമതി ചോദിക്കൂ.",
+            "feedback": "ശരി! രണ്ടും അനുമതി ചോദിക്കാൻ ഉപയോഗിക്കാം.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് സമയമുണ്ടോ?",
+            "answers": [
+              "Are you free this evening?"
+            ],
+            "accepted_answers": [
+              "Are you available this evening?"
+            ],
+            "hint": "Are you free എന്ന ചോദ്യത്തോടെ തുടങ്ങൂ.",
+            "feedback": "നന്നായി! ഒരാളുടെ സൗകര്യം ചോദിക്കുന്ന വാക്യമാണിത്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "നാളെ നിങ്ങൾക്ക് പറ്റുമോ?",
+            "answers": [
+              "Is tomorrow okay for you?"
+            ],
+            "accepted_answers": [
+              "Would tomorrow work for you?"
+            ],
+            "hint": "Is tomorrow okay എന്ന രീതിയിൽ ചോദിക്കാം.",
+            "feedback": "ശരി! സമയം ഉറപ്പിക്കാൻ ഉപയോഗിക്കുന്ന സ്വാഭാവിക ചോദ്യമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "ഒരു സുഹൃത്തിനോട് ഇന്ന് വൈകുന്നേരം കാണാൻ സമയം ഉണ്ടോ എന്ന് ചോദിക്കൂ. പറ്റില്ലെങ്കിൽ നാളെ നിർദ്ദേശിക്കൂ.",
+        "speaking_sentence_frame": "Are you free ____? If not, is ____ okay?",
+        "quick_check": {
+          "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
+          "reference_answer": "അനുമതി ചോദിക്കൽ."
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.apologies-and-clarification",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Apologise and ask for clarification",
+      "summary": "Apologise politely, ask someone to repeat and check that you understood.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "apologies-and-clarification"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Apologise politely, ask someone to repeat and check that you understood."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.phone-and-messages",
+        "ml-en.stage1.feelings-and-simple-needs"
+      ],
+      "body": {
+        "explanation_ml": "തെറ്റ് സംഭവിച്ചാൽ I'm sorry എന്ന് പറയാം. ആരെങ്കിലും പറഞ്ഞത് വ്യക്തമായില്ലെങ്കിൽ Could you repeat that, please? എന്ന് ചോദിക്കാം. കേട്ടത് ശരിയാണോ എന്ന് ഉറപ്പിക്കാൻ Do you mean...? ഉപയോഗിക്കാം. മനസ്സിലാകാത്തപ്പോൾ ഊഹിച്ച് മറുപടി പറയാതെ വീണ്ടും ചോദിക്കുന്നത് നല്ല ആശയവിനിമയമാണ്.",
+        "explanation_en": "Use I'm sorry to apologise. Ask someone to repeat information with Could you repeat that, please? Check your understanding with Do you mean...? Asking for clarification is a useful communication skill.",
+        "examples": [
+          {
+            "en": "I'm sorry I'm late.",
+            "ml": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം."
+          },
+          {
+            "en": "Could you repeat that, please?",
+            "ml": "ദയവായി അത് വീണ്ടും പറയാമോ?"
+          },
+          {
+            "en": "Do you mean this one?",
+            "ml": "നിങ്ങൾ ഉദ്ദേശിച്ചത് ഇതാണോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം.",
+            "answers": [
+              "I'm sorry I'm late."
+            ],
+            "accepted_answers": [
+              "Sorry I'm late."
+            ],
+            "hint": "I'm sorry എന്ന് തുടങ്ങി കാരണം ചേർക്കൂ.",
+            "feedback": "ശരി! ഇത് വൈകിയതിന് ക്ഷമ ചോദിക്കുന്ന മാന്യമായ രീതിയാണ്.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ദയവായി അത് വീണ്ടും പറയാമോ?",
+            "answers": [
+              "Could you repeat that, please?"
+            ],
+            "accepted_answers": [
+              "Can you say that again, please?"
+            ],
+            "hint": "Could you repeat എന്ന ചോദ്യരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! വീണ്ടും പറയാൻ മാന്യമായി അഭ്യർത്ഥിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "നിങ്ങൾ ഉദ്ദേശിച്ചത് ഈ പുസ്തകമാണോ?",
+            "answers": [
+              "Do you mean this book?"
+            ],
+            "accepted_answers": [
+              "Are you referring to this book?"
+            ],
+            "hint": "Do you mean എന്നതിനു ശേഷം കാര്യം വ്യക്തമാക്കൂ.",
+            "feedback": "ശരി! മനസ്സിലാക്കിയ കാര്യം ഉറപ്പിക്കാൻ ഈ രീതി സഹായിക്കും.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾക്ക് ഒരു കാര്യം കേൾക്കാൻ കഴിഞ്ഞില്ലെന്ന് കരുതി. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ.",
+        "speaking_sentence_frame": "I'm sorry, I didn't ____. Could you ____?",
+        "quick_check": {
+          "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
+          "reference_answer": "വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കാൻ."
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
     }
   ]
 }
