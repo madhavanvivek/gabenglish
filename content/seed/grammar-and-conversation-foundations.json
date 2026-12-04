@@ -716,6 +716,121 @@
         "Using is with a plural subject (The books is); model The books are.",
         "Using a/an directly before a plural noun; contrast a book with two books."
       ]
+    },
+    {
+      "id": "conversation.ask-for-repetition",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask someone to repeat or speak slowly",
+      "summary": "Use simple polite phrases when you do not understand what someone says.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "listening",
+        "conversation",
+        "speaking"
+      ],
+      "topic_tags": [
+        "clarification",
+        "listening-strategies",
+        "politeness"
+      ],
+      "learning_objectives": [
+        "Ask someone to repeat a sentence politely.",
+        "Ask someone to speak more slowly.",
+        "Check the meaning of an unfamiliar word."
+      ],
+      "prerequisites": [
+        "conversation.greetings.polite-openings",
+        "conversation.simple-requests.can"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Give beginners safe language to keep a conversation going when they miss something.",
+        "explanation_en": "You do not need to pretend you understood. Say Could you repeat that, please? to hear it again. Say Could you speak more slowly, please? when the speed is difficult. Ask What does ... mean? about a word or phrase.",
+        "explanation_ml": "മനസ്സിലായില്ലെങ്കിൽ മനസ്സിലായെന്ന് നടിക്കേണ്ടതില്ല. വീണ്ടും കേൾക്കാൻ Could you repeat that, please? എന്ന് ചോദിക്കാം. പതുക്കെ സംസാരിക്കാൻ Could you speak more slowly, please? ഉപയോഗിക്കാം. ഒരു വാക്കിന്റെ അർത്ഥം അറിയാൻ What does ... mean? എന്ന് ചോദിക്കാം.",
+        "examples": [
+          {
+            "en": "Sorry, could you repeat that, please?",
+            "ml": "ക്ഷമിക്കണം, അത് ഒന്ന് ആവർത്തിക്കാമോ?"
+          },
+          {
+            "en": "Could you speak more slowly, please?",
+            "ml": "ദയവായി കുറച്ച് പതുക്കെ സംസാരിക്കാമോ?"
+          },
+          {
+            "en": "What does appointment mean?",
+            "ml": "Appointment എന്നതിന്റെ അർത്ഥം എന്താണ്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "You did not hear the last sentence. Ask the speaker to say it again.",
+            "answers": [
+              "Could you repeat that, please?",
+              "Can you repeat that, please?",
+              "Please say that again."
+            ],
+            "hint": "Begin with Could you ...?",
+            "feedback": "Could you repeat that, please?"
+          },
+          {
+            "prompt": "The speaker is talking too fast. Ask them to slow down.",
+            "answers": [
+              "Could you speak more slowly, please?",
+              "Can you speak slowly, please?",
+              "Please speak more slowly."
+            ],
+            "hint": "Use the phrase speak more slowly.",
+            "feedback": "Could you speak more slowly, please?"
+          }
+        ],
+        "roleplay": {
+          "setting": "You are speaking to a receptionist about an appointment.",
+          "gabroo_role": "A polite receptionist who gives one piece of information at a time.",
+          "learner_goal": "Ask for repetition once and confirm the key detail.",
+          "opening_line": "Your appointment is at half past two tomorrow.",
+          "follow_up_prompts": [
+            "Would you like me to repeat the time?",
+            "Can you tell me what time you understood?"
+          ]
+        },
+        "independent_prompt": "Ask Gabroo to repeat one sentence, then say the information back in your own words.",
+        "completion_criteria": [
+          "Uses a polite repetition request.",
+          "Uses a slow-down request or asks about a word meaning.",
+          "Confirms one detail rather than silently guessing."
+        ]
+      },
+      "accepted_alternatives": [
+        "Could you repeat that, please?",
+        "Can you say that again?",
+        "Could you speak more slowly?",
+        "What does ... mean?"
+      ],
+      "common_errors": [
+        "Saying only What? in a formal interaction; model a polite full request.",
+        "Using repeat me instead of repeat that or say that again; model the natural object phrase.",
+        "Avoid apologising repeatedly; one brief Sorry or Excuse me is enough."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft; educator review of English naturalness, Kerala Malayalam and answer alternatives is required before publication."
+      },
+      "status": "draft"
     }
   ]
 }
