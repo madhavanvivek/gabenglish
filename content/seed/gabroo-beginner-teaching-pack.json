@@ -453,6 +453,29 @@
           "Learner gives or responds to a greeting.",
           "Learner shares a chosen introduction detail.",
           "Learner asks or answers one follow-up question."
+        ],
+        "explanation_ml": "ആദ്യമായി ഒരാളെ കാണുമ്പോൾ ലളിതമായി അഭിവാദ്യം ചെയ്ത് നിങ്ങളുടെ പേര് പറയാം. പേര് പറയാൻ I'm ... അല്ലെങ്കിൽ My name is ... ഉപയോഗിക്കാം. നിങ്ങൾ എവിടെ നിന്നാണെന്ന് പറയാൻ I'm from ... എന്ന് പറയാം. മറ്റെയാളോട് ഒരു ലളിതമായ ചോദ്യം ചോദിച്ചാൽ സംഭാഷണം തുടരാം.",
+        "examples": [
+          {
+            "en": "Hi! My name is Anu.",
+            "ml": "ഹായ്! എന്റെ പേര് അനുവാണ്.",
+            "note": "A simple greeting and name."
+          },
+          {
+            "en": "I'm from Kerala.",
+            "ml": "ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
+            "note": "Talking about your place of origin."
+          },
+          {
+            "en": "I live in Kozhikode.",
+            "ml": "ഞാൻ കോഴിക്കോട് താമസിക്കുന്നു.",
+            "note": "Talking about where you live now."
+          },
+          {
+            "en": "Nice to meet you.",
+            "ml": "നിങ്ങളെ കണ്ടുമുട്ടിയതിൽ സന്തോഷം.",
+            "note": "A polite first-meeting phrase."
+          }
         ]
       },
       "accepted_alternatives": [
