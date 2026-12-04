@@ -64,3 +64,60 @@ export function buildVocabularyTimeline(events: VocabularyTimelineEventSource[])
     return [];
   });
 }
+
+export type VocabularyTransferFeedbackSource = {
+  conversation_id: string;
+  created_at: Date | string;
+  meaning_fit: "appropriate" | "needs_work" | "unclear";
+  grammar: "appropriate" | "needs_work" | "unclear";
+  context_naturalness: "appropriate" | "needs_work" | "unclear";
+  feedback: string;
+};
+
+type FeedbackDimension = "meaning_fit" | "grammar" | "context_naturalness";
+type DimensionSummary = {
+  appropriate_events: number;
+  needs_work_events: number;
+  unclear_events: number;
+  conversations_with_needs_work: number;
+  recurring_focus: boolean;
+};
+
+export function buildVocabularyTransferReport(rows: VocabularyTransferFeedbackSource[]) {
+  const dimensions: Record<FeedbackDimension, DimensionSummary> = {
+    meaning_fit: { appropriate_events: 0, needs_work_events: 0, unclear_events: 0, conversations_with_needs_work: 0, recurring_focus: false },
+    grammar: { appropriate_events: 0, needs_work_events: 0, unclear_events: 0, conversations_with_needs_work: 0, recurring_focus: false },
+    context_naturalness: { appropriate_events: 0, needs_work_events: 0, unclear_events: 0, conversations_with_needs_work: 0, recurring_focus: false },
+  };
+  const needsWorkConversations: Record<FeedbackDimension, Set<string>> = {
+    meaning_fit: new Set(),
+    grammar: new Set(),
+    context_naturalness: new Set(),
+  };
+  for (const row of rows) {
+    for (const key of Object.keys(dimensions) as FeedbackDimension[]) {
+      const value = row[key];
+      if (value === "appropriate") dimensions[key].appropriate_events += 1;
+      else if (value === "needs_work") {
+        dimensions[key].needs_work_events += 1;
+        needsWorkConversations[key].add(row.conversation_id);
+      } else dimensions[key].unclear_events += 1;
+    }
+  }
+  for (const key of Object.keys(dimensions) as FeedbackDimension[]) {
+    dimensions[key].conversations_with_needs_work = needsWorkConversations[key].size;
+    dimensions[key].recurring_focus = needsWorkConversations[key].size >= 2;
+  }
+  return {
+    source: "gabroo_model_generated_not_independently_verified" as const,
+    status: rows.length > 0 ? "available" as const : "insufficient_feedback" as const,
+    feedback_events: rows.length,
+    distinct_conversations: new Set(rows.map(row => row.conversation_id)).size,
+    dimensions,
+    recent_notes: rows.slice(0, 5).map(row => ({
+      occurred_at: row.created_at instanceof Date ? row.created_at.toISOString() : new Date(row.created_at).toISOString(),
+      feedback: row.feedback,
+    })),
+    interpretation: "Descriptive summary of Gabroo-generated feedback only. A recurring focus means needs_work appeared in at least two distinct conversations; it is a coaching prompt, not a verified skill gap, trend, score, or mastery judgement.",
+  };
+}
