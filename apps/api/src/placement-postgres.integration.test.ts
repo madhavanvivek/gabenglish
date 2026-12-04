@@ -346,6 +346,9 @@ integration("PostgreSQL placement session integration",()=>{
   let releaseDeletedConversation!:()=>void;let signalDeletedConversationStarted!:()=>void;
   const deletedConversationGate=new Promise<void>(resolve=>{releaseDeletedConversation=resolve;});
   const deletedConversationStarted=new Promise<void>(resolve=>{signalDeletedConversationStarted=resolve;});
+  let releaseRevokedEntitlement!:()=>void;let signalRevokedEntitlementStarted!:()=>void;
+  const revokedEntitlementGate=new Promise<void>(resolve=>{releaseRevokedEntitlement=resolve;});
+  const revokedEntitlementStarted=new Promise<void>(resolve=>{signalRevokedEntitlementStarted=resolve;});
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}})=>{
@@ -354,6 +357,7 @@ integration("PostgreSQL placement session integration",()=>{
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
    if(last==="delete-during-provider"){signalDeletedConversationStarted();await deletedConversationGate;}
+   if(last==="entitlement-revoked-during-provider"){signalRevokedEntitlementStarted();await revokedEntitlementGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
    expect(input.history.at(-1)?.role).toBe("user");
    return {content:"That sounds interesting. What happened next?"};
@@ -481,6 +485,20 @@ integration("PostgreSQL placement session integration",()=>{
    expect(orphanMessages.rows).toHaveLength(0);
    const orphanRequests=await pool.query("SELECT request_id FROM gabroo_message_requests WHERE conversation_id=$1",[inFlightConversationId]);
    expect(orphanRequests.rows).toHaveLength(0);
+   const entitlementConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_flow"}});
+   expect(entitlementConversation.statusCode).toBe(201);
+   const entitlementConversationId=entitlementConversation.json().conversation.id as string;
+   const entitlementRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+entitlementConversationId+"/messages",headers,payload:{message:"entitlement-revoked-during-provider",request_id:randomUUID()}});
+   await revokedEntitlementStarted;
+   await pool.query("DELETE FROM active_subscription_entitlements WHERE user_id=$1",[userId]);
+   releaseRevokedEntitlement();
+   const deniedAfterRevocation=await entitlementRequest;
+   expect(deniedAfterRevocation.statusCode).toBe(403);
+   expect(deniedAfterRevocation.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+   const rejectedMessages=await pool.query("SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$1",[entitlementConversationId]);
+   expect(rejectedMessages.rows).toHaveLength(0);
+   const rejectedReservation=await pool.query("SELECT request_id FROM gabroo_message_requests WHERE conversation_id=$1",[entitlementConversationId]);
+   expect(rejectedReservation.rows).toHaveLength(0);
    const otherRead=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
