@@ -351,11 +351,15 @@ integration("PostgreSQL placement session integration",()=>{
   const revokedEntitlementStarted=new Promise<void>(resolve=>{signalRevokedEntitlementStarted=resolve;});
   const sameKeyGate=new Promise<void>(resolve=>{releaseSameKey=resolve;});
   const sameKeyStarted=new Promise<void>(resolve=>{signalSameKeyStarted=resolve;});
+  let releaseExpiredRace!:()=>void;let signalExpiredRaceStarted!:()=>void;
+  const expiredRaceGate=new Promise<void>(resolve=>{releaseExpiredRace=resolve;});
+  const expiredRaceStarted=new Promise<void>(resolve=>{signalExpiredRaceStarted=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
+   if(last==="expired-lease-race"){signalExpiredRaceStarted();await expiredRaceGate;}
    if(last==="delete-during-provider"){signalDeletedConversationStarted();await deletedConversationGate;}
    if(last==="entitlement-revoked-during-provider"){signalRevokedEntitlementStarted();await revokedEntitlementGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
@@ -471,6 +475,23 @@ integration("PostgreSQL placement session integration",()=>{
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
    expect(afterConcurrent.rows[0]).toMatchObject({turn_count:5,message_count:"10"});
+   const expiredRaceId=randomUUID();
+   const expiredRaceMessage="expired-lease-race";
+   const expiredRaceHash=createHash("sha256").update(expiredRaceMessage).digest("hex");
+   await pool.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()-interval '1 minute')",[conversationId,userId,expiredRaceId,expiredRaceHash]);
+   const callsBeforeExpiredRace=providerCalls;
+   const expiredRaceFirst=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredRaceMessage,request_id:expiredRaceId}});
+   await expiredRaceStarted;
+   const expiredRaceConcurrent=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredRaceMessage,request_id:expiredRaceId}});
+   expect(expiredRaceConcurrent.statusCode).toBe(425);
+   expect(expiredRaceConcurrent.json().error.code).toBe("MESSAGE_REQUEST_IN_PROGRESS");
+   releaseExpiredRace();
+   const expiredRaceCompleted=await expiredRaceFirst;
+   expect(expiredRaceCompleted.statusCode).toBe(200);
+   const expiredRaceReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:expiredRaceMessage,request_id:expiredRaceId}});
+   expect(expiredRaceReplay.statusCode).toBe(200);
+   expect(expiredRaceReplay.json()).toEqual(expiredRaceCompleted.json());
+   expect(providerCalls).toBe(callsBeforeExpiredRace+1);
    const inFlightConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_flow"}});
    expect(inFlightConversation.statusCode).toBe(201);
    const inFlightConversationId=inFlightConversation.json().conversation.id as string;
