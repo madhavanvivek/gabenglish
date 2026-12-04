@@ -148,6 +148,59 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
    items:result.rows.map(buildVocabularyEvidenceRecord)
   };
  });
+ app.get("/api/v1/vocabulary/:id/history",async(request,reply)=>{
+  const context=await learnerContext(request,reply,pool,config);if(!context)return;
+  const parsedId=idSchema.safeParse((request.params as {id?:string}).id);
+  if(!parsedId.success)return fail(reply,request.id,400,"VALIDATION_ERROR","A valid vocabulary item ID is required.");
+  const owned=await pool.query<{id:string;source_term:string;target_term:string}>(
+   "SELECT id,source_term,target_term FROM learner_vocabulary_items WHERE id=$1 AND user_id=$2 AND learning_direction=$3 AND status='active'",
+   [parsedId.data,context.learner.id,context.direction]
+  );
+  const item=owned.rows[0];
+  if(!item)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","This saved vocabulary item is not available.");
+  const history=await pool.query<{
+   id:string;event_type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:string;
+   rating:string|null;usage_kind:string|null;meaning_fit:string|null;grammar:string|null;
+   context_naturalness:string|null;feedback:string|null;
+  }>(
+   \`SELECT id,event_type,occurred_at,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
+    FROM (
+     SELECT r.id,'self_rating'::text AS event_type,r.reviewed_at::text AS occurred_at,
+      r.rating,NULL::text AS usage_kind,NULL::text AS meaning_fit,NULL::text AS grammar,
+      NULL::text AS context_naturalness,NULL::text AS feedback
+     FROM learner_vocabulary_reviews r
+     WHERE r.vocabulary_item_id=$1 AND r.user_id=$2
+     UNION ALL
+     SELECT u.id,'detected_usage'::text,u.detected_at::text,
+      NULL::text,u.usage_kind,NULL::text,NULL::text,NULL::text,NULL::text
+     FROM learner_vocabulary_usage u
+     WHERE u.vocabulary_item_id=$1 AND u.user_id=$2
+     UNION ALL
+     SELECT f.id,'gabroo_feedback'::text,f.created_at::text,
+      NULL::text,NULL::text,f.meaning_fit,f.grammar,f.context_naturalness,f.feedback
+     FROM learner_vocabulary_feedback f
+     WHERE f.vocabulary_item_id=$1 AND f.user_id=$2
+    ) events
+    ORDER BY occurred_at DESC,id DESC
+    LIMIT 50\`,
+   [item.id,context.learner.id]
+  );
+  return {
+   learning_direction:context.direction,
+   item,
+   timeline:history.rows.map(event=>({
+    id:event.id,type:event.event_type,occurred_at:event.occurred_at,
+    ...(event.rating?{rating:event.rating}:{}),
+    ...(event.usage_kind?{usage_kind:event.usage_kind}:{}),
+    ...(event.meaning_fit?{dimensions:{meaning_fit:event.meaning_fit,grammar:event.grammar,context_naturalness:event.context_naturalness},feedback:event.feedback}:{}),
+    evidence_note:event.event_type==="self_rating"
+     ?"Learner self-rating; not an independent correctness check."
+     :event.event_type==="detected_usage"
+      ?"Detected word occurrence; not proof of correct use."
+      :"Gabroo-generated feedback; not independently verified assessment."
+   }))
+  };
+ });
  app.get("/api/v1/vocabulary/stats",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
   const result=await pool.query<{
