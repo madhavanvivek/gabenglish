@@ -792,9 +792,31 @@ integration("PostgreSQL placement session integration",()=>{
    expect(expiredReplay.statusCode).toBe(200);
    expect(expiredReplay.json()).toEqual(reclaimed.json());
    expect(providerCalls).toBe(5);
+   const providerTranscript="I am learning English.";
+   const voiceReceipt=await pool.query<{id:string}>(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en') RETURNING id",
+    [userId,conversationId,createHash("sha256").update(providerTranscript).digest("hex")]
+   );
+   const voicePayload={message:"I am practising English.",request_id:randomUUID(),voice_receipt_id:voiceReceipt.rows[0]!.id};
+   const voiceSent=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:voicePayload});
+   expect(voiceSent.statusCode).toBe(200);
+   const voiceStored=await pool.query<{transcript_edited:boolean;consumed_message_id:string;reviewed_transcript_hash:string}>(
+    "SELECT transcript_edited,consumed_message_id,reviewed_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$1",
+    [voiceReceipt.rows[0]!.id]
+   );
+   expect(voiceStored.rows[0]?.transcript_edited).toBe(true);
+   expect(voiceStored.rows[0]?.reviewed_transcript_hash).toBe(createHash("sha256").update(voicePayload.message).digest("hex"));
+   expect(voiceStored.rows[0]?.consumed_message_id).toBe(voiceSent.json().messages.find((message:{role:string})=>message.role==="user")?.id);
+   const voiceReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:voicePayload});
+   expect(voiceReplay.statusCode).toBe(200);
+   expect(voiceReplay.json()).toEqual(voiceSent.json());
+   const receiptReuse=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"Trying to reuse the same recording.",request_id:randomUUID(),voice_receipt_id:voiceReceipt.rows[0]!.id}});
+   expect(receiptReuse.statusCode).toBe(410);
+   expect(receiptReuse.json().error.code).toBe("VOICE_RECEIPT_INVALID");
+   expect(providerCalls).toBe(6);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
-   expect(read.json().messages).toHaveLength(8);
+   expect(read.json().messages).toHaveLength(10);
    const simultaneous=await Promise.all([
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request one",request_id:randomUUID()}}),
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request two",request_id:randomUUID()}})
