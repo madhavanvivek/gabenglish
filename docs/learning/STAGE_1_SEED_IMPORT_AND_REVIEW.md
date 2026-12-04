@@ -22,6 +22,8 @@ The import never publishes a course, lesson or version. It does not apply migrat
 
 Only authenticated educator or superadmin accounts can use these routes. Approval requires valid learner-safe lesson blocks, at least one guided exercise, and valid authored answer keys for every exercise. The review decision and notes are audited. An approval is an editorial decision only: the course, lesson and version remain draft, and learners cannot retrieve them.
 
+- `POST /api/v1/admin/curriculum/courses/:courseId/publish` is a separate superadmin-only release action. It publishes the entire course atomically only when every lesson has a valid, educator-approved draft version. The action is audited; incomplete courses, pending/rejected lessons and courses with previously published versions are rejected. Publishing is not triggered by educator approval.
+
 Quick-check reference answers and exercise accepted-answer keys are stored in authoring content but stripped by the learner-safe projection. The learner API must never return those answer keys.
 
 ## Checks
