@@ -16,19 +16,19 @@ BEGIN
     session_activity<>'lesson' OR NEW.response_mode<>'text'
     OR NEW.domain IN ('listening_comprehension','guided_conversation')
   ) THEN
-    RAISE EXCEPTION 'Lesson exercise evidence requires a lesson session and text modality';
+    RAISE EXCEPTION 'Stage assessment evidence session context mismatch';
   END IF;
   IF NEW.source_type='listening_task' AND (
     session_activity<>'listening' OR NEW.response_mode NOT IN ('audio','live_observation','mixed')
     OR NEW.domain<>'listening_comprehension'
   ) THEN
-    RAISE EXCEPTION 'Listening evidence requires a listening session and audio or live modality';
+    RAISE EXCEPTION 'Stage assessment evidence session context mismatch';
   END IF;
   IF NEW.source_type='guided_conversation' AND (
     session_activity<>'conversation' OR NEW.response_mode NOT IN ('audio','live_observation','mixed')
     OR NEW.domain<>'guided_conversation'
   ) THEN
-    RAISE EXCEPTION 'Guided conversation evidence requires a conversation session and audio or live modality';
+    RAISE EXCEPTION 'Stage assessment evidence session context mismatch';
   END IF;
   RETURN NEW;
 END;
