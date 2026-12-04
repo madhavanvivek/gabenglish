@@ -236,7 +236,7 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey).catch(()=>undefined);}}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -415,7 +415,7 @@ export default function GabrooScreen(){
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
    updateConversationAfterReply(conversationId);
-   if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey).catch(()=>undefined);}
+   if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
    setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
