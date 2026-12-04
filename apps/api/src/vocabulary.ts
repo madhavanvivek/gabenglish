@@ -9,6 +9,7 @@ import {scheduleVocabularyReview} from "./vocabulary-review-schedule.js";
 import {buildVocabularyEvidenceRecord,type VocabularyEvidenceSourceRow} from "./vocabulary-evidence.js";
 import {buildVocabularyTimeline,buildVocabularyTransferReport,type VocabularyTransferFeedbackSource} from "./vocabulary-timeline.js";
 import {buildVocabularyChallengeReport,type VocabularyChallengeWordRow} from "./vocabulary-challenge.js";
+import {buildVocabularyChallengeHistory,type VocabularyChallengeHistoryRow} from "./vocabulary-challenge.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -243,6 +244,53 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   );
   
   return buildVocabularyChallengeReport(parsedConversation.data,result.rows);
+ });
+ app.get("/api/v1/vocabulary/challenge-history",async(request,reply)=>{
+  const context=await learnerContext(request,reply,pool,config);if(!context)return;
+  const result=await pool.query<VocabularyChallengeHistoryRow>(
+   \`WITH recent_sessions AS (
+      SELECT ci.conversation_id,MIN(ci.created_at) AS started_at,MAX(g.updated_at) AS updated_at
+      FROM learner_vocabulary_challenge_items ci
+      JOIN gabroo_conversations g ON g.id=ci.conversation_id AND g.user_id=ci.user_id
+      WHERE ci.user_id=$1
+      GROUP BY ci.conversation_id
+      ORDER BY MAX(g.updated_at) DESC
+      LIMIT 20
+    ), usage AS (
+      SELECT u.conversation_id,u.vocabulary_item_id,
+       COUNT(*)::int AS detected_use_count,
+       COUNT(*) FILTER (WHERE u.usage_kind='sentence_attempt')::int AS sentence_attempt_count,
+       MAX(u.detected_at) AS last_used_at
+      FROM learner_vocabulary_usage u
+      JOIN recent_sessions s ON s.conversation_id=u.conversation_id
+      WHERE u.user_id=$1
+      GROUP BY u.conversation_id,u.vocabulary_item_id
+    ), feedback AS (
+      SELECT DISTINCT ON (f.conversation_id,f.vocabulary_item_id)
+       f.conversation_id,f.vocabulary_item_id,
+       COUNT(*) OVER (PARTITION BY f.conversation_id,f.vocabulary_item_id)::int AS feedback_count,
+       f.meaning_fit AS latest_meaning_fit,f.grammar AS latest_grammar,
+       f.context_naturalness AS latest_context_naturalness,f.feedback AS latest_feedback
+      FROM learner_vocabulary_feedback f
+      JOIN recent_sessions s ON s.conversation_id=f.conversation_id
+      WHERE f.user_id=$1
+      ORDER BY f.conversation_id,f.vocabulary_item_id,f.created_at DESC,f.id DESC
+    )
+    SELECT s.conversation_id,s.started_at,s.updated_at,
+     i.id AS vocabulary_item_id,i.source_term,i.target_term,
+     COALESCE(u.detected_use_count,0)::int AS detected_use_count,
+     COALESCE(u.sentence_attempt_count,0)::int AS sentence_attempt_count,
+     COALESCE(f.feedback_count,0)::int AS feedback_count,
+     f.latest_meaning_fit,f.latest_grammar,f.latest_context_naturalness,f.latest_feedback,u.last_used_at
+    FROM recent_sessions s
+    JOIN learner_vocabulary_challenge_items ci ON ci.conversation_id=s.conversation_id AND ci.user_id=$1
+    JOIN learner_vocabulary_items i ON i.id=ci.vocabulary_item_id AND i.user_id=$1
+    LEFT JOIN usage u ON u.conversation_id=s.conversation_id AND u.vocabulary_item_id=i.id
+    LEFT JOIN feedback f ON f.conversation_id=s.conversation_id AND f.vocabulary_item_id=i.id
+    ORDER BY s.updated_at DESC,ci.created_at,i.id\`,
+   [context.learner.id]
+  );
+  return {sessions:buildVocabularyChallengeHistory(result.rows)};
  });
  app.get("/api/v1/vocabulary/:id/history",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
