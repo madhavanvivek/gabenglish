@@ -2,12 +2,14 @@ import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {Pool} from "pg";
 import {mkdtemp,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join,resolve} from "node:path";
 import {createHash,randomUUID,scryptSync} from "node:crypto";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
 import {runMigrations} from "./migrate.js";
 import {activateVerifiedSubscriptionPayment} from "./subscription-entitlements.js";
+import {stageOneSeedSchema} from "./stage-one-seed.js";
+import {importStageOneSeed} from "./stage-one-seed-importer.js";
 
 const databaseUrl=process.env.DATABASE_URL;
 const integration=databaseUrl?describe:describe.skip;
@@ -1187,4 +1189,28 @@ integration("PostgreSQL placement session integration",()=>{
   expect(response.json().error.code).toBe("SESSION_EXPIRED");
   await app.close();
  });
+ it("imports the Stage 1 seed pack repeat-safely without publishing or overwriting reviewed versions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const client=await pool.connect();
+  try{
+   const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
+   const seed=stageOneSeedSchema.parse(JSON.parse(await (await import("node:fs/promises")).readFile(seedPath,"utf8")));
+   await client.query("BEGIN");
+   expect(await importStageOneSeed(client,seed)).toBe(5);
+   expect(await importStageOneSeed(client,seed)).toBe(5);
+   const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
+    "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(*) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
+   );
+   expect(counts.rows[0]).toMatchObject({lessons:5,versions:5,exercises:15,drafts:15});
+   await client.query("SAVEPOINT reviewed_version_guard");
+   await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-starter-lesson-1')");
+   await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
+   await client.query("ROLLBACK TO SAVEPOINT reviewed_version_guard");
+   await client.query("ROLLBACK");
+  }catch(error){
+   await client.query("ROLLBACK");
+   throw error;
+  }finally{client.release();}
+ });
+
 });
