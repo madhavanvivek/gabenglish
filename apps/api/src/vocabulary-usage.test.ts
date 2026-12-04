@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectVocabularyUsage } from "./vocabulary-usage";
+import { buildVocabularyUsageCoaching, detectVocabularyUsage } from "./vocabulary-usage";
 
 describe("detectVocabularyUsage", () => {
   const candidates = [
@@ -37,5 +37,28 @@ describe("detectVocabularyUsage", () => {
   });
   it("ignores empty terms", () => {
     expect(detectVocabularyUsage("hello", [{ id: "x", targetTerm: " " }])).toEqual([]);
+  });
+});
+
+
+describe("buildVocabularyUsageCoaching", () => {
+  it("invites a learner to make their own sentence after a short mention", () => {
+    const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
+    const guidance = buildVocabularyUsageCoaching(matches);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("invite the learner to use one of those words in their own short, meaningful sentence");
+    expect(guidance[0]).toContain("answer the question first");
+  });
+  it("responds to a longer attempt without assuming correctness", () => {
+    const matches = detectVocabularyUsage("I feel happiness when I look after my family every day.", [
+      { id: "1", targetTerm: "happiness" },
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("Do not assume the use is correct");
+    expect(guidance[0]).toContain("different context");
+  });
+  it("does not add vocabulary coaching when no saved term is matched", () => {
+    expect(buildVocabularyUsageCoaching([])).toEqual([]);
   });
 });
