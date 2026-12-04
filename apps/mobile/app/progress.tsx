@@ -2,7 +2,7 @@ import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport,type StageOneLearnerFeedback,type StageOneReassessment,getStageOneLearnerFeedback,startStageOneReassessment} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getLearningPracticeFocusSummary,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningPracticeFocusSummary,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport,type StageOneLearnerFeedback,type StageOneReassessment,getStageOneLearnerFeedback,getLatestStageOneCheckpoint,startStageOneReassessment} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
@@ -45,8 +45,15 @@ export default function ProgressScreen(){
    }finally{if(isCurrent())setReportLoading(false);}
   })();
   const stageFeedbackTask=(async()=>{
-   try{const value=await getStageOneLearnerFeedback();if(isCurrent())setStageOneFeedback(value);}
-   catch(reason){if(isCurrent())setStageOneFeedback(null);}
+   try{
+    const [feedback,checkpoint]=await Promise.all([getStageOneLearnerFeedback(),getLatestStageOneCheckpoint()]);
+    if(!isCurrent())return;
+    setStageOneFeedback(feedback);
+    if(checkpoint.assessment?.status==="in_progress"&&checkpoint.assessment.reassessment_of_assessment_id){
+     try{const resumed=await startStageOneReassessment();if(isCurrent())setReassessment(resumed);}
+     catch{if(isCurrent())setReassessment(null);}
+    }else if(isCurrent())setReassessment(null);
+   }catch(reason){if(isCurrent()){setStageOneFeedback(null);setReassessment(null);}}
   })();
   const learningTask=(async()=>{
    try{
