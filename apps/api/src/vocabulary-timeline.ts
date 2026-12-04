@@ -1,6 +1,7 @@
 export type VocabularyTimelineEventSource = {
   id: string;
-  event_type: "self_rating" | "detected_usage" | "gabroo_feedback";
+  event_type: "self_rating" | "detected_usage" | "gabroo_feedback" | "challenge_selection";
+  conversation_id?: string | null;
   occurred_at: Date | string;
   rating: string | null;
   usage_kind: string | null;
@@ -12,7 +13,8 @@ export type VocabularyTimelineEventSource = {
 
 export type VocabularyTimelineEvent =
   | { id: string; type: "self_rating"; occurred_at: string; rating: string; evidence_note: string }
-  | { id: string; type: "detected_usage"; occurred_at: string; usage_kind: string; evidence_note: string }
+  | { id: string; type: "detected_usage"; occurred_at: string; usage_kind: string; conversation_id?: string; evidence_note: string }
+  | { id: string; type: "challenge_selection"; occurred_at: string; conversation_id: string; evidence_note: string }
   | {
       id: string;
       type: "gabroo_feedback";
@@ -44,7 +46,17 @@ export function buildVocabularyTimeline(events: VocabularyTimelineEventSource[])
         type: "detected_usage" as const,
         occurred_at,
         usage_kind: event.usage_kind,
+        ...(event.conversation_id ? { conversation_id: event.conversation_id } : {}),
         evidence_note: "Detected word occurrence; not proof of correct use.",
+      }];
+    }
+    if (event.event_type === "challenge_selection" && event.conversation_id) {
+      return [{
+        id: event.event_type + ":" + event.id,
+        type: "challenge_selection" as const,
+        occurred_at,
+        conversation_id: event.conversation_id,
+        evidence_note: "Selected for a multi-word role-play; selection alone is not evidence that the word was used or learned.",
       }];
     }
     if (event.event_type === "gabroo_feedback" && event.meaning_fit && event.grammar && event.context_naturalness && event.feedback) {
