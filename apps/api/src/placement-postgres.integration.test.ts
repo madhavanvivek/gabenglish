@@ -1234,10 +1234,10 @@ integration("PostgreSQL placement session integration",()=>{
    const course=await pool.query<{id:string}>("SELECT id FROM courses WHERE code='ml-en-stage1-starter'");
    courseId=course.rows[0]!.id;
    await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by=$1,educator_reviewed_at=now() WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$2)",[educatorEmail,courseId]);
-   const educator=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$3,'active') RETURNING id",[educatorEmail,passwordHash]);
+   const educator=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",[educatorEmail,passwordHash]);
    educatorId=educator.rows[0]!.id;
    await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",[educatorId]);
-   const superadmin=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$3,'active') RETURNING id",[superadminEmail,passwordHash]);
+   const superadmin=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",[superadminEmail,passwordHash]);
    superadminId=superadmin.rows[0]!.id;
    await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",[superadminId]);
    const educatorLogin=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:educatorEmail,password}});
