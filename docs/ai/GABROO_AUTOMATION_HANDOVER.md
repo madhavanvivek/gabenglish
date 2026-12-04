@@ -512,3 +512,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Published-catalog loading is scoped to the focused screen. Stale success, failure and final loading updates are ignored after a newer refresh or navigation away.
 - Expanded-lesson history uses its own generation token. Switching lessons, collapsing an expanded lesson, retrying history, or leaving the screen invalidates prior history requests so old attempts cannot appear under a different lesson.
 - Existing request-generation unit tests cover the shared sequencing primitive. CI for this screen integration remains unconfirmed.
+
+
+## Focused revision practice submission protection — 2026-12-04
+
+- Commits `973ad262f37d45b9dd4e94d4702ded3045f349cb`, `589de5c680ed6c15799aea58cfc93abcf4c47e66`, and `69100a50ce0d7dd7ee5e1290f8fbfd84603a4997` harden the focused-practice screen.
+- Lesson and revision-history reads are scoped to the current screen generation; navigating to another lesson/exercise or leaving the screen prevents stale responses from updating visible state.
+- Submission uses a synchronous per-lesson/exercise in-flight key so rapid taps cannot create duplicate revision attempts for the same exercise. A different exercise can proceed independently.
+- Submission feedback and the follow-up history refresh are ignored if the learner has navigated away or the session has changed. Failed submissions retain the learner's answer for retry; editing an answer clears stale feedback.
+- The existing shared request-generation tests cover the sequencing primitive. Automated CI for these latest screen changes is not yet confirmed.
