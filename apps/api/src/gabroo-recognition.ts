@@ -115,6 +115,10 @@ export async function registerGabrooRecognitionRoutes(
    });
    let receiptId:string|undefined;
    if(conversationHeader){
+    await pool.query(
+     "DELETE FROM gabroo_voice_recognition_receipts WHERE user_id=$1 AND ((consumed_at IS NULL AND expires_at<now()-interval '1 day') OR consumed_at<now()-interval '30 days')",
+     [learner.id]
+    );
     const transcriptHash=createHash("sha256").update(transcript.text).digest("hex");
     const receipt=await pool.query<{id:string}>(
      "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) SELECT $1,$2,$3,$4 WHERE EXISTS(SELECT 1 FROM gabroo_conversations WHERE id=$2 AND user_id=$1 AND status='open') RETURNING id",
