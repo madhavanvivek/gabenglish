@@ -42,6 +42,43 @@ integration("PostgreSQL placement session integration",()=>{
   expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql"]);
  });
 
+ it("exposes learner-owned Stage 1 checkpoint APIs without learner-controlled educator review",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const email="stage-api-"+randomUUID()+"@example.test";
+  try{
+   const anonymous=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments"});
+   expect(anonymous.statusCode).toBe(401);
+   const token=await createVerifiedTestSession(app,email,pool);
+   const headers={authorization:"Bearer "+token};
+   const created=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments",headers});
+   expect(created.statusCode).toBe(201);
+   expect(created.json()).toMatchObject({learning_direction:"ml_to_en",stage:1,progression_decision:"not_made"});
+   const assessmentId=created.json().assessment.id as string;
+   const invalidListening=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"listening_comprehension",source_type:"listening_task",response_mode:"text",transcript_only:true,rubric_score:4,review_status:"approved"}});
+   expect(invalidListening.statusCode).toBe(400);
+   const forgedScore=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"functional_vocabulary",source_type:"lesson_exercise",response_mode:"text",rubric_score:4,review_status:"approved"}});
+   expect(forgedScore.statusCode).toBe(400);
+   const added=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"functional_vocabulary",source_type:"lesson_exercise",response_mode:"text"}});
+   expect(added.statusCode).toBe(201);
+   expect(added.json().evidence).toMatchObject({review_status:"pending",domain:"functional_vocabulary"});
+   expect(added.json().evidence.rubric_score).toBeUndefined();
+   const missingConfidence=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/submit",headers,payload:{learner_confidence_confirmed:false}});
+   expect(missingConfidence.statusCode).toBe(400);
+   const submitted=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/submit",headers,payload:{learner_confidence_confirmed:true,learner_reflection:"I need more speaking practice."}});
+   expect(submitted.statusCode).toBe(200);
+   expect(submitted.json()).toMatchObject({assessment:{status:"submitted"},progression_decision:"not_made"});
+   const afterSubmit=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,payload:{domain:"grammar_and_patterns",source_type:"lesson_exercise",response_mode:"text"}});
+   expect(afterSubmit.statusCode).toBe(404);
+   const latest=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/latest",headers});
+   expect(latest.statusCode).toBe(200);
+   expect(latest.json().evidence).toHaveLength(1);
+   expect(latest.json().assessment.status).toBe("submitted");
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
  it("persists learner-owned Stage 1 checkpoint evidence and rejects cross-learner sessions",async()=>{
   if(!pool||!migrationApplied)return;
   const emailA="stage-one-owner-a-"+randomUUID()+"@example.test";
