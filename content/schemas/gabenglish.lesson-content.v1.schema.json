@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gabenglish.loodrays.com/schemas/lesson-content-v1.schema.json",
+  "title": "Gabenglish lesson content v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "contentId",
+    "version",
+    "stage",
+    "supportLanguage",
+    "targetLanguage",
+    "status",
+    "reviewRequired",
+    "correctionPolicy",
+    "lessons"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "gabenglish.lesson-content.v1"
+    },
+    "contentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "stage": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "supportLanguage": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
+    "targetLanguage": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
+    "status": {
+      "enum": [
+        "draft_for_educator_review",
+        "approved",
+        "published",
+        "retired"
+      ]
+    },
+    "reviewRequired": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "correctionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluateDimensions",
+        "principles"
+      ],
+      "properties": {
+        "evaluateDimensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "meaning",
+              "grammar",
+              "naturalness",
+              "register",
+              "intelligibility"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "principles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "objective",
+          "gabrooOpening",
+          "teachingPoints",
+          "exercises",
+          "speakingTask",
+          "quickCheck"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "en",
+              "ml"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ml": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gabrooOpening": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ml"
+            ],
+            "properties": {
+              "ml": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "teachingPoints": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "promptMl",
+                "targetEn",
+                "alternatives",
+                "noteMl"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "promptMl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "targetEn": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "alternatives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "noteMl": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type",
+                "promptMl",
+                "expected",
+                "accepted",
+                "hintMl"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "type": {
+                  "enum": [
+                    "translation"
+                  ]
+                },
+                "promptMl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "expected": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "accepted": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "hintMl": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "acceptanceNote": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "speakingTask": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "promptEn",
+              "sentenceFrame",
+              "completionEvidence"
+            ],
+            "properties": {
+              "promptEn": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sentenceFrame": {
+                "type": "string",
+                "minLength": 1
+              },
+              "completionEvidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "quickCheck": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "promptMl",
+              "referenceAnswer"
+            ],
+            "properties": {
+              "promptMl": {
+                "type": "string",
+                "minLength": 1
+              },
+              "referenceAnswer": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
