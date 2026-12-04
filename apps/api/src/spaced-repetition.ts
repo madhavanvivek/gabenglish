@@ -23,6 +23,7 @@ export function scheduleNextReview(
   reviewedAt:Date
 ):ReviewSchedule{
   if(!Number.isFinite(reviewedAt.getTime()))throw new Error("reviewedAt must be a valid date");
+  if(grade!==0&&grade!==1&&grade!==2&&grade!==3)throw new Error("grade must be between 0 and 3");
   if(!Number.isInteger(state.repetitions)||state.repetitions<0)throw new Error("repetitions must be a non-negative integer");
   if(!Number.isFinite(state.intervalDays)||state.intervalDays<0)throw new Error("intervalDays must be a non-negative number");
 
