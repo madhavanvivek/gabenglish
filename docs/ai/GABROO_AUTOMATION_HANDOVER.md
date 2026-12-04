@@ -227,3 +227,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue from exact branch head `8234cab0380a0313f09723047b089885a39006ec`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 valid vocabulary statistics
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `cebeffe4e2786c99f35fc2afde255b580a284213` aligns `active_items` and `due_items` aggregate counts with the same non-whitespace source/target term predicate used by Gabroo's due-word candidate query. Invalid whitespace-only vocabulary records no longer inflate the counts while being omitted from the actual practice list.
+- CI #4372 passed on exact code head `cebeffe4e2786c99f35fc2afde255b580a284213`: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47281823850).
+- CI #4371 also passed for the preceding handover checkpoint.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `cebeffe4e2786c99f35fc2afde255b580a284213`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
