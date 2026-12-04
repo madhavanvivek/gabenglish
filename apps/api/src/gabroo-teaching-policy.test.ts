@@ -2,6 +2,14 @@ import {describe,it,expect} from "vitest";
 import {buildGabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 
 describe("Gabroo teaching policy",()=>{
+ it("keeps Gabroo playfully warm without teasing learners or forcing Kerala slang",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("warm, lively and lightly playful");
+  expect(guidance).toContain("never tease, mock, shame or imitate the learner");
+  expect(guidance).toContain("natural, conversational Kerala Malayalam");
+  expect(guidance).toContain("do not overuse slang");
+ });
  it("keeps free-flow conversation natural and correction-light",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   expect(policy.correction).toBe("none");
