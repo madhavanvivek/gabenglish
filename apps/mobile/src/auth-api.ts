@@ -225,6 +225,14 @@ export type StageOneLearnerFeedback={
 export async function getStageOneLearnerFeedback(){
  return await authorized("/api/v1/stage-one/assessments/feedback","GET") as StageOneLearnerFeedback;
 }
+export type LatestStageOneCheckpoint={
+ assessment:null|{id:string;status:"in_progress"|"submitted"|"under_educator_review"|"reviewed"|"closed";reassessment_of_assessment_id:string|null;created_at:string;updated_at:string};
+ evidence:Array<{id:string;domain:"functional_vocabulary"|"grammar_and_patterns"|"listening_comprehension"|"sentence_construction"|"guided_conversation";review_status:"pending"|"approved"|"needs_revision"|"rejected";created_at:string}>;
+ progression_decision:"not_made";
+};
+export async function getLatestStageOneCheckpoint(){
+ return await authorized("/api/v1/stage-one/assessments/latest","GET") as LatestStageOneCheckpoint;
+}
 
 export type StageOneReassessment={
  assessment:{id:string;status:"in_progress"|"submitted"|"under_educator_review"|"reviewed"|"closed";created_at:string};
