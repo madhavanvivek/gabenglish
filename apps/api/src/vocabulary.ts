@@ -6,6 +6,7 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {classifyVocabularyRecall,vocabularyReviewAction} from "./vocabulary-retention.js";
 import {scheduleVocabularyReview} from "./vocabulary-review-schedule.js";
+import {buildVocabularyEvidenceRecord,type VocabularyEvidenceSourceRow} from "./vocabulary-evidence.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -74,6 +75,57 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
    return {id:row.id,source_term:row.source_term,target_term:row.target_term,due_at:row.due_at,review_count:row.review_count,latest_rating:row.latest_rating,recall_signal:recallSignal,...recommendation};
   }).sort((a,b)=>a.priority-b.priority||new Date(a.due_at).getTime()-new Date(b.due_at).getTime()).slice(0,limit);
   return {learning_direction:context.direction,signal_basis:"learner_self_rating_and_review_timing",items};
+ });
+ app.get("/api/v1/vocabulary/evidence",async(request,reply)=>{
+  const context=await learnerContext(request,reply,pool,config);if(!context)return;
+  const result=await pool.query<VocabularyEvidenceSourceRow>(
+   \`WITH review_evidence AS (
+      SELECT r.vocabulary_item_id,
+       COUNT(*)::int AS review_count,
+       COUNT(*) FILTER (WHERE r.rating='again')::int AS again_count,
+       COUNT(*) FILTER (WHERE r.rating='hard')::int AS hard_count,
+       COUNT(*) FILTER (WHERE r.rating='good')::int AS good_count,
+       COUNT(*) FILTER (WHERE r.rating='easy')::int AS easy_count,
+       (array_agg(r.rating ORDER BY r.reviewed_at DESC,r.id DESC))[1] AS latest_rating,
+       MAX(r.reviewed_at)::text AS last_reviewed_at
+      FROM learner_vocabulary_reviews r
+      WHERE r.user_id=$1
+      GROUP BY r.vocabulary_item_id
+    ), usage_evidence AS (
+      SELECT u.vocabulary_item_id,
+       COUNT(*)::int AS detected_use_count,
+       COUNT(*) FILTER (WHERE u.usage_kind='mention')::int AS mention_count,
+       COUNT(*) FILTER (WHERE u.usage_kind='sentence_attempt')::int AS sentence_attempt_count,
+       COUNT(DISTINCT u.conversation_id)::int AS conversation_count,
+       MAX(u.detected_at)::text AS last_detected_at
+      FROM learner_vocabulary_usage u
+      WHERE u.user_id=$1
+      GROUP BY u.vocabulary_item_id
+    )
+    SELECT i.id,i.source_term,i.target_term,
+     COALESCE(r.review_count,0)::int AS review_count,
+     COALESCE(r.again_count,0)::int AS again_count,
+     COALESCE(r.hard_count,0)::int AS hard_count,
+     COALESCE(r.good_count,0)::int AS good_count,
+     COALESCE(r.easy_count,0)::int AS easy_count,
+     r.latest_rating,r.last_reviewed_at,
+     COALESCE(u.detected_use_count,0)::int AS detected_use_count,
+     COALESCE(u.mention_count,0)::int AS mention_count,
+     COALESCE(u.sentence_attempt_count,0)::int AS sentence_attempt_count,
+     COALESCE(u.conversation_count,0)::int AS conversation_count,
+     u.last_detected_at
+    FROM learner_vocabulary_items i
+    LEFT JOIN review_evidence r ON r.vocabulary_item_id=i.id
+    LEFT JOIN usage_evidence u ON u.vocabulary_item_id=i.id
+    WHERE i.user_id=$1 AND i.learning_direction=$2 AND i.status='active'
+    ORDER BY i.updated_at DESC,i.id LIMIT 200\`,
+   [context.learner.id,context.direction]
+  );
+  return {
+   learning_direction:context.direction,
+   evidence_basis:"persisted_review_events_and_learner_authored_vocabulary_occurrences",
+   items:result.rows.map(buildVocabularyEvidenceRecord)
+  };
  });
  app.get("/api/v1/vocabulary/stats",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
