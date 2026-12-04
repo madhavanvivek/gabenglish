@@ -126,7 +126,6 @@ export default function GabrooScreen(){
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
-   transcriptionUploadControllerRef.current?.abort();
    transcriptionUploadControllerRef.current=null;
    speechRateRequestId.current+=1;
    setSpeechSaving(false);
@@ -137,7 +136,6 @@ export default function GabrooScreen(){
    speechRunRef.current+=1;
    void Speech.stop();
    const transcriptionRecording=transcriptionRecordingRef.current;
-   transcriptionRecordingRef.current=null;
    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive)transcriptionUriRef.current=null;
@@ -499,7 +497,6 @@ export default function GabrooScreen(){
    if(state!=="active"){
     transcriptionRequestId.current+=1;
     const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
-    transcriptionUploadControllerRef.current?.abort();
     transcriptionUploadControllerRef.current=null;
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
