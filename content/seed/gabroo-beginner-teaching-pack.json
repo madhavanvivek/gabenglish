@@ -614,6 +614,483 @@
         "source_notes": "Original instructional draft; verify English usage, Malayalam wording and stage fit before publication."
       },
       "status": "draft"
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Verify Malayalam naturalness, English usage, examples, answer alternatives and stage fit with educators before publication."
+      },
+      "status": "draft",
+      "id": "conversation.greetings.polite-openings",
+      "title": "Greet someone and start a conversation",
+      "summary": "Choose a natural greeting and open a short everyday conversation politely.",
+      "skills": [
+        "conversation",
+        "speaking",
+        "listening",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "greetings",
+        "politeness",
+        "small-talk"
+      ],
+      "learning_objectives": [
+        "Choose a suitable greeting for a familiar or new person.",
+        "Open a short conversation with one natural follow-up.",
+        "Recognise that greetings change with time and context."
+      ],
+      "prerequisites": [
+        "conversation.self-introduction.basic"
+      ],
+      "body": {
+        "teaching_goal": "Help learners move beyond a single memorised hello and start short, comfortable exchanges.",
+        "explanation_en": "Use Hi or Hello in many everyday situations. Good morning is common in the morning and Good evening later in the day. How are you? is a friendly follow-up; the learner can answer briefly and ask it back.",
+        "explanation_ml": "പല സാധാരണ സാഹചര്യങ്ങളിലും Hi അല്ലെങ്കിൽ Hello ഉപയോഗിക്കാം. രാവിലെ Good morning എന്നും വൈകുന്നേരം Good evening എന്നും പറയാം. How are you? എന്ന് ചോദിച്ചാൽ ചുരുക്കത്തിൽ മറുപടി പറയുകയും തിരിച്ച് ചോദിക്കുകയും ചെയ്യാം.",
+        "examples": [
+          {
+            "en": "Hi, good morning!",
+            "ml": "ഹായ്, സുപ്രഭാതം!",
+            "note": "Friendly greeting."
+          },
+          {
+            "en": "Hello. How are you?",
+            "ml": "ഹലോ. സുഖമാണോ?",
+            "note": "A greeting with a wellbeing question."
+          },
+          {
+            "en": "I'm good, thanks. How about you?",
+            "ml": "എനിക്ക് സുഖമാണ്, നന്ദി. നിങ്ങൾക്കോ?",
+            "note": "A natural short reply and return question."
+          },
+          {
+            "en": "Good evening. Nice to see you.",
+            "ml": "ഗുഡ് ഈവനിംഗ്. നിങ്ങളെ കണ്ടതിൽ സന്തോഷം.",
+            "note": "Polite greeting when meeting someone."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Choose a greeting for 9 a.m.: Good ____.",
+            "answers": [
+              "morning"
+            ],
+            "hint": "It is still morning.",
+            "feedback": "Good morning."
+          },
+          {
+            "prompt": "Complete the reply: I'm fine, ____.",
+            "answers": [
+              "thanks",
+              "thank you"
+            ],
+            "hint": "Add a polite word after saying how you are.",
+            "feedback": "I'm fine, thanks."
+          }
+        ],
+        "roleplay": {
+          "setting": "You meet a neighbour outside your home.",
+          "gabroo_role": "A friendly neighbour.",
+          "learner_goal": "Greet Gabroo, answer a wellbeing question and ask one back.",
+          "opening_line": "Hi! Good morning. How are you today?",
+          "follow_up_prompts": [
+            "How is your day going?",
+            "Are you going to work today?"
+          ]
+        },
+        "independent_prompt": "Say hello to Gabroo in your own way, answer how you are, and ask Gabroo a question back.",
+        "completion_criteria": [
+          "Uses a context-appropriate greeting.",
+          "Responds to a simple wellbeing question.",
+          "Keeps the exchange going with one question."
+        ]
+      },
+      "accepted_alternatives": [
+        "Hi",
+        "Hello",
+        "Good morning",
+        "Good afternoon",
+        "Good evening",
+        "I'm fine, thanks",
+        "I'm good, thank you",
+        "I'm doing well, thanks"
+      ],
+      "common_errors": [
+        "Treating Good night as the usual greeting when arriving; explain that Good night is commonly used when leaving or before sleep.",
+        "Giving only Fine without context; model I'm fine, thanks as a complete friendly reply.",
+        "Assuming How are you? always requires a long personal answer; a short answer is natural."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Verify Malayalam naturalness, English usage, examples, answer alternatives and stage fit with educators before publication."
+      },
+      "status": "draft",
+      "id": "sentence-patterns.live-and-work",
+      "title": "Say where you live and what you do",
+      "summary": "Share simple information about your home town and work or studies.",
+      "skills": [
+        "sentence_construction",
+        "speaking",
+        "vocabulary",
+        "conversation"
+      ],
+      "topic_tags": [
+        "personal-information",
+        "live-in",
+        "work",
+        "study"
+      ],
+      "learning_objectives": [
+        "Use I live in to describe a current place of residence.",
+        "Use I work as or I am a to describe a role when appropriate.",
+        "Distinguish place of origin from current residence."
+      ],
+      "prerequisites": [
+        "conversation.self-introduction.basic",
+        "grammar.be-verb.identity"
+      ],
+      "body": {
+        "teaching_goal": "Give learners practical sentence frames for everyday introductions without confusing origin, residence and occupation.",
+        "explanation_en": "Use I'm from ... for your place of origin and I live in ... for where you currently live. Use I work as a ... for a job role. Use I'm a ... before many singular job or identity nouns: I'm a teacher.",
+        "explanation_ml": "സ്വദേശം പറയാൻ I'm from ... ഉപയോഗിക്കാം. ഇപ്പോൾ താമസിക്കുന്ന സ്ഥലം പറയാൻ I live in ... എന്നാണ് പറയുന്നത്. ജോലി പറയുമ്പോൾ I work as a ... എന്നും, തൊഴിൽ/പദവി പറയുമ്പോൾ I'm a ... എന്നും ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "I'm from Kannur.",
+            "ml": "ഞാൻ കണ്ണൂരിൽ നിന്നാണ്.",
+            "note": "Place of origin."
+          },
+          {
+            "en": "I live in Kozhikode.",
+            "ml": "ഞാൻ കോഴിക്കോട് താമസിക്കുന്നു.",
+            "note": "Current residence."
+          },
+          {
+            "en": "I work as a designer.",
+            "ml": "ഞാൻ ഡിസൈനറായി ജോലി ചെയ്യുന്നു.",
+            "note": "Job role."
+          },
+          {
+            "en": "I'm a student.",
+            "ml": "ഞാൻ വിദ്യാർത്ഥിയാണ്.",
+            "note": "Identity or role."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "I ____ in Kochi. (current home)",
+            "answers": [
+              "live"
+            ],
+            "hint": "Use the verb that describes your current residence.",
+            "feedback": "I live in Kochi."
+          },
+          {
+            "prompt": "I work ____ a nurse.",
+            "answers": [
+              "as"
+            ],
+            "hint": "The phrase is work as + job role.",
+            "feedback": "I work as a nurse."
+          }
+        ],
+        "independent_prompt": "Tell Gabroo where you are from, where you live now, and what you do. Share only details you are comfortable sharing.",
+        "speaking_prompt": "Ask the learner one follow-up question at a time. Accept a skipped or fictional answer.",
+        "completion_criteria": [
+          "Uses I live in with a place.",
+          "Uses a suitable sentence to describe work or study.",
+          "Can explain the difference between I'm from and I live in."
+        ]
+      },
+      "accepted_alternatives": [
+        "I am from ...",
+        "I'm from ...",
+        "I live in ...",
+        "I work as a ...",
+        "I am a student",
+        "I'm a student"
+      ],
+      "common_errors": [
+        "Using I'm from when the intended meaning is current residence; ask whether the learner means hometown or present home.",
+        "Leaving out a before a singular countable job noun in a phrase such as I'm teacher; model I'm a teacher.",
+        "Confusing I work as a ... with I work in ...; explain that as commonly introduces a role while in can introduce a field or place."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Verify Malayalam naturalness, English usage, examples, answer alternatives and stage fit with educators before publication."
+      },
+      "status": "draft",
+      "id": "conversation.simple-requests.can",
+      "title": "Make simple requests with can",
+      "summary": "Ask for help or permission using polite, everyday can-questions.",
+      "skills": [
+        "grammar",
+        "conversation",
+        "speaking",
+        "listening"
+      ],
+      "topic_tags": [
+        "can",
+        "requests",
+        "permission",
+        "politeness"
+      ],
+      "learning_objectives": [
+        "Form a request using Can you ...? or Can I ...?",
+        "Respond positively or negatively in a polite way.",
+        "Use please to soften a simple request."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.questions",
+        "conversation.greetings.polite-openings"
+      ],
+      "body": {
+        "teaching_goal": "Teach two high-frequency request patterns that learners can use immediately.",
+        "explanation_en": "Use Can you ...? to ask another person to do something. Use Can I ...? to ask permission or whether you may do something. Add please to make a request sound more polite. A question mark and a friendly tone matter too.",
+        "explanation_ml": "മറ്റൊരാളോട് എന്തെങ്കിലും ചെയ്യാൻ പറയുമ്പോൾ Can you ...? ഉപയോഗിക്കാം. തനിക്ക് എന്തെങ്കിലും ചെയ്യാമോ എന്ന് അനുവാദം ചോദിക്കാൻ Can I ...? ഉപയോഗിക്കാം. Please ചേർത്താൽ അഭ്യർത്ഥന കൂടുതൽ വിനയത്തോടെ കേൾക്കും.",
+        "examples": [
+          {
+            "en": "Can you help me, please?",
+            "ml": "ദയവായി എന്നെ സഹായിക്കാമോ?",
+            "note": "Asking another person for help."
+          },
+          {
+            "en": "Can I sit here?",
+            "ml": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?",
+            "note": "Asking permission."
+          },
+          {
+            "en": "Can you repeat that, please?",
+            "ml": "ദയവായി അത് ഒന്ന് ആവർത്തിക്കാമോ?",
+            "note": "Asking someone to repeat."
+          },
+          {
+            "en": "Of course. / Sorry, not right now.",
+            "ml": "തീർച്ചയായും. / ക്ഷമിക്കണം, ഇപ്പോൾ കഴിയില്ല.",
+            "note": "Two polite response options."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "____ you help me, please?",
+            "answers": [
+              "Can"
+            ],
+            "hint": "Start the request with the modal verb.",
+            "feedback": "Can you help me, please?"
+          },
+          {
+            "prompt": "____ I use your phone?",
+            "answers": [
+              "Can"
+            ],
+            "hint": "You are asking permission for yourself.",
+            "feedback": "Can I use your phone?"
+          }
+        ],
+        "roleplay": {
+          "setting": "You are in a shop and need help.",
+          "gabroo_role": "A helpful shop assistant.",
+          "learner_goal": "Ask for help and ask permission to try an item.",
+          "opening_line": "Hello! Can I help you?",
+          "follow_up_prompts": [
+            "What would you like help with?",
+            "Would you like to try it?"
+          ]
+        },
+        "independent_prompt": "Make one request to Gabroo using Can you ...? and one permission question using Can I ...?",
+        "completion_criteria": [
+          "Forms one Can you request correctly.",
+          "Forms one Can I permission question correctly.",
+          "Uses a polite response or please appropriately."
+        ]
+      },
+      "accepted_alternatives": [
+        "Can you help me?",
+        "Could you help me, please?",
+        "Can I sit here?",
+        "May I sit here?",
+        "Can you repeat that, please?"
+      ],
+      "common_errors": [
+        "Using Can you to ask permission for oneself; model Can I ...? for the learner's own permission.",
+        "Using Can I when asking another person to perform an action; model Can you ...?",
+        "Forgetting the base verb after can (for example, Can you helps); model Can you help?"
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "type": "lesson",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "age_suitability": [
+        "general"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Verify Malayalam naturalness, English usage, examples, answer alternatives and stage fit with educators before publication."
+      },
+      "status": "draft",
+      "id": "conversation.ask-for-directions.basic",
+      "title": "Ask where a place is",
+      "summary": "Ask for a nearby place and understand a short, simple direction.",
+      "skills": [
+        "conversation",
+        "listening",
+        "speaking",
+        "vocabulary"
+      ],
+      "topic_tags": [
+        "where-questions",
+        "directions",
+        "places",
+        "prepositions"
+      ],
+      "learning_objectives": [
+        "Ask Where is ...? to locate a familiar place.",
+        "Understand simple direction words such as near, next to and opposite.",
+        "Check understanding with a short follow-up question."
+      ],
+      "prerequisites": [
+        "grammar.be-verb.questions",
+        "conversation.greetings.polite-openings"
+      ],
+      "body": {
+        "teaching_goal": "Enable a beginner to ask for basic directions in a familiar public setting.",
+        "explanation_en": "Use Where is the ...? to ask about a place. A reply may use near, next to or opposite. If you are unsure, ask Could you show me? or Is it near here? Directions can vary, so confirm the key detail.",
+        "explanation_ml": "ഒരു സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കാൻ Where is the ...? ഉപയോഗിക്കാം. മറുപടിയിൽ near (അടുത്ത്), next to (തൊട്ടടുത്ത്), opposite (എതിർവശത്ത്) എന്നിവ വരാം. വ്യക്തമായില്ലെങ്കിൽ വീണ്ടും ചോദിച്ച് ഉറപ്പാക്കാം.",
+        "examples": [
+          {
+            "en": "Where is the bus stop?",
+            "ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+          },
+          {
+            "en": "It's next to the bank.",
+            "ml": "അത് ബാങ്കിന്റെ തൊട്ടടുത്താണ്."
+          },
+          {
+            "en": "The pharmacy is opposite the hospital.",
+            "ml": "ഫാർമസി ആശുപത്രിയുടെ എതിർവശത്താണ്."
+          },
+          {
+            "en": "Is it near here?",
+            "ml": "അത് ഇവിടെ അടുത്താണോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "Where ____ the railway station?",
+            "answers": [
+              "is"
+            ],
+            "hint": "Use the be verb with one place.",
+            "feedback": "Where is the railway station?"
+          },
+          {
+            "prompt": "The shop is ____ to the bank.",
+            "answers": [
+              "next"
+            ],
+            "hint": "The two-word phrase means immediately beside.",
+            "feedback": "The shop is next to the bank."
+          }
+        ],
+        "independent_prompt": "Ask Gabroo where a bus stop or shop is. Then repeat the direction in your own words to check you understood.",
+        "roleplay": {
+          "setting": "You are near a busy junction.",
+          "gabroo_role": "A passer-by who knows the area.",
+          "learner_goal": "Ask for one place and confirm the direction.",
+          "opening_line": "Excuse me. Where is the bus stop?",
+          "follow_up_prompts": [
+            "Would you like me to repeat that?",
+            "Is the direction clear?"
+          ]
+        },
+        "completion_criteria": [
+          "Asks one Where is ...? question.",
+          "Uses or understands one location phrase.",
+          "Checks understanding when needed."
+        ]
+      },
+      "accepted_alternatives": [
+        "Where is the bus stop?",
+        "Could you tell me where the bus stop is?",
+        "Is it near here?",
+        "Is it nearby?"
+      ],
+      "common_errors": [
+        "Using statement word order in a direct question (Where the bank is?); model Where is the bank?",
+        "Confusing next to with near; explain that next to means immediately beside while near is less exact.",
+        "Assuming every direction phrase has one exact Malayalam equivalent; teach the practical meaning in context."
+      ]
     }
   ]
 }
