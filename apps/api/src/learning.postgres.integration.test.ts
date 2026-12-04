@@ -266,6 +266,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
 
  it("counts vocabulary practice days in the learner's timezone rather than UTC",async()=>{
+  const before=await app.inject({method:"GET",url:"/api/v1/vocabulary/stats",headers});
+  expect(before.statusCode).toBe(200);
+  const baselineDays=before.json().stats.practice_days_last_7_days;
+  const baselineReviews=before.json().stats.reviewed_last_7_days;
   const itemId=randomUUID();
   const source="timezone-word-"+randomUUID();
   await pool.query(
@@ -280,10 +284,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   const response=await app.inject({method:"GET",url:"/api/v1/vocabulary/stats",headers});
   expect(response.statusCode).toBe(200);
-  expect(response.json().stats.reviewed_last_7_days).toBeGreaterThanOrEqual(2);
+  expect(response.json().stats.reviewed_last_7_days).toBe(baselineReviews+2);
   // Both reviews fall on the same previous calendar day in Asia/Kolkata,
   // despite landing on different UTC dates.
-  expect(response.json().stats.practice_days_last_7_days).toBe(1);
+  expect(response.json().stats.practice_days_last_7_days).toBe(baselineDays+1);
  });
  it("reports conservative vocabulary recall signals from spaced review history",async()=>{
   const recalledItem=randomUUID();
