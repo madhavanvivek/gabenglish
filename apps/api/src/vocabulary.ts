@@ -161,7 +161,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   if(!conversation.rows[0])return fail(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const result=await pool.query<VocabularyChallengeWordRow>(
    \`WITH selected AS (
-      SELECT i.id,i.source_term,i.target_term,s.position
+      SELECT i.id,i.source_term,i.target_term,s.ordinality
       FROM unnest($3::uuid[]) WITH ORDINALITY AS s(id,ordinality)
       JOIN learner_vocabulary_items i ON i.id=s.id
       WHERE i.user_id=$2 AND i.learning_direction=$4 AND i.status='active'
