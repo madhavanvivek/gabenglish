@@ -156,6 +156,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
      i.status,i.due_at,i.interval_days,i.ease_factor,i.repetitions,i.lapses,i.last_reviewed_at,i.created_at,i.updated_at,
      (SELECT COUNT(*)::int FROM learner_vocabulary_usage u WHERE u.vocabulary_item_id=i.id AND u.user_id=$1) AS conversation_use_count,
      (SELECT COUNT(DISTINCT u.conversation_id)::int FROM learner_vocabulary_usage u WHERE u.vocabulary_item_id=i.id AND u.user_id=$1) AS conversation_context_count,
+     (SELECT COUNT(*)::int FROM learner_vocabulary_usage u WHERE u.vocabulary_item_id=i.id AND u.user_id=$1 AND u.usage_kind='sentence_attempt') AS sentence_context_use_count,
      (SELECT MAX(u.detected_at) FROM learner_vocabulary_usage u WHERE u.vocabulary_item_id=i.id AND u.user_id=$1) AS last_conversation_use_at
     FROM learner_vocabulary_items i WHERE i.user_id=$1 AND i.learning_direction=$2
     ORDER BY CASE WHEN i.status='active' THEN 0 ELSE 1 END,i.due_at,i.id LIMIT 200`,
