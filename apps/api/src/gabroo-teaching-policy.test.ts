@@ -430,6 +430,14 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("ask exactly one simple open follow-up question");
   expect(guidance).toContain("Do not reveal the original exercise answer");
  });
+ it("uses a successful retry as progress and invites an unprompted transfer attempt without claiming mastery",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("succeeded after at least one earlier incorrect check");
+  expect(guidance).toContain("different everyday context");
+  expect(guidance).toContain("Do not give a hint before the learner tries");
+  expect(guidance).toContain("not a mastery certification");
+ });
  it("does not force a correction after a verified successful focused exercise attempt",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:true}});
   const guidance=policy.responseGuidance.join(" ");
