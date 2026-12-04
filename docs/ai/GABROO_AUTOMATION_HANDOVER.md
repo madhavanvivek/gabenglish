@@ -259,3 +259,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not replace device checks for microphone permissions, Malayalam speech, and audio interruption/recovery.
 - No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
 - Continue from code head `fee5ba87b075c30ff22eca445cc25b3750adf16f`; verify actual microphone test and interruption cleanup on physical Android hardware when available.
+
+## Automation checkpoint — 2026-12-04 cancellable transcription upload
+
+- Found that backgrounding Gabroo during the transcription upload invalidated the UI request but did not cancel the native file upload. The recording could be deleted locally while its network transfer continued.
+- `apps/mobile/src/auth-api.ts` now uses the SDK 53 `expo-file-system` upload-task API and wires an optional `AbortSignal` to the task's `cancelAsync()`. It checks cancellation before task creation, during upload, and around session renewal; incomplete upload results are rejected.
+- `apps/mobile/app/gabroo.tsx` owns an upload `AbortController` and aborts it on app background and screen blur/unmount. A backgrounded upload therefore stops instead of continuing silently.
+- `apps/mobile/src/auth-api.test.ts` covers consent headers and transcript validation, prompt native-task cancellation, and already-cancelled requests.
+- Final CI #4383 passed on exact code head `4f1a346fa92d289252c5da6bf73bc68696ee34ad`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283040116. Both mobile and API jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not replace testing microphone permissions, actual network cancellation on device, Malayalam speech, or interruption/recovery.
+- No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
+- Continue from code head `4f1a346fa92d289252c5da6bf73bc68696ee34ad`; next validate the cancellation behavior on a physical Android device when available.
