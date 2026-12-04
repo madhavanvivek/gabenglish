@@ -76,6 +76,16 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[0]).toContain("Do not repeat the same");
     expect(guidance[0]).toContain("Respond to the learner's current meaning or question");
   });
+  it("engages with a new sentence attempt without repeating the old prompt", () => {
+    const matches = detectVocabularyUsage("I feel happiness when I help my family.", [
+      { id: "1", targetTerm: "happiness" },
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches, ["1"]);
+    expect(matches[0].usageKind).toBe("sentence_attempt");
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("engage with that new context");
+    expect(guidance[0]).not.toContain("invite the learner to use one of those words");
+  });
   it("continues coaching for a fresh saved word while suppressing a recently practised one", () => {
     const matches = detectVocabularyUsage("What is happiness? Beautiful?", [
       { id: "1", targetTerm: "happiness" },
