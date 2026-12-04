@@ -12,6 +12,10 @@
 
 Migration `0026_stage_one_assessment_evidence.sql` adds learner-owned Stage 1 checkpoint records and domain evidence references for Malayalam-to-English learners. It stores learner confidence confirmation and a short optional reflection, stable sample IDs, source/session references, response mode, educator review status, integer rubric score and reviewer audit fields. It does not store raw audio or infer listening/speaking ability from transcripts. Evidence linked to a Gabroo speaking session is checked against the assessment owner's learner ID. Scores and reviewer metadata must be present together only after an educator review; pending evidence has no score. No progression or stage-advancement field is stored. This migration is schema foundation only: learner-facing API routes and educator review workflows are not yet implemented. Apply through the checksum-verified migration runner in a controlled environment; it has not been applied to production.
 
+## Vocabulary contextual feedback — migration 0034
+
+Migration \`0034_learner_vocabulary_feedback.sql\` stores structured Gabroo-generated meaning-fit, grammar, and context/naturalness feedback linked to a saved vocabulary item and the exact learner/assistant conversation messages. It is a coaching record only: model output is schema-validated and linked to a server-detected sentence-context attempt, but it is not independently verified assessment and must not update mastery, proficiency, or spaced repetition. The migration is additive and must be applied through the checksum-verified migration runner after review and CI validation; it has not been applied to production.
+
 ## Requirements
 - PostgreSQL 15 or later.
 - `pgcrypto` extension permission for UUID generation.
