@@ -309,6 +309,32 @@ export type LearnerVocabularyStats={
  active_items:number;due_items:number;reviewed_last_7_days:number;positive_ratings_last_7_days:number;
  again_ratings_last_7_days:number;practice_days_last_7_days:number;conversation_uses_total:number;conversation_uses_last_7_days:number;
 };
+export type LearnerVocabularyEvidenceRecord={
+ id:string;source_term:string;target_term:string;
+ evidence:{
+  learner_self_ratings:{
+   source:"spaced_repetition_review";review_count:number;
+   ratings:{again:number;hard:number;good:number;easy:number};
+   latest_rating:"again"|"hard"|"good"|"easy"|null;last_reviewed_at:string|null;interpretation:string;
+  };
+  detected_usage:{
+   source:"learner_authored_conversation_messages";total:number;mentions:number;
+   sentence_context_attempts:number;conversation_count:number;last_detected_at:string|null;interpretation:string;
+  };
+  contextual_feedback:{
+   source:"gabroo_response";status:"not_structured_or_persisted";recorded_count:0;interpretation:string;
+  };
+ };
+ mastery_status:"not_assessed";
+};
+export async function getLearnerVocabularyEvidence(){
+ return await authorized("/api/v1/vocabulary/evidence","GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  evidence_basis:"persisted_review_events_and_learner_authored_vocabulary_occurrences";
+  items:LearnerVocabularyEvidenceRecord[];
+ };
+}
+
 export async function getLearnerVocabularyStats(){
  return await authorized("/api/v1/vocabulary/stats","GET") as {learning_direction:"ml_to_en"|"en_to_ml";stats:LearnerVocabularyStats};
 }
