@@ -17,22 +17,26 @@ export function buildVocabularyChallengeReport(conversationId: string, rows: Voc
   const words = rows.map(row => {
     const detectedUseCount = Number(row.detected_use_count) || 0;
     return {
-    vocabulary_item_id: row.id,
-    source_term: row.source_term,
-    target_term: row.target_term,
-    detected_use_count: detectedUseCount,
-    mention_count: Number(row.mention_count) || 0,
-    sentence_attempt_count: Number(row.sentence_attempt_count) || 0,
-    feedback_count: Number(row.feedback_count) || 0,
-    latest_feedback: row.latest_feedback,
-    latest_dimensions: {
-      meaning_fit: row.latest_meaning_fit,
-      grammar: row.latest_grammar,
-      context_naturalness: row.latest_context_naturalness,
-    },
-    last_used_at: row.last_used_at === null ? null : row.last_used_at instanceof Date ? row.last_used_at.toISOString() : new Date(row.last_used_at).toISOString(),
-    status: detectedUseCount > 0 ? "used_in_conversation" as const : "not_yet_detected" as const,
-  };
+      vocabulary_item_id: row.id,
+      source_term: row.source_term,
+      target_term: row.target_term,
+      detected_use_count: detectedUseCount,
+      mention_count: Number(row.mention_count) || 0,
+      sentence_attempt_count: Number(row.sentence_attempt_count) || 0,
+      feedback_count: Number(row.feedback_count) || 0,
+      latest_feedback: row.latest_feedback,
+      latest_dimensions: {
+        meaning_fit: row.latest_meaning_fit,
+        grammar: row.latest_grammar,
+        context_naturalness: row.latest_context_naturalness,
+      },
+      last_used_at: row.last_used_at === null
+        ? null
+        : row.last_used_at instanceof Date
+          ? row.last_used_at.toISOString()
+          : new Date(row.last_used_at).toISOString(),
+      status: detectedUseCount > 0 ? "used_in_conversation" as const : "not_yet_detected" as const,
+    };
   });
   return {
     conversation_id: conversationId,
