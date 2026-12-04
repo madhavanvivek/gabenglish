@@ -270,3 +270,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; CI does not replace testing microphone permissions, actual network cancellation on device, Malayalam speech, or interruption/recovery.
 - No production deployment, provider selection, credentials, or paid provider usage was authorized or performed.
 - Continue from code head `4f1a346fa92d289252c5da6bf73bc68696ee34ad`; next validate the cancellation behavior on a physical Android device when available.
+
+## Follow-up checkpoint — 2026-12-04 upload cancellation preflight
+
+- Tightened the upload cancellation race in `apps/mobile/src/auth-api.ts`: if the AbortSignal fires after the native upload task is created but before upload starts, the task is not started at all. The listener is removed and a cancellation error is returned. This avoids relying on cancellation semantics for an idle native task.
+- Added a regression test that aborts from within task creation and asserts `uploadAsync()` and `cancelAsync()` are both never called for the idle task.
+- CI #4385 passed on code commit `d277baaddce4c858ec0717dca7dcb49c275f3af2`; CI #4386 passed on exact test/code head `ca962fc3157abd9b53380885233256b4eca7b706`: https://github.com/madhavanvivek/gabenglish/actions/runs/47283236515. Both API and mobile jobs passed, including mobile typecheck, unit tests, Android bundle smoke test, API tests and contracts checks.
+- Latest code head: `ca962fc3157abd9b53380885233256b4eca7b706`. PR #142 remains draft and unmerged. Physical Android acceptance remains outstanding; no provider selection, paid usage or production deployment was authorized.
