@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0",
+  "locale": "ml-IN",
+  "language_pair": ["ml", "en"],
+  "items": [
+    {
+      "id": "conversation.polite-requests.asking-for-help",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for help politely",
+      "summary": "Use short, polite English phrases when you need help or do not understand something.",
+      "locale": "ml-IN",
+      "language_pair": ["ml", "en"],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": ["functional_vocabulary", "conversation", "listening", "speaking"],
+      "topic_tags": ["polite-requests", "asking-for-help", "clarification", "everyday-english"],
+      "learning_objectives": [
+        "Choose a polite phrase to ask for help in a familiar situation.",
+        "Ask someone to repeat or explain something.",
+        "Respond to a simple offer of help."
+      ],
+      "prerequisites": ["conversation.everyday-introduction.roleplay"],
+      "age_suitability": ["general"],
+      "body": {
+        "teaching_goal": "Give the learner reliable phrases for real conversations when they need assistance or have not understood.",
+        "explanation_en": "Use Could you help me, please? to make a polite request. Use Could you say that again, please? when you did not hear or understand. Use What does this mean? when you want an explanation. Please and thank you make requests and responses courteous.",
+        "explanation_ml": "സഹായം ചോദിക്കുമ്പോൾ Could you help me, please? എന്ന് പറയാം. കേൾക്കാനോ മനസ്സിലാക്കാനോ കഴിഞ്ഞില്ലെങ്കിൽ Could you say that again, please? എന്ന് ചോദിക്കാം. ഒരു വാക്കിന്റെയോ കാര്യത്തിന്റെയോ അർത്ഥം അറിയാൻ What does this mean? ഉപയോഗിക്കാം. Please, thank you എന്നിവ സംഭാഷണം മാന്യമായി നിലനിർത്താൻ സഹായിക്കും.",
+        "patterns": [
+          {"function": "Ask for help", "pattern": "Could you help me, please?", "note": "A polite request."},
+          {"function": "Ask for repetition", "pattern": "Could you say that again, please?", "note": "Use when you did not hear or understand."},
+          {"function": "Ask for meaning", "pattern": "What does this mean?", "note": "Use when a word or message is unclear."},
+          {"function": "Offer help", "pattern": "Can I help you?", "note": "A simple offer."}
+        ],
+        "examples": [
+          {"en": "Could you help me, please?", "ml": "ദയവായി എന്നെ സഹായിക്കാമോ?", "note": "Asking for assistance."},
+          {"en": "Could you say that again, please?", "ml": "ദയവായി അത് ഒരിക്കൽ കൂടി പറയാമോ?", "note": "Asking someone to repeat."},
+          {"en": "I don't understand this word.", "ml": "ഈ വാക്ക് എനിക്ക് മനസ്സിലാകുന്നില്ല.", "note": "Explaining the difficulty."},
+          {"en": "Thank you for your help.", "ml": "സഹായിച്ചതിന് നന്ദി.", "note": "Responding politely."}
+        ],
+        "guided_practice": [
+          {"prompt": "Complete: Could you ____ me, please?", "answers": ["help"], "hint": "You need assistance.", "feedback": "Could you help me, please?"},
+          {"prompt": "You did not hear. Choose the useful phrase.", "answers": ["Could you say that again, please?", "Can you repeat that, please?"], "hint": "Ask the speaker to repeat.", "feedback": "Could you say that again, please?"},
+          {"prompt": "Complete: Thank you ____ your help.", "answers": ["for"], "hint": "The phrase is thank you for...", "feedback": "Thank you for your help."}
+        ],
+        "roleplay": {
+          "setting": "You are at a service desk and need help finding a room.",
+          "gabroo_role": "A helpful staff member who speaks clearly and gives one instruction at a time.",
+          "learner_goal": "Ask for help, ask one clarification question if needed, and thank the staff member.",
+          "opening_line": "Hello! Can I help you?",
+          "follow_up_prompts": ["Which room are you looking for?", "Would you like me to repeat the directions?", "Is there anything else you need?"]
+        },
+        "teaching_behaviour": [
+          "Let the learner attempt the request before offering a model.",
+          "Accept Can you help me, please? as a natural alternative to Could you help me, please?",
+          "If the learner uses a direct phrase such as Help me, model a polite version without shaming.",
+          "If the learner is stuck, give one Malayalam meaning clue and invite another attempt.",
+          "Do not require perfect pronunciation from a text-only response."
+        ],
+        "independent_prompt": "Imagine you are in a place you do not know. Ask someone for help and ask them to repeat one direction.",
+        "completion_criteria": [
+          "Produces one polite request for help.",
+          "Uses a suitable phrase to ask for repetition or clarification.",
+          "Closes the exchange with a polite response."
+        ]
+      },
+      "accepted_alternatives": [
+        "Could you help me, please?",
+        "Can you help me, please?",
+        "Please help me.",
+        "Could you repeat that, please?",
+        "Can you say that again, please?",
+        "Thank you for helping me."
+      ],
+      "common_errors": [
+        "Using Please you help me; model Could you help me, please? while preserving the learner's intended meaning.",
+        "Saying What meaning?; model What does this mean? or What is the meaning of this word?",
+        "Treating Can you help me? as incorrect; it is a valid, natural request, though Could you may sound more polite in some contexts."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Review Malayalam register, naturalness, situational fit and accepted alternatives before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "conversation.shopping.simple-purchases",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Buy something at a shop",
+      "summary": "Ask about prices, request an item and complete a short shop conversation.",
+      "locale": "ml-IN",
+      "language_pair": ["ml", "en"],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": ["functional_vocabulary", "sentence_construction", "listening", "speaking"],
+      "topic_tags": ["shopping", "prices", "polite-requests", "everyday-conversation"],
+      "learning_objectives": [
+        "Ask the price of a familiar item.",
+        "Request an item using I would like or Can I have.",
+        "Understand and respond to a simple quantity or price question."
+      ],
+      "prerequisites": ["conversation.polite-requests.asking-for-help"],
+      "age_suitability": ["general"],
+      "body": {
+        "teaching_goal": "Help the learner manage a short, predictable purchase using clear and courteous English.",
+        "explanation_en": "Use How much is this? to ask about one item's price. Use I would like... or Can I have... to request something. Use one, two or other quantities clearly. A short answer is enough; the learner does not need to produce a long sentence.",
+        "explanation_ml": "ഒരു സാധനത്തിന്റെ വില ചോദിക്കാൻ How much is this? എന്ന് പറയാം. ഒരു സാധനം ആവശ്യപ്പെടാൻ I would like... അല്ലെങ്കിൽ Can I have... ഉപയോഗിക്കാം. എണ്ണം പറയുമ്പോൾ one, two തുടങ്ങിയ വാക്കുകൾ വ്യക്തമായി പറയുക. ചെറിയ മറുപടികൾ മതി.",
+        "patterns": [
+          {"function": "Ask the price", "pattern": "How much is this?", "note": "For one item."},
+          {"function": "Request an item", "pattern": "I would like a notebook, please.", "note": "A polite purchase request."},
+          {"function": "Ask for quantity", "pattern": "Can I have two, please?", "note": "Name the item if the context is not clear."},
+          {"function": "Ask about availability", "pattern": "Do you have this in blue?", "note": "Ask about a different colour or option."}
+        ],
+        "examples": [
+          {"en": "How much is this notebook?", "ml": "ഈ നോട്ട്ബുക്കിന് എത്രയാണ്?", "note": "Asking the price."},
+          {"en": "I would like two pens, please.", "ml": "എനിക്ക് രണ്ട് പേനകൾ വേണം, ദയവായി.", "note": "Requesting two items."},
+          {"en": "Do you have a smaller one?", "ml": "ഇതിലും ചെറിയത് ഉണ്ടോ?", "note": "Asking for another size."},
+          {"en": "Here you are. Thank you.", "ml": "ഇതാ. നന്ദി.", "note": "A simple shop exchange."}
+        ],
+        "guided_practice": [
+          {"prompt": "Ask the price: How ____ is this?", "answers": ["much"], "hint": "Use the question word for price.", "feedback": "How much is this?"},
+          {"prompt": "Complete: I would ____ two pens, please.", "answers": ["like"], "hint": "The polite request pattern is I would like...", "feedback": "I would like two pens, please."},
+          {"prompt": "Choose the natural request for one notebook.", "answers": ["I would like a notebook, please.", "Can I have a notebook, please?"], "hint": "Use a polite request.", "feedback": "Both are natural polite requests."}
+        ],
+        "roleplay": {
+          "setting": "You are buying a notebook and two pens at a small shop.",
+          "gabroo_role": "A shop assistant. Give simple prices and answer one question at a time.",
+          "learner_goal": "Ask the price, request the items and respond to the total.",
+          "opening_line": "Hello! What would you like?",
+          "follow_up_prompts": ["Would you like one notebook or two?", "Is there anything else?", "That will be 80 rupees. Would you like a bag?"]
+        },
+        "teaching_behaviour": [
+          "Use simple, clearly stated example prices; do not imply that they are current market prices.",
+          "Accept I want... as grammatically possible but explain that I would like... is often more courteous in a shop.",
+          "Do not mark Can I get... wrong when it is natural in the context.",
+          "Allow the learner to answer with a short phrase when the meaning is clear.",
+          "Ask only one follow-up question at a time."
+        ],
+        "independent_prompt": "You are buying one bottle of water and two bananas. Ask the price and make your request politely.",
+        "completion_criteria": [
+          "Asks a clear price question.",
+          "Requests an item and quantity understandably.",
+          "Completes the exchange with a relevant response."
+        ]
+      },
+      "accepted_alternatives": [
+        "How much is this?",
+        "How much does this cost?",
+        "I would like a notebook, please.",
+        "Can I have a notebook, please?",
+        "I'd like two pens, please.",
+        "I want two pens, please."
+      ],
+      "common_errors": [
+        "Asking How much this is?; model How much is this? for a direct question.",
+        "Saying I like two pens when making a purchase request; clarify the intended meaning and model I would like two pens, please.",
+        "Rejecting I want... as always incorrect; explain the difference in politeness rather than labelling the grammar wrong."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Review Malayalam phrasing, quantity examples, register and cultural fit before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "conversation.directions.finding-a-place",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for and understand simple directions",
+      "summary": "Ask where a place is and understand a few basic direction words.",
+      "locale": "ml-IN",
+      "language_pair": ["ml", "en"],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": ["functional_vocabulary", "listening", "conversation", "speaking"],
+      "topic_tags": ["directions", "places", "prepositions", "clarification"],
+      "learning_objectives": [
+        "Ask where a familiar place is.",
+        "Recognise left, right, straight ahead and near.",
+        "Check or clarify a direction politely."
+      ],
+      "prerequisites": ["conversation.polite-requests.asking-for-help"],
+      "age_suitability": ["general"],
+      "body": {
+        "teaching_goal": "Enable a learner to ask for a nearby place and understand a short spoken direction.",
+        "explanation_en": "Use Where is the...? to ask about a place. Straight ahead means continue forward. Turn left and turn right describe a change of direction. Near means close to a place. Directions can vary, so ask Could you show me on the map? if you are unsure.",
+        "explanation_ml": "ഒരു സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കാൻ Where is the...? ഉപയോഗിക്കാം. Straight ahead എന്നാൽ നേരെ മുന്നോട്ട്. Turn left ഇടത്തോട്ട് തിരിയുക; turn right വലത്തോട്ട് തിരിയുക. Near എന്നാൽ അടുത്ത്. വഴി വ്യക്തമായില്ലെങ്കിൽ വീണ്ടും ചോദിക്കാം.",
+        "patterns": [
+          {"function": "Ask for a place", "pattern": "Where is the bus station?", "note": "Replace the place name."},
+          {"function": "Give a direction", "pattern": "Go straight ahead.", "note": "Continue forward."},
+          {"function": "Give a turn", "pattern": "Turn left at the next street.", "note": "Use a clear landmark."},
+          {"function": "Check understanding", "pattern": "Is it near here?", "note": "Confirm whether the place is close."}
+        ],
+        "examples": [
+          {"en": "Where is the bus stop?", "ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?", "note": "Asking for a place."},
+          {"en": "Go straight ahead.", "ml": "നേരെ മുന്നോട്ട് പോകുക.", "note": "A simple direction."},
+          {"en": "Turn right at the shop.", "ml": "കടയുടെ അടുത്ത് വലത്തോട്ട് തിരിയുക.", "note": "A direction using a landmark."},
+          {"en": "Is it near here?", "ml": "അത് ഇവിടെ അടുത്താണോ?", "note": "Checking distance."}
+        ],
+        "guided_practice": [
+          {"prompt": "Complete: Turn ____ at the next road.", "answers": ["left", "right"], "hint": "Either direction can fit; choose based on the map or situation.", "feedback": "Turn left/right at the next road. The correct choice depends on the route."},
+          {"prompt": "Which phrase means continue forward?", "answers": ["Go straight ahead.", "Go straight."], "hint": "Look for the phrase about going forward.", "feedback": "Go straight ahead."},
+          {"prompt": "Ask where the railway station is.", "answers": ["Where is the railway station?", "Could you tell me where the railway station is?"], "hint": "Begin with Where is...?", "feedback": "Where is the railway station?"}
+        ],
+        "roleplay": {
+          "setting": "You are near a familiar public place and need to find the bus stop.",
+          "gabroo_role": "A passer-by who gives two short directions and checks whether the learner understands.",
+          "learner_goal": "Ask for the bus stop, understand a direction and confirm one detail.",
+          "opening_line": "Hello! Are you looking for something?",
+          "follow_up_prompts": ["The bus stop is straight ahead. Do you understand?", "Turn left near the pharmacy. Would you like me to repeat that?", "Is there anything else you need?"]
+        },
+        "teaching_behaviour": [
+          "Do not treat left or right as a fixed answer without a route context.",
+          "Use a simple imagined route and keep landmarks consistent throughout the roleplay.",
+          "Accept Could you tell me where the bus stop is? as a polite alternative.",
+          "If the learner confuses left and right, teach the vocabulary separately before repeating the full direction.",
+          "Never claim that an imagined route describes a real location."
+        ],
+        "independent_prompt": "Ask Gabroo how to reach a library. Listen to two directions, then repeat them in your own words.",
+        "completion_criteria": [
+          "Asks a clear where question.",
+          "Identifies at least two direction expressions.",
+          "Uses a clarification or confirmation question when needed."
+        ]
+      },
+      "accepted_alternatives": [
+        "Where is the bus stop?",
+        "Could you tell me where the bus stop is?",
+        "Go straight.",
+        "Go straight ahead.",
+        "Turn left.",
+        "Turn right.",
+        "Is it near here?"
+      ],
+      "common_errors": [
+        "Using Where the bus stop is? as a direct question; model Where is the bus stop?",
+        "Treating left and right as interchangeable without considering the route; ask the learner to use the route context.",
+        "Confusing near with next; explain near as close to and next as the following item or place in a sequence."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"],
+        "review_status": "pending",
+        "source_notes": "Original instructional draft. Verify Malayalam direction wording, landmark usage and learner comprehension before publication."
+      },
+      "status": "draft"
+    }
+  ]
+}
