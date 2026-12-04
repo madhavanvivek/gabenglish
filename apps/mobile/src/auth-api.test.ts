@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 
 const secureStore=vi.hoisted(()=>new Map<string,string>([["gabenglish.auth.access","test-access-token"]]));
-const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})}}));
+const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})}}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>secureStore.get(key)??null,
  setItemAsync:async(key:string,value:string)=>{secureStore.set(key,value);},
@@ -23,6 +23,7 @@ vi.mock("expo-file-system",()=>({
    })
   };
   uploadState.tasks.push(task);
+  uploadState.abortOnCreate?.abort();
   return task;
  })
 }));
@@ -37,6 +38,7 @@ beforeEach(()=>{
  secureStore.set("gabenglish.auth.access","test-access-token");
  uploadState.tasks.length=0;
  uploadState.hang=false;
+ uploadState.abortOnCreate=null;
  uploadState.result={status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})};
  vi.stubGlobal("fetch",vi.fn());
 });
@@ -114,5 +116,14 @@ describe("Gabroo audio upload cancellation",()=>{
   const controller=new AbortController();controller.abort();
   await expect(recognizeGabrooAudio({...input,signal:controller.signal})).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
   expect(uploadState.tasks).toHaveLength(0);
+ });
+
+ it("does not start a task if cancellation happens during task creation",async()=>{
+  const controller=new AbortController();
+  uploadState.abortOnCreate=controller;
+  await expect(recognizeGabrooAudio({...input,signal:controller.signal})).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks).toHaveLength(1);
+  expect(uploadState.tasks[0].uploadAsync).not.toHaveBeenCalled();
+  expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
  });
 });
