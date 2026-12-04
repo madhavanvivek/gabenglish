@@ -211,3 +211,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue from exact branch head `5bc606209d8d46d45389f49f6d68bdbf81d9566e`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
+
+## Automation continuity checkpoint — 2026-12-04 whitespace-only vocabulary candidate exclusion
+
+### Exact code and CI state
+- Continued on the existing PR #142 branch `foundation/gabroo-vocabulary-review-guidance`; no merge or deployment.
+- Commit `8234cab0380a0313f09723047b089885a39006ec` replaces the due-vocabulary SQL candidate filter based on `btrim(...)` with PostgreSQL POSIX whitespace checks (`~ '[^[:space:]]'`). This excludes terms consisting only of spaces, tabs, newlines and other POSIX whitespace before the bounded 25-row candidate sample is selected.
+- CI #4370 passed on exact code head `8234cab0380a0313f09723047b089885a39006ec`: [API and mobile workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47281503693).
+- Note on query inspection: the active-vocabulary aggregate query already filters `learning_direction=$2`; no change to that correct behavior was needed.
+
+### Remaining acceptance gates
+- Physical Android device/emulator acceptance remains outstanding. CI's Android production-bundle smoke test does not verify real Malayalam shaping, microphone permissions, audio interruption/recovery, or end-to-end learner interaction.
+- PR #142 remains draft and unmerged. No educator approval or curriculum publication is inferred.
+- No provider vendor, voice, credentials, paid calls, or production deployment was selected or authorized.
+
+### Next step
+- Continue from exact branch head `8234cab0380a0313f09723047b089885a39006ec`. Prioritize physical Android acceptance and fix only reproduced defects with focused tests; otherwise obtain human review and required curriculum/editor approvals before release.
