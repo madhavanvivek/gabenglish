@@ -453,3 +453,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Added an authenticated API-client test for the priority endpoint. Commits: af6b527 (guided session), 33a23dd (client test), 04d5431 (progress and rating prompt polish).
 - This UI work has not yet been validated by a new CI run. Do not call it green until the branch-head mobile/API workflows pass.
 - No merge, deployment, provider selection, paid calls, curriculum publication, or physical-device acceptance was performed.
+
+
+## Guided vocabulary session progress correction — 2026-12-04
+
+- Commit `d092c81f7e4525fdb984382d2daf386cb43c3f16` adds an accessible visual progress indicator to the one-word review session.
+- Archiving a saved word that is also in the active due queue now removes it from the session denominator, so the displayed word position and completion state do not count an archived word as a completed review. If the archived word was currently revealed, the reveal state is cleared.
+- The visual progress value is based only on learner-submitted review ratings; archiving is not counted as a successful review.
+- Validation for this follow-up is pending. Do not mark the change green until the branch-head API/mobile CI completes. PR #142 remains draft and unmerged; no deployment or provider action was performed.
