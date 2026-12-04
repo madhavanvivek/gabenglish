@@ -431,3 +431,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Added unit coverage for all action mappings and PostgreSQL integration assertions for the prioritised queue. Also isolated fixed vocabulary terms in the retention endpoint fixture after CI found a duplicate-key collision with another test fixture.
 - Queue commits: `4f0b8775949e0ddbccabe4369560f8707a8861d8`, `6ec645fb2cb6a8d8f35bf0ca685b9790ec18950a`, `79bfcaa4407e4ce6491a1ff9cb48e2e9671f7964`, `c223287c4b591b399606cf70323aa089eaed7758`; fixture correction `a7ade79d1da43c9dc9810a7ed839619537189033`.
 - Validation must complete on the newest branch head before this iteration is called green. The previous run exposed a fixture collision and is being corrected; no production deployment or merge has been performed.
+
+
+## Learner vocabulary priority queue UI — 2026-12-04
+
+- Added the mobile API client for GET /api/v1/vocabulary/review/priority with a typed response covering the recall signal, bounded priority and suggested review action.
+- Connected the existing My Vocabulary due list to this queue. Due words are ordered by the server's priority ranking, with the existing due-date list retained as a fallback for any due items outside the endpoint's bounded ranked sample.
+- Each due word now shows a concise, signal-specific coaching cue: revisit with a hint for Again, contextual practice for Hard after interval, independent recall for delayed Good/Easy, light practice for early review, or baseline-building when history is insufficient.
+- The existing Again / Hard / Good / Easy controls remain the only way to record a review. Opening the queue or reading a coaching cue never submits or completes a review.
+- Implementation commits: API client dcad19db7c39634173b9c83cb48134f7830a4863; mobile queue UI 768530dbe0f7d47313687652622ba7a81e7b4b10.
+- CI for the mobile integration has not yet appeared in the workflow lookup; do not mark this UI milestone green until the latest branch-head workflow passes.
+- No merge, deployment, provider selection, paid calls, curriculum publication, or physical-device acceptance was performed.
