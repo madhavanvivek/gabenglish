@@ -128,12 +128,21 @@ describe("Gabroo teaching policy",()=>{
     {sourceTerm:"  Ｈｅｌｌｏ   there ",targetTerm:"  നമസ്കാരം  "},
     {sourceTerm:"hello there",targetTerm:"നമസ്കാരം"},
     {sourceTerm:"  good   morning ",targetTerm:"സുപ്രഭാതം"},
-    {sourceTerm:" ",targetTerm:"empty source should be omitted"}
+    {sourceTerm:" ",targetTerm:"empty source should be omitted"},
+    {sourceTerm:"hello there",targetTerm:"നമസ്കാരം"},
+    {sourceTerm:"HELLO THERE",targetTerm:"നമസ്കാരം"},
+    {sourceTerm:"  read   books ",targetTerm:"പുസ്തകങ്ങൾ വായിക്കുക"},
+    {sourceTerm:"write a note",targetTerm:"കുറിപ്പ് എഴുതുക"},
+    {sourceTerm:"drink water",targetTerm:"വെള്ളം കുടിക്കുക"},
+    {sourceTerm:"go home",targetTerm:"വീട്ടിലേക്ക് പോകുക"}
    ]
   }});
   expect(policy.vocabularyReviewContext.dueWords).toEqual([
    {sourceTerm:"Hello there",targetTerm:"നമസ്കാരം"},
-   {sourceTerm:"good morning",targetTerm:"സുപ്രഭാതം"}
+   {sourceTerm:"good morning",targetTerm:"സുപ്രഭാതം"},
+   {sourceTerm:"read books",targetTerm:"പുസ്തകങ്ങൾ വായിക്കുക"},
+   {sourceTerm:"write a note",targetTerm:"കുറിപ്പ് എഴുതുക"},
+   {sourceTerm:"drink water",targetTerm:"വെള്ളം കുടിക്കുക"}
   ]);
  });
  it("defaults vocabulary context to empty and clamps invalid counts",()=>{
