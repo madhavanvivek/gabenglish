@@ -39,7 +39,7 @@ BEGIN
     INTO session_owner,session_course,session_lesson,session_version,session_activity,session_status,session_direction
     FROM speaking_sessions s
     LEFT JOIN courses c ON c.id=s.course_id
-    WHERE s.id=NEW.activity_session_id;
+    WHERE s.id=NEW.activity_session_id FOR UPDATE;
   IF session_owner IS DISTINCT FROM NEW.user_id OR session_activity<>'lesson'
     OR session_status<>'active' OR session_course IS DISTINCT FROM NEW.course_id
     OR session_lesson IS DISTINCT FROM NEW.lesson_id OR session_version IS DISTINCT FROM NEW.lesson_version_id
