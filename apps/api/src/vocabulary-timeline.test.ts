@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabularyTimeline, buildVocabularyTransferReport } from "./vocabulary-timeline";
+import { buildVocabularyTimeline, buildVocabularyTransferReport } from "./vocabulary-timeline.js";
 
 const at = new Date("2026-12-04T12:00:00.000Z");
 const event = {
