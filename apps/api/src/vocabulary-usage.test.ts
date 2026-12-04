@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabularyUsageCoaching, detectVocabularyUsage } from "./vocabulary-usage";
+import { buildVocabularyTransferEvaluationGuidance, buildVocabularyUsageCoaching, detectVocabularyUsage } from "./vocabulary-usage";
 
 describe("detectVocabularyUsage", () => {
   const candidates = [
@@ -40,6 +40,25 @@ describe("detectVocabularyUsage", () => {
   });
 });
 
+
+describe("buildVocabularyTransferEvaluationGuidance", () => {
+  it("does not evaluate a short mention as a sentence attempt", () => {
+    const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
+    expect(buildVocabularyTransferEvaluationGuidance(matches)).toEqual([]);
+  });
+  it("reviews meaning, grammar, and context independently for a sentence attempt", () => {
+    const matches = detectVocabularyUsage("I feel happiness when I help my family.", [
+      { id: "1", targetTerm: "happiness" },
+    ]);
+    const guidance = buildVocabularyTransferEvaluationGuidance(matches);
+    expect(guidance).toHaveLength(3);
+    expect(guidance[0]).toContain("MEANING FIT");
+    expect(guidance[0]).toContain("GRAMMAR");
+    expect(guidance[0]).toContain("CONTEXT & NATURALNESS");
+    expect(guidance[1]).toContain("ask one short clarification rather than guessing");
+    expect(guidance[2]).toContain("do not produce numeric scores, mastery labels");
+  });
+});
 
 describe("buildVocabularyUsageCoaching", () => {
   it("invites a learner to make their own sentence after a short mention", () => {
