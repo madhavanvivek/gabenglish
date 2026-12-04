@@ -1,4 +1,4 @@
-import {useCallback,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -7,6 +7,7 @@ import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
 import {getNextLearningStep} from "../src/next-learning-step";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
@@ -19,30 +20,41 @@ export default function ProgressScreen(){
  const [error,setError]=useState("");
  const [progressError,setProgressError]=useState("");
  const [refreshKey,setRefreshKey]=useState(0);
+ const loadGeneration=useRef(0);
  const load=useCallback(async()=>{
+  const generation=beginRequestGeneration(loadGeneration);
+  const isCurrent=()=>isRequestGenerationCurrent(loadGeneration,generation);
   setError("");setProgressError("");setReportLoading(true);setProgressLoading(true);
   const reportTask=(async()=>{
-   try{setReport(await getLatestFreeDiagnosticReport());}
-   catch(reason){
+   try{
+    const value=await getLatestFreeDiagnosticReport();
+    if(isCurrent())setReport(value);
+   }catch(reason){
+    if(!isCurrent())return;
     setReport(null);
     if(!(reason instanceof AuthApiError&&[401,404].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your progress snapshot.");
-   }finally{setReportLoading(false);}
+   }finally{if(isCurrent())setReportLoading(false);}
   })();
   const learningTask=(async()=>{
    try{
     const subscription=await getSubscriptionStatus();
+    if(!isCurrent())return;
     if(subscription.active){
      const [progress,vocabulary,recommendation,focus]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null),getLearningPracticeFocusSummary().catch(()=>null)]);
+     if(!isCurrent())return;
      setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);setPracticeFocus(focus);
-    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);}
+    }else{
+     setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);
+    }
    }catch(reason){
+    if(!isCurrent())return;
     setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setPracticeFocus(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
-   }finally{setProgressLoading(false);}
+   }finally{if(isCurrent())setProgressLoading(false);}
   })();
   await Promise.all([reportTask,learningTask]);
  },[]);
- useFocusEffect(useCallback(()=>{void load();},[load,refreshKey]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>
   {reportLoading?<View style={s.loading}><ActivityIndicator color={colors.primary} size="large"/><Text style={s.muted}>Loading your latest report…</Text></View>:report?<>
