@@ -98,6 +98,15 @@ describe("Gabroo chat-completions provider",()=>{
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response("private upstream detail",{status:200}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("invalid JSON");
  });
+ it("accepts a valid provider response exactly at the byte safety limit",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const prefix='{"choices":[{"message":{"content":"Ready."}}]}';
+  const exactBody=prefix+" ".repeat(256_000-new TextEncoder().encode(prefix).length);
+  expect(new TextEncoder().encode(exactBody)).toHaveLength(256_000);
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(exactBody,{status:200}))!;
+  const result=await provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
+  expect(result.content).toBe("Ready.");
+ });
  it("rejects provider response bodies larger than the safety limit",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const oversized=new ReadableStream<Uint8Array>({start(controller){controller.enqueue(new TextEncoder().encode("x".repeat(256_001)));controller.close();}});
@@ -107,7 +116,9 @@ describe("Gabroo chat-completions provider",()=>{
  it("parses valid JSON across byte chunks split inside Malayalam characters",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const encoded=new TextEncoder().encode(JSON.stringify({choices:[{message:{content:"നന്നായി"}}]}));
-  const chunks=[encoded.slice(0,encoded.length-5),encoded.slice(encoded.length-5,encoded.length-2),encoded.slice(encoded.length-2)];
+  const firstMalayalamByte=encoded.findIndex((byte,index)=>byte===0xe0&&encoded[index+1]===0xb4);
+  expect(firstMalayalamByte).toBeGreaterThan(0);
+  const chunks=[encoded.slice(0,firstMalayalamByte+1),encoded.slice(firstMalayalamByte+1,firstMalayalamByte+2),encoded.slice(firstMalayalamByte+2)];
   const stream=new ReadableStream<Uint8Array>({start(controller){for(const chunk of chunks)controller.enqueue(chunk);controller.close();}});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200}))!;
   const result=await provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
