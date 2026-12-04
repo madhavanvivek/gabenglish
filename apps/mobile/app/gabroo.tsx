@@ -679,7 +679,7 @@ export default function GabrooScreen(){
        {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>Latest Gabroo note — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
        {word.latest_feedback?<Text style={s.challengeProgressFeedback}>{word.latest_feedback}</Text>:null}
       </View>)}
-     </>:<Text style={s.challengeProgressCopy}>Tracking selected words…</Text>}
+     </>:<Text style={s.challengeProgressCopy}>{challengeProgressError?"Challenge progress is temporarily unavailable.":"Tracking selected words…"}</Text>}
      {challengeProgressError?<Text style={s.challengeProgressError}>{challengeProgressError}</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>Detected use shows that a word appeared in your message. It does not prove correct use or mastery. Gabroo's notes are AI-generated and not independently verified.</Text>
     </View>:null}
