@@ -162,7 +162,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const result=await pool.query<VocabularyChallengeWordRow>(
    \`WITH selected AS (
       SELECT i.id,i.source_term,i.target_term,s.position
-      FROM unnest($3::uuid[]) WITH ORDINALITY AS s(id,position)
+      FROM unnest($3::uuid[]) WITH ORDINALITY AS s(id,ordinality)
       JOIN learner_vocabulary_items i ON i.id=s.id
       WHERE i.user_id=$2 AND i.learning_direction=$4 AND i.status='active'
     ), usage AS (
@@ -194,7 +194,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     FROM selected s
     LEFT JOIN usage u ON u.vocabulary_item_id=s.id
     LEFT JOIN feedback f ON f.vocabulary_item_id=s.id
-    ORDER BY s.position\`,
+    ORDER BY s.ordinality\`,
    [parsedConversation.data,context.learner.id,parsedItems.data,context.direction]
   );
   if(result.rows.length!==parsedItems.data.length)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","One or more selected words are no longer available.");
