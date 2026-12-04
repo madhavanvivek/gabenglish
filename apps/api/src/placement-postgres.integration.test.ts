@@ -46,6 +46,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
   const email="stage-api-"+randomUUID()+"@example.test";
+  let reviewerId:string|undefined;
   try{
    const anonymous=await app.inject({method:"POST",url:"/api/v1/stage-one/assessments"});
    expect(anonymous.statusCode).toBe(401);
@@ -78,15 +79,16 @@ integration("PostgreSQL placement session integration",()=>{
    expect(pendingFeedback.statusCode).toBe(200);
    expect(pendingFeedback.json()).toMatchObject({assessment:{status:"submitted"},feedback:[],pending_evidence_count:1});
    const reviewer=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,'test-hash','active') RETURNING id",["feedback-reviewer-"+randomUUID()+"@example.test"]);
-   await pool.query("UPDATE learner_stage_assessment_evidence SET review_status='needs_revision',rubric_score=2,educator_feedback='Practise forming questions with do and does.',reviewer_admin_account_id=$2,reviewed_at=now() WHERE assessment_id=$1",[assessmentId,reviewer.rows[0]!.id]);
+   reviewerId=reviewer.rows[0]!.id;
+   await pool.query("UPDATE learner_stage_assessment_evidence SET review_status='needs_revision',rubric_score=2,educator_feedback='Practise forming questions with do and does.',reviewer_admin_account_id=$2,reviewed_at=now() WHERE assessment_id=$1",[assessmentId,reviewerId]);
    const reviewedFeedback=await app.inject({method:"GET",url:"/api/v1/stage-one/assessments/feedback",headers});
    expect(reviewedFeedback.statusCode).toBe(200);
    expect(reviewedFeedback.json()).toMatchObject({assessment:{status:"submitted"},feedback:[{domain:"functional_vocabulary",review_status:"needs_revision",rubric_score:2,educator_feedback:"Practise forming questions with do and does."}],pending_evidence_count:0});
    expect(reviewedFeedback.json().feedback[0].reviewer_admin_account_id).toBeUndefined();
    expect(reviewedFeedback.json().feedback[0].sample_id).toBeUndefined();
-   await pool.query("DELETE FROM admin_accounts WHERE id=$1",[reviewer.rows[0]!.id]);
   }finally{
    await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   if(reviewerId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[reviewerId]);
    await app.close();
   }
  });
