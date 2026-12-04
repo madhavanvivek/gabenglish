@@ -20,6 +20,7 @@ export type GabrooTeachingPolicy={
   learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:"gentle"|"balanced"|"detailed"};
   learnerMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;
   vocabularyReviewContext:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};
+  vocabularyRetentionContext:{needsRevisit:number;effortfulRecall:number;recalledAfterInterval:number;insufficientHistory:number};
   lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};
   exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2};
   revisionPracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null};
