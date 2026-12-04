@@ -544,3 +544,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - While history is unresolved, the learner cannot submit another revision answer or change the current answer. This avoids layering new attempts onto a stale visible history; the retry reloads the server-backed attempt list without creating another attempt.
 - The retry is scoped to both the current route generation and action generation, so navigation or a newer action prevents stale history responses/errors/loading state from updating the screen.
 - Automated validation for this change must be checked against the exact implementation commit before calling it verified.
+
+
+## Automation continuation — 2026-12-04 focused revision navigation lock
+
+- Inspected the active repository state and continued the existing draft PR #142 on `foundation/gabroo-vocabulary-review-guidance`; no new PR, merge, or deployment was created.
+- Fixed a focused-practice lifecycle edge case: when a learner navigates away while a revision submission is still in flight, the next route now resets the screen's synchronous submission lock. Each lock key also includes the action-generation token, so a delayed `finally` from an earlier visit to the same lesson/exercise cannot clear a newer visit's lock.
+- Implementation commit: `476ea74fde3ff6bd658e05adcc92976722c96b22`.
+- The preceding branch head `222cce29520b94cd82a449bb1308ce386de9fc14` had a successful GitHub Actions push workflow `47308010510`. No workflow run was yet returned for the new exact head `476ea74fde3ff6bd658e05adcc92976722c96b22`; this change is **not yet CI-verified**.
+- The active PR #142 remains open, draft and unmerged. Physical Android acceptance, educator review of beginner Malayalam content, and explicit provider/voice approval remain outstanding. No paid calls, provider selection, curriculum publication or production changes occurred.
+
+### Single next implementation step
+- Check GitHub Actions for exact head `476ea74fde3ff6bd658e05adcc92976722c96b22`; fix any failure and record the exact run. Then continue with the physical Android acceptance gate rather than adding another disconnected feature.
