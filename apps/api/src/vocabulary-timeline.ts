@@ -28,7 +28,7 @@ export type VocabularyTimelineEvent =
 
 export function buildVocabularyTimeline(events: VocabularyTimelineEventSource[]): VocabularyTimelineEvent[] {
   return events.slice(0, 50).flatMap(event => {
-    const occurred_at = new Date(event.occurred_at).toISOString();
+    const occurred_at = event.occurred_at instanceof Date ? event.occurred_at.toISOString() : new Date(event.occurred_at).toISOString();
     if (event.event_type === "self_rating" && event.rating) {
       return [{
         id: event.id,
