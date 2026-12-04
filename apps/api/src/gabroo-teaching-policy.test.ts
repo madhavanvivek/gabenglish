@@ -379,7 +379,7 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("acknowledge one specific thing they did well");
   expect(guidance).toContain("at most one important target-language correction");
   expect(guidance).toContain("ask exactly one simple open follow-up question");
-  expect(guidance).toContain("do not reveal the original exercise answer");
+  expect(guidance).toContain("Do not reveal the original exercise answer");
  });
  it("does not force a correction after a verified successful focused exercise attempt",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:true}});
