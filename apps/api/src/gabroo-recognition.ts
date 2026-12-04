@@ -14,6 +14,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
+import {consumeGabrooRecognitionQuota} from "./gabroo-recognition-quota.js";
 
 function sendError(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
@@ -83,6 +84,11 @@ export async function registerGabrooRecognitionRoutes(
   }
   if(body.byteLength>GABROO_AUDIO_MAX_BYTES){
    return sendError(reply,request.id,413,"AUDIO_TOO_LARGE","The audio recording exceeds the 10 MB limit.");
+  }
+
+  const quota=await consumeGabrooRecognitionQuota(pool,learner.id);
+  if(!quota.allowed){
+   return reply.header("Retry-After","60").code(429).send({error:{code:"RECOGNITION_RATE_LIMITED",message:"You have reached the voice-recognition limit. Please wait before recording again.",request_id:request.id,retry_after_seconds:60}});
   }
 
   const controller=new AbortController();
