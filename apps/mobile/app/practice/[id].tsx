@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {Link,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -6,6 +6,7 @@ import {getLearningLesson,getLearningRevisionAttempts,submitLearningRevisionAtte
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,space} from "../../src/theme";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../../src/request-generation";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
 type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
@@ -22,8 +23,12 @@ export default function FocusedPracticeScreen(){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [historyError,setHistoryError]=useState("");
+ const loadGeneration=useRef(0);
+ const actionGeneration=useRef(0);
+ const submitInFlight=useRef(false);
 
  useEffect(()=>{
+  const generation=beginRequestGeneration(loadGeneration);
   let active=true;
   setLoading(true);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
   if(!id||!exerciseId){setError("This practice link is incomplete.");setLoading(false);return ()=>{active=false;};}
@@ -33,25 +38,43 @@ export default function FocusedPracticeScreen(){
     const target=detail.lesson.content.blocks.find((block):block is Exercise=>block.type==="exercise"&&block.id===exerciseId);
     if(!target)throw new Error("This exercise is no longer available in the published lesson.");
     const saved=await getLearningRevisionAttempts(id,exerciseId);
-    if(!active)return;
+    if(!active||!isRequestGenerationCurrent(loadGeneration,generation))return;
     setLesson(detail);setExercise(target);setHistory(saved.attempts);
-   }catch(reason){if(active)setError(reason instanceof Error?reason.message:"Could not open this focused practice session.");}
-   finally{if(active)setLoading(false);}
+   }catch(reason){if(active&&isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not open this focused practice session.");}
+   finally{if(active&&isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
   })();
-  return ()=>{active=false;};
+  return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};
  },[id,exerciseId]);
 
+ function updateAnswer(value:string){
+  setAnswer(value);
+  setResult(null);
+  setError("");
+ }
  async function checkAnswer(){
-  if(!id||!exerciseId||!answer.trim()||busy)return;
-  setBusy(true);setError("");setResult(null);
+  const submittedAnswer=answer.trim();
+  if(!id||!exerciseId||!submittedAnswer||submitInFlight.current)return;
+  submitInFlight.current=true;
+  const generation=beginRequestGeneration(actionGeneration);
+  const isCurrent=()=>isRequestGenerationCurrent(actionGeneration,generation)&&isRequestGenerationCurrent(loadGeneration,loadGeneration.current);
+  setBusy(true);setError("");setHistoryError("");setResult(null);
   try{
-   const response=await submitLearningRevisionAttempt(id,exerciseId,answer);
+   const response=await submitLearningRevisionAttempt(id,exerciseId,submittedAnswer);
+   if(!isCurrent())return;
    setResult(response.result);
    setAnswer("");
-   try{const saved=await getLearningRevisionAttempts(id,exerciseId);setHistory(saved.attempts);setHistoryError("");}
-   catch(reason){setHistoryError(reason instanceof Error?reason.message:"Your answer was saved, but revision history could not refresh.");}
-  }catch(reason){setError(reason instanceof Error?reason.message:"Could not check this practice answer.");}
-  finally{setBusy(false);}
+   try{
+    const saved=await getLearningRevisionAttempts(id,exerciseId);
+    if(isCurrent())setHistory(saved.attempts);
+   }catch(reason){
+    if(isCurrent())setHistoryError(reason instanceof Error?reason.message:"Your answer was saved, but revision history could not refresh.");
+   }
+  }catch(reason){
+   if(isCurrent())setError(reason instanceof Error?reason.message:"Could not check this practice answer.");
+  }finally{
+   submitInFlight.current=false;
+   if(isCurrent())setBusy(false);
+  }
  }
 
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
@@ -66,7 +89,7 @@ export default function FocusedPracticeScreen(){
     <Text style={s.body}>Focused exercise · {exercise.id}</Text>
     <Text style={s.instruction}>{exercise.instruction}</Text>
     <Text style={s.prompt}>{exercise.prompt}</Text>
-    {exercise.response_type==="single_choice"?(exercise.options??[]).map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityState={{checked:answer===option.id,disabled:busy}} disabled={busy} onPress={()=>setAnswer(option.id)} style={[s.option,answer===option.id&&s.optionSelected]}><Text style={s.optionText}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={"Answer: "+exercise.prompt} value={answer} onChangeText={setAnswer} multiline editable={!busy} placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.input}/>}
+    {exercise.response_type==="single_choice"?(exercise.options??[]).map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityState={{checked:answer===option.id,disabled:busy}} disabled={busy} onPress={()=>updateAnswer(option.id)} style={[s.option,answer===option.id&&s.optionSelected]}><Text style={s.optionText}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={"Answer: "+exercise.prompt} value={answer} onChangeText={updateAnswer} multiline editable={!busy} placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.input}/>}
     <PrimaryButton label={busy?"Checking…":"Check answer"} onPress={()=>void checkAnswer()} disabled={busy||!answer.trim()}/>
     {result?<View style={s.feedback}><Text style={result.correct?s.correct:s.incorrect}>{result.correct?"Correct — well done!":"Keep practising"}</Text><Text style={s.body}>{result.feedback}</Text>{result.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[result.feedback_category]}</Text>:null}</View>:null}
    </SurfaceCard>
