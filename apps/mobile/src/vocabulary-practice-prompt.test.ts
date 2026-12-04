@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createVocabularyPracticePrompt } from "./vocabulary-practice-prompt";
+import { createVocabularyPracticePrompt, createVocabularyConversationChallengePrompt } from "./vocabulary-practice-prompt";
 
 describe("createVocabularyPracticePrompt", () => {
   it("creates a Malayalam-to-English speaking prompt", () => {
@@ -69,5 +69,56 @@ describe("createVocabularyPracticePrompt", () => {
     expect(prompt).toContain("right word form");
     expect(prompt).toContain("choosing the intended meaning");
     expect(prompt).not.toContain("choosing a natural situation");
+  });
+});
+
+
+describe("createVocabularyConversationChallengePrompt", () => {
+  it("builds a natural multi-turn role-play around two saved words", () => {
+    const prompt = createVocabularyConversationChallengePrompt({
+      direction: "ml_to_en",
+      words: [
+        { term: "സന്തോഷം", meaning: "happiness", recurringFocus: ["meaning_fit"] },
+        { term: "beautiful", meaning: "സുന്ദരം", example: "The garden is beautiful.", recurringFocus: ["grammar"] },
+      ],
+    });
+    expect(prompt).toContain("Malayalam-to-English speaking role-play");
+    expect(prompt).toContain("സന്തോഷം = happiness");
+    expect(prompt).toContain("beautiful = സുന്ദരം");
+    expect(prompt).toContain("later turns");
+    expect(prompt).toContain("Keep feedback about each word separate");
+    expect(prompt).toContain("tentative coaching ideas");
+  });
+
+  it("requires at least two valid words and caps the challenge at three", () => {
+    expect(createVocabularyConversationChallengePrompt({
+      direction: "en_to_ml",
+      words: [{ term: "beautiful", meaning: "സുന്ദരം" }],
+    })).toBe("");
+    const prompt = createVocabularyConversationChallengePrompt({
+      direction: "en_to_ml",
+      words: [
+        { term: "one", meaning: "ഒന്ന്" },
+        { term: "two", meaning: "രണ്ട്" },
+        { term: "three", meaning: "മൂന്ന്" },
+        { term: "four", meaning: "നാല്" },
+      ],
+    });
+    expect(prompt).toContain("one = ഒന്ന്");
+    expect(prompt).toContain("three = മൂന്ന്");
+    expect(prompt).not.toContain("four = നാല്");
+  });
+
+  it("sanitizes and bounds saved word context and ignores unknown feedback dimensions", () => {
+    const prompt = createVocabularyConversationChallengePrompt({
+      direction: "en_to_ml",
+      words: [
+        { term: "  word   ".repeat(30), meaning: "meaning", recurringFocus: ["unknown"] },
+        { term: "phrase", meaning: "അർത്ഥം", example: "  context   ".repeat(30) },
+      ],
+    });
+    expect(prompt).not.toContain("   ");
+    expect(prompt).not.toContain("natural context and phrasing");
+    expect(prompt.length).toBeLessThan(1800);
   });
 });
