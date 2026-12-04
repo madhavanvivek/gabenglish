@@ -7,6 +7,7 @@ import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {classifyVocabularyRecall,vocabularyReviewAction} from "./vocabulary-retention.js";
 import {scheduleVocabularyReview} from "./vocabulary-review-schedule.js";
 import {buildVocabularyEvidenceRecord,type VocabularyEvidenceSourceRow} from "./vocabulary-evidence.js";
+import {buildVocabularyTimeline} from "./vocabulary-timeline.js";
 
 const directionSchema=z.enum(["ml_to_en","en_to_ml"]);
 const createSchema=z.object({
@@ -159,24 +160,24 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const item=owned.rows[0];
   if(!item)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","This saved vocabulary item is not available.");
   const history=await pool.query<{
-   id:string;event_type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:string;
+   id:string;event_type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:Date|string;
    rating:string|null;usage_kind:string|null;meaning_fit:string|null;grammar:string|null;
    context_naturalness:string|null;feedback:string|null;
   }>(
    \`SELECT id,event_type,occurred_at,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
     FROM (
-     SELECT r.id,'self_rating'::text AS event_type,r.reviewed_at::text AS occurred_at,
+     SELECT r.id,'self_rating'::text AS event_type,r.reviewed_at AS occurred_at,
       r.rating,NULL::text AS usage_kind,NULL::text AS meaning_fit,NULL::text AS grammar,
       NULL::text AS context_naturalness,NULL::text AS feedback
      FROM learner_vocabulary_reviews r
      WHERE r.vocabulary_item_id=$1 AND r.user_id=$2
      UNION ALL
-     SELECT u.id,'detected_usage'::text,u.detected_at::text,
+     SELECT u.id,'detected_usage'::text,u.detected_at,
       NULL::text,u.usage_kind,NULL::text,NULL::text,NULL::text,NULL::text
      FROM learner_vocabulary_usage u
      WHERE u.vocabulary_item_id=$1 AND u.user_id=$2
      UNION ALL
-     SELECT f.id,'gabroo_feedback'::text,f.created_at::text,
+     SELECT f.id,'gabroo_feedback'::text,f.created_at,
       NULL::text,NULL::text,f.meaning_fit,f.grammar,f.context_naturalness,f.feedback
      FROM learner_vocabulary_feedback f
      WHERE f.vocabulary_item_id=$1 AND f.user_id=$2
@@ -188,17 +189,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   return {
    learning_direction:context.direction,
    item,
-   timeline:history.rows.map(event=>({
-    id:event.id,type:event.event_type,occurred_at:event.occurred_at,
-    ...(event.rating?{rating:event.rating}:{}),
-    ...(event.usage_kind?{usage_kind:event.usage_kind}:{}),
-    ...(event.meaning_fit?{dimensions:{meaning_fit:event.meaning_fit,grammar:event.grammar,context_naturalness:event.context_naturalness},feedback:event.feedback}:{}),
-    evidence_note:event.event_type==="self_rating"
-     ?"Learner self-rating; not an independent correctness check."
-     :event.event_type==="detected_usage"
-      ?"Detected word occurrence; not proof of correct use."
-      :"Gabroo-generated feedback; not independently verified assessment."
-   }))
+   timeline:buildVocabularyTimeline(history.rows)
   };
  });
  app.get("/api/v1/vocabulary/stats",async(request,reply)=>{
