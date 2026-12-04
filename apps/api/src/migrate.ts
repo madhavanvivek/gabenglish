@@ -7,6 +7,17 @@ import type {Pool,PoolClient} from "pg";
 const DEFAULT_MIGRATIONS_DIR=fileURLToPath(new URL("../../../infrastructure/database/migrations/",import.meta.url));
 const LOCK_KEY="gabenglish:database:migrations";
 
+export function assertUniqueMigrationSequences(files:string[]){
+ const seen=new Map<string,string>();
+ for(const file of files){
+  const sequence=/^(\\d+)_/.exec(file)?.[1];
+  if(!sequence)throw new Error("Migration filename must start with a numeric sequence and underscore: "+file);
+  const previous=seen.get(sequence);
+  if(previous)throw new Error("Duplicate migration sequence "+sequence+": "+previous+" and "+file);
+  seen.set(sequence,file);
+ }
+}
+
 export async function runMigrations(pool:Pool,migrationsDirectory=DEFAULT_MIGRATIONS_DIR){
  const client:PoolClient=await pool.connect();
  let locked=false;
@@ -22,6 +33,7 @@ export async function runMigrations(pool:Pool,migrationsDirectory=DEFAULT_MIGRAT
   ].join("\n");
   await client.query(ledgerSql);
   const files=(await readdir(migrationsDirectory)).filter(name=>/^\d+.*\.sql$/.test(name)).sort();
+  assertUniqueMigrationSequences(files);
   for(const version of files){
    const sql=await readFile(join(migrationsDirectory,version),"utf8");
    const checksum=createHash("sha256").update(sql).digest("hex");
