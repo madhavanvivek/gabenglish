@@ -82,7 +82,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
  app.get("/api/v1/vocabulary/evidence",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
   const result=await pool.query<VocabularyEvidenceSourceRow>(
-   \`WITH review_evidence AS (
+   `WITH review_evidence AS (
       SELECT r.vocabulary_item_id,
        COUNT(*)::int AS review_count,
        COUNT(*) FILTER (WHERE r.rating='again')::int AS again_count,
@@ -142,7 +142,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     LEFT JOIN usage_evidence u ON u.vocabulary_item_id=i.id
     LEFT JOIN feedback_evidence f ON f.vocabulary_item_id=i.id
     WHERE i.user_id=$1 AND i.learning_direction=$2 AND i.status='active'
-    ORDER BY i.updated_at DESC,i.id LIMIT 200\`,
+    ORDER BY i.updated_at DESC,i.id LIMIT 200`,
    [context.learner.id,context.direction]
   );
   return {
@@ -167,9 +167,9 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
    if(existingIds.length!==requestedIds.length||existingIds.some((id,index)=>id!==requestedIds[index]))return fail(reply,request.id,409,"CHALLENGE_ALREADY_REGISTERED","This conversation already has a different vocabulary challenge.");
   }
   await pool.query(
-   \`INSERT INTO learner_vocabulary_challenge_items(conversation_id,user_id,vocabulary_item_id)
+   `INSERT INTO learner_vocabulary_challenge_items(conversation_id,user_id,vocabulary_item_id)
     SELECT $1,$2,selected.id FROM unnest($3::uuid[]) AS selected(id)
-    ON CONFLICT(conversation_id,vocabulary_item_id) DO NOTHING\`,
+    ON CONFLICT(conversation_id,vocabulary_item_id) DO NOTHING`,
    [parsed.data.conversation_id,context.learner.id,parsed.data.vocabulary_item_ids]
   );
   return {conversation_id:parsed.data.conversation_id,selected_word_count:parsed.data.vocabulary_item_ids.length};
@@ -181,7 +181,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedConversation.data,context.learner.id]);
   if(!conversation.rows[0])return fail(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const result=await pool.query<VocabularyChallengeWordRow>(
-   \`WITH selected AS (
+   `WITH selected AS (
       SELECT i.id,i.source_term,i.target_term,ci.created_at
       FROM learner_vocabulary_challenge_items ci
       JOIN learner_vocabulary_items i ON i.id=ci.vocabulary_item_id
@@ -216,7 +216,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
     FROM selected s
     LEFT JOIN usage u ON u.vocabulary_item_id=s.id
     LEFT JOIN feedback f ON f.vocabulary_item_id=s.id
-    ORDER BY s.created_at,s.id\`,
+    ORDER BY s.created_at,s.id`,
    [parsedConversation.data,context.learner.id,context.direction]
   );
   
@@ -239,7 +239,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
    grammar:"appropriate"|"needs_work"|"unclear"|null;
    context_naturalness:"appropriate"|"needs_work"|"unclear"|null;feedback:string|null;
   }>(
-   \`SELECT id,event_type,occurred_at,conversation_id,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
+   `SELECT id,event_type,occurred_at,conversation_id,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
     FROM (
      SELECT r.id::text AS id,'self_rating'::text AS event_type,r.reviewed_at AS occurred_at,
       NULL::text AS conversation_id,r.rating,NULL::text AS usage_kind,NULL::text AS meaning_fit,NULL::text AS grammar,
@@ -264,15 +264,15 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
      WHERE ci.vocabulary_item_id=$1 AND ci.user_id=$2
     ) events
     ORDER BY occurred_at DESC,id DESC
-    LIMIT 50\`,
+    LIMIT 50`,
    [item.id,context.learner.id]
   );
   const feedbackHistory=await pool.query<VocabularyTransferFeedbackSource>(
-   \`SELECT conversation_id,created_at,meaning_fit,grammar,context_naturalness,feedback
+   `SELECT conversation_id,created_at,meaning_fit,grammar,context_naturalness,feedback
     FROM learner_vocabulary_feedback
     WHERE vocabulary_item_id=$1 AND user_id=$2
     ORDER BY created_at DESC,id DESC
-    LIMIT 30\`,
+    LIMIT 30`,
    [item.id,context.learner.id]
   );
   return {
