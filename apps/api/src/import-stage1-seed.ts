@@ -15,7 +15,7 @@ try{
   await client.query("BEGIN");
   const imported=await importStageOneSeed(client,seed);
   await client.query("COMMIT");
-  process.stdout.write("Imported "+imported+" Stage 1 draft lessons; no course, lesson or version was published.\\n");
+  process.stdout.write("Imported "+imported+" Stage 1 draft lessons; no course, lesson or version was published.\n");
  }catch(error){await client.query("ROLLBACK");throw error;}
  finally{client.release();}
 }finally{await pool.end();}
