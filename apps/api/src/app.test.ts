@@ -518,7 +518,10 @@ describe("API foundation",()=>{
   const conversationId="00000000-0000-4000-8000-000000000022";
   const wordIds=["00000000-0000-4000-8000-000000000023","00000000-0000-4000-8000-000000000024"];
   const inserts:Array<{sql:string;values?:unknown[]}>=[];
+  const transactionQueries:string[]=[];
+  let clientReleased=false;
   const query=async(sql:string,values?:unknown[])=>{
+   transactionQueries.push(sql.trim().split(/\s+/).slice(0,4).join(" "));
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
@@ -532,7 +535,7 @@ describe("API foundation",()=>{
    if(sql.includes("INSERT INTO learner_vocabulary_challenge_items")){inserts.push({sql,values});return {rows:[]};}
    return {rows:[]};
   };
-  const pool={query,connect:async()=>({query,release:()=>{}})} as any;
+  const pool={query,connect:async()=>({query,release:()=>{clientReleased=true;}})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -541,6 +544,10 @@ describe("API foundation",()=>{
    expect(registered.json()).toMatchObject({conversation_id:conversationId,selected_word_count:2});
    expect(inserts).toHaveLength(1);
    expect(inserts[0]?.values).toEqual([conversationId,learnerId,wordIds]);
+   expect(transactionQueries[0]).toBe("BEGIN");
+   expect(transactionQueries[1]).toContain("pg_advisory_xact_lock");
+   expect(transactionQueries).toContain("COMMIT");
+   expect(clientReleased).toBe(true);
    const report=await app.inject({method:"GET",url:"/api/v1/vocabulary/challenge/"+conversationId,headers});
    expect(report.statusCode).toBe(200);
    expect(report.json()).toMatchObject({
