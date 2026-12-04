@@ -97,15 +97,17 @@ export default function GabrooScreen(){
     pendingMessageStorageKeyRef.current=pendingKey;
     const saved=await readPendingGabrooMessage(pendingKey);
     if(requestId!==loadRequestId.current)return;
-    if(!saved)await clearPendingGabrooMessage(pendingKey);
     if(saved){
-     if(result.conversations.some(item=>item.id===saved.conversationId)){
+     pendingMessageRequestRef.current=saved;
+     try{
       const restored=await getGabrooConversation(saved.conversationId);
       if(requestId!==loadRequestId.current)return;
-      pendingMessageRequestRef.current=saved;
       setActive(restored.conversation);setMode(restored.conversation.mode);setMessages(restored.messages);setDraft(saved.text);
       setError("A pending Gabroo message was restored. Review it and tap Send to safely retry; the same request ID prevents duplicate turns.");
-     }else await clearPendingGabrooMessage(pendingKey);
+     }catch{
+      if(requestId!==loadRequestId.current)return;
+      setError("A saved Gabroo message is waiting for recovery, but its conversation could not be reopened. The message remains securely stored. Check your connection and reload Gabroo; do not start another conversation until it is recovered.");
+     }
     }
     try{
      const recognition=await getGabrooRecognitionStatus();
