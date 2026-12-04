@@ -233,29 +233,35 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const item=owned.rows[0];
   if(!item)return fail(reply,request.id,404,"VOCABULARY_NOT_FOUND","This saved vocabulary item is not available.");
   const history=await pool.query<{
-   id:string;event_type:"self_rating"|"detected_usage"|"gabroo_feedback";occurred_at:Date|string;
-   rating:string|null;usage_kind:string|null;
+   id:string;event_type:"self_rating"|"detected_usage"|"gabroo_feedback"|"challenge_selection";occurred_at:Date|string;
+   conversation_id:string|null;rating:string|null;usage_kind:string|null;
    meaning_fit:"appropriate"|"needs_work"|"unclear"|null;
    grammar:"appropriate"|"needs_work"|"unclear"|null;
    context_naturalness:"appropriate"|"needs_work"|"unclear"|null;feedback:string|null;
   }>(
-   \`SELECT id,event_type,occurred_at,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
+   \`SELECT id,event_type,occurred_at,conversation_id,rating,usage_kind,meaning_fit,grammar,context_naturalness,feedback
     FROM (
-     SELECT r.id,'self_rating'::text AS event_type,r.reviewed_at AS occurred_at,
-      r.rating,NULL::text AS usage_kind,NULL::text AS meaning_fit,NULL::text AS grammar,
+     SELECT r.id::text AS id,'self_rating'::text AS event_type,r.reviewed_at AS occurred_at,
+      NULL::text AS conversation_id,r.rating,NULL::text AS usage_kind,NULL::text AS meaning_fit,NULL::text AS grammar,
       NULL::text AS context_naturalness,NULL::text AS feedback
      FROM learner_vocabulary_reviews r
      WHERE r.vocabulary_item_id=$1 AND r.user_id=$2
      UNION ALL
-     SELECT u.id,'detected_usage'::text,u.detected_at,
-      NULL::text,u.usage_kind,NULL::text,NULL::text,NULL::text,NULL::text
+     SELECT u.id::text,'detected_usage'::text,u.detected_at,
+      u.conversation_id::text,NULL::text,u.usage_kind,NULL::text,NULL::text,NULL::text,NULL::text
      FROM learner_vocabulary_usage u
      WHERE u.vocabulary_item_id=$1 AND u.user_id=$2
      UNION ALL
-     SELECT f.id,'gabroo_feedback'::text,f.created_at,
-      NULL::text,NULL::text,f.meaning_fit,f.grammar,f.context_naturalness,f.feedback
+     SELECT f.id::text,'gabroo_feedback'::text,f.created_at,
+      f.conversation_id::text,NULL::text,NULL::text,f.meaning_fit,f.grammar,f.context_naturalness,f.feedback
      FROM learner_vocabulary_feedback f
      WHERE f.vocabulary_item_id=$1 AND f.user_id=$2
+     UNION ALL
+     SELECT ci.conversation_id::text || ':' || ci.vocabulary_item_id::text,
+      'challenge_selection'::text,ci.created_at,ci.conversation_id::text,
+      NULL::text,NULL::text,NULL::text,NULL::text,NULL::text,NULL::text
+     FROM learner_vocabulary_challenge_items ci
+     WHERE ci.vocabulary_item_id=$1 AND ci.user_id=$2
     ) events
     ORDER BY occurred_at DESC,id DESC
     LIMIT 50\`,
