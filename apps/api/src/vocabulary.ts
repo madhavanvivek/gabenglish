@@ -154,7 +154,8 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
  app.post("/api/v1/vocabulary/challenge",async(request,reply)=>{
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
   const parsed=challengeCreateSchema.safeParse(request.body);
-  if(!parsed.success||new Set(parsed.data?.vocabulary_item_ids??[]).size!==parsed.data?.vocabulary_item_ids.length)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose two or three distinct saved vocabulary items and a valid conversation.");
+  if(!parsed.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose two or three distinct saved vocabulary items and a valid conversation.");
+  if(new Set(parsed.data.vocabulary_item_ids).size!==parsed.data.vocabulary_item_ids.length)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose two or three distinct saved vocabulary items.");
   const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsed.data.conversation_id,context.learner.id]);
   if(!conversation.rows[0])return fail(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const owned=await pool.query("SELECT id FROM learner_vocabulary_items WHERE id=ANY($1::uuid[]) AND user_id=$2 AND learning_direction=$3 AND status='active'",[parsed.data.vocabulary_item_ids,context.learner.id,context.direction]);
