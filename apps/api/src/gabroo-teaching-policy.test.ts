@@ -437,4 +437,29 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("Ask exactly one open follow-up question");
  });
 
+
+ it("treats negative, NaN and infinite learning counters as absent",()=>{
+  const malformed=[-3,Number.NaN,Number.POSITIVE_INFINITY,Number.NEGATIVE_INFINITY];
+  for(const value of malformed){
+   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",
+    vocabularyReviewContext:{activeItems:value,dueItems:value,reviewedLast7Days:value,againLast7Days:value,dueWords:[]},
+    exerciseAttemptContext:{attemptCount:value,incorrectAttemptCount:value,lastAttemptCorrect:null},
+    revisionAttemptContext:{attemptCount:value,incorrectAttemptCount:value,lastAttemptCorrect:null},
+    recentExerciseFocus:[{category:"grammar",affectedExercises:value}]
+   });
+   expect(policy.vocabularyReviewContext).toEqual({activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[]});
+   expect(policy.exercisePracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null,hintLevel:0});
+   expect(policy.revisionPracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null});
+   expect(policy.recentExerciseFocus).toEqual([]);
+  }
+ });
+ it("clamps incorrect attempt counters to their corresponding total",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",
+   exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:9,lastAttemptCorrect:false},
+   revisionAttemptContext:{attemptCount:1,incorrectAttemptCount:4,lastAttemptCorrect:false}
+  });
+  expect(policy.exercisePracticeContext.incorrectAttemptCount).toBe(2);
+  expect(policy.revisionPracticeContext.incorrectAttemptCount).toBe(1);
+ });
+
 });
