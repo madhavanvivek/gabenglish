@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabularyTransferEvaluationGuidance, buildVocabularyUsageCoaching, detectVocabularyUsage } from "./vocabulary-usage";
+import { buildVocabularyTransferEvaluationGuidance, buildVocabularyUsageCoaching, detectVocabularyUsage } from "./vocabulary-usage.js";
 
 describe("detectVocabularyUsage", () => {
   const candidates = [
