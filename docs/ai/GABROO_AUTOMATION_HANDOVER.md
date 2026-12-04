@@ -397,3 +397,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - Confirmed workflow `47287085607` for test commit `b9fcab9cf67f85c9ca8c3495b0faa7fe07e45051` completed successfully: API and mobile jobs both passed.
 - The preceding recurring-practice implementation/test workflow `47286971557` had not completed at the initial checkpoint; current follow-up should recheck it independently before claiming that earlier iteration is green.
+
+
+## Automation checkpoint — 2026-12-04 spaced vocabulary recall signal
+
+- Added authenticated `GET /api/v1/vocabulary/retention`, scoped to the learner's active vocabulary and current learning direction. It summarizes each item's review count, latest learner rating, elapsed time since the prior review, and the prior scheduled interval.
+- Signals are deliberately conservative: `needs_revisit` for latest `again`; `insufficient_history` without at least two reviews or valid timing evidence; `early_practice` when reviewed before the prior interval; `effortful_recall` for `hard` after the scheduled interval; and `recalled_after_interval` for `good`/`easy` after the scheduled interval.
+- The response labels its evidence basis as `learner_self_rating_and_review_timing`; this is not independently verified recall or mastery. No assistant-hint/assisted-answer telemetry is currently stored in this vocabulary review model, so this endpoint does not claim to distinguish assisted from independent recall.
+- Added unit tests for classification boundaries and PostgreSQL integration coverage for a successful spaced review and an `again` result.
+- Implementation: `669e9fa9c1fb636d4950c3ec93188ce17374901c`; classifier: `f8475361b5829c86c1320088fa14c486ba721c49`; classifier tests: `cedd0a48727967ff662bc9c79441247b3395e134`; route integration test: `4d7151740326e3c7b51e66ac0fdadd6c74258fe6`.
+- CI for the route and integration test commit must pass before this iteration is marked green.
+- No merge, deployment, provider selection, paid provider calls, curriculum publication, or physical-device acceptance was performed.
