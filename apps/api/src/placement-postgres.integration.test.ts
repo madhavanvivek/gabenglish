@@ -1247,6 +1247,11 @@ integration("PostgreSQL placement session integration",()=>{
    const superadminLogin=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}});
    expect(superadminLogin.statusCode).toBe(200);
    const headers={authorization:"Bearer "+superadminLogin.json().access_token};
+   const readinessDenied=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers:{authorization:"Bearer "+educatorLogin.json().access_token}});
+   expect(readinessDenied.statusCode).toBe(403);
+   const readiness=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers});
+   expect(readiness.statusCode).toBe(200);
+   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:5,approved_count:5,publishable:true}));
    const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
    expect(published.statusCode).toBe(200);
    expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:5});
