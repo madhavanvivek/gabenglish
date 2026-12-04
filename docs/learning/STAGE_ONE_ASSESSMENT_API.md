@@ -7,12 +7,13 @@ This is a review-gated evidence workflow for the Malayalam-to-English Stage 1 le
 All learner endpoints require a verified learner access token.
 
 - `POST /api/v1/stage-one/assessments` creates a Stage 1 `ml_to_en` checkpoint.
+- `POST /api/v1/stage-one/assessments/reassessment` creates one new practice checkpoint only when the latest final educator decision is `more_practice_required`. It links the new attempt to the prior assessment and returns targeted draft lesson IDs and practice guidance based on reviewed evidence.
 - `GET /api/v1/stage-one/assessments/latest` returns the learner's latest checkpoint and evidence, without educator scoring or reviewer identity.
 - `GET /api/v1/stage-one/assessments/feedback` returns only reviewed outcomes and learner-facing feedback for the learner's own latest submitted checkpoint. Pending evidence is counted separately; reviewer IDs, source references, and internal identifiers are not exposed.
 - `POST /api/v1/stage-one/assessments/:assessmentId/evidence` records a pending evidence item. Learners cannot submit scores, reviewer identity, or review status.
 - `POST /api/v1/stage-one/assessments/:assessmentId/submit` requires explicit confidence confirmation and moves the checkpoint to `submitted`.
 
-Listening and guided-conversation evidence cannot be represented by transcript-only text. A referenced speaking session must belong to the same learner. Evidence cannot be added after submission.
+Listening and guided-conversation evidence cannot be represented by transcript-only text. A referenced speaking session must belong to the same learner. Evidence cannot be added after submission. A learner cannot create a second active checkpoint or bypass a targeted reassessment after a more-practice decision.
 
 ## Educator endpoints
 
@@ -42,6 +43,7 @@ Use the target administrator UUID as the bound parameter. Do not place credentia
 - A learner submission is not an educator decision.
 - Only reviewed feedback is returned to the learner; pending items remain a count until reviewed. The learner feedback endpoint also displays the final Stage 1 decision and its explanation, when recorded.
 - A final `stage_1_completed` decision records Stage 1 completion only. It does not unlock Stage 2 or change the learner's active curriculum automatically.
+- A `more_practice_required` decision permits one linked reassessment attempt. The API identifies domains with rejected, needs-revision, or below-target evidence and returns relevant draft curriculum lesson IDs and practice guidance. The learner must collect new evidence and submit it for another educator review.
 - Final decisions are immutable through the standard endpoint, record the deciding administrator and timestamp, and write a redacted audit event. Corrections require a separately designed audited amendment path.
 - The assessment evaluator remains a decision aid; progression is always `not_made` until a separately authorised educator decision process is implemented.
 - The learner-facing response does not expose answer keys or internal educator notes.
