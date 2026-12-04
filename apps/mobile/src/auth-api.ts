@@ -164,7 +164,10 @@ export async function recognizeGabrooAudio(input:{
   });
   const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
   input.signal?.addEventListener("abort",cancel,{once:true});
-  if(input.signal?.aborted)cancel();
+  if(input.signal?.aborted){
+   input.signal.removeEventListener("abort",cancel);
+   throw new AuthApiError("Speech recognition was cancelled.");
+  }
   let result:Awaited<ReturnType<typeof task.uploadAsync>>;
   try{result=await task.uploadAsync();}
   catch(error){
