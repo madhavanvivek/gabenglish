@@ -108,7 +108,7 @@ describe("Gabroo chat-completions provider",()=>{
  });
  it("accepts structured JSON media types from compatible providers",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
-  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200,headers:{"content-type":"application/vnd.provider+json; charset=utf-8"}}))!;
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200,headers:{"content-type":"Application/Vnd.Provider+Json; charset=utf-8"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).resolves.toEqual({content:"Ready."});
  });
  it("accepts a valid provider response exactly at the byte safety limit",async()=>{
