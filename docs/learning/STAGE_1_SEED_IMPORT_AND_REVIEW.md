@@ -1,0 +1,35 @@
+# Stage 1 curriculum seed import and educator review
+
+The Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. Its records are draft editorial source material, not published curriculum.
+
+## Import into a development database
+
+From the repository root, configure `DATABASE_URL` for a disposable PostgreSQL database and run:
+
+```bash
+pnpm --filter @gabenglish/api db:migrate
+pnpm --filter @gabenglish/api curriculum:import:stage1
+```
+
+The importer is transactional and repeat-safe. It creates or resolves the Stage 1 course/module, then creates draft lessons and immutable version 1 records. It refuses to overwrite a lesson version whose stored content differs, or to modify a lesson that has entered review/publication. Increment the source content version and add a new lesson version through a reviewed workflow rather than editing an imported version.
+
+The import never publishes a course, lesson or version. It does not apply migrations to production or call a hosting provider.
+
+## Educator review API
+
+- `GET /api/v1/admin/educator/curriculum/review-queue` lists draft Malayalam-to-English lesson versions.
+- `POST /api/v1/admin/educator/curriculum/lesson-versions/:versionId/review` accepts `in_review`, `approved`, or `rejected` with optional notes (rejection requires notes).
+
+Only authenticated educator or superadmin accounts can use these routes. Approval requires valid learner-safe lesson blocks, at least one guided exercise, and valid authored answer keys for every exercise. The review decision and notes are audited. An approval is an editorial decision only: the course, lesson and version remain draft, and learners cannot retrieve them.
+
+Quick-check reference answers and exercise accepted-answer keys are stored in authoring content but stripped by the learner-safe projection. The learner API must never return those answer keys.
+
+## Checks
+
+```bash
+pnpm --filter @gabenglish test
+pnpm --filter @gabenglish typecheck
+pnpm validate:curriculum
+```
+
+Malayalam, English register, pedagogy and audio QA still require qualified educator review before any publication decision.
