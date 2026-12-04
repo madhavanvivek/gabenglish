@@ -58,6 +58,16 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[0]).toContain("Do not assume the use is correct");
     expect(guidance[0]).toContain("different context");
   });
+  it("combines mention and sentence-attempt coaching when both signals occur", () => {
+    const matches = detectVocabularyUsage("What is happiness? I look after my little sister every day.", [
+      { id: "1", targetTerm: "happiness" },
+      { id: "2", targetTerm: "look after" },
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches);
+    expect(guidance).toHaveLength(2);
+    expect(guidance[0]).toContain("answer the question first");
+    expect(guidance[1]).toContain("different context");
+  });
   it("does not add vocabulary coaching when no saved term is matched", () => {
     expect(buildVocabularyUsageCoaching([])).toEqual([]);
   });
