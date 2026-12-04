@@ -5,13 +5,10 @@ import {
   type ReviewedDomainEvidence,
 } from "./stage-one-assessment.js";
 
-const completeEvidence: ReviewedDomainEvidence[] = stageOneAssessmentDomains.map((domain) => ({
-  domain,
-  score: 3,
-  reviewedSamples: 2,
-  sessionCount: 2,
-  educatorReviewed: true,
-}));
+const completeEvidence: ReviewedDomainEvidence[] = stageOneAssessmentDomains.flatMap((domain) => [
+  { domain, sampleId: domain + "-sample-1", sessionId: domain + "-session-1", score: 3, educatorReviewed: true },
+  { domain, sampleId: domain + "-sample-2", sessionId: domain + "-session-2", score: 3, educatorReviewed: true },
+]);
 
 describe("Malayalam-to-English Stage 1 assessment evidence", () => {
   it("requires all five learning domains", () => {
@@ -24,16 +21,16 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.progressionDecision).toBe("not_made");
   });
 
-  it("requires multiple reviewed samples across multiple sessions", () => {
-    const evidence = completeEvidence.map((item) =>
-      item.domain === "functional_vocabulary"
-        ? { ...item, reviewedSamples: 1, sessionCount: 1 }
-        : item,
+  it("requires distinct reviewed samples across distinct sessions", () => {
+    const evidence = completeEvidence.filter((item) =>
+      item.domain !== "functional_vocabulary" || item.sampleId.endsWith("sample-1"),
+    ).concat(
+      completeEvidence.filter((item) => item.domain === "functional_vocabulary" && item.sampleId.endsWith("sample-1")),
     );
     const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
     expect(result.status).toBe("insufficient_evidence");
-    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary")?.status)
-      .toBe("needs_more_evidence");
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 1, sessionCount: 1 });
   });
 
   it("recommends targeted practice when a domain is below target", () => {
@@ -64,14 +61,29 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.progressionDecision).toBe("not_made");
   });
 
-  it("ignores unreviewed or invalid rubric evidence", () => {
+  it("ignores unreviewed, invalid, and empty-ID evidence", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "guided_conversation"
         ? { ...item, educatorReviewed: false }
         : item,
     );
+    evidence.push(
+      { domain: "guided_conversation", sampleId: "", sessionId: "s3", score: 4, educatorReviewed: true },
+      { domain: "guided_conversation", sampleId: "bad-score", sessionId: "s4", score: 5, educatorReviewed: true },
+    );
     const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
     expect(result.status).toBe("insufficient_evidence");
     expect(result.missingDomains).toContain("guided_conversation");
+  });
+
+  it("does not count two samples from the same session as independent session evidence", () => {
+    const evidence = completeEvidence.map((item) =>
+      item.domain === "functional_vocabulary"
+        ? { ...item, sessionId: "same-session" }
+        : item,
+    );
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 2, sessionCount: 1 });
   });
 });
