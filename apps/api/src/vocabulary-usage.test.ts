@@ -63,6 +63,7 @@ describe("buildVocabularyUsageCoaching", () => {
       { id: "1", targetTerm: "happiness" },
       { id: "2", targetTerm: "look after" },
     ]);
+    expect(matches.map(match => match.usageKind)).toEqual(["mention", "sentence_attempt"]);
     const guidance = buildVocabularyUsageCoaching(matches);
     expect(guidance).toHaveLength(2);
     expect(guidance[0]).toContain("answer the question first");
