@@ -204,6 +204,19 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
   ]);
   return {items:items.rows,total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset};
  });
+ app.get("/api/v1/admin/educator/stage-one/decision-queue",async(request,reply)=>{
+  const educator=await authenticateAdmin(request,pool,secret);
+  if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
+  const rows=await pool.query(`SELECT a.id AS assessment_id,a.user_id,a.status,a.submitted_at,a.learner_confidence_confirmed_at,a.learner_reflection,
+    count(e.id)::int AS evidence_count,
+    count(e.id) FILTER (WHERE e.review_status='pending')::int AS pending_count,
+    count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count
+   FROM learner_stage_assessments a LEFT JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
+   WHERE a.status IN ('submitted','under_educator_review') AND a.final_decision IS NULL
+   GROUP BY a.id ORDER BY a.submitted_at ASC,a.id ASC LIMIT 100`);
+  return {items:rows.rows};
+ });
  app.patch("/api/v1/admin/educator/stage-one/evidence/:evidenceId",async(request,reply)=>{
   const educator=await authenticateAdmin(request,pool,secret);
   if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
