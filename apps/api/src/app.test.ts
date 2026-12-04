@@ -518,7 +518,7 @@ describe("API foundation",()=>{
   const conversationId="00000000-0000-4000-8000-000000000022";
   const wordIds=["00000000-0000-4000-8000-000000000023","00000000-0000-4000-8000-000000000024"];
   const inserts:Array<{sql:string;values?:unknown[]}>=[];
-  const pool={query:async(sql:string,values?:unknown[])=>{
+  const query=async(sql:string,values?:unknown[])=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
@@ -531,7 +531,8 @@ describe("API foundation",()=>{
    ]};
    if(sql.includes("INSERT INTO learner_vocabulary_challenge_items")){inserts.push({sql,values});return {rows:[]};}
    return {rows:[]};
-  }} as any;
+  };
+  const pool={query,connect:async()=>({query,release:()=>{}})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
