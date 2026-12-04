@@ -79,9 +79,9 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
   const context=await learnerContext(request,reply,pool,config);if(!context)return;
   const result=await pool.query<{
    active_items:number;due_items:number;reviewed_last_7_days:number;positive_ratings_last_7_days:number;
-   again_ratings_last_7_days:number;practice_days_last_7_days:number;
+   again_ratings_last_7_days:number;practice_days_last_7_days:number;conversation_uses_total:number;conversation_uses_last_7_days:number;
   }>(
-   `WITH item_stats AS (
+   \`WITH item_stats AS (
       SELECT COUNT(*) FILTER (WHERE status='active')::int AS active_items,
        COUNT(*) FILTER (WHERE status='active' AND due_at<=now())::int AS due_items
       FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2
@@ -102,13 +102,21 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
       CROSS JOIN learner_timezone
       WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2
        AND r.reviewed_at>=now()-interval '7 days'
+    ), usage_stats AS (
+      SELECT COUNT(*)::int AS conversation_uses_total,
+       COUNT(*) FILTER (WHERE u.detected_at>=now()-interval '7 days')::int AS conversation_uses_last_7_days
+      FROM learner_vocabulary_usage u
+      JOIN learner_vocabulary_items i ON i.id=u.vocabulary_item_id
+      WHERE u.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND i.status='active'
     )
     SELECT item_stats.active_items,item_stats.due_items,review_stats.reviewed_last_7_days,
      review_stats.positive_ratings_last_7_days,review_stats.again_ratings_last_7_days,
-     review_stats.practice_days_last_7_days FROM item_stats CROSS JOIN review_stats`,
+     review_stats.practice_days_last_7_days,usage_stats.conversation_uses_total,
+     usage_stats.conversation_uses_last_7_days
+     FROM item_stats CROSS JOIN review_stats CROSS JOIN usage_stats\`,
    [context.learner.id,context.direction]
   );
-  const stats=result.rows[0]??{active_items:0,due_items:0,reviewed_last_7_days:0,positive_ratings_last_7_days:0,again_ratings_last_7_days:0,practice_days_last_7_days:0};
+  const stats=result.rows[0]??{active_items:0,due_items:0,reviewed_last_7_days:0,positive_ratings_last_7_days:0,again_ratings_last_7_days:0,practice_days_last_7_days:0,conversation_uses_total:0,conversation_uses_last_7_days:0};
   return {learning_direction:context.direction,stats};
  });
  app.get("/api/v1/vocabulary/retention",async(request,reply)=>{
