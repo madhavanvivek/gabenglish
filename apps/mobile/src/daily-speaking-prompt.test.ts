@@ -88,4 +88,15 @@ describe("daily speaking prompt",()=>{
   expect(getDailySpeakingPrompt("ml_to_en",date,{},"Not/A_Timezone")).toEqual(getDailySpeakingPrompt("ml_to_en",date));
  });
 
+ it("keeps one prompt across the repeated hour when daylight saving time ends",()=>{
+  const firstOneThirty=new Date("2026-11-01T08:30:00.000Z");
+  const secondOneThirty=new Date("2026-11-01T09:30:00.000Z");
+  const nextLocalDay=new Date("2026-11-02T08:30:00.000Z");
+  const first=getDailySpeakingPrompt("ml_to_en",firstOneThirty,{},"America/Los_Angeles");
+  const repeated=getDailySpeakingPrompt("ml_to_en",secondOneThirty,{},"America/Los_Angeles");
+  const next=getDailySpeakingPrompt("ml_to_en",nextLocalDay,{},"America/Los_Angeles");
+  expect(first).toEqual(repeated);
+  expect(next).not.toEqual(first);
+ });
+
 });
