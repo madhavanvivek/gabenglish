@@ -507,6 +507,7 @@ export default function GabrooScreen(){
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
     setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
+    setRecordingActive(false);
     speechRunRef.current+=1;
     void Speech.stop();
     setSpeakingMessageId(null);
