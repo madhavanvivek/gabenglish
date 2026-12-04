@@ -121,6 +121,21 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.vocabularyReviewContext.dueWords).toHaveLength(5);
   expect(policy.responseGuidance.join(" ")).toContain("without turning every conversation into a quiz");
  });
+ it("normalizes and deduplicates due vocabulary pairs before applying the context limit",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",vocabularyReviewContext:{
+   activeItems:4,dueItems:4,reviewedLast7Days:0,againLast7Days:0,
+   dueWords:[
+    {sourceTerm:"  Ｈｅｌｌｏ   there ",targetTerm:"  നമസ്കാരം  "},
+    {sourceTerm:"hello there",targetTerm:"നമസ്കാരം"},
+    {sourceTerm:"  good   morning ",targetTerm:"സുപ്രഭാതം"},
+    {sourceTerm:" ",targetTerm:"empty source should be omitted"}
+   ]
+  }});
+  expect(policy.vocabularyReviewContext.dueWords).toEqual([
+   {sourceTerm:"Hello there",targetTerm:"നമസ്കാരം"},
+   {sourceTerm:"good morning",targetTerm:"സുപ്രഭാതം"}
+  ]);
+ });
  it("defaults vocabulary context to empty and clamps invalid counts",()=>{
   const empty=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   expect(empty.vocabularyReviewContext).toEqual({activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[]});
