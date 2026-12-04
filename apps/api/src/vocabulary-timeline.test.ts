@@ -15,7 +15,8 @@ const event = {
 
 describe("buildVocabularyTimeline", () => {
   it("preserves self-ratings as learner-reported events", () => {
-    const [result] = buildVocabularyTimeline([{ ...event, event_type: "self_rating", rating: "hard" }]);
+    const result = buildVocabularyTimeline([{ ...event, event_type: "self_rating", rating: "hard" }])[0];
+    if (!result) throw new Error("Expected a self-rating event");
     expect(result).toMatchObject({
       type: "self_rating",
       rating: "hard",
@@ -25,7 +26,8 @@ describe("buildVocabularyTimeline", () => {
   });
 
   it("keeps detected usage separate from model feedback", () => {
-    const [result] = buildVocabularyTimeline([{ ...event, event_type: "detected_usage", usage_kind: "sentence_attempt" }]);
+    const result = buildVocabularyTimeline([{ ...event, event_type: "detected_usage", usage_kind: "sentence_attempt" }])[0];
+    if (!result) throw new Error("Expected a detected usage event");
     expect(result.type).toBe("detected_usage");
     if (result.type !== "detected_usage") throw new Error("Expected detected usage event");
     expect(result.usage_kind).toBe("sentence_attempt");
@@ -34,14 +36,15 @@ describe("buildVocabularyTimeline", () => {
   });
 
   it("projects all three feedback dimensions without calling them verified", () => {
-    const [result] = buildVocabularyTimeline([{
+    const result = buildVocabularyTimeline([{
       ...event,
       event_type: "gabroo_feedback",
       meaning_fit: "appropriate",
       grammar: "needs_work",
       context_naturalness: "unclear",
       feedback: "Try a different verb form.",
-    }]);
+    }])[0];
+    if (!result) throw new Error("Expected a Gabroo feedback event");
     expect(result.type).toBe("gabroo_feedback");
     if (result.type !== "gabroo_feedback") throw new Error("Expected Gabroo feedback event");
     expect(result.dimensions).toEqual({
@@ -62,7 +65,7 @@ describe("buildVocabularyTimeline", () => {
     }));
     const result = buildVocabularyTimeline(rows);
     expect(result).toHaveLength(50);
-    expect(result[0].id).toBe("event-0");
-    expect(result[49].id).toBe("event-49");
+    expect(result[0]?.id).toBe("event-0");
+    expect(result[49]?.id).toBe("event-49");
   });
 });
