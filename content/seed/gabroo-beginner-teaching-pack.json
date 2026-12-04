@@ -546,42 +546,50 @@
           {
             "en": "wake up",
             "ml": "ഉണരുക",
-            "example": "I wake up at 6."
+            "example": "I wake up at 6.",
+            "example_ml": "ഞാൻ ആറു മണിക്ക് ഉണരുന്നു."
           },
           {
             "en": "get ready",
             "ml": "തയ്യാറാകുക",
-            "example": "I get ready for work."
+            "example": "I get ready for work.",
+            "example_ml": "ഞാൻ ജോലിക്ക് തയ്യാറാകുന്നു."
           },
           {
             "en": "have breakfast",
             "ml": "പ്രഭാതഭക്ഷണം കഴിക്കുക",
-            "example": "I have breakfast at 8."
+            "example": "I have breakfast at 8.",
+            "example_ml": "ഞാൻ എട്ട് മണിക്ക് പ്രഭാതഭക്ഷണം കഴിക്കുന്നു."
           },
           {
             "en": "go to work",
             "ml": "ജോലിക്ക് പോകുക",
-            "example": "I go to work by bus."
+            "example": "I go to work by bus.",
+            "example_ml": "ഞാൻ ബസിൽ ജോലിക്ക് പോകുന്നു."
           },
           {
             "en": "study",
             "ml": "പഠിക്കുക",
-            "example": "I study English in the evening."
+            "example": "I study English in the evening.",
+            "example_ml": "ഞാൻ വൈകുന്നേരം ഇംഗ്ലീഷ് പഠിക്കുന്നു."
           },
           {
             "en": "cook",
             "ml": "പാചകം ചെയ്യുക",
-            "example": "I cook dinner at home."
+            "example": "I cook dinner at home.",
+            "example_ml": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്യുന്നു."
           },
           {
             "en": "relax",
             "ml": "വിശ്രമിക്കുക",
-            "example": "I relax after work."
+            "example": "I relax after work.",
+            "example_ml": "ഞാൻ ജോലി കഴിഞ്ഞ് വിശ്രമിക്കുന്നു."
           },
           {
             "en": "go to bed",
             "ml": "ഉറങ്ങാൻ കിടക്കുക",
-            "example": "I go to bed at 10."
+            "example": "I go to bed at 10.",
+            "example_ml": "ഞാൻ പത്ത് മണിക്ക് ഉറങ്ങാൻ കിടക്കുന്നു."
           }
         ],
         "guided_speaking_sequence": [
