@@ -283,7 +283,7 @@ describe("API foundation",()=>{
   const pool={query:async(sql:string,values?:unknown[])=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
-   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,educator_review_status:"approved",content:authoredContent}]};
    if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
   }} as any;
@@ -440,7 +440,7 @@ describe("API foundation",()=>{
   const clientQueries:{sql:string;values?:unknown[]}[]=[];
   const client={query:async(sql:string,values?:unknown[])=>{
    clientQueries.push({sql,values});
-   if(sql.includes("SELECT interval_days,ease_factor"))return {rows:[{interval_days:1,ease_factor:"2.50",repetitions:1,lapses:0}]};
+   if(sql.includes("SELECT interval_days,ease_factor"))return {rows:[{interval_days:1,ease_factor:"2.50",repetitions:1,lapses:0,reviewed_at:new Date("2026-12-04T12:00:00.000Z")}]};
    if(sql.includes("UPDATE learner_vocabulary_items"))return {rows:[{id:"00000000-0000-4000-8000-000000000099",source_term:"വെള്ളം",target_term:"water",interval_days:6,repetitions:2,lapses:0}]};
    return {rows:[]};
   },release:()=>{}};
@@ -490,7 +490,7 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"en_to_ml"}]};
-   if(sql.includes("FROM learner_vocabulary_items")&&sql.includes("ORDER BY CASE WHEN status='active'")){
+   if(sql.includes("FROM learner_vocabulary_items")&&sql.includes("ORDER BY CASE WHEN i.status='active'")){
     collectionQueries.push({sql,values});
     return {rows:[
      {id:"active-word",source_term:"hello",target_term:"നമസ്കാരം",status:"active"},
@@ -652,7 +652,7 @@ describe("API foundation",()=>{
   const pool={query:async(sql:string,values?:unknown[])=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
-   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
    if(sql.includes("COUNT(DISTINCT exercise_id)")){sequenceQueries.push({sql,values});return {rows:[{completed:completedExerciseCount}]};}
    if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
