@@ -1,6 +1,7 @@
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import * as SecureStore from "expo-secure-store";
 import * as FileSystem from "expo-file-system";
+import * as LegacyFileSystem from "expo-file-system/legacy";
 import {authTokenResponseSchema,gabrooRecognitionResponseSchema,gabrooRecognitionStatusSchema,type AuthTokenResponse,type GabrooRecognitionLanguage,type GabrooRecognitionResponse,type GabrooRecognitionStatus} from "@gabenglish/contracts";
 
 const API_BASE_URL=process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/$/,"");
@@ -146,12 +147,14 @@ export async function recognizeGabrooAudio(input:{
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
  language:GabrooRecognitionLanguage;
  consentGranted:true;
+ signal?:AbortSignal;
 }):Promise<GabrooRecognitionResponse>{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
  const upload=async(accessToken:string)=>{
-  const result=await FileSystem.uploadAsync(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+  const task=LegacyFileSystem.createUploadTask(baseUrl()+"/api/v1/gabroo/recognition",input.uri,{
    httpMethod:"POST",
-   uploadType:FileSystem.FileSystemUploadType.BINARY_CONTENT,
+   uploadType:LegacyFileSystem.FileSystemUploadType.BINARY_CONTENT,
    headers:{
     authorization:"Bearer "+accessToken,
     "content-type":input.mimeType,
@@ -160,6 +163,16 @@ export async function recognizeGabrooAudio(input:{
     "x-gabroo-language":input.language
    }
   });
+  const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
+  input.signal?.addEventListener("abort",cancel,{once:true});
+  if(input.signal?.aborted)cancel();
+  let result:Awaited<ReturnType<typeof task.uploadAsync>>;
+  try{result=await task.uploadAsync();}
+  catch(error){
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+   throw error;
+  }finally{input.signal?.removeEventListener("abort",cancel);}
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
   let payload:unknown=null;
   try{payload=JSON.parse(result.body) as unknown;}catch{}
   if(result.status<200||result.status>=300){
@@ -173,17 +186,21 @@ export async function recognizeGabrooAudio(input:{
  let access=await SecureStore.getItemAsync(ACCESS_KEY);
  if(!access){await renewSession();access=await SecureStore.getItemAsync(ACCESS_KEY);}
  if(!access)throw new AuthApiError("Your session has expired. Please sign in again.",401);
+ if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
  try{
   try{return await upload(access);}
   catch(error){
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    if(!(error instanceof AuthApiError)||error.status!==401)throw error;
    await renewSession();
+   if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    const refreshed=await SecureStore.getItemAsync(ACCESS_KEY);
    if(!refreshed)throw new AuthApiError("Your session has expired. Please sign in again.",401);
    return await upload(refreshed);
   }
  }catch(error){
   if(error instanceof AuthApiError)throw error;
+  if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
   throw new AuthApiError("Could not upload the recording. Check your connection and try again.");
  }
 }
