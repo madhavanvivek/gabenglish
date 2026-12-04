@@ -88,7 +88,8 @@ export async function registerGabrooRecognitionRoutes(
 
   const quota=await consumeGabrooRecognitionQuota(pool,learner.id);
   if(!quota.allowed){
-   return reply.header("Retry-After","60").code(429).send({error:{code:"RECOGNITION_RATE_LIMITED",message:"You have reached the voice-recognition limit. Please wait before recording again.",request_id:request.id,retry_after_seconds:60}});
+   const retryAfter=quota.hourCount>60?3600:60;
+   return reply.header("Retry-After",String(retryAfter)).code(429).send({error:{code:"RECOGNITION_RATE_LIMITED",message:"You have reached the voice-recognition limit. Please wait before recording again.",request_id:request.id,retry_after_seconds:retryAfter}});
   }
 
   const controller=new AbortController();
