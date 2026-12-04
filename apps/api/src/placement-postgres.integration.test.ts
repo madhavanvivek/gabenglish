@@ -1213,4 +1213,62 @@ integration("PostgreSQL placement session integration",()=>{
   }finally{client.release();}
  });
 
+ it("publishes the whole Stage 1 course only through a superadmin after every lesson is educator-approved",async()=>{
+  if(!pool||!migrationApplied)return;
+  const client=await pool.connect();
+  const suffix=randomUUID();
+  const educatorEmail="curriculum-educator-"+suffix+"@example.test";
+  const superadminEmail="curriculum-superadmin-"+suffix+"@example.test";
+  const password="CurriculumPublishTest!2026";
+  const salt=Buffer.from(randomUUID().replaceAll("-","").slice(0,32),"hex");
+  const derived=scryptSync(password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
+  const passwordHash="scrypt$16384$8$1$"+salt.toString("base64url")+"$"+derived.toString("base64url");
+  let courseId:string|undefined,educatorId:string|undefined,superadminId:string|undefined;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  try{
+   const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
+   const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
+   await client.query("BEGIN");
+   await importStageOneSeed(client,seed);
+   await client.query("COMMIT");
+   const course=await pool.query<{id:string}>("SELECT id FROM courses WHERE code='ml-en-stage1-starter'");
+   courseId=course.rows[0]!.id;
+   await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by=$1,educator_reviewed_at=now() WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$2)",[educatorEmail,courseId]);
+   const educator=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$3,'active') RETURNING id",[educatorEmail,passwordHash]);
+   educatorId=educator.rows[0]!.id;
+   await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",[educatorId]);
+   const superadmin=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$3,'active') RETURNING id",[superadminEmail,passwordHash]);
+   superadminId=superadmin.rows[0]!.id;
+   await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",[superadminId]);
+   const educatorLogin=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:educatorEmail,password}});
+   expect(educatorLogin.statusCode).toBe(200);
+   const denied=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers:{authorization:"Bearer "+educatorLogin.json().access_token},payload:{}});
+   expect(denied.statusCode).toBe(403);
+   const superadminLogin=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}});
+   expect(superadminLogin.statusCode).toBe(200);
+   const headers={authorization:"Bearer "+superadminLogin.json().access_token};
+   const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
+   expect(published.statusCode).toBe(200);
+   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:5});
+   const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
+    "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
+   );
+   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:5,current_versions:5});
+   const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
+   expect(audit.rows).toHaveLength(1);
+  }finally{
+   await app.close();
+   if(courseId){
+    await pool.query("DELETE FROM admin_audit_events WHERE resource_id=$1 AND action='curriculum.course.published'",[courseId]);
+    await pool.query("DELETE FROM lesson_versions WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$1)",[courseId]);
+    await pool.query("DELETE FROM lessons WHERE module_id IN (SELECT id FROM modules WHERE course_id=$1)",[courseId]);
+    await pool.query("DELETE FROM modules WHERE course_id=$1",[courseId]);
+    await pool.query("DELETE FROM courses WHERE id=$1",[courseId]);
+   }
+   if(educatorId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[educatorId]);
+   if(superadminId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[superadminId]);
+   client.release();
+  }
+ });
+
 });
