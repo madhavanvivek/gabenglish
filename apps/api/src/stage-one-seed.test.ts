@@ -13,7 +13,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(3);
-  expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Anu.","I'm Anu."]});
+  expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
   expect(content).toHaveProperty("authoring.prerequisites");
