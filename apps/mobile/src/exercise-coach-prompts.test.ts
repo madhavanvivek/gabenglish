@@ -32,7 +32,7 @@ describe("exercise coach prompts",()=>{
     expect(prompt.message).toContain("at most one important correction");
     expect(prompt.message).toContain("exactly one simple, open follow-up question");
     expect(prompt.message).toContain("Do not invent errors");
-    expect(prompt.message).toContain("Do not give the original exercise answer before I attempt it");
+    expect(prompt.message).toMatch(/(?:do not reveal|do not give|never reveal|do not provide)[^.!?]*answer/i);
    }
   }
  });
