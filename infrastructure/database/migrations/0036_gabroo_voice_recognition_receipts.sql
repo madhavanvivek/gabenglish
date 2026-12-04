@@ -9,7 +9,7 @@ CREATE TABLE gabroo_voice_recognition_receipts (
   language_detected text NOT NULL CHECK (language_detected IN ('ml','en','mixed','unknown')),
   expires_at timestamptz NOT NULL DEFAULT (now() + interval '10 minutes'),
   consumed_at timestamptz,
-  consumed_message_id uuid REFERENCES gabroo_conversation_messages(id) ON DELETE SET NULL,
+  consumed_message_id uuid REFERENCES gabroo_conversation_messages(id) ON DELETE CASCADE,
   transcript_edited boolean,
   created_at timestamptz NOT NULL DEFAULT now(),
   CHECK (
