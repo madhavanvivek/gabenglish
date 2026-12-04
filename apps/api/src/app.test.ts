@@ -443,7 +443,7 @@ describe("API foundation",()=>{
   const client={query:async(sql:string,values?:unknown[])=>{
    clientQueries.push({sql,values});
    if(sql.includes("SELECT interval_days,ease_factor"))return {rows:[{interval_days:1,ease_factor:"2.50",repetitions:1,lapses:0,reviewed_at:new Date("2026-12-04T12:00:00.000Z")}]};
-   if(sql.includes("UPDATE learner_vocabulary_items"))return {rows:[{id:"00000000-0000-4000-8000-000000000099",source_term:"വെള്ളം",target_term:"water",interval_days:6,repetitions:2,lapses:0}]};
+   if(sql.includes("UPDATE learner_vocabulary_items"))return {rows:[{id:"00000000-0000-4000-8000-000000000099",source_term:"വെള്ളം",target_term:"water",interval_days:3,repetitions:2,lapses:0}]};
    return {rows:[]};
   },release:()=>{}};
   const pool={query:async(sql:string)=>{
