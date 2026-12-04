@@ -296,7 +296,7 @@ describe("API foundation",()=>{
    expect(correct.statusCode).toBe(200);
    expect(correct.json()).toEqual({lesson_id:lessonId,exercise_id:"hello",result:{correct:true,feedback:"Well done."}});
    expect(JSON.stringify(correct.json())).not.toContain("accepted_answers");
-   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","hello","HELLO!!!",true,"Well done."]);
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","hello","HELLO!!!",true,"Well done.",null]);
 
    const incorrect=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/hello/attempts",headers,payload:{response:"Goodbye"}});
    expect(incorrect.statusCode).toBe(200);
@@ -679,7 +679,7 @@ describe("API foundation",()=>{
    expect(sequenceQueries).toHaveLength(2);
    expect(sequenceQueries[1]?.values).toEqual([learnerId,lessonId,versionId,"ml_to_en",["greeting"]]);
    expect(writes).toHaveLength(1);
-   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct."]);
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct.",null]);
    expect(writes[0]?.sql).toContain("INSERT INTO learner_exercise_attempts");
   }finally{await app.close();}
  });
