@@ -15,6 +15,7 @@ type CatalogRow={
  lesson_id:string|null;lesson_slug:string|null;lesson_title:string|null;lesson_sort:number|null;
  lesson_version_id:string|null;lesson_version_number:number|null;
  script_mode:string|null;register:string|null;dialect_scope:string|null;romanisation:string|null;
+ progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:string|null;
 };
 
 function failure(reply:any,requestId:string,status:number,code:string,message:string){
@@ -35,7 +36,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [lessonId,learner.id]
   );
   const lesson=published.rows[0];
@@ -92,7 +93,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lessons l ON l.module_id=m.id AND l.status='published'
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
       AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=c.id
       AND p.lesson_id=l.id AND p.lesson_version_id=lv.id
       AND p.learning_direction=c.learning_direction
@@ -135,7 +136,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN modules m ON m.id=l.module_id
     JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=a.learning_direction
     JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
     CROSS JOIN LATERAL jsonb_array_elements(
       CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
     ) AS block
@@ -182,7 +183,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lessons l ON l.module_id=m.id AND l.status='published'
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
       AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=c.id
       AND p.lesson_id=l.id AND p.lesson_version_id=lv.id
       AND p.learning_direction=c.learning_direction
@@ -213,16 +214,19 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.id AS lesson_version_id,lv.version_number AS lesson_version_number,
-     lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation
+     lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation,
+     p.status AS progress_status,p.progress_percent::text AS progress_percent
     FROM courses c
     LEFT JOIN modules m ON m.course_id=c.id
     LEFT JOIN lessons l ON l.module_id=m.id AND l.status='published'
     LEFT JOIN lesson_versions lv ON lv.id=l.current_published_version_id
       AND lv.lesson_id=l.id AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
+    LEFT JOIN learner_lesson_progress p ON p.user_id=$2 AND p.course_id=c.id
+      AND p.lesson_id=l.id AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
     WHERE c.status='published' AND c.learning_direction=$1
     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
-   [direction]
+   [direction,learner.id]
   );
   const courses=new Map<string,{id:string;code:string;title:string;description:string|null;direction:Direction;source_language:string;target_language:string;support_language:string;modules:Map<string,{id:string;title:string;lessons:Array<Record<string,unknown>>}>}>();
   for(const row of rows.rows){
@@ -240,7 +244,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     id:row.lesson_id,slug:row.lesson_slug,title:row.lesson_title,
     version_id:row.lesson_version_id,version:row.lesson_version_number,
     script_mode:row.script_mode,register:row.register,
-    dialect_scope:row.dialect_scope,romanisation:row.romanisation
+    dialect_scope:row.dialect_scope,romanisation:row.romanisation,
+    progress:row.progress_status?{status:row.progress_status,progress_percent:Number(row.progress_percent??0)}:null
    });
   }
   return {learning_direction:direction,target_language:direction==="ml_to_en"?"en":"ml",courses:[...courses.values()].map(course=>({...course,modules:[...course.modules.values()]})),publication_policy:{drafts_hidden:true,malayalam_requires_educator_approval:true}};
@@ -270,7 +275,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     WHERE l.id=$1 AND l.status='published' AND c.status='published'
       AND lv.status='published' AND c.learning_direction=COALESCE(
         (SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const lesson=result.rows[0];
@@ -299,7 +304,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
        AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
      FOR SHARE OF l,c,lv`,
     [id,learner.id]
    );
@@ -349,7 +354,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
        AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
      WHERE c.id=$2 AND c.learning_direction=$3 AND c.status='published'
        AND l.status='published' AND lv.status='published'
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
     [learner.id,lesson.course_id,lesson.direction]
    );
    await client.query(
@@ -388,7 +393,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const lesson=result.rows[0];
@@ -478,7 +483,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const lesson=result.rows[0];
@@ -518,7 +523,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const published=lesson.rows[0];
@@ -552,7 +557,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const published=lesson.rows[0];

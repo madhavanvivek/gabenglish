@@ -599,3 +599,60 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run the existing learner-to-Gabroo flow on a real Android device/emulator and capture reproducible acceptance results for Malayalam rendering, lesson/exercise handoff, revision attempt ownership, answer-key secrecy, and audio interruption/network recovery. Fix only a concrete reproducible failure with a focused regression test; do not treat Android bundle export as device acceptance.
+
+## Automation continuation — 2026-12-05 late morning
+
+### Fresh repository and PR inspection
+- Repository madhavanvivek/gabenglish; default branch main at 779dc743f8210dc95793c9494cf07375f5e8a5b8 (observed recent commit: “Extract bounded voice receipt retention cleanup”).
+- Branch search returned 100 branches on page one and 54 branches on page two, with a further cursor; branch enumeration remains incomplete (at least 154 branches).
+- Current open teaching PR stack: #142 foundation/gabroo-vocabulary-review-guidance at 0042f558f34cf9731958aaa281b63f6805893a90; #143 feature/stage-one-educator-console at b2d5df66070e6fb8bdc915acb6072ada404b6262; #145 content/ml-en-stage1-seed-pack at de8768d4564620ec6b87a9472deb62dcc5e2707e; #146 feature/stage1-curriculum-seed-importer advanced during this run (see commits below). PR #144 content/stage-1-malayalam-to-english-starter-pack remains an independent open draft against main.
+- PRs #142–#146 are open, draft and unmerged. No submitted reviews or inline review threads were returned for #142–#146. No requested reviewers were present in the fetched PR metadata.
+- PR #143 exact head b2d5df66070e6fb8bdc915acb6072ada404b6262 has successful push workflow #47479338912 and pull-request workflow #47479343268. Both API and mobile jobs passed; mobile included typecheck, unit tests and Android Expo bundle export.
+- PR #145 exact head de8768d4564620ec6b87a9472deb62dcc5e2707e has successful pull-request workflow #47395351931.
+- PR #146 exact pre-follow-up head 66f16f3cd5371381a0d96f97d200751ebc004eec has successful pull-request workflow #47479310650 and push workflow #47479306137. Both jobs in both runs passed: API curriculum seed validation, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android Expo bundle export. This success validates only that exact pre-follow-up SHA, not later commits.
+- PR #141 remains the Android device-acceptance checklist at 451f36f34e7847c93d5fc80f14ac275653f3c2ab; its recorded push workflow #47091109948 is not device acceptance. A real Android device/emulator run and evidence are still unavailable in this automation environment.
+
+### Focused privacy improvement on the existing PR #146 branch
+- Inspection of the educator evidence queue found that its SQL selected learner_stage_assessments.user_id and returned the raw row to educator accounts, although the educator console does not use that account identifier. This was unnecessary learner-identifying data in an educator-facing response.
+- Removed a.user_id from the evidence-queue SELECT projection. The authenticated assessment/evidence references and review context remain unchanged; learner ownership checks and learner APIs are untouched.
+- Added an API route regression test that authenticates an educator, exercises the queue response, and asserts the SQL does not select a.user_id and the returned item has no user_id.
+- Implementation commit: 311a34a666ca69f29f85f67d14f779dfdce0b864.
+- Regression test commit: d441ec0f682b595daee4cc4a4ef8589426d5760e.
+- This is a privacy-minimization correction only; it does not change learner curriculum, answer keys, review decisions, publication state or provider architecture. The new test and code have not yet been run locally in this environment. Exact-head CI must be inspected before marking them validated.
+
+### Current PR #146 state after this run
+- Branch: feature/stage1-curriculum-seed-importer.
+- Latest code/test head before this handover append: d441ec0f682b595daee4cc4a4ef8589426d5760e.
+- PR #146 remains open/draft/unmerged; no review submissions or inline review threads were found.
+- The earlier successful CI for 66f16f3cd5371381a0d96f97d200751ebc004eec does not validate the new privacy change. Do not claim current-head CI success until workflows for the new head complete.
+
+### Release blockers and approval gates
+- Android physical-device acceptance: pending. Expo bundle export is not a substitute for testing Malayalam rendering, lesson/exercise continuity, answer-key secrecy, audio interruption, consent and accessibility on a real device/emulator.
+- Stage 1's 20 lessons and 60 exercises remain draft. A qualified English educator, fluent Kerala Malayalam editor and learning designer must review idiom, accuracy, pedagogy and accepted alternatives before publication; audio QA is also outstanding.
+- No provider or voice selected/approved; no paid service/API call made. Keep the conversation architecture provider-independent.
+- No PR merged, production deployment, production migration or curriculum publication performed. Keep PRs draft pending human review and explicit release authorization.
+
+### Single next implementation step
+- Verify GitHub Actions for the new exact PR #146 head d441ec0f682b595daee4cc4a4ef8589426d5760e; inspect both API and mobile jobs, fix any concrete failure, and record the exact run. Once code CI is green, resume PR #141's physical Android acceptance checklist when a real device/emulator and non-production test account are available.
+
+## Automation continuation — 2026-12-05 early afternoon
+
+### Exact-head CI confirmation
+- PR #146 head at the start of this iteration was 3cab93da66daec03086f7163f5011374e6c892be. Its push workflow #47479688210 and pull-request workflow #47479692701 both completed successfully.
+- Both workflows ran API and mobile jobs. API passed curriculum validation, API typecheck/tests, contracts typecheck/tests. Mobile passed typecheck, unit tests and Android Expo production-bundle export. This validates the learner-identifier privacy correction and regression test at that exact head.
+- PR #146 is still open and draft. GitHub now reports mergeable=true; no merge or deployment was attempted.
+
+### New Stage 1 curriculum completeness guard
+- Reviewed all 20 lessons in content/seed/ml-en-stage1-starter-pack.json. Each currently has three guided practice turns, three bilingual examples, Malayalam explanation, Gabroo speaking prompt and sentence frame, and quick-check prompt/reference answer.
+- Strengthened scripts/validate-curriculum.mjs so the dedicated Malayalam-to-English Stage 1 pack fails validation if any Stage 1 lesson lacks: at least three bilingual English/Malayalam examples; a Malayalam-script explanation; at least three guided practice turns with Malayalam-script learner prompts; a Gabroo speaking prompt; a speaking sentence frame; or a quick-check prompt and authoring reference answer.
+- The stricter checks are scoped to ml-en-stage1-starter-pack.json and Stage 1 only, leaving other seed packs with different instructional formats unaffected.
+- Implementation commit: 76fda6f0ed7b4148e5070201c9796126c98c5c5b.
+- The new validation rules have not yet been run in CI at this point. Exact-head CI is the next verification gate.
+
+### Release and editorial gates remain unchanged
+- The 20-lesson/60-exercise pack remains draft. Structural completeness is not a substitute for Kerala Malayalam, English pedagogy and audio editorial approval.
+- Physical Android acceptance is still outstanding; CI bundle export does not prove device behaviour.
+- No provider or voice selected, no paid API calls, no production database migration, no curriculum publication, no merge and no production deployment.
+
+### Single next implementation step
+- Run and inspect push and pull-request CI for the updated PR #146 head after the validator change; fix any concrete failures. Then continue with a focused learner-to-Gabroo acceptance gate when a real Android device/emulator is available.

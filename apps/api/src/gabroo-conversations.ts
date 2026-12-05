@@ -327,7 +327,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       JOIN modules m ON m.id=l.module_id
       JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=latest.learning_direction
       JOIN lesson_versions lv ON lv.id=latest.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
       CROSS JOIN LATERAL jsonb_array_elements(
        CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
       ) AS block(value)
