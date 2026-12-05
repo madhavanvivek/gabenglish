@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
+const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -60,6 +60,22 @@ describe("Vocabulary review priority API",()=>{
   const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
   expect(url).toContain("/api/v1/vocabulary/review/priority?limit=12");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+ });
+});
+
+describe("Gabroo lesson-linked conversation API",()=>{
+ it("sends the selected published lesson and exercise IDs when creating a focused session",async()=>{
+  const fetchMock=vi.mocked(fetch);
+  const lessonId="323e4567-e89b-42d3-a456-426614174000";
+  const input={mode:"topic_practice" as const,support_language:"ml" as const,current_lesson_id:lessonId,current_exercise_id:"clothing-size-0"};
+  const response={conversation:{id:conversationId,current_lesson_id:lessonId,current_exercise_id:"clothing-size-0"}};
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(response),{status:201,headers:{"content-type":"application/json"}}));
+  await expect(createGabrooConversation(input)).resolves.toEqual(response);
+  expect(fetchMock).toHaveBeenCalledOnce();
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/gabroo/conversations");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+  expect(JSON.parse(String(init.body))).toEqual(input);
  });
 });
 
