@@ -1,3 +1,8 @@
+function safeCount(value: number): number {
+  const count = Number(value);
+  return Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+}
+
 export type VocabularyChallengeWordRow = {
   id: string;
   source_term: string;
@@ -15,15 +20,15 @@ export type VocabularyChallengeWordRow = {
 
 export function buildVocabularyChallengeReport(conversationId: string, rows: VocabularyChallengeWordRow[]) {
   const words = rows.map(row => {
-    const detectedUseCount = Number(row.detected_use_count) || 0;
+    const detectedUseCount = safeCount(row.detected_use_count);
     return {
       vocabulary_item_id: row.id,
       source_term: row.source_term,
       target_term: row.target_term,
       detected_use_count: detectedUseCount,
-      mention_count: Number(row.mention_count) || 0,
-      sentence_attempt_count: Number(row.sentence_attempt_count) || 0,
-      feedback_count: Number(row.feedback_count) || 0,
+      mention_count: safeCount(row.mention_count),
+      sentence_attempt_count: safeCount(row.sentence_attempt_count),
+      feedback_count: safeCount(row.feedback_count),
       latest_feedback: row.latest_feedback,
       latest_dimensions: {
         meaning_fit: row.latest_meaning_fit,
@@ -86,11 +91,11 @@ export function buildVocabularyChallengeHistory(rows:VocabularyChallengeHistoryR
       session={conversation_id:row.conversation_id,started_at:isoDate(row.started_at),updated_at:isoDate(row.updated_at),words:[]};
       sessions.set(row.conversation_id,session);
     }
-    const detectedUseCount=Number(row.detected_use_count)||0;
+    const detectedUseCount=safeCount(row.detected_use_count);
     session.words.push({
       vocabulary_item_id:row.vocabulary_item_id,source_term:row.source_term,target_term:row.target_term,
-      detected_use_count:detectedUseCount,sentence_attempt_count:Number(row.sentence_attempt_count)||0,
-      feedback_count:Number(row.feedback_count)||0,
+      detected_use_count:detectedUseCount,sentence_attempt_count:safeCount(row.sentence_attempt_count),
+      feedback_count:safeCount(row.feedback_count),
       latest_dimensions:{meaning_fit:row.latest_meaning_fit,grammar:row.latest_grammar,context_naturalness:row.latest_context_naturalness},
       latest_feedback:row.latest_feedback,last_used_at:row.last_used_at===null?null:isoDate(row.last_used_at),
       status:detectedUseCount>0?"used_in_conversation":"not_yet_detected",
