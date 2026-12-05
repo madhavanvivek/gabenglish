@@ -93,6 +93,7 @@ describe("Gabroo pending message secure storage",()=>{
   failOnSetKey.value=key;
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
+  expect([...store.keys()].some(name=>name.includes(replacement.requestId))).toBe(false);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
  });
 
