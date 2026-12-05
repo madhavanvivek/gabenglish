@@ -34,7 +34,7 @@ describe("createVocabularyPracticePrompt", () => {
     const longTerm = "  word   ".repeat(100);
     const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: longTerm, meaning: "meaning" });
     expect(prompt.length).toBeLessThan(900);
-    expect(prompt).toContain("“" + longTerm.trim().replace(/\\s+/g, " ").slice(0, 160) + "”");
+    expect(prompt).toContain("“" + longTerm.trim().replace(/\s+/g, " ").slice(0, 160) + "”");
     expect(prompt).not.toContain(longTerm);
     expect(prompt).not.toContain("   ");
   });
