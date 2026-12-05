@@ -85,12 +85,17 @@ export function buildVocabularyChallengeHistory(rows:VocabularyChallengeHistoryR
       status:"used_in_conversation"|"not_yet_detected";
     }>;
   }>();
+  const seenWords=new Map<string,Set<string>>();
   for(const row of rows){
     let session=sessions.get(row.conversation_id);
     if(!session){
       session={conversation_id:row.conversation_id,started_at:isoDate(row.started_at),updated_at:isoDate(row.updated_at),words:[]};
       sessions.set(row.conversation_id,session);
+      seenWords.set(row.conversation_id,new Set<string>());
     }
+    const seen=seenWords.get(row.conversation_id)!;
+    if(seen.has(row.vocabulary_item_id))continue;
+    seen.add(row.vocabulary_item_id);
     const detectedUseCount=safeCount(row.detected_use_count);
     session.words.push({
       vocabulary_item_id:row.vocabulary_item_id,source_term:row.source_term,target_term:row.target_term,
