@@ -1,6 +1,7 @@
 import {z} from "zod";
 
-const hasMalayalam=(value:string)=>/[\\u0D00-\\u0D7F]/u.test(value);\nconst seedExerciseSchema=z.object({
+const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
+const seedExerciseSchema=z.object({
  prompt:z.string().trim().min(1),
  answers:z.array(z.string().trim().min(1)).min(1),
  accepted_answers:z.array(z.string().trim().min(1)).optional(),
