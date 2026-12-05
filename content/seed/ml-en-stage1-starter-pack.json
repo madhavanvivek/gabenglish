@@ -157,19 +157,22 @@
         ],
         "vocabulary": [
           {
-            "term": "name",
-            "meaning": "പേര്",
-            "example": "My name is Anu."
+            "en": "name",
+            "ml": "പേര്",
+            "example": "My name is Anu.",
+            "example_ml": "എന്റെ പേര് അനു ആണ്."
           },
           {
-            "term": "from",
-            "meaning": "നിന്ന് / സ്വദേശം",
-            "example": "I am from Kozhikode."
+            "en": "from",
+            "ml": "നിന്ന് / സ്വദേശം",
+            "example": "I am from Kozhikode.",
+            "example_ml": "ഞാൻ കോഴിക്കോട് നിന്നാണ്."
           },
           {
-            "term": "learn",
-            "meaning": "പഠിക്കുക",
-            "example": "I learn English every day."
+            "en": "learn",
+            "ml": "പഠിക്കുക",
+            "example": "I learn English every day.",
+            "example_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു."
           }
         ]
       },
@@ -318,19 +321,22 @@
         ],
         "vocabulary": [
           {
-            "term": "wake up",
-            "meaning": "ഉണരുക",
-            "example": "I wake up at six."
+            "en": "wake up",
+            "ml": "ഉണരുക",
+            "example": "I wake up at six.",
+            "example_ml": "ഞാൻ ആറു മണിക്ക് ഉണരും."
           },
           {
-            "term": "breakfast",
-            "meaning": "പ്രഭാതഭക്ഷണം",
-            "example": "I have breakfast at home."
+            "en": "breakfast",
+            "ml": "പ്രഭാതഭക്ഷണം",
+            "example": "I have breakfast at home.",
+            "example_ml": "ഞാൻ വീട്ടിൽ നിന്ന് പ്രഭാതഭക്ഷണം കഴിക്കുന്നു."
           },
           {
-            "term": "usually",
-            "meaning": "സാധാരണയായി",
-            "example": "I usually walk to work."
+            "en": "usually",
+            "ml": "സാധാരണയായി",
+            "example": "I usually walk to work.",
+            "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
         ]
       },
@@ -479,19 +485,22 @@
         ],
         "vocabulary": [
           {
-            "term": "need",
-            "meaning": "ആവശ്യമുണ്ട്",
-            "example": "I need some water."
+            "en": "need",
+            "ml": "ആവശ്യമുണ്ട്",
+            "example": "I need some water.",
+            "example_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം."
           },
           {
-            "term": "want",
-            "meaning": "വേണം / ആഗ്രഹിക്കുന്നു",
-            "example": "I want a cup of tea."
+            "en": "want",
+            "ml": "വേണം / ആഗ്രഹിക്കുന്നു",
+            "example": "I want a cup of tea.",
+            "example_ml": "എനിക്ക് ഒരു കപ്പ് ചായ വേണം."
           },
           {
-            "term": "help",
-            "meaning": "സഹായം",
-            "example": "I need your help."
+            "en": "help",
+            "ml": "സഹായം",
+            "example": "I need your help.",
+            "example_ml": "എനിക്ക് നിങ്ങളുടെ സഹായം വേണം."
           }
         ]
       },
@@ -634,19 +643,22 @@
         ],
         "vocabulary": [
           {
-            "term": "where",
-            "meaning": "എവിടെ",
-            "example": "Where is the bus stop?"
+            "en": "where",
+            "ml": "എവിടെ",
+            "example": "Where is the bus stop?",
+            "example_ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
           },
           {
-            "term": "when",
-            "meaning": "എപ്പോൾ",
-            "example": "When does the shop open?"
+            "en": "when",
+            "ml": "എപ്പോൾ",
+            "example": "When does the shop open?",
+            "example_ml": "കട എപ്പോഴാണ് തുറക്കുന്നത്?"
           },
           {
-            "term": "why",
-            "meaning": "എന്തുകൊണ്ട്",
-            "example": "Why are you late?"
+            "en": "why",
+            "ml": "എന്തുകൊണ്ട്",
+            "example": "Why are you late?",
+            "example_ml": "നിങ്ങൾ എന്തുകൊണ്ടാണ് വൈകിയത്?"
           }
         ]
       },
@@ -796,19 +808,22 @@
         ],
         "vocabulary": [
           {
-            "term": "please",
-            "meaning": "ദയവായി",
-            "example": "Please open the window."
+            "en": "please",
+            "ml": "ദയവായി",
+            "example": "Please open the window.",
+            "example_ml": "ദയവായി ജനൽ തുറക്കൂ."
           },
           {
-            "term": "could",
-            "meaning": "കഴിയുമോ",
-            "example": "Could you help me?"
+            "en": "could",
+            "ml": "കഴിയുമോ",
+            "example": "Could you help me?",
+            "example_ml": "നിങ്ങൾക്ക് എന്നെ സഹായിക്കാമോ?"
           },
           {
-            "term": "borrow",
-            "meaning": "കടം വാങ്ങുക",
-            "example": "Can I borrow your pen?"
+            "en": "borrow",
+            "ml": "കടം വാങ്ങുക",
+            "example": "Can I borrow your pen?",
+            "example_ml": "നിങ്ങളുടെ പേന എനിക്ക് കടം തരാമോ?"
           }
         ]
       },
@@ -961,19 +976,22 @@
         ],
         "vocabulary": [
           {
-            "term": "hungry",
-            "meaning": "വിശക്കുന്നു",
-            "example": "I am hungry."
+            "en": "hungry",
+            "ml": "വിശക്കുന്നു",
+            "example": "I am hungry.",
+            "example_ml": "എനിക്ക് വിശക്കുന്നു."
           },
           {
-            "term": "menu",
-            "meaning": "ഭക്ഷണപ്പട്ടിക",
-            "example": "Could I see the menu?"
+            "en": "menu",
+            "ml": "ഭക്ഷണപ്പട്ടിക",
+            "example": "Could I see the menu?",
+            "example_ml": "എനിക്ക് മെനു കാണാമോ?"
           },
           {
-            "term": "order",
-            "meaning": "ഓർഡർ ചെയ്യുക",
-            "example": "I would like to order tea."
+            "en": "order",
+            "ml": "ഓർഡർ ചെയ്യുക",
+            "example": "I would like to order tea.",
+            "example_ml": "എനിക്ക് ചായ ഓർഡർ ചെയ്യണം."
           }
         ]
       },
@@ -1116,19 +1134,22 @@
         ],
         "vocabulary": [
           {
-            "term": "price",
-            "meaning": "വില",
-            "example": "What is the price?"
+            "en": "price",
+            "ml": "വില",
+            "example": "What is the price?",
+            "example_ml": "ഇതിന്റെ വില എത്രയാണ്?"
           },
           {
-            "term": "cheap",
-            "meaning": "വില കുറവുള്ള",
-            "example": "This bag is cheap."
+            "en": "cheap",
+            "ml": "വില കുറവുള്ള",
+            "example": "This bag is cheap.",
+            "example_ml": "ഈ ബാഗിന് വില കുറവാണ്."
           },
           {
-            "term": "change",
-            "meaning": "ബാക്കി പണം",
-            "example": "Please give me the change."
+            "en": "change",
+            "ml": "ബാക്കി പണം",
+            "example": "Please give me the change.",
+            "example_ml": "ദയവായി ബാക്കി പണം തരൂ."
           }
         ]
       },
@@ -1268,19 +1289,22 @@
         ],
         "vocabulary": [
           {
-            "term": "straight",
-            "meaning": "നേരെ",
-            "example": "Go straight ahead."
+            "en": "straight",
+            "ml": "നേരെ",
+            "example": "Go straight ahead.",
+            "example_ml": "നേരെ പോകൂ."
           },
           {
-            "term": "turn",
-            "meaning": "തിരിയുക",
-            "example": "Turn left at the signal."
+            "en": "turn",
+            "ml": "തിരിയുക",
+            "example": "Turn left at the signal.",
+            "example_ml": "സിഗ്നലിൽ ഇടത്തോട്ട് തിരിയൂ."
           },
           {
-            "term": "near",
-            "meaning": "അടുത്ത്",
-            "example": "Is the bank near here?"
+            "en": "near",
+            "ml": "അടുത്ത്",
+            "example": "Is the bank near here?",
+            "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
           }
         ]
       },
@@ -1415,19 +1439,22 @@
         ],
         "vocabulary": [
           {
-            "term": "parents",
-            "meaning": "മാതാപിതാക്കൾ",
-            "example": "My parents live in Kannur."
+            "en": "parents",
+            "ml": "മാതാപിതാക്കൾ",
+            "example": "My parents live in Kannur.",
+            "example_ml": "എന്റെ മാതാപിതാക്കൾ കണ്ണൂരിലാണ് താമസിക്കുന്നത്."
           },
           {
-            "term": "sister",
-            "meaning": "സഹോദരി",
-            "example": "My sister is a teacher."
+            "en": "sister",
+            "ml": "സഹോദരി",
+            "example": "My sister is a teacher.",
+            "example_ml": "എന്റെ സഹോദരി ഒരു അധ്യാപികയാണ്."
           },
           {
-            "term": "together",
-            "meaning": "ഒരുമിച്ച്",
-            "example": "We have dinner together."
+            "en": "together",
+            "ml": "ഒരുമിച്ച്",
+            "example": "We have dinner together.",
+            "example_ml": "ഞങ്ങൾ ഒരുമിച്ച് അത്താഴം കഴിക്കുന്നു."
           }
         ]
       },
@@ -1567,19 +1594,22 @@
         ],
         "vocabulary": [
           {
-            "term": "yesterday",
-            "meaning": "ഇന്നലെ",
-            "example": "I visited my friend yesterday."
+            "en": "yesterday",
+            "ml": "ഇന്നലെ",
+            "example": "I visited my friend yesterday.",
+            "example_ml": "ഞാൻ ഇന്നലെ എന്റെ സുഹൃത്തിനെ സന്ദർശിച്ചു."
           },
           {
-            "term": "visited",
-            "meaning": "സന്ദർശിച്ചു",
-            "example": "We visited the museum."
+            "en": "visited",
+            "ml": "സന്ദർശിച്ചു",
+            "example": "We visited the museum.",
+            "example_ml": "ഞങ്ങൾ മ്യൂസിയം സന്ദർശിച്ചു."
           },
           {
-            "term": "bought",
-            "meaning": "വാങ്ങി",
-            "example": "I bought some fruit."
+            "en": "bought",
+            "ml": "വാങ്ങി",
+            "example": "I bought some fruit.",
+            "example_ml": "ഞാൻ കുറച്ച് പഴങ്ങൾ വാങ്ങി."
           }
         ]
       },
@@ -1710,19 +1740,22 @@
         },
         "vocabulary": [
           {
-            "term": "friendly",
-            "meaning": "സൗഹൃദപരമായ",
-            "example": "My neighbour is friendly."
+            "en": "friendly",
+            "ml": "സൗഹൃദപരമായ",
+            "example": "My neighbour is friendly.",
+            "example_ml": "എന്റെ അയൽക്കാരൻ സൗഹൃദപരമാണ്."
           },
           {
-            "term": "comfortable",
-            "meaning": "സുഖകരമായ",
-            "example": "This chair is comfortable."
+            "en": "comfortable",
+            "ml": "സുഖകരമായ",
+            "example": "This chair is comfortable.",
+            "example_ml": "ഈ കസേര സുഖകരമാണ്."
           },
           {
-            "term": "heavy",
-            "meaning": "ഭാരമുള്ള",
-            "example": "The bag is heavy."
+            "en": "heavy",
+            "ml": "ഭാരമുള്ള",
+            "example": "The bag is heavy.",
+            "example_ml": "ബാഗിന് ഭാരമുണ്ട്."
           }
         ]
       },
@@ -1851,19 +1884,22 @@
         },
         "vocabulary": [
           {
-            "term": "sunny",
-            "meaning": "വെയിലുള്ള",
-            "example": "It is sunny today."
+            "en": "sunny",
+            "ml": "വെയിലുള്ള",
+            "example": "It is sunny today.",
+            "example_ml": "ഇന്ന് നല്ല വെയിലാണ്."
           },
           {
-            "term": "cloudy",
-            "meaning": "മേഘാവൃതമായ",
-            "example": "The sky is cloudy."
+            "en": "cloudy",
+            "ml": "മേഘാവൃതമായ",
+            "example": "The sky is cloudy.",
+            "example_ml": "ആകാശം മേഘാവൃതമാണ്."
           },
           {
-            "term": "crowded",
-            "meaning": "തിരക്കുള്ള",
-            "example": "The market is crowded."
+            "en": "crowded",
+            "ml": "തിരക്കുള്ള",
+            "example": "The market is crowded.",
+            "example_ml": "ചന്തയിൽ നല്ല തിരക്കുണ്ട്."
           }
         ]
       },
@@ -1993,19 +2029,22 @@
         },
         "vocabulary": [
           {
-            "term": "tired",
-            "meaning": "ക്ഷീണിതൻ / ക്ഷീണിത",
-            "example": "I am tired after work."
+            "en": "tired",
+            "ml": "ക്ഷീണിതൻ / ക്ഷീണിത",
+            "example": "I am tired after work.",
+            "example_ml": "ജോലി കഴിഞ്ഞ് എനിക്ക് ക്ഷീണമുണ്ട്."
           },
           {
-            "term": "worried",
-            "meaning": "ആശങ്കയുള്ള",
-            "example": "I am worried about the exam."
+            "en": "worried",
+            "ml": "ആശങ്കയുള്ള",
+            "example": "I am worried about the exam.",
+            "example_ml": "പരീക്ഷയെക്കുറിച്ച് എനിക്ക് ആശങ്കയുണ്ട്."
           },
           {
-            "term": "thirsty",
-            "meaning": "ദാഹമുള്ള",
-            "example": "I am thirsty."
+            "en": "thirsty",
+            "ml": "ദാഹമുള്ള",
+            "example": "I am thirsty.",
+            "example_ml": "എനിക്ക് ദാഹിക്കുന്നു."
           }
         ]
       },
@@ -2136,19 +2175,22 @@
         },
         "vocabulary": [
           {
-            "term": "free",
-            "meaning": "ഒഴിവുള്ള",
-            "example": "Are you free this evening?"
+            "en": "free",
+            "ml": "ഒഴിവുള്ള",
+            "example": "Are you free this evening?",
+            "example_ml": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് ഒഴിവുണ്ടോ?"
           },
           {
-            "term": "meet",
-            "meaning": "കണ്ടുമുട്ടുക",
-            "example": "Let us meet tomorrow."
+            "en": "meet",
+            "ml": "കണ്ടുമുട്ടുക",
+            "example": "Let us meet tomorrow.",
+            "example_ml": "നമുക്ക് നാളെ കണ്ടുമുട്ടാം."
           },
           {
-            "term": "invite",
-            "meaning": "ക്ഷണിക്കുക",
-            "example": "I want to invite my friend."
+            "en": "invite",
+            "ml": "ക്ഷണിക്കുക",
+            "example": "I want to invite my friend.",
+            "example_ml": "എന്റെ സുഹൃത്തിനെ ക്ഷണിക്കാൻ ഞാൻ ആഗ്രഹിക്കുന്നു."
           }
         ]
       },
@@ -2277,19 +2319,22 @@
         },
         "vocabulary": [
           {
-            "term": "think",
-            "meaning": "കരുതുക / ചിന്തിക്കുക",
-            "example": "I think this is useful."
+            "en": "think",
+            "ml": "കരുതുക / ചിന്തിക്കുക",
+            "example": "I think this is useful.",
+            "example_ml": "ഇത് ഉപകാരപ്രദമാണെന്ന് ഞാൻ കരുതുന്നു."
           },
           {
-            "term": "because",
-            "meaning": "കാരണം",
-            "example": "I like it because it is simple."
+            "en": "because",
+            "ml": "കാരണം",
+            "example": "I like it because it is simple.",
+            "example_ml": "ഇത് ലളിതമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്."
           },
           {
-            "term": "prefer",
-            "meaning": "കൂടുതൽ ഇഷ്ടപ്പെടുക",
-            "example": "I prefer tea to coffee."
+            "en": "prefer",
+            "ml": "കൂടുതൽ ഇഷ്ടപ്പെടുക",
+            "example": "I prefer tea to coffee.",
+            "example_ml": "കാപ്പിയേക്കാൾ എനിക്ക് ചായയാണ് ഇഷ്ടം."
           }
         ]
       },
@@ -2424,19 +2469,22 @@
         ],
         "vocabulary": [
           {
-            "term": "bus stop",
-            "meaning": "ബസ് സ്റ്റോപ്പ്",
-            "example": "I wait at the bus stop."
+            "en": "bus stop",
+            "ml": "ബസ് സ്റ്റോപ്പ്",
+            "example": "I wait at the bus stop.",
+            "example_ml": "ഞാൻ ബസ് സ്റ്റോപ്പിൽ കാത്തുനിൽക്കുന്നു."
           },
           {
-            "term": "ticket",
-            "meaning": "ടിക്കറ്റ്",
-            "example": "I need a ticket to town."
+            "en": "ticket",
+            "ml": "ടിക്കറ്റ്",
+            "example": "I need a ticket to town.",
+            "example_ml": "എനിക്ക് പട്ടണത്തിലേക്ക് ഒരു ടിക്കറ്റ് വേണം."
           },
           {
-            "term": "traffic",
-            "meaning": "ഗതാഗതക്കുരുക്ക്",
-            "example": "There is heavy traffic today."
+            "en": "traffic",
+            "ml": "ഗതാഗതക്കുരുക്ക്",
+            "example": "There is heavy traffic today.",
+            "example_ml": "ഇന്ന് വലിയ ഗതാഗതക്കുരുക്കുണ്ട്."
           }
         ]
       },
@@ -2569,19 +2617,22 @@
         ],
         "vocabulary": [
           {
-            "term": "meeting",
-            "meaning": "യോഗം",
-            "example": "I have a meeting at ten."
+            "en": "meeting",
+            "ml": "യോഗം",
+            "example": "I have a meeting at ten.",
+            "example_ml": "എനിക്ക് പത്ത് മണിക്ക് ഒരു യോഗമുണ്ട്."
           },
           {
-            "term": "homework",
-            "meaning": "വീട്ടുപാഠം",
-            "example": "I finished my homework."
+            "en": "homework",
+            "ml": "വീട്ടുപാഠം",
+            "example": "I finished my homework.",
+            "example_ml": "ഞാൻ എന്റെ വീട്ടുപാഠം പൂർത്തിയാക്കി."
           },
           {
-            "term": "colleague",
-            "meaning": "സഹപ്രവർത്തകൻ",
-            "example": "My colleague helped me."
+            "en": "colleague",
+            "ml": "സഹപ്രവർത്തകൻ",
+            "example": "My colleague helped me.",
+            "example_ml": "എന്റെ സഹപ്രവർത്തകൻ എന്നെ സഹായിച്ചു."
           }
         ]
       },
@@ -2716,19 +2767,22 @@
         ],
         "vocabulary": [
           {
-            "term": "call",
-            "meaning": "വിളിക്കുക",
-            "example": "I will call you later."
+            "en": "call",
+            "ml": "വിളിക്കുക",
+            "example": "I will call you later.",
+            "example_ml": "ഞാൻ നിങ്ങളെ പിന്നീട് വിളിക്കാം."
           },
           {
-            "term": "message",
-            "meaning": "സന്ദേശം",
-            "example": "I sent you a message."
+            "en": "message",
+            "ml": "സന്ദേശം",
+            "example": "I sent you a message.",
+            "example_ml": "ഞാൻ നിങ്ങൾക്ക് ഒരു സന്ദേശം അയച്ചു."
           },
           {
-            "term": "busy",
-            "meaning": "തിരക്കുള്ള",
-            "example": "I am busy right now."
+            "en": "busy",
+            "ml": "തിരക്കുള്ള",
+            "example": "I am busy right now.",
+            "example_ml": "ഞാൻ ഇപ്പോൾ തിരക്കിലാണ്."
           }
         ]
       },
@@ -2863,19 +2917,22 @@
         ],
         "vocabulary": [
           {
-            "term": "available",
-            "meaning": "ലഭ്യമായ / ഒഴിവുള്ള",
-            "example": "Are you available tomorrow?"
+            "en": "available",
+            "ml": "ലഭ്യമായ / ഒഴിവുള്ള",
+            "example": "Are you available tomorrow?",
+            "example_ml": "നാളെ നിങ്ങൾക്ക് സമയം ലഭ്യമാണോ?"
           },
           {
-            "term": "permission",
-            "meaning": "അനുമതി",
-            "example": "May I have permission to leave?"
+            "en": "permission",
+            "ml": "അനുമതി",
+            "example": "May I have permission to leave?",
+            "example_ml": "എനിക്ക് പോകാൻ അനുമതി ലഭിക്കുമോ?"
           },
           {
-            "term": "possible",
-            "meaning": "സാധ്യമുള്ള",
-            "example": "Is it possible to meet today?"
+            "en": "possible",
+            "ml": "സാധ്യമുള്ള",
+            "example": "Is it possible to meet today?",
+            "example_ml": "ഇന്ന് കണ്ടുമുട്ടാൻ സാധിക്കുമോ?"
           }
         ]
       },
@@ -3010,19 +3067,22 @@
         ],
         "vocabulary": [
           {
-            "term": "sorry",
-            "meaning": "ക്ഷമിക്കണം",
-            "example": "I am sorry I am late."
+            "en": "sorry",
+            "ml": "ക്ഷമിക്കണം",
+            "example": "I am sorry I am late.",
+            "example_ml": "ഞാൻ വൈകിയതിന് ക്ഷമിക്കണം."
           },
           {
-            "term": "repeat",
-            "meaning": "ആവർത്തിക്കുക",
-            "example": "Could you repeat that, please?"
+            "en": "repeat",
+            "ml": "ആവർത്തിക്കുക",
+            "example": "Could you repeat that, please?",
+            "example_ml": "ദയവായി അത് ഒരിക്കൽ കൂടി പറയാമോ?"
           },
           {
-            "term": "understand",
-            "meaning": "മനസ്സിലാക്കുക",
-            "example": "I do not understand this word."
+            "en": "understand",
+            "ml": "മനസ്സിലാക്കുക",
+            "example": "I do not understand this word.",
+            "example_ml": "ഈ വാക്ക് എനിക്ക് മനസ്സിലാകുന്നില്ല."
           }
         ]
       },
