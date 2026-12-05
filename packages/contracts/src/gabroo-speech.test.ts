@@ -8,6 +8,7 @@ import {
  type GabrooAudioPlayback,
  transitionGabrooVoiceSession,
  playGabrooSpeechSegments,
+ splitGabrooSpeechText,
  type GabrooSpeechSegment
 } from "./gabroo-speech.js";
 
@@ -89,5 +90,22 @@ describe("Gabroo sequential speech cancellation",()=>{
   expect(completed).toBe(1);
   expect(speak).toHaveBeenCalledOnce();
   expect(speak).toHaveBeenCalledWith(segments[0],1);
+ });
+});
+
+
+describe("Gabroo mixed-language speech segmentation",()=>{
+ it("preserves Malayalam, English, punctuation, and spaces in playback order",()=>{
+  expect(splitGabrooSpeechText("Hi, നമസ്കാരം! How are you?")).toEqual([
+   {text:"Hi, ",language:"en"},
+   {text:"നമസ്കാരം! ",language:"ml"},
+   {text:"How are you?",language:"en"},
+  ]);
+ });
+ it("keeps leading punctuation attached to the first spoken segment",()=>{
+  expect(splitGabrooSpeechText("—Hello!")).toEqual([{text:"—Hello!",language:"en"}]);
+ });
+ it("returns no empty segments for punctuation-only text",()=>{
+  expect(splitGabrooSpeechText("…!?")).toEqual([]);
  });
 });
