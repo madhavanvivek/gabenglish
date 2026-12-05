@@ -96,13 +96,16 @@ No gate is passed without recorded test evidence. A storyboard/static image is n
 - Binding identity-lock document: present.
 - Existing reference material: exploratory only; no canonical owner-approved avatar source.
 - Reference PNG committed byte-for-byte to repository: pending; binary upload path required.
-- Voice direction: audition brief only; no exact voice approved. Candidate benchmark and explicit owner approval pending.
+- Voice direction: audition brief only; no exact voice approved. Candidate benchmark, Kerala Malayalam reviewer scoring and explicit owner approval remain pending.
+- Server-side speech synthesis adapters: Google Cloud Text-to-Speech native REST adapter (Malayalam + English SSML, explicit Standard/WaveNet voice IDs, speed control, cancellation, bounded response size and request timeout) and an OpenAI-compatible MP3 adapter are implemented. Google TTS is synchronous MP3 synthesis, not streaming.
+- Authenticated speech API: entitlement-gated synthesis and status/usage routes, one-time short-lived playback tickets, private/no-store audio responses, learner interruption cancellation, and India-local daily/monthly character reservations are implemented. Provider configuration remains server-side; no production voice is selected by default.
+- Google voice audition tooling: a guarded CLI creates a blind-coded packet across four configured Malayalam Standard/WaveNet candidates, text and bilingual-SSML modes, and seven identical script sections (56 MP3 samples). It keeps the provider-to-blind-code mapping private and writes samples to a restricted local directory. It requires explicit provider-usage confirmation and a server-side Google API key; no candidate run or approval is claimed here.
 - Production 3D model, rig and animation: not verified as present.
-- Provider-neutral audio-timed viseme/expression/gesture contract and expanded timeline validation tests: added in this delivery branch; CI and renderer integration pending.
-- Provider-neutral live conversation state machine and interruption/recovery tests: added in this delivery branch; full live-session orchestration and speech-alignment integration remain pending.
-- Mobile speech playback lifecycle: connected to the native Expo AV playback callbacks. The app now promotes the playback reducer to `speaking` only after the native player reports the current audio item playing, counts segments only after native completion, and handles interruption/failure/stale callbacks through the same reducer. A live status is exposed to assistive technology. This is playback-state integration, not phoneme alignment or a rendered avatar.
+- Provider-neutral audio-timed viseme/expression/gesture contract and expanded timeline validation tests: added in this delivery branch; renderer integration and physical-device validation remain pending.
+- Provider-neutral live conversation state machine and interruption/recovery tests: added in this delivery branch; full live-session orchestration and production speech-alignment integration remain pending.
+- Mobile speech playback lifecycle: connected to native Expo AV playback callbacks. The playback reducer enters `speaking` only after the native player reports the current audio item playing, counts segments only after native completion, and handles interruption/failure/stale callbacks. A live status is exposed to assistive technology. This is playback-state integration, not a rendered avatar.
 - Conversation-to-renderer bridge and regression tests: added; samples canonical rig controls only while the conversation owns the current speaking audio ID, uses the caller's real playback clock, and returns a neutral mouth during silence, interruption and recovery.
-- Standard male Kerala Malayalam voice audition script and blind scorecard: documented; candidate testing and owner approval pending.
+- Standard male Kerala Malayalam voice audition script, blind scorecard and ready-to-run audition CLI: implemented; actual candidate synthesis, blind evaluation and owner approval pending.
 - Streaming Malayalam voice, precise lip-sync and live interruptible avatar: not verified as implemented.
 - Registration-to-live-Gabroo onboarding: specified; end-to-end implementation and QA pending.
 
