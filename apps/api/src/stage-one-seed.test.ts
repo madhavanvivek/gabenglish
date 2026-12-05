@@ -17,6 +17,8 @@ describe("Stage 1 seed import mapping",()=>{
   const seed=stageOneSeedSchema.parse(raw);
   expect(seed.items).toHaveLength(20);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(60);
+  expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(60);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(20);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
@@ -32,6 +34,9 @@ describe("Stage 1 seed import mapping",()=>{
   const mappedAlternativeContent=mapStageOneSeedItem(firstAlternativePoint!.lesson);
   const exampleBlock=mappedAlternativeContent.blocks.find((block)=>block.type==="examples");
   expect(exampleBlock?.type==="examples"?exampleBlock.items[0]:null).toMatchObject({target:firstAlternativePoint!.point.target_en,alternatives:firstAlternativePoint!.point.accepted_alternatives});
+  const vocabulary=content.blocks.find((block)=>block.type==="vocabulary");
+  expect(vocabulary?.type==="vocabulary"?vocabulary.items:[]).toHaveLength(3);
+  expect(vocabulary?.type==="vocabulary"?vocabulary.items[0]:null).toMatchObject({term:"name",meaning:"പേര്",example:"My name is Anu."});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(3);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
