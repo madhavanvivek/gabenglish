@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {selectGabrooSpeechVoice} from "./gabroo-speech-voices.js";
+import {getMissingGabrooSpeechLanguages,selectGabrooSpeechVoice} from "./gabroo-speech-voices.js";
 
 const voices=[
  {identifier:"en-us",language:"en-US"},
@@ -24,6 +24,11 @@ describe("Gabroo speech voice selection",()=>{
   expect(selectGabrooSpeechVoice([{identifier:"english",language:"en-US"}],"ml")).toBeNull();
   expect(selectGabrooSpeechVoice([{identifier:"malayalam",language:"ml-IN"}],"en")).toBeNull();
   expect(selectGabrooSpeechVoice([],"en")).toBeNull();
+ });
+ it("reports only required languages without an installed matching voice",()=>{
+  expect(getMissingGabrooSpeechLanguages(["ml","en","ml"],voices)).toEqual([]);
+  expect(getMissingGabrooSpeechLanguages(["ml","en"],[{identifier:"english",language:"en-IN"}])).toEqual(["ml"]);
+  expect(getMissingGabrooSpeechLanguages(["en"],[])).toEqual(["en"]);
  });
  it("ignores malformed voice language values",()=>{
   expect(selectGabrooSpeechVoice([
