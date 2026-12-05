@@ -31,8 +31,11 @@ describe("createVocabularyPracticePrompt", () => {
     expect(prompt).toContain("Keep the activity light");
   });
   it("normalizes whitespace and bounds learner-provided text", () => {
-    const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: "  word   ".repeat(100), meaning: "meaning" });
-    expect(prompt.length).toBeLessThan(700);
+    const longTerm = "  word   ".repeat(100);
+    const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: longTerm, meaning: "meaning" });
+    expect(prompt.length).toBeLessThan(900);
+    expect(prompt).toContain("“" + longTerm.trim().replace(/\\s+/g, " ").slice(0, 160) + "”");
+    expect(prompt).not.toContain(longTerm);
     expect(prompt).not.toContain("   ");
   });
 
