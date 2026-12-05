@@ -7,6 +7,14 @@ export type LessonSpeechAdapter={
 
 let playbackSequence=0;
 
+/** Invalidate pending playback and stop any clip when the lesson screen is left. */
+export async function cancelLessonSpeech(adapter:Pick<LessonSpeechAdapter,"stop">):Promise<void>{
+ playbackSequence++;
+ try{await adapter.stop();}catch{
+  // Navigation cleanup must not surface audio-provider stop errors.
+ }
+}
+
 /** Stop the previous phrase and let only the most recently requested clip start. */
 export async function playLessonSpeech(adapter:LessonSpeechAdapter,text:string,options:LessonSpeechOptions):Promise<boolean>{
  const request=++playbackSequence;
