@@ -5,6 +5,15 @@ export type LessonSpeechAdapter={
  speak:(text:string,options:LessonSpeechOptions)=>void;
 };
 
+export type LessonSpeechLocales={sourceLanguage:string;targetLanguage:string};
+
+/** Resolve lesson speech voices from the learner's language direction. */
+export function getLessonSpeechLocales(direction:"ml_to_en"|"en_to_ml"):LessonSpeechLocales{
+ return direction==="ml_to_en"
+  ?{sourceLanguage:"ml-IN",targetLanguage:"en-IN"}
+  :{sourceLanguage:"en-IN",targetLanguage:"ml-IN"};
+}
+
 let playbackSequence=0;
 
 /** Invalidate pending playback and stop any clip when the lesson screen is left. */
