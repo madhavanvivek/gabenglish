@@ -44,6 +44,18 @@ describe("buildVocabularyChallengeInsight",()=>{
     expect(insight?.recurring_focus).toEqual([]);
   });
 
+  it("counts distinct role-plays rather than duplicate rows from one conversation",()=>{
+    const notDetected={vocabulary_item_id:"word-4",source_term:"സമയം",target_term:"time",sentence_attempt_count:0,status:"not_yet_detected" as const,latest_dimensions:{meaning_fit:null,grammar:null,context_naturalness:null}};
+    const repeated={...session("conversation-1"),words:[notDetected,{...notDetected}]};
+    const insight=buildVocabularyChallengeInsight([
+      repeated,
+      {...repeated},
+      {...session("conversation-2"),words:[notDetected]},
+    ]);
+    expect(insight?.session_count).toBe(2);
+    expect(insight?.words_to_revisit).toMatchObject([{vocabulary_item_id:"word-4",not_detected_sessions:2}]);
+  });
+
   it("returns null when no challenge history exists",()=>{
     expect(buildVocabularyChallengeInsight([])).toBeNull();
   });

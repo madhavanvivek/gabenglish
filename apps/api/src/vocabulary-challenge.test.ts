@@ -32,6 +32,24 @@ describe("buildVocabularyChallengeReport",()=>{
     expect(report.interpretation).toContain("not proof");
   });
 
+  it("clamps negative and non-finite counters to safe non-negative integers",()=>{
+    const report=buildVocabularyChallengeReport("conversation-safe-counts",[
+      row({
+        detected_use_count:-3,
+        mention_count:Number.POSITIVE_INFINITY,
+        sentence_attempt_count:Number.NaN,
+        feedback_count:-1,
+      }),
+    ]);
+    expect(report.words[0]).toMatchObject({
+      detected_use_count:0,
+      mention_count:0,
+      sentence_attempt_count:0,
+      feedback_count:0,
+      status:"not_yet_detected",
+    });
+  });
+
   it("normalizes database numeric counts and date values",()=>{
     const report=buildVocabularyChallengeReport("conversation-3",[
       row({detected_use_count:"3" as unknown as number,last_used_at:new Date("2026-12-04T10:00:00.000Z")}),
@@ -65,6 +83,32 @@ describe("buildVocabularyChallengeHistory",()=>{
     expect(history[0].words[1].latest_feedback).toBeNull();
     expect(history[0].interpretation).toContain("not proof");
     expect(history[1].started_at).toBe("2026-12-02T09:00:00.000Z");
+  });
+  it("counts a selected word only once when duplicate history rows appear",()=>{
+    const duplicate=historyRow();
+    const history=buildVocabularyChallengeHistory([
+      duplicate,
+      {...duplicate,detected_use_count:99,sentence_attempt_count:99},
+    ]);
+    expect(history[0].selected_word_count).toBe(1);
+    expect(history[0].words).toHaveLength(1);
+    expect(history[0].words[0].detected_use_count).toBe(2);
+  });
+  it("normalizes malformed history counters without negative activity",()=>{
+    const history=buildVocabularyChallengeHistory([
+      historyRow({
+        detected_use_count:-2,
+        sentence_attempt_count:Number.POSITIVE_INFINITY,
+        feedback_count:Number.NaN,
+      }),
+    ]);
+    expect(history[0].words[0]).toMatchObject({
+      detected_use_count:0,
+      sentence_attempt_count:0,
+      feedback_count:0,
+      status:"not_yet_detected",
+    });
+    expect(history[0].used_word_count).toBe(0);
   });
   it("returns an empty history for learners without challenges",()=>{
     expect(buildVocabularyChallengeHistory([])).toEqual([]);

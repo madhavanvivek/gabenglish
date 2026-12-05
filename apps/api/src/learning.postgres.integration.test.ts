@@ -167,6 +167,45 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   finally{await adminPool.end();}
  },30000);
 
+ it("hides Malayalam-to-English lessons until their published version has educator approval",async()=>{
+  const visible=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(visible.statusCode).toBe(200);
+  const visibleCourse=visible.json().courses.find((course:{id:string})=>course.id===ids.course);
+  expect(visibleCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(true);
+   const freshLesson=visibleCourse.modules.flatMap((module:{lessons:Array<{id:string;progress?:unknown}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
+   expect(freshLesson.progress).toBeNull();
+   await pool.query("INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at) VALUES($1,$2,$3,$4,'ml_to_en','in_progress',40,now())",[ids.user,ids.course,ids.lesson,ids.version]);
+   const progressCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+   const progressLesson=progressCatalog.json().courses.find((course:{id:string})=>course.id===ids.course).modules.flatMap((module:{lessons:Array<{id:string;progress?:{status:string;progress_percent:number}|null}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
+   expect(progressLesson.progress).toEqual({status:"in_progress",progress_percent:40});
+   await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
+  const hiddenCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(hiddenCatalog.statusCode).toBe(200);
+  const hiddenCourse=hiddenCatalog.json().courses.find((course:{id:string})=>course.id===ids.course);
+  expect(hiddenCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(false);
+
+  const hiddenDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(hiddenDetail.statusCode).toBe(404);
+  expect(hiddenDetail.json().error.code).toBe("LESSON_NOT_FOUND");
+
+  const hiddenAttempt=await app.inject({
+   method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/exercises/greeting/attempts",headers,
+   payload:{response:"Hello"}
+  });
+  expect(hiddenAttempt.statusCode).toBe(404);
+  expect(hiddenAttempt.json().error.code).toBe("LESSON_NOT_FOUND");
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='rejected' WHERE id=$1",[ids.version]);
+  const rejectedDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(rejectedDetail.statusCode).toBe(404);
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by='integration-test',educator_reviewed_at=now() WHERE id=$1",[ids.version]);
+  const restoredDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(restoredDetail.statusCode).toBe(200);
+  expect(restoredDetail.json().lesson.id).toBe(ids.lesson);
+ });
  it("sends only approved learner-safe lesson projections to Gabroo and isolates lesson titles from instructions",async()=>{
   // Keep the ordinary lesson out of this focused provider-boundary fixture.
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.lesson]);
@@ -356,6 +395,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   ]));
  });
  it("enforces exercise order and persists completion against the exact published version",async()=>{
+  await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(lesson.statusCode).toBe(200);
