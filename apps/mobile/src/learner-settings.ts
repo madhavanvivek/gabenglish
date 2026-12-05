@@ -77,3 +77,15 @@ export function filterVocabularyItems<T extends SearchableVocabularyItem>(
     return terms.every((term) => searchableText.includes(term));
   });
 }
+
+/** Pick installed device voices by locale, accepting both short and regional Malayalam tags. */
+export function selectGabrooDeviceVoices<T extends {language:string;identifier:string}>(voices:T[]):{malayalam:T|null;english:T|null}{
+  const normalized=voices.map(voice=>({voice,locale:voice.language.trim().toLowerCase().replace(/_/g,"-")}));
+  const malayalam=normalized
+    .filter(voice=>voice.locale==="ml-in"||voice.locale==="ml"||voice.locale.startsWith("ml-"))
+    .sort((left,right)=>Number(right.locale==="ml-in")-Number(left.locale==="ml-in"))[0]?.voice??null;
+  const english=normalized
+    .filter(voice=>voice.locale==="en-in"||voice.locale==="en"||voice.locale.startsWith("en-"))
+    .sort((left,right)=>Number(right.locale==="en-in")-Number(left.locale==="en-in"))[0]?.voice??null;
+  return {malayalam,english};
+}
