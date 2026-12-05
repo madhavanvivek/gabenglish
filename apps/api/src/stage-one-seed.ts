@@ -46,6 +46,47 @@ export const stageOneSeedSchema=z.object({
  version:z.string().min(1),
  correction_policy:z.record(z.string(),z.unknown()),
  items:z.array(seedItemSchema).min(1)
+}).superRefine((seed,ctx)=>{
+ const indexById=new Map<string,number>();
+ seed.items.forEach((item,index)=>{
+  const first=indexById.get(item.id);
+  if(first!==undefined){
+   ctx.addIssue({code:z.ZodIssueCode.custom,path:["items",index,"id"],message:`duplicate lesson id: ${item.id}`});
+  }else indexById.set(item.id,index);
+ });
+ const edges=new Map<string,string[]>();
+ seed.items.forEach((item,index)=>{
+  const seen=new Set<string>();
+  for(const prerequisite of item.prerequisites){
+   if(seen.has(prerequisite)){
+    ctx.addIssue({code:z.ZodIssueCode.custom,path:["items",index,"prerequisites"],message:`duplicate prerequisite: ${prerequisite}`});
+    continue;
+   }
+   seen.add(prerequisite);
+   if(!indexById.has(prerequisite)){
+    ctx.addIssue({code:z.ZodIssueCode.custom,path:["items",index,"prerequisites"],message:`unknown prerequisite: ${prerequisite}`});
+    continue;
+   }
+   if(prerequisite===item.id){
+    ctx.addIssue({code:z.ZodIssueCode.custom,path:["items",index,"prerequisites"],message:"a lesson cannot require itself"});
+    continue;
+   }
+  }
+  edges.set(item.id,item.prerequisites.filter(id=>indexById.has(id)&&id!==item.id));
+ });
+ const state=new Map<string,0|1|2>();
+ const visit=(id:string)=>{
+  state.set(id,1);
+  for(const prerequisite of edges.get(id)??[]){
+   const nextState=state.get(prerequisite)??0;
+   if(nextState===1){
+    const index=indexById.get(id);
+    if(index!==undefined)ctx.addIssue({code:z.ZodIssueCode.custom,path:["items",index,"prerequisites"],message:`prerequisite cycle detected through ${prerequisite}`});
+   }else if(nextState===0)visit(prerequisite);
+  }
+  state.set(id,2);
+ };
+ for(const item of seed.items)if((state.get(item.id)??0)===0)visit(item.id);
 });
 export type StageOneSeed=z.infer<typeof stageOneSeedSchema>;
 export type StageOneSeedItem=z.infer<typeof seedItemSchema>;
