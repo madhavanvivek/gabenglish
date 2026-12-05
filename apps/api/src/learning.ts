@@ -592,8 +592,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const params=request.params as {id?:string;exerciseId?:string};
   const id=params.id??"",exerciseId=params.exerciseId??"";
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This exercise link is invalid.");
-  const lesson=await pool.query<{version_id:string;learning_direction:Direction;content:unknown}>(
-   `SELECT lv.id AS version_id,c.learning_direction,lv.content
+  const lesson=await pool.query<{course_id:string;version_id:string;learning_direction:Direction;content:unknown}>(
+   `SELECT c.id AS course_id,lv.id AS version_id,c.learning_direction,lv.content
     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
