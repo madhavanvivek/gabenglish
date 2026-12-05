@@ -15,7 +15,7 @@ describe("Stage 1 seed import mapping",()=>{
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  expect(seed.items).toHaveLength(29);
+  expect(seed.items).toHaveLength(30);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(90);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(90);
