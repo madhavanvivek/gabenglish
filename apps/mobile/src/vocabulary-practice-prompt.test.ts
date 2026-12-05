@@ -126,6 +126,24 @@ describe("createVocabularyConversationChallengePrompt", () => {
     expect(prompt).toContain("not proof of correct use or mastery");
   });
 
+
+  it("bounds prior challenge counters and discards invalid vocabulary rows", () => {
+    const prompt = createVocabularyConversationChallengePrompt({
+      direction: "ml_to_en",
+      words: [
+        { term: "hello", meaning: "greeting", priorChallengeCount: 1000, priorChallengeUsageCount: 1200 },
+        { term: "   ", meaning: "blank term should be omitted" },
+        { term: "thanks", meaning: "നന്ദി", priorChallengeCount: Number.NaN, priorChallengeUsageCount: Number.POSITIVE_INFINITY },
+      ],
+    });
+    expect(prompt).toContain("selected for 50 earlier role-play challenge(s), with 50 detected occurrence(s)");
+    expect(prompt).toContain("hello = greeting");
+    expect(prompt).toContain("thanks = നന്ദി");
+    expect(prompt).not.toContain("blank term should be omitted");
+    expect(prompt).not.toContain("Infinity");
+    expect(prompt).not.toContain("NaN");
+  });
+
   it("sanitizes and bounds saved word context and ignores unknown feedback dimensions", () => {
     const prompt = createVocabularyConversationChallengePrompt({
       direction: "en_to_ml",
