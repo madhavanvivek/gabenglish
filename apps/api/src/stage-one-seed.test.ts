@@ -41,6 +41,21 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
  });
+ it("rejects missing or non-bilingual Stage 1 teaching points at import schema level",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const missing=structuredClone(raw);
+  delete missing.items[0].body.teaching_points;
+  expect(stageOneSeedSchema.safeParse(missing).success).toBe(false);
+  const untranslated=structuredClone(raw);
+  untranslated.items[0].body.teaching_points[0].prompt_ml="Please say your name.";
+  expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
+  const noMalayalamNote=structuredClone(raw);
+  noMalayalamNote.items[0].body.teaching_points[0].note_ml="Use this sentence pattern.";
+  expect(stageOneSeedSchema.safeParse(noMalayalamNote).success).toBe(false);
+  const noEnglishTarget=structuredClone(raw);
+  noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
+  expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
+ });
  it("rejects incomplete editorial records and invalid evidence domains",()=>{
   const invalid={schema_version:"1.0",locale:"ml-IN",language_pair:["ml","en"],content_id:"x",version:"0.1.0",correction_policy:{},items:[{id:"lesson",version:"0.1.0",type:"lesson",title:"Lesson",summary:"Summary",locale:"ml-IN",language_pair:["ml","en"],stage:1,difficulty:"beginner",learning_objectives:["Speak"],prerequisites:[],body:{explanation_ml:"മലയാളം",explanation_en:"English",examples:[{en:"Hello",ml:"നമസ്കാരം"}],guided_practice:[{prompt:"വാ",answers:["Come."],stage_one_domain:"listening_comprehension"}],speaking_prompt:"Speak",speaking_sentence_frame:"I am ...",quick_check:{prompt:"ചോദ്യം",reference_answer:"Answer"}},editorial:{review_status:"pending",reviewer_roles:["educator"]},status:"draft"}]};
   expect(stageOneSeedSchema.safeParse(invalid).success).toBe(false);
