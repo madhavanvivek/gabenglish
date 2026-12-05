@@ -246,6 +246,15 @@ describe("Gabroo teaching policy",()=>{
    expect(guidance).toContain("never frame silence or a short answer as failure");
   }
  });
+ it("respects a learner request to stop, pause, skip or change topic without pressure",()=>{
+  const modes=["free_flow","topic_practice","role_play","confidence_practice"] as const;
+  for(const mode of modes){
+   const guidance=buildGabrooTeachingPolicy({mode,supportLanguage:"ml"}).responseGuidance.join(" ");
+   expect(guidance).toContain("Respect learner control immediately");
+   expect(guidance).toContain("Do not repeat the declined prompt");
+   expect(guidance).toContain("unless they ask to return to it");
+  }
+ });
  it("adapts follow-up difficulty without treating response length as a proficiency score",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   const guidance=policy.responseGuidance.join(" ");
