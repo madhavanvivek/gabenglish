@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4265,6 +4265,175 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 public-transport question lesson. Verify Malayalam naturalness, future question form, distinction between delayed/late and spoken pronunciation; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-delivery",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about an order delivery",
+      "summary": "Ask where an order is and when it will arrive.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "online-orders",
+        "delivery",
+        "asking-questions",
+        "everyday-communication"
+      ],
+      "learning_objectives": [
+        "Ask where an order is, ask when it will arrive and explain that you are still waiting."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.shopping-and-prices",
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask a seller or delivery support person for a simple update about an order.",
+        "explanation_en": "Use Where is my order? to ask for an update. Ask When will it arrive? to ask about the delivery time. Say I am still waiting for my order to explain that it has not arrived.",
+        "explanation_ml": "ഓർഡറിന്റെ വിവരം ചോദിക്കാൻ Where is my order? ഉപയോഗിക്കാം. അത് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കാൻ When will it arrive? എന്ന് ചോദിക്കാം. ഓർഡർ ഇതുവരെ കിട്ടിയിട്ടില്ലെന്ന് പറയാൻ I am still waiting for my order ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "Where is my order?",
+            "ml": "എന്റെ ഓർഡർ എവിടെയാണ്?"
+          },
+          {
+            "en": "When will it arrive?",
+            "ml": "അത് എപ്പോൾ എത്തും?"
+          },
+          {
+            "en": "I am still waiting for my order.",
+            "ml": "ഞാൻ ഇപ്പോഴും എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്?",
+            "answers": [
+              "Where is my order?"
+            ],
+            "accepted_answers": [
+              "Where is my order?",
+              "Can you tell me where my order is?"
+            ],
+            "hint": "ഒരു വസ്തുവിന്റെ സ്ഥാനം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! നിങ്ങളുടെ ഓർഡറിന്റെ വിവരം ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "അത് എപ്പോൾ എത്തും?",
+            "answers": [
+              "When will it arrive?"
+            ],
+            "accepted_answers": [
+              "When will it arrive?",
+              "When is it coming?"
+            ],
+            "hint": "എത്തുന്ന സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! എത്തുന്ന സമയം ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ ഇപ്പോഴും എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്.",
+            "answers": [
+              "I am still waiting for my order."
+            ],
+            "accepted_answers": [
+              "I am still waiting for my order.",
+              "I am waiting for my order."
+            ],
+            "hint": "കാത്തിരിക്കുകയാണ് എന്ന് പറയാൻ I am waiting for ... ഉപയോഗിക്കുക.",
+            "feedback": "വളരെ നന്നായി! ഓർഡർ കിട്ടാനായി കാത്തിരിക്കുകയാണെന്ന് പറഞ്ഞു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine you are chatting with a shop's customer-support team because your order has not arrived. Ask where it is, ask when it will arrive and explain that you are still waiting.",
+        "speaking_sentence_frame": "Where is my order? When will it arrive? I am still waiting for ___.",
+        "speaking_completion_evidence": [
+          "asks_for_order_status",
+          "asks_expected_delivery_time",
+          "explains_order_is_still_awaited"
+        ],
+        "quick_check": {
+          "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും?",
+          "reference_answer": "Where is my order? When will it arrive?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എന്റെ ഓർഡർ എവിടെയാണ്?",
+            "target_en": "Where is my order?",
+            "accepted_alternatives": [
+              "Can you tell me where my order is?"
+            ],
+            "note_ml": "ഒരു സാധനത്തിന്റെ സ്ഥാനം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "അത് എപ്പോൾ എത്തും?",
+            "target_en": "When will it arrive?",
+            "accepted_alternatives": [
+              "When is it coming?"
+            ],
+            "note_ml": "ഭാവിയിൽ എത്തുന്ന സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഇപ്പോഴും എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്.",
+            "target_en": "I am still waiting for my order.",
+            "accepted_alternatives": [
+              "I am waiting for my order."
+            ],
+            "note_ml": "കാത്തിരിക്കുന്നു എന്ന് പറയാൻ I am waiting for ... ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "order",
+            "ml": "ഓർഡർ",
+            "example": "Where is my order?",
+            "example_ml": "എന്റെ ഓർഡർ എവിടെയാണ്?"
+          },
+          {
+            "en": "arrive",
+            "ml": "എത്തുക",
+            "example": "When will it arrive?",
+            "example_ml": "അത് എപ്പോൾ എത്തും?"
+          },
+          {
+            "en": "waiting",
+            "ml": "കാത്തിരിക്കുന്നു",
+            "example": "I am waiting for my order.",
+            "example_ml": "ഞാൻ എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്."
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "Can you tell me where my order is?",
+        "When is it coming?",
+        "I am waiting for my order."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 order-delivery conversation draft. Verify Kerala Malayalam register, question word order, natural customer-support phrasing and audio pronunciation before approval; educator review required."
       },
       "status": "draft"
     }
