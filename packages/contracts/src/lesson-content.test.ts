@@ -6,10 +6,12 @@ describe("learner-safe lesson content",()=>{
   const content={schema_version:1,blocks:[
    {type:"text",heading:"Today",body:"Introduce yourself."},
    {type:"vocabulary",items:[{term:"hello",meaning:"നമസ്കാരം"}]},
-   {type:"examples",items:[{target:"My name is Anu.",support:"എന്റെ പേര് അനു എന്നാണ്."}]},
+   {type:"examples",items:[{target:"My name is Anu.",support:"എന്റെ പേര് അനു എന്നാണ്.",alternatives:["I'm Anu."]}]},
    {type:"exercise",id:"greeting-choice",instruction:"Choose a greeting.",prompt:"You meet someone in the morning.",response_type:"single_choice",options:[{id:"a",label:"Good morning"},{id:"b",label:"Good night"}]}
   ]};
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
+  const examples=projectLearnerLessonContent(content)?.blocks.find(block=>block.type==="examples");
+  expect(examples).toMatchObject({items:[{target:"My name is Anu.",alternatives:["I'm Anu."]}]});
  });
  it("rejects malformed or unsupported content blocks",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{type:"video",url:"https://example.com"}]}).success).toBe(false);
