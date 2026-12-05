@@ -5,6 +5,7 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { containsMalayalamScript, validateVocabularyEntry } from "./curriculum-validation.mjs";
 
 const root = process.cwd();
 const seedDirectory = join(root, "content", "seed");
@@ -86,25 +87,9 @@ for (const file of files) {
       ...(Array.isArray(lesson.body?.useful_verbs) ? lesson.body.useful_verbs : []),
     ];
     for (const [wordIndex, word] of vocabularyEntries.entries()) {
-      const wordLabel = `${lesson.id || label} vocabulary[${wordIndex}]`;
-      // Accept the Stage 1 seed's learner-facing term/meaning/example shape
-      // as well as the legacy en/ml/example/example_ml interchange shape.
-      if (typeof word.term === "string" || typeof word.meaning === "string") {
-        if (typeof word.term !== "string" || !/[A-Za-z]/u.test(word.term)) {
-          errors.push(`${wordLabel}: term must contain English text`);
-        }
-        if (typeof word.meaning !== "string" || !/[\\u0D00-\\u0D7F]/u.test(word.meaning)) {
-          errors.push(`${wordLabel}: meaning must contain Malayalam-script text`);
-        }
-        if (typeof word.example !== "string" || !/[A-Za-z]/u.test(word.example)) {
-          errors.push(`${wordLabel}: example must contain English text`);
-        }
-      } else {
-        for (const key of ["en", "ml", "example", "example_ml"]) {
-          if (typeof word[key] !== "string" || !word[key].trim()) {
-            errors.push(`${wordLabel}: missing bilingual field ${key}`);
-          }
-        }
+      const wordLabel = (lesson.id || label) + " vocabulary[" + wordIndex + "]";
+      for (const message of validateVocabularyEntry(word)) {
+        errors.push(wordLabel + ": " + message);
       }
     }
     const exercises = lesson.body?.guided_practice;
@@ -128,18 +113,17 @@ for (const file of files) {
     // Enforce the learner-facing completeness contract for the dedicated
     // Malayalam-to-English Stage 1 pack, without constraining other seed packs.
     if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1) {
-      const hasMalayalam = (value) => typeof value === "string" && /[\u0D00-\u0D7F]/u.test(value);
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
         errors.push(label + ": Stage 1 requires at least three bilingual examples");
       } else {
         for (const [exampleIndex, example] of stageOneExamples.entries()) {
-          if (typeof example?.en !== "string" || !example.en.trim() || !hasMalayalam(example?.ml)) {
+          if (typeof example?.en !== "string" || !example.en.trim() || !containsMalayalamScript(example?.ml)) {
             errors.push(label + " examples[" + exampleIndex + "]: English and Malayalam example text are required");
           }
         }
       }
-      if (!hasMalayalam(lesson.body?.explanation_ml)) {
+      if (!containsMalayalamScript(lesson.body?.explanation_ml)) {
         errors.push(label + ": Stage 1 requires a Malayalam-script explanation");
       }
       if (!Array.isArray(exercises) || exercises.length < 3) {
@@ -147,7 +131,7 @@ for (const file of files) {
       } else {
         for (const [exerciseIndex, exercise] of exercises.entries()) {
           const prompt = exercise?.prompt ?? exercise?.prompt_en;
-          if (!hasMalayalam(prompt)) {
+          if (!containsMalayalamScript(prompt)) {
             errors.push(label + " guided_practice[" + exerciseIndex + "]: prompt must include Malayalam-script learner input");
           }
         }
@@ -158,13 +142,13 @@ for (const file of files) {
       } else {
         for (const [pointIndex, point] of teachingPoints.entries()) {
           const pointLabel = label + " teaching_points[" + pointIndex + "]";
-          if (!hasMalayalam(point?.prompt_ml)) {
+          if (!containsMalayalamScript(point?.prompt_ml)) {
             errors.push(pointLabel + ": prompt_ml must contain Malayalam-script text");
           }
           if (typeof point?.target_en !== "string" || !point.target_en.trim()) {
             errors.push(pointLabel + ": target_en must contain English teaching text");
           }
-          if (!hasMalayalam(point?.note_ml)) {
+          if (!containsMalayalamScript(point?.note_ml)) {
             errors.push(pointLabel + ": note_ml must contain a Malayalam-script teaching note");
           }
           if (point?.accepted_alternatives !== undefined
