@@ -89,6 +89,68 @@ describe("Gabroo chat-completions provider",()=>{
   expect(body.messages[1].content).toBe("turn-5");
   expect(body.messages[20].content).toHaveLength(12000);
  });
+ it("requests and extracts structured feedback only for eligible sentence-context vocabulary",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({
+    reply:"Good attempt! Try the corrected sentence.",
+    vocabulary_evaluations:[{
+     vocabulary_item_id:"11111111-1111-4111-8111-111111111111",
+     meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
+     feedback:"The meaning fits; use the correct verb form."
+    }]
+   })}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
+   history:[{role:"user",content:"I feel happiness when I help my family every day."}],
+   signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}]
+  });
+  expect(body.response_format).toEqual({type:"json_object"});
+  expect(body.messages[0].content).toContain("Structured vocabulary feedback output contract");
+  expect(body.messages[0].content).toContain("Eligible vocabulary targets");
+  expect(result.content).toBe("Good attempt! Try the corrected sentence.");
+  expect(result.vocabularyEvaluations).toEqual([{
+   vocabulary_item_id:"11111111-1111-4111-8111-111111111111",
+   meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
+   feedback:"The meaning fits; use the correct verb form."
+  }]);
+ });
+ it("retries without JSON response mode when the provider rejects that optional feature",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const requestBodies:any[]=[];
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   const body=JSON.parse(String(init?.body));requestBodies.push(body);
+   if(requestBodies.length===1)return new Response("unsupported response_format",{status:400});
+   return new Response(JSON.stringify({choices:[{message:{content:"Good effort. Try another example."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],
+   signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}]
+  });
+  expect(requestBodies).toHaveLength(2);
+  expect(requestBodies[0].response_format).toEqual({type:"json_object"});
+  expect(requestBodies[1].response_format).toBeUndefined();
+  expect(result.content).toBe("Good effort. Try another example.");
+  expect(result.vocabularyEvaluations).toBeUndefined();
+ });
+
+ it("keeps a conversational reply when the provider ignores structured JSON mode",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Nice try! Let's practise once more."}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],
+   signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}]
+  });
+  expect(result.content).toBe("Nice try! Let's practise once more.");
+  expect(result.vocabularyEvaluations).toBeUndefined();
+ });
+
  it("uses Malayalam-script target guidance for English-to-Malayalam learners",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let requestBody: any;

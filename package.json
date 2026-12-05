@@ -12,6 +12,7 @@
     "dev:mobile:android": "pnpm --filter @gabenglish/mobile exec expo run:android",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "validate:curriculum": "node scripts/validate-curriculum.mjs"
   }
 }

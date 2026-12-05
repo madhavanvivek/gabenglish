@@ -12,6 +12,10 @@
 
 Migration `0026_stage_one_assessment_evidence.sql` adds learner-owned Stage 1 checkpoint records and domain evidence references for Malayalam-to-English learners. It stores learner confidence confirmation and a short optional reflection, stable sample IDs, source/session references, response mode, educator review status, integer rubric score and reviewer audit fields. It does not store raw audio or infer listening/speaking ability from transcripts. Evidence linked to a Gabroo speaking session is checked against the assessment owner's learner ID. Scores and reviewer metadata must be present together only after an educator review; pending evidence has no score. No progression or stage-advancement field is stored. This migration is schema foundation only: learner-facing API routes and educator review workflows are not yet implemented. Apply through the checksum-verified migration runner in a controlled environment; it has not been applied to production.
 
+## Vocabulary contextual feedback — migration 0035
+
+Migration `0035_learner_vocabulary_feedback.sql` stores structured Gabroo-generated meaning-fit, grammar, and context/naturalness feedback linked to a saved vocabulary item and the exact learner/assistant conversation messages. It is a coaching record only: model output is schema-validated and linked to a server-detected sentence-context attempt, but it is not independently verified assessment and must not update mastery, proficiency, or spaced repetition. The migration is additive and must be applied through the checksum-verified migration runner after review and CI validation; it has not been applied to production.
+
 ## Requirements
 - PostgreSQL 15 or later.
 - `pgcrypto` extension permission for UUID generation.
@@ -40,3 +44,19 @@ The migrations are executed against an ephemeral PostgreSQL 16 service in GitHub
 ## Verified subscription entitlement ledger — migration 0008
 
 Migration `0008_verified_subscription_entitlements.sql` restricts the initial commercial model to Monthly (30 days) and Yearly (360 days), INR, and adds the verified-payment entitlement ledger and active-entitlement read view. It does not seed plans, prices, transactions or entitlements and does not integrate a payment provider. Entitlement rows must only be created by a future server-side payment verification flow after signed-event and server-to-server verification. Do not expose paid features until server-side entitlement gates are implemented and tested.
+
+
+## Stage 1 educator decisions and reassessment — migrations 0028–0029
+
+Migration `0028_stage_one_final_decisions.sql` records a separately authorised final educator decision, explanation, reviewer identity and timestamp. A completion decision is constrained by the API evaluator and does not automatically unlock Stage 2.
+
+Migration `0029_stage_one_reassessment_links.sql` links one new practice checkpoint to the prior Stage 1 decision that requested more practice. The unique partial index prevents more than one reassessment child per prior decision. The link cascades with learner checkpoint deletion. The API returns targeted lesson IDs and practice guidance based on reviewed domain evidence; learners must submit new evidence for another educator review.
+
+Neither migration has been applied to production. Apply through the normal reviewed migration release process after validating against a disposable PostgreSQL database and the complete CI suite.
+
+
+## Gabroo multi-word vocabulary challenges — migration 0037
+
+Migration `0037_learner_vocabulary_challenge_items.sql` records the two or three saved vocabulary items selected for a Gabroo conversation. It links the conversation, learner and vocabulary item, and cascades when any parent record is deleted. The challenge report is derived from the existing conversation-scoped vocabulary usage and contextual-feedback events; this table stores only the selected-word association, not duplicate practice or assessment events.
+
+The API verifies conversation ownership, active vocabulary ownership and learning direction before registering a challenge. Challenge reports are scoped to the authenticated learner and conversation. The migration has not been applied to production; deploy it through the reviewed migration process before enabling the corresponding API release.

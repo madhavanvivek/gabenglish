@@ -146,6 +146,7 @@ export async function recognizeGabrooAudio(input:{
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
  language:GabrooRecognitionLanguage;
  consentGranted:true;
+ conversationId?:string;
  signal?:AbortSignal;
 }):Promise<GabrooRecognitionResponse>{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
@@ -159,7 +160,8 @@ export async function recognizeGabrooAudio(input:{
     "content-type":input.mimeType,
     accept:"application/json",
     "x-gabroo-consent":"true",
-    "x-gabroo-language":input.language
+    "x-gabroo-language":input.language,
+    ...(input.conversationId?{"x-gabroo-conversation-id":input.conversationId}:{})
    }
   });
   const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
@@ -217,6 +219,40 @@ export async function getGabrooRecognitionStatus(){
 }
 
 
+export type StageOneLearnerFeedback={
+ assessment:null|{status:"submitted"|"under_educator_review"|"reviewed";submitted_at:string|null;learner_reflection:string|null;final_decision:"stage_1_completed"|"more_practice_required"|"deferred"|null;final_decision_note:string|null;final_decided_at:string|null};
+ feedback:Array<{domain:"functional_vocabulary"|"grammar_and_patterns"|"listening_comprehension"|"sentence_construction"|"guided_conversation";review_status:"approved"|"needs_revision"|"rejected";rubric_score:number;educator_feedback:string|null;reviewed_at:string}>;
+ pending_evidence_count:number;
+};
+export async function getStageOneLearnerFeedback(){
+ return await authorized("/api/v1/stage-one/assessments/feedback","GET") as StageOneLearnerFeedback;
+}
+export type LatestStageOneCheckpoint={
+ assessment:null|{id:string;status:"in_progress"|"submitted"|"under_educator_review"|"reviewed"|"closed";reassessment_of_assessment_id:string|null;created_at:string;updated_at:string};
+ evidence:Array<{id:string;domain:"functional_vocabulary"|"grammar_and_patterns"|"listening_comprehension"|"sentence_construction"|"guided_conversation";review_status:"pending"|"approved"|"needs_revision"|"rejected";created_at:string}>;
+ progression_decision:"not_made";
+};
+export async function getLatestStageOneCheckpoint(){
+ return await authorized("/api/v1/stage-one/assessments/latest","GET") as LatestStageOneCheckpoint;
+}
+export async function startStageOneAssessment(){
+ return await authorized("/api/v1/stage-one/assessments","POST",{}) as {assessment:{id:string;status:"in_progress";created_at:string};learning_direction:"ml_to_en";stage:1;progression_decision:"not_made"};
+}
+export async function submitStageOneAssessment(assessmentId:string,input:{learner_confidence_confirmed:true;learner_reflection?:string}){
+ return await authorized("/api/v1/stage-one/assessments/"+encodeURIComponent(assessmentId)+"/submit","POST",input) as {assessment:{id:string;status:"submitted";submitted_at:string};progression_decision:"not_made";message:string};
+}
+
+export type StageOneReassessment={
+ assessment:{id:string;status:"in_progress"|"submitted"|"under_educator_review"|"reviewed"|"closed";created_at:string};
+ reassessment_of:string;
+ practice_plan:Array<{domain:StageOneLearnerFeedback["feedback"][number]["domain"];lesson_ids:string[];practice:string;educator_feedback:string|null}>;
+ progression_decision:"not_made";
+ message:string;
+};
+export async function startStageOneReassessment(){
+ return await authorized("/api/v1/stage-one/assessments/reassessment","POST",{}) as StageOneReassessment;
+}
+
 export type LearningProgressOverview={
  learning_direction:"ml_to_en"|"en_to_ml";
  summary:{total_courses:number;total_lessons:number;started_lessons:number;completed_lessons:number;progress_percent:number};
@@ -246,7 +282,7 @@ export async function submitLearningRevisionAttempt(lessonId:string,exerciseId:s
 }
 export type LearnerVocabularyItem={
  id:string;learning_direction:"ml_to_en"|"en_to_ml";source_term:string;target_term:string;example:string|null;
- status?:"active"|"archived";due_at:string;interval_days:number;ease_factor:string|number;
+ status?:"active"|"archived";due_at:string;interval_days:number;ease_factor:string|number;conversation_use_count?:number;conversation_context_count?:number;sentence_context_use_count?:number;last_conversation_use_at?:string|null;
  repetitions:number;lapses:number;last_reviewed_at:string|null;created_at:string;updated_at?:string;
 };
 export async function saveLearnerVocabulary(input:{source_term:string;target_term:string;example?:string;lesson_id?:string}){
@@ -273,8 +309,105 @@ export async function getPriorityLearnerVocabulary(limit=20){
 
 export type LearnerVocabularyStats={
  active_items:number;due_items:number;reviewed_last_7_days:number;positive_ratings_last_7_days:number;
- again_ratings_last_7_days:number;practice_days_last_7_days:number;
+ again_ratings_last_7_days:number;practice_days_last_7_days:number;conversation_uses_total:number;conversation_uses_last_7_days:number;
 };
+export type LearnerVocabularyEvidenceRecord={
+ id:string;source_term:string;target_term:string;
+ evidence:{
+  learner_self_ratings:{
+   source:"spaced_repetition_review";review_count:number;
+   ratings:{again:number;hard:number;good:number;easy:number};
+   latest_rating:"again"|"hard"|"good"|"easy"|null;last_reviewed_at:string|null;interpretation:string;
+  };
+  detected_usage:{
+   source:"learner_authored_conversation_messages";total:number;mentions:number;
+   sentence_context_attempts:number;conversation_count:number;last_detected_at:string|null;interpretation:string;
+  };
+  contextual_feedback:{
+   source:"gabroo_model_generated_not_independently_verified";
+   status:"persisted_model_generated"|"not_structured_or_persisted";recorded_count:number;
+   latest_feedback_created_at:string|null;
+   latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+   latest_feedback:string|null;interpretation:string;
+  };
+ };
+ mastery_status:"not_assessed";
+};
+export type LearnerVocabularyChallengeReport={
+ conversation_id:string;
+ words:Array<{
+  vocabulary_item_id:string;source_term:string;target_term:string;
+  detected_use_count:number;mention_count:number;sentence_attempt_count:number;feedback_count:number;
+  latest_feedback:string|null;
+  latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+  last_used_at:string|null;status:"used_in_conversation"|"not_yet_detected";
+ }>;
+ used_word_count:number;selected_word_count:number;interpretation:string;
+};
+export async function registerLearnerVocabularyChallenge(conversationId:string,itemIds:string[]){
+ if(itemIds.length<2||itemIds.length>3)throw new AuthApiError("A challenge must contain two or three saved words.");
+ return await authorized("/api/v1/vocabulary/challenge","POST",{conversation_id:conversationId,vocabulary_item_ids:itemIds}) as {conversation_id:string;selected_word_count:number};
+}
+export type LearnerVocabularyChallengeHistory={
+ sessions:Array<{
+  conversation_id:string;started_at:string;updated_at:string;selected_word_count:number;used_word_count:number;
+  interpretation:string;
+  words:Array<{
+   vocabulary_item_id:string;source_term:string;target_term:string;
+   detected_use_count:number;sentence_attempt_count:number;feedback_count:number;
+   latest_dimensions:{meaning_fit:"appropriate"|"needs_work"|"unclear"|null;grammar:"appropriate"|"needs_work"|"unclear"|null;context_naturalness:"appropriate"|"needs_work"|"unclear"|null};
+   latest_feedback:string|null;last_used_at:string|null;status:"used_in_conversation"|"not_yet_detected";
+  }>;
+ }>;
+};
+export async function getLearnerVocabularyChallengeHistory(){
+ return await authorized("/api/v1/vocabulary/challenge-history","GET") as LearnerVocabularyChallengeHistory;
+}
+export async function getLearnerVocabularyChallengeReport(conversationId:string){
+ return await authorized("/api/v1/vocabulary/challenge/"+encodeURIComponent(conversationId),"GET") as LearnerVocabularyChallengeReport;
+}
+export type LearnerVocabularyHistoryEvent={
+ id:string;type:"self_rating"|"detected_usage"|"gabroo_feedback"|"challenge_selection";occurred_at:string;
+ conversation_id?:string;
+ rating?: "again"|"hard"|"good"|"easy";
+ usage_kind?:"mention"|"sentence_attempt";
+ dimensions?:{meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";context_naturalness:"appropriate"|"needs_work"|"unclear"};
+ feedback?:string;evidence_note:string;
+};
+export type LearnerVocabularyTransferReport={
+ source:"gabroo_model_generated_not_independently_verified";
+ status:"available"|"insufficient_feedback";
+ feedback_events:number;
+ sample_scope:"latest_30_feedback_events";
+ distinct_conversations:number;
+ dimensions:{
+  meaning_fit:VocabularyTransferDimensionSummary;
+  grammar:VocabularyTransferDimensionSummary;
+  context_naturalness:VocabularyTransferDimensionSummary;
+ };
+ recent_notes:Array<{occurred_at:string;feedback:string}>;
+ interpretation:string;
+};
+export type VocabularyTransferDimensionSummary={
+ appropriate_events:number;needs_work_events:number;unclear_events:number;
+ conversations_with_needs_work:number;recurring_focus:boolean;
+};
+export async function getLearnerVocabularyHistory(id:string){
+ return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/history","GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  item:{id:string;source_term:string;target_term:string};
+  timeline:LearnerVocabularyHistoryEvent[];
+  transfer_report:LearnerVocabularyTransferReport;
+ };
+}
+export async function getLearnerVocabularyEvidence(){
+ return await authorized("/api/v1/vocabulary/evidence","GET") as {
+  learning_direction:"ml_to_en"|"en_to_ml";
+  evidence_basis:"persisted_review_events_usage_events_and_model_generated_contextual_feedback";
+  items:LearnerVocabularyEvidenceRecord[];
+ };
+}
+
 export async function getLearnerVocabularyStats(){
  return await authorized("/api/v1/vocabulary/stats","GET") as {learning_direction:"ml_to_en"|"en_to_ml";stats:LearnerVocabularyStats};
 }
@@ -282,7 +415,7 @@ export async function listLearnerVocabulary(){
  return await authorized("/api/v1/vocabulary","GET") as {learning_direction:"ml_to_en"|"en_to_ml";items:LearnerVocabularyItem[]};
 }
 export async function reviewLearnerVocabulary(id:string,rating:"again"|"hard"|"good"|"easy"){
- return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/review","POST",{rating}) as {item:LearnerVocabularyItem;review:{rating:string;next_interval_days:number}};
+ return await authorized("/api/v1/vocabulary/"+encodeURIComponent(id)+"/review","POST",{rating}) as {item:LearnerVocabularyItem;review:{rating:string;next_interval_days:number;next_due_at:string}};
 }
 export async function archiveLearnerVocabulary(id:string){
  await authorized("/api/v1/vocabulary/"+encodeURIComponent(id),"DELETE");
@@ -294,8 +427,8 @@ export async function getGabrooConversation(id:string){return await authorized("
 export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string;current_lesson_id?:string;current_exercise_id?:string}={}){
  return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
 }
-export async function sendGabrooMessage(id:string,message:string,requestId:string){
- return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId},20_000) as {messages:GabrooConversationMessage[]};
+export async function sendGabrooMessage(id:string,message:string,requestId:string,voiceReceiptId?:string){
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId,...(voiceReceiptId?{voice_receipt_id:voiceReceiptId}:{})},20_000) as {messages:GabrooConversationMessage[]};
 }
 export async function deleteGabrooConversation(id:string){
  await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"DELETE");

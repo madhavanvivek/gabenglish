@@ -283,10 +283,12 @@ describe("API foundation",()=>{
   const pool={query:async(sql:string,values?:unknown[])=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
-   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
-   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,educator_review_status:"approved",content:authoredContent}]};
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({
+   query:async(sql:string,values?:unknown[])=>{if(sql.includes("INSERT INTO learner_exercise_attempts"))writes.push({sql,values});return {rows:[]};},
+   release:()=>{}
+  })} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -294,7 +296,7 @@ describe("API foundation",()=>{
    expect(correct.statusCode).toBe(200);
    expect(correct.json()).toEqual({lesson_id:lessonId,exercise_id:"hello",result:{correct:true,feedback:"Well done."}});
    expect(JSON.stringify(correct.json())).not.toContain("accepted_answers");
-   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","hello","HELLO!!!",true,"Well done."]);
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","hello","HELLO!!!",true,"Well done.",null]);
 
    const incorrect=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/hello/attempts",headers,payload:{response:"Goodbye"}});
    expect(incorrect.statusCode).toBe(200);
@@ -440,8 +442,8 @@ describe("API foundation",()=>{
   const clientQueries:{sql:string;values?:unknown[]}[]=[];
   const client={query:async(sql:string,values?:unknown[])=>{
    clientQueries.push({sql,values});
-   if(sql.includes("SELECT interval_days,ease_factor"))return {rows:[{interval_days:1,ease_factor:"2.50",repetitions:1,lapses:0}]};
-   if(sql.includes("UPDATE learner_vocabulary_items"))return {rows:[{id:"00000000-0000-4000-8000-000000000099",source_term:"വെള്ളം",target_term:"water",interval_days:6,repetitions:2,lapses:0}]};
+   if(sql.includes("SELECT interval_days,ease_factor"))return {rows:[{interval_days:1,ease_factor:"2.50",repetitions:1,lapses:0,reviewed_at:new Date("2026-12-04T12:00:00.000Z")}]};
+   if(sql.includes("UPDATE learner_vocabulary_items"))return {rows:[{id:"00000000-0000-4000-8000-000000000099",source_term:"വെള്ളം",target_term:"water",interval_days:3,repetitions:2,lapses:0}]};
    return {rows:[]};
   },release:()=>{}};
   const pool={query:async(sql:string)=>{
@@ -454,9 +456,9 @@ describe("API foundation",()=>{
   try{
    const response=await app.inject({method:"POST",url:"/api/v1/vocabulary/00000000-0000-4000-8000-000000000099/review",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{rating:"good"}});
    expect(response.statusCode).toBe(200);
-   expect(response.json()).toMatchObject({item:{id:"00000000-0000-4000-8000-000000000099",interval_days:6,repetitions:2},review:{rating:"good",next_interval_days:6}});
+   expect(response.json()).toMatchObject({item:{id:"00000000-0000-4000-8000-000000000099",interval_days:3,repetitions:2},review:{rating:"good",next_interval_days:3}});
    expect(clientQueries.map(query=>query.sql.split(" ")[0])).toEqual(["BEGIN","SELECT","UPDATE","INSERT","COMMIT"]);
-   expect(clientQueries[3]?.values).toEqual(["00000000-0000-4000-8000-000000000099",learnerId,"good",1,6]);
+   expect(clientQueries[3]?.values).toEqual(["00000000-0000-4000-8000-000000000099",learnerId,"good",1,3]);
   }finally{await app.close();}
  });
 
@@ -490,7 +492,7 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"en_to_ml"}]};
-   if(sql.includes("FROM learner_vocabulary_items")&&sql.includes("ORDER BY CASE WHEN status='active'")){
+   if(sql.includes("FROM learner_vocabulary_items")&&sql.includes("ORDER BY CASE WHEN i.status='active'")){
     collectionQueries.push({sql,values});
     return {rows:[
      {id:"active-word",source_term:"hello",target_term:"നമസ്കാരം",status:"active"},
@@ -510,7 +512,65 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
- it("returns direction-scoped vocabulary review analytics for the authenticated learner",async()=>{
+  it("registers and retrieves a learner-owned multi-word Gabroo challenge",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000022";
+  const wordIds=["00000000-0000-4000-8000-000000000023","00000000-0000-4000-8000-000000000024"];
+  const inserts:Array<{sql:string;values?:unknown[]}>=[];
+  const transactionQueries:string[]=[];
+  let clientReleased=false;
+  const query=async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId}]};
+   if(sql.includes("SELECT id FROM learner_vocabulary_items WHERE id=ANY"))return {rows:wordIds.map((id,index)=>({id,source_term:index===0?"സന്തോഷം":"beautiful",target_term:index===0?"happiness":"സുന്ദരം"}))};
+   if(sql.includes("SELECT vocabulary_item_id FROM learner_vocabulary_challenge_items"))return {rows:[]};
+   if(sql.includes("WITH recent_sessions AS"))return {rows:[
+    {conversation_id:conversationId,started_at:new Date("2026-12-04T11:00:00.000Z"),updated_at:new Date("2026-12-04T12:00:00.000Z"),vocabulary_item_id:wordIds[0],source_term:"സന്തോഷം",target_term:"happiness",detected_use_count:2,sentence_attempt_count:1,feedback_count:1,latest_meaning_fit:"appropriate",latest_grammar:"needs_work",latest_context_naturalness:"unclear",latest_feedback:"Try the past tense.",last_used_at:new Date("2026-12-04T11:55:00.000Z")},
+    {conversation_id:conversationId,started_at:new Date("2026-12-04T11:00:00.000Z"),updated_at:new Date("2026-12-04T12:00:00.000Z"),vocabulary_item_id:wordIds[1],source_term:"beautiful",target_term:"സുന്ദരം",detected_use_count:0,sentence_attempt_count:0,feedback_count:0,latest_meaning_fit:null,latest_grammar:null,latest_context_naturalness:null,latest_feedback:null,last_used_at:null}
+   ]};
+   if(sql.includes("WITH selected AS"))return {rows:[
+    {id:wordIds[0],source_term:"സന്തോഷം",target_term:"happiness",detected_use_count:2,mention_count:1,sentence_attempt_count:1,feedback_count:1,latest_meaning_fit:"appropriate",latest_grammar:"needs_work",latest_context_naturalness:"unclear",latest_feedback:"Try the past tense.",last_used_at:new Date("2026-12-04T12:00:00.000Z")},
+    {id:wordIds[1],source_term:"beautiful",target_term:"സുന്ദരം",detected_use_count:0,mention_count:0,sentence_attempt_count:0,feedback_count:0,latest_meaning_fit:null,latest_grammar:null,latest_context_naturalness:null,latest_feedback:null,last_used_at:null}
+   ]};
+   if(sql.includes("INSERT INTO learner_vocabulary_challenge_items")){inserts.push({sql,values});return {rows:[]};}
+   return {rows:[]};
+  };
+  const pool={query,connect:async()=>({query:async(sql:string,values?:unknown[])=>{transactionQueries.push(sql.trim().split(/\s+/).slice(0,4).join(" "));return query(sql,values);},release:()=>{clientReleased=true;}})} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const registered=await app.inject({method:"POST",url:"/api/v1/vocabulary/challenge",headers,payload:{conversation_id:conversationId,vocabulary_item_ids:wordIds}});
+   expect(registered.statusCode).toBe(200);
+   expect(registered.json()).toMatchObject({conversation_id:conversationId,selected_word_count:2});
+   expect(inserts).toHaveLength(1);
+   expect(inserts[0]?.values).toEqual([conversationId,learnerId,wordIds]);
+   expect(transactionQueries[0]).toBe("BEGIN");
+   expect(transactionQueries[1]).toContain("pg_advisory_xact_lock");
+   expect(transactionQueries).toContain("COMMIT");
+   expect(clientReleased).toBe(true);
+   const report=await app.inject({method:"GET",url:"/api/v1/vocabulary/challenge/"+conversationId,headers});
+   expect(report.statusCode).toBe(200);
+   expect(report.json()).toMatchObject({
+    conversation_id:conversationId,selected_word_count:2,used_word_count:1,
+    words:[
+     {vocabulary_item_id:wordIds[0],status:"used_in_conversation",latest_dimensions:{meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"unclear"}},
+     {vocabulary_item_id:wordIds[1],status:"not_yet_detected",detected_use_count:0}
+    ]
+   });
+   const history=await app.inject({method:"GET",url:"/api/v1/vocabulary/challenge-history",headers});
+   expect(history.statusCode).toBe(200);
+   expect(history.json().sessions).toMatchObject([{
+    conversation_id:conversationId,selected_word_count:2,used_word_count:1,
+    words:[{vocabulary_item_id:wordIds[0],status:"used_in_conversation",latest_feedback:"Try the past tense."},{vocabulary_item_id:wordIds[1],status:"not_yet_detected",detected_use_count:0}]
+   }]);
+
+  }finally{await app.close();}
+ });
+
+it("returns direction-scoped vocabulary review analytics for the authenticated learner",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
   const analyticsQueries:{sql:string;values?:unknown[]}[]=[];
@@ -652,11 +712,13 @@ describe("API foundation",()=>{
   const pool={query:async(sql:string,values?:unknown[])=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
-   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content"))return {rows:[{course_id:courseId,learning_direction:"ml_to_en",version_id:versionId,content:authoredContent}]};
    if(sql.includes("COUNT(DISTINCT exercise_id)")){sequenceQueries.push({sql,values});return {rows:[{completed:completedExerciseCount}]};}
-   if(sql.includes("INSERT INTO learner_exercise_attempts")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({
+   query:async(sql:string,values?:unknown[])=>{if(sql.includes("INSERT INTO learner_exercise_attempts"))writes.push({sql,values});return {rows:[]};},
+   release:()=>{}
+  })} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -675,7 +737,7 @@ describe("API foundation",()=>{
    expect(sequenceQueries).toHaveLength(2);
    expect(sequenceQueries[1]?.values).toEqual([learnerId,lessonId,versionId,"ml_to_en",["greeting"]]);
    expect(writes).toHaveLength(1);
-   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct."]);
+   expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct.",null]);
    expect(writes[0]?.sql).toContain("INSERT INTO learner_exercise_attempts");
   }finally{await app.close();}
  });
