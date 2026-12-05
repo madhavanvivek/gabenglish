@@ -28,6 +28,21 @@ export function validateCurriculumVersionForApproval(content:unknown){
  return {ok:true as const};
 }
 
+type CurriculumPublicationRow={
+ lesson_id:string;
+ lesson_status:string;
+ version_id:string|null;
+ version_status:string|null;
+ educator_review_status:string|null;
+ content:unknown|null;
+};
+export function validateCurriculumCourseForPublication(rows:CurriculumPublicationRow[]){
+ if(rows.length===0)return {ok:false as const,reason:"Add at least one lesson before publishing this course."};
+ const invalid=rows.find(row=>!row.version_id||!row.version_status||!row.educator_review_status||row.lesson_status!=="draft"||row.version_status!=="draft"||row.educator_review_status!=="approved"||!validateCurriculumVersionForApproval(row.content).ok);
+ if(invalid)return {ok:false as const,reason:"Every lesson must have a valid, draft version with final educator approval before course publication."};
+ return {ok:true as const,lessonCount:rows.length};
+}
+
 export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
  const secret=config.AUTH_TOKEN_SECRET;
  app.get("/api/v1/admin/educator/curriculum/review-queue",async(request,reply)=>{
@@ -142,24 +157,21 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
     await client.query("ROLLBACK");
     return error(reply,request.id,404,"COURSE_NOT_FOUND","The unpublished Malayalam-to-English course was not found.");
    }
-   const versions=await client.query<{lesson_id:string;lesson_status:string;version_id:string;version_status:string;educator_review_status:string;content:unknown}>(
+   const versions=await client.query<CurriculumPublicationRow>(
     `SELECT l.id AS lesson_id,l.status AS lesson_status,lv.id AS version_id,lv.status AS version_status,
       lv.educator_review_status,lv.content
      FROM modules m JOIN lessons l ON l.module_id=m.id
-     JOIN LATERAL (SELECT id,status,educator_review_status,content,version_number FROM lesson_versions
+     LEFT JOIN LATERAL (SELECT id,status,educator_review_status,content,version_number FROM lesson_versions
        WHERE lesson_id=l.id ORDER BY version_number DESC LIMIT 1) lv ON true
      WHERE m.course_id=$1 ORDER BY m.sort_order,l.sort_order
      FOR UPDATE OF l`,
     [courseId.data]
    );
-   if(versions.rows.length===0){
+   const publicationCheck=validateCurriculumCourseForPublication(versions.rows);
+   if(!publicationCheck.ok){
     await client.query("ROLLBACK");
-    return error(reply,request.id,409,"CURRICULUM_EMPTY","Add at least one lesson before publishing this course.");
-   }
-   const invalid=versions.rows.find(row=>row.lesson_status!=="draft"||row.version_status!=="draft"||row.educator_review_status!=="approved"||!validateCurriculumVersionForApproval(row.content).ok);
-   if(invalid){
-    await client.query("ROLLBACK");
-    return error(reply,request.id,409,"CURRICULUM_NOT_APPROVED","Every lesson must have a valid, draft version with final educator approval before course publication.");
+    const empty=versions.rows.length===0;
+    return error(reply,request.id,409,empty?"CURRICULUM_EMPTY":"CURRICULUM_NOT_APPROVED",publicationCheck.reason);
    }
    const alreadyPublished=await client.query(
     `SELECT 1 FROM modules m JOIN lessons l ON l.module_id=m.id
