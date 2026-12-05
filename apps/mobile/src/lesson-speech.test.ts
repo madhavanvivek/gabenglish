@@ -25,6 +25,15 @@ describe("playLessonSpeech",()=>{
   expect(adapter.speak).toHaveBeenCalledWith("I need some water.",{language:"en-IN",rate:0.85});
  });
 
+ it("ignores empty lesson text without interrupting current playback",async()=>{
+  const adapter:LessonSpeechAdapter={stop:vi.fn(async()=>{}),speak:vi.fn()};
+
+  await expect(playLessonSpeech(adapter,"   ",{language:"en-IN",rate:1})).resolves.toBe(false);
+
+  expect(adapter.stop).not.toHaveBeenCalled();
+  expect(adapter.speak).not.toHaveBeenCalled();
+ });
+
  it("does not start another clip if stopping the previous clip fails",async()=>{
   const adapter:LessonSpeechAdapter={stop:vi.fn(async()=>{throw new Error("audio stop failed");}),speak:vi.fn()};
 

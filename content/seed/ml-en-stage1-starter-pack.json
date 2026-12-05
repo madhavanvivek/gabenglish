@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -3094,6 +3094,168 @@
           "english_language_editor",
           "audio_qa"
         ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.make-appointments",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Make a simple appointment",
+      "summary": "Ask for an available time, book an appointment and request a change politely.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "appointments",
+        "availability",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Ask whether a time is available, make a simple appointment and request a different time politely."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.permissions-and-availability",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask for an available time, book an appointment and request a change politely.",
+        "explanation_ml": "ഒരു സമയം ലഭ്യമാണോ എന്ന് ചോദിക്കാൻ Is ... available? ഉപയോഗിക്കാം. ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കാൻ I'd like to make an appointment എന്ന് പറയാം. നേരത്തെ നിശ്ചയിച്ച സമയം മാറ്റണമെങ്കിൽ Could I change the time? എന്ന് മാന്യമായി ചോദിക്കാം. ഇവിടെ I'd like to എന്നത് ഒരു ആഗ്രഹം വിനയത്തോടെ പറയുന്ന രീതിയാണ്.",
+        "explanation_en": "Use Is ... available? to check a time. Say I'd like to make an appointment to arrange a visit or meeting. If you need a different time, ask Could I change the time, please? These phrases help you arrange plans politely.",
+        "examples": [
+          {
+            "en": "Is 10 a.m. available?",
+            "ml": "രാവിലെ പത്ത് മണിക്ക് സമയം ലഭ്യമാണോ?"
+          },
+          {
+            "en": "I'd like to make an appointment.",
+            "ml": "എനിക്ക് ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം."
+          },
+          {
+            "en": "Could I change the time, please?",
+            "ml": "ദയവായി എനിക്ക് സമയം മാറ്റാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം.",
+            "answers": [
+              "I'd like to make an appointment."
+            ],
+            "accepted_answers": [
+              "I would like to make an appointment.",
+              "I want to make an appointment."
+            ],
+            "hint": "I'd like to എന്ന വിനയമുള്ള തുടക്കം ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കാനുള്ള ആവശ്യം വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "രാവിലെ പത്ത് മണിക്ക് സമയം ലഭ്യമാണോ?",
+            "answers": [
+              "Is 10 a.m. available?"
+            ],
+            "accepted_answers": [
+              "Is ten in the morning available?",
+              "Is 10 AM available?"
+            ],
+            "hint": "സമയം ലഭ്യമാണോ എന്ന് Is ... available? ഉപയോഗിച്ച് ചോദിക്കാം.",
+            "feedback": "ശരി! ഒരു പ്രത്യേക സമയത്തിന്റെ ലഭ്യത ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ദയവായി എനിക്ക് സമയം മാറ്റാമോ?",
+            "answers": [
+              "Could I change the time, please?"
+            ],
+            "accepted_answers": [
+              "Can I change the time, please?",
+              "Could we change the time, please?"
+            ],
+            "hint": "മാറ്റം ചോദിക്കാൻ Could I ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "നന്നായി! സമയം മാറ്റാൻ മാന്യമായി അഭ്യർത്ഥിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ ഒരു കൂടിക്കാഴ്ച വേണമെന്ന് കരുതൂ. ലഭ്യമായ സമയം ചോദിച്ച് ഒരു സമയം നിശ്ചയിക്കൂ. പിന്നീട് സമയം മാറ്റേണ്ടിവന്നാൽ അത് എങ്ങനെ ചോദിക്കും?",
+        "speaking_sentence_frame": "I'd like to make an appointment. Is ____ available? Could I ____?",
+        "speaking_completion_evidence": [
+          "asks_about_a_specific_available_time",
+          "requests_an_appointment",
+          "asks_to_change_a_time_politely"
+        ],
+        "quick_check": {
+          "prompt": "I'd like to make an appointment എന്ന വാക്യം എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
+          "reference_answer": "ഒരു കൂടിക്കാഴ്ചയോ സന്ദർശനസമയമോ നിശ്ചയിക്കണമെന്ന് വിനയത്തോടെ പറയാൻ."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം.",
+            "target_en": "I'd like to make an appointment.",
+            "accepted_alternatives": [
+              "I would like to make an appointment."
+            ],
+            "note_ml": "ഒരു ആവശ്യം വിനയത്തോടെ പറയാൻ I'd like to ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "രാവിലെ പത്ത് മണിക്ക് സമയം ലഭ്യമാണോ?",
+            "target_en": "Is 10 a.m. available?",
+            "accepted_alternatives": [
+              "Is 10 AM available?"
+            ],
+            "note_ml": "ഒരു സമയത്തിന്റെ ലഭ്യത ചോദിക്കാൻ Is ... available? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ദയവായി എനിക്ക് സമയം മാറ്റാമോ?",
+            "target_en": "Could I change the time, please?",
+            "accepted_alternatives": [
+              "Can I change the time, please?"
+            ],
+            "note_ml": "മാറ്റം ആവശ്യപ്പെടുമ്പോൾ Could I...? എന്നത് വിനയമുള്ള ചോദ്യരീതിയാണ്."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "appointment",
+            "ml": "കൂടിക്കാഴ്ച / നിശ്ചയിച്ച സമയം",
+            "example": "I have an appointment at 10 a.m.",
+            "example_ml": "എനിക്ക് രാവിലെ പത്ത് മണിക്ക് ഒരു കൂടിക്കാഴ്ചയുണ്ട്."
+          },
+          {
+            "en": "available",
+            "ml": "ലഭ്യമായ",
+            "example": "Is this time available?",
+            "example_ml": "ഈ സമയം ലഭ്യമാണോ?"
+          },
+          {
+            "en": "change",
+            "ml": "മാറ്റുക",
+            "example": "I need to change the time.",
+            "example_ml": "എനിക്ക് സമയം മാറ്റണം."
+          }
+        ]
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 continuation draft. Verify Malayalam register, natural English alternatives, answer acceptance and audio pronunciation before approval."
       },
       "status": "draft"
     }
