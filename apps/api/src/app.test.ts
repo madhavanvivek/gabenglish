@@ -133,6 +133,28 @@ describe("API foundation",()=>{
   await app.close();
  });
 
+ it("marks catalog lessons locked until their authored prerequisites are completed",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN lesson_versions"))return {rows:[
+    {course_id:"course-1",course_code:"stage-1",course_title:"Stage 1",course_description:null,course_sort:1,learning_direction:"ml_to_en",source_language:"ml",target_language:"en",support_language:"ml",module_id:"module-1",module_title:"Greetings",module_sort:1,lesson_id:"lesson-1",lesson_slug:"first-lesson",lesson_title:"First lesson",lesson_sort:1,lesson_version_id:"version-1",lesson_version_number:1,script_mode:"latin",register:"everyday",dialect_scope:null,romanisation:null,progress_status:"completed",progress_percent:"100",lesson_content:{schema_version:1,authoring:{prerequisites:[]},blocks:[]}},
+    {course_id:"course-1",course_code:"stage-1",course_title:"Stage 1",course_description:null,course_sort:1,learning_direction:"ml_to_en",source_language:"ml",target_language:"en",support_language:"ml",module_id:"module-1",module_title:"Greetings",module_sort:1,lesson_id:"lesson-2",lesson_slug:"second-lesson",lesson_title:"Second lesson",lesson_sort:2,lesson_version_id:"version-2",lesson_version_number:1,script_mode:"latin",register:"everyday",dialect_scope:null,romanisation:null,progress_status:null,progress_percent:null,lesson_content:{schema_version:1,authoring:{prerequisites:["first-lesson"]},blocks:[]}}
+   ]};
+   if(sql.includes("FROM unnest($3::text[])"))return {rows:[{slug:"first-lesson",completed:false}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  const lessons=response.json().courses[0].modules[0].lessons;
+  expect(lessons[0]).toMatchObject({slug:"first-lesson",unlocked:true,prerequisites:[]});
+  expect(lessons[1]).toMatchObject({slug:"second-lesson",unlocked:false,prerequisites:["first-lesson"]});
+  await app.close();
+ });
+
  it("serves a published lesson without leaking authoring answer keys",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const authoredContent={schema_version:1,blocks:[{
