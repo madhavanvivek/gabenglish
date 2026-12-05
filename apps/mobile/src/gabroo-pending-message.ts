@@ -59,11 +59,18 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  const previousManifest=isManifest(previous)?previous:null;
  const serialized=JSON.stringify(message);
  const chunks=splitUtf8Chunks(serialized);
- for(let index=0;index<chunks.length;index++){
-  await SecureStore.setItemAsync(chunkKey(key,message.requestId,index),chunks[index]);
+ let writtenChunks=0;
+ try{
+  for(let index=0;index<chunks.length;index++){
+   await SecureStore.setItemAsync(chunkKey(key,message.requestId,index),chunks[index]);
+   writtenChunks++;
+  }
+  const manifest:PendingManifest={format:"gabroo-pending-message-v2",requestId:message.requestId,chunks:chunks.length};
+  await SecureStore.setItemAsync(key,JSON.stringify(manifest));
+ }catch(error){
+  await Promise.all(Array.from({length:writtenChunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,message.requestId,index)).catch(()=>undefined)));
+  throw error;
  }
- const manifest:PendingManifest={format:"gabroo-pending-message-v2",requestId:message.requestId,chunks:chunks.length};
- await SecureStore.setItemAsync(key,JSON.stringify(manifest));
  if(previousManifest&&previousManifest.requestId!==message.requestId){
   await Promise.all(Array.from({length:previousManifest.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,index)).catch(()=>undefined)));
  }
