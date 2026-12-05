@@ -1,7 +1,7 @@
 name: Gabenglish CI
 on:
   push:
-    branches: [main, "foundation/**", "feature/**", "content/**"]
+    branches: [main, "foundation/**", "feature/**", "content/**", "fix/**", "test/**"]
   pull_request:
     branches: [main, "foundation/**", "feature/**", "content/**"]
 jobs:
