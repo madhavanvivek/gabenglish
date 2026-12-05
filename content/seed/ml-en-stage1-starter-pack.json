@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4771,6 +4771,177 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 clothing-shop speaking draft. Verify natural Kerala Malayalam, clothing terminology, politeness and spoken pronunciation with qualified educators before approval."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-payment-methods-receipt",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about payment methods and request a receipt",
+      "summary": "Ask whether a shop accepts cash or card and politely request a receipt.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "shopping",
+        "payments",
+        "cash-and-card",
+        "receipts",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Ask which payment methods are accepted and request a receipt after paying."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.shopping-and-prices",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use simple questions to check payment options and ask for a receipt.",
+        "explanation_ml": "പണം നൽകുമ്പോൾ കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കാൻ Do you accept cards? ഉപയോഗിക്കാം. പണമായി നൽകാമോ എന്ന് ചോദിക്കാൻ Can I pay in cash? എന്ന് ചോദിക്കാം. രസീത് ചോദിക്കാൻ Can I have a receipt, please? ഉപയോഗിക്കാം.",
+        "explanation_en": "Use Do you accept cards? to ask whether you can pay by card. Ask Can I pay in cash? to check whether cash is accepted. After paying, politely ask Can I have a receipt, please?",
+        "examples": [
+          {
+            "en": "Do you accept cards?",
+            "ml": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ?"
+          },
+          {
+            "en": "Can I pay in cash?",
+            "ml": "എനിക്ക് പണമായി നൽകാമോ?"
+          },
+          {
+            "en": "Can I have a receipt, please?",
+            "ml": "എനിക്ക് ഒരു രസീത് തരാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ?",
+            "answers": [
+              "Do you accept cards?"
+            ],
+            "accepted_answers": [
+              "Do you take cards?",
+              "Can I pay by card?"
+            ],
+            "hint": "കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കാൻ Do you accept ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! കാർഡ് ഉപയോഗിച്ച് പണം നൽകാമോ എന്ന് ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് പണമായി നൽകാമോ?",
+            "answers": [
+              "Can I pay in cash?"
+            ],
+            "accepted_answers": [
+              "May I pay in cash?",
+              "Can I pay cash?"
+            ],
+            "hint": "അനുമതി ചോദിക്കാൻ Can I ...? ഉപയോഗിച്ച് payment method ചേർക്കാം.",
+            "feedback": "നന്നായി! പണമായി നൽകാമോ എന്ന് ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു രസീത് തരാമോ?",
+            "answers": [
+              "Can I have a receipt, please?"
+            ],
+            "accepted_answers": [
+              "Could I have a receipt, please?",
+              "May I have a receipt?"
+            ],
+            "hint": "മര്യാദയായി എന്തെങ്കിലും ചോദിക്കാൻ Can I have ...? ഉപയോഗിക്കാം.",
+            "feedback": "വളരെ നന്നായി! രസീത് മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "Role-play paying for an item in a shop. Ask whether cards are accepted, check if you can pay in cash, and request a receipt.",
+        "speaking_sentence_frame": "Do you accept ___? Can I pay in ___? Can I have a receipt, please?",
+        "speaking_completion_evidence": [
+          "checks_card_payment",
+          "asks_about_cash_payment",
+          "politely_requests_receipt"
+        ],
+        "quick_check": {
+          "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് ഒരു രസീത് തരാമോ?",
+          "reference_answer": "Do you accept cards? Can I have a receipt, please?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ?",
+            "target_en": "Do you accept cards?",
+            "accepted_alternatives": [
+              "Do you take cards?",
+              "Can I pay by card?"
+            ],
+            "note_ml": "ഒരു payment method സ്വീകരിക്കുമോ എന്ന് ചോദിക്കാൻ Do you accept ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് പണമായി നൽകാമോ?",
+            "target_en": "Can I pay in cash?",
+            "accepted_alternatives": [
+              "May I pay in cash?"
+            ],
+            "note_ml": "പണമായി നൽകാമോ എന്ന് ചോദിക്കാൻ Can I pay in cash? എന്നത് ലളിതമായ രൂപമാണ്."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഒരു രസീത് തരാമോ?",
+            "target_en": "Can I have a receipt, please?",
+            "accepted_alternatives": [
+              "Could I have a receipt, please?",
+              "May I have a receipt?"
+            ],
+            "note_ml": "രസീത് പോലുള്ള ഒരു വസ്തു മാന്യമായി ചോദിക്കാൻ Can I have ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "cash",
+            "ml": "പണം / നോട്ടും നാണയവും",
+            "example": "I can pay in cash.",
+            "example_ml": "എനിക്ക് പണമായി നൽകാം."
+          },
+          {
+            "en": "card",
+            "ml": "കാർഡ്",
+            "example": "Do you accept cards?",
+            "example_ml": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ?"
+          },
+          {
+            "en": "receipt",
+            "ml": "രസീത്",
+            "example": "Please keep the receipt.",
+            "example_ml": "ദയവായി രസീത് സൂക്ഷിക്കുക."
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "Do you take cards?",
+        "Can I pay by card?",
+        "Could I have a receipt, please?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 payment conversation draft. Verify natural Kerala Malayalam, payment terminology, politeness and spoken pronunciation with qualified educators before approval."
       },
       "status": "draft"
     }
