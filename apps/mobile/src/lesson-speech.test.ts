@@ -9,17 +9,32 @@ describe("playLessonSpeech",()=>{
    speak:vi.fn((text,options)=>{events.push("speak:"+text+":"+options.language+":"+options.rate);})
   };
 
-  await playLessonSpeech(adapter,"I need some water.",{language:"en-IN",rate:0.85});
+  await expect(playLessonSpeech(adapter,"I need some water.",{language:"en-IN",rate:0.85})).resolves.toBe(true);
 
   expect(events).toEqual(["stop","speak:I need some water.:en-IN:0.85"]);
   expect(adapter.stop).toHaveBeenCalledOnce();
   expect(adapter.speak).toHaveBeenCalledWith("I need some water.",{language:"en-IN",rate:0.85});
  });
 
- it("does not overlap speech if stopping the previous clip fails",async()=>{
+ it("does not start another clip if stopping the previous clip fails",async()=>{
   const adapter:LessonSpeechAdapter={stop:vi.fn(async()=>{throw new Error("audio stop failed");}),speak:vi.fn()};
 
-  await expect(playLessonSpeech(adapter,"Hello.",{language:"en-IN",rate:1})).rejects.toThrow("audio stop failed");
+  await expect(playLessonSpeech(adapter,"Hello.",{language:"en-IN",rate:1})).resolves.toBe(false);
   expect(adapter.speak).not.toHaveBeenCalled();
+ });
+
+ it("allows only the latest rapid playback request to speak",async()=>{
+  let releaseFirstStop!:()=>void;
+  const firstStop=new Promise<void>(resolve=>{releaseFirstStop=resolve;});
+  const stop=vi.fn().mockImplementationOnce(()=>firstStop).mockResolvedValue(undefined);
+  const adapter:LessonSpeechAdapter={stop,speak:vi.fn()};
+
+  const first=playLessonSpeech(adapter,"First phrase",{language:"en-IN",rate:1});
+  await expect(playLessonSpeech(adapter,"Second phrase",{language:"en-IN",rate:0.9})).resolves.toBe(true);
+  releaseFirstStop();
+  await expect(first).resolves.toBe(false);
+
+  expect(adapter.speak).toHaveBeenCalledOnce();
+  expect(adapter.speak).toHaveBeenCalledWith("Second phrase",{language:"en-IN",rate:0.9});
  });
 });
