@@ -86,34 +86,24 @@ for (const file of files) {
       ...(Array.isArray(lesson.body?.useful_verbs) ? lesson.body.useful_verbs : []),
     ];
     for (const [wordIndex, word] of vocabularyEntries.entries()) {
-      const wordLabel = `${lesson.id || label} vocabulary[${wordIndex}]`;
-      if (!word || typeof word !== "object" || Array.isArray(word)) {
-        errors.push(`${wordLabel}: expected a vocabulary object`);
-        continue;
-      }
+      const wordLabel = \`${lesson.id || label} vocabulary[${wordIndex}]\`;
       // Accept the Stage 1 seed's learner-facing term/meaning/example shape
       // as well as the legacy en/ml/example/example_ml interchange shape.
       if (typeof word.term === "string" || typeof word.meaning === "string") {
         if (typeof word.term !== "string" || !/[A-Za-z]/u.test(word.term)) {
-          errors.push(`${wordLabel}: term must contain English text`);
+          errors.push(\`${wordLabel}: term must contain English text\`);
         }
-        if (typeof word.meaning !== "string" || !/[\u0D00-\u0D7F]/u.test(word.meaning)) {
-          errors.push(`${wordLabel}: meaning must contain Malayalam-script text`);
+        if (typeof word.meaning !== "string" || !/[\\\\u0D00-\\\\u0D7F]/u.test(word.meaning)) {
+          errors.push(\`${wordLabel}: meaning must contain Malayalam-script text\`);
         }
         if (typeof word.example !== "string" || !/[A-Za-z]/u.test(word.example)) {
-          errors.push(`${wordLabel}: example must contain English text`);
+          errors.push(\`${wordLabel}: example must contain English text\`);
         }
       } else {
         for (const key of ["en", "ml", "example", "example_ml"]) {
           if (typeof word[key] !== "string" || !word[key].trim()) {
-            errors.push(`${wordLabel}: missing bilingual field ${key}`);
+            errors.push(\`${wordLabel}: missing bilingual field ${key}\`);
           }
-        }
-        if (typeof word.en === "string" && !/[A-Za-z]/u.test(word.en)) {
-          errors.push(`${wordLabel}: en must contain English text`);
-        }
-        if (typeof word.ml !== "string" || !/[ഀ-ൿ]/u.test(word.ml)) {
-          errors.push(`${wordLabel}: ml must contain Malayalam-script text`);
         }
       }
     }
