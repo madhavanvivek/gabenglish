@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4096,6 +4096,175 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 everyday lost-item draft. Verify Kerala Malayalam register, present-perfect question pattern, natural alternatives and audio pronunciation before approval; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-bus-delay",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about a delayed bus",
+      "summary": "Ask when the next bus will arrive and explain that you are waiting for it.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "public-transport",
+        "bus-times",
+        "asking-questions",
+        "everyday-communication"
+      ],
+      "learning_objectives": [
+        "Ask when the next bus will arrive, check whether it is delayed and explain where you need to go."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.transport-and-commuting",
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask simple questions about bus arrival times and explain your travel need.",
+        "explanation_en": "Use When will the next bus arrive? to ask about the time. Ask Is the bus delayed? to check whether it is late. Use I need to get to ... to explain your destination.",
+        "explanation_ml": "അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കാൻ When will the next bus arrive? ഉപയോഗിക്കാം. ബസ് വൈകുന്നുണ്ടോ എന്ന് അറിയാൻ Is the bus delayed? എന്ന് ചോദിക്കാം. എവിടേക്കാണ് പോകേണ്ടതെന്ന് പറയാൻ I need to get to ... ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "When will the next bus arrive?",
+            "ml": "അടുത്ത ബസ് എപ്പോൾ എത്തും?"
+          },
+          {
+            "en": "Is the bus delayed?",
+            "ml": "ബസ് വൈകുന്നുണ്ടോ?"
+          },
+          {
+            "en": "I need to get to the railway station.",
+            "ml": "എനിക്ക് റെയിൽവേ സ്റ്റേഷനിൽ എത്തണം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും?",
+            "answers": [
+              "When will the next bus arrive?"
+            ],
+            "accepted_answers": [
+              "When will the next bus arrive?",
+              "When is the next bus coming?"
+            ],
+            "hint": "സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം. Bus arrive എന്നത് ബസ് എത്തുക എന്നാണ്.",
+            "feedback": "ശരി! അടുത്ത ബസ് എത്തുന്ന സമയം ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ബസ് വൈകുന്നുണ്ടോ?",
+            "answers": [
+              "Is the bus delayed?"
+            ],
+            "accepted_answers": [
+              "Is the bus delayed?",
+              "Is the bus late?"
+            ],
+            "hint": "വൈകുന്നുണ്ടോ എന്ന് ചോദിക്കാൻ Is the bus ...? എന്ന രൂപം ഉപയോഗിക്കുക.",
+            "feedback": "നന്നായി! ബസ് വൈകുന്നുണ്ടോ എന്ന് വ്യക്തമായി ചോദിച്ചു.",
+            "stage_one_domain": "listening_comprehension"
+          },
+          {
+            "prompt": "എനിക്ക് റെയിൽവേ സ്റ്റേഷനിൽ എത്തണം.",
+            "answers": [
+              "I need to get to the railway station."
+            ],
+            "accepted_answers": [
+              "I need to get to the railway station.",
+              "I have to go to the railway station."
+            ],
+            "hint": "എവിടേക്ക് പോകേണ്ടതുണ്ടെന്ന് പറയാൻ I need to get to ... ഉപയോഗിക്കാം.",
+            "feedback": "വളരെ നന്നായി! നിങ്ങളുടെ ലക്ഷ്യസ്ഥാനം പറഞ്ഞു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine you are waiting at a bus stop. Ask Gabroo when the next bus will arrive, check whether it is delayed and explain where you need to go.",
+        "speaking_sentence_frame": "When will the next bus arrive? Is it delayed? I need to get to ___.",
+        "speaking_completion_evidence": [
+          "asks_next_bus_arrival",
+          "checks_if_bus_is_delayed",
+          "states_destination"
+        ],
+        "quick_check": {
+          "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും? എനിക്ക് ആശുപത്രിയിൽ എത്തണം.",
+          "reference_answer": "When will the next bus arrive? I need to get to the hospital."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "അടുത്ത ബസ് എപ്പോൾ എത്തും?",
+            "target_en": "When will the next bus arrive?",
+            "accepted_alternatives": [
+              "When is the next bus coming?"
+            ],
+            "note_ml": "ഭാവിയിൽ എന്ത് സമയത്ത് സംഭവിക്കും എന്ന് ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം. Arrive എന്നത് എത്തുക എന്നാണ്."
+          },
+          {
+            "prompt_ml": "ബസ് വൈകുന്നുണ്ടോ?",
+            "target_en": "Is the bus delayed?",
+            "accepted_alternatives": [
+              "Is the bus late?"
+            ],
+            "note_ml": "വൈകിയെത്തുന്ന കാര്യത്തെക്കുറിച്ച് ചോദിക്കാൻ delayed അല്ലെങ്കിൽ late ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് റെയിൽവേ സ്റ്റേഷനിൽ എത്തണം.",
+            "target_en": "I need to get to the railway station.",
+            "accepted_alternatives": [
+              "I have to go to the railway station."
+            ],
+            "note_ml": "ഒരു സ്ഥലത്ത് എത്തേണ്ടതുണ്ടെന്ന് പറയാൻ I need to get to ... ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "arrive",
+            "ml": "എത്തുക",
+            "example": "When will the bus arrive?",
+            "example_ml": "ബസ് എപ്പോൾ എത്തും?"
+          },
+          {
+            "en": "delayed",
+            "ml": "വൈകിയ",
+            "example": "The bus is delayed.",
+            "example_ml": "ബസ് വൈകിയിരിക്കുന്നു."
+          },
+          {
+            "en": "station",
+            "ml": "സ്റ്റേഷൻ",
+            "example": "I need to get to the station.",
+            "example_ml": "എനിക്ക് സ്റ്റേഷനിൽ എത്തണം."
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "When is the next bus coming?",
+        "Is the bus late?",
+        "I have to go to the railway station."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 public-transport question lesson. Verify Malayalam naturalness, future question form, distinction between delayed/late and spoken pronunciation; educator review required."
       },
       "status": "draft"
     }
