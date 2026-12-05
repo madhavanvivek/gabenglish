@@ -576,3 +576,34 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - The teaching policy continues to forbid revealing or guessing answer keys, and only the lesson exercise checker can record correctness. Counts are clamped defensively so malformed values cannot produce negative or impossible incorrect-attempt totals.
 - Added policy tests for all hint levels and bounds. The PostgreSQL integration test seeds two incorrect attempts and confirms the API supplies attemptCount=2, incorrectAttemptCount=2, hintLevel=2 to the provider policy.
 - Exact feature head `e633e7019e6bc58f51673ab979bb3879ed5a9516` passed API and mobile CI in workflow `47090522191`.
+
+
+## Automation continuation — 2026-12-05 evening repository refresh and validator repair
+
+### Repository state inspected
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`.
+- Latest observed main commit remains `779dc743f8210dc95793c9494cf07375f5e8a5b8` (voice receipt retention cleanup). Recent preceding main commits include `d1a7c05814d168cad62f713b745e50ba151237e3` (restore admin console), `8357314bad14d483780fcaa52f4b4b25f7310e28` (remove unintended admin console file), and `8d36e97bbe4cf84086723c29e1c82f888f1e4d11` (educator review console).
+- Branch search returned 100 branches on page one and 82 on page two, with a further cursor; branch enumeration remains incomplete.
+- The repository now has a larger active draft stack than the earlier checkpoint. Relevant open PRs include #142 (Gabroo vocabulary/teaching guidance), #143 (educator review console), #144–#146 (Stage 1 curriculum seed/import/review), #147–#153 (publication, speech, recognition and prerequisite safeguards), and #172–#173 (speech readiness and audition packet protection). All inspected PRs remain open, draft and unmerged; no submitted reviews were returned for #142, #143, #146, #172 or #173.
+- PR #142 head: `0042f558f34cf9731958aaa281b63f6805893a90`, base `foundation/gabroo-postgres-learning-integration` at `e633e7019e6bc58f51673ab979bb3879ed5a9516`.
+- PR #143 head: `b2d5df66070e6fb8bdc915acb6072ada404b6262`, based on #142. Exact-head workflow #47479343268 passed API and mobile jobs (including Android bundle export); this is not device acceptance.
+- PR #146 head at inspection: `76727d9d74648d3000679b2265fb7f1882ec13ca`. Workflow #47527701631 failed in the API job during curriculum validation; mobile job passed typecheck, unit tests and Android bundle export.
+- PR #173 (`fix/gabroo-audition-no-clobber`) head: `b8af1a5ef3983ee7423b3124b15b2e5c89d08530`, base `foundation/gabroo-live-avatar-runtime` at `626c96d303d894297de4ffdf381070d9ebd0e1f8`. It prevents overwriting existing blind audition packets before synthesis, uses exclusive file creation for samples and private manifests, and adds a regression test proving no provider request is made when the destination is non-empty. No workflow run was returned for this exact head. No provider request was made.
+- PR #172 (`docs/gabroo-speech-readiness-status`) head: `e5e62c622714e7b33f8cac93d8f8f46dbdc9c396`; documentation correctly records existing server-side speech adapters and pending owner voice decision, blind review, live streaming and Android QA. No workflow run was returned for the queried PR event.
+- The durable handover remains maintained on `foundation/gabroo-automation-handover`; it is not on main.
+
+### Concrete CI failure and code repair
+- Inspected failed API job `145697816201` from workflow #47527701631. The failure was a JavaScript parse error in `scripts/validate-curriculum.mjs` at line 89: template literals were incorrectly escaped as literal backslash-backtick sequences (10 occurrences), so Node 22 raised `SyntaxError: Invalid or unexpected token` before curriculum checks could execute. API typecheck/tests and contracts checks were skipped as a consequence; mobile checks independently passed.
+- Corrected the 10 escaped template delimiters in the existing PR #146 branch `feature/stage1-curriculum-seed-importer`; no curriculum content, publication state or answer-key projection was changed.
+- Fix commit: `50a7db72cc1c07e9e53bb0abe020df45be9ccd9f`.
+- Immediate queries for push and pull-request workflow runs on the fix SHA returned no runs. Therefore the syntax repair is committed but not yet CI-verified. Do not claim the validator, API or full CI passed until a run for this exact SHA completes.
+- The earlier successful PR #146 CI for older SHAs does not validate this current head.
+
+### Release and safety gates
+- Stage 1 content remains draft and must not be published before qualified English educator, fluent Kerala Malayalam editor and learning-design review, including audio QA.
+- Physical Android device/emulator acceptance remains outstanding; Expo bundle export is only a build smoke test.
+- Provider selection, paid API use, voice audition generation and voice approval remain explicit owner decisions. The no-clobber audition protection itself does not authorize running the audition CLI.
+- No merge, production deployment, production migration or curriculum publication occurred in this iteration.
+
+### Single next implementation step
+- Verify CI on the exact PR #146 fix head `50a7db72cc1c07e9e53bb0abe020df45be9ccd9f`; inspect the validator, API, contracts and mobile jobs, fix any concrete follow-on failure, and record the exact run. Do not start provider-backed voice audition or publish curriculum.
