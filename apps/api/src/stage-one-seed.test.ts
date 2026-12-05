@@ -15,15 +15,15 @@ describe("Stage 1 seed import mapping",()=>{
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  expect(seed.items).toHaveLength(26);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(78);
+  expect(seed.items).toHaveLength(27);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(81);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(78);
-  expect(new Set(seed.items.map(item=>item.id)).size).toBe(26);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(81);
+  expect(new Set(seed.items.map(item=>item.id)).size).toBe(27);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(78);
+  expect(new Set(exerciseIds).size).toBe(81);
   const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentLesson).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentLesson?.body.guided_practice).toHaveLength(3);
@@ -36,6 +36,9 @@ describe("Stage 1 seed import mapping",()=>{
   const lostItemLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-lost-item");
   expect(lostItemLesson).toMatchObject({title:"Ask about a lost item",prerequisites:["ml-en.stage1.simple-questions","ml-en.stage1.polite-requests"],editorial:{review_status:"pending"},status:"draft"});
   expect(lostItemLesson?.body.guided_practice).toHaveLength(3);
+  const runningLateLesson=seed.items.find(item=>item.id==="ml-en.stage1.tell-someone-you-are-running-late");
+  expect(runningLateLesson).toMatchObject({title:"Say that you are running late",prerequisites:["ml-en.stage1.apologies-and-clarification","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
+  expect(runningLateLesson?.body.guided_practice).toHaveLength(3);
   const problemLesson=seed.items.find(item=>item.id==="ml-en.stage1.report-a-problem");
   expect(problemLesson).toMatchObject({title:"Explain a simple problem and ask for help",prerequisites:["ml-en.stage1.apologies-and-clarification","ml-en.stage1.polite-requests"],editorial:{review_status:"pending"},status:"draft"});
   expect(problemLesson?.body.guided_practice).toHaveLength(3);
@@ -83,6 +86,9 @@ describe("Stage 1 seed import mapping",()=>{
   const untranslated=structuredClone(raw);
   untranslated.items[0].body.teaching_points[0].prompt_ml="Please say your name.";
   expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
+  const englishOnlyExercise=structuredClone(raw);
+  englishOnlyExercise.items[0].body.guided_practice[0].prompt="Please introduce yourself.";
+  expect(stageOneSeedSchema.safeParse(englishOnlyExercise).success).toBe(false);
   const noMalayalamNote=structuredClone(raw);
   noMalayalamNote.items[0].body.teaching_points[0].note_ml="Use this sentence pattern.";
   expect(stageOneSeedSchema.safeParse(noMalayalamNote).success).toBe(false);

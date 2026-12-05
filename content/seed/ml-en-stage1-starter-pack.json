@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4096,6 +4096,166 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 everyday lost-item draft. Verify Kerala Malayalam register, present-perfect question pattern, natural alternatives and audio pronunciation before approval; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.tell-someone-you-are-running-late",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Say that you are running late",
+      "summary": "Let someone know you will arrive late, explain briefly and give an updated arrival time.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "time",
+        "delays",
+        "everyday-communication",
+        "messages"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Tell someone you are running late, give a simple reason and share an updated arrival time."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.apologies-and-clarification",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "body": {
+        "explanation_ml": "വൈകുമെന്ന് ഒരാളെ അറിയിക്കുമ്പോൾ I'm running late എന്ന് പറയാം. എത്തുന്ന സമയം പറയാൻ I'll be there in ... minutes അല്ലെങ്കിൽ I'll arrive at ... ഉപയോഗിക്കാം. കാരണം ചുരുക്കത്തിൽ പറയാം: The bus is late. അല്ലെങ്കിൽ There is a lot of traffic. വൈകിയതിന് ക്ഷമ ചോദിക്കാൻ Sorry I'm late എന്ന് പറയാം. ഇനിയും എത്താത്ത സാഹചര്യത്തിൽ Sorry I'm running late എന്നതാണ് കൂടുതൽ യോജിച്ചത്.",
+        "explanation_en": "Use I'm running late to say that you will arrive later than planned. Add a short reason if it helps. Give a new time with I'll be there in ... minutes or I'll arrive at .... If you have not arrived yet, say Sorry I'm running late. After you arrive, you can say Sorry I'm late.",
+        "examples": [
+          {
+            "en": "I'm running late.",
+            "ml": "ഞാൻ വൈകുകയാണ്."
+          },
+          {
+            "en": "The bus is late.",
+            "ml": "ബസ് വൈകുകയാണ്."
+          },
+          {
+            "en": "I'll be there in ten minutes.",
+            "ml": "ഞാൻ പത്ത് മിനിറ്റിനുള്ളിൽ അവിടെ എത്തും."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "late",
+            "ml": "വൈകിയ / വൈകി",
+            "example": "I'm running late.",
+            "example_ml": "ഞാൻ വൈകുകയാണ്."
+          },
+          {
+            "en": "traffic",
+            "ml": "ഗതാഗതക്കുരുക്ക്",
+            "example": "There is a lot of traffic.",
+            "example_ml": "വലിയ ഗതാഗതക്കുരുക്കുണ്ട്."
+          },
+          {
+            "en": "arrive",
+            "ml": "എത്തിച്ചേരുക",
+            "example": "I will arrive at six.",
+            "example_ml": "ഞാൻ ആറു മണിക്ക് എത്തും."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ വൈകുകയാണ്.",
+            "target_en": "I'm running late.",
+            "accepted_alternatives": [
+              "I am running late."
+            ],
+            "note_ml": "പദ്ധതിയിട്ട സമയത്തേക്കാൾ വൈകി എത്തുമെന്ന് അറിയിക്കാൻ I'm running late ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ബസ് വൈകുകയാണ്.",
+            "target_en": "The bus is late.",
+            "accepted_alternatives": [
+              "My bus is late."
+            ],
+            "note_ml": "വൈകാനുള്ള കാരണം ലളിതമായി പറയാം. ഇവിടെ is ഉപയോഗിച്ച് ഇപ്പോഴത്തെ അവസ്ഥ പറയുന്നു."
+          },
+          {
+            "prompt_ml": "ഞാൻ പത്ത് മിനിറ്റിനുള്ളിൽ എത്തും.",
+            "target_en": "I'll be there in ten minutes.",
+            "accepted_alternatives": [
+              "I will be there in ten minutes.",
+              "I'll arrive in ten minutes."
+            ],
+            "note_ml": "എത്താൻ എത്ര സമയം വേണ്ടിവരും എന്ന് പറയാൻ in + സമയദൈർഘ്യം ഉപയോഗിക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ വൈകുകയാണ്.",
+            "answers": [
+              "I'm running late."
+            ],
+            "accepted_answers": [
+              "I'm running late.",
+              "I am running late."
+            ],
+            "hint": "I'm running ... എന്ന പ്രയോഗം ഓർക്കുക.",
+            "feedback": "I'm running late.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "വലിയ ഗതാഗതക്കുരുക്കുണ്ട്.",
+            "answers": [
+              "There is a lot of traffic."
+            ],
+            "accepted_answers": [
+              "There is a lot of traffic.",
+              "There's a lot of traffic."
+            ],
+            "hint": "There is ... traffic എന്ന രൂപം ഉപയോഗിക്കാം.",
+            "feedback": "There is a lot of traffic.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ പതിനഞ്ച് മിനിറ്റിനുള്ളിൽ എത്തും.",
+            "answers": [
+              "I'll be there in fifteen minutes."
+            ],
+            "accepted_answers": [
+              "I'll be there in fifteen minutes.",
+              "I will be there in fifteen minutes.",
+              "I'll arrive in fifteen minutes."
+            ],
+            "hint": "I'll be there in ... minutes എന്ന് തുടങ്ങുക.",
+            "feedback": "I'll be there in fifteen minutes.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "Imagine your friend is waiting for you. Send Gabroo a short voice-style message: say you are running late, give one simple reason and tell them when you will arrive.",
+        "speaking_sentence_frame": "Sorry, I'm running late. ___. I'll be there in ___ minutes.",
+        "quick_check": {
+          "prompt": "ക്ഷമിക്കണം, ഞാൻ വൈകുകയാണ്. ബസ് വൈകുകയാണ്. ഞാൻ പത്ത് മിനിറ്റിനുള്ളിൽ എത്തും.",
+          "reference_answer": "Sorry, I'm running late. The bus is late. I'll be there in ten minutes."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer",
+          "Audio QA"
+        ],
+        "review_status": "pending",
+        "source_notes": "Review the distinction between running late and being late, natural Kerala Malayalam phrasing, time expressions and spoken-message register before publication."
       },
       "status": "draft"
     }
