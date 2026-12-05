@@ -652,4 +652,52 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
  });
 
+ it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
+  const prerequisiteId=randomUUID();
+  const prerequisiteVersionId=randomUUID();
+  const prerequisiteSlug="prereq-lesson";
+  await pool.query(
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Prerequisite lesson',3,'published')",
+   [prerequisiteId,ids.module,prerequisiteSlug]
+  );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [prerequisiteVersionId,prerequisiteId,{schema_version:1,blocks:[{type:"text",heading:"Prerequisite",body:"Complete this first."}]}]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[prerequisiteId,prerequisiteVersionId]);
+  const current=await pool.query<{version_id:string}>(
+   "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
+  );
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
+   [current.rows[0]!.version_id]
+  );
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const blockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(blockedLesson.statusCode).toBe(409);
+  expect(blockedLesson.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
+  const blockedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(blockedSession.statusCode).toBe(409);
+  const blockedAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(blockedAttempt.statusCode).toBe(409);
+  const blockedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}});
+  expect(blockedProgress.statusCode).toBe(409);
+  await pool.query(
+   "INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at) VALUES($1,$2,$3,$4,'ml_to_en','in_progress',80,now())",
+   [ids.user,ids.course,prerequisiteId,prerequisiteVersionId]
+  );
+  const stillBlocked=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(stillBlocked.statusCode).toBe(409);
+  await pool.query(
+   "UPDATE learner_lesson_progress SET status='completed',progress_percent=100,completed_at=now(),updated_at=now() WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,prerequisiteId,prerequisiteVersionId]
+  );
+  const unlockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(unlockedLesson.statusCode).toBe(200);
+  const unlockedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(unlockedSession.statusCode).toBe(201);
+  const unlockedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}});
+  expect(unlockedProgress.statusCode).toBe(200);
+ });
+
 });
