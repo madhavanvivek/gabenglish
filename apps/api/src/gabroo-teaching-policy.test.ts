@@ -427,6 +427,14 @@ describe("Gabroo teaching policy",()=>{
    expect(guidance).toContain("Correct only mistakes relevant to the target language");
   }
  });
+ it("binds focused coaching to the exact exercise block in the approved lesson excerpt",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-42"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("Find the exercise block with that exact ID");
+  expect(guidance).toContain("only that block’s learner-facing instruction and prompt");
+  expect(guidance).toContain("If the matching block is absent");
+  expect(guidance).toContain("instead of inventing exercise content");
+ });
  it("waits for an independent attempt before giving feedback on a focused exercise",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1"});
   const guidance=policy.responseGuidance.join(" ");
