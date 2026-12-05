@@ -365,6 +365,38 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.responseGuidance.join(" ")).toContain("Several focused revision attempts have been incorrect");
   expect(policy.responseGuidance.join(" ")).toContain("Never reveal or guess the exercise answer");
  });
+ it("uses the chronologically latest lesson or revision attempt for the opening coaching response",()=>{
+  const lessonAttemptNewer=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:4,incorrectAttemptCount:4,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"}
+  });
+  expect(lessonAttemptNewer.responseGuidance.join(" ")).toContain("After a verified successful exercise attempt");
+  expect(lessonAttemptNewer.responseGuidance.join(" ")).not.toContain("After the learner shares an attempt on this focused exercise");
+  const revisionAttemptNewer=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:4,incorrectAttemptCount:3,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"}
+  });
+  expect(revisionAttemptNewer.responseGuidance.join(" ")).toContain("After a verified successful exercise attempt");
+  expect(revisionAttemptNewer.responseGuidance.join(" ")).not.toContain("After the learner shares an attempt on this focused exercise");
+ });
+ it("does not mix stale lesson and revision outcome instructions",()=>{
+  const lessonNewest=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:4,incorrectAttemptCount:4,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"}
+  });
+  const lessonGuidance=lessonNewest.responseGuidance.join(" ");
+  expect(lessonGuidance).toContain("most recent lesson-checker attempt was correct");
+  expect(lessonGuidance).not.toContain("latest focused revision check was incorrect");
+  expect(lessonGuidance).not.toContain("Several focused revision attempts have been incorrect");
+  const revisionNewest=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:4,incorrectAttemptCount:3,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"}
+  });
+  const revisionGuidance=revisionNewest.responseGuidance.join(" ");
+  expect(revisionGuidance).toContain("latest focused revision check was correct");
+  expect(revisionGuidance).not.toContain("most recent lesson-checker attempt was incorrect");
+  expect(revisionGuidance).not.toContain("One incorrect attempt is recorded. Give a first-level hint");
+ });
  it("keeps revision context empty when the learner has not used focused practice",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en"});
   expect(policy.revisionPracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null});
@@ -388,6 +420,15 @@ describe("Gabroo teaching policy",()=>{
  });
  it("does not expose an educator feedback category after a verified successful latest attempt",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true},exerciseFeedbackCategory:"grammar"});
+  expect(policy.exerciseFeedbackCategory).toBeNull();
+  expect(policy.responseGuidance.join(" ")).not.toContain("educator-authored feedback focus category");
+ });
+ it("suppresses stale educator feedback focus when a newer revision attempt succeeded",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"},
+   exerciseFeedbackCategory:"grammar"
+  });
   expect(policy.exerciseFeedbackCategory).toBeNull();
   expect(policy.responseGuidance.join(" ")).not.toContain("educator-authored feedback focus category");
  });

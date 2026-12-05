@@ -128,8 +128,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let priorConversationVocabularyUsage:Array<{vocabularyItemId:string;useCount:number;conversationCount:number;sentenceAttemptCount:number}>=[];
   let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
-  let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
-  let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
+  let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null,lastAttemptAt:null as string|null};
+  let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null,lastAttemptAt:null as string|null};
   let exerciseFeedbackCategory:string|null=null;
   let recentExerciseFocus:Array<{category:string;affectedExercises:number}>=[];
   try{
@@ -244,35 +244,48 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    );
    curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
    if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
-    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null}>(
+    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null;last_attempt_at:string|null}>(
      `SELECT COUNT(*)::int AS attempt_count,
        COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count,
        (SELECT latest.is_correct FROM learner_exercise_attempts latest
         JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
         WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
-        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct,
+       (SELECT latest.attempted_at::text FROM learner_exercise_attempts latest
+        JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
+        WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_at
       FROM learner_exercise_attempts a
       JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
       WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
         AND a.learning_direction=$4`,
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
-    exerciseAttemptContext={attemptCount:attempts.rows[0]?.attempt_count??0,incorrectAttemptCount:attempts.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:attempts.rows[0]?.last_attempt_correct??null};
-    const revisions=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null}>(
+    exerciseAttemptContext={attemptCount:attempts.rows[0]?.attempt_count??0,incorrectAttemptCount:attempts.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:attempts.rows[0]?.last_attempt_correct??null,lastAttemptAt:attempts.rows[0]?.last_attempt_at??null};
+    const revisions=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null;last_attempt_at:string|null}>(
      `SELECT COUNT(*)::int AS attempt_count,
        COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count,
        (SELECT latest.is_correct FROM learner_revision_attempts latest
         JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
         WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
-        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct,
+       (SELECT latest.attempted_at::text FROM learner_revision_attempts latest
+        JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
+        WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_at
       FROM learner_revision_attempts a
       JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
       WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
         AND a.learning_direction=$4`,
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
-    revisionAttemptContext={attemptCount:revisions.rows[0]?.attempt_count??0,incorrectAttemptCount:revisions.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:revisions.rows[0]?.last_attempt_correct??null};
-    if(exerciseAttemptContext.lastAttemptCorrect===false||revisionAttemptContext.lastAttemptCorrect===false){
+    revisionAttemptContext={attemptCount:revisions.rows[0]?.attempt_count??0,incorrectAttemptCount:revisions.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:revisions.rows[0]?.last_attempt_correct??null,lastAttemptAt:revisions.rows[0]?.last_attempt_at??null};
+    const lessonAttemptAt=exerciseAttemptContext.lastAttemptAt?Date.parse(exerciseAttemptContext.lastAttemptAt):Number.NaN;
+    const revisionAttemptAt=revisionAttemptContext.lastAttemptAt?Date.parse(revisionAttemptContext.lastAttemptAt):Number.NaN;
+    const latestPracticeAttemptCorrect=Number.isFinite(lessonAttemptAt)&&Number.isFinite(revisionAttemptAt)
+     ?(revisionAttemptAt>lessonAttemptAt?revisionAttemptContext.lastAttemptCorrect:exerciseAttemptContext.lastAttemptCorrect)
+     :revisionAttemptContext.attemptCount>0?revisionAttemptContext.lastAttemptCorrect:exerciseAttemptContext.lastAttemptCorrect;
+    if(latestPracticeAttemptCorrect===false){
      const authoredFocus=await client.query<{feedback_category:string|null}>(
       `SELECT exercise.value->>'incorrect_feedback_category' AS feedback_category
        FROM lesson_versions lv
