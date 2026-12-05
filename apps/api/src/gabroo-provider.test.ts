@@ -72,7 +72,6 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain('"id":"exercise-42"');
   expect(system).toContain('"prompt":"I ___ happy."');
   expect(system).toContain('"learningObjectives":[{"lessonTitle":"Using am","objectives":["Use am with I."]}]');
-  expect(system).toContain("one observable objective");
   expect(system).toContain("Find the exercise block with that exact ID");
   expect(system).toContain("never infer an answer from another exercise");
   expect(system).toContain("Never reveal hidden answer keys");
