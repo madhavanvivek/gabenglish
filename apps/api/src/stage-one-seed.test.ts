@@ -15,15 +15,15 @@ describe("Stage 1 seed import mapping",()=>{
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  expect(seed.items).toHaveLength(28);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(84);
+  expect(seed.items).toHaveLength(29);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(87);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(84);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(87);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(28);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(84);
+  expect(new Set(exerciseIds).size).toBe(87);
   const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentLesson).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentLesson?.body.guided_practice).toHaveLength(3);
@@ -42,6 +42,9 @@ describe("Stage 1 seed import mapping",()=>{
   const deliveryLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
   expect(deliveryLesson).toMatchObject({title:"Ask about an order delivery",prerequisites:["ml-en.stage1.shopping-and-prices","ml-en.stage1.simple-questions"],editorial:{review_status:"pending"},status:"draft"});
   expect(deliveryLesson?.body.guided_practice).toHaveLength(3);
+  const openingHoursLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-opening-hours");
+  expect(openingHoursLesson).toMatchObject({title:"Ask about opening hours",prerequisites:["ml-en.stage1.simple-questions","ml-en.stage1.permissions-and-availability"],editorial:{review_status:"pending"},status:"draft"});
+  expect(openingHoursLesson?.body.guided_practice).toHaveLength(3);
   const problemLesson=seed.items.find(item=>item.id==="ml-en.stage1.report-a-problem");
   expect(problemLesson).toMatchObject({title:"Explain a simple problem and ask for help",prerequisites:["ml-en.stage1.apologies-and-clarification","ml-en.stage1.polite-requests"],editorial:{review_status:"pending"},status:"draft"});
   expect(problemLesson?.body.guided_practice).toHaveLength(3);
