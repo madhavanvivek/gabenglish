@@ -37,6 +37,7 @@ describe("Stage 1 seed import mapping",()=>{
   const vocabulary=content.blocks.find((block)=>block.type==="vocabulary");
   expect(vocabulary?.type==="vocabulary"?vocabulary.items:[]).toHaveLength(3);
   expect(vocabulary?.type==="vocabulary"?vocabulary.items[0]:null).toMatchObject({term:"name",meaning:"പേര്",example:"My name is Anu."});
+  expect(seed.items[0].body.vocabulary[0]).toMatchObject({en:"name",ml:"പേര്",example:"My name is Anu.",example_ml:"എന്റെ പേര് അനു ആണ്."});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(3);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
