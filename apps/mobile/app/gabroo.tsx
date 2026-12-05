@@ -8,7 +8,7 @@ import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
-import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
+import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,selectGabrooDeviceVoices,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
@@ -294,8 +294,7 @@ export default function GabrooScreen(){
    if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
    if(run!==speechRunRef.current)return;
-   const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
-   const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
+   const {malayalam:malayalamVoice,english:englishVoice}=selectGabrooDeviceVoices(voices);
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
     setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
     return;

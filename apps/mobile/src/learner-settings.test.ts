@@ -10,6 +10,7 @@ import {
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
   getGabrooRecognitionLanguage,
+  selectGabrooDeviceVoices,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -96,6 +97,34 @@ describe("learner learning-direction safeguards", () => {
   });
 });
 
+
+
+describe("Gabroo device voice locale selection", () => {
+  const voices = [
+    { identifier: "en-us", language: "en-US" },
+    { identifier: "ml-short", language: "ml" },
+    { identifier: "en-india", language: "en-IN" },
+    { identifier: "ml-india", language: "ml-IN" },
+  ];
+
+  it("accepts both short and regional Malayalam locale tags and prefers ml-IN", () => {
+    expect(selectGabrooDeviceVoices(voices).malayalam?.identifier).toBe("ml-india");
+    expect(selectGabrooDeviceVoices(voices).english?.identifier).toBe("en-india");
+  });
+
+  it("falls back to short locale tags when regional voices are absent", () => {
+    const selected = selectGabrooDeviceVoices([
+      { identifier: "ml", language: "ml" },
+      { identifier: "en", language: "en" },
+    ]);
+    expect(selected.malayalam?.identifier).toBe("ml");
+    expect(selected.english?.identifier).toBe("en");
+  });
+
+  it("returns null when a language is not installed", () => {
+    expect(selectGabrooDeviceVoices([])).toEqual({ malayalam: null, english: null });
+  });
+});
 
 describe("saved vocabulary search", () => {
   const words = [
