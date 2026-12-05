@@ -23,6 +23,7 @@ describe("Stage 1 seed import mapping",()=>{
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
   expect(new Set(exerciseIds).size).toBe(60);
   expect(seed.items.every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
+  expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
   const content=mapStageOneSeedItem(seed.items[0]);
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
