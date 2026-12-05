@@ -5,7 +5,10 @@ import {
  GABROO_SPEECH_RATE_MIN,
  applyGabrooSpeechRate,
  gabrooSpeechRateSchema,
- type GabrooAudioPlayback
+ type GabrooAudioPlayback,
+ transitionGabrooVoiceSession,
+ playGabrooSpeechSegments,
+ type GabrooSpeechSegment
 } from "./gabroo-speech.js";
 
 describe("Gabroo speech playback contract",()=>{
@@ -36,5 +39,55 @@ describe("Gabroo speech playback contract",()=>{
  it("surfaces player failures instead of claiming playback speed changed",async()=>{
   const player:GabrooAudioPlayback={setPlaybackRate:async()=>{throw new Error("audio unavailable");}};
   await expect(applyGabrooSpeechRate(player,1.2)).rejects.toThrow("audio unavailable");
+ });
+});
+
+
+describe("Gabroo voice-session lifecycle",()=>{
+ it("requires explicit consent before entering the permission flow",()=>{
+  expect(()=>transitionGabrooVoiceSession("idle",{type:"start",consentGranted:false})).toThrow("Explicit learner consent");
+  expect(transitionGabrooVoiceSession("idle",{type:"start",consentGranted:true})).toBe("requesting_permission");
+ });
+ it("moves through capture, transcript review, response, and playback in order",()=>{
+  let state=transitionGabrooVoiceSession("idle",{type:"start",consentGranted:true});
+  state=transitionGabrooVoiceSession(state,{type:"permission_granted"});
+  expect(state).toBe("ready");
+  state=transitionGabrooVoiceSession(state,{type:"begin_capture"});
+  state=transitionGabrooVoiceSession(state,{type:"capture_stopped"});
+  state=transitionGabrooVoiceSession(state,{type:"transcript_ready"});
+  state=transitionGabrooVoiceSession(state,{type:"response_ready"});
+  state=transitionGabrooVoiceSession(state,{type:"playback_finished"});
+  expect(state).toBe("idle");
+ });
+ it("interrupts an active session and requires an explicit resume",()=>{
+  const listening=transitionGabrooVoiceSession("ready",{type:"begin_capture"});
+  expect(transitionGabrooVoiceSession(listening,{type:"interrupt"})).toBe("interrupted");
+  expect(transitionGabrooVoiceSession("interrupted",{type:"resume"})).toBe("requesting_permission");
+ });
+ it("rejects out-of-order events instead of silently advancing",()=>{
+  expect(()=>transitionGabrooVoiceSession("idle",{type:"begin_capture"})).toThrow("Invalid Gabroo voice transition");
+  expect(()=>transitionGabrooVoiceSession("ready",{type:"response_ready"})).toThrow("Invalid Gabroo voice transition");
+ });
+ it("allows a failed session to reset before a new attempt",()=>{
+  const failed=transitionGabrooVoiceSession("requesting_permission",{type:"permission_denied"});
+  expect(failed).toBe("error");
+  expect(transitionGabrooVoiceSession(failed,{type:"reset"})).toBe("idle");
+ });
+});
+
+describe("Gabroo sequential speech cancellation",()=>{
+ it("does not start the next language segment after cancellation during playback",async()=>{
+  const segments:GabrooSpeechSegment[]=[
+   {text:"നമസ്കാരം",language:"ml"},
+   {text:"hello",language:"en"},
+  ];
+  let cancelled=false;
+  const speak=vi.fn(async()=>{
+   cancelled=true;
+  });
+  const completed=await playGabrooSpeechSegments(segments,{speak},1,()=>cancelled);
+  expect(completed).toBe(1);
+  expect(speak).toHaveBeenCalledOnce();
+  expect(speak).toHaveBeenCalledWith(segments[0],1);
  });
 });
