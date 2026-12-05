@@ -69,7 +69,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const lessonObjectives=(input.lessonContext??[]).slice(0,3).map(item=>({
   lessonTitle:item.title.trim().slice(0,160),
   objectives:[...new Set((item.learningObjectives??[]).filter((objective):objective is string=>typeof objective==="string")
-   .map(objective=>objective.normalize("NFKC").trim().replace(/\\s+/gu," ").slice(0,240))
+   .map(objective=>objective.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240))
    .filter(Boolean))].slice(0,5)
  })).filter(item=>item.lessonTitle.length>0&&item.objectives.length>0);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
