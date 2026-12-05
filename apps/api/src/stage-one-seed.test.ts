@@ -86,6 +86,9 @@ describe("Stage 1 seed import mapping",()=>{
   const untranslated=structuredClone(raw);
   untranslated.items[0].body.teaching_points[0].prompt_ml="Please say your name.";
   expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
+  const englishOnlyExercise=structuredClone(raw);
+  englishOnlyExercise.items[0].body.guided_practice[0].prompt="Please introduce yourself.";
+  expect(stageOneSeedSchema.safeParse(englishOnlyExercise).success).toBe(false);
   const noMalayalamNote=structuredClone(raw);
   noMalayalamNote.items[0].body.teaching_points[0].note_ml="Use this sentence pattern.";
   expect(stageOneSeedSchema.safeParse(noMalayalamNote).success).toBe(false);
