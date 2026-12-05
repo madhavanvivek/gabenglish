@@ -15,15 +15,18 @@ describe("Stage 1 seed import mapping",()=>{
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  expect(seed.items).toHaveLength(20);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(60);
+  expect(seed.items).toHaveLength(21);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(63);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(60);
-  expect(new Set(seed.items.map(item=>item.id)).size).toBe(20);
+  expect(new Set(seed.items.map(item=>item.id)).size).toBe(21);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
   expect(new Set(exerciseIds).size).toBe(60);
+  const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
+  expect(appointmentLesson).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
+  expect(appointmentLesson?.body.guided_practice).toHaveLength(3);
   expect(seed.items.every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
