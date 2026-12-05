@@ -634,3 +634,25 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify GitHub Actions for the new exact PR #146 head d441ec0f682b595daee4cc4a4ef8589426d5760e; inspect both API and mobile jobs, fix any concrete failure, and record the exact run. Once code CI is green, resume PR #141's physical Android acceptance checklist when a real device/emulator and non-production test account are available.
+
+## Automation continuation — 2026-12-05 early afternoon
+
+### Exact-head CI confirmation
+- PR #146 head at the start of this iteration was 3cab93da66daec03086f7163f5011374e6c892be. Its push workflow #47479688210 and pull-request workflow #47479692701 both completed successfully.
+- Both workflows ran API and mobile jobs. API passed curriculum validation, API typecheck/tests, contracts typecheck/tests. Mobile passed typecheck, unit tests and Android Expo production-bundle export. This validates the learner-identifier privacy correction and regression test at that exact head.
+- PR #146 is still open and draft. GitHub now reports mergeable=true; no merge or deployment was attempted.
+
+### New Stage 1 curriculum completeness guard
+- Reviewed all 20 lessons in content/seed/ml-en-stage1-starter-pack.json. Each currently has three guided practice turns, three bilingual examples, Malayalam explanation, Gabroo speaking prompt and sentence frame, and quick-check prompt/reference answer.
+- Strengthened scripts/validate-curriculum.mjs so the dedicated Malayalam-to-English Stage 1 pack fails validation if any Stage 1 lesson lacks: at least three bilingual English/Malayalam examples; a Malayalam-script explanation; at least three guided practice turns with Malayalam-script learner prompts; a Gabroo speaking prompt; a speaking sentence frame; or a quick-check prompt and authoring reference answer.
+- The stricter checks are scoped to ml-en-stage1-starter-pack.json and Stage 1 only, leaving other seed packs with different instructional formats unaffected.
+- Implementation commit: 76fda6f0ed7b4148e5070201c9796126c98c5c5b.
+- The new validation rules have not yet been run in CI at this point. Exact-head CI is the next verification gate.
+
+### Release and editorial gates remain unchanged
+- The 20-lesson/60-exercise pack remains draft. Structural completeness is not a substitute for Kerala Malayalam, English pedagogy and audio editorial approval.
+- Physical Android acceptance is still outstanding; CI bundle export does not prove device behaviour.
+- No provider or voice selected, no paid API calls, no production database migration, no curriculum publication, no merge and no production deployment.
+
+### Single next implementation step
+- Run and inspect push and pull-request CI for the updated PR #146 head after the validator change; fix any concrete failures. Then continue with a focused learner-to-Gabroo acceptance gate when a real Android device/emulator is available.
