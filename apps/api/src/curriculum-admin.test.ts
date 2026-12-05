@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {mapStageOneSeedItem} from "./stage-one-seed.js";
-import {validateCurriculumVersionForApproval} from "./curriculum-admin.js";
+import {validateCurriculumCourseForPublication,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
@@ -32,4 +32,19 @@ describe("educator curriculum approval gate",()=>{
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
  });
+ it("blocks course publication when any lesson has no version record",()=>{
+  const content=mapStageOneSeedItem(item);
+  expect(validateCurriculumCourseForPublication([
+   {lesson_id:"lesson-with-version",lesson_status:"draft",version_id:"version-1",version_status:"draft",educator_review_status:"approved",content},
+   {lesson_id:"lesson-without-version",lesson_status:"draft",version_id:null,version_status:null,educator_review_status:null,content:null}
+  ])).toMatchObject({ok:false,reason:"Every lesson must have a valid, draft version with final educator approval before course publication."});
+ });
+ it("allows publication only when every lesson has a valid approved draft version",()=>{
+  const content=mapStageOneSeedItem(item);
+  expect(validateCurriculumCourseForPublication([
+   {lesson_id:"lesson-1",lesson_status:"draft",version_id:"version-1",version_status:"draft",educator_review_status:"approved",content},
+   {lesson_id:"lesson-2",lesson_status:"draft",version_id:"version-2",version_status:"draft",educator_review_status:"approved",content}
+  ])).toEqual({ok:true,lessonCount:2});
+ });
+
 });
