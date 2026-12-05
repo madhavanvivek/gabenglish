@@ -9,6 +9,7 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooRecognitionLanguage,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -80,6 +81,11 @@ describe("learner learning-direction safeguards", () => {
 
   it("preserves an explicit Malayalam-through-English selection", () => {
     expect(resolveLearningDirection("en_to_ml")).toBe("en_to_ml");
+  });
+
+  it("selects speech recognition language for the learner's source language", () => {
+    expect(getGabrooRecognitionLanguage("ml_to_en")).toBe("ml-en");
+    expect(getGabrooRecognitionLanguage("en_to_ml")).toBe("en-IN");
   });
 
   it("does not expose a course from the opposite learning direction", () => {
