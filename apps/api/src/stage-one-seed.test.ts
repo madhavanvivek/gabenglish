@@ -68,6 +68,12 @@ describe("Stage 1 seed import mapping",()=>{
   const noMalayalamNote=structuredClone(raw);
   noMalayalamNote.items[0].body.teaching_points[0].note_ml="Use this sentence pattern.";
   expect(stageOneSeedSchema.safeParse(noMalayalamNote).success).toBe(false);
+  const untranslatedVocabulary=structuredClone(raw);
+  untranslatedVocabulary.items[0].body.vocabulary[0].example_ml="My name is Anu.";
+  expect(stageOneSeedSchema.safeParse(untranslatedVocabulary).success).toBe(false);
+  const nonEnglishVocabulary=structuredClone(raw);
+  nonEnglishVocabulary.items[0].body.vocabulary[0].example="എന്റെ പേര് അനു ആണ്.";
+  expect(stageOneSeedSchema.safeParse(nonEnglishVocabulary).success).toBe(false);
   const noEnglishTarget=structuredClone(raw);
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
