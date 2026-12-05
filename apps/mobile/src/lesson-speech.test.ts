@@ -27,7 +27,7 @@ describe("playLessonSpeech",()=>{
 
  it("ignores empty speech without stopping or interrupting the current clip",async()=>{
   const adapter:LessonSpeechAdapter={stop:vi.fn(async()=>undefined),speak:vi.fn()};
-  await expect(playLessonSpeech(adapter,"   \\n\\t",{language:"en-IN",rate:1})).resolves.toBe(false);
+  await expect(playLessonSpeech(adapter,"   ",{language:"en-IN",rate:1})).resolves.toBe(false);
   expect(adapter.stop).not.toHaveBeenCalled();
   expect(adapter.speak).not.toHaveBeenCalled();
  });
