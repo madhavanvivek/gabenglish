@@ -280,7 +280,12 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
     revisionAttemptContext={attemptCount:revisions.rows[0]?.attempt_count??0,incorrectAttemptCount:revisions.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:revisions.rows[0]?.last_attempt_correct??null,lastAttemptAt:revisions.rows[0]?.last_attempt_at??null};
-    if(exerciseAttemptContext.lastAttemptCorrect===false||revisionAttemptContext.lastAttemptCorrect===false){
+    const lessonAttemptAt=exerciseAttemptContext.lastAttemptAt?Date.parse(exerciseAttemptContext.lastAttemptAt):Number.NaN;
+    const revisionAttemptAt=revisionAttemptContext.lastAttemptAt?Date.parse(revisionAttemptContext.lastAttemptAt):Number.NaN;
+    const latestPracticeAttemptCorrect=Number.isFinite(lessonAttemptAt)&&Number.isFinite(revisionAttemptAt)
+     ?(revisionAttemptAt>lessonAttemptAt?revisionAttemptContext.lastAttemptCorrect:exerciseAttemptContext.lastAttemptCorrect)
+     :revisionAttemptContext.attemptCount>0?revisionAttemptContext.lastAttemptCorrect:exerciseAttemptContext.lastAttemptCorrect;
+    if(latestPracticeAttemptCorrect===false){
      const authoredFocus=await client.query<{feedback_category:string|null}>(
       `SELECT exercise.value->>'incorrect_feedback_category' AS feedback_category
        FROM lesson_versions lv
