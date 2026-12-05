@@ -18,12 +18,12 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(21);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(63);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(60);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(63);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(21);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(60);
+  expect(new Set(exerciseIds).size).toBe(63);
   const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentLesson).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentLesson?.body.guided_practice).toHaveLength(3);
