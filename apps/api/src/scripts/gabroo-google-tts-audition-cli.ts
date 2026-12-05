@@ -102,7 +102,7 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
   warning:"RESTRICTED: do not share this file with blind reviewers.",
   generated_at:reviewerManifest.generated_at,
   variants:privateMapping
- },null,2)+"\n",{mode:0o600});
+ },null,2)+"\n",{mode:0o600,flag:"wx"});
  return {outputDirectory,variantCount:tasks.length,sampleCount};
 }
 
@@ -110,7 +110,7 @@ async function main():Promise<void>{
  const args=process.argv.slice(2);
  if(args.includes("--help")||args.includes("-h")){
   process.stdout.write("Usage: pnpm --filter @gabenglish/api audition:google-tts -- --confirm-provider-usage\n");
-  process.stdout.write("Requires GABROO_GOOGLE_TTS_API_KEY. Optional GABROO_AUDITION_OUTPUT_DIR defaults to .local/gabroo-voice-auditions. Generates 56 paid-or-quota-counted samples: four voices × two input modes × seven scripts.\n");
+  process.stdout.write("Requires GABROO_GOOGLE_TTS_API_KEY. Optional GABROO_AUDITION_OUTPUT_DIR defaults to .local/gabroo-voice-auditions and must be empty (use a fresh directory for each run). Generates 56 paid-or-quota-counted samples: four voices × two input modes × seven scripts.\n");
   return;
  }
  if(!args.includes("--confirm-provider-usage")){
