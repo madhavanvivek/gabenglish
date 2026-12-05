@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4603,6 +4603,174 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 opening-hours conversation draft. Verify natural Kerala Malayalam, question forms, day-of-week plural usage and audio pronunciation before approval; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-clothing-size-colour",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about clothing sizes and colours",
+      "summary": "Ask whether clothing is available in another size or colour and request to try it on.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "shopping",
+        "clothing",
+        "sizes-and-colours",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask whether a clothing item is available in a particular size or colour and ask to try it on."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.shopping-and-prices",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use short, polite questions when choosing clothes in a shop.",
+        "explanation_ml": "വസ്ത്രത്തിന്റെ വേറൊരു സൈസ് ഉണ്ടോ എന്ന് ചോദിക്കാൻ Do you have this in a medium? എന്ന് പറയാം. മറ്റൊരു നിറം ചോദിക്കാൻ Do you have this in blue? ഉപയോഗിക്കാം. വസ്ത്രം ഇട്ടുനോക്കാൻ Can I try this on? എന്ന് ചോദിക്കാം.",
+        "explanation_en": "Use Do you have this in a medium? to ask for a size. Use Do you have this in blue? to ask for another colour. Ask Can I try this on? before trying on the item.",
+        "examples": [
+          {
+            "en": "Do you have this in a medium?",
+            "ml": "ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?"
+          },
+          {
+            "en": "Do you have this in blue?",
+            "ml": "ഇത് നീല നിറത്തിൽ ഉണ്ടോ?"
+          },
+          {
+            "en": "Can I try this on?",
+            "ml": "എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?",
+            "answers": [
+              "Do you have this in a medium?"
+            ],
+            "accepted_answers": [
+              "Have you got this in a medium?",
+              "Do you have this in medium?"
+            ],
+            "hint": "സൈസ് ചോദിക്കാൻ Do you have this in ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! നിങ്ങൾ ആവശ്യമായ സൈസ് ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ഇത് നീല നിറത്തിൽ ഉണ്ടോ?",
+            "answers": [
+              "Do you have this in blue?"
+            ],
+            "accepted_answers": [
+              "Have you got this in blue?",
+              "Is this available in blue?"
+            ],
+            "hint": "നിറം ചോദിക്കാൻ Do you have this in ...? എന്നതിൽ നിറം ചേർക്കുക.",
+            "feedback": "ശരി! മറ്റൊരു നിറം ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
+            "answers": [
+              "Can I try this on?"
+            ],
+            "accepted_answers": [
+              "May I try this on?"
+            ],
+            "hint": "അനുമതി ചോദിക്കാൻ Can I ...? ഉപയോഗിക്കാം. വസ്ത്രം ഇട്ടുനോക്കാൻ try this on പറയാം.",
+            "feedback": "വളരെ നന്നായി! ഇട്ടുനോക്കാൻ അനുമതി ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "Role-play choosing a shirt in a clothing shop. Ask for a different size, check another colour and ask to try it on.",
+        "speaking_sentence_frame": "Do you have this in ___? Can I try this on?",
+        "speaking_completion_evidence": [
+          "asks_for_a_different_size",
+          "asks_for_a_different_colour",
+          "politely_requests_to_try_on"
+        ],
+        "quick_check": {
+          "prompt": "ഇത് ലാർജ് സൈസിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
+          "reference_answer": "Do you have this in a large? Can I try this on?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?",
+            "target_en": "Do you have this in a medium?",
+            "accepted_alternatives": [
+              "Have you got this in a medium?"
+            ],
+            "note_ml": "ഒരു പ്രത്യേക സൈസ് ചോദിക്കാൻ Do you have this in ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇത് നീല നിറത്തിൽ ഉണ്ടോ?",
+            "target_en": "Do you have this in blue?",
+            "accepted_alternatives": [
+              "Is this available in blue?",
+              "Have you got this in blue?"
+            ],
+            "note_ml": "മറ്റൊരു നിറം ചോദിക്കുമ്പോൾ നിറത്തിന്റെ പേര് വാക്യത്തിന്റെ അവസാനം ചേർക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
+            "target_en": "Can I try this on?",
+            "accepted_alternatives": [
+              "May I try this on?"
+            ],
+            "note_ml": "ഒരു കാര്യം ചെയ്യാൻ അനുമതി ചോദിക്കാൻ Can I ...? ഉപയോഗിക്കാം. വസ്ത്രം ഇട്ടുനോക്കാൻ try on എന്ന phrasal verb ഉപയോഗിക്കുന്നു."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "size",
+            "ml": "സൈസ് / വലുപ്പം",
+            "example": "What size do you need?",
+            "example_ml": "നിങ്ങൾക്ക് ഏത് സൈസ് വേണം?"
+          },
+          {
+            "en": "colour",
+            "ml": "നിറം",
+            "example": "Do you have another colour?",
+            "example_ml": "മറ്റൊരു നിറം ഉണ്ടോ?"
+          },
+          {
+            "en": "fitting room",
+            "ml": "വസ്ത്രം ഇട്ടുനോക്കുന്ന മുറി",
+            "example": "Where is the fitting room?",
+            "example_ml": "വസ്ത്രം ഇട്ടുനോക്കുന്ന മുറി എവിടെയാണ്?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "Have you got this in a medium?",
+        "Is this available in blue?",
+        "May I try this on?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 clothing-shop speaking draft. Verify natural Kerala Malayalam, clothing terminology, politeness and spoken pronunciation with qualified educators before approval."
       },
       "status": "draft"
     }
