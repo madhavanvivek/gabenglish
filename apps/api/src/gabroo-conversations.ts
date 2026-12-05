@@ -396,7 +396,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       preferredName:learnerProfile?.display_name,
       learningGoal:learnerProfile?.learning_goal,
       profileCorrectionPreference:learnerProfile?.correction_mode,
-      lessonContext:curriculumContext.map(item=>({title:item.title})),
+      lessonContext:curriculumContext.map(item=>({title:item.title,learningObjectives:item.learningObjectives})),
       currentExerciseId:snapshot!.current_exercise_id,
       exerciseAttemptContext,
       revisionAttemptContext,
