@@ -51,7 +51,7 @@ export type StageOneSeedItem=z.infer<typeof seedItemSchema>;
 
 export function mapStageOneSeedItem(item:StageOneSeedItem){
  const examples=item.body.teaching_points?.length
-  ?item.body.teaching_points.map(point=>({target:point.target_en,support:point.prompt_ml,note:point.note_ml}))
+  ?item.body.teaching_points.map(point=>({target:point.target_en,support:point.prompt_ml,note:point.note_ml,...(point.accepted_alternatives.length?{alternatives:point.accepted_alternatives}:{})}))
   :item.body.examples.map(example=>({target:example.en,support:example.ml}));
  const blocks=[
   {type:"text" as const,heading:"മലയാളത്തിൽ മനസ്സിലാക്കാം",body:item.body.explanation_ml},
