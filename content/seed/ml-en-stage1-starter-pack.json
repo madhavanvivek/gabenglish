@@ -846,7 +846,34 @@
         "quick_check": {
           "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
           "reference_answer": "I like coffee. I would like a glass of water, please."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ചായ ഇഷ്ടമാണ്.",
+            "target_en": "I like tea.",
+            "accepted_alternatives": [
+              "I enjoy tea."
+            ],
+            "note_ml": "ഇഷ്ടം പറയാൻ I like + ഭക്ഷണം അല്ലെങ്കിൽ പാനീയം ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "target_en": "I would like some water.",
+            "accepted_alternatives": [
+              "I'd like some water, please.",
+              "I want some water."
+            ],
+            "note_ml": "കടയിലോ ഹോട്ടലിലോ മാന്യമായി ആവശ്യപ്പെടാൻ I would like ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ മാംസം കഴിക്കാറില്ല.",
+            "target_en": "I do not eat meat.",
+            "accepted_alternatives": [
+              "I don't eat meat."
+            ],
+            "note_ml": "പതിവ് ശീലം നിഷേധിക്കാൻ do not അല്ലെങ്കിൽ don't + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -958,7 +985,33 @@
         "quick_check": {
           "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.",
           "reference_answer": "How much is this bag? I would like to buy it."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഇതിന് എത്രയാണ്?",
+            "target_en": "How much is this?",
+            "accepted_alternatives": [
+              "How much does this cost?"
+            ],
+            "note_ml": "വില ചോദിക്കാൻ How much is this? എന്നത് സാധാരണവും ലളിതവുമായ രൂപമാണ്."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം.",
+            "target_en": "I would like to buy this shirt.",
+            "accepted_alternatives": [
+              "I want to buy this shirt."
+            ],
+            "note_ml": "വാങ്ങാനുള്ള ആഗ്രഹം മാന്യമായി പറയാൻ I would like to buy ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?",
+            "target_en": "Do you have a smaller size?",
+            "accepted_alternatives": [
+              "Have you got a smaller size?"
+            ],
+            "note_ml": "ഒരു വസ്തുവിന്റെ മറ്റൊരു വലുപ്പം ചോദിക്കാൻ Do you have...? ഉപയോഗിക്കാം."
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1067,7 +1120,33 @@
         "quick_check": {
           "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
           "reference_answer": "Where is the railway station? Turn right at the next road."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?",
+            "target_en": "Where is the bus station?",
+            "accepted_alternatives": [
+              "Where's the bus station?"
+            ],
+            "note_ml": "ഒരു സ്ഥലത്തിന്റെ സ്ഥാനം ചോദിക്കാൻ Where is...? ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "നേരെ പോകുക.",
+            "target_en": "Go straight ahead.",
+            "accepted_alternatives": [
+              "Go straight."
+            ],
+            "note_ml": "ദിശ നിർദ്ദേശിക്കുമ്പോൾ Go എന്ന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക.",
+            "target_en": "Turn left at the next street.",
+            "accepted_alternatives": [
+              "Take a left at the next street."
+            ],
+            "note_ml": "തിരിയാനുള്ള ദിശ പറയാൻ Turn left അല്ലെങ്കിൽ Turn right ഉപയോഗിക്കാം."
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1173,7 +1252,31 @@
         "quick_check": {
           "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
           "reference_answer": "There are three people in my family. This is my mother."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്.",
+            "target_en": "There are four people in my family.",
+            "accepted_alternatives": [
+              "There are four members in my family."
+            ],
+            "note_ml": "എണ്ണവും സാന്നിധ്യവും പറയാൻ There are + ബഹുവചന നാമം ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇത് എന്റെ സഹോദരിയാണ്.",
+            "target_en": "This is my sister.",
+            "accepted_alternatives": [],
+            "note_ml": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is + വ്യക്തിയുടെ ബന്ധം അല്ലെങ്കിൽ പേര് ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു.",
+            "target_en": "My father works in a bank.",
+            "accepted_alternatives": [
+              "My dad works at a bank."
+            ],
+            "note_ml": "he, she, it അല്ലെങ്കിൽ ഒരാളുടെ പേര് ഉപയോഗിക്കുമ്പോൾ simple present ക്രിയയ്ക്ക് സാധാരണയായി -s ചേർക്കും."
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1282,7 +1385,33 @@
         "quick_check": {
           "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
           "reference_answer": "I stayed at home yesterday. I read a book."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ഇന്നലെ ഒരു സിനിമ കണ്ടു.",
+            "target_en": "I watched a film yesterday.",
+            "accepted_alternatives": [
+              "I watched a movie yesterday."
+            ],
+            "note_ml": "ഇന്നലെ നടന്ന കാര്യം പറയാൻ simple past ഉപയോഗിക്കുക; watch-ന്റെ past രൂപം watched ആണ്."
+          },
+          {
+            "prompt_ml": "ഞാൻ ചന്തയിൽ പോയി.",
+            "target_en": "I went to the market.",
+            "accepted_alternatives": [
+              "I went to the shops."
+            ],
+            "note_ml": "go എന്ന ക്രിയയുടെ past രൂപം went ആണ്; went-ന് ശേഷം സ്ഥലത്തിന് മുമ്പ് to ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "target_en": "I cooked dinner at home.",
+            "accepted_alternatives": [
+              "I made dinner at home."
+            ],
+            "note_ml": "cook എന്ന ക്രിയയുടെ past രൂപം cooked ആണ്."
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -2011,7 +2140,33 @@
         "quick_check": {
           "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
           "reference_answer": "യാത്രാമാർഗം."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്.",
+            "target_en": "I travel by train.",
+            "accepted_alternatives": [
+              "I go by train."
+            ],
+            "note_ml": "യാത്രാമാർഗം പറയാൻ by + transport ഉപയോഗിക്കാം; സാധാരണയായി by train, by bus എന്നാണ് പറയുന്നത്."
+          },
+          {
+            "prompt_ml": "ഇവിടെ എത്താൻ എത്ര സമയം എടുക്കും?",
+            "target_en": "How long does it take to get here?",
+            "accepted_alternatives": [
+              "How long will it take to get here?"
+            ],
+            "note_ml": "സമയം ചോദിക്കാൻ How long does it take...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
+            "target_en": "Where is the bus stop?",
+            "accepted_alternatives": [
+              "Where's the bus stop?"
+            ],
+            "note_ml": "സ്ഥലം ചോദിക്കുന്ന ചോദ്യത്തിൽ Where is...? എന്ന ക്രമം ശ്രദ്ധിക്കുക."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2115,7 +2270,31 @@
         "quick_check": {
           "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
           "reference_answer": "as a teacher."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു.",
+            "target_en": "I work at a shop.",
+            "accepted_alternatives": [
+              "I work in a shop."
+            ],
+            "note_ml": "ജോലി ചെയ്യുന്ന സ്ഥലം പറയാൻ work at അല്ലെങ്കിൽ work in ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുന്നു.",
+            "target_en": "I study English.",
+            "accepted_alternatives": [
+              "I'm studying English."
+            ],
+            "note_ml": "പൊതുവായ പഠനശീലം പറയാൻ I study; ഇപ്പോൾ പഠിച്ചുകൊണ്ടിരിക്കുകയാണെങ്കിൽ I'm studying ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുന്നു.",
+            "target_en": "I help customers.",
+            "accepted_alternatives": [],
+            "note_ml": "I, you, we, they എന്നിവയ്ക്കൊപ്പം simple present-ൽ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2219,7 +2398,33 @@
         "quick_check": {
           "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
           "reference_answer": "I will."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ.",
+            "target_en": "Please hold on for a moment.",
+            "accepted_alternatives": [
+              "Please wait a moment."
+            ],
+            "note_ml": "ഫോണിൽ കാത്തിരിക്കാൻ പറയുമ്പോൾ Please hold on എന്നത് സ്വാഭാവികമാണ്."
+          },
+          {
+            "prompt_ml": "ഞാൻ നിങ്ങളെ തിരിച്ചു വിളിക്കാം.",
+            "target_en": "I'll call you back.",
+            "accepted_alternatives": [
+              "I will call you back."
+            ],
+            "note_ml": "ഭാവിയിൽ ചെയ്യാമെന്ന് പറയാൻ will + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഒരു സന്ദേശം നൽകാമോ?",
+            "target_en": "Can I leave a message?",
+            "accepted_alternatives": [
+              "May I leave a message?"
+            ],
+            "note_ml": "സന്ദേശം നൽകാമോ എന്ന് ചോദിക്കാൻ Can I...? അല്ലെങ്കിൽ കൂടുതൽ ഔപചാരികമായി May I...? ഉപയോഗിക്കാം."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2323,7 +2528,33 @@
         "quick_check": {
           "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
           "reference_answer": "അനുമതി ചോദിക്കൽ."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?",
+            "target_en": "May I sit here?",
+            "accepted_alternatives": [
+              "Can I sit here?"
+            ],
+            "note_ml": "അനുമതി ചോദിക്കാൻ May I...? അല്ലെങ്കിൽ Can I...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് സമയമുണ്ടോ?",
+            "target_en": "Are you free this evening?",
+            "accepted_alternatives": [
+              "Are you available this evening?"
+            ],
+            "note_ml": "ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are you free...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "നാളെ നിങ്ങൾക്ക് പറ്റുമോ?",
+            "target_en": "Is tomorrow okay for you?",
+            "accepted_alternatives": [
+              "Does tomorrow work for you?"
+            ],
+            "note_ml": "ഒരു സമയം അനുയോജ്യമാണോ എന്ന് ചോദിക്കാൻ Is ... okay for you? ഉപയോഗിക്കാം."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2427,7 +2658,33 @@
         "quick_check": {
           "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
           "reference_answer": "വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കാൻ."
-        }
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം.",
+            "target_en": "I'm sorry I'm late.",
+            "accepted_alternatives": [
+              "I am sorry I am late."
+            ],
+            "note_ml": "ക്ഷമ ചോദിക്കാൻ I'm sorry + കാരണം പറയാം."
+          },
+          {
+            "prompt_ml": "ദയവായി അത് വീണ്ടും പറയാമോ?",
+            "target_en": "Could you repeat that, please?",
+            "accepted_alternatives": [
+              "Could you say that again, please?"
+            ],
+            "note_ml": "മനസ്സിലാകാത്തത് വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടാൻ Could you...? ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "നിങ്ങൾ ഉദ്ദേശിച്ചത് ഈ പുസ്തകമാണോ?",
+            "target_en": "Do you mean this book?",
+            "accepted_alternatives": [
+              "Are you referring to this book?"
+            ],
+            "note_ml": "അർത്ഥം ഉറപ്പാക്കാൻ Do you mean...? എന്ന് ചോദിക്കാം."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
