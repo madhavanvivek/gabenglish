@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -3419,6 +3419,179 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 restaurant interaction draft. Verify Kerala Malayalam register, article usage and natural ordering alternatives before approval; audio QA required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.hotel-check-in",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Check in at a hotel",
+      "summary": "Confirm a hotel reservation, ask about check-in details and request useful information.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "travel",
+        "hotel",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Confirm a hotel reservation, give your name, ask about check-out time and request basic facilities information."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.plans-and-invitations",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Handle a simple hotel check-in and ask two practical questions politely.",
+        "explanation_en": "At a hotel, you can say you have a reservation and give the name it is under. Use Could you tell me...? to ask for information politely. Ask What time is check-out? to learn when you should leave. You can replace the details with your own.",
+        "explanation_ml": "ഹോട്ടലിൽ മുറി മുൻകൂട്ടി ബുക്ക് ചെയ്തിട്ടുണ്ടെന്ന് പറയാൻ I have a reservation എന്ന് ഉപയോഗിക്കാം. ബുക്കിംഗ് ഏത് പേരിലാണെന്ന് പറയാൻ It's under ... എന്ന് ചേർക്കാം. ചെക്ക്-ഔട്ട് സമയം പോലുള്ള വിവരം മാന്യമായി ചോദിക്കാൻ Could you tell me ...? അല്ലെങ്കിൽ What time is ...? ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "Hello, I have a reservation under Anu Nair.",
+            "ml": "ഹലോ, അനു നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്."
+          },
+          {
+            "en": "Could you tell me what time check-out is?",
+            "ml": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണെന്ന് പറയാമോ?"
+          },
+          {
+            "en": "Is Wi-Fi available in the room?",
+            "ml": "മുറിയിൽ വൈ-ഫൈ ലഭ്യമാണോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "അനു നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്.",
+            "answers": [
+              "I have a reservation under Anu Nair."
+            ],
+            "accepted_answers": [
+              "I have a reservation under Anu Nair.",
+              "The reservation is under Anu Nair."
+            ],
+            "hint": "ബുക്കിംഗ് ഉണ്ടെന്ന് പറയാൻ I have a reservation എന്ന് തുടങ്ങാം.",
+            "feedback": "നന്നായി! ബുക്കിംഗ് ഏത് പേരിലാണെന്ന് വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണെന്ന് പറയാമോ?",
+            "answers": [
+              "Could you tell me what time check-out is?"
+            ],
+            "accepted_answers": [
+              "Could you tell me what time check-out is?",
+              "What time is check-out, please?",
+              "Could you tell me the check-out time?"
+            ],
+            "hint": "വിവരം മാന്യമായി ചോദിക്കാൻ Could you tell me ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ചെക്ക്-ഔട്ട് സമയം മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "മുറിയിൽ വൈ-ഫൈ ലഭ്യമാണോ?",
+            "answers": [
+              "Is Wi-Fi available in the room?"
+            ],
+            "accepted_answers": [
+              "Is Wi-Fi available in the room?",
+              "Do you have Wi-Fi in the room?",
+              "Is there Wi-Fi in the room?"
+            ],
+            "hint": "ലഭ്യമാണോ എന്ന് ചോദിക്കാൻ Is ... available? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! മുറിയിലെ സൗകര്യത്തെക്കുറിച്ച് ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine you have arrived at a hotel. Tell the receptionist you have a reservation, give the booking name, ask the check-out time and ask whether Wi-Fi is available.",
+        "speaking_sentence_frame": "I have a reservation under ___. Could you tell me what time ___ is? Is ___ available in the room?",
+        "speaking_completion_evidence": [
+          "confirms_a_reservation_and_name",
+          "asks_about_check_out_time",
+          "asks_about_a_hotel_facility"
+        ],
+        "quick_check": {
+          "prompt": "എനിക്ക് രാഹുൽ മേനോൻ എന്ന പേരിൽ ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?",
+          "reference_answer": "I have a reservation under Rahul Menon. What time is check-out?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "അനു നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്.",
+            "target_en": "I have a reservation under Anu Nair.",
+            "accepted_alternatives": [
+              "The reservation is under Anu Nair."
+            ],
+            "note_ml": "മുൻകൂട്ടി ബുക്ക് ചെയ്ത മുറിയെക്കുറിച്ച് പറയാൻ reservation ഉപയോഗിക്കാം. under എന്നത് ബുക്കിംഗ് ഏത് പേരിലാണെന്ന് വ്യക്തമാക്കുന്നു."
+          },
+          {
+            "prompt_ml": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണെന്ന് പറയാമോ?",
+            "target_en": "Could you tell me what time check-out is?",
+            "accepted_alternatives": [
+              "What time is check-out, please?",
+              "Could you tell me the check-out time?"
+            ],
+            "note_ml": "വിവരം മാന്യമായി ചോദിക്കാൻ Could you tell me ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "മുറിയിൽ വൈ-ഫൈ ലഭ്യമാണോ?",
+            "target_en": "Is Wi-Fi available in the room?",
+            "accepted_alternatives": [
+              "Do you have Wi-Fi in the room?",
+              "Is there Wi-Fi in the room?"
+            ],
+            "note_ml": "ഒരു സൗകര്യം ലഭ്യമാണോ എന്ന് ചോദിക്കാൻ Is ... available? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "reservation",
+            "ml": "മുൻകൂർ ബുക്കിംഗ്",
+            "example": "I have a reservation.",
+            "example_ml": "എനിക്ക് ഒരു മുൻകൂർ ബുക്കിംഗ് ഉണ്ട്."
+          },
+          {
+            "en": "check-in",
+            "ml": "ഹോട്ടലിൽ മുറി ഏറ്റുവാങ്ങുന്ന നടപടി",
+            "example": "What time is check-in?",
+            "example_ml": "ചെക്ക്-ഇൻ സമയം എപ്പോഴാണ്?"
+          },
+          {
+            "en": "check-out",
+            "ml": "ഹോട്ടലിൽ നിന്ന് മുറി ഒഴിയുന്ന നടപടി",
+            "example": "What time is check-out?",
+            "example_ml": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "The reservation is under Anu Nair.",
+        "What time is check-out, please?",
+        "Could you tell me the check-out time?",
+        "Do you have Wi-Fi in the room?",
+        "Is there Wi-Fi in the room?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 travel interaction draft. Verify Kerala Malayalam register, hotel terminology, natural English alternatives and answer acceptance before approval; audio QA required."
       },
       "status": "draft"
     }
