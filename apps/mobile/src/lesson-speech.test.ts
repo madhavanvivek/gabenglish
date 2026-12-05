@@ -1,5 +1,14 @@
 import {describe,expect,it,vi} from "vitest";
-import {cancelLessonSpeech,playLessonSpeech,type LessonSpeechAdapter} from "./lesson-speech.js";
+import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech,type LessonSpeechAdapter} from "./lesson-speech.js";
+
+describe("getLessonSpeechLocales",()=>{
+ it("uses Malayalam support and Indian English targets for Malayalam-to-English lessons",()=>{
+  expect(getLessonSpeechLocales("ml_to_en")).toEqual({sourceLanguage:"ml-IN",targetLanguage:"en-IN"});
+ });
+ it("reverses voices for English-to-Malayalam lessons",()=>{
+  expect(getLessonSpeechLocales("en_to_ml")).toEqual({sourceLanguage:"en-IN",targetLanguage:"ml-IN"});
+ });
+});
 
 describe("playLessonSpeech",()=>{
  it("stops the previous clip before speaking the selected lesson text",async()=>{
