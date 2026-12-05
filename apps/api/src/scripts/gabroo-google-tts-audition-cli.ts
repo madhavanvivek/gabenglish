@@ -1,5 +1,5 @@
 import {createHash,randomInt} from "node:crypto";
-import {chmod,mkdir,writeFile} from "node:fs/promises";
+import {chmod,mkdir,readdir,writeFile} from "node:fs/promises";
 import {dirname,isAbsolute,relative,resolve,sep} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createGoogleCloudTtsProvider} from "../google-cloud-tts-provider.js";
@@ -48,6 +48,10 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  const outputDirectory=resolve(options.outputDirectory);
  await mkdir(outputDirectory,{recursive:true,mode:0o700});
  await chmod(outputDirectory,0o700);
+ // Never overwrite a previous blind packet or spend provider quota before
+ // discovering that the destination already contains an earlier/partial run.
+ const existingEntries=await readdir(outputDirectory);
+ if(existingEntries.length>0)throw new Error("Audition output directory is not empty. Choose a fresh directory so earlier samples and reviewer mappings remain unchanged.");
  const synthesize=options.synthesize??(async(voice,text,inputMode)=>{
   const provider=createGoogleCloudTtsProvider({
    GABROO_GOOGLE_TTS_API_KEY:options.apiKey,
@@ -79,14 +83,14 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
   blindIndex+=1;
   const blindCode="SAMPLE-"+String(blindIndex).padStart(2,"0");
   const candidateDirectory=resolve(outputDirectory,blindCode);
-  await mkdir(candidateDirectory,{recursive:true,mode:0o700});
+  await mkdir(candidateDirectory,{mode:0o700});
   await chmod(candidateDirectory,0o700);
   const samples:{sample_id:string;label:string;file:string}[]=[];
   for(const segment of SEGMENTS){
    const audio=await synthesize(candidate.voice,segment.text,inputMode);
    if(audio.byteLength===0)throw new Error("Provider returned empty audio for "+blindCode+"/"+segment.id+".");
    const filename=segment.id+".mp3";
-   await writeFile(resolve(candidateDirectory,filename),audio,{mode:0o600});
+   await writeFile(resolve(candidateDirectory,filename),audio,{mode:0o600,flag:"wx"});
    samples.push({sample_id:segment.id,label:segment.label,file:blindCode+"/"+filename});
    sampleCount+=1;
   }
