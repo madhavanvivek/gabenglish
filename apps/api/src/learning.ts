@@ -18,6 +18,33 @@ type CatalogRow={
  progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:string|null;
 };
 
+
+/** A published lesson is available only after every authored prerequisite is completed. */
+async function hasCompletedLessonPrerequisites(pool:Pool,userId:string,courseId:string,direction:Direction,content:unknown):Promise<boolean>{
+ const authoring=content&&typeof content==="object"&&!Array.isArray(content)?(content as {authoring?:unknown}).authoring:undefined;
+ if(authoring===undefined)return true;
+ if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return false;
+ const raw=(authoring as {prerequisites?:unknown}).prerequisites;
+ if(raw===undefined)return true;
+ if(!Array.isArray(raw)||raw.some(value=>typeof value!=="string"))return false;
+ const slugs=[...new Set((raw as string[]).map(id=>id.replace(/[^a-z0-9_-]/gi,"-").toLowerCase()))];
+ if(slugs.length===0)return true;
+ const result=await pool.query<{slug:string;completed:boolean}>(
+  `SELECT required.slug,COALESCE(p.status='completed',false) AS completed
+   FROM unnest($3::text[]) AS required(slug)
+   LEFT JOIN lessons prerequisite ON prerequisite.slug=required.slug AND prerequisite.status='published'
+   LEFT JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
+   LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
+     AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
+     AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
+   LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=$2 AND p.lesson_id=prerequisite.id
+     AND p.lesson_version_id=prerequisite_version.id AND p.learning_direction=$4 AND p.status='completed'
+     AND prerequisite_module.id IS NOT NULL AND prerequisite_version.id IS NOT NULL`,
+  [userId,courseId,slugs,direction]
+ );
+ return result.rows.length===slugs.length&&result.rows.every(row=>row.completed);
+}
+
 function failure(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
 }
@@ -30,8 +57,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to start lesson sessions.");
   const lessonId=(request.params as {id?:string}).id??"";
   if(!lessonIdPattern.test(lessonId))return failure(reply,request.id,400,"INVALID_LESSON_REFERENCE","This lesson link is invalid.");
-  const published=await pool.query<{course_id:string;learning_direction:Direction;lesson_version_id:string}>(
-   `SELECT c.id AS course_id,c.learning_direction,lv.id AS lesson_version_id
+  const published=await pool.query<{course_id:string;learning_direction:Direction;lesson_version_id:string;content:unknown}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS lesson_version_id,lv.content
     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -41,6 +68,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=published.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before starting this lesson.");
   const created=await pool.query<{id:string;started_at:Date}>(
    `INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id)
     VALUES($1,'lesson_practice','lesson',$2,$3,$4) RETURNING id,started_at`,
@@ -287,6 +315,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before opening this lesson.");
   const safeContent=projectLearnerLessonContent(lesson.content);
   if(!safeContent){request.log.error({request_id:request.id,lesson_id:id},"Published lesson content does not match the learner-safe schema");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
   return {lesson:{id:lesson.lesson_id,slug:lesson.slug,title:lesson.title,version_id:lesson.version_id,version:lesson.version_number,learning_direction:lesson.learning_direction,source_language:lesson.source_language,target_language:lesson.target_language,support_language:lesson.support_language,content:safeContent,script_mode:lesson.script_mode,register:lesson.register,dialect_scope:lesson.dialect_scope,romanisation:lesson.romanisation},progress:lesson.progress_status?{status:lesson.progress_status,progress_percent:Number(lesson.progress_percent),updated_at:lesson.progress_updated_at}:null};
@@ -317,6 +346,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    );
    const lesson=current.rows[0];
    if(!lesson){await client.query("ROLLBACK");return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");}
+   if(!await hasCompletedLessonPrerequisites(client,learner.id,lesson.course_id,lesson.direction,lesson.content)){await client.query("ROLLBACK");return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before saving progress.");}
    if(percent===100){
     const safeContent=projectLearnerLessonContent(lesson.content);
     if(!safeContent){await client.query("ROLLBACK");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
@@ -405,6 +435,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before attempting this exercise.");
   if(body.activity_session_id){
    const session=await pool.query<{id:string}>(`SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='lesson' AND status='active' AND course_id=$3 AND lesson_id=$4 AND lesson_version_id=$5`,[body.activity_session_id,learner.id,lesson.course_id,id,lesson.version_id]);
    if(!session.rows[0])return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","Start or resume an active session for this published lesson before attaching the exercise attempt.");
@@ -495,6 +526,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before revising this exercise.");
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);
@@ -524,8 +556,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const params=request.params as {id?:string;exerciseId?:string};
   const id=params.id??"",exerciseId=params.exerciseId??"";
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This revision exercise link is invalid.");
-  const lesson=await pool.query<{version_id:string;learning_direction:Direction;content:unknown}>(
-   `SELECT lv.id AS version_id,c.learning_direction,lv.content
+  const lesson=await pool.query<{course_id:string;version_id:string;learning_direction:Direction;content:unknown}>(
+   `SELECT c.id AS course_id,lv.id AS version_id,c.learning_direction,lv.content
     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -535,6 +567,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const published=lesson.rows[0];
   if(!published)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,published.course_id,published.learning_direction,published.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before viewing revision history.");
   const content=published.content as {blocks?:unknown};
   const blocks=Array.isArray(content?.blocks)?content.blocks:[];
   const exercise=blocks.find((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).id===exerciseId);
@@ -569,6 +602,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const published=lesson.rows[0];
   if(!published)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,published.course_id,published.learning_direction,published.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before viewing exercise history.");
   const content=published.content as {blocks?:unknown};
   const exerciseExists=Array.isArray(content?.blocks)&&content.blocks.some(block=>
    typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).id===exerciseId
