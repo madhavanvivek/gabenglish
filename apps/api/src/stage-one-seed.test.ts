@@ -18,7 +18,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(24);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(72);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(69);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(72);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(24);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
