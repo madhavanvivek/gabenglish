@@ -58,7 +58,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"മലയാളത്തിൽ മനസ്സിലാക്കാം",body:item.body.explanation_ml},
   {type:"text" as const,heading:"Learning note",body:item.body.explanation_en},
   {type:"examples" as const,items:examples},
-  {type:"vocabulary" as const,items:item.body.vocabulary.map(entry=>({term:entry.en,meaning:entry.ml,example:entry.example}))},
+  {type:"vocabulary" as const,items:item.body.vocabulary.map(entry=>({term:entry.en,meaning:entry.ml,example:entry.example,example_translation:entry.example_ml}))},
   ...item.body.guided_practice.map((exercise,index)=>({
    type:"exercise" as const,
    id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-"+String(index+1).padStart(2,"0"),
