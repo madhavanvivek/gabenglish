@@ -19,7 +19,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(87);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(87);
-  expect(new Set(seed.items.map(item=>item.id)).size).toBe(28);
+  expect(new Set(seed.items.map(item=>item.id)).size).toBe(29);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
