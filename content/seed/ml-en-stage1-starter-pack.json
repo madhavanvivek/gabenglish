@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4434,6 +4434,175 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 order-delivery conversation draft. Verify Kerala Malayalam register, question word order, natural customer-support phrasing and audio pronunciation before approval; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-opening-hours",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about opening hours",
+      "summary": "Ask when a place opens, closes and whether it is open on a particular day.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "opening-hours",
+        "shops-and-services",
+        "asking-questions",
+        "everyday-communication"
+      ],
+      "learning_objectives": [
+        "Ask what time a place opens or closes and check whether it is open on a particular day."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions",
+        "ml-en.stage1.permissions-and-availability"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask simple, polite questions about the opening hours of a shop or service.",
+        "explanation_en": "Use What time do you open? to ask when a place starts business. Ask What time do you close? to find out when it shuts. Use Are you open on Sundays? to check a particular day.",
+        "explanation_ml": "ഒരു സ്ഥാപനം എപ്പോൾ തുറക്കുമെന്ന് ചോദിക്കാൻ What time do you open? ഉപയോഗിക്കാം. എപ്പോൾ അടയ്ക്കുമെന്ന് അറിയാൻ What time do you close? എന്ന് ചോദിക്കാം. ഞായറാഴ്ച തുറക്കുമോ എന്ന് ചോദിക്കാൻ Are you open on Sundays? ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "What time do you open?",
+            "ml": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്?"
+          },
+          {
+            "en": "What time do you close?",
+            "ml": "നിങ്ങൾ എത്ര മണിക്കാണ് അടയ്ക്കുന്നത്?"
+          },
+          {
+            "en": "Are you open on Sundays?",
+            "ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്?",
+            "answers": [
+              "What time do you open?"
+            ],
+            "accepted_answers": [
+              "What time do you open?",
+              "When do you open?"
+            ],
+            "hint": "തുറക്കുന്ന സമയം ചോദിക്കാൻ What time do you open? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! തുറക്കുന്ന സമയം ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് അടയ്ക്കുന്നത്?",
+            "answers": [
+              "What time do you close?"
+            ],
+            "accepted_answers": [
+              "What time do you close?",
+              "When do you close?"
+            ],
+            "hint": "അടയ്ക്കുന്ന സമയം ചോദിക്കാൻ What time do you close? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! അടയ്ക്കുന്ന സമയം ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?",
+            "answers": [
+              "Are you open on Sundays?"
+            ],
+            "accepted_answers": [
+              "Are you open on Sundays?",
+              "Do you open on Sundays?"
+            ],
+            "hint": "ഒരു ദിവസത്തെക്കുറിച്ച് ചോദിക്കാൻ Are you open on ...? ഉപയോഗിക്കാം.",
+            "feedback": "വളരെ നന്നായി! ഞായറാഴ്ച തുറക്കുമോ എന്ന് ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine you are planning to visit a shop or office. Ask Gabroo what time it opens, what time it closes and whether it is open on Sundays.",
+        "speaking_sentence_frame": "What time do you open? What time do you close? Are you open on ___?",
+        "speaking_completion_evidence": [
+          "asks_opening_time",
+          "asks_closing_time",
+          "checks_specific_day"
+        ],
+        "quick_check": {
+          "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? ഞായറാഴ്ച തുറക്കുമോ?",
+          "reference_answer": "What time do you open? Are you open on Sundays?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്?",
+            "target_en": "What time do you open?",
+            "accepted_alternatives": [
+              "When do you open?"
+            ],
+            "note_ml": "ഒരു സ്ഥാപനം തുറക്കുന്ന സമയം ചോദിക്കാൻ What time do you open? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "നിങ്ങൾ എത്ര മണിക്കാണ് അടയ്ക്കുന്നത്?",
+            "target_en": "What time do you close?",
+            "accepted_alternatives": [
+              "When do you close?"
+            ],
+            "note_ml": "ഒരു സ്ഥാപനം അടയ്ക്കുന്ന സമയം ചോദിക്കാൻ What time do you close? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?",
+            "target_en": "Are you open on Sundays?",
+            "accepted_alternatives": [
+              "Do you open on Sundays?"
+            ],
+            "note_ml": "ഒരു പ്രത്യേക ദിവസം തുറന്നിരിക്കുമോ എന്ന് ചോദിക്കാൻ Are you open on ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "open",
+            "ml": "തുറക്കുക",
+            "example": "What time do you open?",
+            "example_ml": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്?"
+          },
+          {
+            "en": "close",
+            "ml": "അടയ്ക്കുക",
+            "example": "What time do you close?",
+            "example_ml": "നിങ്ങൾ എത്ര മണിക്കാണ് അടയ്ക്കുന്നത്?"
+          },
+          {
+            "en": "Sunday",
+            "ml": "ഞായറാഴ്ച",
+            "example": "Are you open on Sundays?",
+            "example_ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "When do you open?",
+        "When do you close?",
+        "Do you open on Sundays?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 opening-hours conversation draft. Verify natural Kerala Malayalam, question forms, day-of-week plural usage and audio pronunciation before approval; educator review required."
       },
       "status": "draft"
     }
