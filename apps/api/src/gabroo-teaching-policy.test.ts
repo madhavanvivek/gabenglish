@@ -21,6 +21,15 @@ describe("Gabroo teaching policy",()=>{
   const stageTwo=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:2});
   expect(stageTwo.responseGuidance.join(" ")).not.toContain("Stage 1 is Malayalam Mode");
  });
+ it("turns lesson-linked topic practice into a fresh speaking transfer without implying completion",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1,lessonContext:[{title:"Introducing yourself"}]});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("lesson-linked speaking conversation, not a lesson-completion action");
+  expect(guidance).toContain("fresh, everyday situation that is different from the lesson examples");
+  expect(guidance).toContain("invite the learner to answer in simple English");
+  expect(guidance).toContain("do not mark an exercise complete");
+  expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"exercise-1"}).responseGuidance.join(" ")).not.toContain("lesson-linked speaking conversation, not a lesson-completion action");
+ });
  it("keeps free-flow conversation natural and correction-light",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   expect(policy.correction).toBe("none");
