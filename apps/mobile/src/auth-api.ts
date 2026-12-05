@@ -467,6 +467,7 @@ export async function getNextLearningRecommendation(){
 export type PublishedLearningLesson={
  id:string;slug:string|null;title:string;version_id:string;version:number|null;
  content:unknown;script_mode:string|null;register:string|null;dialect_scope:string|null;romanisation:string|null;
+ prerequisites:string[];unlocked:boolean;
  progress:null|{status:"not_started"|"in_progress"|"completed";progress_percent:number};
 };
 export type PublishedLearningCatalog={
