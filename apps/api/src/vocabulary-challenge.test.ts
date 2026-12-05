@@ -84,6 +84,16 @@ describe("buildVocabularyChallengeHistory",()=>{
     expect(history[0].interpretation).toContain("not proof");
     expect(history[1].started_at).toBe("2026-12-02T09:00:00.000Z");
   });
+  it("counts a selected word only once when duplicate history rows appear",()=>{
+    const duplicate=historyRow();
+    const history=buildVocabularyChallengeHistory([
+      duplicate,
+      {...duplicate,detected_use_count:99,sentence_attempt_count:99},
+    ]);
+    expect(history[0].selected_word_count).toBe(1);
+    expect(history[0].words).toHaveLength(1);
+    expect(history[0].words[0].detected_use_count).toBe(2);
+  });
   it("normalizes malformed history counters without negative activity",()=>{
     const history=buildVocabularyChallengeHistory([
       historyRow({
