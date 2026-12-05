@@ -162,7 +162,7 @@ export default function AccountScreen(){
    <Pressable accessibilityRole="switch" accessibilityState={{checked:account.preferences?.reminders_enabled??false}} disabled={preferenceBusy} onPress={()=>void toggleReminders()} style={s.reminderRow}><View style={{flex:1}}><Text style={s.reminderTitle}>Learning reminders</Text><Text style={s.reminderHint}>A gentle nudge to practise regularly. Notifications will be available after device scheduling is implemented.</Text></View><View style={[s.reminderPill,(account.preferences?.reminders_enabled??false)&&s.reminderPillOn]}><Text style={[s.reminderPillText,(account.preferences?.reminders_enabled??false)&&s.reminderPillTextOn]}>{(account.preferences?.reminders_enabled??false)?"On":"Off"}</Text></View></Pressable>
    <View style={s.speedCard}>
     <Text style={s.speedTitle}>Gabroo speaking speed</Text>
-    <Text style={s.speedHint}>Choose how quickly Gabroo should speak. This preference will apply when voice conversations are available.</Text>
+    <Text style={s.speedHint}>Choose how quickly Gabroo should speak. This speed also applies to the Listen controls in your lessons and vocabulary.</Text>
     <View style={s.speedControls}>
      <Pressable accessibilityRole="button" accessibilityLabel="Slow Gabroo down" disabled={preferenceBusy||(account.preferences?.gabroo_speech_rate??1)<=0.75} onPress={()=>changeSpeechRate(-0.05)} style={[s.speedButton,preferenceBusy&&s.disabled]}><Text style={s.speedButtonText}>−</Text></Pressable>
      <View style={s.speedValue}><Text style={s.speedNumber}>{(account.preferences?.gabroo_speech_rate??1).toFixed(2).replace(/0$/,"")}×</Text><Text style={s.speedNormal}>Normal is 1.0×</Text></View>
