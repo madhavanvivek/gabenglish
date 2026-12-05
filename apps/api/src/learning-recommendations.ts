@@ -3,6 +3,7 @@ export type LearningRecommendationCandidate={
  course_sort:number;module_id:string;module_title:string;module_sort:number;
  lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
  progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
+ prerequisites?:string[];
 };
 
 export type LearningRecommendation={
@@ -22,7 +23,8 @@ export function selectLearningRecommendation(
  candidates:LearningRecommendationCandidate[],
  direction:"ml_to_en"|"en_to_ml"
 ):LearningRecommendation|null{
- const ordered=[...candidates].sort((a,b)=>
+ const completedSlugs=new Set(candidates.filter(item=>item.progress_status==="completed"&&item.lesson_slug).map(item=>item.lesson_slug!));
+ const ordered=[...candidates].filter(item=>(item.prerequisites??[]).every(id=>completedSlugs.has(id.replace(/[^a-z0-9-]/gi,"-").toLowerCase()))).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
  );
  const resumable=ordered.find(item=>item.progress_status==="in_progress");

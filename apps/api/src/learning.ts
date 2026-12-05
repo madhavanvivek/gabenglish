@@ -171,12 +171,14 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    course_id:string;course_code:string;course_title:string;course_description:string|null;course_sort:number;
    module_id:string;module_title:string;module_sort:number;
    lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
+   prerequisites:unknown;
    progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
   }>(
    `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,
      c.description AS course_description,c.sort_order AS course_sort,
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
+     lv.content->'authoring'->'prerequisites' AS prerequisites,
      p.status AS progress_status,p.progress_percent::float8 AS progress_percent
     FROM courses c
     JOIN modules m ON m.course_id=c.id
@@ -191,11 +193,17 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
    [learner.id,direction]
   );
-  const recommendation=selectLearningRecommendation(candidates.rows,direction);
+  const recommendation=selectLearningRecommendation(candidates.rows.map(candidate=>({
+   ...candidate,
+   prerequisites:Array.isArray(candidate.prerequisites)
+    ?candidate.prerequisites.filter((value):value is string=>typeof value==="string")
+    :[]
+  })),direction);
+  const hasUnfinished=candidates.rows.some(candidate=>candidate.progress_status!=="completed");
   return {
    learning_direction:direction,
    recommendation,
-   availability:recommendation?"available":"no_unfinished_published_lessons"
+   availability:recommendation?"available":hasUnfinished?"prerequisites_incomplete":"no_unfinished_published_lessons"
   };
  });
  app.get("/api/v1/learning/courses",async(request,reply)=>{

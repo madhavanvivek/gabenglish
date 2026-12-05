@@ -34,6 +34,26 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("first-lesson");
  });
+ it("does not recommend lessons until every prerequisite is completed",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,prerequisites:["ml-en.stage1.introductions"]}),
+   lesson({lesson_id:"intro",lesson_slug:"ml-en-stage1-introductions",lesson_sort:1,progress_status:"in_progress",progress_percent:80})
+  ],"ml_to_en");
+  expect(result?.lesson.id).toBe("intro");
+ });
+ it("unlocks the next lesson after its prerequisite is completed",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"intro",lesson_slug:"ml-en-stage1-introductions",lesson_sort:1,progress_status:"completed",progress_percent:100}),
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,prerequisites:["ml-en.stage1.introductions"]})
+  ],"ml_to_en");
+  expect(result?.lesson.id).toBe("advanced");
+ });
+ it("keeps lessons with unavailable prerequisites locked",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["ml-en.stage1.missing"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
  it("clamps malformed stored progress to a safe display range",()=>{
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:140})],"ml_to_en")?.lesson.progress_percent).toBe(100);
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:-3})],"ml_to_en")?.lesson.progress_percent).toBe(0);
