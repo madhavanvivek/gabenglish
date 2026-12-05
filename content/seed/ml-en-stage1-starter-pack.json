@@ -154,6 +154,23 @@
             ],
             "note_ml": "ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "name",
+            "meaning": "പേര്",
+            "example": "My name is Anu."
+          },
+          {
+            "term": "from",
+            "meaning": "നിന്ന് / സ്വദേശം",
+            "example": "I am from Kozhikode."
+          },
+          {
+            "term": "learn",
+            "meaning": "പഠിക്കുക",
+            "example": "I learn English every day."
+          }
         ]
       },
       "accepted_alternatives": [
@@ -297,6 +314,23 @@
               "I am busy today."
             ],
             "note_ml": "I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "wake up",
+            "meaning": "ഉണരുക",
+            "example": "I wake up at six."
+          },
+          {
+            "term": "breakfast",
+            "meaning": "പ്രഭാതഭക്ഷണം",
+            "example": "I have breakfast at home."
+          },
+          {
+            "term": "usually",
+            "meaning": "സാധാരണയായി",
+            "example": "I usually walk to work."
           }
         ]
       },
@@ -442,6 +476,23 @@
             ],
             "note_ml": "കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "need",
+            "meaning": "ആവശ്യമുണ്ട്",
+            "example": "I need some water."
+          },
+          {
+            "term": "want",
+            "meaning": "വേണം / ആഗ്രഹിക്കുന്നു",
+            "example": "I want a cup of tea."
+          },
+          {
+            "term": "help",
+            "meaning": "സഹായം",
+            "example": "I need your help."
+          }
         ]
       },
       "accepted_alternatives": [
@@ -579,6 +630,23 @@
             "target_en": "How much is this?",
             "accepted_alternatives": [],
             "note_ml": "വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "where",
+            "meaning": "എവിടെ",
+            "example": "Where is the bus stop?"
+          },
+          {
+            "term": "when",
+            "meaning": "എപ്പോൾ",
+            "example": "When does the shop open?"
+          },
+          {
+            "term": "why",
+            "meaning": "എന്തുകൊണ്ട്",
+            "example": "Why are you late?"
           }
         ]
       },
@@ -724,6 +792,23 @@
               "Could you give me a minute?"
             ],
             "note_ml": "സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "please",
+            "meaning": "ദയവായി",
+            "example": "Please open the window."
+          },
+          {
+            "term": "could",
+            "meaning": "കഴിയുമോ",
+            "example": "Could you help me?"
+          },
+          {
+            "term": "borrow",
+            "meaning": "കടം വാങ്ങുക",
+            "example": "Can I borrow your pen?"
           }
         ]
       },
@@ -873,6 +958,23 @@
             ],
             "note_ml": "പതിവ് ശീലം നിഷേധിക്കാൻ do not അല്ലെങ്കിൽ don't + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "hungry",
+            "meaning": "വിശക്കുന്നു",
+            "example": "I am hungry."
+          },
+          {
+            "term": "menu",
+            "meaning": "ഭക്ഷണപ്പട്ടിക",
+            "example": "Could I see the menu?"
+          },
+          {
+            "term": "order",
+            "meaning": "ഓർഡർ ചെയ്യുക",
+            "example": "I would like to order tea."
+          }
         ]
       },
       "editorial": {
@@ -1011,6 +1113,23 @@
             ],
             "note_ml": "ഒരു വസ്തുവിന്റെ മറ്റൊരു വലുപ്പം ചോദിക്കാൻ Do you have...? ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "price",
+            "meaning": "വില",
+            "example": "What is the price?"
+          },
+          {
+            "term": "cheap",
+            "meaning": "വില കുറവുള്ള",
+            "example": "This bag is cheap."
+          },
+          {
+            "term": "change",
+            "meaning": "ബാക്കി പണം",
+            "example": "Please give me the change."
+          }
         ]
       },
       "editorial": {
@@ -1146,6 +1265,23 @@
             ],
             "note_ml": "തിരിയാനുള്ള ദിശ പറയാൻ Turn left അല്ലെങ്കിൽ Turn right ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "straight",
+            "meaning": "നേരെ",
+            "example": "Go straight ahead."
+          },
+          {
+            "term": "turn",
+            "meaning": "തിരിയുക",
+            "example": "Turn left at the signal."
+          },
+          {
+            "term": "near",
+            "meaning": "അടുത്ത്",
+            "example": "Is the bank near here?"
+          }
         ]
       },
       "editorial": {
@@ -1275,6 +1411,23 @@
               "My dad works at a bank."
             ],
             "note_ml": "he, she, it അല്ലെങ്കിൽ ഒരാളുടെ പേര് ഉപയോഗിക്കുമ്പോൾ simple present ക്രിയയ്ക്ക് സാധാരണയായി -s ചേർക്കും."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "parents",
+            "meaning": "മാതാപിതാക്കൾ",
+            "example": "My parents live in Kannur."
+          },
+          {
+            "term": "sister",
+            "meaning": "സഹോദരി",
+            "example": "My sister is a teacher."
+          },
+          {
+            "term": "together",
+            "meaning": "ഒരുമിച്ച്",
+            "example": "We have dinner together."
           }
         ]
       },
@@ -1411,6 +1564,23 @@
             ],
             "note_ml": "cook എന്ന ക്രിയയുടെ past രൂപം cooked ആണ്."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "yesterday",
+            "meaning": "ഇന്നലെ",
+            "example": "I visited my friend yesterday."
+          },
+          {
+            "term": "visited",
+            "meaning": "സന്ദർശിച്ചു",
+            "example": "We visited the museum."
+          },
+          {
+            "term": "bought",
+            "meaning": "വാങ്ങി",
+            "example": "I bought some fruit."
+          }
         ]
       },
       "editorial": {
@@ -1537,7 +1707,24 @@
         "quick_check": {
           "prompt": "ഒരു പഴയ പുസ്തകത്തെ കുറിച്ച് പറയുമ്പോൾ adjective എവിടെ വരും?",
           "reference_answer": "The book is old."
-        }
+        },
+        "vocabulary": [
+          {
+            "term": "friendly",
+            "meaning": "സൗഹൃദപരമായ",
+            "example": "My neighbour is friendly."
+          },
+          {
+            "term": "comfortable",
+            "meaning": "സുഖകരമായ",
+            "example": "This chair is comfortable."
+          },
+          {
+            "term": "heavy",
+            "meaning": "ഭാരമുള്ള",
+            "example": "The bag is heavy."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -1661,7 +1848,24 @@
         "quick_check": {
           "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
           "reference_answer": "എതിർവശം."
-        }
+        },
+        "vocabulary": [
+          {
+            "term": "sunny",
+            "meaning": "വെയിലുള്ള",
+            "example": "It is sunny today."
+          },
+          {
+            "term": "cloudy",
+            "meaning": "മേഘാവൃതമായ",
+            "example": "The sky is cloudy."
+          },
+          {
+            "term": "crowded",
+            "meaning": "തിരക്കുള്ള",
+            "example": "The market is crowded."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -1786,7 +1990,24 @@
         "quick_check": {
           "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
           "reference_answer": "happy."
-        }
+        },
+        "vocabulary": [
+          {
+            "term": "tired",
+            "meaning": "ക്ഷീണിതൻ / ക്ഷീണിത",
+            "example": "I am tired after work."
+          },
+          {
+            "term": "worried",
+            "meaning": "ആശങ്കയുള്ള",
+            "example": "I am worried about the exam."
+          },
+          {
+            "term": "thirsty",
+            "meaning": "ദാഹമുള്ള",
+            "example": "I am thirsty."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -1912,7 +2133,24 @@
         "quick_check": {
           "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
           "reference_answer": "go."
-        }
+        },
+        "vocabulary": [
+          {
+            "term": "free",
+            "meaning": "ഒഴിവുള്ള",
+            "example": "Are you free this evening?"
+          },
+          {
+            "term": "meet",
+            "meaning": "കണ്ടുമുട്ടുക",
+            "example": "Let us meet tomorrow."
+          },
+          {
+            "term": "invite",
+            "meaning": "ക്ഷണിക്കുക",
+            "example": "I want to invite my friend."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2036,7 +2274,24 @@
         "quick_check": {
           "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
           "reference_answer": "ഒരു കാരണമോ വിശദീകരണമോ ചേർക്കാൻ."
-        }
+        },
+        "vocabulary": [
+          {
+            "term": "think",
+            "meaning": "കരുതുക / ചിന്തിക്കുക",
+            "example": "I think this is useful."
+          },
+          {
+            "term": "because",
+            "meaning": "കാരണം",
+            "example": "I like it because it is simple."
+          },
+          {
+            "term": "prefer",
+            "meaning": "കൂടുതൽ ഇഷ്ടപ്പെടുക",
+            "example": "I prefer tea to coffee."
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2166,6 +2421,23 @@
             ],
             "note_ml": "സ്ഥലം ചോദിക്കുന്ന ചോദ്യത്തിൽ Where is...? എന്ന ക്രമം ശ്രദ്ധിക്കുക."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "bus stop",
+            "meaning": "ബസ് സ്റ്റോപ്പ്",
+            "example": "I wait at the bus stop."
+          },
+          {
+            "term": "ticket",
+            "meaning": "ടിക്കറ്റ്",
+            "example": "I need a ticket to town."
+          },
+          {
+            "term": "traffic",
+            "meaning": "ഗതാഗതക്കുരുക്ക്",
+            "example": "There is heavy traffic today."
+          }
         ]
       },
       "editorial": {
@@ -2293,6 +2565,23 @@
             "target_en": "I help customers.",
             "accepted_alternatives": [],
             "note_ml": "I, you, we, they എന്നിവയ്ക്കൊപ്പം simple present-ൽ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "meeting",
+            "meaning": "യോഗം",
+            "example": "I have a meeting at ten."
+          },
+          {
+            "term": "homework",
+            "meaning": "വീട്ടുപാഠം",
+            "example": "I finished my homework."
+          },
+          {
+            "term": "colleague",
+            "meaning": "സഹപ്രവർത്തകൻ",
+            "example": "My colleague helped me."
           }
         ]
       },
@@ -2424,6 +2713,23 @@
             ],
             "note_ml": "സന്ദേശം നൽകാമോ എന്ന് ചോദിക്കാൻ Can I...? അല്ലെങ്കിൽ കൂടുതൽ ഔപചാരികമായി May I...? ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "call",
+            "meaning": "വിളിക്കുക",
+            "example": "I will call you later."
+          },
+          {
+            "term": "message",
+            "meaning": "സന്ദേശം",
+            "example": "I sent you a message."
+          },
+          {
+            "term": "busy",
+            "meaning": "തിരക്കുള്ള",
+            "example": "I am busy right now."
+          }
         ]
       },
       "editorial": {
@@ -2554,6 +2860,23 @@
             ],
             "note_ml": "ഒരു സമയം അനുയോജ്യമാണോ എന്ന് ചോദിക്കാൻ Is ... okay for you? ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "term": "available",
+            "meaning": "ലഭ്യമായ / ഒഴിവുള്ള",
+            "example": "Are you available tomorrow?"
+          },
+          {
+            "term": "permission",
+            "meaning": "അനുമതി",
+            "example": "May I have permission to leave?"
+          },
+          {
+            "term": "possible",
+            "meaning": "സാധ്യമുള്ള",
+            "example": "Is it possible to meet today?"
+          }
         ]
       },
       "editorial": {
@@ -2683,6 +3006,23 @@
               "Are you referring to this book?"
             ],
             "note_ml": "അർത്ഥം ഉറപ്പാക്കാൻ Do you mean...? എന്ന് ചോദിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "sorry",
+            "meaning": "ക്ഷമിക്കണം",
+            "example": "I am sorry I am late."
+          },
+          {
+            "term": "repeat",
+            "meaning": "ആവർത്തിക്കുക",
+            "example": "Could you repeat that, please?"
+          },
+          {
+            "term": "understand",
+            "meaning": "മനസ്സിലാക്കുക",
+            "example": "I do not understand this word."
           }
         ]
       },
