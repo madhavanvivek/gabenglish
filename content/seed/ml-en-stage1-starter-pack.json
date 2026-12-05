@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -3592,6 +3592,176 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 travel interaction draft. Verify Kerala Malayalam register, hotel terminology, natural English alternatives and answer acceptance before approval; audio QA required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.report-a-problem",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Explain a simple problem and ask for help",
+      "summary": "Describe a common problem clearly and ask someone to help check it.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "everyday-problems",
+        "asking-for-help",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Describe a simple everyday problem, say what is not working and ask for help politely."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.apologies-and-clarification",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Explain one simple problem and ask for help politely.",
+        "explanation_en": "Use There is a problem with ... to introduce an issue. Use isn't working when a device or thing does not work. You can then ask Could you help me? or Could you check it, please? Keep the explanation short and say what you need.",
+        "explanation_ml": "ഒരു പ്രശ്നം അറിയിക്കാൻ There is a problem with ... ഉപയോഗിക്കാം. ഒരു ഉപകരണം പ്രവർത്തിക്കുന്നില്ലെന്ന് പറയാൻ isn't working എന്ന് പറയാം. സഹായം മാന്യമായി ചോദിക്കാൻ Could you help me? അല്ലെങ്കിൽ Could you check it, please? ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "My phone isn't charging.",
+            "ml": "എന്റെ ഫോൺ ചാർജ് ആകുന്നില്ല."
+          },
+          {
+            "en": "There is a problem with the fan.",
+            "ml": "ഫാനിൽ ഒരു പ്രശ്നമുണ്ട്."
+          },
+          {
+            "en": "Could you help me check it, please?",
+            "ml": "അത് പരിശോധിക്കാൻ എന്നെ സഹായിക്കാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എന്റെ ഫോൺ ചാർജ് ആകുന്നില്ല.",
+            "answers": [
+              "My phone isn't charging."
+            ],
+            "accepted_answers": [
+              "My phone isn't charging.",
+              "My phone is not charging."
+            ],
+            "hint": "പ്രവർത്തനം ഇപ്പോൾ നടക്കുന്നില്ലെന്ന് പറയാൻ isn't + verb-ing ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ഫോൺ ഇപ്പോൾ ചാർജ് ആകുന്നില്ലെന്ന് വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഫാനിൽ ഒരു പ്രശ്നമുണ്ട്.",
+            "answers": [
+              "There is a problem with the fan."
+            ],
+            "accepted_answers": [
+              "There is a problem with the fan.",
+              "There's a problem with the fan."
+            ],
+            "hint": "ഒരു കാര്യത്തിൽ പ്രശ്നമുണ്ടെന്ന് പറയാൻ There is a problem with ... ഉപയോഗിക്കുക.",
+            "feedback": "നന്നായി! പ്രശ്നമുള്ള വസ്തു വ്യക്തമാക്കി.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ദയവായി ഇത് പരിശോധിക്കാൻ എന്നെ സഹായിക്കാമോ?",
+            "answers": [
+              "Could you help me check it, please?"
+            ],
+            "accepted_answers": [
+              "Could you help me check it, please?",
+              "Could you check it for me, please?",
+              "Can you help me check it, please?"
+            ],
+            "hint": "മാന്യമായി സഹായം ചോദിക്കാൻ Could you help me ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "വളരെ നന്നായി! സഹായം മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine that your phone is not charging or a fan is not working. Tell Gabroo what the problem is and ask someone politely to help you check it.",
+        "speaking_sentence_frame": "There is a problem with ___. It isn't ___. Could you help me ___, please?",
+        "speaking_completion_evidence": [
+          "describes_a_simple_problem",
+          "says_what_is_not_working",
+          "asks_for_help_politely"
+        ],
+        "quick_check": {
+          "prompt": "എന്റെ ലാപ്ടോപ്പിൽ ഒരു പ്രശ്നമുണ്ട്. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?",
+          "reference_answer": "There is a problem with my laptop. Could you help me check it?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എന്റെ ഫോൺ ചാർജ് ആകുന്നില്ല.",
+            "target_en": "My phone isn't charging.",
+            "accepted_alternatives": [
+              "My phone is not charging."
+            ],
+            "note_ml": "ഇപ്പോൾ നടക്കുന്നില്ലാത്ത പ്രവർത്തനം പറയാൻ is not അല്ലെങ്കിൽ isn't ചേർത്ത് verb-ing ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഫാനിൽ ഒരു പ്രശ്നമുണ്ട്.",
+            "target_en": "There is a problem with the fan.",
+            "accepted_alternatives": [
+              "There's a problem with the fan."
+            ],
+            "note_ml": "ഒരു വസ്തുവിലോ കാര്യത്തിലോ പ്രശ്നമുണ്ടെന്ന് പറയാൻ There is a problem with ... ഉപയോഗിക്കാം. There's എന്നത് There is എന്നതിന്റെ ചുരുക്കരൂപമാണ്."
+          },
+          {
+            "prompt_ml": "ദയവായി ഇത് പരിശോധിക്കാൻ എന്നെ സഹായിക്കാമോ?",
+            "target_en": "Could you help me check it, please?",
+            "accepted_alternatives": [
+              "Could you check it for me, please?",
+              "Can you help me check it, please?"
+            ],
+            "note_ml": "സഹായം മാന്യമായി ചോദിക്കാൻ Could you help me ...? ഉപയോഗിക്കാം. അഭ്യർത്ഥനയുടെ അവസാനം please ചേർക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "problem",
+            "ml": "പ്രശ്നം",
+            "example": "There is a problem with my phone.",
+            "example_ml": "എന്റെ ഫോണിൽ ഒരു പ്രശ്നമുണ്ട്."
+          },
+          {
+            "en": "working",
+            "ml": "പ്രവർത്തിക്കുന്നത്",
+            "example": "The fan is not working.",
+            "example_ml": "ഫാൻ പ്രവർത്തിക്കുന്നില്ല."
+          },
+          {
+            "en": "check",
+            "ml": "പരിശോധിക്കുക",
+            "example": "Could you check it, please?",
+            "example_ml": "ദയവായി അത് പരിശോധിക്കാമോ?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "My phone is not charging.",
+        "There's a problem with the fan.",
+        "Could you check it for me, please?",
+        "Can you help me check it, please?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 everyday-problem draft. Verify Kerala Malayalam register, English tense and request patterns, natural alternatives and audio pronunciation before approval; educator review required."
       },
       "status": "draft"
     }
