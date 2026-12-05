@@ -405,6 +405,15 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.exerciseFeedbackCategory).toBeNull();
   expect(policy.responseGuidance.join(" ")).not.toContain("educator-authored feedback focus category");
  });
+ it("suppresses stale educator feedback focus when a newer revision attempt succeeded",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"},
+   exerciseFeedbackCategory:"grammar"
+  });
+  expect(policy.exerciseFeedbackCategory).toBeNull();
+  expect(policy.responseGuidance.join(" ")).not.toContain("educator-authored feedback focus category");
+ });
  it("ignores unsupported educator feedback categories",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",currentExerciseId:"exercise-1",exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false},exerciseFeedbackCategory:"reveal_answer"});
   expect(policy.exerciseFeedbackCategory).toBeNull();
