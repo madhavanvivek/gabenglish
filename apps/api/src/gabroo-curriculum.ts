@@ -8,6 +8,7 @@ export type GabrooCurriculumContextItem={
  version:number;
  stage:1|2|3|4|5;
  learningDirection:GabrooLearningDirection;
+ learningObjectives:string[];
  content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>;
 };
 
@@ -24,6 +25,21 @@ export type GabrooCurriculumCandidate={
  educator_review_status:unknown;
  content:unknown;
 };
+
+/** Extract only bounded, authored learner objectives; never expose educator-only metadata. */
+function extractLearningObjectives(value:unknown):string[]{
+ if(!value||typeof value!=="object"||Array.isArray(value))return [];
+ const authoring=(value as Record<string,unknown>).authoring;
+ if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return [];
+ const raw=(authoring as Record<string,unknown>).learning_objectives;
+ if(!Array.isArray(raw))return [];
+ const seen=new Set<string>();
+ return raw.filter((item):item is string=>typeof item==="string")
+  .map(item=>item.normalize("NFKC").trim().replace(/\\s+/gu," ").slice(0,240))
+  .filter(item=>item.length>0)
+  .filter(item=>{const key=item.toLocaleLowerCase("en");if(seen.has(key))return false;seen.add(key);return true;})
+  .slice(0,5);
+}
 
 /**
  * Fail-closed projection for model context. SQL retrieval is already restricted
@@ -56,6 +72,7 @@ export function buildGabrooCurriculumContext(
    version:Number(row.version_number),
    stage:Number(row.stage) as 1|2|3|4|5,
    learningDirection,
+   learningObjectives:extractLearningObjectives(row.content),
    content
   });
   seen.add(row.lesson_id);
