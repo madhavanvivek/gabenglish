@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
-import {playLessonSpeech} from "../../src/lesson-speech";
+import {cancelLessonSpeech,playLessonSpeech} from "../../src/lesson-speech";
 import {Link,useLocalSearchParams} from "expo-router";
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -103,7 +103,7 @@ export default function LessonScreen(){
  const exerciseSubmissionInFlight=useRef<string|null>(null);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
- useEffect(()=>()=>{void Speech.stop();},[]);
+ useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[]);
  const [busyExercise,setBusyExercise]=useState<string|null>(null);
  const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
  const [savedVocabulary,setSavedVocabulary]=useState<Record<string,boolean>>({});
