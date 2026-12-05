@@ -1,4 +1,9 @@
 import type {PoolClient} from "pg";
+
+export function stageOneModuleDescription(lessonCount:number):string{
+ if(!Number.isSafeInteger(lessonCount)||lessonCount<1)throw new Error("Stage 1 module requires at least one lesson.");
+ return `${lessonCount} beginner lessons for everyday communication`;
+}
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
 
@@ -23,13 +28,14 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Pr
  const course=await client.query<{id:string;status:string;learning_direction:string;learning_stage_id:string}>("SELECT id,status,learning_direction,learning_stage_id FROM courses WHERE code='ml-en-stage1-starter' FOR UPDATE");
  if(!course.rows[0]||course.rows[0].status!=="draft"||course.rows[0].learning_direction!=="ml_to_en"||course.rows[0].learning_stage_id!==stage.rows[0].id)throw new Error("The target course exists but is not a compatible unpublished Stage 1 Malayalam-to-English course.");
  const moduleResult=await client.query<{id:string}>(
-  "INSERT INTO modules(course_id,title,description,sort_order) VALUES($1,'Everyday foundations','Five introductory speaking lessons',1) ON CONFLICT(course_id,sort_order) DO NOTHING RETURNING id",
-  [course.rows[0].id]
+  "INSERT INTO modules(course_id,title,description,sort_order) VALUES($1,'Everyday foundations',$2,1) ON CONFLICT(course_id,sort_order) DO NOTHING RETURNING id",
+  [course.rows[0].id,stageOneModuleDescription(seed.items.length)]
  );
  const module=moduleResult.rows[0]?.id
   ?{id:moduleResult.rows[0].id,title:"Everyday foundations"}
   :(await client.query<{id:string;title:string}>("SELECT id,title FROM modules WHERE course_id=$1 AND sort_order=1",[course.rows[0].id])).rows[0];
  if(!module||module.title!=="Everyday foundations")throw new Error("The Stage 1 module slot is already occupied by different curriculum content.");
+ await client.query("UPDATE modules SET description=$2 WHERE id=$1 AND description='Five introductory speaking lessons'",[module.id,stageOneModuleDescription(seed.items.length)]);
  for(const [index,item] of seed.items.entries()){
   const slug=item.id.replace(/[^a-z0-9-]/gi,"-").toLowerCase();
   const inserted=await client.query<{id:string}>(
