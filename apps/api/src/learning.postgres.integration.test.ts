@@ -395,6 +395,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   ]));
  });
  it("enforces exercise order and persists completion against the exact published version",async()=>{
+  await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(lesson.statusCode).toBe(200);
@@ -499,6 +500,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
      {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",accepted_answers:["I am Sam","I'm Sam"]}
     ]
    }]
+  );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,2,content,'published',now(),learning_direction,source_language,target_language,script_mode,'approved','integration-test',now() FROM lesson_versions WHERE id=$1",
+   [ids.version,ids.version2]
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
 
