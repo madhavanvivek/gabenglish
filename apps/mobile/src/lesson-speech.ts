@@ -26,6 +26,7 @@ export async function cancelLessonSpeech(adapter:Pick<LessonSpeechAdapter,"stop"
 
 /** Stop the previous phrase and let only the most recently requested clip start. */
 export async function playLessonSpeech(adapter:LessonSpeechAdapter,text:string,options:LessonSpeechOptions):Promise<boolean>{
+ if(!text.trim())return false;
  const request=++playbackSequence;
  try{
   await adapter.stop();
