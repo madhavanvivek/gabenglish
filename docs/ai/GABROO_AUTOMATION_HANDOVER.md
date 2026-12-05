@@ -599,3 +599,36 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run the existing learner-to-Gabroo flow on a real Android device/emulator and capture reproducible acceptance results for Malayalam rendering, lesson/exercise handoff, revision attempt ownership, answer-key secrecy, and audio interruption/network recovery. Fix only a concrete reproducible failure with a focused regression test; do not treat Android bundle export as device acceptance.
+
+
+## Automation continuation — 2026-12-05 morning
+
+### Fresh repository snapshot
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`; latest observed main commit: `779dc743f8210dc95793c9494cf07375f5e8a5b8` (2026-12-04 11:58:18 UTC). Its bounded voice-receipt retention helper deletes at most 500 expired/old consumed provenance rows per call, uses `FOR UPDATE SKIP LOCKED`, and does not store raw audio/transcript text.
+- Branch search returned the first 100 entries and a second page of 54 entries with a further cursor; branch inventory is therefore still incomplete (at least 154 branches).
+- Current active curriculum stack: PR #143 (educator console) → PR #145 (five-lesson seed) → PR #146 (20-lesson importer/review workflow). All remain draft and unmerged.
+- PR #146 head is now `66f16f3cd5371381a0d96f97d200751ebc004eec`, base `content/ml-en-stage1-seed-pack` at `a86994eb1922986915dfeb821825399b7dad8146`. The preceding head `beb868f851bee69bcd4f398a0fdc570fdb535816` had successful push workflow `47402083374` and pull-request workflow `47402098861`. No workflow runs were returned for the new exact head `66f16f3cd5371381a0d96f97d200751ebc004eec`; latest change is not yet CI-verified. PR #146 has no submitted reviews or inline review threads.
+- PR #145 head `de8768d4564620ec6b87a9472deb62dcc5e2707e`, base PR #143 head `45900268a5ff9ef31350afb57625c22e4353d21f`; exact-head push run `47395342075` and PR run `47395351931` completed successfully.
+- PR #143 head `8e9f48844f56b88eafb75912ec47672e88c767ac`, base PR #142 head `0042f558f34cf9731958aaa281b63f6805893a90`; exact-head push run `47395304705` and PR run `47395315483` completed successfully.
+- PR #142 head `0042f558f34cf9731958aaa281b63f6805893a90`, base `foundation/gabroo-postgres-learning-integration` at `e633e7019e6bc58f51673ab979bb3879ed5a9516`; push run `47320798975` succeeded, while no PR-event run was returned for that exact SHA.
+- PR #141 physical Android acceptance checklist head `451f36f34e7847c93d5fc80f14ac275653f3c2ab`; push run `47091109948` succeeded. The checklist itself remains pending physical-device execution. Its content explicitly requires test-account/device/commit evidence and covers Malayalam rendering, lesson/exercise continuity, duplicate-submit protection, answer-key secrecy, consent, recording cleanup, audio cancellation and accessibility.
+- PR #144 also remains open/draft on `main` as an independent starter-pack proposal; do not merge or publish either curriculum branch without qualified editorial review.
+
+### Safe implementation completed on the existing PR #146 branch
+- Found a stale user-facing module description in the Stage 1 importer: it always described the module as “Five introductory speaking lessons” even after the seed expanded to 20 lessons / 60 exercises.
+- Added `stageOneModuleDescription(lessonCount)`, which validates a positive safe-integer lesson count and generates a count-aware description.
+- New module insertion now uses the imported seed count. For an existing module, the importer corrects only the known stale legacy description; it does not overwrite any other manually authored description.
+- Added unit coverage for the 20-lesson and five-lesson descriptions and invalid counts.
+- Implementation commit: `449321972ec7837b7337a7fd2f52a0103c2e13fe`.
+- Regression-test commit: `66f16f3cd5371381a0d96f97d200751ebc004eec`.
+- No local test runner/device was available through the repository connector in this run. CI for the exact new head has not yet appeared; do not claim these tests passed until the exact-head workflow is inspected.
+- This change does not alter lesson content, answer-key projection, review decisions, publication status, learner access, database schema or provider architecture.
+
+### Editorial, device and authorization gates
+- PR #146's expanded 20-lesson/60-exercise curriculum remains draft. Kerala Malayalam idiom, English naturalness, learning design, accepted answer alternatives and audio require qualified human review. Educator approval and superadmin publication are separate gates; no production import/publication occurred.
+- Android device acceptance cannot be completed from GitHub repository inspection alone. A real Android device/emulator, non-production backend/account and recorded device/build evidence are required. Expo bundle CI is not a substitute.
+- PR #142–#146 remain open/draft; no review submissions were found for PR #146 and the curriculum PRs have no requested reviewers in the fetched metadata.
+- No merge, deployment, paid service/API call, AI provider selection, voice approval or production database change occurred.
+
+### Single next implementation step
+- Verify CI for exact PR #146 head `66f16f3cd5371381a0d96f97d200751ebc004eec`; if it fails, inspect the failing job and fix only the concrete regression. Then execute the existing PR #141 Android acceptance checklist on a real device/emulator with a non-production account, recording the tested SHA and Pass/Fail/Not-run evidence. Keep all seed lessons unpublished pending educator review.
