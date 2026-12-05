@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -3929,6 +3929,173 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 shopping return/exchange draft. Verify Kerala Malayalam register, past tense, singular/plural demonstratives, request patterns and audio pronunciation before approval; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-lost-item",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about a lost item",
+      "summary": "Explain that something is missing and ask whether someone has seen it.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "lost-items",
+        "asking-questions",
+        "everyday-communication"
+      ],
+      "learning_objectives": [
+        "Say that an item is missing, ask if someone has seen it and explain where you last had it."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Explain that something is missing and ask for help finding it.",
+        "explanation_en": "Use I can't find ... when something is missing. Ask Have you seen ...? to check whether another person noticed it. Add I last had it ... to explain where you remember having the item.",
+        "explanation_ml": "ഒരു സാധനം കാണാനില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. മറ്റൊരാൾ അത് കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? എന്ന് ചോദിക്കാം. അവസാനമായി അത് എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... ഉപയോഗിക്കാം.",
+        "examples": [
+          {
+            "en": "I can't find my keys.",
+            "ml": "എന്റെ താക്കോൽ കാണാനില്ല."
+          },
+          {
+            "en": "Have you seen my bag?",
+            "ml": "എന്റെ ബാഗ് കണ്ടിരുന്നോ?"
+          },
+          {
+            "en": "I last had it in the office.",
+            "ml": "അവസാനമായി അത് എന്റെ കൈയിൽ ഓഫീസിലായിരുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എന്റെ താക്കോൽ കാണാനില്ല.",
+            "answers": [
+              "I can't find my keys."
+            ],
+            "accepted_answers": [
+              "I can't find my keys.",
+              "I cannot find my keys."
+            ],
+            "hint": "ഒരു സാധനം കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കുക.",
+            "feedback": "ശരി! എന്താണ് കാണാനില്ലാത്തതെന്ന് വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?",
+            "answers": [
+              "Have you seen my bag?"
+            ],
+            "accepted_answers": [
+              "Have you seen my bag?",
+              "Have you seen the bag?"
+            ],
+            "hint": "ഒരാൾ എന്തെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? ഉപയോഗിക്കുക.",
+            "feedback": "നന്നായി! കണ്ടിട്ടുണ്ടോ എന്ന് സ്വാഭാവികമായി ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "അവസാനമായി അത് എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
+            "answers": [
+              "I last had it in the car."
+            ],
+            "accepted_answers": [
+              "I last had it in the car.",
+              "The last time I had it was in the car."
+            ],
+            "hint": "അവസാനമായി എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... എന്ന് തുടങ്ങാം.",
+            "feedback": "വളരെ നന്നായി! അവസാനമായി കണ്ട സ്ഥലം പറഞ്ഞു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine that you cannot find your keys or bag. Tell Gabroo what is missing, ask whether someone has seen it and say where you last had it.",
+        "speaking_sentence_frame": "I can't find ___. Have you seen it? I last had it ___.",
+        "speaking_completion_evidence": [
+          "names_the_missing_item",
+          "asks_if_someone_has_seen_it",
+          "says_where_it_was_last_seen"
+        ],
+        "quick_check": {
+          "prompt": "എന്റെ വാലറ്റ് കാണാനില്ല. നിങ്ങൾ അത് കണ്ടിരുന്നോ?",
+          "reference_answer": "I can't find my wallet. Have you seen it?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എന്റെ താക്കോൽ കാണാനില്ല.",
+            "target_en": "I can't find my keys.",
+            "accepted_alternatives": [
+              "I cannot find my keys."
+            ],
+            "note_ml": "എന്തെങ്കിലും കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. Cannot എന്നതിന്റെ ചുരുക്കരൂപമാണ് can't."
+          },
+          {
+            "prompt_ml": "നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?",
+            "target_en": "Have you seen my bag?",
+            "accepted_alternatives": [
+              "Have you seen the bag?"
+            ],
+            "note_ml": "മറ്റൊരാൾ എന്തെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ ഓഫീസിലായിരുന്നു.",
+            "target_en": "I last had it in the office.",
+            "accepted_alternatives": [
+              "The last time I had it was in the office."
+            ],
+            "note_ml": "ഒരു സാധനം അവസാനമായി എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... എന്ന് തുടങ്ങാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "find",
+            "ml": "കണ്ടെത്തുക",
+            "example": "I can't find my keys.",
+            "example_ml": "എന്റെ താക്കോൽ കണ്ടെത്താൻ കഴിയുന്നില്ല."
+          },
+          {
+            "en": "keys",
+            "ml": "താക്കോലുകൾ",
+            "example": "Have you seen my keys?",
+            "example_ml": "എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ?"
+          },
+          {
+            "en": "last",
+            "ml": "അവസാനമായി",
+            "example": "I last had it at home.",
+            "example_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ വീട്ടിലായിരുന്നു."
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "I cannot find my keys.",
+        "Have you seen the bag?",
+        "The last time I had it was in the office."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 everyday lost-item draft. Verify Kerala Malayalam register, present-perfect question pattern, natural alternatives and audio pronunciation before approval; educator review required."
       },
       "status": "draft"
     }
