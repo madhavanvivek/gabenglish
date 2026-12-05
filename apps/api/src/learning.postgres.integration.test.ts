@@ -172,6 +172,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(visible.statusCode).toBe(200);
   const visibleCourse=visible.json().courses.find((course:{id:string})=>course.id===ids.course);
   expect(visibleCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(true);
+   const freshLesson=visibleCourse.modules.flatMap((module:{lessons:Array<{id:string;progress?:unknown}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
+   expect(freshLesson.progress).toBeNull();
    await pool.query("INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at) VALUES($1,$2,$3,$4,'ml_to_en','in_progress',40,now())",[ids.user,ids.course,ids.lesson,ids.version]);
    const progressCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
    const progressLesson=progressCatalog.json().courses.find((course:{id:string})=>course.id===ids.course).modules.flatMap((module:{lessons:Array<{id:string;progress?:{status:string;progress_percent:number}|null}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
