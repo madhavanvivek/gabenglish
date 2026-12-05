@@ -154,7 +154,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   else if(hintLevel===1)responseGuidance.push("One incorrect attempt is recorded. Give a first-level hint: identify the relevant grammar pattern or meaning, but do not supply the missing word or finished sentence.");
   else responseGuidance.push("Multiple incorrect attempts are recorded. Give a clearer second-level hint: explain the underlying rule in the learner’s support language and offer a parallel example that is not the exercise answer. Break the task into one small step and invite another attempt.");
  }
- if(exerciseFeedbackCategory&&(lastAttemptCorrect===false||revisionLastAttemptCorrect===false)){
+ if(exerciseFeedbackCategory&&latestPracticeAttemptCorrect===false){
   const focusGuidance:Record<GabrooExerciseFeedbackCategory,string>={
    grammar:"For this incorrect exercise attempt, focus the next hint on the relevant grammar pattern; explain the rule in the learner’s support language and use a different example, without completing the exercise.",
    vocabulary:"For this incorrect exercise attempt, focus the next hint on choosing a word or phrase that fits the intended meaning and context; use a different example, without supplying the exercise answer.",
