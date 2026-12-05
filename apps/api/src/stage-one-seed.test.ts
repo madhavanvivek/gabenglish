@@ -82,6 +82,28 @@ describe("Stage 1 seed import mapping",()=>{
   const invalid={schema_version:"1.0",locale:"ml-IN",language_pair:["ml","en"],content_id:"x",version:"0.1.0",correction_policy:{},items:[{id:"lesson",version:"0.1.0",type:"lesson",title:"Lesson",summary:"Summary",locale:"ml-IN",language_pair:["ml","en"],stage:1,difficulty:"beginner",learning_objectives:["Speak"],prerequisites:[],body:{explanation_ml:"മലയാളം",explanation_en:"English",examples:[{en:"Hello",ml:"നമസ്കാരം"}],guided_practice:[{prompt:"വാ",answers:["Come."],stage_one_domain:"listening_comprehension"}],speaking_prompt:"Speak",speaking_sentence_frame:"I am ...",quick_check:{prompt:"ചോദ്യം",reference_answer:"Answer"}},editorial:{review_status:"pending",reviewer_roles:["educator"]},status:"draft"}]};
   expect(stageOneSeedSchema.safeParse(invalid).success).toBe(false);
  });
+ it("rejects unknown, self-referential, duplicate, and cyclic prerequisites",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const unknown=structuredClone(raw);
+  unknown.items[1].prerequisites=["ml-en.stage1.not-a-real-lesson"];
+  expect(stageOneSeedSchema.safeParse(unknown).error?.issues.some(issue=>issue.message==="unknown prerequisite: ml-en.stage1.not-a-real-lesson")).toBe(true);
+  const self=structuredClone(raw);
+  self.items[0].prerequisites=[self.items[0].id];
+  expect(stageOneSeedSchema.safeParse(self).error?.issues.some(issue=>issue.message==="a lesson cannot require itself")).toBe(true);
+  const duplicate=structuredClone(raw);
+  duplicate.items[1].prerequisites=[duplicate.items[0].id,duplicate.items[0].id];
+  expect(stageOneSeedSchema.safeParse(duplicate).error?.issues.some(issue=>issue.message==="duplicate prerequisite: "+duplicate.items[0].id)).toBe(true);
+  const cycle=structuredClone(raw);
+  cycle.items[0].prerequisites=[cycle.items[1].id];
+  expect(stageOneSeedSchema.safeParse(cycle).error?.issues.some(issue=>issue.message.startsWith("prerequisite cycle detected"))).toBe(true);
+  const duplicateLesson=structuredClone(raw);
+  duplicateLesson.items[1].id=duplicateLesson.items[0].id;
+  expect(stageOneSeedSchema.safeParse(duplicateLesson).error?.issues.some(issue=>issue.message==="duplicate lesson id: "+duplicateLesson.items[0].id)).toBe(true);
+ });
+ it("accepts the existing acyclic prerequisite graph",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  expect(stageOneSeedSchema.safeParse(raw).success).toBe(true);
+ });
  it("canonicalises JSON objects independently of property order",()=>{
   expect(canonicalJson({b:2,a:1})).toBe(canonicalJson({a:1,b:2}));
  });
