@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -3256,6 +3256,169 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 continuation draft. Verify Malayalam register, natural English alternatives, answer acceptance and audio pronunciation before approval."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.restaurant-ordering",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Order food at a restaurant",
+      "summary": "Ask for a menu, order a meal politely and request the bill.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "restaurant",
+        "food-and-drinks",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Ask to see a menu, order a familiar meal or drink and request the bill politely."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.food-and-drinks",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask to see a menu, order a familiar meal or drink and request the bill politely.",
+        "explanation_ml": "ഭക്ഷണശാലയിൽ മെനു കാണാൻ Could we see the menu, please? എന്ന് ചോദിക്കാം. ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... എന്ന് പറയുന്നത് വിനയമുള്ള രീതിയാണ്. ഭക്ഷണം കഴിഞ്ഞ് ബിൽ ചോദിക്കാൻ Could we have the bill, please? ഉപയോഗിക്കാം. please ചേർക്കുന്നത് അഭ്യർത്ഥന കൂടുതൽ മാന്യമായി കേൾക്കാൻ സഹായിക്കും.",
+        "explanation_en": "In a restaurant, ask for the menu with Could we see the menu, please? Order food politely with I'd like ... . When you finish, ask for the bill with Could we have the bill, please? You can replace the food and drink words with your own choices.",
+        "examples": [
+          {
+            "en": "Could we see the menu, please?",
+            "ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?"
+          },
+          {
+            "en": "I'd like a dosa and a tea, please.",
+            "ml": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി."
+          },
+          {
+            "en": "Could we have the bill, please?",
+            "ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?",
+            "answers": [
+              "Could we see the menu, please?"
+            ],
+            "accepted_answers": [
+              "Can we see the menu, please?",
+              "May we see the menu, please?"
+            ],
+            "hint": "ഒരു അഭ്യർത്ഥനയ്ക്ക് Could we ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "നന്നായി! മെനു കാണാൻ മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി.",
+            "answers": [
+              "I'd like a dosa and a tea, please."
+            ],
+            "accepted_answers": [
+              "I would like a dosa and a tea, please.",
+              "I'd like one dosa and one tea, please."
+            ],
+            "hint": "ഭക്ഷണം ഓർഡർ ചെയ്യാൻ I'd like ... എന്ന് തുടങ്ങാം.",
+            "feedback": "ശരി! നിങ്ങളുടെ ഭക്ഷണ ഓർഡർ വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?",
+            "answers": [
+              "Could we have the bill, please?"
+            ],
+            "accepted_answers": [
+              "Can we have the bill, please?",
+              "Could we get the bill, please?"
+            ],
+            "hint": "ബിൽ ചോദിക്കാൻ Could we have ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ബിൽ ആവശ്യപ്പെട്ടത് മാന്യമായ രീതിയിലാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾ ഒരു ഭക്ഷണശാലയിൽ എത്തിയെന്ന് കരുതൂ. മെനു ചോദിക്കൂ, ഒരു ഭക്ഷണവും പാനീയവും ഓർഡർ ചെയ്യൂ, അവസാനം ബിൽ ആവശ്യപ്പെടൂ.",
+        "speaking_sentence_frame": "Could we see the menu, please? I'd like ____ and ____, please. Could we have ____?",
+        "speaking_completion_evidence": [
+          "requests_a_menu_politely",
+          "orders_a_food_and_drink_item",
+          "requests_the_bill_politely"
+        ],
+        "quick_check": {
+          "prompt": "ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... ഉപയോഗിക്കുന്നത് എന്തുകൊണ്ട്?",
+          "reference_answer": "ആവശ്യം വിനയത്തോടെ പറയാൻ."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?",
+            "target_en": "Could we see the menu, please?",
+            "accepted_alternatives": [
+              "Can we see the menu, please?",
+              "May we see the menu, please?"
+            ],
+            "note_ml": "ഒന്നിലധികം ആളുകൾക്കായി അഭ്യർത്ഥിക്കുമ്പോൾ Could we...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി.",
+            "target_en": "I'd like a dosa and a tea, please.",
+            "accepted_alternatives": [
+              "I would like a dosa and a tea, please."
+            ],
+            "note_ml": "ഭക്ഷണം ഓർഡർ ചെയ്യാൻ I'd like + ഭക്ഷണത്തിന്റെ പേര് ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?",
+            "target_en": "Could we have the bill, please?",
+            "accepted_alternatives": [
+              "Could we get the bill, please?"
+            ],
+            "note_ml": "ബിൽ ആവശ്യപ്പെടാൻ Could we have the bill, please? എന്ന് ചോദിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "menu",
+            "ml": "വിഭവപ്പട്ടിക / മെനു",
+            "example": "Could we see the menu, please?",
+            "example_ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?"
+          },
+          {
+            "en": "order",
+            "ml": "ഓർഡർ ചെയ്യുക",
+            "example": "I'd like to order some food.",
+            "example_ml": "എനിക്ക് കുറച്ച് ഭക്ഷണം ഓർഡർ ചെയ്യണം."
+          },
+          {
+            "en": "bill",
+            "ml": "ബിൽ",
+            "example": "Could we have the bill, please?",
+            "example_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?"
+          }
+        ]
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 restaurant interaction draft. Verify Kerala Malayalam register, article usage and natural ordering alternatives before approval; audio QA required."
       },
       "status": "draft"
     }
