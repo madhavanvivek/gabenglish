@@ -244,13 +244,17 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    );
    curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
    if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
-    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null}>(
+    const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null;last_attempt_at:string|null}>(
      `SELECT COUNT(*)::int AS attempt_count,
        COUNT(*) FILTER(WHERE is_correct=false)::int AS incorrect_attempt_count,
        (SELECT latest.is_correct FROM learner_exercise_attempts latest
         JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
         WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
-        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct,
+       (SELECT latest.attempted_at::text FROM learner_exercise_attempts latest
+        JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
+        WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_at
       FROM learner_exercise_attempts a
       JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
       WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
@@ -264,7 +268,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
        (SELECT latest.is_correct FROM learner_revision_attempts latest
         JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
         WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
-        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_correct,
+       (SELECT latest.attempted_at::text FROM learner_revision_attempts latest
+        JOIN lessons current_lesson ON current_lesson.id=latest.lesson_id AND current_lesson.current_published_version_id=latest.lesson_version_id
+        WHERE latest.user_id=$1 AND latest.lesson_id=$2 AND latest.exercise_id=$3 AND latest.learning_direction=$4
+        ORDER BY latest.attempted_at DESC,latest.id DESC LIMIT 1) AS last_attempt_at
       FROM learner_revision_attempts a
       JOIN lessons l ON l.id=a.lesson_id AND l.current_published_version_id=a.lesson_version_id
       WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id=$3
