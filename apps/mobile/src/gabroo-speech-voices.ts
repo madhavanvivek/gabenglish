@@ -15,3 +15,11 @@ export function selectGabrooSpeechVoice(
  if(regional)return regional.voice;
  return normalized.find(item=>item.locale===language.toLowerCase())?.voice??null;
 }
+
+/** Return required languages without an installed matching voice, preserving speech order. */
+export function getMissingGabrooSpeechLanguages(
+ requiredLanguages:GabrooSpeechLanguage[],
+ voices:GabrooAvailableVoice[]
+):GabrooSpeechLanguage[]{
+ return [...new Set(requiredLanguages)].filter(language=>selectGabrooSpeechVoice(voices,language)===null);
+}
