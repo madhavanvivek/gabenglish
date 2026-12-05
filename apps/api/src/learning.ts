@@ -199,6 +199,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    course_id:string;course_code:string;course_title:string;course_description:string|null;course_sort:number;
    module_id:string;module_title:string;module_sort:number;
    lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
+   prerequisites:unknown;
    progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
   }>(
    `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,
