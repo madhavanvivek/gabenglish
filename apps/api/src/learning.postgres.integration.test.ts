@@ -178,6 +178,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    const progressCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
    const progressLesson=progressCatalog.json().courses.find((course:{id:string})=>course.id===ids.course).modules.flatMap((module:{lessons:Array<{id:string;progress?:{status:string;progress_percent:number}|null}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
    expect(progressLesson.progress).toEqual({status:"in_progress",progress_percent:40});
+   await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
 
   await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
   const hiddenCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
