@@ -4,7 +4,7 @@ import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../
 import {Link,useLocalSearchParams} from "expo-router";
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
+import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
@@ -93,6 +93,7 @@ export default function LessonScreen(){
  const [nextLessonChecked,setNextLessonChecked]=useState(false);
  const [progressOverview,setProgressOverview]=useState<LearningProgressOverview|null>(null);
  const [error,setError]=useState("");
+ const [prerequisiteBlocked,setPrerequisiteBlocked]=useState(false);
  const [answers,setAnswersState]=useState<Record<string,string>>({});
  const [exerciseResults,setExerciseResults]=useState<Record<string,{correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"}>>({});
  const [exerciseHistory,setExerciseHistory]=useState<Record<string,LearningExerciseAttempt[]>>({});
@@ -149,7 +150,7 @@ export default function LessonScreen(){
    if(isCurrent())setBusyExercise(null);
   }
  }
- useEffect(()=>{let active=true;void getLearnerMe().then(learner=>{if(active)setSpeechRate(learner.preferences?.gabroo_speech_rate??1);}).catch(()=>undefined);historyRequestId.current+=1;lessonActionRequestId.current+=1;exerciseSubmissionInFlight.current=null;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setBusyExercise(null);setReviewingExerciseId(null);if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active)setError(e instanceof Error?e.message:"Could not load this lesson.");});return()=>{active=false;historyRequestId.current+=1;lessonActionRequestId.current+=1;};},[id,requestedExerciseId]);
+ useEffect(()=>{let active=true;void getLearnerMe().then(learner=>{if(active)setSpeechRate(learner.preferences?.gabroo_speech_rate??1);}).catch(()=>undefined);historyRequestId.current+=1;lessonActionRequestId.current+=1;exerciseSubmissionInFlight.current=null;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setPrerequisiteBlocked(false);setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setBusyExercise(null);setReviewingExerciseId(null);if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active){if(e instanceof AuthApiError&&e.status===409){setPrerequisiteBlocked(true);setError("");}else setError(e instanceof Error?e.message:"Could not load this lesson.");}});return()=>{active=false;historyRequestId.current+=1;lessonActionRequestId.current+=1;};},[id,requestedExerciseId]);
  async function save(value:number){
   if(!id||busy)return;
   const requestId=lessonActionRequestId.current;
@@ -161,7 +162,8 @@ export default function LessonScreen(){
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <Link href="/learn" style={s.back}>‹ Your learning path</Link>
   <View style={s.header}><BrandMark size={42}/><Eyebrow>GABENGLISH LESSON</Eyebrow></View>
-  {error&&!data?<SurfaceCard><Text style={s.error}>{error}</Text></SurfaceCard>:null}
+  {prerequisiteBlocked&&!data?<SurfaceCard soft><Eyebrow>ONE STEP AT A TIME</Eyebrow><Text style={s.title}>This lesson is not unlocked yet</Text><Text style={s.body}>You need to finish the earlier lesson or lessons in your learning path before starting here. Complete the previous step first, then come back — your progress will unlock this lesson automatically.</Text><Link href="/learn" style={s.saveWordText}>Go to my learning path →</Link></SurfaceCard>:null}
+  {error&&!data&&!prerequisiteBlocked?<SurfaceCard><Text style={s.error}>{error}</Text></SurfaceCard>:null}
   {data?<>
    <SurfaceCard soft><Eyebrow>{data.lesson.learning_direction==="ml_to_en"?"ENGLISH THROUGH MALAYALAM":"MALAYALAM THROUGH ENGLISH"}</Eyebrow><Text style={s.title}>{data.lesson.title}</Text><Text style={s.meta}>Lesson version {data.lesson.version} · Target language: {data.lesson.target_language.toUpperCase()}</Text>
    {data.lesson.register?<Text style={s.detail}>Register: {data.lesson.register}</Text>:null}
