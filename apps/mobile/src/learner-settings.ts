@@ -43,6 +43,11 @@ export function resolveLearningDirection(value: unknown): GabenglishLearningDire
   return value === "en_to_ml" ? "en_to_ml" : "ml_to_en";
 }
 
+/** Select recognition language from the learner's speaking direction. */
+export function getGabrooRecognitionLanguage(direction: GabenglishLearningDirection): "ml-en" | "en-IN" {
+  return direction === "en_to_ml" ? "en-IN" : "ml-en";
+}
+
 /** Never show a course authored for the other learning direction. */
 export function isCourseForLearningDirection(
   courseDirection: unknown,
