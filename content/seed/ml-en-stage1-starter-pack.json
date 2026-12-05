@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -3762,6 +3762,173 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 everyday-problem draft. Verify Kerala Malayalam register, English tense and request patterns, natural alternatives and audio pronunciation before approval; educator review required."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.return-or-exchange-item",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Return or exchange an item",
+      "summary": "Explain a simple shopping issue and ask to return or exchange an item.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "shopping",
+        "returns-and-exchanges",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Explain a simple issue with an item and politely ask to return it or exchange it."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.shopping-and-prices",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Explain what is wrong with an item and ask for a return or exchange.",
+        "explanation_en": "Use I bought this ... to say what you purchased. Use It doesn't fit or It is damaged to explain a simple issue. Ask Could I exchange it? or Could I return it, please? Keep your reason short and polite.",
+        "explanation_ml": "വാങ്ങിയ സാധനത്തെക്കുറിച്ച് പറയാൻ I bought this ... ഉപയോഗിക്കാം. വലുപ്പം ചേരുന്നില്ലെങ്കിൽ It doesn't fit എന്നും കേടുണ്ടെങ്കിൽ It is damaged എന്നും പറയാം. സാധനം മാറ്റി വാങ്ങാൻ Could I exchange it? എന്നും തിരികെ നൽകാൻ Could I return it, please? എന്നും മാന്യമായി ചോദിക്കാം.",
+        "examples": [
+          {
+            "en": "I bought this shirt yesterday.",
+            "ml": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി."
+          },
+          {
+            "en": "It doesn't fit me.",
+            "ml": "ഇത് എനിക്ക് പാകമാകുന്നില്ല."
+          },
+          {
+            "en": "Could I exchange it for a larger size, please?",
+            "ml": "ഇത് വലിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ഈ ഷൂസ് ഇന്നലെ വാങ്ങി.",
+            "answers": [
+              "I bought these shoes yesterday."
+            ],
+            "accepted_answers": [
+              "I bought these shoes yesterday.",
+              "I purchased these shoes yesterday."
+            ],
+            "hint": "വാങ്ങിയ കാര്യം പറയാൻ I bought ... ഉപയോഗിക്കുക. Shoes എന്നത് plural ആണ്; these ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! വാങ്ങിയ സാധനവും സമയവും വ്യക്തമാക്കി.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇത് എനിക്ക് പാകമാകുന്നില്ല.",
+            "answers": [
+              "It doesn't fit me."
+            ],
+            "accepted_answers": [
+              "It doesn't fit me.",
+              "It does not fit me."
+            ],
+            "hint": "വലുപ്പം ചേരുന്നില്ലെന്ന് പറയാൻ It doesn't fit me ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! സാധനത്തിലെ പ്രശ്നം വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഇത് ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?",
+            "answers": [
+              "Could I exchange it for a smaller size, please?"
+            ],
+            "accepted_answers": [
+              "Could I exchange it for a smaller size, please?",
+              "Can I exchange it for a smaller size, please?"
+            ],
+            "hint": "സാധനം മാറ്റി വാങ്ങാൻ Could I exchange it for ...? എന്ന് ചോദിക്കാം.",
+            "feedback": "വളരെ നന്നായി! മാറ്റി വാങ്ങാനുള്ള അഭ്യർത്ഥന മാന്യമായി പറഞ്ഞു.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "Imagine that a shirt you bought is too large. Tell the shop assistant when you bought it, explain the issue and ask to exchange it for a smaller size.",
+        "speaking_sentence_frame": "I bought this ___ ___. It ___. Could I exchange it for ___, please?",
+        "speaking_completion_evidence": [
+          "identifies_the_purchased_item",
+          "explains_a_simple_item_issue",
+          "asks_for_a_return_or_exchange_politely"
+        ],
+        "quick_check": {
+          "prompt": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി. ഇത് വളരെ വലുതാണ്. ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?",
+          "reference_answer": "I bought this shirt yesterday. It is too large. Could I exchange it for a smaller size, please?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി.",
+            "target_en": "I bought this shirt yesterday.",
+            "accepted_alternatives": [
+              "I purchased this shirt yesterday."
+            ],
+            "note_ml": "കഴിഞ്ഞ ദിവസം നടന്ന വാങ്ങൽ പറയാൻ bought എന്നത് buy-യുടെ past രൂപമാണ്."
+          },
+          {
+            "prompt_ml": "ഇത് എനിക്ക് പാകമാകുന്നില്ല.",
+            "target_en": "It doesn't fit me.",
+            "accepted_alternatives": [
+              "It does not fit me."
+            ],
+            "note_ml": "വസ്ത്രത്തിന്റെ വലുപ്പം ചേരുന്നില്ലെന്ന് പറയാൻ fit ഉപയോഗിക്കാം. It-നൊപ്പം doesn't വരുമ്പോൾ പ്രധാന verb അടിസ്ഥാനരൂപമായ fit ആയിരിക്കും."
+          },
+          {
+            "prompt_ml": "ഇത് വലിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?",
+            "target_en": "Could I exchange it for a larger size, please?",
+            "accepted_alternatives": [
+              "Can I exchange it for a larger size, please?"
+            ],
+            "note_ml": "സാധനം മാറ്റി വാങ്ങാൻ exchange ഉപയോഗിക്കാം. Could I ...? എന്നത് മാന്യമായ ചോദ്യം ആണ്."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "bought",
+            "ml": "വാങ്ങി",
+            "example": "I bought this shirt yesterday.",
+            "example_ml": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി."
+          },
+          {
+            "en": "fit",
+            "ml": "പാകമാകുക / ചേരുക",
+            "example": "These shoes fit me.",
+            "example_ml": "ഈ ഷൂസ് എനിക്ക് പാകമാണ്."
+          },
+          {
+            "en": "exchange",
+            "ml": "മാറ്റി വാങ്ങുക",
+            "example": "Could I exchange it?",
+            "example_ml": "എനിക്ക് ഇത് മാറ്റി വാങ്ങാമോ?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "I purchased this shirt yesterday.",
+        "It does not fit me.",
+        "Can I exchange it for a larger size, please?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 shopping return/exchange draft. Verify Kerala Malayalam register, past tense, singular/plural demonstratives, request patterns and audio pronunciation before approval; educator review required."
       },
       "status": "draft"
     }
