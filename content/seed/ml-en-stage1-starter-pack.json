@@ -4177,7 +4177,7 @@
             ],
             "hint": "വൈകുന്നുണ്ടോ എന്ന് ചോദിക്കാൻ Is the bus ...? എന്ന രൂപം ഉപയോഗിക്കുക.",
             "feedback": "നന്നായി! ബസ് വൈകുന്നുണ്ടോ എന്ന് വ്യക്തമായി ചോദിച്ചു.",
-            "stage_one_domain": "listening_comprehension"
+            "stage_one_domain": "grammar_and_patterns"
           },
           {
             "prompt": "എനിക്ക് റെയിൽവേ സ്റ്റേഷനിൽ എത്തണം.",
