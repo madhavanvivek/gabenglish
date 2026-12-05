@@ -501,10 +501,6 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     ]
    }]
   );
-  await pool.query(
-   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,2,content,'published',now(),learning_direction,source_language,target_language,script_mode,'approved','integration-test',now() FROM lesson_versions WHERE id=$1",
-   [ids.version,ids.version2]
-  );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
 
   const newVersionRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
