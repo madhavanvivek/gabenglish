@@ -8,19 +8,23 @@ describe("buildGabrooSessionProgress",()=>{
       {role:"user",content:"I went to work."},
       {role:"assistant",content:"What did you do there?"},
       {role:"user",content:"I met my friend."}
-    ])).toEqual({learnerAttemptCount:2,latestLearnerMessage:"I met my friend."});
+    ],"ml_to_en")).toEqual({learnerAttemptCount:2,latestLearnerMessage:"I met my friend.",targetLanguageLabel:"English practice"});
+  });
+
+  it("labels Malayalam as the target language in the reverse learning direction",()=>{
+    expect(buildGabrooSessionProgress([{role:"user",content:"നമസ്കാരം"}],"en_to_ml")?.targetLanguageLabel).toBe("Malayalam practice");
   });
 
   it("does not count assistant messages or empty learner messages",()=>{
     expect(buildGabrooSessionProgress([
       {role:"assistant",content:"Hello!"},
       {role:"user",content:"   "}
-    ])).toBeNull();
+    ],"ml_to_en")).toBeNull();
   });
 
   it("trims and bounds the displayed learner excerpt",()=>{
     const longMessage="  "+"a".repeat(240)+"  ";
-    const result=buildGabrooSessionProgress([{role:"user",content:longMessage}]);
+    const result=buildGabrooSessionProgress([{role:"user",content:longMessage}],"ml_to_en");
     expect(result?.learnerAttemptCount).toBe(1);
     expect(result?.latestLearnerMessage).toBe("a".repeat(180));
   });
