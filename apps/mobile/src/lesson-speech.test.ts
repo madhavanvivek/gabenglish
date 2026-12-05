@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {playLessonSpeech,type LessonSpeechAdapter} from "./lesson-speech.js";
+import {cancelLessonSpeech,playLessonSpeech,type LessonSpeechAdapter} from "./lesson-speech.js";
 
 describe("playLessonSpeech",()=>{
  it("stops the previous clip before speaking the selected lesson text",async()=>{
@@ -36,5 +36,17 @@ describe("playLessonSpeech",()=>{
 
   expect(adapter.speak).toHaveBeenCalledOnce();
   expect(adapter.speak).toHaveBeenCalledWith("Second phrase",{language:"en-IN",rate:0.9});
+ });
+ it("cancels a pending phrase when the lesson screen exits",async()=>{
+  let releaseStop!:()=>void;
+  const pendingStop=new Promise<void>(resolve=>{releaseStop=resolve;});
+  const adapter:LessonSpeechAdapter={stop:vi.fn().mockImplementationOnce(()=>pendingStop).mockResolvedValue(undefined),speak:vi.fn()};
+
+  const playback=playLessonSpeech(adapter,"Pending phrase",{language:"en-IN",rate:1});
+  await cancelLessonSpeech(adapter);
+  releaseStop();
+
+  await expect(playback).resolves.toBe(false);
+  expect(adapter.speak).not.toHaveBeenCalled();
  });
 });
