@@ -34,7 +34,6 @@ export default function GabrooScreen(){
  const [recognitionStatus,setRecognitionStatus]=useState<GabrooRecognitionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
  const [active,setActive]=useState<GabrooConversation|null>(null);
- useEffect(()=>{if(isLessonTransfer&&!active&&draft===getLessonTransferPrompt("ml_to_en"))setDraft(getLessonTransferPrompt(learningDirection));},[learningDirection,isLessonTransfer,active,draft]);
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
  const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
  const [challengeHistory,setChallengeHistory]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeHistory>>["sessions"]>([]);
@@ -48,6 +47,7 @@ export default function GabrooScreen(){
  const [error,setError]=useState("");
  const [speechRate,setSpeechRate]=useState(1);
  const [learningDirection,setLearningDirection]=useState<GabenglishLearningDirection>("ml_to_en");
+ useEffect(()=>{if(isLessonTransfer&&!active&&draft===getLessonTransferPrompt("ml_to_en"))setDraft(getLessonTransferPrompt(learningDirection));},[learningDirection,isLessonTransfer,active,draft]);
  const [learnerTimeZone,setLearnerTimeZone]=useState("");
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
