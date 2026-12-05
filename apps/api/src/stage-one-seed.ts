@@ -28,7 +28,7 @@ const seedItemSchema=z.object({
   explanation_ml:z.string().min(1),
   explanation_en:z.string().min(1),
   examples:z.array(z.object({en:z.string().min(1),ml:z.string().min(1)})).min(1),
-  vocabulary:z.array(z.object({term:z.string().trim().min(1),meaning:z.string().trim().min(1),example:z.string().trim().min(1)})).min(3).max(12),
+  vocabulary:z.array(z.object({en:z.string().trim().min(1),ml:z.string().trim().min(1),example:z.string().trim().min(1),example_ml:z.string().trim().min(1)})).min(3).max(12),
   teaching_points:z.array(z.object({prompt_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script text"),target_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English text"),accepted_alternatives:z.array(z.string().trim().min(1)),note_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script teaching note")})).min(2),
   guided_practice:z.array(seedExerciseSchema).min(1),
   speaking_prompt:z.string().min(1),
@@ -58,7 +58,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"മലയാളത്തിൽ മനസ്സിലാക്കാം",body:item.body.explanation_ml},
   {type:"text" as const,heading:"Learning note",body:item.body.explanation_en},
   {type:"examples" as const,items:examples},
-  {type:"vocabulary" as const,items:item.body.vocabulary.map(entry=>({term:entry.term,meaning:entry.meaning,example:entry.example}))},
+  {type:"vocabulary" as const,items:item.body.vocabulary.map(entry=>({term:entry.en,meaning:entry.ml,example:entry.example}))},
   ...item.body.guided_practice.map((exercise,index)=>({
    type:"exercise" as const,
    id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-"+String(index+1).padStart(2,"0"),
