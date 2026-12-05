@@ -751,7 +751,8 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedPolicy?.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
-   expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
+   expect(receivedPolicy?.lessonContext).toMatchObject({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
+   expect(Array.isArray(receivedPolicy?.lessonContext.learningObjectives)).toBe(true);
    expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false,hintLevel:2});
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
