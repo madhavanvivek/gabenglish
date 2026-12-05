@@ -16,6 +16,7 @@ type CatalogRow={
  lesson_version_id:string|null;lesson_version_number:number|null;
  script_mode:string|null;register:string|null;dialect_scope:string|null;romanisation:string|null;
  progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:string|null;
+ lesson_content:unknown;
 };
 
 
@@ -251,7 +252,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.id AS lesson_version_id,lv.version_number AS lesson_version_number,
      lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation,
-     p.status AS progress_status,p.progress_percent::text AS progress_percent
+     p.status AS progress_status,p.progress_percent::text AS progress_percent,
+     lv.content AS lesson_content
     FROM courses c
     LEFT JOIN modules m ON m.course_id=c.id
     LEFT JOIN lessons l ON l.module_id=m.id AND l.status='published'
@@ -276,11 +278,14 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    if(!module){module={id:row.module_id,title:row.module_title,lessons:[]};course.modules.set(row.module_id,module);}
    // A lesson without a currently published, direction-approved version is intentionally hidden.
    if(!row.lesson_id||!row.lesson_version_id||!row.lesson_title)continue;
+   const prerequisites=(()=>{const authoring=row.lesson_content&&typeof row.lesson_content==="object"&&!Array.isArray(row.lesson_content)?(row.lesson_content as {authoring?:unknown}).authoring:undefined;const raw=authoring&&typeof authoring==="object"&&!Array.isArray(authoring)?(authoring as {prerequisites?:unknown}).prerequisites:undefined;return Array.isArray(raw)&&raw.every(value=>typeof value==="string")?raw.map(value=>(value as string).replace(/[^a-z0-9_-]/gi,"-").toLowerCase()):[];})();
+   const unlocked=await hasCompletedLessonPrerequisites(pool,learner.id,row.course_id,direction,row.lesson_content);
    module.lessons.push({
     id:row.lesson_id,slug:row.lesson_slug,title:row.lesson_title,
     version_id:row.lesson_version_id,version:row.lesson_version_number,
     script_mode:row.script_mode,register:row.register,
     dialect_scope:row.dialect_scope,romanisation:row.romanisation,
+    prerequisites,unlocked,
     progress:row.progress_status?{status:row.progress_status,progress_percent:Number(row.progress_percent??0)}:null
    });
   }
