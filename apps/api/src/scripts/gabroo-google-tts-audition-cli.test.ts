@@ -1,4 +1,4 @@
-import {mkdtemp,readFile,readdir,rm} from "node:fs/promises";
+import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {afterEach,describe,it,expect,vi} from "vitest";
@@ -44,6 +44,18 @@ describe("Gabroo Google TTS audition pack",()=>{
   const sample=await readFile(join(directory,"SAMPLE-01",candidateFiles[0]!));
   expect(sample.byteLength).toBe(3);
   expect(sample[0]).toBeGreaterThan(0);
+ });
+ it("refuses a non-empty destination before making any provider requests",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  await writeFile(join(directory,"reviewer-manifest.json"),"previous-review-packet",{mode:0o600});
+  const synthesize=vi.fn(async()=>new Uint8Array([1,2,3]));
+  await expect(createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:directory,
+   synthesize
+  })).rejects.toThrow(/not empty.*fresh directory/i);
+  expect(synthesize).not.toHaveBeenCalled();
+  await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).resolves.toBe("previous-review-packet");
  });
  it("does not generate an empty sample",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
