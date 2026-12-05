@@ -138,6 +138,28 @@ for (const file of files) {
           }
         }
       }
+      const teachingPoints = lesson.body?.teaching_points;
+      if (!Array.isArray(teachingPoints) || teachingPoints.length < 2) {
+        errors.push(label + ": Stage 1 requires at least two bilingual teaching points");
+      } else {
+        for (const [pointIndex, point] of teachingPoints.entries()) {
+          const pointLabel = label + " teaching_points[" + pointIndex + "]";
+          if (!hasMalayalam(point?.prompt_ml)) {
+            errors.push(pointLabel + ": prompt_ml must contain Malayalam-script text");
+          }
+          if (typeof point?.target_en !== "string" || !point.target_en.trim()) {
+            errors.push(pointLabel + ": target_en must contain English teaching text");
+          }
+          if (!hasMalayalam(point?.note_ml)) {
+            errors.push(pointLabel + ": note_ml must contain a Malayalam-script teaching note");
+          }
+          if (point?.accepted_alternatives !== undefined
+            && (!Array.isArray(point.accepted_alternatives)
+              || point.accepted_alternatives.some((answer) => typeof answer !== "string" || !answer.trim()))) {
+            errors.push(pointLabel + ": accepted_alternatives must contain only non-empty strings");
+          }
+        }
+      }
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
       }
