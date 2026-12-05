@@ -13,6 +13,7 @@ import {formatVocabularySentenceAttempts,formatVocabularyUsageContext} from "../
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 import {colors,radius,space} from "../src/theme";
 import {cancelLessonSpeech,playLessonSpeech} from "../src/lesson-speech";
+import {getVocabularySpeechLocales} from "../src/vocabulary-speech";
 
 const ratings=[{id:"again",label:"Again"},{id:"hard",label:"Hard"},{id:"good",label:"Good"},{id:"easy",label:"Easy"}] as const;
 type VocabularyView="due"|"saved";
@@ -178,8 +179,7 @@ export default function VocabularyScreen(){
   finally{operationInFlight.current=false;setBusy(null);if(screenFocused.current&&!isRequestGenerationCurrent(loadGeneration,generation))void load();}
  }
  const currentDueItem=items[0]??null;
- const sourceSpeechLanguage=learningDirection==="ml_to_en"?"ml-IN":"en-IN";
- const targetSpeechLanguage=learningDirection==="ml_to_en"?"en-IN":"ml-IN";
+ const {sourceLanguage:sourceSpeechLanguage,targetLanguage:targetSpeechLanguage}=getVocabularySpeechLocales(learningDirection);
  const speakVocabulary=(text:string,language:string)=>{void playLessonSpeech(Speech,text,{language,rate:speechRate});};
  const listenControl=(text:string,language:string,label:string)=><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+label} onPress={()=>speakVocabulary(text,language)} style={s.listenButton}><Text style={s.listenButtonText}>▶ Listen</Text></Pressable>;
  const sessionProgressWidth=`${sessionTotal>0?Math.min(100,Math.round(reviewedInSession/sessionTotal*100)):0}%` as `${number}%`;
