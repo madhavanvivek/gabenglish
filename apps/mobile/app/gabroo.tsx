@@ -14,7 +14,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {selectGabrooSpeechVoice} from "../src/gabroo-speech-voices";
+import {getMissingGabrooSpeechLanguages,selectGabrooSpeechVoice} from "../src/gabroo-speech-voices";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -297,8 +297,10 @@ export default function GabrooScreen(){
    if(run!==speechRunRef.current)return;
    const malayalamVoice=selectGabrooSpeechVoice(voices,"ml");
    const englishVoice=selectGabrooSpeechVoice(voices,"en");
-   if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
-    setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
+   const missingLanguages=getMissingGabrooSpeechLanguages(segments.map(segment=>segment.language),voices);
+   if(missingLanguages.length>0){
+    const labels=missingLanguages.map(language=>language==="ml"?"Malayalam":"English").join(" and ");
+    setSpeechNotice("A matching "+labels+" device voice is not installed. Install the missing text-to-speech voice in your device settings to listen to this reply.");
     return;
    }
    setSpeakingMessageId(message.id);
