@@ -365,6 +365,20 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.responseGuidance.join(" ")).toContain("Several focused revision attempts have been incorrect");
   expect(policy.responseGuidance.join(" ")).toContain("Never reveal or guess the exercise answer");
  });
+ it("uses the chronologically latest lesson or revision attempt for the opening coaching response",()=>{
+  const lessonAttemptNewer=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:4,incorrectAttemptCount:4,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"}
+  });
+  expect(lessonAttemptNewer.responseGuidance.join(" ")).toContain("After a verified successful exercise attempt");
+  expect(lessonAttemptNewer.responseGuidance.join(" ")).not.toContain("After the learner shares an attempt on this focused exercise");
+  const revisionAttemptNewer=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:false,lastAttemptAt:"2026-12-05T09:00:00.000Z"},
+   revisionAttemptContext:{attemptCount:4,incorrectAttemptCount:3,lastAttemptCorrect:true,lastAttemptAt:"2026-12-05T10:00:00.000Z"}
+  });
+  expect(revisionAttemptNewer.responseGuidance.join(" ")).toContain("After a verified successful exercise attempt");
+  expect(revisionAttemptNewer.responseGuidance.join(" ")).not.toContain("After the learner shares an attempt on this focused exercise");
+ });
  it("keeps revision context empty when the learner has not used focused practice",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en"});
   expect(policy.revisionPracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null});
