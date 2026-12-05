@@ -127,7 +127,7 @@ describe("API foundation",()=>{
   expect(response.json().target_language).toBe("ml");
   expect(response.json().courses).toEqual([]);
   const catalogQuery=queries.find(query=>query.sql.includes("FROM courses c")&&query.sql.includes("LEFT JOIN lesson_versions"));
-  expect(catalogQuery?.values).toEqual(["en_to_ml"]);
+  expect(catalogQuery?.values).toEqual(["en_to_ml","00000000-0000-4000-8000-000000000001"]);
   expect(catalogQuery?.sql).toContain("c.learning_direction=$1");
   expect(catalogQuery?.sql).toContain("lv.educator_review_status='approved'");
   await app.close();
