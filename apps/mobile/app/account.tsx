@@ -1,5 +1,6 @@
 import {useEffect,useState} from "react";
 import * as Speech from "expo-speech";
+import {getGabrooSpeechPreview} from "../src/gabroo-speech-preview";
 import {ActivityIndicator,Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {Link} from "expo-router";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -171,7 +172,7 @@ export default function AccountScreen(){
      <Pressable accessibilityRole="button" accessibilityLabel="Speed Gabroo up" disabled={preferenceBusy||(account.preferences?.gabroo_speech_rate??1)>=1.5} onPress={()=>changeSpeechRate(0.05)} style={[s.speedButton,preferenceBusy&&s.disabled]}><Text style={s.speedButtonText}>+</Text></Pressable>
     </View>
     <View style={s.speedRange}><Text style={s.speedRangeText}>0.75× Slower</Text><Pressable disabled={preferenceBusy||(account.preferences?.gabroo_speech_rate??1)===1} onPress={()=>changeSpeechRate(1-(account.preferences?.gabroo_speech_rate??1))}><Text style={s.speedReset}>Reset to 1.0×</Text></Pressable><Text style={s.speedRangeText}>1.50× Faster</Text></View>
-    <View style={s.speedPreviewRow}><Pressable accessibilityRole="button" disabled={preferenceBusy} onPress={()=>{void Speech.stop().then(()=>Speech.speak(account.preferences?.support_language==="ml"?"നമുക്ക് ഇംഗ്ലീഷ് പരിശീലിക്കാം.":"Let’s practise English together.",{language:account.preferences?.support_language==="ml"?"ml-IN":"en-IN",rate:account.preferences?.gabroo_speech_rate??1}));}} style={s.speedPreviewButton}><Text style={s.speedPreviewText}>▶ Preview this speed</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>{void Speech.stop();}} style={s.speedStopButton}><Text style={s.speedStopText}>■ Stop</Text></Pressable></View>
+    <View style={s.speedPreviewRow}><Pressable accessibilityRole="button" disabled={preferenceBusy} onPress={()=>{const preview=getGabrooSpeechPreview(account.preferences?.support_language,account.preferences?.gabroo_speech_rate??1);void Speech.stop().then(()=>Speech.speak(preview.text,{language:preview.language,rate:preview.rate}));}} style={s.speedPreviewButton}><Text style={s.speedPreviewText}>▶ Preview this speed</Text></Pressable><Pressable accessibilityRole="button" onPress={()=>{void Speech.stop();}} style={s.speedStopButton}><Text style={s.speedStopText}>■ Stop</Text></Pressable></View>
     {preferenceBusy?<Text style={s.speedSaving}>Saving preference…</Text>:null}
    </View>
    <View style={s.memoryCard}>
