@@ -181,11 +181,11 @@ export default function VocabularyScreen(){
  const currentDueItem=items[0]??null;
  const {sourceLanguage:sourceSpeechLanguage,targetLanguage:targetSpeechLanguage}=getVocabularySpeechLocales(learningDirection);
  const speakVocabulary=(text:string,language:string)=>{void playLessonSpeech(Speech,text,{language,rate:speechRate});};
- const listenControl=(text:string,language:string,label:string)=><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+label} onPress={()=>speakVocabulary(text,language)} style={s.listenButton}><Text style={s.listenButtonText}>▶ Listen</Text></Pressable>;
+ const listenControl=(text:string,language:string,label:string)=><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+label} accessibilityHint="Plays this word or example aloud. Use Stop audio to end playback." onPress={()=>speakVocabulary(text,language)} style={s.listenButton}><Text style={s.listenButtonText}>▶ Listen</Text></Pressable>;
  const sessionProgressWidth=`${sessionTotal>0?Math.min(100,Math.round(reviewedInSession/sessionTotal*100)):0}%` as `${number}%`;
  const visible=view==="due"?(currentDueItem?[currentDueItem]:[]):filterVocabularyItems(savedItems,search);
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
-  <View style={s.header}><Link href="/progress" style={s.back}>‹ Your progress</Link><BrandMark size={42}/><Text style={s.title}>My vocabulary</Text><Text style={s.subtitle}>Keep useful words close and make them part of everyday speech.</Text><Pressable accessibilityRole="button" accessibilityLabel="Stop vocabulary audio" onPress={()=>{void cancelLessonSpeech(Speech);}} style={s.stopAudio}><Text style={s.stopAudioText}>■ Stop audio</Text></Pressable></View>
+  <View style={s.header}><Link href="/progress" style={s.back}>‹ Your progress</Link><BrandMark size={42}/><Text style={s.title}>My vocabulary</Text><Text style={s.subtitle}>Keep useful words close and make them part of everyday speech.</Text><Pressable accessibilityRole="button" accessibilityLabel="Stop vocabulary audio" accessibilityHint="Stops the current spoken word or example." onPress={()=>{void cancelLessonSpeech(Speech);}} style={s.stopAudio}><Text style={s.stopAudioText}>■ Stop audio</Text></Pressable></View>
   {stats?<SurfaceCard soft><Eyebrow>YOUR LAST 7 DAYS</Eyebrow><View style={s.statsGrid}>
    <View style={s.stat}><Text style={s.statValue}>{stats.active_items}</Text><Text style={s.statLabel}>Active words</Text></View>
    <View style={s.stat}><Text style={s.statValue}>{stats.due_items}</Text><Text style={s.statLabel}>Due now</Text></View>
