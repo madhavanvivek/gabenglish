@@ -35,7 +35,7 @@ function extractLearningObjectives(value:unknown):string[]{
  if(!Array.isArray(raw))return [];
  const seen=new Set<string>();
  return raw.filter((item):item is string=>typeof item==="string")
-  .map(item=>item.normalize("NFKC").trim().replace(/\\s+/gu," ").slice(0,240))
+  .map(item=>item.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240))
   .filter(item=>item.length>0)
   .filter(item=>{const key=item.toLocaleLowerCase("en");if(seen.has(key))return false;seen.add(key);return true;})
   .slice(0,5);
