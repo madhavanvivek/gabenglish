@@ -1,7 +1,7 @@
 import {evaluateAuthoredExercise} from "@gabenglish/contracts";
 import {projectLearnerLessonContent} from "@gabenglish/contracts";
 import type {FastifyInstance} from "fastify";
-import type {Pool} from "pg";
+import type {Pool,PoolClient} from "pg";
 import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
@@ -20,7 +20,7 @@ type CatalogRow={
 
 
 /** A published lesson is available only after every authored prerequisite is completed. */
-async function hasCompletedLessonPrerequisites(pool:Pool,userId:string,courseId:string,direction:Direction,content:unknown):Promise<boolean>{
+async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:string,courseId:string,direction:Direction,content:unknown):Promise<boolean>{
  const authoring=content&&typeof content==="object"&&!Array.isArray(content)?(content as {authoring?:unknown}).authoring:undefined;
  if(authoring===undefined)return true;
  if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return false;
