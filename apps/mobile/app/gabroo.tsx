@@ -688,12 +688,12 @@ export default function GabrooScreen(){
      </View>
     </View>
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
-    {active&&sessionProgress?<View accessibilityLiveRegion="polite" style={s.sessionProgressPanel}>
-     <Text style={s.challengeProgressTitle}>YOUR SPEAKING PRACTICE</Text>
-     <Text style={s.sessionProgressCount}>{sessionProgress.learnerAttemptCount} {sessionProgress.learnerAttemptCount===1?"message":"messages"} shared by you</Text>
+    {active&&sessionProgress?<View accessibilityLiveRegion="polite" accessibilityLabel="Your practice so far" style={s.sessionProgressPanel}>
+     <Text style={s.challengeProgressTitle}>YOUR PRACTICE SO FAR</Text>
+     <Text style={s.sessionProgressCount}>{learningDirection==="ml_to_en"?"English practice":"Malayalam practice"} · {sessionProgress.learnerAttemptCount} {sessionProgress.learnerAttemptCount===1?"attempt":"attempts"}</Text>
      <Text style={s.challengeProgressCopy}>Your latest attempt</Text>
      <Text selectable style={s.sessionProgressQuote}>“{sessionProgress.latestLearnerMessage}”</Text>
-     <Text style={s.challengeProgressDisclaimer}>This is a record of what you tried to say, not an assessment of correctness, fluency or mastery. Keep going at your own pace.</Text>
+     <Text style={s.challengeProgressDisclaimer}>This reflects what you tried to say. It is not a score or an assessment of correctness, fluency or mastery. Keep going at your own pace.</Text>
     </View>:null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>YOUR WORDS IN THIS CONVERSATION</Text>
