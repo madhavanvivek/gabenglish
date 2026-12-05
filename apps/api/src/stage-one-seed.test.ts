@@ -27,6 +27,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
   const content=mapStageOneSeedItem(seed.items[0]);
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
+  const exampleBlock=content.blocks.find((block)=>block.type==="examples");
+  expect(exampleBlock).toMatchObject({items:[{target:"My name is Anu.",alternatives:["I'm Anu."]}]});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(3);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
