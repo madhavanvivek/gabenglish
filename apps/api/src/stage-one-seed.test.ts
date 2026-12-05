@@ -58,6 +58,9 @@ describe("Stage 1 seed import mapping",()=>{
   const missing=structuredClone(raw);
   delete missing.items[0].body.teaching_points;
   expect(stageOneSeedSchema.safeParse(missing).success).toBe(false);
+  const noVocabulary=structuredClone(raw);
+  delete noVocabulary.items[0].body.vocabulary;
+  expect(stageOneSeedSchema.safeParse(noVocabulary).success).toBe(false);
   const untranslated=structuredClone(raw);
   untranslated.items[0].body.teaching_points[0].prompt_ml="Please say your name.";
   expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
