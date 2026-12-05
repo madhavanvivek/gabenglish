@@ -65,7 +65,7 @@ describe("Gabroo chat-completions provider",()=>{
    lessonContext:{available:true,lessonTitles:["Using am"],currentExerciseId:"exercise-42"},
    responseGuidance:[...policy.responseGuidance,"Find the exercise block with that exact ID inside the approved learner-facing curriculum excerpt for the current lesson. Use only that block’s learner-facing instruction and prompt; never infer an answer from another exercise."]
   };
-  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,content:{schema_version:1,blocks:[{type:"exercise",id:"exercise-42",instruction:"Complete the sentence",prompt:"I ___ happy.",response_type:"text"}]}};
+  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,content:{schema_version:1 as const,blocks:[{type:"exercise" as const,id:"exercise-42",instruction:"Complete the sentence",prompt:"I ___ happy.",response_type:"text" as const}]}};
   await provider.reply({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Help me with this."}],signal:new AbortController().signal,teachingPolicy:focusedPolicy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
   expect(system).toContain('"currentExerciseId":"exercise-42"');
