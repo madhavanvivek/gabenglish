@@ -27,7 +27,15 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("lesson-linked speaking conversation, not a lesson-completion action");
   expect(guidance).toContain("fresh, everyday situation that is different from the lesson examples");
   expect(guidance).toContain("invite the learner to answer in simple English");
+  expect(guidance).toContain("Run a small speaking-practice cycle");
+  expect(guidance).toContain("wait for the learner’s own attempt");
+  expect(guidance).toContain("invite them to say the improved idea again in their own words");
+  expect(guidance).toContain("Do not put the model answer in the opening prompt");
   expect(guidance).toContain("do not mark an exercise complete");
+  const malayalamLearner=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",lessonContext:[{title:"Greetings"}]});
+  const malayalamGuidance=malayalamLearner.responseGuidance.join(" ");
+  expect(malayalamGuidance).toContain("clear, simple English, then invite the learner to answer in Malayalam");
+  expect(malayalamGuidance).not.toContain("invite the learner to answer in simple English");
   expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"exercise-1"}).responseGuidance.join(" ")).not.toContain("lesson-linked speaking conversation, not a lesson-completion action");
  });
  it("keeps free-flow conversation natural and correction-light",()=>{
