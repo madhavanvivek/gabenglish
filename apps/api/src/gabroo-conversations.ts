@@ -7,16 +7,18 @@ import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
+import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
+import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
 export type GabrooConversationProvider={
-  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[]}):Promise<{content:string}>;
+  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[];vocabularyEvaluationTargets?:Array<{vocabularyItemId:string;matchedTerm:string}>}):Promise<{content:string;vocabularyEvaluations?:unknown}>;
 };
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
 const createSchema=z.object({title:z.string().trim().min(1).max(120).optional(),mode:z.enum(modes).default("gentle_correction"),support_language:z.enum(["ml","en"]).optional(),current_lesson_id:z.string().uuid().optional(),current_exercise_id:z.string().regex(/^[a-z0-9_-]{1,64}$/i).optional()}).strict();
-const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid()}).strict();
+const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid(),voice_receipt_id:z.string().uuid().optional()}).strict();
 const idSchema=z.string().uuid();
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
 async function learnerFor(request:any,reply:any,pool:Pool,config:AppConfig){
@@ -114,13 +116,16 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const owned=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to chat with Gabroo.");
   if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. No message was saved.");
-  const requestHash=createHash("sha256").update(parsedBody.data.message).digest("hex");
+  const requestHash=createHash("sha256").update(parsedBody.data.message).update(parsedBody.data.voice_receipt_id?"|voice-receipt:"+parsedBody.data.voice_receipt_id:"").digest("hex");
   const client:PoolClient=await pool.connect();
   let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}|undefined;
   let history:GabrooMessage[]=[];
   let learnerProfile:{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}|undefined;
   let savedMemory:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memory_key:string;content:string}>=[];
   let vocabularyReviewContext={activeItems:0,dueItems:0,reviewedLast7Days:0,againLast7Days:0,dueWords:[] as Array<{sourceTerm:string;targetTerm:string}>};
+  let vocabularyUsageCandidates:Array<{id:string;targetTerm:string}>=[];
+  let recentlyPractisedVocabularyIds:string[]=[];
+  let priorConversationVocabularyUsage:Array<{vocabularyItemId:string;useCount:number;conversationCount:number;sentenceAttemptCount:number}>=[];
   let vocabularyRetentionContext={needsRevisit:0,effortfulRecall:0,recalledAfterInterval:0,insufficientHistory:0};
   let curriculumContext:GabrooCurriculumContextItem[]=[];
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null};
@@ -145,6 +150,17 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    }else{
     await client.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()+interval '60 seconds')",[snapshot.id,learner.id,parsedBody.data.request_id,requestHash]);
    }
+   if(parsedBody.data.voice_receipt_id){
+    const availableReceipt=await client.query(
+     "SELECT id FROM gabroo_voice_recognition_receipts WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND consumed_at IS NULL AND expires_at>now()",
+     [parsedBody.data.voice_receipt_id,learner.id,snapshot.id]
+    );
+    if(!availableReceipt.rows[0]){
+     await client.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[snapshot.id,parsedBody.data.request_id]);
+     await client.query("COMMIT");
+     return error(reply,request.id,410,"VOICE_RECEIPT_INVALID","This voice transcript confirmation has expired or was already used. Please record and review a new message.");
+    }
+   }
    const profile=await client.query<{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}>(
     "SELECT p.display_name,up.learning_goal,up.correction_mode FROM user_profiles p JOIN user_preferences up ON up.user_id=p.user_id WHERE p.user_id=$1",[learner.id]);
    learnerProfile=profile.rows[0];
@@ -155,6 +171,18 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     "SELECT count(*) FILTER (WHERE status='active' AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]')::int AS active_items,count(*) FILTER (WHERE status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]')::int AS due_items,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.reviewed_at>=now()-interval '7 days') AS reviewed_last_7_days,(SELECT count(*)::int FROM learner_vocabulary_reviews r JOIN learner_vocabulary_items i ON i.id=r.vocabulary_item_id WHERE r.user_id=$1 AND i.user_id=$1 AND i.learning_direction=$2 AND r.rating='again' AND r.reviewed_at>=now()-interval '7 days') AS again_last_7_days FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2",[learner.id,snapshot.learning_direction]);
    const dueWords=await client.query<{source_term:string;target_term:string}>(
     "SELECT source_term,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' AND due_at<=now() AND source_term ~ '[^[:space:]]' AND target_term ~ '[^[:space:]]' ORDER BY due_at ASC,updated_at ASC LIMIT 25",[learner.id,snapshot.learning_direction]);
+   const usageCandidates=await client.query<{id:string;target_term:string}>("SELECT id,target_term FROM learner_vocabulary_items WHERE user_id=$1 AND learning_direction=$2 AND status='active' ORDER BY updated_at DESC LIMIT 200",[learner.id,snapshot.learning_direction]);
+   vocabularyUsageCandidates=usageCandidates.rows.map(item=>({id:item.id,targetTerm:item.target_term}));
+   const recentVocabularyUsage=await client.query<{vocabulary_item_id:string}>(
+    "SELECT DISTINCT u.vocabulary_item_id FROM learner_vocabulary_usage u WHERE u.user_id=$1 AND u.conversation_id=$2 AND u.conversation_message_id IN (SELECT id FROM gabroo_conversation_messages WHERE conversation_id=$2 AND role='user' ORDER BY sequence_number DESC LIMIT 6)",
+    [learner.id,snapshot.id]
+   );
+   recentlyPractisedVocabularyIds=recentVocabularyUsage.rows.map(item=>item.vocabulary_item_id);
+   const priorVocabularyUsage=await client.query<{vocabulary_item_id:string;use_count:number;conversation_count:number;sentence_attempt_count:number}>(
+    "SELECT u.vocabulary_item_id,COUNT(*)::int AS use_count,COUNT(DISTINCT u.conversation_id)::int AS conversation_count,COUNT(*) FILTER (WHERE u.usage_kind='sentence_attempt')::int AS sentence_attempt_count FROM learner_vocabulary_usage u WHERE u.user_id=$1 AND u.conversation_id<>$2 AND u.detected_at>=now()-interval '30 days' AND u.vocabulary_item_id=ANY($3::uuid[]) GROUP BY u.vocabulary_item_id",
+    [learner.id,snapshot.id,vocabularyUsageCandidates.map(item=>item.id)]
+   );
+   priorConversationVocabularyUsage=priorVocabularyUsage.rows.map(item=>({vocabularyItemId:item.vocabulary_item_id,useCount:item.use_count,conversationCount:item.conversation_count,sentenceAttemptCount:item.sentence_attempt_count}));
    const vocabularyStats=vocabulary.rows[0];
    vocabularyReviewContext={activeItems:vocabularyStats?.active_items??0,dueItems:vocabularyStats?.due_items??0,reviewedLast7Days:vocabularyStats?.reviewed_last_7_days??0,againLast7Days:vocabularyStats?.again_last_7_days??0,dueWords:dueWords.rows.map(word=>({sourceTerm:word.source_term,targetTerm:word.target_term}))};
    const retention=await client.query<{needs_revisit:number;effortful_recall:number;recalled_after_interval:number;insufficient_history:number}>(
@@ -327,9 +355,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   }finally{
    client.release();
   }
+  const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
+  const sentenceAttemptMatches=usageMatches.filter(match=>match.usageKind==="sentence_attempt").slice(0,5);
   const controller=new AbortController();
   let timeout:ReturnType<typeof setTimeout>|undefined;
-  let response:{content:string};
+  let response:{content:string;vocabularyEvaluations?:unknown};
   try{
    const timedOut=new Promise<never>((_,reject)=>{
     timeout=setTimeout(()=>{controller.abort();reject(new Error("Gabroo provider timed out"));},PROVIDER_TIMEOUT_MS);
@@ -343,7 +373,9 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      history:[...history,{role:"user",content:parsedBody.data.message}],
      signal:controller.signal,
      curriculumContext,
-     teachingPolicy:buildGabrooTeachingPolicy({
+     vocabularyEvaluationTargets:sentenceAttemptMatches.map(match=>({vocabularyItemId:match.vocabularyItemId,matchedTerm:match.matchedTerm})),
+     teachingPolicy:(()=>{
+      const policy=buildGabrooTeachingPolicy({
       mode:snapshot!.mode,
       supportLanguage:snapshot!.support_language,
       learningDirection:snapshot!.learning_direction,
@@ -360,7 +392,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext,
       vocabularyRetentionContext
-     })
+      });
+      policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds,priorConversationVocabularyUsage));
+      policy.responseGuidance.push(...buildVocabularyTransferEvaluationGuidance(usageMatches));
+      return policy;
+     })()
     }),
     timedOut
    ]);
@@ -387,11 +423,49 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    if(latest.turn_count!==snapshot!.turn_count){await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);await writeClient.query("COMMIT");return error(reply,request.id,409,"CONVERSATION_UPDATED_RETRY","A newer message was saved first. Please reload the conversation and try again.");}
    const active=await writeClient.query("SELECT user_id FROM active_subscription_entitlements WHERE user_id=$1",[learner.id]);
    if(!active.rows[0]){await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);await writeClient.query("COMMIT");return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","Your Gabroo subscription is no longer active. Your conversation remains saved.");}
+   let voiceReceipt:{id:string;provider_transcript_hash:string}|undefined;
+   if(parsedBody.data.voice_receipt_id){
+    const receipt=await writeClient.query<{id:string;provider_transcript_hash:string}>(
+     "SELECT id,provider_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND consumed_at IS NULL AND expires_at>now() FOR UPDATE",
+     [parsedBody.data.voice_receipt_id,learner.id,parsedId.data]
+    );
+    voiceReceipt=receipt.rows[0];
+    if(!voiceReceipt){
+     await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);
+     await writeClient.query("COMMIT");
+     return error(reply,request.id,410,"VOICE_RECEIPT_INVALID","This voice transcript confirmation has expired or was already used. Please record and review a new message.");
+    }
+   }
    const userSequence=latest.turn_count*2+1;
    const assistantSequence=userSequence+1;
    const inserted=await writeClient.query(
     "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,$2,'user',$3),($1,$4,'assistant',$5) RETURNING id,sequence_number,role,content,created_at",
     [parsedId.data,userSequence,parsedBody.data.message,assistantSequence,answer]);
+   const userMessage=inserted.rows.find((message:any)=>message.role==="user");
+   const assistantMessage=inserted.rows.find((message:any)=>message.role==="assistant");
+   const vocabularyUsageMatches=userMessage?detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates):[];
+   for(const match of vocabularyUsageMatches){
+    await writeClient.query(
+     "INSERT INTO learner_vocabulary_usage(vocabulary_item_id,user_id,conversation_id,conversation_message_id,matched_term,usage_kind,message_token_count,context_token_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(vocabulary_item_id,conversation_message_id) DO NOTHING",
+     [match.vocabularyItemId,learner.id,parsedId.data,userMessage.id,match.matchedTerm,match.usageKind,match.messageTokenCount,match.contextTokenCount]
+    );
+   }
+   const validatedFeedback=validateVocabularyFeedback(response.vocabularyEvaluations,sentenceAttemptMatches.map(match=>match.vocabularyItemId));
+   if(userMessage&&assistantMessage){
+    for(const feedback of validatedFeedback){
+     await writeClient.query(
+      "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(vocabulary_item_id,learner_message_id) DO NOTHING",
+      [feedback.vocabulary_item_id,learner.id,parsedId.data,userMessage.id,assistantMessage.id,feedback.meaning_fit,feedback.grammar,feedback.context_naturalness,feedback.feedback]
+     );
+    }
+   }
+   if(voiceReceipt&&userMessage){
+    const reviewedHash=createHash("sha256").update(parsedBody.data.message).digest("hex");
+    await writeClient.query(
+     "UPDATE gabroo_voice_recognition_receipts SET reviewed_transcript_hash=$2,transcript_edited=(provider_transcript_hash<>$2),consumed_at=now(),consumed_message_id=$3 WHERE id=$1 AND consumed_at IS NULL",
+     [voiceReceipt.id,reviewedHash,userMessage.id]
+    );
+   }
    await writeClient.query("UPDATE gabroo_conversations SET turn_count=turn_count+1,updated_at=now() WHERE id=$1",[parsedId.data]);
    const result={messages:inserted.rows};
    await writeClient.query("UPDATE gabroo_message_requests SET state='completed',response=$3::jsonb,lease_expires_at=NULL,updated_at=now() WHERE conversation_id=$1 AND request_id=$2",[parsedId.data,parsedBody.data.request_id,JSON.stringify(result)]);

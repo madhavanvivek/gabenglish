@@ -21,8 +21,16 @@ describe("learner-safe lesson content",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,options:[{id:"a",label:"A"},{id:"b",label:"B"}]}]}).success).toBe(true);
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,response_type:"text",options:[{id:"a",label:"A"}]}]}).success).toBe(false);
  });
+ it("accepts only supported text-exercise Stage 1 evidence domains",()=>{
+  const base={type:"exercise",id:"q1",instruction:"Practise",prompt:"Write a sentence",response_type:"text"};
+  for(const domain of ["functional_vocabulary","grammar_and_patterns","sentence_construction"]){
+   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage_one_domain:domain}]}).success).toBe(true);
+  }
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage_one_domain:"listening_comprehension"}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage_one_domain:"guided_conversation"}]}).success).toBe(false);
+ });
  it("projects only learner-visible fields and strips authoring answer keys",()=>{
-  const content={schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",options:[{id:"a",label:"A"},{id:"b",label:"B"}],correct_option_id:"a",answer_key:["a"],rubric:{secret:"private"}}]};
+  const content={schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",stage_one_domain:"functional_vocabulary",options:[{id:"a",label:"A"},{id:"b",label:"B"}],correct_option_id:"a",answer_key:["a"],rubric:{secret:"private"}}]};
   const projected=projectLearnerLessonContent(content);
   expect(projected).toEqual({schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",options:[{id:"a",label:"A"},{id:"b",label:"B"}]}]});
   expect(projectLearnerLessonContent({schema_version:1,blocks:[]})).toBeNull();

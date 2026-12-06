@@ -23,6 +23,51 @@ function failure(reply:any,requestId:string,status:number,code:string,message:st
 
 /** Published, direction-scoped learning catalog. Draft content is never returned. */
 export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
+ app.post("/api/v1/learning/lessons/:id/sessions",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to start a learning session.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to start lesson sessions.");
+  const lessonId=(request.params as {id?:string}).id??"";
+  if(!lessonIdPattern.test(lessonId))return failure(reply,request.id,400,"INVALID_LESSON_REFERENCE","This lesson link is invalid.");
+  const published=await pool.query<{course_id:string;learning_direction:Direction;lesson_version_id:string}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS lesson_version_id
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+   [lessonId,learner.id]
+  );
+  const lesson=published.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const created=await pool.query<{id:string;started_at:Date}>(
+   `INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id)
+    VALUES($1,'lesson_practice','lesson',$2,$3,$4) RETURNING id,started_at`,
+   [learner.id,lesson.course_id,lessonId,lesson.lesson_version_id]
+  );
+  return reply.code(201).send({session:created.rows[0],lesson_id:lessonId,lesson_version_id:lesson.lesson_version_id,learning_direction:lesson.learning_direction,status:"active"});
+ });
+
+ app.post("/api/v1/learning/sessions/:sessionId/complete",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to complete your learning session.");
+  const sessionId=(request.params as {sessionId?:string}).sessionId??"";
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId))return failure(reply,request.id,404,"LEARNING_SESSION_NOT_FOUND","The learning session was not found.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const active=await client.query<{id:string;status:string;started_at:Date;ended_at:Date|null;lesson_id:string|null;lesson_version_id:string|null}>("SELECT id,status,started_at,ended_at,lesson_id,lesson_version_id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type IN ('lesson','listening') FOR UPDATE",[sessionId,learner.id]);
+   if(!active.rows[0]){await client.query("ROLLBACK");return failure(reply,request.id,404,"LEARNING_SESSION_NOT_FOUND","The learning session was not found.");}
+   if(active.rows[0].status==="completed"){await client.query("COMMIT");return {session:active.rows[0],progression_decision:"not_made"};}
+   if(active.rows[0].status!=="active"){await client.query("ROLLBACK");return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","This learning session is no longer active.");}
+   const attempts=await client.query<{count:number}>("SELECT COUNT(*)::int AS count FROM learner_exercise_attempts WHERE activity_session_id=$1",[sessionId]);
+   if((attempts.rows[0]?.count??0)===0){await client.query("ROLLBACK");return failure(reply,request.id,409,"LEARNING_ACTIVITY_REQUIRED","Complete at least one lesson exercise before closing this session.");}
+   const completed=await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1 RETURNING id,status,started_at,ended_at,lesson_id,lesson_version_id",[sessionId]);
+   await client.query("COMMIT");
+   return {session:completed.rows[0],progression_decision:"not_made"};
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+
  app.get("/api/v1/progress/overview",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your learning progress.");
@@ -335,10 +380,10 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const params=request.params as {id?:string;exerciseId?:string};
   const id=params.id??"",exerciseId=params.exerciseId??"";
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This exercise link is invalid.");
-  const body=request.body as {response?:unknown}|null;
-  if(!body||typeof body.response!=="string"||!body.response.trim()||body.response.trim().length>2000||Object.keys(body).some(key=>key!=="response"))return failure(reply,request.id,400,"VALIDATION_ERROR","Enter an answer of up to 2,000 characters.");
-  const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;content:unknown}>(
-   `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content
+  const body=request.body as {response?:unknown;activity_session_id?:unknown}|null;
+  if(!body||typeof body.response!=="string"||!body.response.trim()||body.response.trim().length>2000||Object.keys(body).some(key=>key!=="response"&&key!=="activity_session_id")||(body.activity_session_id!==undefined&&(typeof body.activity_session_id!=="string"||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(body.activity_session_id))))return failure(reply,request.id,400,"VALIDATION_ERROR","Enter an answer of up to 2,000 characters and a valid optional activity session.");
+  const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;educator_review_status:string;content:unknown}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.educator_review_status,lv.content
     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -348,6 +393,10 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(body.activity_session_id){
+   const session=await pool.query<{id:string}>(`SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='lesson' AND status='active' AND course_id=$3 AND lesson_id=$4 AND lesson_version_id=$5`,[body.activity_session_id,learner.id,lesson.course_id,id,lesson.version_id]);
+   if(!session.rows[0])return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","Start or resume an active session for this published lesson before attaching the exercise attempt.");
+  }
   const learnerContent=projectLearnerLessonContent(lesson.content);
   if(!learnerContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
   const exercises=learnerContent.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
@@ -380,12 +429,38 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    return failure(reply,request.id,503,"EXERCISE_NOT_CONFIGURED","This exercise is awaiting a valid answer key or accepted-answer rubric.");
   }
   const {correct,feedback,feedback_category}=evaluated;
-  await pool.query(
-   `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback]
-  );
-  return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback,...(feedback_category?{feedback_category}:{})}};
+  const evidenceDomain=exercise.stage_one_domain;
+  const supportedEvidenceDomains=new Set(["functional_vocabulary","grammar_and_patterns","sentence_construction"]);
+  const shouldCreateEvidence=correct&&Boolean(body.activity_session_id)&&lesson.learning_direction==="ml_to_en"
+    &&lesson.educator_review_status==="approved"&&typeof evidenceDomain==="string"&&supportedEvidenceDomains.has(evidenceDomain);
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   await client.query(
+    `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,activity_session_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback,body.activity_session_id??null]
+   );
+   let evidenceCreated=false;
+   if(shouldCreateEvidence){
+    const activeCheckpoint=await client.query<{id:string}>(
+     "SELECT id FROM learner_stage_assessments WHERE user_id=$1 AND learning_direction='ml_to_en' AND status='in_progress' ORDER BY created_at DESC,id DESC LIMIT 1 FOR UPDATE",
+     [learner.id]
+    );
+    if(activeCheckpoint.rows[0]){
+     await client.query(
+      `INSERT INTO learner_stage_assessment_evidence
+       (assessment_id,domain,learning_session_id,source_type,source_reference,response_mode,transcript_only)
+       VALUES($1,$2,$3,'lesson_exercise',$4,'text',false)`,
+      [activeCheckpoint.rows[0].id,evidenceDomain,body.activity_session_id,id+":"+exerciseId]
+     );
+     evidenceCreated=true;
+    }
+   }
+   await client.query("COMMIT");
+   return {lesson_id:id,exercise_id:exerciseId,result:{correct,feedback,...(feedback_category?{feedback_category}:{})},...(evidenceCreated?{stage_one_evidence:{status:"pending",domain:evidenceDomain}}:{})};
+  }catch(error){await client.query("ROLLBACK");throw error;}
+  finally{client.release();}
  });
 
  app.post("/api/v1/learning/lessons/:id/exercises/:exerciseId/revision-attempts",async(request,reply)=>{

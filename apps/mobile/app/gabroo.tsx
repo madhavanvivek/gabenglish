@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
-import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage} from "../src/gabroo-pending-message";
+import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
 import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
@@ -12,24 +12,34 @@ import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStart
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
-import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
+import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
+import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
+import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
 function createGabrooMessageRequestId(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
 const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"free_flow",label:"Free flow"},{value:"gentle_correction",label:"Gentle correction"},{value:"detailed_correction",label:"Detailed correction"},{value:"topic_practice",label:"Topic practice"},{value:"role_play",label:"Role-play"},{value:"vocabulary_building",label:"Vocabulary"},{value:"confidence_practice",label:"Confidence"}];
 
 
 export default function GabrooScreen(){
- const {lessonId,exerciseId,practiceMode}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string}>();
+ const {lessonId,exerciseId,practiceMode,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
  const isRevisionSession=practiceMode==="revision";
  const currentLessonId=typeof lessonId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lessonId)?lessonId:undefined;
  const currentExerciseId=currentLessonId&&typeof exerciseId==="string"&&/^[a-z0-9_-]{1,64}$/i.test(exerciseId)?exerciseId:undefined;
+ const vocabularyPracticePrompt=createVocabularyPracticePrompt({direction:vocabularyDirection==="en_to_ml"?"en_to_ml":"ml_to_en",term:typeof vocabularyTerm==="string"?vocabularyTerm:undefined,meaning:typeof vocabularyMeaning==="string"?vocabularyMeaning:undefined,example:typeof vocabularyExample==="string"?vocabularyExample:undefined,latestRating:vocabularyRating==="again"||vocabularyRating==="hard"||vocabularyRating==="good"||vocabularyRating==="easy"?vocabularyRating:null,recallSignal:vocabularySignal==="insufficient_history"||vocabularySignal==="needs_revisit"||vocabularySignal==="early_practice"||vocabularySignal==="effortful_recall"||vocabularySignal==="recalled_after_interval"?vocabularySignal:undefined,recurringFocus:typeof vocabularyFocus==="string"?vocabularyFocus.split(","):[]});
+ const initialVocabularyChallenge=typeof vocabularyChallengePrompt==="string"?vocabularyChallengePrompt.slice(0,6000):"";
+ const challengeItemIds=typeof vocabularyChallengeItemIds==="string"?[...new Set(vocabularyChallengeItemIds.split(",").filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)))].slice(0,3):[];
  const [subscription,setSubscription]=useState<SubscriptionStatus|null>(null);
  const [recognitionStatus,setRecognitionStatus]=useState<GabrooRecognitionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
  const [active,setActive]=useState<GabrooConversation|null>(null);
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
- const [draft,setDraft]=useState("");
- const [mode,setMode]=useState<GabrooConversationMode>(currentLessonId?"topic_practice":"gentle_correction");
+ const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
+ const [challengeHistory,setChallengeHistory]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeHistory>>["sessions"]>([]);
+ const [challengeHistoryError,setChallengeHistoryError]=useState("");
+ const [challengeProgressError,setChallengeProgressError]=useState("");
+ const challengeProgressConversationIdRef=useRef<string|null>(null);
+ const [draft,setDraft]=useState(initialVocabularyChallenge||vocabularyPracticePrompt);
+ const [mode,setMode]=useState<GabrooConversationMode>(currentLessonId?"topic_practice":initialVocabularyChallenge||vocabularyPracticePrompt?"vocabulary_building":"gentle_correction");
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
@@ -53,6 +63,8 @@ export default function GabrooScreen(){
  const [transcriptionBusy,setTranscriptionBusy]=useState(false);
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
  const [reviewedTranscript,setReviewedTranscript]=useState("");
+ const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
+ useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -68,7 +80,7 @@ export default function GabrooScreen(){
  const conversationWriteInFlightRef=useRef(false);
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
- const pendingMessageRequestRef=useRef<{conversationId:string;text:string;requestId:string}|null>(null);
+ const pendingMessageRequestRef=useRef<PendingGabrooMessage|null>(null);
  const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const messagePersistenceRef=useRef(false);
  const load=useCallback(async()=>{
@@ -87,10 +99,12 @@ export default function GabrooScreen(){
     const result=await listGabrooConversations();
     if(requestId!==loadRequestId.current)return;
     setConversations(result.conversations);
-    const [vocabularyResult,progressResult]=await Promise.allSettled([getLearnerVocabularyStats(),getLearningProgressOverview()]);
+    const [vocabularyResult,progressResult,challengeHistoryResult]=await Promise.allSettled([getLearnerVocabularyStats(),getLearningProgressOverview(),getLearnerVocabularyChallengeHistory()]);
     if(requestId!==loadRequestId.current)return;
     setDueVocabularyCount(vocabularyResult.status==="fulfilled"?Math.max(0,vocabularyResult.value.stats.due_items):0);
     setInProgressLessonCount(progressResult.status==="fulfilled"?Math.max(0,progressResult.value.summary.started_lessons-progressResult.value.summary.completed_lessons):0);
+    setChallengeHistory(challengeHistoryResult.status==="fulfilled"?challengeHistoryResult.value.sessions:[]);
+    setChallengeHistoryError(challengeHistoryResult.status==="rejected"?(challengeHistoryResult.reason instanceof Error?challengeHistoryResult.reason.message:"Could not load previous challenges."):"");
     const pendingKey="gabroo_pending_message_v1_"+learner.user.id;
     if(pendingMessageStorageKeyRef.current&&pendingMessageStorageKeyRef.current!==pendingKey&&!messagePersistenceRef.current){
      pendingMessageRequestRef.current=null;
@@ -185,10 +199,19 @@ export default function GabrooScreen(){
   conversationWriteInFlightRef.current=true;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);}
+  try{const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(result.conversation.id);}
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
+ const refreshChallengeProgress=async(conversationId:string)=>{
+  try{
+   const report=await getLearnerVocabularyChallengeReport(conversationId);
+   if(report.conversation_id===conversationId&&challengeProgressConversationIdRef.current===conversationId){setChallengeProgress(report.selected_word_count>0?report:null);setChallengeProgressError("");}
+  }catch(reason){
+   if(challengeProgressConversationIdRef.current===conversationId)setChallengeProgressError(reason instanceof Error?reason.message:"Could not refresh this challenge's word usage.");
+  }
+ };
+ const refreshChallengeHistory=async()=>{try{const result=await getLearnerVocabularyChallengeHistory();setChallengeHistory(result.sessions);setChallengeHistoryError("");}catch(reason){setChallengeHistoryError(reason instanceof Error?reason.message:"Could not refresh previous challenges.");}};
  const start=async(nextMode:GabrooConversationMode=mode)=>{
   if(conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
   conversationWriteInFlightRef.current=true;
@@ -197,7 +220,7 @@ export default function GabrooScreen(){
   try{
    const result=await createGabrooConversation({mode:nextMode,support_language:learningDirection==="ml_to_en"?"ml":"en",...(currentLessonId?{current_lesson_id:currentLessonId}:{}),...(currentExerciseId?{current_exercise_id:currentExerciseId}:{})});
    if(requestId!==conversationActionRequestId.current)return;
-   setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);setConversations(current=>[result.conversation,...current]);
+   setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");setConversations(current=>[result.conversation,...current]);if(challengeItemIds.length>=2){try{await registerLearnerVocabularyChallenge(result.conversation.id,challengeItemIds);await refreshChallengeProgress(result.conversation.id);await refreshChallengeHistory();}catch(reason){if(challengeProgressConversationIdRef.current===result.conversation.id)setChallengeProgressError(reason instanceof Error?reason.message:"Could not register this vocabulary challenge.");}}
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
@@ -236,7 +259,7 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -305,7 +328,7 @@ export default function GabrooScreen(){
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
-   setTranscript(null);setReviewedTranscript("");
+   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
   }
  };
  const startTranscriptionCapture=async()=>{
@@ -366,15 +389,16 @@ export default function GabrooScreen(){
  };
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
-  if(!uri||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy||transcriptionUploadControllerRef.current)return;
+  if(!uri||!active||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy||transcriptionUploadControllerRef.current)return;
   const requestId=++transcriptionRequestId.current;
   const controller=new AbortController();
   transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
-   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,signal:controller.signal});
+   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:active.id,signal:controller.signal});
    if(requestId!==transcriptionRequestId.current)return;
-   setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);
+   if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
+   setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
@@ -387,6 +411,7 @@ export default function GabrooScreen(){
     if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
      setTranscript(null);
      setReviewedTranscript("");
+     setVoiceReceiptId(null);
      await discardTranscriptionAudio();
     }
     if(screenFocusedRef.current)setTranscriptionBusy(false);
@@ -394,15 +419,15 @@ export default function GabrooScreen(){
   }
  };
  const sendReviewedTranscript=async()=>{
-  if(!active||!transcript||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
+  if(!active||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
   const pending=pendingMessageRequestRef.current;
-  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
-  const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId()};
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId(),...(voiceReceiptId?{voiceReceiptId}:{})};
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
@@ -411,12 +436,12 @@ export default function GabrooScreen(){
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
-   const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId);
+   const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
-   setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);
+   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
@@ -580,26 +605,27 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{await deleteGabrooConversation(conversationId);if(requestId!==conversationActionRequestId.current)return;setConversations(current=>current.filter(item=>item.id!==conversationId));setActive(current=>current?.id===conversationId?null:current);setMessages(current=>active?.id===conversationId?[]:current);}
+  try{await deleteGabrooConversation(conversationId);if(requestId!==conversationActionRequestId.current)return;setConversations(current=>current.filter(item=>item.id!==conversationId));setActive(current=>current?.id===conversationId?null:current);if(challengeProgressConversationIdRef.current===conversationId){challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}setMessages(current=>active?.id===conversationId?[]:current);}
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not delete this conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
+ const challengeInsight=buildVocabularyChallengeInsight(challengeHistory);
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
   <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{companionCopy.subtitle}</Text></View>
   {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>{companionCopy.unavailableTitle}</Text><Text style={s.copy}>Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.</Text><Link href="/account" style={s.action}>Go to your account</Link></View>:<>
-   {!active?<><View style={s.panel}><Text style={s.title}>Talk about anything suitable for practice.</Text><Text style={s.copy}>{currentExerciseId?"This is a focused revision session for the exercise you selected. Ask Gabroo for a hint, explain what you found difficult, and practise a fresh retry. Your revision attempts remain separate from the original lesson record.":currentLessonId?"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.":"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience."}</Text>{!currentLessonId?<View style={s.dailyPromptCard}>
+   {!active?<><View style={s.panel}><Text style={s.title}>Talk about anything suitable for practice.</Text><Text style={s.copy}>{initialVocabularyChallenge?"Your selected words are ready as an editable multi-word role-play. Start the conversation, review the prompt, then send it when you are ready. Gabroo will invite you to use the words naturally across the conversation.":vocabularyPracticePrompt?"Your selected vocabulary word is ready as an editable message. Start a conversation, review the prompt, then send it when you are ready. Gabroo will ask you to use the word in your own everyday sentence.":currentExerciseId?"This is a focused revision session for the exercise you selected. Ask Gabroo for a hint, explain what you found difficult, and practise a fresh retry. Your revision attempts remain separate from the original lesson record.":currentLessonId?"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.":"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience."}</Text>{!currentLessonId&&!initialVocabularyChallenge&&!vocabularyPracticePrompt?<View style={s.dailyPromptCard}>
     <Text style={s.dailyPromptEyebrow}>TODAY’S SPEAKING PRACTICE</Text>
     <Text style={s.dailyPromptTitle}>{dailyPrompt.title}</Text>
     <Text style={s.copy}>{dailyPrompt.prompt}</Text>
     <Text style={s.dailyPromptHint}>{dailyPrompt.practiceHint}</Text>
     <Pressable disabled={busy} accessibilityRole="button" accessibilityLabel="Start today's speaking practice" onPress={()=>{setMode("topic_practice");setDraft(dailyPrompt.prompt);void start("topic_practice");}} style={[s.dailyPromptButton,busy&&s.disabled]}><Text style={s.buttonText}>Practise with Gabroo</Text></Pressable>
-   </View>:<View style={s.dailyPromptCard}>
+   </View>:currentLessonId?<View style={s.dailyPromptCard}>
     <Text style={s.dailyPromptEyebrow}>{currentExerciseId?(isRevisionSession?"REVISION PRACTICE":"EXERCISE PRACTICE"):"LESSON SUPPORT"}</Text>
     <Text style={s.dailyPromptTitle}>{currentExerciseId?(isRevisionSession?"Build confidence with a fresh retry":"Work through the exercise together"):"Explore this lesson with Gabroo"}</Text>
     <Text style={s.copy}>{currentExerciseId?(isRevisionSession?"Tell Gabroo which part felt difficult. Ask for a small hint, explain your thinking, then try the idea in a fresh sentence before returning to focused practice.":"Ask for an explanation or a hint. Gabroo can help you reason through the task, but you should write and submit your own final answer in the lesson."):"Ask Gabroo to explain a concept, clarify an example, or practise the lesson vocabulary in your own words."}</Text>
     <Text style={s.dailyPromptHint}>The lesson is attached as context. Your exercise answer is not sent automatically.</Text>
-   </View>}<Text style={s.modeLabel}>Choose your conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>setMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View><Pressable disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>void start()} style={[s.button,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{currentExerciseId?"Practise this exercise with Gabroo":currentLessonId?"Ask Gabroo about this lesson":"Start a conversation"}</Text>}</Pressable></View><Text style={s.section}>Your conversations</Text>{conversations.length===0?<Text style={s.empty}>Your saved conversations will appear here.</Text>:conversations.map(item=><Pressable key={item.id} disabled={busy} onPress={()=>openConversation(item)} style={[s.listItem,busy&&s.disabled]}><Text style={s.listTitle}>{item.title??"Conversation"}</Text><Text style={s.listMeta}>{item.turn_count} exchanges · {new Date(item.updated_at).toLocaleDateString()}</Text></Pressable>)}</>:<>
-    <View style={s.conversationHeader}><Pressable disabled={busy||pendingMessageRequestRef.current?.conversationId===active.id} onPress={()=>{conversationActionRequestId.current+=1;setBusy(false);setActive(null);setMessages([]);}}><Text style={s.back}>‹ All conversations</Text></Pressable><Pressable onPress={remove} disabled={busy||pendingMessageRequestRef.current?.conversationId===active.id}><Text style={s.delete}>Delete</Text></Pressable></View>
+   </View>:null}<Text style={s.modeLabel}>Choose your conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>setMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View><Pressable disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>void start()} style={[s.button,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{initialVocabularyChallenge?"Start multi-word challenge with Gabroo":vocabularyPracticePrompt?"Start vocabulary practice with Gabroo":currentExerciseId?"Practise this exercise with Gabroo":currentLessonId?"Ask Gabroo about this lesson":"Start a conversation"}</Text>}</Pressable></View><Text style={s.section}>Your conversations</Text>{conversations.length===0?<Text style={s.empty}>Your saved conversations will appear here.</Text>:conversations.map(item=><Pressable key={item.id} disabled={busy} onPress={()=>openConversation(item)} style={[s.listItem,busy&&s.disabled]}><Text style={s.listTitle}>{item.title??"Conversation"}</Text><Text style={s.listMeta}>{item.turn_count} exchanges · {new Date(item.updated_at).toLocaleDateString()}</Text></Pressable>)}</>:<>
+    <View style={s.conversationHeader}><Pressable disabled={busy||pendingMessageRequestRef.current?.conversationId===active.id} onPress={()=>{conversationActionRequestId.current+=1;setBusy(false);setActive(null);setMessages([]);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}}><Text style={s.back}>‹ All conversations</Text></Pressable><Pressable onPress={remove} disabled={busy||pendingMessageRequestRef.current?.conversationId===active.id}><Text style={s.delete}>Delete</Text></Pressable></View>
     {active.current_lesson_id?<Link href={{pathname:"/lesson/[id]",params:{id:active.current_lesson_id,...(active.current_exercise_id?{exerciseId:active.current_exercise_id}:{})}}} style={s.action}>{active.current_exercise_id?"← Return to this exercise for an independent retry":"← Return to this lesson"}</Link>:null}
     <View style={s.voiceControls}><Text style={s.voiceTitle}>Playback speed · {speechRate.toFixed(2).replace(/0$/,"")}×</Text><View style={s.voiceSpeedRow}><Pressable accessibilityRole="button" accessibilityLabel="Slow Gabroo speech" disabled={speechRate<=0.75||busy||speechSaving} onPress={()=>void changeSpeechRate(-0.05)} style={s.voiceSpeedButton}><Text style={s.voiceSpeedButtonText}>−</Text></Pressable><Text style={s.voiceSpeedHint}>Applies to the next listen or replay</Text><Pressable accessibilityRole="button" accessibilityLabel="Speed up Gabroo speech" disabled={speechRate>=1.5||busy||speechSaving} onPress={()=>void changeSpeechRate(0.05)} style={s.voiceSpeedButton}><Text style={s.voiceSpeedButtonText}>+</Text></Pressable></View></View><View style={s.voicePermissionPanel}>
      <Text style={s.voiceTitle}>Prepare voice conversations</Text>
@@ -626,7 +652,7 @@ export default function GabrooScreen(){
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
        <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
        <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
-       <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setTranscriptionConsent(false);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
+       <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
       </View>:null}
      </View>:null}
      {voicePermissionStatus==="granted"?<View style={s.captureConsentPanel}>
@@ -649,6 +675,44 @@ export default function GabrooScreen(){
      </View>
     </View>
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
+    {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
+     <Text style={s.challengeProgressTitle}>YOUR WORDS IN THIS CONVERSATION</Text>
+     {challengeProgress?<>
+      <Text style={s.challengeProgressCopy}>{challengeProgress.used_word_count} of {challengeProgress.selected_word_count} selected words detected so far</Text>
+      {challengeProgress.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeWordRow}>
+       <View style={s.challengeWordHeader}><Text style={s.challengeWordTerm}>{word.source_term}</Text><Text style={s.challengeWordStatus}>{word.status==="used_in_conversation"?"Detected":"Not yet detected"}</Text></View>
+       <Text style={s.challengeProgressCopy}>{word.detected_use_count} occurrence(s) · {word.sentence_attempt_count} sentence-context attempt(s) · {word.feedback_count} feedback note(s)</Text>
+       {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>Latest Gabroo note — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
+       {word.latest_feedback?<Text style={s.challengeProgressFeedback}>{word.latest_feedback}</Text>:null}
+      </View>)}
+     </>:<Text style={s.challengeProgressCopy}>{challengeProgressError?"Challenge progress is temporarily unavailable.":"Tracking selected words…"}</Text>}
+     {challengeProgressError?<Text style={s.challengeProgressError}>{challengeProgressError}</Text>:null}
+     <Text style={s.challengeProgressDisclaimer}>Detected use shows that a word appeared in your message. It does not prove correct use or mastery. Gabroo's notes are AI-generated and not independently verified.</Text>
+    </View>:null}
+    {challengeInsight?<View style={s.challengeInsightPanel}>
+     <Text style={s.challengeProgressTitle}>YOUR NEXT SPEAKING OPPORTUNITY</Text>
+     <Text style={s.challengeInsightHeadline}>{challengeInsight.recurring_focus.length?"A useful area to revisit":"Keep building confidence through fresh situations"}</Text>
+     <Text style={s.challengeProgressCopy}>{challengeInsight.recurring_focus.length?"Recent sentence attempts and Gabroo notes point to practising "+challengeInsight.recurring_focus.map(item=>item==="meaning_fit"?"meaning":item==="grammar"?"sentence building":"natural context").join(" and ")+".":"Try using saved words in a new everyday situation. Words not detected in more than one challenge can be revisited gently."}</Text>
+     {challengeInsight.words_to_revisit.length>0?<Text style={s.challengeProgressCopy}>Words to try again: {challengeInsight.words_to_revisit.map(word=>word.target_term).join(", ")}</Text>:null}
+     <Text style={s.challengeProgressDisclaimer}>{challengeInsight.explanation}</Text>
+     <Pressable accessibilityRole="button" onPress={()=>{setDraft(challengeInsight.prompt);setMode("vocabulary_building");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>Try this with Gabroo</Text></Pressable>
+     <Text style={s.challengeProgressDisclaimer}>This fills an editable message draft; review it before sending.</Text>
+    </View>:null}
+    {challengeHistory.length>0||challengeHistoryError?<View style={s.challengeHistoryPanel}>
+     <Text style={s.challengeProgressTitle}>PREVIOUS WORD CHALLENGES</Text>
+     <Text style={s.challengeProgressCopy}>Your recent role-plays, with selected words and detected attempts</Text>
+     {challengeHistory.slice(0,5).map(session=><View key={session.conversation_id} style={s.challengeHistorySession}>
+      <View style={s.challengeWordHeader}><Text style={s.challengeHistoryDate}>{new Date(session.updated_at).toLocaleDateString()}</Text><Text style={s.challengeWordStatus}>{session.used_word_count}/{session.selected_word_count} detected</Text></View>
+      {session.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeHistoryWord}>
+       <Text style={s.challengeHistoryTerm}>{word.source_term} · {word.target_term}</Text>
+       <Text style={s.challengeProgressCopy}>{word.status==="used_in_conversation"?"Detected":"Not yet detected"} · {word.detected_use_count} occurrence(s) · {word.sentence_attempt_count} sentence-context attempt(s)</Text>
+       {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>Gabroo — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
+       {word.latest_feedback?<Text style={s.challengeProgressFeedback}>{word.latest_feedback}</Text>:null}
+      </View>)}
+     </View>)}
+     {challengeHistoryError?<Text style={s.challengeProgressError}>{challengeHistoryError}</Text>:null}
+     <Text style={s.challengeProgressDisclaimer}>A detected word is not proof of correct use or mastery. Gabroo's feedback is AI-generated and not independently verified.</Text>
+    </View>:null}
     {active.current_exercise_id?<View style={s.exerciseCoachPanel}>
      <Text style={s.exerciseCoachTitle}>{isRevisionSession?"REVISION COACHING":"HOW WOULD YOU LIKE GABROO TO HELP?"}</Text>
      <Text style={s.exerciseCoachCopy}>{isRevisionSession?"Use a hint, explain your reasoning, or ask for a fresh example. These prompts are editable drafts; your revision answer is not automatically submitted or added to the original lesson history.":"Work through four small stages at your pace. Each prompt is an editable draft; Gabroo should guide you without answering the exercise for you."}</Text>
@@ -662,6 +726,6 @@ export default function GabrooScreen(){
   {!!error&&<View style={s.error}><Text style={s.errorText}>{error}</Text>{!active?<Pressable accessibilityRole="button" disabled={loading} onPress={()=>void load()} style={s.retryButton}>{loading?<ActivityIndicator color={colors.primary}/>:<Text style={s.retryButtonText}>Reload Gabroo</Text>}</Pressable>:null}</View>}
  </ScrollView></SafeAreaView>;
 }
-const s=StyleSheet.create({exerciseCoachPanel:{backgroundColor:colors.surfaceSoft,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:14,marginTop:12,gap:8},exerciseCoachTitle:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.primaryStrong},exerciseCoachCopy:{fontSize:11,lineHeight:17,color:"#625574"},exerciseCoachOptions:{gap:8},exerciseCoachChip:{alignSelf:"flex-start",borderWidth:1,borderColor:colors.primary,borderRadius:20,paddingHorizontal:12,paddingVertical:9,backgroundColor:colors.surface},exerciseCoachChipText:{fontSize:11,fontWeight:"800",color:colors.primaryStrong},
+const s=StyleSheet.create({challengeInsightPanel:{padding:14,borderRadius:16,backgroundColor:colors.surfaceSoft,borderWidth:1,borderColor:colors.border,gap:8,marginTop:12},challengeInsightHeadline:{fontSize:14,fontWeight:"900",color:colors.text},challengeInsightButton:{alignSelf:"flex-start",backgroundColor:colors.primary,borderRadius:20,paddingHorizontal:14,paddingVertical:10},challengeInsightButtonText:{fontSize:11,fontWeight:"900",color:"#fff"},challengeHistoryPanel:{padding:14,borderRadius:16,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,gap:8,marginTop:12},challengeHistorySession:{paddingTop:8,borderTopWidth:1,borderTopColor:colors.border,gap:6},challengeHistoryDate:{fontSize:11,fontWeight:"900",color:colors.text},challengeHistoryWord:{paddingLeft:8,borderLeftWidth:2,borderLeftColor:colors.border,gap:3},challengeHistoryTerm:{fontSize:12,fontWeight:"800",color:colors.text},challengeProgressPanel:{padding:14,borderRadius:16,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,gap:8},challengeProgressTitle:{fontSize:10,fontWeight:"900",letterSpacing:1,color:colors.primary},challengeProgressCopy:{fontSize:11,lineHeight:16,color:colors.textMuted},challengeWordRow:{paddingTop:8,borderTopWidth:1,borderTopColor:colors.border,gap:4},challengeWordHeader:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",gap:8},challengeWordTerm:{fontSize:13,fontWeight:"900",color:colors.text},challengeWordStatus:{fontSize:10,fontWeight:"800",color:colors.primaryStrong},challengeProgressFeedback:{fontSize:11,lineHeight:16,color:colors.text},challengeProgressDisclaimer:{fontSize:9,lineHeight:14,color:colors.textMuted,fontStyle:"italic"},challengeProgressError:{fontSize:10,color:colors.danger},exerciseCoachPanel:{backgroundColor:colors.surfaceSoft,borderWidth:1,borderColor:colors.border,borderRadius:16,padding:14,marginTop:12,gap:8},exerciseCoachTitle:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.primaryStrong},exerciseCoachCopy:{fontSize:11,lineHeight:17,color:"#625574"},exerciseCoachOptions:{gap:8},exerciseCoachChip:{alignSelf:"flex-start",borderWidth:1,borderColor:colors.primary,borderRadius:20,paddingHorizontal:12,paddingVertical:9,backgroundColor:colors.surface},exerciseCoachChipText:{fontSize:11,fontWeight:"800",color:colors.primaryStrong},
  safe:{flex:1,backgroundColor:colors.background},page:{flexGrow:1,padding:20,paddingBottom:36},dailyPromptCard:{backgroundColor:"#F1EAFE",borderWidth:1,borderColor:"#DCCCF1",borderRadius:16,padding:15,marginTop:16},dailyPromptEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.primaryStrong},dailyPromptTitle:{fontSize:17,fontWeight:"900",color:colors.primaryStrong,marginTop:7},dailyPromptHint:{fontSize:11,lineHeight:17,color:"#625574",marginTop:8},dailyPromptButton:{backgroundColor:colors.primary,borderRadius:12,padding:12,alignItems:"center",marginTop:12},top:{alignItems:"center",marginBottom:26},back:{color:colors.primary,fontWeight:"800",fontSize:14,alignSelf:"flex-start"},brand:{fontSize:30,fontWeight:"900",color:colors.text,marginTop:12},subtitle:{color:"#777084",fontSize:13,marginTop:4},panel:{backgroundColor:colors.surfaceSoft,borderRadius:22,padding:22},title:{fontSize:21,fontWeight:"900",color:colors.primaryStrong},copy:{fontSize:14,lineHeight:22,color:"#51476A",marginTop:10},action:{color:colors.primaryStrong,fontWeight:"900",marginTop:20},button:{backgroundColor:colors.primary,borderRadius:14,padding:16,alignItems:"center",marginTop:18},buttonText:{color:"#fff",fontWeight:"900",fontSize:15},disabled:{opacity:.5},section:{fontSize:17,fontWeight:"900",color:"#30254A",marginTop:28,marginBottom:12},modeLabel:{fontSize:12,fontWeight:"900",color:"#51476A",marginTop:18,marginBottom:8},modeGrid:{flexDirection:"row",flexWrap:"wrap",gap:8,marginBottom:4},modeChip:{paddingVertical:9,paddingHorizontal:11,borderRadius:18,borderWidth:1,borderColor:"#D9CBEA",backgroundColor:"#fff"},modeSelected:{backgroundColor:colors.primary,borderColor:colors.primary},modeText:{fontSize:11,fontWeight:"700",color:"#51476A"},modeTextSelected:{color:"#fff"},empty:{color:"#777084",fontSize:13,paddingVertical:16},listItem:{backgroundColor:"#fff",borderColor:"#E8DFEF",borderWidth:1,borderRadius:14,padding:15,marginBottom:9},listTitle:{color:"#30254A",fontWeight:"800"},listMeta:{color:"#82798E",fontSize:12,marginTop:5},conversationHeader:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:18},voiceControls:{backgroundColor:"#F7F2FF",borderRadius:14,padding:12,marginBottom:14},voicePermissionPanel:{backgroundColor:"#F1F8F5",borderWidth:1,borderColor:"#D7E9DE",borderRadius:16,padding:14,marginBottom:16},voicePermissionCopy:{fontSize:12,lineHeight:18,color:"#52665A",marginTop:7},consentRow:{flexDirection:"row",alignItems:"flex-start",gap:10,marginTop:12},consentBox:{width:22,height:22,borderWidth:1.5,borderColor:"#81988A",borderRadius:6,alignItems:"center",justifyContent:"center",backgroundColor:"#fff"},consentBoxChecked:{backgroundColor:"#28734A",borderColor:"#28734A"},consentCheck:{color:"#fff",fontWeight:"900"},consentText:{flex:1,fontSize:12,lineHeight:18,color:"#334B3B"},permissionActions:{marginTop:12},permissionButton:{backgroundColor:"#28734A",borderRadius:11,padding:12,alignItems:"center"},permissionGranted:{color:"#246B43",fontSize:12,fontWeight:"800",marginTop:10},permissionDenied:{color:"#9A4B1B",fontSize:12,fontWeight:"800",marginTop:10},permissionReset:{alignSelf:"flex-start",paddingVertical:10},permissionResetText:{color:"#5D6D63",fontWeight:"800",fontSize:12},recognitionStatusPanel:{backgroundColor:"#FFF",borderRadius:12,padding:12,marginTop:12,borderWidth:1,borderColor:"#D7E9DE"},captureConsentPanel:{backgroundColor:"#FFF",borderRadius:12,padding:12,marginTop:14,borderWidth:1,borderColor:"#D7E9DE"},captureConsentTitle:{fontSize:12,fontWeight:"900",color:"#246B43"},captureConsentCopy:{fontSize:11,lineHeight:17,color:"#52665A",marginTop:6},captureButton:{backgroundColor:"#28734A",borderRadius:11,padding:12,alignItems:"center",marginTop:12},captureStopButton:{backgroundColor:"#B42318"},voiceTitle:{fontSize:12,fontWeight:"900",color:colors.primaryStrong},voiceSpeedRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:8},voiceSpeedButton:{width:34,height:34,borderRadius:10,backgroundColor:colors.primary,alignItems:"center",justifyContent:"center"},voiceSpeedButtonText:{fontSize:22,color:"#fff",fontWeight:"800"},voiceSpeedHint:{fontSize:10,color:"#70677B",flex:1,textAlign:"center"},listenButton:{alignSelf:"flex-start",marginTop:10,backgroundColor:"#F0E8FA",paddingVertical:7,paddingHorizontal:10,borderRadius:10},listenButtonText:{fontSize:11,fontWeight:"800",color:colors.primaryStrong},speechNotice:{fontSize:11,color:"#8A3B12",marginTop:10,lineHeight:17},delete:{color:"#B42318",fontWeight:"800"},bubble:{padding:15,borderRadius:17,marginBottom:12,maxWidth:"92%"},userBubble:{backgroundColor:"#E7DDF8",alignSelf:"flex-end"},gabrooBubble:{backgroundColor:"#fff",alignSelf:"flex-start",borderWidth:1,borderColor:"#EEE7F4"},speaker:{fontSize:9,fontWeight:"900",letterSpacing:1,color:"#7C55A6",marginBottom:6},message:{fontSize:15,lineHeight:22,color:"#30254A"},input:{backgroundColor:"#fff",borderWidth:1,borderColor:colors.border,borderRadius:14,padding:14,fontSize:15,color:colors.text,minHeight:88,textAlignVertical:"top",marginTop:16},hint:{fontSize:11,lineHeight:17,color:"#777084",marginTop:12},emptyPanel:{backgroundColor:colors.surfaceSoft,padding:22,borderRadius:18},error:{backgroundColor:"#FCE8E6",padding:13,borderRadius:12,marginTop:18},errorText:{color:"#9F2D24",fontSize:13,lineHeight:19},retryButton:{alignSelf:"flex-start",marginTop:12,paddingVertical:8,paddingHorizontal:12,borderRadius:10,backgroundColor:colors.surface},retryButtonText:{color:colors.primaryStrong,fontWeight:"900"}
 });

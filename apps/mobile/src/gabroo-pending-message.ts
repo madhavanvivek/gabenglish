@@ -4,6 +4,7 @@ export type PendingGabrooMessage = {
  conversationId:string;
  text:string;
  requestId:string;
+ voiceReceiptId?:string;
 };
 
 type PendingManifest = {
@@ -43,7 +44,7 @@ function isManifest(value:unknown):value is PendingManifest{
 function isPendingMessage(value:unknown):value is PendingGabrooMessage{
  if(!value||typeof value!=="object")return false;
  const item=value as Partial<PendingGabrooMessage>;
- return typeof item.conversationId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.conversationId)&&typeof item.text==="string"&&item.text.trim().length>0&&item.text.length<=12000&&typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId);
+ return typeof item.conversationId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.conversationId)&&typeof item.text==="string"&&item.text.trim().length>0&&item.text.length<=12000&&typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId)&&(item.voiceReceiptId===undefined||(typeof item.voiceReceiptId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.voiceReceiptId)));
 }
 
 function chunkKey(key:string,requestId:string,index:number){

@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "locale": "ml-IN",
+  "language_pair": ["ml", "en"],
+  "items": [
+    {
+      "id": "vocabulary.everyday-actions.core-verbs",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Everyday action words",
+      "summary": "Learn common action verbs and use them in short sentences about ordinary life.",
+      "locale": "ml-IN",
+      "language_pair": ["ml", "en"],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": ["vocabulary", "sentence_construction", "speaking", "listening"],
+      "topic_tags": ["action-verbs", "daily-life", "essential-vocabulary"],
+      "learning_objectives": [
+        "Recognise ten common action verbs and their Malayalam meanings.",
+        "Use a suitable action verb in a short present-tense sentence.",
+        "Recall at least five verbs without looking at the word list."
+      ],
+      "prerequisites": ["conversation.daily-routine.speaking"],
+      "age_suitability": ["general"],
+      "body": {
+        "teaching_goal": "Move learners from recognising high-frequency verbs to using them to describe their own everyday actions.",
+        "explanation_en": "A verb tells us what someone does or what happens. Learn the verb with a short example, not as an isolated translation. With I, you, we and they, use the base form in simple-present statements: I read. With he, she and it, the verb often changes: She reads.",
+        "explanation_ml": "ഒരു പ്രവൃത്തിയോ സംഭവമോ സൂചിപ്പിക്കുന്ന വാക്കാണ് verb. വാക്കിന്റെ അർത്ഥം മാത്രം പഠിക്കാതെ ചെറിയ വാക്യത്തോടൊപ്പം പഠിക്കുക. Simple Present-ൽ I, you, we, they എന്നിവയ്ക്കൊപ്പം സാധാരണ verb-ന്റെ base form ഉപയോഗിക്കുന്നു: I read. He, she, it എന്നിവയ്ക്കൊപ്പം പലപ്പോഴും verb-ന് -s അല്ലെങ്കിൽ -es ചേർക്കും: She reads.",
+        "vocabulary": [
+          {"en":"read","ml":"വായിക്കുക","part_of_speech":"verb","example":"I read a book at night.","example_ml":"ഞാൻ രാത്രി ഒരു പുസ്തകം വായിക്കുന്നു.","usage_note":"read a book, read a message"},
+          {"en":"write","ml":"എഴുതുക","part_of_speech":"verb","example":"I write in my notebook.","example_ml":"ഞാൻ എന്റെ നോട്ട്ബുക്കിൽ എഴുതുന്നു.","usage_note":"write a note, write your name"},
+          {"en":"speak","ml":"സംസാരിക്കുക","part_of_speech":"verb","example":"I speak Malayalam at home.","example_ml":"ഞാൻ വീട്ടിൽ മലയാളം സംസാരിക്കുന്നു.","usage_note":"speak English, speak slowly"},
+          {"en":"listen","ml":"ശ്രദ്ധിച്ചു കേൾക്കുക","part_of_speech":"verb","example":"I listen to music.","example_ml":"ഞാൻ സംഗീതം കേൾക്കുന്നു.","usage_note":"listen to music, listen carefully"},
+          {"en":"watch","ml":"കാണുക / ശ്രദ്ധിച്ചു കാണുക","part_of_speech":"verb","example":"We watch a film together.","example_ml":"ഞങ്ങൾ ഒരുമിച്ച് ഒരു സിനിമ കാണുന്നു.","usage_note":"watch a film, watch television"},
+          {"en":"make","ml":"ഉണ്ടാക്കുക","part_of_speech":"verb","example":"I make tea in the morning.","example_ml":"ഞാൻ രാവിലെ ചായ ഉണ്ടാക്കുന്നു.","usage_note":"make tea, make a plan"},
+          {"en":"buy","ml":"വാങ്ങുക","part_of_speech":"verb","example":"I buy vegetables at the market.","example_ml":"ഞാൻ ചന്തയിൽ നിന്ന് പച്ചക്കറികൾ വാങ്ങുന്നു.","usage_note":"buy food, buy a ticket"},
+          {"en":"help","ml":"സഹായിക്കുക","part_of_speech":"verb","example":"I help my friend.","example_ml":"ഞാൻ എന്റെ സുഹൃത്തിനെ സഹായിക്കുന്നു.","usage_note":"help a friend, help at home"},
+          {"en":"learn","ml":"പഠിക്കുക","part_of_speech":"verb","example":"I learn English every day.","example_ml":"ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു.","usage_note":"learn English, learn a word"},
+          {"en":"wait","ml":"കാത്തിരിക്കുക","part_of_speech":"verb","example":"I wait for the bus.","example_ml":"ഞാൻ ബസിനായി കാത്തിരിക്കുന്നു.","usage_note":"wait for a bus, wait here"}
+        ],
+        "word_use_notes": [
+          "Use listen with to before the thing you hear: listen to music.",
+          "Use wait for when naming the person or thing you are expecting: wait for the bus.",
+          "A verb can change with the subject: I help, but she helps."
+        ],
+        "guided_practice": [
+          {"prompt":"I ____ to music every evening.","accepted_answers":["listen"],"hint_en":"Use the verb meaning ശ്രദ്ധിച്ചു കേൾക്കുക.","explanation_en":"I listen to music."},
+          {"prompt":"We ____ vegetables at the market.","accepted_answers":["buy"],"hint_en":"Use the verb meaning വാങ്ങുക.","explanation_en":"We buy vegetables at the market."},
+          {"prompt":"She ____ English every day.","accepted_answers":["learns"],"hint_en":"Use the he/she/it form of learn.","explanation_en":"She learns English every day."}
+        ],
+        "speaking_prompt":"Choose five verbs and tell Gabroo one true sentence about your day using each verb.",
+        "retrieval_prompt":"Without looking, say the English verbs for: വായിക്കുക, എഴുതുക, സംസാരിക്കുക, സഹായിക്കുക, കാത്തിരിക്കുക.",
+        "teaching_behaviour": [
+          "Ask the learner to use a verb in a personal sentence after showing its meaning.",
+          "Accept a grammatically correct alternative sentence; do not require the sample sentence word for word.",
+          "When the learner says listen music, model listen to music and explain the small word to.",
+          "Do not assume every learner follows the same daily routine."
+        ],
+        "completion_criteria": [
+          "Recalls at least five target verbs from Malayalam prompts.",
+          "Uses at least four verbs in meaningful English sentences.",
+          "Uses listen to or wait for correctly in one example."
+        ]
+      },
+      "accepted_alternatives": ["I read every day.","I write in a notebook.","I speak English.","I listen to music.","I help my friend."],
+      "common_errors": [
+        "Omitting to after listen when naming what is heard; model listen to music.",
+        "Omitting for after wait when naming what is expected; model wait for the bus.",
+        "Forgetting third-person -s in simple-present statements; contrast I learn and she learns."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary draft. Review Malayalam meanings, usage notes and example naturalness before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "vocabulary.places-around-town.essentials",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Places around your town",
+      "summary": "Learn useful place names and say where you go or where something is.",
+      "locale": "ml-IN",
+      "language_pair": ["ml", "en"],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": ["vocabulary", "speaking", "sentence_construction", "conversation"],
+      "topic_tags": ["places", "town", "directions", "essential-vocabulary"],
+      "learning_objectives": [
+        "Recognise ten common public and community places in English.",
+        "Use a place word in a simple sentence with go to or is near.",
+        "Ask a basic question about the location of a place."
+      ],
+      "prerequisites": ["conversation.directions.finding-a-place"],
+      "age_suitability": ["general"],
+      "body": {
+        "teaching_goal": "Give learners place vocabulary they can use when travelling locally, asking directions and describing their town.",
+        "explanation_en": "Learn the name of a place together with a sentence that shows how people use it. Use go to when talking about visiting a place: I go to the bank. Use is near to describe location: The shop is near the bus stop.",
+        "explanation_ml": "സ്ഥലങ്ങളുടെ പേര് അവ ഉപയോഗിക്കുന്ന സാഹചര്യത്തോടൊപ്പം പഠിക്കുക. ഒരു സ്ഥലത്തേക്ക് പോകുന്നതിനെക്കുറിച്ച് പറയാൻ go to ഉപയോഗിക്കാം: I go to the bank. ഒരു സ്ഥലം മറ്റൊന്നിന്റെ അടുത്താണെന്ന് പറയാൻ is near ഉപയോഗിക്കാം: The shop is near the bus stop.",
+        "vocabulary": [
+          {"en":"hospital","ml":"ആശുപത്രി","part_of_speech":"noun","example":"The hospital is near the bus station.","example_ml":"ആശുപത്രി ബസ് സ്റ്റേഷന്റെ അടുത്താണ്."},
+          {"en":"school","ml":"സ്കൂൾ","part_of_speech":"noun","example":"The children go to school.","example_ml":"കുട്ടികൾ സ്കൂളിൽ പോകുന്നു."},
+          {"en":"bank","ml":"ബാങ്ക്","part_of_speech":"noun","example":"I need to go to the bank.","example_ml":"എനിക്ക് ബാങ്കിൽ പോകണം."},
+          {"en":"market","ml":"ചന്ത / മാർക്കറ്റ്","part_of_speech":"noun","example":"We buy fruit at the market.","example_ml":"ഞങ്ങൾ ചന്തയിൽ നിന്ന് പഴങ്ങൾ വാങ്ങുന്നു."},
+          {"en":"library","ml":"ഗ്രന്ഥശാല / ലൈബ്രറി","part_of_speech":"noun","example":"I read books at the library.","example_ml":"ഞാൻ ലൈബ്രറിയിൽ പുസ്തകങ്ങൾ വായിക്കുന്നു."},
+          {"en":"pharmacy","ml":"മരുന്നുകട","part_of_speech":"noun","example":"The pharmacy is next to the clinic.","example_ml":"മരുന്നുകട ക്ലിനിക്കിന്റെ തൊട്ടടുത്താണ്."},
+          {"en":"bus station","ml":"ബസ് സ്റ്റേഷൻ","part_of_speech":"noun","example":"The bus station is busy in the morning.","example_ml":"രാവിലെ ബസ് സ്റ്റേഷനിൽ തിരക്കാണ്."},
+          {"en":"railway station","ml":"റെയിൽവേ സ്റ്റേഷൻ","part_of_speech":"noun","example":"We are going to the railway station.","example_ml":"ഞങ്ങൾ റെയിൽവേ സ്റ്റേഷനിലേക്ക് പോകുകയാണ്."},
+          {"en":"post office","ml":"പോസ്റ്റ് ഓഫീസ്","part_of_speech":"noun","example":"The post office opens in the morning.","example_ml":"പോസ്റ്റ് ഓഫീസ് രാവിലെ തുറക്കുന്നു."},
+          {"en":"restaurant","ml":"ഭക്ഷണശാല / റെസ്റ്റോറന്റ്","part_of_speech":"noun","example":"There is a restaurant near my office.","example_ml":"എന്റെ ഓഫീസിന്റെ അടുത്ത് ഒരു റെസ്റ്റോറന്റ് ഉണ്ട്."}
+        ],
+        "word_use_notes": [
+          "Use at for an activity or point: at the bus station, at school.",
+          "Use to after go when naming a destination: go to the bank.",
+          "Use next to for directly beside and near for a short distance."
+        ],
+        "guided_practice": [
+          {"prompt":"You borrow books from a ____.","accepted_answers":["library"],"hint_en":"It is a place where people read or borrow books.","explanation_en":"You borrow books from a library."},
+          {"prompt":"I need to go ____ the bank.","accepted_answers":["to"],"hint_en":"Use the preposition that follows go for a destination.","explanation_en":"I need to go to the bank."},
+          {"prompt":"A pharmacy sells ____.","accepted_answers":["medicine","medicines"],"hint_en":"Think of what people buy at a മരുന്നുകട.","explanation_en":"A pharmacy sells medicine."}
+        ],
+        "speaking_prompt":"Name three places near where you live. Make one sentence about what people do at each place.",
+        "retrieval_prompt":"Say the English words for: ആശുപത്രി, സ്കൂൾ, ബാങ്ക്, ലൈബ്രറി, മരുന്നുകട.",
+        "teaching_behaviour": [
+          "Use familiar local examples without assuming the learner lives in a city.",
+          "Accept library and public library where context allows.",
+          "Explain the difference between near and next to with a simple imagined map.",
+          "Do not claim that example locations describe the learner's actual town."
+        ],
+        "completion_criteria": [
+          "Recalls at least six place names.",
+          "Uses go to correctly in one destination sentence.",
+          "Uses near or next to to describe a simple location."
+        ]
+      },
+      "accepted_alternatives": ["The hospital is near the bus station.","I go to the bank.","There is a shop near my home."],
+      "common_errors": [
+        "Saying go the bank; model go to the bank.",
+        "Using next to for any distant place; contrast next to (beside) with near (close by).",
+        "Confusing a place name with the activity there; ask what people do at the place."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary draft. Review Malayalam equivalents, regional naming and examples before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "vocabulary.time-and-frequency.everyday",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about time and how often",
+      "summary": "Use common time expressions to explain when and how often you do things.",
+      "locale": "ml-IN",
+      "language_pair": ["ml", "en"],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": ["vocabulary", "grammar", "speaking", "listening"],
+      "topic_tags": ["time-expressions", "frequency", "daily-routines"],
+      "learning_objectives": [
+        "Understand common expressions for parts of the day and frequency.",
+        "Use a time or frequency expression in a simple present-tense sentence.",
+        "Answer a question about when or how often an activity happens."
+      ],
+      "prerequisites": ["conversation.daily-routine.speaking"],
+      "age_suitability": ["general"],
+      "body": {
+        "teaching_goal": "Help learners add useful time information to simple sentences about everyday activities.",
+        "explanation_en": "Time expressions tell us when something happens. Frequency expressions tell us how often it happens. Put every day or usually in a natural position: I usually study at night. Use in the morning, in the afternoon and in the evening for parts of the day; use at night.",
+        "explanation_ml": "ഒരു പ്രവൃത്തി എപ്പോൾ നടക്കുന്നു എന്ന് പറയുന്നതാണ് time expression. എത്ര തവണ നടക്കുന്നു എന്ന് പറയുന്നതാണ് frequency expression. I usually study at night എന്ന വാക്യത്തിൽ usually എത്ര പതിവായി എന്നും at night എപ്പോൾ എന്നും വ്യക്തമാക്കുന്നു. in the morning, in the afternoon, in the evening എന്നിവ ദിവസത്തിലെ സമയങ്ങൾ സൂചിപ്പിക്കുന്നു; at night ഉപയോഗിക്കുക.",
+        "vocabulary": [
+          {"en":"every day","ml":"എല്ലാ ദിവസവും","part_of_speech":"frequency expression","example":"I practise English every day.","example_ml":"ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പരിശീലിക്കുന്നു."},
+          {"en":"usually","ml":"സാധാരണയായി","part_of_speech":"adverb","example":"I usually walk to work.","example_ml":"ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."},
+          {"en":"sometimes","ml":"ചിലപ്പോൾ","part_of_speech":"adverb","example":"I sometimes read at night.","example_ml":"ഞാൻ ചിലപ്പോൾ രാത്രി വായിക്കുന്നു."},
+          {"en":"never","ml":"ഒരിക്കലും ഇല്ല","part_of_speech":"adverb","example":"I never skip breakfast.","example_ml":"ഞാൻ പ്രഭാതഭക്ഷണം ഒരിക്കലും ഒഴിവാക്കാറില്ല."},
+          {"en":"in the morning","ml":"രാവിലെ","part_of_speech":"time expression","example":"I exercise in the morning.","example_ml":"ഞാൻ രാവിലെ വ്യായാമം ചെയ്യുന്നു."},
+          {"en":"in the afternoon","ml":"ഉച്ചയ്ക്ക് ശേഷം","part_of_speech":"time expression","example":"I work in the afternoon.","example_ml":"ഞാൻ ഉച്ചയ്ക്ക് ശേഷം ജോലി ചെയ്യുന്നു."},
+          {"en":"in the evening","ml":"വൈകുന്നേരം","part_of_speech":"time expression","example":"We have tea in the evening.","example_ml":"ഞങ്ങൾ വൈകുന്നേരം ചായ കുടിക്കുന്നു."},
+          {"en":"at night","ml":"രാത്രിയിൽ","part_of_speech":"time expression","example":"I study at night.","example_ml":"ഞാൻ രാത്രി പഠിക്കുന്നു."},
+          {"en":"early","ml":"നേരത്തെ","part_of_speech":"adverb","example":"She gets up early.","example_ml":"അവൾ നേരത്തെ എഴുന്നേൽക്കുന്നു."},
+          {"en":"late","ml":"വൈകി","part_of_speech":"adverb","example":"The bus arrives late.","example_ml":"ബസ് വൈകിയാണ് എത്തുന്നത്."}
+        ],
+        "word_use_notes": [
+          "Say in the morning, in the afternoon and in the evening.",
+          "Say at night, not usually in the night for a general daily routine.",
+          "Usually and sometimes normally come before the main verb: I usually walk."
+        ],
+        "guided_practice": [
+          {"prompt":"I study ____ night.","accepted_answers":["at"],"hint_en":"Use the common preposition with night.","explanation_en":"I study at night."},
+          {"prompt":"I ____ drink tea in the evening. (not every day, only on some days)","accepted_answers":["sometimes"],"hint_en":"Choose the word meaning ചിലപ്പോൾ.","explanation_en":"I sometimes drink tea in the evening."},
+          {"prompt":"She gets up ____. (not late)","accepted_answers":["early"],"hint_en":"Choose the opposite of late.","explanation_en":"She gets up early."}
+        ],
+        "speaking_prompt":"Tell Gabroo one thing you do every day, one thing you sometimes do and one thing you never do.",
+        "retrieval_prompt":"Say the English expressions for: എല്ലാ ദിവസവും, സാധാരണയായി, ചിലപ്പോൾ, രാവിലെ, വൈകുന്നേരം.",
+        "teaching_behaviour": [
+          "Accept truthful personal examples; never imply that a learner's routine should match the sample.",
+          "Explain that frequency can vary; do not treat usually and sometimes as exact percentages.",
+          "Correct at night and in the morning as chunks rather than asking the learner to memorise an abstract preposition rule first."
+        ],
+        "completion_criteria": [
+          "Recalls at least five time or frequency expressions.",
+          "Uses one frequency expression and one time expression in original sentences.",
+          "Answers a when or how often question understandably."
+        ]
+      },
+      "accepted_alternatives": ["I practise English every day.","I usually study at night.","I sometimes read in the evening."],
+      "common_errors": [
+        "Saying in night for a general routine; model at night.",
+        "Placing usually at the end in an unnatural sentence; model I usually walk.",
+        "Treating sometimes and usually as exact numerical frequencies; teach them as approximate everyday meanings."
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"],
+        "review_status": "pending",
+        "source_notes": "Original vocabulary draft. Review Malayalam register, time-expression examples and naturalness before publication."
+      },
+      "status": "draft"
+    }
+  ]
+}

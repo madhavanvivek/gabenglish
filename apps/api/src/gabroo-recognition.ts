@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import type {FastifyInstance,FastifyRequest} from "fastify";
 import type {Pool} from "pg";
 import {
@@ -14,6 +15,8 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
+import {consumeGabrooRecognitionQuota} from "./gabroo-recognition-quota.js";
+import {pruneGabrooVoiceRecognitionReceipts} from "./gabroo-recognition-receipts.js";
 
 function sendError(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
@@ -41,6 +44,7 @@ export async function registerGabrooRecognitionRoutes(
 
 
  app.get("/api/v1/gabroo/recognition/status",async(request,reply)=>{
+  reply.header("Cache-Control","no-store, private").header("Pragma","no-cache");
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return sendError(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account to check Gabroo voice availability.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);
@@ -57,6 +61,7 @@ export async function registerGabrooRecognitionRoutes(
  app.post("/api/v1/gabroo/recognition",{
   bodyLimit:GABROO_AUDIO_MAX_BYTES
  },async(request,reply)=>{
+  reply.header("Cache-Control","no-store, private").header("Pragma","no-cache");
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return sendError(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account to use Gabroo voice recognition.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);
@@ -71,6 +76,13 @@ export async function registerGabrooRecognitionRoutes(
   if(!mimeType||!GABROO_AUDIO_MIME_TYPES.includes(mimeType as typeof GABROO_AUDIO_MIME_TYPES[number])){
    return sendError(reply,request.id,415,"INVALID_AUDIO","This audio format is not supported.");
   }
+  const conversationHeader=headerValue(request,"x-gabroo-conversation-id");
+  if(conversationHeader!==undefined){
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationHeader))return sendError(reply,request.id,400,"INVALID_CONVERSATION","Please select a valid Gabroo conversation.");
+   const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2 AND status='open'",[conversationHeader,learner.id]);
+   if(!conversation.rows[0])return sendError(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available for voice practice.");
+  }
+
   const languageHeader=headerValue(request,"x-gabroo-language")??"ml-en";
   const language=gabrooRecognitionLanguageSchema.safeParse(languageHeader);
   if(!language.success)return sendError(reply,request.id,400,"INVALID_AUDIO","Please select a supported recognition language.");
@@ -81,6 +93,12 @@ export async function registerGabrooRecognitionRoutes(
   }
   if(body.byteLength>GABROO_AUDIO_MAX_BYTES){
    return sendError(reply,request.id,413,"AUDIO_TOO_LARGE","The audio recording exceeds the 10 MB limit.");
+  }
+
+  const quota=await consumeGabrooRecognitionQuota(pool,learner.id);
+  if(!quota.allowed){
+   const retryAfter=quota.hourCount>60?3600:60;
+   return reply.header("Retry-After",String(retryAfter)).code(429).send({error:{code:"RECOGNITION_RATE_LIMITED",message:"You have reached the voice-recognition limit. Please wait before recording again.",request_id:request.id,retry_after_seconds:retryAfter}});
   }
 
   const controller=new AbortController();
@@ -96,7 +114,18 @@ export async function registerGabrooRecognitionRoutes(
     provider,
     signal:controller.signal
    });
-   return gabrooRecognitionResponseSchema.parse({transcript,review_required:true,request_id:request.id});
+   let receiptId:string|undefined;
+   if(conversationHeader){
+    await pruneGabrooVoiceRecognitionReceipts(pool);
+    const transcriptHash=createHash("sha256").update(transcript.text).digest("hex");
+    const receipt=await pool.query<{id:string}>(
+     "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) SELECT $1,$2,$3,$4 WHERE EXISTS(SELECT 1 FROM gabroo_conversations WHERE id=$2 AND user_id=$1 AND status='open') RETURNING id",
+     [learner.id,conversationHeader,transcriptHash,transcript.languageDetected]
+    );
+    receiptId=receipt.rows[0]?.id;
+    if(!receiptId)return sendError(reply,request.id,409,"CONVERSATION_NOT_AVAILABLE","This conversation is no longer available. Please reopen it and try again.");
+   }
+   return gabrooRecognitionResponseSchema.parse({transcript,review_required:true,request_id:request.id,...(receiptId?{receipt_id:receiptId}:{})});
   }catch(error){
    if(error instanceof GabrooRecognitionError){
     const status=error.code==="CONSENT_REQUIRED"?400:

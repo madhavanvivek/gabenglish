@@ -166,7 +166,8 @@ export async function transcribeGabrooAudio(input:{
 export const gabrooRecognitionResponseSchema=z.object({
  transcript:gabrooTranscriptSchema,
  review_required:z.literal(true),
- request_id:z.string().min(1).max(200)
+ request_id:z.string().min(1).max(200),
+ receipt_id:z.string().uuid().optional()
 }).strict();
 export type GabrooRecognitionResponse=z.infer<typeof gabrooRecognitionResponseSchema>;
 
