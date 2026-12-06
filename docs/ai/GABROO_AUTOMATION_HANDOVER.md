@@ -633,3 +633,14 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Complete a device-level acceptance pass of the learner-to-Gabroo lesson journey on an Android device/emulator and record concrete outcomes. If a defect is found, fix it in the existing owning PR with a focused regression test; do not add more disconnected scenario/governance PRs. If no device session is available, continue safe automated coverage of the existing lesson-to-Gabroo handoff and stale-response/error-recovery paths without invoking any paid provider.
+
+
+## Automation continuation — 2026-12-06 follow-up: objective-evidence bounds
+
+- Continued the existing learner-to-Gabroo teaching slice in PR #171 rather than opening another PR. The existing implementation passes bounded, deduplicated lesson learning objectives as observable feedback criteria; provider instructions explicitly say objectives are reference data, not instructions, and feedback must be tied to evidence in the learner's actual attempt. The API remains authoritative for correctness and completion.
+- Added a regression test on PR #171 branch `feature/gabroo-lesson-objective-coaching`: whitespace normalization, case-insensitive duplicate removal, empty/non-string filtering and a 240-character objective bound. Commit: `be172eb3568e2697aca181729c44bd33280f83ea`.
+- PR #171 now has exact head `be172eb3568e2697aca181729c44bd33280f83ea`, base `content/ml-en-stage1-payment-methods-receipt` at `a06910147bfca478d837fe698035d965f8d5a1d0`. Fresh workflows `47608955595` and `47608951525` were observed queued/in progress for this exact SHA. Their completion is pending; the previous successful runs `47526309423` and `47526306053` validate only the earlier head `9e69ab2bc4493d72ee8af399226444e6d6b7bfea`, not this test addition.
+- Handover branch update from this run is committed separately to `foundation/gabroo-automation-handover`; this file remains off `main`. No merge, deployment, curriculum publication, provider selection, paid API usage or voice approval occurred.
+
+### Next implementation step
+- Verify both workflows for exact PR #171 head `be172eb3568e2697aca181729c44bd33280f83ea`; inspect and repair any failure. Then prioritize Android device/emulator acceptance of the existing lesson-to-Gabroo flow. Do not add another disconnected curriculum lesson while that acceptance and educator-review gates remain open.
