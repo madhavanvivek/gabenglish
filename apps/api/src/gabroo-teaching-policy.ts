@@ -66,12 +66,19 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const againLast7Days=Math.min(reviewedLast7Days,nonNegativeInteger(vocabulary.againLast7Days));
  const dueItems=nonNegativeInteger(vocabulary.dueItems);
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
- const lessonObjectives=(input.lessonContext??[]).slice(0,3).map(item=>({
-  lessonTitle:item.title.trim().slice(0,160),
-  objectives:[...new Set((item.learningObjectives??[]).filter((objective):objective is string=>typeof objective==="string")
+ const lessonObjectives=(input.lessonContext??[]).slice(0,3).map(item=>{
+  const seenObjectives=new Set<string>();
+  const objectives=(item.learningObjectives??[]).filter((objective):objective is string=>typeof objective==="string")
    .map(objective=>objective.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240))
-   .filter(Boolean))].slice(0,5)
- })).filter(item=>item.lessonTitle.length>0&&item.objectives.length>0);
+   .filter(objective=>{
+    if(!objective)return false;
+    const key=objective.toLocaleLowerCase("en");
+    if(seenObjectives.has(key))return false;
+    seenObjectives.add(key);
+    return true;
+   }).slice(0,5);
+  return {lessonTitle:item.title.trim().slice(0,160),objectives};
+ }).filter(item=>item.lessonTitle.length>0&&item.objectives.length>0);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
  const dueWordKeys=new Set<string>();
  const dueWords=(vocabulary.dueWords??[]).map(word=>({
