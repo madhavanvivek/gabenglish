@@ -632,3 +632,29 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify CI for exact PR #146 head `66f16f3cd5371381a0d96f97d200751ebc004eec`; if it fails, inspect the failing job and fix only the concrete regression. Then execute the existing PR #141 Android acceptance checklist on a real device/emulator with a non-production account, recording the tested SHA and Pass/Fail/Not-run evidence. Keep all seed lessons unpublished pending educator review.
+
+
+## Automation continuation — 2026-12-06 evening
+
+### Fresh repository inspection
+- Repository: `madhavanvivek/gabenglish`; default branch `main` remains at observed latest commit `779dc743f8210dc95793c9494cf07375f5e8a5b8` (2026-12-04 11:58:18 UTC, “Extract bounded voice receipt retention cleanup”). Recent-commit search returned the same five most recent main commits as the prior checkpoint.
+- Branch search returned 100 branches on its first page and 82 on its second page, with another cursor; branch inventory is incomplete (at least 182 entries). The current relevant development branch is `feature/gabroo-lesson-objective-coaching`.
+- PR #171, “Align Gabroo coaching feedback with lesson objectives”, is open, draft and unmerged. Head before this run: `be172eb3568e2697aca181729c44bd33280f83ea`; base: `content/ml-en-stage1-payment-methods-receipt` at `a06910147bfca478d837fe698035d965f8d5a1d0`. No submitted reviews or inline review threads; no requested reviewers.
+- PR #146, “Import Stage 1 seed lessons and add educator curriculum review”, is open, draft and unmerged at exact head `50a7db72cc1c07e9e53bb0abe020df45be9ccd9f`, based on `content/ml-en-stage1-seed-pack` at `a86994eb1922986915dfeb821825399b7dad8146`. The exact-head pull-request workflow #47536235928 and push workflow #47536232099 both completed successfully. This validates the curriculum validator/importer branch at that SHA; it does not validate PR #171 or physical Android acceptance.
+- The handover file is not present on `main` or the PR #171 branch. It remains maintained on the existing `feature/stage-one-educator-console` branch (PR #143 lineage); latest blob before this append: `ea9d3be82ddbfa25d51c249238ad67d9649b1996`.
+
+### PR #171 failure diagnosed and corrected
+- Exact previous PR #171 head `be172eb3568e2697aca181729c44bd33280f83ea` had workflow run #47608955595, completed with failure. API typecheck and curriculum validation passed; API unit tests failed in `gabroo-teaching-policy.test.ts`; contracts steps were skipped. Mobile typecheck, unit tests and Android bundle export passed.
+- The failing assertion showed objective deduplication was case-sensitive: “Ask for a receipt.” and “ask for a receipt.” survived as two separate objectives. The existing normalisation bounded text and whitespace but did not deduplicate case-insensitively in the policy builder (the curriculum projection already used a case-insensitive key).
+- Fixed the policy builder to retain the first display spelling while deduplicating each lesson's objective list using an NFKC-normalised, whitespace-normalised, English-lowercased comparison key. The five-objective cap and 240-character bound remain unchanged.
+- Added no new content or permissions; existing regression test already asserts the mixed-case duplicate is removed. This keeps educator metadata and answer-key projection safeguards unchanged.
+- Fix commit: `0d242b35e4b3221d96ebf5941603cb8e7f2874c2` on `feature/gabroo-lesson-objective-coaching`. PR #171 now reports this exact SHA as its head and remains open/draft/unmerged.
+- No workflow run had yet appeared for exact corrected head `0d242b35e4b3221d96ebf5941603cb8e7f2874c2` in the pull-request event query at handover time. Do not claim the fix is CI-passed until a workflow for that exact SHA completes. The previous failed run remains a failure for the prior SHA only.
+
+### Safety and release gates
+- PR #146's 20 lessons / 60 guided exercises remain draft. Structural validator and importer CI success is not editorial approval. English educator, fluent Kerala Malayalam editor, learning designer and audio QA remain required before any curriculum publication.
+- Android physical-device/emulator acceptance remains unperformed; Expo Android bundle export is only a packaging smoke test.
+- No paid provider/API calls, AI provider selection, voice selection/approval, production migration, curriculum publication, PR merge or production deployment occurred.
+
+### Single next implementation step
+- Verify PR #171 CI for exact corrected head `0d242b35e4b3221d96ebf5941603cb8e7f2874c2`; inspect the API and mobile jobs and fix any concrete failure. Then return to the existing learner-to-Gabroo Android acceptance checklist when a real device/emulator and non-production test account are available. Keep curriculum unpublished pending qualified educator review.
