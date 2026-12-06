@@ -607,3 +607,29 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify CI on the exact PR #146 fix head `50a7db72cc1c07e9e53bb0abe020df45be9ccd9f`; inspect the validator, API, contracts and mobile jobs, fix any concrete follow-on failure, and record the exact run. Do not start provider-backed voice audition or publish curriculum.
+
+
+## Automation continuation — 2026-12-06 morning repository refresh
+
+### Repository and PR state re-verified
+- Default branch remains `main`. The repository has a large, active set of feature branches and open draft PRs; the page-one branch listing is not exhaustive. Relevant open curriculum/Gabroo work includes #146 (seed importer/review), #164–#170 (incremental Stage 1 scenario lessons), #171 (lesson-objective-aware coaching), #172 (speech readiness documentation), and #173 (audition output no-clobber protection). All are open drafts in the inspected metadata; no merge or production deployment was performed.
+- PR #146 exact head is `50a7db72cc1c07e9e53bb0abe020df45be9ccd9f`, base `content/ml-en-stage1-seed-pack` at `a86994eb1922986915dfeb821825399b7dad8146`. The curriculum-validator template-literal syntax failure described in the prior checkpoint was fixed in this head. Workflows `47536235928` and `47536232099` both completed successfully on this exact SHA. The API and mobile jobs passed; this is CI evidence, not educator approval or Android device acceptance.
+- PR #167 exact head is `7c6c9c27d570475115fac45eb8b5ebc9f43df19e`, base `content/ml-en-stage1-lost-item-v2` at `15e28b70aa832fbddd37c4fd2f2632bf5091d21c`. Workflows `47523123687` and `47523120198` both completed successfully on this exact SHA. It adds the running-late scenario and updates Stage 1 seed totals to 27 lessons, 81 guided exercises and 81 vocabulary entries. The lesson remains draft and editorial review pending.
+- PR #171 exact head is `9e69ab2bc4493d72ee8af399226444e6d6b7bfea`, based on PR #170 head `a06910147bfca478d837fe698035d965f8d5a1d0`. Workflows `47526309423` and `47526306053` both completed successfully on this exact SHA. It passes approved lesson learning objectives into Gabroo's lesson context, bounds and deduplicates extracted objective strings, and adds tests for extraction/provider policy integration. This strengthens goal-aligned coaching without changing exercise grading or exposing answer keys.
+- PR #173 exact head is `b8af1a5ef3983ee7423b3124b15b2e5c89d08530`, based on `foundation/gabroo-live-avatar-runtime` at `626c96d303d894297de4ffdf381070d9ebd0e1f8`. It refuses a non-empty audition output directory before synthesis and uses exclusive file creation to protect blind-review packet files. No CI run was returned for this exact head during this inspection. The audition command was not run and no provider quota was consumed.
+- PR #172 records speech-synthesis/audition readiness and the still-pending owner decisions. No voice/provider has been approved. No submitted reviews were found for the inspected PRs #146, #167, #171, #172 or #173.
+- The durable handover file is maintained on `foundation/gabroo-automation-handover`, not on `main`. This update is committed to that continuity branch; do not imply it is on the default branch.
+
+### Concrete implementation and verification in this iteration
+- The existing PR #146 validator repair is now verified against its exact current head by both successful workflow runs above; no further edit was needed.
+- The existing PR #167 running-late lesson is now verified against its exact current head by both successful workflow runs above; no new duplicate lesson/PR was created.
+- The existing PR #171 objective-aware coaching slice is verified against its exact current head by both successful workflow runs above. It carries authored learning objectives into the provider-neutral teaching policy so Gabroo can keep feedback tied to the lesson's goal. Answer evaluation remains server-authoritative.
+- The new scenario lesson and all earlier curriculum remain draft pending English educator, fluent Kerala Malayalam editor and learning-design/audio review. Passing CI does not constitute editorial approval.
+
+### Blockers and approvals
+- Android device/emulator acceptance is still not evidenced by Expo bundle CI. It must cover Malayalam script shaping, lesson-to-Gabroo handoff, sequential exercises, attempt-history recovery, microphone consent/interruption and speech lifecycle.
+- Educator review is required before publishing any beginner curriculum.
+- Provider/voice selection, credentials and paid API usage (including the Google TTS audition CLI), merge and production deployment remain explicit user-approval gates. No provider call, paid usage, voice approval, merge or deployment occurred.
+
+### Single next implementation step
+- Complete a device-level acceptance pass of the learner-to-Gabroo lesson journey on an Android device/emulator and record concrete outcomes. If a defect is found, fix it in the existing owning PR with a focused regression test; do not add more disconnected scenario/governance PRs. If no device session is available, continue safe automated coverage of the existing lesson-to-Gabroo handoff and stale-response/error-recovery paths without invoking any paid provider.
