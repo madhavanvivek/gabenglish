@@ -483,6 +483,10 @@ export type LearningLessonDetail={
  lesson:{id:string;slug:string;title:string;version_id:string;version:number;learning_direction:"ml_to_en"|"en_to_ml";source_language:string;target_language:string;support_language:string;script_mode:string;register:string|null;dialect_scope:string|null;romanisation:string|null;content:LearnerLessonContent};
  progress:null|{status:"not_started"|"in_progress"|"completed";progress_percent:number;updated_at:string};
 };
+export type LearningLessonSpeakingStatus={lesson_id:string;required:boolean;satisfied:boolean;attempt_count:number;review_status:"pending"|null};
+export async function getLearningLessonSpeakingStatus(lessonId:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/speaking-attempts","GET") as LearningLessonSpeakingStatus;
+}
 export type LearningLessonSession={session:{id:string;started_at:string};lesson_id:string;lesson_version_id:string;learning_direction:"ml_to_en"|"en_to_ml";status:"active"};
 export async function startLearningLessonSession(lessonId:string){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/sessions","POST",{}) as LearningLessonSession;
