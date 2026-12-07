@@ -1,7 +1,7 @@
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../src/lesson-speech";
-import {Link,useLocalSearchParams} from "expo-router";
+import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningLessonSpeakingStatus,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,type LearningExerciseAttempt,type LearningLessonDetail,type LearningLessonSpeakingStatus,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
@@ -106,6 +106,16 @@ export default function LessonScreen(){
  const exerciseSubmissionInFlight=useRef<string|null>(null);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
+ useFocusEffect(useCallback(()=>{
+  let active=true;
+  if(id){
+   setSpeakingStatusLoading(true);
+   void getLearningLessonSpeakingStatus(id).then(value=>{if(active)setSpeakingStatus(value);})
+    .catch(()=>{if(active)setSpeakingStatus(null);})
+    .finally(()=>{if(active)setSpeakingStatusLoading(false);});
+  }
+  return ()=>{active=false;};
+ },[id]));
  useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[]);
  const [busyExercise,setBusyExercise]=useState<string|null>(null);
  const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
@@ -153,7 +163,7 @@ export default function LessonScreen(){
    if(isCurrent())setBusyExercise(null);
   }
  }
- useEffect(()=>{let active=true;void getLearnerMe().then(learner=>{if(active)setSpeechRate(learner.preferences?.gabroo_speech_rate??1);}).catch(()=>undefined);historyRequestId.current+=1;lessonActionRequestId.current+=1;exerciseSubmissionInFlight.current=null;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setPrerequisiteBlocked(false);setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setSpeakingStatus(null);setSpeakingStatusLoading(Boolean(id));setBusyExercise(null);setReviewingExerciseId(null);if(id){setSpeakingStatusLoading(true);void getLearningLessonSpeakingStatus(id).then(value=>{if(active)setSpeakingStatus(value);}).catch(()=>{if(active)setSpeakingStatus(null);}).finally(()=>{if(active)setSpeakingStatusLoading(false);});}if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active){if(e instanceof AuthApiError&&e.status===409){setPrerequisiteBlocked(true);setError("");}else setError(e instanceof Error?e.message:"Could not load this lesson.");}});return()=>{active=false;historyRequestId.current+=1;lessonActionRequestId.current+=1;};},[id,requestedExerciseId]);
+ useEffect(()=>{let active=true;void getLearnerMe().then(learner=>{if(active)setSpeechRate(learner.preferences?.gabroo_speech_rate??1);}).catch(()=>undefined);historyRequestId.current+=1;lessonActionRequestId.current+=1;exerciseSubmissionInFlight.current=null;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setPrerequisiteBlocked(false);setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setSpeakingStatus(null);setSpeakingStatusLoading(Boolean(id));setBusyExercise(null);setReviewingExerciseId(null);if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active){if(e instanceof AuthApiError&&e.status===409){setPrerequisiteBlocked(true);setError("");}else setError(e instanceof Error?e.message:"Could not load this lesson.");}});return()=>{active=false;historyRequestId.current+=1;lessonActionRequestId.current+=1;};},[id,requestedExerciseId]);
  async function save(value:number){
   if(!id||busy)return;
   const requestId=lessonActionRequestId.current;
