@@ -542,8 +542,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,exercise_id,is_correct FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2",
    [ids.user,ids.lesson]
   );
-  expect(revisionRows.rows).toHaveLength(1);
-  expect(revisionRows.rows[0]).toMatchObject({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false});
+  expect(revisionRows.rows).toHaveLength(2);
+  expect(revisionRows.rows).toEqual(expect.arrayContaining([
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false}),
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"sample-dialogue-greeting-check",is_correct:true})
+  ]));
+  
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
