@@ -443,16 +443,24 @@ export default function GabrooScreen(){
   let gabrooSendStarted=false;
   setBusy(true);setError("");
   try{
-   if(isLessonTransfer&&currentLessonId&&currentActivitySessionId){
-    await submitLearningLessonSpeakingAttempt(currentLessonId,currentActivitySessionId,confirmed.text,messageRequest.requestId);
-    if(requestId!==conversationActionRequestId.current)return;
-    setSpeechNotice("Your reviewed speaking attempt is saved to this lesson. Gabroo is replying…");
-   }
    gabrooSendStarted=true;
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
-   setMessages(current=>[...current,...result.messages]);
+   setMessages(current=>{
+    const known=new Set(current.map(message=>message.id));
+    return [...current,...result.messages.filter(message=>!known.has(message.id))];
+   });
    updateConversationAfterReply(conversationId);
+   if(isLessonTransfer&&currentLessonId&&currentActivitySessionId&&messageRequest.voiceReceiptId){
+    try{
+     await submitLearningLessonSpeakingAttempt(currentLessonId,currentActivitySessionId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
+     if(requestId!==conversationActionRequestId.current)return;
+     setSpeechNotice("Your reviewed speaking attempt is verified and saved to this lesson.");
+    }catch(captureError){
+     setError(captureError instanceof Error?"Gabroo received your message, but its lesson speaking record still needs saving: "+captureError.message:"Gabroo received your message, but its lesson speaking record still needs saving. Tap Send again to retry safely.");
+     return;
+    }
+   }
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
     try{
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
