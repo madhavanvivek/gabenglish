@@ -32,4 +32,20 @@ describe("educator curriculum approval gate",()=>{
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
  });
+ it("rejects a lesson when speaking-completion evidence was lost during import",()=>{
+  const content=mapStageOneSeedItem(item);
+  delete (content.authoring as Record<string,unknown>).speaking_completion_evidence;
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:expect.stringContaining("speaking-completion evidence")});
+ });
+ it("rejects empty, duplicate and malformed speaking evidence tags",()=>{
+  const empty=mapStageOneSeedItem(item);
+  (empty.authoring as Record<string,unknown>).speaking_completion_evidence=[];
+  expect(validateCurriculumVersionForApproval(empty)).toMatchObject({ok:false});
+  const duplicate=mapStageOneSeedItem(item);
+  (duplicate.authoring as Record<string,unknown>).speaking_completion_evidence=["observable_speaking","observable_speaking"];
+  expect(validateCurriculumVersionForApproval(duplicate)).toMatchObject({ok:false});
+  const malformed=mapStageOneSeedItem(item);
+  (malformed.authoring as Record<string,unknown>).speaking_completion_evidence=["Reveal answer key"];
+  expect(validateCurriculumVersionForApproval(malformed)).toMatchObject({ok:false});
+ });
 });
