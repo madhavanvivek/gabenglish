@@ -1,5 +1,5 @@
 import {createHash,randomInt} from "node:crypto";
-import {chmod,lstat,mkdir,readdir,unlink,writeFile} from "node:fs/promises";
+import {chmod,lstat,mkdir,readdir,realpath,unlink,writeFile} from "node:fs/promises";
 import {dirname,isAbsolute,relative,resolve,sep} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createGoogleCloudTtsProvider} from "../google-cloud-tts-provider.js";
@@ -18,6 +18,24 @@ const DEFAULT_OUTPUT_DIRECTORY=resolve(REPOSITORY_ROOT,".local/gabroo-voice-audi
 function isWithin(parent:string,child:string):boolean{
  const rel=relative(parent,child);
  return rel===""||(!rel.startsWith(".."+sep)&&rel!==".."&&!isAbsolute(rel));
+}
+
+export async function assertGabrooAuditionOutputDirectoryRealPath(repositoryRoot:string,defaultOutputDirectory:string,outputDirectory:string):Promise<void>{
+ const repositoryPath=resolve(repositoryRoot);
+ const defaultPath=resolve(defaultOutputDirectory);
+ const outputPath=resolve(outputDirectory);
+ // Explicit external output directories are supported. For repository-local
+ // paths, also verify filesystem resolution: a symlinked .local parent must
+ // not redirect private voice samples outside the ignored repository folder.
+ if(!isWithin(repositoryPath,outputPath))return;
+ const [realRepository,realDefault,realOutput]=await Promise.all([
+  realpath(repositoryPath),
+  realpath(defaultPath),
+  realpath(outputPath)
+ ]);
+ if(!isWithin(realRepository,realDefault)||!isWithin(realDefault,realOutput)){
+  throw new Error("Audition output must resolve inside the real git-ignored .local/gabroo-voice-auditions directory; symbolic-link parents are not allowed.");
+ }
 }
 
 export function resolveGabrooAuditionOutputDirectory(configured?:string):string{
@@ -49,6 +67,7 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  await mkdir(outputDirectory,{recursive:true,mode:0o700});
  const outputDirectoryInfo=await lstat(outputDirectory);
  if(outputDirectoryInfo.isSymbolicLink()||!outputDirectoryInfo.isDirectory())throw new Error("Audition output path must be a real directory, not a symbolic link or file.");
+ await assertGabrooAuditionOutputDirectoryRealPath(REPOSITORY_ROOT,DEFAULT_OUTPUT_DIRECTORY,outputDirectory);
  await chmod(outputDirectory,0o700);
  // Never overwrite a previous blind packet or spend provider quota before
  // discovering that the destination already contains an earlier/partial run.
