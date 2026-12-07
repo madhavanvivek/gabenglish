@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
