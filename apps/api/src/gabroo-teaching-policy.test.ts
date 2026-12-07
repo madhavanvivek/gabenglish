@@ -513,7 +513,7 @@ describe("Gabroo teaching policy",()=>{
  });
  it("scaffolds a stuck speaking retry without supplying the learner’s answer",()=>{
   for(const learningDirection of ["ml_to_en","en_to_ml"] as const){
-   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:learningDirection==="ml_to_en"?"ml":"en",learningDirection,lessonTitles:["Everyday conversations"]});
+   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:learningDirection==="ml_to_en"?"ml":"en",learningDirection,lessonContext:[{title:"Everyday conversations"}]});
    const guidance=policy.responseGuidance.join(" ");
    expect(guidance).toContain("If the learner says they do not know, cannot retry, or repeats the same difficulty");
    expect(guidance).toContain("one short sentence frame with a single meaningful blank");
