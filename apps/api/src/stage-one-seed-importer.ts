@@ -18,6 +18,13 @@ export function planStageOneLessonVersion(
   versionNumber:Math.max(0,...existingVersions.map(version=>version.version_number))+1
  };
 }
+
+export function canRetireUnreviewedDraftVersion(version:{
+ status:string;
+ educator_review_status:string;
+}):boolean{
+ return version.status==="draft"&&["not_reviewed","pending"].includes(version.educator_review_status);
+}
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
 
@@ -71,7 +78,7 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Pr
   const plan=planStageOneLessonVersion(existingVersions.rows,content);
   if(!plan.unchanged){
    const latest=existingVersions.rows[0];
-   if(latest?.status==="draft"){
+   if(latest&&canRetireUnreviewedDraftVersion(latest)){
     await client.query("UPDATE lesson_versions SET status='retired' WHERE id=$1 AND status='draft'",[latest.id]);
    }
    const insertedVersion=await client.query<{id:string}>(
