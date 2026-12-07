@@ -519,6 +519,7 @@ export default function GabrooScreen(){
     await created.recording.stopAndUnloadAsync().catch(()=>undefined);
     const abandonedUri=created.recording.getURI();
     if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
    recordingRef.current=created.recording;
