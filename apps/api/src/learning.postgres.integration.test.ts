@@ -103,7 +103,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",stage_one_domain:"functional_vocabulary",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
     {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"},
-    {type:"listening",id:"sample-dialogue",title:"A short greeting",instruction:"Listen to the greeting.",turns:[{speaker:"A",target:"Hello.",support:"ഹലോ."},{speaker:"B",target:"Hi.",support:"ഹായ്."}],comprehension:[],speaking_prompt:"Greet someone new.",speaking_sentence_frame:"Hello, my name is Sam."}
+    {type:"listening",id:"sample-dialogue",title:"A short greeting",instruction:"Listen to the greeting.",turns:[{speaker:"A",target:"Hello.",support:"ഹലോ."},{speaker:"B",target:"Hi.",support:"ഹായ്."}],comprehension:[{id:"greeting-check",prompt:"What greeting does speaker B use?"}],speaking_prompt:"Greet someone new.",speaking_sentence_frame:"Hello, my name is Sam."},
+     {type:"exercise",id:"sample-dialogue-greeting-check",instruction:"Answer after listening",prompt:"What greeting does speaker B use?",response_type:"text",accepted_answers:["Hi"],correct_feedback:"You understood the greeting.",incorrect_feedback:"Listen again and try once more.",incorrect_feedback_category:"meaning"}
    ]
   };
   await pool.query(
@@ -418,6 +419,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
  it("enforces exercise order and persists completion against the exact published version",async()=>{
   await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
+  await pool.query("DELETE FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(lesson.statusCode).toBe(200);
@@ -471,6 +473,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(second.statusCode).toBe(200);
   expect(second.json().result.correct).toBe(true);
+
+  const bypassListening=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Hi"}
+  });
+  expect(bypassListening.statusCode).toBe(409);
+  expect(bypassListening.json().error.code).toBe("LISTENING_FIRST_REQUIRED");
+  const savedFirstListen=await app.inject({
+   method:"POST",url:lessonUrl+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}
+  });
+  expect(savedFirstListen.statusCode).toBe(200);
+  const listeningCheck=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Hi"}
+  });
+  expect(listeningCheck.statusCode).toBe(200);
+  expect(listeningCheck.json().result).toMatchObject({correct:true,feedback_category:"meaning"});
 
   const completion=await app.inject({
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
@@ -624,9 +641,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 AND user_id=$2 AND lesson_version_id=$3 ORDER BY exercise_id",
    [ids.lesson,ids.user,ids.version]
   );
-  expect(stored.rows).toHaveLength(4);
+  expect(stored.rows).toHaveLength(5);
   expect(stored.rows.every(row=>row.user_id===ids.user&&row.lesson_version_id===ids.version&&row.learning_direction==="ml_to_en")).toBe(true);
-  expect(stored.rows.filter(row=>row.is_correct)).toHaveLength(2);
+  expect(stored.rows.filter(row=>row.is_correct)).toHaveLength(3);
   expect(stored.rows.filter(row=>!row.is_correct)).toHaveLength(2);
   const currentVersionAttempts=await pool.query(
    "SELECT user_id,lesson_version_id FROM learner_exercise_attempts WHERE lesson_id=$1 AND lesson_version_id=$2 ORDER BY user_id",
