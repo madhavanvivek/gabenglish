@@ -697,7 +697,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const statusAfter=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
   expect(statusAfter.statusCode).toBe(200);
   expect(statusAfter.json()).toMatchObject({required:true,satisfied:true,attempt_count:1,review_status:"pending"});
-  expect(statusAfter.json()).not.toHaveProperty("review_feedback");
+  expect(statusAfter.json().review_feedback).toBeNull();
   const educator=await pool.query<{id:string}>(
    "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
    ["speaking-reviewer-"+ids.user+"@example.test"]
