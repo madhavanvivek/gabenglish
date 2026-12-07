@@ -481,11 +481,13 @@ export default function GabrooScreen(){
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
-   if(reason instanceof AuthApiError&&reason.status===410){
+   if(reason instanceof AuthApiError&&(reason.status===410||reason.status===428)){
     if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
     setDraft(confirmed.text);
     setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
-    setError("Your voice confirmation expired or was already used. Your reviewed text has been preserved; record and review a fresh spoken answer before sending.");
+    setError(reason.status===428
+     ?"This lesson requires a verified spoken attempt. Your reviewed text has been preserved; record and review a fresh spoken answer before sending."
+     :"Your voice confirmation expired or was already used. Your reviewed text has been preserved; record and review a fresh spoken answer before sending.");
    }else if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
   }}
