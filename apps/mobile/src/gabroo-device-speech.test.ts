@@ -12,10 +12,9 @@ describe("stopGabrooDeviceSpeech",()=>{
   await expect(stopGabrooDeviceSpeech(stop)).resolves.toBe(false);
   expect(stop).toHaveBeenCalledOnce();
  });
-});
-
  it("contains synchronous native stop failures",async()=>{
   const stop=vi.fn(():Promise<void>=>{throw new Error("native bridge unavailable");});
   await expect(stopGabrooDeviceSpeech(stop)).resolves.toBe(false);
   expect(stop).toHaveBeenCalledOnce();
  });
+});
