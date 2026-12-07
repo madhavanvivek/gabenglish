@@ -1,5 +1,5 @@
 import {createHash,randomInt} from "node:crypto";
-import {chmod,mkdir,readdir,writeFile} from "node:fs/promises";
+import {chmod,lstat,mkdir,readdir,writeFile} from "node:fs/promises";
 import {dirname,isAbsolute,relative,resolve,sep} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createGoogleCloudTtsProvider} from "../google-cloud-tts-provider.js";
@@ -47,6 +47,8 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  if(!options.apiKey.trim())throw new Error("A server-side Google Cloud TTS API key is required.");
  const outputDirectory=resolve(options.outputDirectory);
  await mkdir(outputDirectory,{recursive:true,mode:0o700});
+ const outputDirectoryInfo=await lstat(outputDirectory);
+ if(outputDirectoryInfo.isSymbolicLink()||!outputDirectoryInfo.isDirectory())throw new Error("Audition output path must be a real directory, not a symbolic link or file.");
  await chmod(outputDirectory,0o700);
  // Never overwrite a previous blind packet or spend provider quota before
  // discovering that the destination already contains an earlier/partial run.
