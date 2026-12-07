@@ -338,7 +338,66 @@
             "example": "I usually walk to work.",
             "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "morning-routine",
+          "title": "A morning routine",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Anu",
+              "target": "What time do you wake up?",
+              "support": "നീ എപ്പോഴാണ് ഉണരുന്നത്?"
+            },
+            {
+              "speaker": "Ravi",
+              "target": "I wake up at six.",
+              "support": "ഞാൻ ആറു മണിക്ക് ഉണരും."
+            },
+            {
+              "speaker": "Anu",
+              "target": "Do you have breakfast at home?",
+              "support": "നീ വീട്ടിൽ നിന്നാണോ പ്രഭാതഭക്ഷണം കഴിക്കുന്നത്?"
+            },
+            {
+              "speaker": "Ravi",
+              "target": "Yes. I have breakfast with my family.",
+              "support": "അതെ. ഞാൻ കുടുംബത്തോടൊപ്പം പ്രഭാതഭക്ഷണം കഴിക്കും."
+            },
+            {
+              "speaker": "Anu",
+              "target": "When do you leave for work?",
+              "support": "നീ എപ്പോഴാണ് ജോലിക്ക് പോകുന്നത്?"
+            },
+            {
+              "speaker": "Ravi",
+              "target": "I leave at eight.",
+              "support": "ഞാൻ എട്ട് മണിക്ക് ഇറങ്ങും."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "routine-wake",
+              "prompt": "What time does Ravi wake up?",
+              "accepted_meanings": [
+                "six",
+                "six o'clock",
+                "6 am"
+              ]
+            },
+            {
+              "id": "routine-leave",
+              "prompt": "When does Ravi leave for work?",
+              "accepted_meanings": [
+                "at eight",
+                "eight o'clock",
+                "8 am"
+              ]
+            }
+          ],
+          "speaking_prompt": "Tell Gabroo what time you wake up and when you leave home.",
+          "speaking_sentence_frame": "I wake up at ___. I leave home at ___."
+        }
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
@@ -1560,7 +1619,66 @@
             "example": "We have dinner together.",
             "example_ml": "ഞങ്ങൾ ഒരുമിച്ച് അത്താഴം കഴിക്കുന്നു."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "family-introduction",
+          "title": "Meeting a friend's family",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Maya",
+              "target": "This is my brother, Arun.",
+              "support": "ഇതാണ് എന്റെ സഹോദരൻ അരുൺ."
+            },
+            {
+              "speaker": "Sara",
+              "target": "Nice to meet you, Arun.",
+              "support": "അരുണിനെ കണ്ടതിൽ സന്തോഷം."
+            },
+            {
+              "speaker": "Arun",
+              "target": "Nice to meet you too.",
+              "support": "എനിക്കും നിങ്ങളെ കണ്ടതിൽ സന്തോഷം."
+            },
+            {
+              "speaker": "Sara",
+              "target": "Do you live together?",
+              "support": "നിങ്ങൾ ഒരുമിച്ചാണോ താമസിക്കുന്നത്?"
+            },
+            {
+              "speaker": "Maya",
+              "target": "Yes. We live with our parents.",
+              "support": "അതെ. ഞങ്ങൾ മാതാപിതാക്കളോടൊപ്പമാണ് താമസിക്കുന്നത്."
+            },
+            {
+              "speaker": "Sara",
+              "target": "That is lovely.",
+              "support": "അത് വളരെ നല്ലതാണ്."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "family-who",
+              "prompt": "Who is Arun?",
+              "accepted_meanings": [
+                "Maya's brother",
+                "her brother",
+                "brother"
+              ]
+            },
+            {
+              "id": "family-live",
+              "prompt": "Who does Maya live with?",
+              "accepted_meanings": [
+                "her parents",
+                "their parents",
+                "parents"
+              ]
+            }
+          ],
+          "speaking_prompt": "Introduce one person in your family and say who you live with.",
+          "speaking_sentence_frame": "This is my ___. I live with ___."
+        }
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -2657,7 +2775,71 @@
             "example": "There is heavy traffic today.",
             "example_ml": "ഇന്ന് വലിയ ഗതാഗതക്കുരുക്കുണ്ട്."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "bus-to-town",
+          "title": "Taking a bus to town",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Passenger",
+              "target": "Does this bus go to the town centre?",
+              "support": "ഈ ബസ് ടൗൺ സെന്ററിലേക്ക് പോകുമോ?"
+            },
+            {
+              "speaker": "Conductor",
+              "target": "Yes, it does.",
+              "support": "അതെ, പോകും."
+            },
+            {
+              "speaker": "Passenger",
+              "target": "How much is the ticket?",
+              "support": "ടിക്കറ്റിന് എത്രയാണ്?"
+            },
+            {
+              "speaker": "Conductor",
+              "target": "Thirty rupees.",
+              "support": "മുപ്പത് രൂപ."
+            },
+            {
+              "speaker": "Passenger",
+              "target": "How long does it take?",
+              "support": "എത്ര സമയം എടുക്കും?"
+            },
+            {
+              "speaker": "Conductor",
+              "target": "About twenty minutes.",
+              "support": "ഏകദേശം ഇരുപത് മിനിറ്റ്."
+            },
+            {
+              "speaker": "Passenger",
+              "target": "Thank you.",
+              "support": "നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "bus-fare",
+              "prompt": "How much is the ticket?",
+              "accepted_meanings": [
+                "thirty rupees",
+                "30 rupees",
+                "30"
+              ]
+            },
+            {
+              "id": "bus-time",
+              "prompt": "How long does the journey take?",
+              "accepted_meanings": [
+                "about twenty minutes",
+                "twenty minutes",
+                "20 minutes"
+              ]
+            }
+          ],
+          "speaking_prompt": "Ask Gabroo if a bus goes to your destination and how much the ticket costs.",
+          "speaking_sentence_frame": "Does this bus go to ___? How much is the ticket?"
+        }
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2805,7 +2987,65 @@
             "example": "My colleague helped me.",
             "example_ml": "എന്റെ സഹപ്രവർത്തകൻ എന്നെ സഹായിച്ചു."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "work-and-study-intro",
+          "title": "Talking about work and study",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Nikhil",
+              "target": "What do you do, Asha?",
+              "support": "ആശാ, നിങ്ങൾ എന്താണ് ചെയ്യുന്നത്?"
+            },
+            {
+              "speaker": "Asha",
+              "target": "I work as a nurse.",
+              "support": "ഞാൻ നഴ്സായി ജോലി ചെയ്യുന്നു."
+            },
+            {
+              "speaker": "Nikhil",
+              "target": "Where do you work?",
+              "support": "നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്?"
+            },
+            {
+              "speaker": "Asha",
+              "target": "I work at a hospital.",
+              "support": "ഞാൻ ഒരു ആശുപത്രിയിലാണ് ജോലി ചെയ്യുന്നത്."
+            },
+            {
+              "speaker": "Asha",
+              "target": "What about you?",
+              "support": "നിങ്ങളോ?"
+            },
+            {
+              "speaker": "Nikhil",
+              "target": "I study computer science.",
+              "support": "ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "work-role",
+              "prompt": "What is Asha's job?",
+              "accepted_meanings": [
+                "nurse",
+                "she is a nurse",
+                "a nurse"
+              ]
+            },
+            {
+              "id": "study-subject",
+              "prompt": "What does Nikhil study?",
+              "accepted_meanings": [
+                "computer science",
+                "he studies computer science"
+              ]
+            }
+          ],
+          "speaking_prompt": "Tell Gabroo whether you work or study. Add your role, workplace or subject.",
+          "speaking_sentence_frame": "I work as a ___. / I study ___."
+        }
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
