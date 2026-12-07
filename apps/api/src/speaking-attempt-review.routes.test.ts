@@ -22,7 +22,6 @@ function poolWithAdminRoles(roles:string[]){
   if(sql.includes("SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts"))return {rows:[{count:"1"}]};
   if(sql.includes("FROM learner_lesson_speaking_attempts a"))return {rows:[{
    attempt_id:"00000000-0000-4000-8000-000000000201",
-   user_id:"00000000-0000-4000-8000-000000000001",
    lesson_id:"00000000-0000-4000-8000-000000000301",
    lesson_version_id:"00000000-0000-4000-8000-000000000401",
    learning_direction:"ml_to_en",response_text:"My name is Sam.",
@@ -89,6 +88,9 @@ describe("educator speaking-attempt review access",()=>{
    }]
   });
   expect(response.json().items[0]).not.toHaveProperty("raw_audio");
+  expect(response.json().items[0]).not.toHaveProperty("user_id");
+  const queueQuery=fake.queries.find(sql=>sql.includes("SELECT a.id AS attempt_id")&&sql.includes("FROM learner_lesson_speaking_attempts a"));
+  expect(queueQuery?.split("FROM learner_lesson_speaking_attempts a")[0]).not.toContain("a.user_id");
   await app.close();
  });
 });
