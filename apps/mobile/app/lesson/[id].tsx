@@ -37,7 +37,7 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
    </View>
    {showTranscript?<><Text style={s.listeningTarget}>{turn.target}</Text>{turn.support?<View style={s.listeningSupportRow}><Text style={s.listeningSupport}>{turn.support}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to Malayalam support for turn "+(index+1)} onPress={()=>{void playLessonSpeech(Speech,turn.support!,{language:sourceSpeechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ മലയാളം</Text></Pressable></View>:null}</>:null}
   </View>)}
-  {block.comprehension.length>0?<View style={s.listeningQuestions}><Text style={s.listeningEyebrow}>CHECK YOUR UNDERSTANDING</Text>{block.comprehension.map((question,index)=><Text key={question.id} style={s.blockBody}>{index+1}. {question.prompt}</Text>)}</View>:null}
+  {block.comprehension.length>0?<View style={s.listeningQuestions}><Text style={s.listeningEyebrow}>CHECK YOUR UNDERSTANDING</Text><Text style={s.blockBody}>Answer the listening checks below in your own words. You can replay any turn before submitting.</Text></View>:null}
   {block.speaking_prompt?<View style={s.listeningQuestions}><Text style={s.listeningEyebrow}>SPEAK IN A NEW WAY</Text><Text style={s.blockBody}>{block.speaking_prompt}</Text>{block.speaking_sentence_frame?<Text style={s.listeningFrame}>{block.speaking_sentence_frame}</Text>:null}<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} style={s.saveWordText}>Practise your response with Gabroo →</Link></View>:null}
  </View>;
 }
