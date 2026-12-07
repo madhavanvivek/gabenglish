@@ -502,3 +502,12 @@ export async function getLearningExerciseAttempts(lessonId:string,exerciseId:str
 export async function submitLearningExerciseAttempt(lessonId:string,exerciseId:string,response:string){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/exercises/"+encodeURIComponent(exerciseId)+"/attempts","POST",{response}) as {lesson_id:string;exercise_id:string;result:{correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"}};
 }
+
+
+export type ListeningTranscriptResponse={lesson_id:string;lesson_version_id:string;activity_id:string;transcript:string};
+export async function getLearningListeningTranscript(lessonId:string,activityId:string){
+ return await authorized(
+  "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/listening/"+encodeURIComponent(activityId)+"/transcript",
+  "GET"
+ ) as ListeningTranscriptResponse;
+}
