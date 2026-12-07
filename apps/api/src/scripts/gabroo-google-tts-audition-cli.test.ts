@@ -1,4 +1,4 @@
-import {mkdtemp,readFile,readdir,rm,writeFile} from "node:fs/promises";
+import {mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {afterEach,describe,it,expect,vi} from "vitest";
@@ -13,6 +13,21 @@ describe("Gabroo Google TTS audition pack",()=>{
  it("keeps repository-local output inside the ignored audition directory",()=>{
   expect(resolveGabrooAuditionOutputDirectory()).toContain(".local/gabroo-voice-auditions");
   expect(()=>resolveGabrooAuditionOutputDirectory("artifacts/voice-samples")).toThrow(/git-ignored/i);
+ });
+ it("rejects a symbolic-link output directory before synthesis",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  const target=join(directory,"target");
+  const linked=join(directory,"linked");
+  await mkdir(target);
+  await symlink(target,linked,"dir");
+  const synthesize=vi.fn(async()=>new Uint8Array([1,2,3]));
+  await expect(createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:linked,
+   synthesize
+  })).rejects.toThrow(/real directory.*symbolic link/i);
+  expect(synthesize).not.toHaveBeenCalled();
+  await expect(readdir(target)).resolves.toEqual([]);
  });
  it("creates randomized paired plain-text and SSML blind variants for four voices",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
