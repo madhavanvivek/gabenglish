@@ -79,6 +79,7 @@ export default function GabrooScreen(){
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  const voiceCaptureRequestId=useRef(0);
+ const voicePermissionRequestId=useRef(0);
  const appIsActiveRef=useRef(true);
  const screenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
@@ -477,6 +478,7 @@ export default function GabrooScreen(){
  };
  const requestVoicePermission=async()=>{
   if(!voiceConsent||voicePermissionBusy)return;
+  const requestId=++voicePermissionRequestId.current;
   const focusGeneration=screenFocusGeneration.current;
   setVoicePermissionBusy(true);setSpeechNotice("");
   try{
@@ -487,7 +489,7 @@ export default function GabrooScreen(){
      :voiceSessionState,{type:"start",consentGranted:true});
    setVoiceSessionState(requesting);
    const permission=await Audio.requestPermissionsAsync();
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current)return;
+   if(requestId!==voicePermissionRequestId.current||!voiceConsent||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current)return;
    if(permission.granted){
     setVoiceSessionState(transitionGabrooVoiceSession(requesting,{type:"permission_granted"}));
     setVoicePermissionStatus("granted");
@@ -496,11 +498,11 @@ export default function GabrooScreen(){
     setVoicePermissionStatus("denied");
    }
   }catch(reason){
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+   if(requestId===voicePermissionRequestId.current&&voiceConsent&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
    }
-  }finally{if(focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
+  }finally{if(requestId===voicePermissionRequestId.current&&focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
@@ -612,6 +614,8 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
+  voicePermissionRequestId.current+=1;
+  setVoicePermissionBusy(false);
   // Revoking consent invalidates both native capture setup and transcription upload work.
   voiceCaptureRequestId.current+=1;
   transcriptionRequestId.current+=1;
