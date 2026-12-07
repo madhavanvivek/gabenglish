@@ -78,10 +78,10 @@ describe("Lesson speaking evidence API",()=>{
   const sessionId="423e4567-e89b-42d3-a456-426614174000";
   const payload={lesson_id:lessonId,attempt:{id:"623e4567-e89b-42d3-a456-426614174000",submitted_at:"2026-12-07T07:00:00.000Z"},evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"};
   vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(payload),{status:201,headers:{"content-type":"application/json"}}));
-  await expect(submitLearningLessonSpeakingAttempt(lessonId,sessionId,"My name is Sam.",requestId)).resolves.toEqual(payload);
+  await expect(submitLearningLessonSpeakingAttempt(lessonId,sessionId,"My name is Sam.",requestId,"723e4567-e89b-42d3-a456-426614174000")).resolves.toEqual(payload);
   const [url,init]=vi.mocked(fetch).mock.calls[0] as unknown as [string,RequestInit];
   expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/speaking-attempts");
-  expect(JSON.parse(String(init.body))).toEqual({response:"My name is Sam.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:requestId});
+  expect(JSON.parse(String(init.body))).toEqual({response:"My name is Sam.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:requestId,voice_receipt_id:"723e4567-e89b-42d3-a456-426614174000"});
  });
 });
 

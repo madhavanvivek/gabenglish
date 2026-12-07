@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
@@ -665,27 +665,50 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed",client_attempt_id:randomUUID()}
   });
   expect(invalidMode.statusCode).toBe(400);
+  const transcript="My name is Sam. I live in Kozhikode.";
+  const unverified=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:transcript,activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:randomUUID(),voice_receipt_id:randomUUID()}
+  });
+  expect(unverified.statusCode).toBe(409);
+  expect(unverified.json().error.code).toBe("SPEAKING_VOICE_PROVENANCE_REQUIRED");
+  const conversation=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations",headers,
+   payload:{mode:"topic_practice",current_lesson_id:ids.lesson}
+  });
+  expect(conversation.statusCode).toBe(201);
+  const conversationId=conversation.json().conversation.id as string;
+  const voiceReceiptId=randomUUID();
+  await pool.query(
+   "INSERT INTO gabroo_voice_recognition_receipts(id,user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,$4,'en')",
+   [voiceReceiptId,ids.user,conversationId,createHash("sha256").update("My name is Sam.").digest("hex")]
+  );
+  const sent=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
+   payload:{message:transcript,request_id:randomUUID(),voice_receipt_id:voiceReceiptId}
+  });
+  expect(sent.statusCode).toBe(200);
   const attemptId=randomUUID();
   const saved=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
+   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId,voice_receipt_id:voiceReceiptId}
   });
   expect(saved.statusCode).toBe(201);
   expect(saved.json()).toMatchObject({
    lesson_id:ids.lesson,evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"
   });
-  const stored=await pool.query<{response_text:string;response_mode:string;evidence_tags:string[];user_id:string;lesson_version_id:string}>(
-   "SELECT response_text,response_mode,evidence_tags,user_id,lesson_version_id FROM learner_lesson_speaking_attempts WHERE id=$1",
+  const stored=await pool.query<{response_text:string;response_mode:string;evidence_tags:string[];user_id:string;lesson_version_id:string;voice_receipt_id:string}>(
+   "SELECT response_text,response_mode,evidence_tags,user_id,lesson_version_id,voice_receipt_id FROM learner_lesson_speaking_attempts WHERE id=$1",
    [saved.json().attempt.id]
   );
   expect(stored.rows[0]).toMatchObject({
    response_text:"My name is Sam. I live in Kozhikode.",response_mode:"confirmed_transcript",
-   evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
+   evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version,voice_receipt_id:voiceReceiptId
   });
   expect(saved.json()).not.toHaveProperty("evidence.tags");
   const retry=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
+   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId,voice_receipt_id:voiceReceiptId}
   });
   expect(retry.statusCode).toBe(200);
   expect(retry.json().attempt.id).toBe(saved.json().attempt.id);
@@ -693,14 +716,20 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(count.rows[0]?.count).toBe(1);
   const conflictingRetry=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"A different transcript.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
+   payload:{response:"A different transcript.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId,voice_receipt_id:voiceReceiptId}
   });
   expect(conflictingRetry.statusCode).toBe(409);
   expect(conflictingRetry.json().error.code).toBe("SPEAKING_ATTEMPT_IDEMPOTENCY_CONFLICT");
+  const reusedReceipt=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:randomUUID(),voice_receipt_id:voiceReceiptId}
+  });
+  expect(reusedReceipt.statusCode).toBe(409);
+  expect(reusedReceipt.json().error.code).toBe("SPEAKING_VOICE_RECEIPT_ALREADY_USED");
 
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",client_attempt_id:randomUUID()}
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",client_attempt_id:randomUUID(),voice_receipt_id:randomUUID()}
   });
   expect(foreignSession.statusCode).toBe(409);
   expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");

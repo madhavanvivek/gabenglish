@@ -491,9 +491,9 @@ export async function startLearningLessonSession(lessonId:string){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/sessions","POST",{}) as LearningLessonSession;
 }
 export type LearningLessonSpeakingAttempt={lesson_id:string;attempt:{id:string;submitted_at:string};evidence:{status:"captured";review_status:"pending"};progression_decision:"not_made"};
-export async function submitLearningLessonSpeakingAttempt(lessonId:string,activitySessionId:string,response:string,clientAttemptId:string){
+export async function submitLearningLessonSpeakingAttempt(lessonId:string,activitySessionId:string,response:string,clientAttemptId:string,voiceReceiptId:string){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/speaking-attempts","POST",{
-  response,activity_session_id:activitySessionId,response_mode:"confirmed_transcript",client_attempt_id:clientAttemptId
+  response,activity_session_id:activitySessionId,response_mode:"confirmed_transcript",client_attempt_id:clientAttemptId,voice_receipt_id:voiceReceiptId
  }) as LearningLessonSpeakingAttempt;
 }
 export async function saveLearningLessonProgress(id:string,progress_percent:number){
