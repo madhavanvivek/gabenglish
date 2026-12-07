@@ -97,12 +97,14 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
   reviewerManifest.variants.push({blind_code:blindCode,samples});
   privateMapping.push({blind_code:blindCode,provider:"Google Cloud Text-to-Speech",voice_id:candidate.voice,model_family:candidate.family,input_mode:inputMode});
   }
- await writeFile(resolve(outputDirectory,"reviewer-manifest.json"),JSON.stringify(reviewerManifest,null,2)+"\n",{mode:0o600,flag:"wx"});
+ // Publish the private mapping first. The reviewer manifest is the public
+ // completion marker and must never advertise a packet without its mapping.
  await writeFile(resolve(outputDirectory,"mapping.private.json"),JSON.stringify({
   warning:"RESTRICTED: do not share this file with blind reviewers.",
   generated_at:reviewerManifest.generated_at,
   variants:privateMapping
  },null,2)+"\n",{mode:0o600,flag:"wx"});
+ await writeFile(resolve(outputDirectory,"reviewer-manifest.json"),JSON.stringify(reviewerManifest,null,2)+"\n",{mode:0o600,flag:"wx"});
  return {outputDirectory,variantCount:tasks.length,sampleCount};
 }
 
