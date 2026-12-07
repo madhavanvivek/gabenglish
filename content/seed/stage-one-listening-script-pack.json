@@ -105,7 +105,7 @@
     },
     {
       "id": "ml-en.stage1.listen.directions",
-      "lesson_id": "ml-en.stage1.directions-and-places",
+      "lesson_id": "ml-en.stage1.asking-directions",
       "title": "Finding the bus station",
       "purpose": "Follow a short direction and identify a landmark.",
       "audio_status": "script_only",
@@ -275,7 +275,7 @@
     },
     {
       "id": "ml-en.stage1.listen.appointment",
-      "lesson_id": "ml-en.stage1.appointments-and-times",
+      "lesson_id": "ml-en.stage1.make-appointments",
       "title": "Changing an appointment",
       "purpose": "Understand a proposed time and confirm the new appointment.",
       "audio_status": "script_only",
