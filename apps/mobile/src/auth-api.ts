@@ -491,8 +491,8 @@ export async function saveLearningLessonProgress(id:string,progress_percent:numb
 export async function getLearningListeningProgress(id:string){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/listening-progress","GET") as {lesson_id:string;lesson_version_id:string;completed_block_ids:string[]};
 }
-export async function completeLearningFirstListen(id:string,listening_block_id:string){
- return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/listening-progress","POST",{listening_block_id,stage:"first_listen_completed"}) as {lesson_id:string;lesson_version_id:string;listening_block_id:string;stage:"first_listen_completed";completed_at:string};
+export async function completeLearningFirstListen(id:string,listening_block_id:string,lesson_version_id:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/listening-progress","POST",{listening_block_id,lesson_version_id,stage:"first_listen_completed"}) as {lesson_id:string;lesson_version_id:string;listening_block_id:string;stage:"first_listen_completed";completed_at:string};
 }
 
 
