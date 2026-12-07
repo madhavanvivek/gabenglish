@@ -33,7 +33,8 @@ const seedItemSchema=z.object({
   guided_practice:z.array(seedExerciseSchema).min(1),
   speaking_prompt:z.string().min(1),
   speaking_sentence_frame:z.string().min(1),
-  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
+  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)}),
+  listening_activity:z.object({id:z.string().regex(/^[a-z0-9_-]{1,64}$/i),title:z.string().min(1),instruction:z.string().min(1),turns:z.array(z.object({speaker:z.string().min(1),target:z.string().min(1),support:z.string().optional()})).min(2).max(30),comprehension:z.array(z.object({id:z.string().min(1),prompt:z.string().min(1),accepted_meanings:z.array(z.string().min(1)).min(1)})).max(8),speaking_prompt:z.string().min(1),speaking_sentence_frame:z.string().min(1)}).optional()
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
  status:z.literal("draft")
@@ -58,6 +59,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"മലയാളത്തിൽ മനസ്സിലാക്കാം",body:item.body.explanation_ml},
   {type:"text" as const,heading:"Learning note",body:item.body.explanation_en},
   {type:"examples" as const,items:examples},
+  ...(item.body.listening_activity?[{type:"listening" as const,id:item.body.listening_activity.id,title:item.body.listening_activity.title,instruction:item.body.listening_activity.instruction,turns:item.body.listening_activity.turns.map(turn=>({speaker:turn.speaker,target:turn.target,...(turn.support?{support:turn.support}:{})})),comprehension:item.body.listening_activity.comprehension.map(question=>({id:question.id,prompt:question.prompt})),speaking_prompt:item.body.listening_activity.speaking_prompt,speaking_sentence_frame:item.body.listening_activity.speaking_sentence_frame}]:[]),
   {type:"vocabulary" as const,items:item.body.vocabulary.map(entry=>({term:entry.en,meaning:entry.ml,example:entry.example,example_translation:entry.example_ml}))},
   ...item.body.guided_practice.map((exercise,index)=>({
    type:"exercise" as const,
