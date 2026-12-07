@@ -1,5 +1,5 @@
 import {createHash,randomInt} from "node:crypto";
-import {chmod,lstat,mkdir,readdir,writeFile} from "node:fs/promises";
+import {chmod,lstat,mkdir,readdir,unlink,writeFile} from "node:fs/promises";
 import {dirname,isAbsolute,relative,resolve,sep} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createGoogleCloudTtsProvider} from "../google-cloud-tts-provider.js";
@@ -54,6 +54,11 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  // discovering that the destination already contains an earlier/partial run.
  const existingEntries=await readdir(outputDirectory);
  if(existingEntries.length>0)throw new Error("Audition output directory is not empty. Choose a fresh directory so earlier samples and reviewer mappings remain unchanged.");
+ // Serialize concurrent runs targeting the same fresh directory. The lock is
+ // created exclusively, before any provider request, and released on every exit.
+ const lockPath=resolve(outputDirectory,".gabroo-audition.lock");
+ await writeFile(lockPath,String(process.pid)+"\\n",{mode:0o600,flag:"wx"});
+ try{
  const synthesize=options.synthesize??(async(voice,text,inputMode)=>{
   const provider=createGoogleCloudTtsProvider({
    GABROO_GOOGLE_TTS_API_KEY:options.apiKey,
@@ -108,6 +113,9 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  },null,2)+"\n",{mode:0o600,flag:"wx"});
  await writeFile(resolve(outputDirectory,"reviewer-manifest.json"),JSON.stringify(reviewerManifest,null,2)+"\n",{mode:0o600,flag:"wx"});
  return {outputDirectory,variantCount:tasks.length,sampleCount};
+ }finally{
+  await unlink(lockPath).catch(()=>undefined);
+ }
 }
 
 async function main():Promise<void>{
