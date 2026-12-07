@@ -718,6 +718,25 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const locked=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(locked.statusCode).toBe(403);
   expect(locked.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+
+  // An unrelated exercise attempt in this version must not unlock the transcript.
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','unrelated-exercise','hello',true,'Correct.')",
+   [ids.user,ids.course,ids.lesson,ids.version2]
+  );
+  const unrelatedAttempt=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(unrelatedAttempt.statusCode).toBe(403);
+  expect(unrelatedAttempt.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+
+  // A matching exercise ID from an older lesson version must not unlock the current version.
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','listen-platform','b',true,'Correct.')",
+   [ids.user,ids.course,ids.lesson,ids.version]
+  );
+  const staleVersionAttempt=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(staleVersionAttempt.statusCode).toBe(403);
+  expect(staleVersionAttempt.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+
   const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"b"}});
   expect(submitted.statusCode).toBe(200);
   expect(submitted.json().result.correct).toBe(true);
