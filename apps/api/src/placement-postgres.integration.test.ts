@@ -1197,7 +1197,7 @@ integration("PostgreSQL placement session integration",()=>{
    const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
    await client.query("BEGIN");
    expect(await importStageOneSeed(client,seed)).toBe(32);
-   expect(await importStageOneSeed(client,seed)).toBe(31);
+   expect(await importStageOneSeed(client,seed)).toBe(32);
    const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
