@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech,type LessonSpeechAdapter} from "./lesson-speech.js";
+import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech,playLessonSpeechToCompletion,type LessonSpeechAdapter} from "./lesson-speech.js";
 
 describe("getLessonSpeechLocales",()=>{
  it("uses Malayalam support and Indian English targets for Malayalam-to-English lessons",()=>{
@@ -90,9 +90,8 @@ describe("playLessonSpeechToCompletion",()=>{
    stop:vi.fn(async()=>{}),
    speak:vi.fn((_text,options)=>{finish=options.onDone!;})
   };
-  const playback=import("./lesson-speech.js").then(({playLessonSpeechToCompletion})=>playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1}));
-  await Promise.resolve();
-  await Promise.resolve();
+  const playback=playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1});
+  await vi.waitFor(()=>expect(adapter.speak).toHaveBeenCalledOnce());
   let settled=false;
   void playback.then(()=>{settled=true;});
   await Promise.resolve();
@@ -107,10 +106,8 @@ describe("playLessonSpeechToCompletion",()=>{
    stop:vi.fn(async()=>{}),
    speak:vi.fn((_text,options)=>{stopPlayback=options.onStopped!;})
   };
-  const {playLessonSpeechToCompletion}=await import("./lesson-speech.js");
   const playback=playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1});
-  await Promise.resolve();
-  await Promise.resolve();
+  await vi.waitFor(()=>expect(adapter.speak).toHaveBeenCalledOnce());
   stopPlayback();
   await expect(playback).resolves.toBe(false);
  });
