@@ -102,6 +102,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    authoring:{speaking_completion_evidence:["clear_introduction","relevant_detail"]},
    blocks:[
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
+    {type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."},
     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",stage_one_domain:"functional_vocabulary",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
     {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"}
    ]
