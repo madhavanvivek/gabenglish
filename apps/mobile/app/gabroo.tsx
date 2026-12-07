@@ -569,6 +569,7 @@ export default function GabrooScreen(){
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
     const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
+    const transcriptionWasActive=transcriptionUploadActive||!!transcriptionRecordingRef.current||!!transcriptionUriRef.current;
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
@@ -576,8 +577,8 @@ export default function GabrooScreen(){
     else if(!transcriptionUploadActive&&transcriptionUriRef.current){
      const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
      void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-     setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
     }
+    if(transcriptionWasActive)setSpeechNotice("Voice transcription was interrupted when the app went into the background. The temporary audio was discarded or the upload was cancelled; please record again when you return.");
    }
   });
   return ()=>subscription.remove();
