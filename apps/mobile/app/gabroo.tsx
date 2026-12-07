@@ -72,7 +72,7 @@ export default function GabrooScreen(){
  const [speakingEvidenceSaved,setSpeakingEvidenceSaved]=useState(false);
  const [speakingEvidenceSaving,setSpeakingEvidenceSaving]=useState(false);
  const [gabrooMessageSentForTranscript,setGabrooMessageSentForTranscript]=useState(false);
- useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);},[active?.id]);
+ useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setLessonSpeakingSessionId(null);setSpeakingEvidenceSaved(false);setGabrooMessageSentForTranscript(false);},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
