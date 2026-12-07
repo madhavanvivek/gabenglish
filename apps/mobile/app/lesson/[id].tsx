@@ -17,6 +17,7 @@ type LessonListeningBlock=Extract<LearnerLessonContent["blocks"][number],{type:"
 function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLanguage,firstListenDone,onFinishFirstListen,comprehensionComplete}:{lessonId:string;block:LessonListeningBlock;speechRate:number;speechLanguage:string;sourceSpeechLanguage:string;firstListenDone:boolean;onFinishFirstListen:()=>Promise<void>;comprehensionComplete:boolean}){
  const [showTranscript,setShowTranscript]=useState(false);
  const [firstListenStarted,setFirstListenStarted]=useState(false);
+ const [savingFirstListen,setSavingFirstListen]=useState(false);
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{block.title}</Text>
   <Text style={s.detail}>{block.instruction}</Text>
@@ -29,7 +30,7 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
     <Text style={s.saveWordText}>{showTranscript?"Hide transcript":firstListenDone?"Reveal transcript":"Finish listening to unlock transcript"}</Text>
    </Pressable>
   </View>
-  {!firstListenDone?<Pressable accessibilityRole="button" disabled={!firstListenStarted} onPress={onFinishFirstListen} style={s.saveWord}><Text style={s.saveWordText}>{firstListenStarted?"I've finished my first listen →":"Play the full dialogue to begin"}</Text></Pressable>:null}
+  {!firstListenDone?<Pressable accessibilityRole="button" disabled={!firstListenStarted||savingFirstListen} onPress={()=>{setSavingFirstListen(true);void onFinishFirstListen().finally(()=>setSavingFirstListen(false));}} style={s.saveWord}><Text style={s.saveWordText}>{savingFirstListen?"Saving your listening progress…":firstListenStarted?"I've finished my first listen →":"Play the full dialogue to begin"}</Text></Pressable>:null}
   {block.turns.map((turn,index)=><View key={block.id+"-"+index} style={s.listeningTurn}>
    <View style={s.listeningTurnHeader}>
     <Text style={s.listeningTurnLabel}>{showTranscript?turn.speaker:"Turn "+(index+1)}</Text>
@@ -50,7 +51,7 @@ function LessonBlocks({lessonId,content,firstListenCompletedBlockIds,onCompleteF
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
    const linkedListening=block.type==="exercise"?listeningBlocks.find(listening=>block.id.startsWith(listening.id+"-")):undefined;
-   if(linkedListening&&!listeningFirstListenDone[linkedListening.id]&&block.type==="exercise"&&!completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
+   if(linkedListening&&!listeningFirstListenDone.has(linkedListening.id)&&block.type==="exercise"&&!completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
     if(block.id!==(reviewingExerciseId??activeExerciseId))return null;
     return <View key={"listening-gate-"+linkedListening.id+"-"+index} style={s.contentBlock}><Text style={s.blockHeading}>Listen before answering</Text><Text style={s.detail}>Complete the first listen above before attempting this comprehension check.</Text></View>;
    }
@@ -76,7 +77,7 @@ function LessonBlocks({lessonId,content,firstListenCompletedBlockIds,onCompleteF
    }
    if(block.type==="exercise"&&block.id!==(reviewingExerciseId??activeExerciseId))return null;
    return <View key={"block-"+index} style={s.contentBlock}>
-   {block.type==="listening"?<ListeningBlock lessonId={lessonId} block={block} speechRate={speechRate} speechLanguage={speechLanguage} sourceSpeechLanguage={sourceSpeechLanguage} firstListenDone={!!listeningFirstListenDone[block.id]} onFinishFirstListen={()=>onCompleteFirstListen(block.id)} comprehensionComplete={content.blocks.filter((candidate):candidate is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>candidate.type==="exercise"&&candidate.id.startsWith(block.id+"-")).every(candidate=>completedExerciseIds.includes(candidate.id))}/>:null}
+   {block.type==="listening"?<ListeningBlock lessonId={lessonId} block={block} speechRate={speechRate} speechLanguage={speechLanguage} sourceSpeechLanguage={sourceSpeechLanguage} firstListenDone={listeningFirstListenDone.has(block.id)} onFinishFirstListen={()=>onCompleteFirstListen(block.id)} comprehensionComplete={content.blocks.filter((candidate):candidate is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>candidate.type==="exercise"&&candidate.id.startsWith(block.id+"-")).every(candidate=>completedExerciseIds.includes(candidate.id))}/>:null}
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text>{block.heading==="Speak with Gabroo"?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link>:null}</>:null}
    {block.type==="vocabulary"?(
     <>
