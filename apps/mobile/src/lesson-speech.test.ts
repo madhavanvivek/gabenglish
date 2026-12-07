@@ -111,4 +111,29 @@ describe("playLessonSpeechToCompletion",()=>{
   stopPlayback();
   await expect(playback).resolves.toBe(false);
  });
+
+ it("does not count a platform speech error as a completed first listen",async()=>{
+  let fail!:()=>void;
+  const adapter:LessonSpeechAdapter={
+   stop:vi.fn(async()=>{}),
+   speak:vi.fn((_text,options)=>{fail=()=>options.onError?.(new Error("TTS failed"));})
+  };
+  const playback=playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1});
+  await vi.waitFor(()=>expect(adapter.speak).toHaveBeenCalledOnce());
+  fail();
+  await expect(playback).resolves.toBe(false);
+ });
+
+ it("cancels active playback when the learner leaves the lesson",async()=>{
+  const adapter:LessonSpeechAdapter={
+   stop:vi.fn(async()=>{}),
+   speak:vi.fn()
+  };
+  const playback=playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1});
+  await vi.waitFor(()=>expect(adapter.speak).toHaveBeenCalledOnce());
+  await cancelLessonSpeech(adapter);
+  await expect(playback).resolves.toBe(false);
+  expect(adapter.stop).toHaveBeenCalledTimes(2);
+ });
+
 });
