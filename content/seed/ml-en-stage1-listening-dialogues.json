@@ -354,6 +354,340 @@
         "Would Friday be possible?"
       ],
       "common_difficulty": "Teach “Could you repeat that?” as a useful clarification request, not as a sign of failure."
+    },
+    {
+      "id": "morning-routine",
+      "title": "A morning routine",
+      "level": "beginner",
+      "progression": "supported_response",
+      "learning_objectives": [
+        "Recognise simple present verbs for daily routines",
+        "Understand a short exchange about morning habits"
+      ],
+      "turns": [
+        {
+          "speaker": "Anu",
+          "en": "What time do you wake up?",
+          "ml": "നീ എപ്പോഴാണ് ഉണരുന്നത്?"
+        },
+        {
+          "speaker": "Ravi",
+          "en": "I wake up at six.",
+          "ml": "ഞാൻ ആറു മണിക്ക് ഉണരും."
+        },
+        {
+          "speaker": "Anu",
+          "en": "Do you have breakfast at home?",
+          "ml": "നീ വീട്ടിൽ നിന്നാണോ പ്രഭാതഭക്ഷണം കഴിക്കുന്നത്?"
+        },
+        {
+          "speaker": "Ravi",
+          "en": "Yes. I have breakfast with my family.",
+          "ml": "അതെ. ഞാൻ കുടുംബത്തോടൊപ്പം പ്രഭാതഭക്ഷണം കഴിക്കും."
+        },
+        {
+          "speaker": "Anu",
+          "en": "When do you leave for work?",
+          "ml": "നീ എപ്പോഴാണ് ജോലിക്ക് പോകുന്നത്?"
+        },
+        {
+          "speaker": "Ravi",
+          "en": "I leave at eight.",
+          "ml": "ഞാൻ എട്ട് മണിക്ക് ഇറങ്ങും."
+        }
+      ],
+      "listen_for": [
+        "What time do you wake up?",
+        "I wake up at ...",
+        "I leave at ..."
+      ],
+      "comprehension": [
+        {
+          "id": "routine-wake",
+          "prompt_en": "What time does Ravi wake up?",
+          "prompt_ml": "രവി എത്ര മണിക്കാണ് ഉണരുന്നത്?",
+          "accepted_meanings": [
+            "six",
+            "six o'clock",
+            "6 am"
+          ]
+        },
+        {
+          "id": "routine-leave",
+          "prompt_en": "When does Ravi leave for work?",
+          "prompt_ml": "രവി എപ്പോഴാണ് ജോലിക്ക് ഇറങ്ങുന്നത്?",
+          "accepted_meanings": [
+            "at eight",
+            "eight o'clock",
+            "8 am"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Tell Gabroo what time you wake up and when you leave home.",
+        "prompt_ml": "നിങ്ങൾ എപ്പോഴാണ് ഉണരുന്നതെന്നും എപ്പോഴാണ് വീട്ടിൽ നിന്ന് ഇറങ്ങുന്നതെന്നും ഗബ്രൂവിനോട് പറയൂ.",
+        "sentence_frame": "I wake up at ___. I leave home at ___.",
+        "model_responses": [
+          "I wake up at seven. I leave home at nine."
+        ]
+      },
+      "alternatives": [
+        "I get up at six.",
+        "I leave home at eight in the morning."
+      ],
+      "common_difficulty": "Use the simple present for a regular routine: I wake up, I have breakfast, I leave."
+    },
+    {
+      "id": "family-introduction",
+      "title": "Meeting a friend's family",
+      "level": "beginner",
+      "progression": "supported_response",
+      "learning_objectives": [
+        "Understand simple family introductions",
+        "Recognise family words and a short description"
+      ],
+      "turns": [
+        {
+          "speaker": "Maya",
+          "en": "This is my brother, Arun.",
+          "ml": "ഇതാണ് എന്റെ സഹോദരൻ അരുൺ."
+        },
+        {
+          "speaker": "Sara",
+          "en": "Nice to meet you, Arun.",
+          "ml": "അരുണിനെ കണ്ടതിൽ സന്തോഷം."
+        },
+        {
+          "speaker": "Arun",
+          "en": "Nice to meet you too.",
+          "ml": "എനിക്കും നിങ്ങളെ കണ്ടതിൽ സന്തോഷം."
+        },
+        {
+          "speaker": "Sara",
+          "en": "Do you live together?",
+          "ml": "നിങ്ങൾ ഒരുമിച്ചാണോ താമസിക്കുന്നത്?"
+        },
+        {
+          "speaker": "Maya",
+          "en": "Yes. We live with our parents.",
+          "ml": "അതെ. ഞങ്ങൾ മാതാപിതാക്കളോടൊപ്പമാണ് താമസിക്കുന്നത്."
+        },
+        {
+          "speaker": "Sara",
+          "en": "That is lovely.",
+          "ml": "അത് വളരെ നല്ലതാണ്."
+        }
+      ],
+      "listen_for": [
+        "This is my brother",
+        "Nice to meet you",
+        "We live with our parents"
+      ],
+      "comprehension": [
+        {
+          "id": "family-who",
+          "prompt_en": "Who is Arun?",
+          "prompt_ml": "അരുൺ ആരാണ്?",
+          "accepted_meanings": [
+            "Maya's brother",
+            "her brother",
+            "brother"
+          ]
+        },
+        {
+          "id": "family-live",
+          "prompt_en": "Who does Maya live with?",
+          "prompt_ml": "മായ ആരോടൊപ്പമാണ് താമസിക്കുന്നത്?",
+          "accepted_meanings": [
+            "her parents",
+            "their parents",
+            "parents"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Introduce one person in your family and say who you live with.",
+        "prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തുകയും ആരോടൊപ്പമാണ് താമസിക്കുന്നതെന്ന് പറയുകയും ചെയ്യൂ.",
+        "sentence_frame": "This is my ___. I live with ___.",
+        "model_responses": [
+          "This is my sister. I live with my parents."
+        ]
+      },
+      "alternatives": [
+        "I live with my mother and father.",
+        "This is my older brother."
+      ],
+      "common_difficulty": "Use my before a family relationship when introducing someone: my brother, my sister, my parents."
+    },
+    {
+      "id": "bus-to-town",
+      "title": "Taking a bus to town",
+      "level": "beginner",
+      "progression": "supported_response",
+      "learning_objectives": [
+        "Understand a simple bus-stop exchange",
+        "Recognise questions about destination, ticket and travel time"
+      ],
+      "turns": [
+        {
+          "speaker": "Passenger",
+          "en": "Does this bus go to the town centre?",
+          "ml": "ഈ ബസ് ടൗൺ സെന്ററിലേക്ക് പോകുമോ?"
+        },
+        {
+          "speaker": "Conductor",
+          "en": "Yes, it does.",
+          "ml": "അതെ, പോകും."
+        },
+        {
+          "speaker": "Passenger",
+          "en": "How much is the ticket?",
+          "ml": "ടിക്കറ്റിന് എത്രയാണ്?"
+        },
+        {
+          "speaker": "Conductor",
+          "en": "Thirty rupees.",
+          "ml": "മുപ്പത് രൂപ."
+        },
+        {
+          "speaker": "Passenger",
+          "en": "How long does it take?",
+          "ml": "എത്ര സമയം എടുക്കും?"
+        },
+        {
+          "speaker": "Conductor",
+          "en": "About twenty minutes.",
+          "ml": "ഏകദേശം ഇരുപത് മിനിറ്റ്."
+        },
+        {
+          "speaker": "Passenger",
+          "en": "Thank you.",
+          "ml": "നന്ദി."
+        }
+      ],
+      "listen_for": [
+        "Does this bus go to ...?",
+        "How much is the ticket?",
+        "How long does it take?"
+      ],
+      "comprehension": [
+        {
+          "id": "bus-fare",
+          "prompt_en": "How much is the ticket?",
+          "prompt_ml": "ടിക്കറ്റിന് എത്രയാണ്?",
+          "accepted_meanings": [
+            "thirty rupees",
+            "30 rupees",
+            "30"
+          ]
+        },
+        {
+          "id": "bus-time",
+          "prompt_en": "How long does the journey take?",
+          "prompt_ml": "യാത്രയ്ക്ക് എത്ര സമയം എടുക്കും?",
+          "accepted_meanings": [
+            "about twenty minutes",
+            "twenty minutes",
+            "20 minutes"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Ask Gabroo if a bus goes to your destination and how much the ticket costs.",
+        "prompt_ml": "ഒരു ബസ് നിങ്ങളുടെ ലക്ഷ്യസ്ഥാനത്തേക്ക് പോകുമോ എന്നും ടിക്കറ്റിന് എത്രയാണ് എന്നും ഗബ്രൂവിനോട് ചോദിക്കൂ.",
+        "sentence_frame": "Does this bus go to ___? How much is the ticket?",
+        "model_responses": [
+          "Does this bus go to the railway station? How much is the ticket?"
+        ]
+      },
+      "alternatives": [
+        "Is this the bus for the town centre?",
+        "How much does a ticket cost?"
+      ],
+      "common_difficulty": "Use Does this bus go...? for a yes-or-no question. Keep does before the subject."
+    },
+    {
+      "id": "work-and-study-intro",
+      "title": "Talking about work and study",
+      "level": "beginner",
+      "progression": "supported_response",
+      "learning_objectives": [
+        "Understand a short exchange about jobs and studies",
+        "Recognise work as, work at and study"
+      ],
+      "turns": [
+        {
+          "speaker": "Nikhil",
+          "en": "What do you do, Asha?",
+          "ml": "ആശാ, നിങ്ങൾ എന്താണ് ചെയ്യുന്നത്?"
+        },
+        {
+          "speaker": "Asha",
+          "en": "I work as a nurse.",
+          "ml": "ഞാൻ നഴ്സായി ജോലി ചെയ്യുന്നു."
+        },
+        {
+          "speaker": "Nikhil",
+          "en": "Where do you work?",
+          "ml": "നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്?"
+        },
+        {
+          "speaker": "Asha",
+          "en": "I work at a hospital.",
+          "ml": "ഞാൻ ഒരു ആശുപത്രിയിലാണ് ജോലി ചെയ്യുന്നത്."
+        },
+        {
+          "speaker": "Asha",
+          "en": "What about you?",
+          "ml": "നിങ്ങളോ?"
+        },
+        {
+          "speaker": "Nikhil",
+          "en": "I study computer science.",
+          "ml": "ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു."
+        }
+      ],
+      "listen_for": [
+        "What do you do?",
+        "I work as ...",
+        "I work at ...",
+        "I study ..."
+      ],
+      "comprehension": [
+        {
+          "id": "work-role",
+          "prompt_en": "What is Asha's job?",
+          "prompt_ml": "ആശയുടെ ജോലി എന്താണ്?",
+          "accepted_meanings": [
+            "nurse",
+            "she is a nurse",
+            "a nurse"
+          ]
+        },
+        {
+          "id": "study-subject",
+          "prompt_en": "What does Nikhil study?",
+          "prompt_ml": "നിഖിൽ എന്താണ് പഠിക്കുന്നത്?",
+          "accepted_meanings": [
+            "computer science",
+            "he studies computer science"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Tell Gabroo whether you work or study. Add your role, workplace or subject.",
+        "prompt_ml": "നിങ്ങൾ ജോലി ചെയ്യുകയാണോ പഠിക്കുകയാണോ എന്ന് ഗബ്രൂവിനോട് പറയൂ. ജോലിയോ ജോലിസ്ഥലമോ പഠനവിഷയമോ ചേർക്കൂ.",
+        "sentence_frame": "I work as a ___. / I study ___.",
+        "model_responses": [
+          "I work as a designer. I work at a small company.",
+          "I study English."
+        ]
+      },
+      "alternatives": [
+        "I am a nurse.",
+        "I am studying computer science."
+      ],
+      "common_difficulty": "Use work as for a role, work at for a workplace, and study for a subject."
     }
   ],
   "editorial_note": "Authoring-only listening practice. No audio recordings are included. Verify Malayalam idiom, English naturalness, answer meaning variants, and TTS pronunciation before importing or publishing."
