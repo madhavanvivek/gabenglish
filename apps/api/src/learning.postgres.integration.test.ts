@@ -662,12 +662,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const sessionId=session.json().session.id as string;
   const invalidMode=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed"}
+   payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed",request_id:"723e4567-e89b-42d3-a456-426614174000"}
   });
   expect(invalidMode.statusCode).toBe(400);
   const saved=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript"}
+   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"823e4567-e89b-42d3-a456-426614174000"}
   });
   expect(saved.statusCode).toBe(201);
   expect(saved.json()).toMatchObject({
@@ -682,9 +682,18 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
   });
   expect(saved.json()).not.toHaveProperty("evidence.tags");
+  const replay=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"823e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(replay.statusCode).toBe(200);
+  expect(replay.json().attempt.id).toBe(saved.json().attempt.id);
+  const attemptCount=await pool.query("SELECT id FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND activity_session_id=$2",[ids.user,sessionId]);
+  expect(attemptCount.rows).toHaveLength(1);
+
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript"}
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",request_id:"923e4567-e89b-42d3-a456-426614174000"}
   });
   expect(foreignSession.statusCode).toBe(409);
   expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
