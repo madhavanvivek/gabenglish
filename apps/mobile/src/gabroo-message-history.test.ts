@@ -26,6 +26,13 @@ describe("Gabroo message history merging",()=>{
   expect(appendUniqueGabrooMessages([displayed],[replayed])).toEqual([displayed]);
  });
 
+ it("removes duplicates already present in the displayed history and keeps the first payload",()=>{
+  const first={id:"assistant-1",content:"First displayed reply."};
+  const duplicate={id:"assistant-1",content:"Stale duplicate reply."};
+  const next={id:"user-2",content:"Thanks"};
+  expect(appendUniqueGabrooMessages([first,duplicate],[next])).toEqual([first,next]);
+ });
+
  it("does not mutate either input array",()=>{
   const current=[{id:"user-1",content:"Hello"}];
   const incoming=[{id:"assistant-1",content:"Hi"}];
