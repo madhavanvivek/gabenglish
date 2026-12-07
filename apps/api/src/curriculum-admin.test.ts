@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {mapStageOneSeedItem} from "./stage-one-seed.js";
-import {canTransitionCurriculumReviewStatus,isCurriculumLessonReadyForPublication,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
+import {canTransitionCurriculumReviewStatus,isCurriculumLessonReadyForPublication,validateCurriculumReviewDecision,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
@@ -35,6 +35,22 @@ describe("educator curriculum review transitions",()=>{
  it("fails closed for unknown review states",()=>{
   expect(canTransitionCurriculumReviewStatus("pending","approved")).toBe(false);
   expect(canTransitionCurriculumReviewStatus("","in_review")).toBe(false);
+ });
+});
+
+describe("educator curriculum review decision validation",()=>{
+ it("requires a non-empty reason when rejecting a lesson",()=>{
+  expect(validateCurriculumReviewDecision({decision:"rejected"}).success).toBe(false);
+  expect(validateCurriculumReviewDecision({decision:"rejected",notes:"   "}).success).toBe(false);
+  expect(validateCurriculumReviewDecision({decision:"rejected",notes:"Malayalam phrasing needs correction."}).success).toBe(true);
+ });
+ it("allows approval and in-review decisions without rejection notes",()=>{
+  expect(validateCurriculumReviewDecision({decision:"approved"}).success).toBe(true);
+  expect(validateCurriculumReviewDecision({decision:"in_review"}).success).toBe(true);
+ });
+ it("rejects unknown decisions and unexpected request fields",()=>{
+  expect(validateCurriculumReviewDecision({decision:"published"}).success).toBe(false);
+  expect(validateCurriculumReviewDecision({decision:"approved",published:true}).success).toBe(false);
  });
 });
 

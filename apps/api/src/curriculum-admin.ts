@@ -13,6 +13,10 @@ const reviewSchema=z.object({
  if(value.decision==="rejected"&&!value.notes)ctx.addIssue({code:z.ZodIssueCode.custom,path:["notes"],message:"A reason is required when rejecting lesson content."});
 });
 
+export function validateCurriculumReviewDecision(value:unknown){
+ return reviewSchema.safeParse(value);
+}
+
 function error(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
 }
@@ -77,7 +81,7 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   if(!admin.roles.includes("educator")&&!admin.roles.includes("superadmin"))return error(reply,request.id,403,"EDUCATOR_ROLE_REQUIRED","An educator reviewer role is required.");
   const versionId=versionIdSchema.safeParse((request.params as {versionId?:string}).versionId);
   if(!versionId.success)return error(reply,request.id,404,"LESSON_VERSION_NOT_FOUND","The draft lesson version was not found.");
-  const body=reviewSchema.safeParse(request.body);
+  const body=validateCurriculumReviewDecision(request.body);
   if(!body.success)return error(reply,request.id,400,"VALIDATION_ERROR","Choose a review decision and provide any required notes.");
   const client=await pool.connect();
   try{
