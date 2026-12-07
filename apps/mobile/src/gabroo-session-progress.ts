@@ -16,9 +16,12 @@ export function buildGabrooSessionProgress(messages:GabrooSessionProgressMessage
   const learnerMessages=messages.filter(message=>message.role==="user"&&typeof message.content==="string"&&message.content.trim().length>0);
   const latest=learnerMessages[learnerMessages.length-1];
   if(!latest)return null;
+  const trimmed=latest.content.trim();
+  const characters=Array.from(trimmed);
+  const excerpt=characters.length>180?characters.slice(0,179).join("")+"…":trimmed;
   return {
     learnerTurnCount:learnerMessages.length,
-    latestLearnerMessage:latest.content.trim().slice(0,180),
+    latestLearnerMessage:excerpt,
     targetLanguageLabel:learningDirection==="ml_to_en"?"English practice":"Malayalam practice"
   };
 }
