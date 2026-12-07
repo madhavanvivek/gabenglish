@@ -48,7 +48,7 @@ async function educatorRequest(path:string,method:"GET"|"POST"|"DELETE",body?:un
  try{response=await fetch(baseUrl()+path,{method,headers:{"content-type":"application/json",accept:"application/json",authorization:"Bearer "+token},...(body===undefined?{}:{body:JSON.stringify(body)})});}
  catch{throw new EducatorApiError("Could not reach Gabenglish. Check your connection and try again.");}
  try{return await readResponse(response);}
- catch(error){if(error instanceof EducatorApiError&&error.status===401)await SecureStore.deleteItemAsync(ADMIN_ACCESS_KEY);throw error;}
+ catch(error){if(error instanceof EducatorApiError&&error.status===401){await SecureStore.deleteItemAsync(ADMIN_ACCESS_KEY);await SecureStore.deleteItemAsync(ADMIN_IDENTITY_KEY);}throw error;}
 }
 export async function listSpeakingAttemptReviews(status?:"pending"|"reviewed"|"revision_requested"){
  const query=status?"?status="+encodeURIComponent(status):"";
