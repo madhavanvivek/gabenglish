@@ -142,7 +142,7 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
      :[parsed.data.status??null,parsed.data.limit,parsed.data.offset,admin.id]
    ),
    pool.query<{count:string}>(
-    `SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts a WHERE a.review_status=COALESCE($1,a.review_status)${assignmentScope}`,
+    `SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts a WHERE a.review_status=COALESCE($1,a.review_status)${countAssignmentScope}`,
     admin.roles.includes("superadmin")?[parsed.data.status??null]:[parsed.data.status??null,admin.id]
    )
   ]);
