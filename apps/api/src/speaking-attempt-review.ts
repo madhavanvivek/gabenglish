@@ -167,15 +167,25 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
+   // Lock the active assignment before reviewing. Revocation updates the same row,
+   // so PostgreSQL serializes the two operations: either review completes while
+   // the assignment is still active, or the revoked assignment is observed here.
+   if(!admin.roles.includes("superadmin")){
+    const assignment=await client.query(
+     `SELECT ea.id FROM educator_learner_assignments ea
+      JOIN learner_lesson_speaking_attempts a ON a.user_id=ea.learner_user_id
+      WHERE a.id=$1 AND ea.educator_account_id=$2 AND ea.revoked_at IS NULL
+      FOR SHARE OF ea`,
+     [attemptId.data,admin.id]
+    );
+    if(!assignment.rows[0]){
+     await client.query("ROLLBACK");
+     return fail(reply,request.id,404,"SPEAKING_ATTEMPT_NOT_FOUND","The speaking attempt was not found.");
+    }
+   }
    const current=await client.query<{id:string;review_status:string}>(
-    `SELECT a.id,a.review_status FROM learner_lesson_speaking_attempts a
-     WHERE a.id=$1 AND (
-      $2::boolean OR EXISTS (
-       SELECT 1 FROM educator_learner_assignments ea
-       WHERE ea.educator_account_id=$3 AND ea.learner_user_id=a.user_id AND ea.revoked_at IS NULL
-      )
-     ) FOR UPDATE OF a`,
-    [attemptId.data,admin.roles.includes("superadmin"),admin.id]
+    "SELECT a.id,a.review_status FROM learner_lesson_speaking_attempts a WHERE a.id=$1 FOR UPDATE OF a",
+    [attemptId.data]
    );
    const row=current.rows[0];
    if(!row){await client.query("ROLLBACK");return fail(reply,request.id,404,"SPEAKING_ATTEMPT_NOT_FOUND","The speaking attempt was not found.");}
