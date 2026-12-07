@@ -140,3 +140,86 @@ For each dialogue:
 - Audio QA: review device TTS pronunciation for names, place names, numbers, contractions and punctuation; replace with reviewed recordings if production audio is required.
 - Learning designer: verify the progression and ensure comprehension questions test the stated listening goal.
 - Keep all four dialogues in draft status until review is complete.
+
+
+## Additional dialogue set — Stage 1 expansion
+
+The canonical machine-readable scripts are maintained in `content/seed/ml-en-stage1-listening-dialogues.json`. Four additional dialogues are attached to their corresponding lessons in the Stage 1 starter pack. These are still editorial drafts and must not be treated as approved audio scripts.
+
+### Dialogue 5 — A morning routine
+
+**Goal:** Understand simple present questions and answers about daily habits.
+
+| Speaker | English | Malayalam support |
+|---|---|---|
+| Anu | What time do you wake up? | നീ എപ്പോഴാണ് ഉണരുന്നത്? |
+| Ravi | I wake up at six. | ഞാൻ ആറു മണിക്ക് ഉണരും. |
+| Anu | Do you have breakfast at home? | നീ വീട്ടിൽ നിന്നാണോ പ്രഭാതഭക്ഷണം കഴിക്കുന്നത്? |
+| Ravi | Yes. I have breakfast with my family. | അതെ. ഞാൻ കുടുംബത്തോടൊപ്പം പ്രഭാതഭക്ഷണം കഴിക്കും. |
+| Anu | When do you leave for work? | നീ എപ്പോഴാണ് ജോലിക്ക് പോകുന്നത്? |
+| Ravi | I leave at eight. | ഞാൻ എട്ട് മണിക്ക് ഇറങ്ങും. |
+
+**Comprehension:** What time does Ravi wake up? When does he leave for work?
+
+**Speaking transfer:** Tell Gabroo what time you wake up and when you leave home.
+
+### Dialogue 6 — Meeting a friend's family
+
+**Goal:** Recognise family relationships and simple introductions.
+
+| Speaker | English | Malayalam support |
+|---|---|---|
+| Maya | This is my brother, Arun. | ഇതാണ് എന്റെ സഹോദരൻ അരുൺ. |
+| Sara | Nice to meet you, Arun. | അരുണിനെ കണ്ടതിൽ സന്തോഷം. |
+| Arun | Nice to meet you too. | എനിക്കും നിങ്ങളെ കണ്ടതിൽ സന്തോഷം. |
+| Sara | Do you live together? | നിങ്ങൾ ഒരുമിച്ചാണോ താമസിക്കുന്നത്? |
+| Maya | Yes. We live with our parents. | അതെ. ഞങ്ങൾ മാതാപിതാക്കളോടൊപ്പമാണ് താമസിക്കുന്നത്. |
+| Sara | That is lovely. | അത് വളരെ നല്ലതാണ്. |
+
+**Comprehension:** Who is Arun? Who does Maya live with?
+
+**Speaking transfer:** Introduce one person in your family and say who you live with.
+
+### Dialogue 7 — Taking a bus to town
+
+**Goal:** Understand questions about destination, ticket price and journey time.
+
+| Speaker | English | Malayalam support |
+|---|---|---|
+| Passenger | Does this bus go to the town centre? | ഈ ബസ് ടൗൺ സെന്ററിലേക്ക് പോകുമോ? |
+| Conductor | Yes, it does. | അതെ, പോകും. |
+| Passenger | How much is the ticket? | ടിക്കറ്റിന് എത്രയാണ്? |
+| Conductor | Thirty rupees. | മുപ്പത് രൂപ. |
+| Passenger | How long does it take? | എത്ര സമയം എടുക്കും? |
+| Conductor | About twenty minutes. | ഏകദേശം ഇരുപത് മിനിറ്റ്. |
+| Passenger | Thank you. | നന്ദി. |
+
+**Comprehension:** How much is the ticket? How long does the journey take?
+
+**Speaking transfer:** Ask Gabroo if a bus goes to your destination and how much the ticket costs.
+
+### Dialogue 8 — Talking about work and study
+
+**Goal:** Recognise common questions and phrases about a person's role, workplace and subject.
+
+| Speaker | English | Malayalam support |
+|---|---|---|
+| Nikhil | What do you do, Asha? | ആശാ, നിങ്ങൾ എന്താണ് ചെയ്യുന്നത്? |
+| Asha | I work as a nurse. | ഞാൻ നഴ്സായി ജോലി ചെയ്യുന്നു. |
+| Nikhil | Where do you work? | നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്? |
+| Asha | I work at a hospital. | ഞാൻ ഒരു ആശുപത്രിയിലാണ് ജോലി ചെയ്യുന്നത്. |
+| Asha | What about you? | നിങ്ങളോ? |
+| Nikhil | I study computer science. | ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു. |
+
+**Comprehension:** What is Asha's job? What does Nikhil study?
+
+**Speaking transfer:** Tell Gabroo whether you work or study. Add your role, workplace or subject.
+
+## Editorial and learner-safety notes
+
+- The pack now contains eight dialogues, linked to eight corresponding Stage 1 lessons.
+- Each dialogue has two meaning-focused comprehension checks and a fresh spoken-response prompt.
+- The machine-readable seed remains the source of truth for the importer; this document supports educator review.
+- Review Malayalam idiom, register, naturalness and regional comprehension before recording or approving. Check that English speech is clear at beginner playback speed.
+- Device text-to-speech is a prototype playback path, not a substitute for reviewed human audio.
+- All eight dialogues and their parent lessons remain draft until qualified educator review and the separate superadmin publication process.
