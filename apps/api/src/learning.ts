@@ -318,9 +318,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to save listening progress.");
   const id=(request.params as {id?:string}).id??"";
   if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
-  const body=request.body as {listening_block_id?:unknown;stage?:unknown}|null;
-  if(!body||typeof body.listening_block_id!=="string"||!/^[a-z0-9_-]{1,64}$/i.test(body.listening_block_id)||body.stage!=="first_listen_completed"||Object.keys(body).some(key=>key!=="listening_block_id"&&key!=="stage")){
-   return failure(reply,request.id,400,"VALIDATION_ERROR","Provide a valid listening block and completed first-listen stage.");
+  const body=request.body as {listening_block_id?:unknown;lesson_version_id?:unknown;stage?:unknown}|null;
+  if(!body||typeof body.listening_block_id!=="string"||!/^[a-z0-9_-]{1,64}$/i.test(body.listening_block_id)||typeof body.lesson_version_id!=="string"||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(body.lesson_version_id)||body.stage!=="first_listen_completed"||Object.keys(body).some(key=>key!=="listening_block_id"&&key!=="lesson_version_id"&&key!=="stage")){
+   return failure(reply,request.id,400,"VALIDATION_ERROR","Provide a valid lesson version, listening block and completed first-listen stage.");
   }
   const current=await pool.query<{version_id:string;content:unknown}>(
    `SELECT lv.id AS version_id,lv.content
@@ -333,6 +333,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=current.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(lesson.version_id!==body.lesson_version_id)return failure(reply,request.id,409,"LESSON_VERSION_CHANGED","This lesson was updated. Reload it before saving listening progress.");
   const safeContent=projectLearnerLessonContent(lesson.content);
   if(!safeContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
   const block=safeContent.blocks.find((candidate):candidate is Extract<typeof candidate,{type:"listening"}>=>candidate.type==="listening"&&candidate.id===body.listening_block_id);
