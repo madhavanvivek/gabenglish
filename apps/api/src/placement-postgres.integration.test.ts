@@ -1204,7 +1204,11 @@ integration("PostgreSQL placement session integration",()=>{
    expect(counts.rows[0]).toMatchObject({lessons:20,versions:20,exercises:60,drafts:20});
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
-   await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
+   expect(await importStageOneSeed(client,seed)).toBe(20);
+   const reviewed=await client.query<{version_count:number;review_status:string;version_status:string}>(
+    "SELECT COUNT(*)::int AS version_count,MAX(v.educator_review_status) AS review_status,MAX(v.status) AS version_status FROM lessons l JOIN lesson_versions v ON v.lesson_id=l.id WHERE l.slug='ml-en-stage1-introductions'"
+   );
+   expect(reviewed.rows[0]).toMatchObject({version_count:1,review_status:"in_review",version_status:"draft"});
    await client.query("ROLLBACK TO SAVEPOINT reviewed_version_guard");
    await client.query("ROLLBACK");
   }catch(error){
