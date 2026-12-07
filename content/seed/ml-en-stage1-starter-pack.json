@@ -1151,7 +1151,59 @@
             "example": "Please give me the change.",
             "example_ml": "ദയവായി ബാക്കി പണം തരൂ."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "shop-notebook",
+          "title": "At a shop",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Shop assistant",
+              "target": "Hello. Can I help you?",
+              "support": "നമസ്കാരം. ഞാൻ സഹായിക്കട്ടേ?"
+            },
+            {
+              "speaker": "Customer",
+              "target": "Yes, please. I need a notebook.",
+              "support": "അതെ, ദയവായി. എനിക്ക് ഒരു നോട്ട്‌ബുക്ക് വേണം."
+            },
+            {
+              "speaker": "Shop assistant",
+              "target": "Here you are.",
+              "support": "ഇതാ."
+            },
+            {
+              "speaker": "Customer",
+              "target": "How much is it?",
+              "support": "ഇതിന് എത്രയാണ്?"
+            },
+            {
+              "speaker": "Shop assistant",
+              "target": "It is fifty rupees.",
+              "support": "അമ്പത് രൂപയാണ്."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "shop-item",
+              "prompt": "What does the customer need?",
+              "accepted_meanings": [
+                "a notebook",
+                "notebook"
+              ]
+            },
+            {
+              "id": "shop-price",
+              "prompt": "What does the customer ask about?",
+              "accepted_meanings": [
+                "the price",
+                "how much it costs"
+              ]
+            }
+          ],
+          "speaking_prompt": "The shop assistant asks, “Can I help you?” Answer with one thing you need.",
+          "speaking_sentence_frame": "I need a ___."
+        }
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1306,7 +1358,59 @@
             "example": "Is the bank near here?",
             "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "asking-directions",
+          "title": "Asking for directions",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Visitor",
+              "target": "Excuse me. Where is the bus stop?",
+              "support": "ക്ഷമിക്കണം. ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+            },
+            {
+              "speaker": "Local person",
+              "target": "Go straight and turn left.",
+              "support": "നേരെ പോയിട്ട് ഇടത്തോട്ട് തിരിയുക."
+            },
+            {
+              "speaker": "Visitor",
+              "target": "Is it near the bank?",
+              "support": "അത് ബാങ്കിന്റെ അടുത്താണോ?"
+            },
+            {
+              "speaker": "Local person",
+              "target": "Yes. It is next to the bank.",
+              "support": "അതെ. അത് ബാങ്കിന്റെ തൊട്ടടുത്താണ്."
+            },
+            {
+              "speaker": "Visitor",
+              "target": "Thank you.",
+              "support": "നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "directions-turn",
+              "prompt": "Which direction should the visitor turn?",
+              "accepted_meanings": [
+                "left",
+                "turn left"
+              ]
+            },
+            {
+              "id": "directions-place",
+              "prompt": "Which place is next to the bus stop?",
+              "accepted_meanings": [
+                "the bank",
+                "bank"
+              ]
+            }
+          ],
+          "speaking_prompt": "Ask where a different familiar place is. Then give a simple direction using “Go straight” or “Turn left.”",
+          "speaking_sentence_frame": "Where is the ___? Go straight / Turn left."
+        }
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -2192,7 +2296,74 @@
             "example": "I want to invite my friend.",
             "example_ml": "എന്റെ സുഹൃത്തിനെ ക്ഷണിക്കാൻ ഞാൻ ആഗ്രഹിക്കുന്നു."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "appointment-call",
+          "title": "Calling to make an appointment",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Receptionist",
+              "target": "Good morning. How can I help you?",
+              "support": "സുപ്രഭാതം. എങ്ങനെ സഹായിക്കാം?"
+            },
+            {
+              "speaker": "Caller",
+              "target": "I'd like to make an appointment, please.",
+              "support": "എനിക്ക് ഒരു അപ്പോയിന്റ്മെന്റ് എടുക്കണം, ദയവായി."
+            },
+            {
+              "speaker": "Receptionist",
+              "target": "What day would you prefer?",
+              "support": "ഏത് ദിവസമാണ് നിങ്ങൾക്ക് സൗകര്യം?"
+            },
+            {
+              "speaker": "Caller",
+              "target": "Friday, if possible.",
+              "support": "സാധിക്കുമെങ്കിൽ വെള്ളിയാഴ്ച."
+            },
+            {
+              "speaker": "Receptionist",
+              "target": "Is ten in the morning okay?",
+              "support": "രാവിലെ പത്ത് മണി ശരിയാണോ?"
+            },
+            {
+              "speaker": "Caller",
+              "target": "Sorry, could you repeat that, please?",
+              "support": "ക്ഷമിക്കണം, അത് ഒന്ന് ആവർത്തിക്കാമോ?"
+            },
+            {
+              "speaker": "Receptionist",
+              "target": "Ten in the morning.",
+              "support": "രാവിലെ പത്ത് മണിക്ക്."
+            },
+            {
+              "speaker": "Caller",
+              "target": "Yes, that's fine. Thank you.",
+              "support": "അതെ, അത് ശരിയാണ്. നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "appointment-day",
+              "prompt": "Which day does the caller request?",
+              "accepted_meanings": [
+                "Friday"
+              ]
+            },
+            {
+              "id": "appointment-time",
+              "prompt": "What time is offered?",
+              "accepted_meanings": [
+                "ten in the morning",
+                "10 am",
+                "10:00 am"
+              ]
+            }
+          ],
+          "speaking_prompt": "Request an appointment on a different day and ask the receptionist to repeat one detail.",
+          "speaking_sentence_frame": "I'd like an appointment on ___. Could you repeat the ___, please?"
+        }
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3266,7 +3437,70 @@
             "example": "I'd like this as takeaway, please.",
             "example_ml": "ഇത് പാഴ്സലായി വേണം, ദയവായി."
           }
-        ]
+        ],
+        "listening_activity": {
+          "id": "cafe-order",
+          "title": "Ordering at a café",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Customer",
+              "target": "Could I see the menu, please?",
+              "support": "മെനു ഒന്ന് കാണാമോ, ദയവായി?"
+            },
+            {
+              "speaker": "Server",
+              "target": "Of course. Here you are.",
+              "support": "തീർച്ചയായും. ഇതാ."
+            },
+            {
+              "speaker": "Customer",
+              "target": "I'd like a tea and a sandwich, please.",
+              "support": "എനിക്ക് ഒരു ചായയും സാൻഡ്‌വിച്ചും വേണം, ദയവായി."
+            },
+            {
+              "speaker": "Server",
+              "target": "Would you like it here or takeaway?",
+              "support": "ഇവിടെ കഴിക്കാനാണോ, കൊണ്ടുപോകാനാണോ?"
+            },
+            {
+              "speaker": "Customer",
+              "target": "For here, please.",
+              "support": "ഇവിടെ കഴിക്കാനാണ്, ദയവായി."
+            },
+            {
+              "speaker": "Server",
+              "target": "Anything else?",
+              "support": "വേറെ എന്തെങ്കിലും വേണോ?"
+            },
+            {
+              "speaker": "Customer",
+              "target": "No, thank you.",
+              "support": "വേണ്ട, നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "cafe-order-items",
+              "prompt": "What two items does the customer order?",
+              "accepted_meanings": [
+                "tea and a sandwich",
+                "a sandwich and tea"
+              ]
+            },
+            {
+              "id": "cafe-takeaway",
+              "prompt": "Does the customer want takeaway?",
+              "accepted_meanings": [
+                "no",
+                "no, eating there",
+                "for here"
+              ]
+            }
+          ],
+          "speaking_prompt": "Order one drink and one food item, then answer “For here or takeaway?” in your own words.",
+          "speaking_sentence_frame": "I'd like a ___ and a ___. For here, please."
+        }
       },
       "editorial": {
         "source_notes": "Original Stage 1 lesson draft. Review Kerala Malayalam register, article use with food and drink nouns, café terminology, and regional variation between bill/check and takeaway/to-go before publication. Listening prompts are text-led role-play cues; recorded audio is not included.",
