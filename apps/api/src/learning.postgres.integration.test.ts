@@ -720,6 +720,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(conflictingRetry.statusCode).toBe(409);
   expect(conflictingRetry.json().error.code).toBe("SPEAKING_ATTEMPT_IDEMPOTENCY_CONFLICT");
+  const reusedReceipt=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:randomUUID(),voice_receipt_id:voiceReceiptId}
+  });
+  expect(reusedReceipt.statusCode).toBe(409);
+  expect(reusedReceipt.json().error.code).toBe("SPEAKING_VOICE_RECEIPT_ALREADY_USED");
 
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
