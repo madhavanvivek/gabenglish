@@ -2,7 +2,7 @@ import {describe,it,expect} from "vitest";
 import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {stageOneSeedSchema,mapStageOneSeedItem,canonicalJson} from "./stage-one-seed.js";
-import {stageOneModuleDescription} from "./stage-one-seed-importer.js";
+import {planStageOneLessonVersion,stageOneModuleDescription} from "./stage-one-seed-importer.js";
 import {learnerLessonContentSchema,projectLearnerLessonContent,evaluateAuthoredExercise} from "@gabenglish/contracts";
 
 describe("Stage 1 seed import mapping",()=>{
@@ -11,6 +11,22 @@ describe("Stage 1 seed import mapping",()=>{
   expect(stageOneModuleDescription(5)).toBe("5 beginner lessons for everyday communication");
   expect(()=>stageOneModuleDescription(0)).toThrow("at least one lesson");
   expect(()=>stageOneModuleDescription(1.5)).toThrow("at least one lesson");
+ });
+ it("keeps an unchanged reviewed lesson version idempotent on re-import",()=>{
+  const content={schema_version:1,blocks:[{type:"text",body:"Reviewed lesson"}]};
+  expect(planStageOneLessonVersion([{version_number:1,content}],content)).toEqual({unchanged:true,versionNumber:1});
+ });
+ it("creates the next immutable lesson version when seed content changes",()=>{
+  const original={schema_version:1,blocks:[{type:"text",body:"Original lesson"}]};
+  const revised={schema_version:1,blocks:[{type:"text",body:"Revised lesson"}]};
+  expect(planStageOneLessonVersion([{version_number:1,content:original}],revised)).toEqual({unchanged:false,versionNumber:2});
+ });
+ it("continues the version sequence when a lesson already has multiple revisions",()=>{
+  expect(planStageOneLessonVersion([
+   {version_number:3,content:{body:"v3"}},
+   {version_number:2,content:{body:"v2"}},
+   {version_number:1,content:{body:"v1"}}
+  ],{body:"v4"})).toEqual({unchanged:false,versionNumber:4});
  });
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
