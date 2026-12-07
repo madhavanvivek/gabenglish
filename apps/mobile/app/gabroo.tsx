@@ -602,7 +602,8 @@ export default function GabrooScreen(){
   // Revoking in-app consent must invalidate and abort any transcription upload already in flight.
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
-  void discardTranscriptionAudio();
+  // Let an in-flight native start/stop operation own its recording cleanup; otherwise discard immediately.
+  if(!transcriptionOperationRef.current)void discardTranscriptionAudio();
   setVoiceConsent(false);
   setTranscriptionConsent(false);
   setVoiceCaptureConsent(false);
