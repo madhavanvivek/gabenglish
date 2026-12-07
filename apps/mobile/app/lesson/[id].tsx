@@ -19,6 +19,9 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{block.title}</Text>
   <Text style={s.detail}>{block.instruction}</Text>
+  <Pressable accessibilityRole="button" accessibilityLabel="Play full listening dialogue" accessibilityHint="Listen to the complete conversation before revealing the transcript." onPress={()=>{void playLessonSpeech(Speech,block.turns.map(turn=>turn.target).join(". "),{language:speechLanguage,rate:speechRate});}} style={s.saveWord}>
+   <Text style={s.saveWordText}>▶ Play full dialogue</Text>
+  </Pressable>
   <View style={s.listeningHeader}>
    <Text style={s.listeningEyebrow}>{showTranscript?"TRANSCRIPT":"FIRST LISTEN · TRANSCRIPT HIDDEN"}</Text>
    <Pressable accessibilityRole="button" accessibilityState={{expanded:showTranscript}} onPress={()=>setShowTranscript(value=>!value)} style={s.saveWord}>
