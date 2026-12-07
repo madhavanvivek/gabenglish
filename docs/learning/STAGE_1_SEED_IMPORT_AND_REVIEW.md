@@ -1,6 +1,6 @@
 # Stage 1 curriculum seed import and educator review
 
-The Stage 1 Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. It now contains 20 lessons and 60 guided exercises covering introductions, daily routines, needs and wants, questions, polite requests, food, shopping, directions, family, past actions, descriptions, places and weather, feelings, plans, opinions, transport, work and study, phone conversations, permissions and availability, and apologies and clarification. All records are draft editorial source material, not published curriculum.
+The Stage 1 Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. It now contains 32 draft lessons, 96 guided exercises and 96 vocabulary entries. Practical scenarios include introductions, daily routines, needs and wants, questions, polite requests, food, shopping, directions, family, past actions, descriptions, places and weather, feelings, plans, opinions, transport, work and study, phone conversations, permissions and availability, apologies and clarification, appointments, restaurant ordering, hotel check-in, simple problems, returns and exchanges, lost items, delayed buses, deliveries, opening hours, clothing sizes and colours, payment methods and receipts, and buying train tickets and finding platforms. All records are draft editorial source material, not published curriculum.
 
 ## Import into a development database
 
@@ -13,7 +13,7 @@ pnpm --filter @gabenglish/api curriculum:import:stage1
 
 The importer is transactional and repeat-safe. It creates or resolves the Stage 1 course/module, then creates draft lessons and immutable version 1 records. It refuses to overwrite a lesson version whose stored content differs, or to modify a lesson that has entered review/publication. Increment the source content version and add a new lesson version through a reviewed workflow rather than editing an imported version.
 
-The import never publishes a course, lesson or version. It does not apply migrations to production or call a hosting provider.
+The import never publishes a course, lesson or version. It does not apply migrations to production or call a hosting provider. The current 32-lesson seed is version 1.3.0; every lesson remains draft pending qualified Kerala Malayalam, English-language and audio review.
 
 ## Educator review API
 
