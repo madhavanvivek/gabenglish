@@ -77,6 +77,25 @@ describe("Gabroo Google TTS audition pack",()=>{
   await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).resolves.toBe(protectedManifest);
   await expect(readFile(join(directory,"mapping.private.json"),"utf8")).rejects.toMatchObject({code:"ENOENT"});
  });
+ it("does not publish either manifest when synthesis fails partway through",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  let calls=0;
+  const synthesize=vi.fn(async()=>{
+   calls+=1;
+   if(calls===3)throw new Error("simulated provider failure");
+   return new Uint8Array([1,2,3]);
+  });
+  await expect(createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:directory,
+   synthesize
+  })).rejects.toThrow("simulated provider failure");
+  expect(synthesize).toHaveBeenCalledTimes(3);
+  await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).rejects.toMatchObject({code:"ENOENT"});
+  await expect(readFile(join(directory,"mapping.private.json"),"utf8")).rejects.toMatchObject({code:"ENOENT"});
+  const entries=await readdir(directory);
+  expect(entries.length).toBeGreaterThan(0);
+ });
  it("does not generate an empty sample",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
   await expect(createGabrooGoogleTtsAuditionPack({
