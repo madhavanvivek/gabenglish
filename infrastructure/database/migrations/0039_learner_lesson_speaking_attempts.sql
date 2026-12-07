@@ -43,22 +43,13 @@ BEGIN
     RAISE EXCEPTION 'Speaking attempt session owner or lesson context mismatch';
   END IF;
   IF cardinality(NEW.evidence_tags) NOT BETWEEN 1 AND 8
-    OR EXISTS (SELECT 1 FROM unnest(NEW.evidence_tags) AS evidence_tag(tag) WHERE tag !~* '^[a-z][a-z0-9_]{1,63}
-    OR cardinality(NEW.evidence_tags)<>(SELECT COUNT(DISTINCT tag) FROM unnest(NEW.evidence_tags) AS evidence_tag(tag)) THEN
-    RAISE EXCEPTION 'Speaking attempt evidence tags are invalid';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER learner_lesson_speaking_attempt_session_guard
-  BEFORE INSERT OR UPDATE ON learner_lesson_speaking_attempts
-  FOR EACH ROW EXECUTE FUNCTION enforce_learner_lesson_speaking_attempt_session();
-
-COMMENT ON TABLE learner_lesson_speaking_attempts IS
-  'Stores only learner-confirmed speech transcripts tied to an active published lesson session; does not award progress, mastery, or certification.';
-)
-    OR cardinality(NEW.evidence_tags)<>(SELECT COUNT(DISTINCT tag) FROM unnest(NEW.evidence_tags) tag) THEN
+    OR EXISTS (
+      SELECT 1 FROM unnest(NEW.evidence_tags) AS evidence_tag(tag)
+      WHERE tag !~* '^[a-z][a-z0-9_]{1,63}$'
+    )
+    OR cardinality(NEW.evidence_tags)<>(
+      SELECT COUNT(DISTINCT tag) FROM unnest(NEW.evidence_tags) AS evidence_tag(tag)
+    ) THEN
     RAISE EXCEPTION 'Speaking attempt evidence tags are invalid';
   END IF;
   RETURN NEW;
