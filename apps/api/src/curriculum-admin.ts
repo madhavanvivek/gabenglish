@@ -19,6 +19,17 @@ function error(reply:any,requestId:string,status:number,code:string,message:stri
 export function validateCurriculumVersionForApproval(content:unknown){
  const parsed=learnerLessonContentSchema.safeParse(content);
  if(!parsed.success)return {ok:false,reason:"The lesson content does not match the learner-safe lesson schema."};
+ const authoring=content&&typeof content==="object"&&!Array.isArray(content)
+  ?(content as {authoring?:unknown}).authoring
+  :undefined;
+ const evidence=authoring&&typeof authoring==="object"&&!Array.isArray(authoring)
+  ?(authoring as {speaking_completion_evidence?:unknown}).speaking_completion_evidence
+  :undefined;
+ if(!Array.isArray(evidence)||evidence.length<1||evidence.length>8
+  ||evidence.some(value=>typeof value!=="string"||!/^[a-z][a-z0-9_]{1,63}$/i.test(value))
+  ||new Set(evidence).size!==evidence.length){
+  return {ok:false,reason:"A valid set of unique, observable speaking-completion evidence tags is required before educator approval."};
+ }
  const exercises=(content as {blocks:Array<Record<string,unknown>>}).blocks.filter(block=>block.type==="exercise");
  if(exercises.length===0)return {ok:false,reason:"At least one guided exercise is required before educator approval."};
  for(const exercise of exercises){
