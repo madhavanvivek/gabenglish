@@ -1757,6 +1757,10 @@
             "example": "The bag is heavy.",
             "example_ml": "ബാഗിന് ഭാരമുണ്ട്."
           }
+        ],
+        "speaking_completion_evidence": [
+          "identifies_the_object_being_described",
+          "uses_two_appropriate_describing_words"
         ]
       },
       "editorial": {
@@ -1901,6 +1905,10 @@
             "example": "The market is crowded.",
             "example_ml": "ചന്തയിൽ നല്ല തിരക്കുണ്ട്."
           }
+        ],
+        "speaking_completion_evidence": [
+          "identifies_a_nearby_place",
+          "describes_current_weather"
         ]
       },
       "editorial": {
@@ -2046,6 +2054,10 @@
             "example": "I am thirsty.",
             "example_ml": "എനിക്ക് ദാഹിക്കുന്നു."
           }
+        ],
+        "speaking_completion_evidence": [
+          "communicates_a_current_feeling",
+          "expresses_a_simple_need"
         ]
       },
       "editorial": {
@@ -2192,6 +2204,10 @@
             "example": "I want to invite my friend.",
             "example_ml": "എന്റെ സുഹൃത്തിനെ ക്ഷണിക്കാൻ ഞാൻ ആഗ്രഹിക്കുന്നു."
           }
+        ],
+        "speaking_completion_evidence": [
+          "makes_a_clear_invitation",
+          "suggests_a_shared_activity"
         ]
       },
       "editorial": {
@@ -2336,6 +2352,10 @@
             "example": "I prefer tea to coffee.",
             "example_ml": "കാപ്പിയേക്കാൾ എനിക്ക് ചായയാണ് ഇഷ്ടം."
           }
+        ],
+        "speaking_completion_evidence": [
+          "states_a_personal_preference",
+          "gives_a_simple_reason"
         ]
       },
       "editorial": {
@@ -2486,6 +2506,10 @@
             "example": "There is heavy traffic today.",
             "example_ml": "ഇന്ന് വലിയ ഗതാഗതക്കുരുക്കുണ്ട്."
           }
+        ],
+        "speaking_completion_evidence": [
+          "states_a_mode_of_transport",
+          "communicates_a_journey_duration"
         ]
       },
       "editorial": {
@@ -2634,6 +2658,10 @@
             "example": "My colleague helped me.",
             "example_ml": "എന്റെ സഹപ്രവർത്തകൻ എന്നെ സഹായിച്ചു."
           }
+        ],
+        "speaking_completion_evidence": [
+          "describes_work_or_study",
+          "adds_a_routine_activity"
         ]
       },
       "editorial": {
@@ -2784,6 +2812,10 @@
             "example": "I am busy right now.",
             "example_ml": "ഞാൻ ഇപ്പോൾ തിരക്കിലാണ്."
           }
+        ],
+        "speaking_completion_evidence": [
+          "opens_a_phone_conversation",
+          "makes_a_clear_callback_or_wait_request"
         ]
       },
       "editorial": {
@@ -2934,6 +2966,10 @@
             "example": "Is it possible to meet today?",
             "example_ml": "ഇന്ന് കണ്ടുമുട്ടാൻ സാധിക്കുമോ?"
           }
+        ],
+        "speaking_completion_evidence": [
+          "asks_about_availability",
+          "suggests_an_alternative_time"
         ]
       },
       "editorial": {
@@ -3084,6 +3120,10 @@
             "example": "I do not understand this word.",
             "example_ml": "ഈ വാക്ക് എനിക്ക് മനസ്സിലാകുന്നില്ല."
           }
+        ],
+        "speaking_completion_evidence": [
+          "apologises_for_missing_information",
+          "requests_repetition_politely"
         ]
       },
       "editorial": {
