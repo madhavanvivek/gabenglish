@@ -58,7 +58,7 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  // Serialize concurrent runs targeting the same fresh directory. The lock is
  // created exclusively, before any provider request, and released on every exit.
  const lockPath=resolve(outputDirectory,".gabroo-audition.lock");
- await writeFile(lockPath,String(process.pid)+"\\n",{mode:0o600,flag:"wx"});
+ await writeFile(lockPath,String(process.pid)+"\n",{mode:0o600,flag:"wx"});
  try{
  const synthesize=options.synthesize??(async(voice,text,inputMode)=>{
   const provider=createGoogleCloudTtsProvider({
