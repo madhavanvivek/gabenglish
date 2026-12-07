@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,router,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import * as Speech from "expo-speech";
@@ -21,7 +21,6 @@ export default function VocabularyScreen(){
  const [items,setItems]=useState<LearnerVocabularyItem[]>([]);
  const [learningDirection,setLearningDirection]=useState<"ml_to_en"|"en_to_ml">("ml_to_en");
  const [speechRate,setSpeechRate]=useState(1);
- useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[]);
  const [savedItems,setSavedItems]=useState<LearnerVocabularyItem[]>([]);
  const [stats,setStats]=useState<LearnerVocabularyStats|null>(null);
  const [evidenceById,setEvidenceById]=useState<Record<string,LearnerVocabularyEvidenceRecord>>({});
@@ -80,7 +79,7 @@ export default function VocabularyScreen(){
   }finally{if(isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
  },[]);
  const screenFocused=useRef(false);
- useFocusEffect(useCallback(()=>{screenFocused.current=true;void load();return ()=>{screenFocused.current=false;invalidateRequestGeneration(loadGeneration);};},[load]));
+ useFocusEffect(useCallback(()=>{screenFocused.current=true;void load();return ()=>{screenFocused.current=false;invalidateRequestGeneration(loadGeneration);void cancelLessonSpeech(Speech);};},[load]));
  async function toggleHistory(item:LearnerVocabularyItem){
   if(historyOpenId===item.id){setHistoryOpenId(null);return;}
   setHistoryOpenId(item.id);
