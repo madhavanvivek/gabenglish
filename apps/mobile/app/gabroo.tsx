@@ -157,6 +157,7 @@ export default function GabrooScreen(){
   void load();
   return ()=>{
    screenFocusedRef.current=false;
+   voicePermissionRequestId.current+=1;
    voiceCaptureRequestId.current+=1;
    setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
    screenFocusGeneration.current+=1;
@@ -591,6 +592,8 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    voicePermissionRequestId.current+=1;
+    setVoicePermissionBusy(false);
     voiceCaptureRequestId.current+=1;
     setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
     setRecordingActive(false);
