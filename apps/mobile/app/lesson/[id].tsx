@@ -125,7 +125,7 @@ export default function LessonScreen(){
  const exerciseSequence=getLessonExerciseSequence(exerciseIds,exerciseHistory,exerciseResults);
  const completedExerciseIds=exerciseSequence.completedIds;
  const activeExerciseId=exerciseSequence.activeId;
- const speakingCompletionBlocked=speakingStatusLoading||(speakingStatus?.required===true&&!speakingStatus.satisfied);
+ const speakingCompletionBlocked=speakingStatusLoading||(speakingStatus?.required===true&&(!speakingStatus.satisfied||speakingStatus.review_status==="revision_requested"));
  const setAnswer=(exerciseId:string,value:string)=>{
   setAnswersState(current=>({...current,[exerciseId]:value}));
   // Once the learner edits an answer, the previous checker feedback is stale.
@@ -187,7 +187,7 @@ export default function LessonScreen(){
    <SurfaceCard><Eyebrow>YOUR PROGRESS</Eyebrow><Text style={s.progress}>{progress}%</Text><View style={s.track}><View style={[s.fill,{width:`${progress}%` as `${number}%`}]}/></View><Text style={s.detail}>{data.progress?.status==="completed"?"Completed":data.progress?.status==="in_progress"?"In progress":"Not started"}</Text><Text style={s.body}>Save your place as you work through this lesson. Completion is recorded only when you mark it complete.</Text>
     {speakingStatusLoading?<Text style={s.detail}>Checking speaking practice…</Text>:null}{speakingStatus?.required?<View style={{marginTop:8,padding:12,borderRadius:12,backgroundColor:colors.surfaceSoft,gap:6}}>
      <Text style={s.blockHeading}>Speaking practice</Text>
-     <Text style={s.detail}>{!speakingStatus.satisfied?"Complete the speaking practice with Gabroo and save your reviewed transcript before completing this lesson.":speakingStatus.review_status==="reviewed"?"Your educator has reviewed this speaking attempt.":speakingStatus.review_status==="revision_requested"?"Your educator has suggested a revision. Read the feedback and try speaking again.":"Your speaking attempt is saved and waiting for educator review."}</Text>
+     <Text style={s.detail}>{!speakingStatus.satisfied?"Complete the speaking practice with Gabroo and save your reviewed transcript before completing this lesson.":speakingStatus.review_status==="reviewed"?"Your educator has reviewed this speaking attempt.":speakingStatus.review_status==="revision_requested"?"Your educator has requested another speaking attempt. Read the feedback, then practise with Gabroo again.":"Your speaking attempt is saved and waiting for educator review."}</Text>
      {speakingStatus.review_feedback?<><Text style={{fontSize:10,fontWeight:"900",letterSpacing:0.8,color:colors.textMuted}}>EDUCATOR FEEDBACK</Text><Text style={s.blockBody}>{speakingStatus.review_feedback}</Text></>:null}
      {speakingStatus.reviewed_at?<Text style={s.detail}>Reviewed {new Date(speakingStatus.reviewed_at).toLocaleDateString()}</Text>:null}
      <Text style={s.detail}>{speakingStatus.attempt_count} saved attempt{speakingStatus.attempt_count===1?"":"s"}</Text>
