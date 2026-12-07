@@ -52,3 +52,13 @@ A listening activity may enter a learner lesson only after its recording, transc
 6. Import only educator-approved recorded assets, then run curriculum validation and full API/mobile CI.
 
 Until these steps and the editorial/audio release gate pass, the listening pack remains draft-only and is not a learner-ready feature.
+
+## Backend transcript gate implementation
+
+The API now exposes the authenticated endpoint:
+
+`GET /api/v1/learning/lessons/:id/listening/:activityId/transcript`
+
+The endpoint resolves only the current published, educator-approved lesson version for the learner's selected direction. It checks prerequisites, finds the authoring listening block and its associated exercise IDs (`listening_activity_id`), then checks for a persisted attempt belonging to the same learner, lesson, version and direction. Without a matching attempt it returns `LISTENING_TRANSCRIPT_LOCKED`; after an attempt it returns only the transcript and stable activity/version identifiers.
+
+The learner lesson projection continues to strip the transcript. The API integration suite now covers the locked-before-attempt and unlocked-after-submission path. The authoring association and transcript content are not yet populated in the five draft scripts; they remain draft-only until recording and editorial approval.
