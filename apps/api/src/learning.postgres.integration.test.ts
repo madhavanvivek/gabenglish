@@ -452,12 +452,36 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(second.statusCode).toBe(200);
   expect(second.json().result.correct).toBe(true);
 
+  const missingSpeaking=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(missingSpeaking.statusCode).toBe(409);
+  expect(missingSpeaking.json().error.code).toBe("LESSON_SPEAKING_ATTEMPT_REQUIRED");
+  const lessonBeforeSpeaking=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(lessonBeforeSpeaking.statusCode).toBe(200);
+  expect(lessonBeforeSpeaking.json().speaking_evidence).toEqual({required:true,configured:true,captured:false});
+  const speakingSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(speakingSession.statusCode).toBe(201);
+  const speakingSessionId=speakingSession.json().session.id as string;
+  await pool.query(
+   "INSERT INTO learner_lesson_speaking_attempts(user_id,activity_session_id,course_id,lesson_id,lesson_version_id,learning_direction,client_attempt_id,voice_receipt_id,response_text,response_mode,evidence_tags) VALUES($1,$2,$3,$4,$5,'ml_to_en',$6,$7,'My name is Sam.','confirmed_transcript',$8::text[])",
+   [ids.user,speakingSessionId,ids.course,ids.lesson,ids.version,randomUUID(),randomUUID(),["clear_introduction","relevant_detail"]]
+  );
+  const lessonAfterSpeaking=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(lessonAfterSpeaking.statusCode).toBe(200);
+  expect(lessonAfterSpeaking.json().speaking_evidence).toEqual({required:true,configured:true,captured:true});
   const completion=await app.inject({
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
   });
   expect(completion.statusCode).toBe(200);
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
+  await pool.query("DELETE FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",[ids.user,ids.lesson,ids.version]);
+  const repeatCompleted=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(repeatCompleted.statusCode).toBe(200);
+  expect(repeatCompleted.json().progress).toMatchObject({status:"completed",progress_percent:100});
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
