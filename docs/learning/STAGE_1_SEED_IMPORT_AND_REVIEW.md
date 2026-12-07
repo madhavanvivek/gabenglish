@@ -2,6 +2,8 @@
 
 The Stage 1 Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. It now contains 32 draft lessons, 96 guided exercises and 96 vocabulary entries. Practical scenarios include introductions, daily routines, needs and wants, questions, polite requests, food, shopping, directions, family, past actions, descriptions, places and weather, feelings, plans, opinions, transport, work and study, phone conversations, permissions and availability, apologies and clarification, appointments, restaurant ordering, hotel check-in, simple problems, returns and exchanges, lost items, delayed buses, deliveries, opening hours, clothing sizes and colours, payment methods and receipts, and buying train tickets and finding platforms. All records are draft editorial source material, not published curriculum.
 
+A separate draft listening-script pack is maintained at `content/seed/stage-one-listening-script-pack.json`. It contains five short comprehension scripts linked to Stage 1 lessons, but it is intentionally excluded from the lesson importer: it has no recorded audio and is not learner-ready. See `docs/learning/STAGE_1_LISTENING_AUDIO_QA.md` for the recording, assessment and release gates.
+
 ## Import into a development database
 
 From the repository root, configure `DATABASE_URL` for a disposable PostgreSQL database and run:
