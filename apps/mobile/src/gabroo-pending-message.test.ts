@@ -94,6 +94,7 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+   expect([...store.keys()].some(name=>name.includes(replacement.requestId))).toBe(false);
  });
 
  it("does not clear a newer pending request when an older send finishes late",async()=>{
@@ -112,6 +113,7 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+   expect([...store.keys()].some(name=>name.includes(replacementId))).toBe(false);
  });
 
  it("serializes a late cleanup against a newer save for the same account",async()=>{
