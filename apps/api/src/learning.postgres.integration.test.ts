@@ -479,10 +479,20 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(bypassListening.statusCode).toBe(409);
   expect(bypassListening.json().error.code).toBe("LISTENING_FIRST_REQUIRED");
+  const bypassRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/revision-attempts",headers,payload:{response:"Hi"}
+  });
+  expect(bypassRevision.statusCode).toBe(409);
+  expect(bypassRevision.json().error.code).toBe("LISTENING_FIRST_REQUIRED");
   const savedFirstListen=await app.inject({
    method:"POST",url:lessonUrl+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}
   });
   expect(savedFirstListen.statusCode).toBe(200);
+  const allowedRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/revision-attempts",headers,payload:{response:"Hi"}
+  });
+  expect(allowedRevision.statusCode).toBe(200);
+  expect(allowedRevision.json().attempt_mode).toBe("revision");
   const listeningIncorrect=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Goodbye"}
   });
