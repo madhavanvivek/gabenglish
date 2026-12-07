@@ -432,12 +432,26 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const required=Boolean(hasPrompt&&Array.isArray(tags)&&tags.length>=1&&tags.length<=8
    &&tags.every(tag=>typeof tag==="string"&&/^[a-z][a-z0-9_]{1,63}$/i.test(tag))
    &&new Set(tags).size===tags.length);
-  const count=required?await pool.query<{count:number}>(
-   "SELECT COUNT(*)::int AS count FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+  const latest=required?await pool.query<{
+   count:number;review_status:"pending"|"reviewed"|"revision_requested"|null;
+   review_feedback:string|null;reviewed_at:Date|null;
+  }>(
+   `SELECT COUNT(*)::int AS count,
+     (array_agg(review_status ORDER BY submitted_at DESC,id DESC))[1] AS review_status,
+     (array_agg(review_feedback ORDER BY submitted_at DESC,id DESC))[1] AS review_feedback,
+     (array_agg(reviewed_at ORDER BY submitted_at DESC,id DESC))[1] AS reviewed_at
+    FROM learner_lesson_speaking_attempts
+    WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3`,
    [learner.id,id,lesson.lesson_version_id]
   ):null;
-  const attemptCount=count?.rows[0]?.count??0;
-  return {lesson_id:id,required,satisfied:!required||attemptCount>0,attempt_count:attemptCount,review_status:attemptCount>0?"pending":null};
+  const latestAttempt=latest?.rows[0];
+  const attemptCount=latestAttempt?.count??0;
+  return {
+   lesson_id:id,required,satisfied:!required||attemptCount>0,attempt_count:attemptCount,
+   review_status:attemptCount>0?latestAttempt?.review_status??"pending":null,
+   review_feedback:attemptCount>0&&latestAttempt?.review_status!=="pending"?latestAttempt?.review_feedback??null:null,
+   reviewed_at:attemptCount>0&&latestAttempt?.review_status!=="pending"?latestAttempt?.reviewed_at??null:null
+  };
  });
 
  app.post("/api/v1/learning/lessons/:id/progress",async(request,reply)=>{
