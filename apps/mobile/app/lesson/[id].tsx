@@ -1,7 +1,7 @@
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../src/lesson-speech";
-import {Link,useLocalSearchParams} from "expo-router";
+import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
@@ -103,7 +103,7 @@ export default function LessonScreen(){
  const exerciseSubmissionInFlight=useRef<string|null>(null);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
- useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[]);
+ useFocusEffect(useCallback(()=>()=>{void cancelLessonSpeech(Speech);},[]));
  const [busyExercise,setBusyExercise]=useState<string|null>(null);
  const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
  const [savedVocabulary,setSavedVocabulary]=useState<Record<string,boolean>>({});
