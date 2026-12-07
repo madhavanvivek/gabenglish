@@ -696,7 +696,7 @@ export default function GabrooScreen(){
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>Review your words</Text>
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
-       <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
+       <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current&&!gabrooMessageSentForTranscript} style={s.input} placeholder="Your recognised words…"/>
        {gabrooMessageSentForTranscript?<Text style={s.permissionGranted}>Gabroo has received your confirmed message.</Text>:<Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>}
        {currentLessonId&&gabrooMessageSentForTranscript&&!speakingEvidenceSaved?<Pressable disabled={speakingEvidenceSaving||!reviewedTranscript.trim()} onPress={()=>void retrySaveLessonSpeakingEvidence()} style={[s.permissionButton,speakingEvidenceSaving&&s.disabled]}><Text style={s.buttonText}>{speakingEvidenceSaving?"Saving speaking attempt…":"Save speaking attempt to this lesson"}</Text></Pressable>:null}
        {currentLessonId&&speakingEvidenceSaved?<Text style={s.permissionGranted}>Speaking attempt saved · awaiting educator review · lesson progress unchanged</Text>:null}
