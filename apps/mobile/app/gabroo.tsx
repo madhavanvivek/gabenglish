@@ -15,17 +15,18 @@ import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
-import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
+import {AuthApiError,createGabrooConversation,deleteGabrooConversation,submitLearningLessonSpeakingAttempt,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
 function createGabrooMessageRequestId(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
 const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"free_flow",label:"Free flow"},{value:"gentle_correction",label:"Gentle correction"},{value:"detailed_correction",label:"Detailed correction"},{value:"topic_practice",label:"Topic practice"},{value:"role_play",label:"Role-play"},{value:"vocabulary_building",label:"Vocabulary"},{value:"confidence_practice",label:"Confidence"}];
 
 
 export default function GabrooScreen(){
- const {lessonId,exerciseId,practiceMode,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
+ const {lessonId,exerciseId,practiceMode,activitySessionId,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;activitySessionId?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
  const isRevisionSession=practiceMode==="revision";
  const isLessonTransfer=practiceMode==="lesson_transfer";
  const currentLessonId=typeof lessonId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lessonId)?lessonId:undefined;
+ const currentActivitySessionId=typeof activitySessionId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(activitySessionId)?activitySessionId:undefined;
  const currentExerciseId=currentLessonId&&typeof exerciseId==="string"&&/^[a-z0-9_-]{1,64}$/i.test(exerciseId)?exerciseId:undefined;
  const vocabularyPracticePrompt=createVocabularyPracticePrompt({direction:vocabularyDirection==="en_to_ml"?"en_to_ml":"ml_to_en",term:typeof vocabularyTerm==="string"?vocabularyTerm:undefined,meaning:typeof vocabularyMeaning==="string"?vocabularyMeaning:undefined,example:typeof vocabularyExample==="string"?vocabularyExample:undefined,latestRating:vocabularyRating==="again"||vocabularyRating==="hard"||vocabularyRating==="good"||vocabularyRating==="easy"?vocabularyRating:null,recallSignal:vocabularySignal==="insufficient_history"||vocabularySignal==="needs_revisit"||vocabularySignal==="early_practice"||vocabularySignal==="effortful_recall"||vocabularySignal==="recalled_after_interval"?vocabularySignal:undefined,recurringFocus:typeof vocabularyFocus==="string"?vocabularyFocus.split(","):[]});
  const initialVocabularyChallenge=typeof vocabularyChallengePrompt==="string"?vocabularyChallengePrompt.slice(0,6000):"";
@@ -423,6 +424,7 @@ export default function GabrooScreen(){
   }
  };
  const sendReviewedTranscript=async()=>{
+  if(isLessonTransfer&&(!currentLessonId||!currentActivitySessionId)){setError("Return to the lesson and open speaking practice from its Speak with Gabroo link so this attempt can be saved to the right lesson.");return;}
   if(!active||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
@@ -438,8 +440,15 @@ export default function GabrooScreen(){
   pendingMessageRequestRef.current=messageRequest;
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
+  let gabrooSendStarted=false;
   setBusy(true);setError("");
   try{
+   if(isLessonTransfer&&currentLessonId&&currentActivitySessionId){
+    await submitLearningLessonSpeakingAttempt(currentLessonId,currentActivitySessionId,confirmed.text,messageRequest.requestId);
+    if(requestId!==conversationActionRequestId.current)return;
+    setSpeechNotice("Your reviewed speaking attempt is saved to this lesson. Gabroo is replying…");
+   }
+   gabrooSendStarted=true;
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
@@ -454,7 +463,7 @@ export default function GabrooScreen(){
    }
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
   }catch(reason){if(requestId===conversationActionRequestId.current){
-   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
+   if(gabrooSendStarted&&reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
   }}
   finally{messagePersistenceRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}

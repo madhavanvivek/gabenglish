@@ -662,12 +662,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const sessionId=session.json().session.id as string;
   const invalidMode=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed"}
+   payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed",client_attempt_id:randomUUID()}
   });
   expect(invalidMode.statusCode).toBe(400);
+  const attemptId=randomUUID();
   const saved=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript"}
+   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
   });
   expect(saved.statusCode).toBe(201);
   expect(saved.json()).toMatchObject({
@@ -682,9 +683,24 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
   });
   expect(saved.json()).not.toHaveProperty("evidence.tags");
+  const retry=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
+  });
+  expect(retry.statusCode).toBe(200);
+  expect(retry.json().attempt.id).toBe(saved.json().attempt.id);
+  const count=await pool.query("SELECT COUNT(*)::int AS count FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND client_attempt_id=$2",[ids.user,attemptId]);
+  expect(count.rows[0]?.count).toBe(1);
+  const conflictingRetry=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"A different transcript.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
+  });
+  expect(conflictingRetry.statusCode).toBe(409);
+  expect(conflictingRetry.json().error.code).toBe("SPEAKING_ATTEMPT_IDEMPOTENCY_CONFLICT");
+
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript"}
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",client_attempt_id:randomUUID()}
   });
   expect(foreignSession.statusCode).toBe(409);
   expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
