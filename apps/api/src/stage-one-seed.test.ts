@@ -79,7 +79,7 @@ describe("Stage 1 seed import mapping",()=>{
    const projectedChecks=learnerSafe?.blocks.filter(block=>block.type==="exercise"&&block.id.startsWith(item.body.listening_activity!.id));
    expect(projectedChecks).toHaveLength(2);
    expect(projectedChecks?.[0]).not.toHaveProperty("accepted_answers");
-   expect(evaluateAuthoredExercise(comprehensionExercises[0]!,"A notebook").correct).toBe(true);
+   expect(evaluateAuthoredExercise(comprehensionExercises[0]!,"A notebook")).toMatchObject({correct:true});
   }
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
