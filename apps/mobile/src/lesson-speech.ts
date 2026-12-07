@@ -34,6 +34,11 @@ export async function playLessonSpeech(adapter:LessonSpeechAdapter,text:string,o
   return false;
  }
  if(request!==playbackSequence)return false;
- adapter.speak(text,options);
- return true;
+ try{
+  adapter.speak(text,options);
+  return true;
+ }catch{
+  // A platform TTS failure should not become an unhandled promise rejection.
+  return false;
+ }
 }
