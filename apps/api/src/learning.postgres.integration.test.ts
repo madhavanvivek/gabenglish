@@ -211,10 +211,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const initial=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
   expect(initial.statusCode).toBe(200);
   expect(initial.json().completed_block_ids).toEqual([]);
-  const unknown=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"not-a-real-block",stage:"first_listen_completed"}});
+  const unknown=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"not-a-real-block",lesson_version_id:ids.version,stage:"first_listen_completed"}});
   expect(unknown.statusCode).toBe(404);
   expect(unknown.json().error.code).toBe("LISTENING_BLOCK_NOT_FOUND");
-  const saved=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",stage:"first_listen_completed"}});
+  const saved=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}});
   expect(saved.statusCode).toBe(200);
   expect(saved.json()).toMatchObject({lesson_id:ids.lesson,listening_block_id:"sample-dialogue",stage:"first_listen_completed"});
   const restored=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
