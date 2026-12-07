@@ -150,7 +150,7 @@ describe("Gabroo Google TTS audition pack",()=>{
    apiKey:"server-only-test-key",
    outputDirectory:directory,
    synthesize:secondSynthesize
-  })).rejects.toThrow(/not empty.*fresh directory/i);
+  })).rejects.toThrow(/another audition run is already using this directory/i);
   expect(secondSynthesize).not.toHaveBeenCalled();
   releaseFirst();
   await expect(firstRun).resolves.toMatchObject({variantCount:8,sampleCount:56});
