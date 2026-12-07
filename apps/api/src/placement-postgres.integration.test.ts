@@ -1,13 +1,15 @@
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {Pool} from "pg";
-import {mkdtemp,rm,writeFile} from "node:fs/promises";
+import {mkdtemp,readFile,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join,resolve} from "node:path";
 import {createHash,randomUUID,scryptSync} from "node:crypto";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
 import {runMigrations} from "./migrate.js";
 import {activateVerifiedSubscriptionPayment} from "./subscription-entitlements.js";
+import {stageOneSeedSchema} from "./stage-one-seed.js";
+import {importStageOneSeed} from "./stage-one-seed-importer.js";
 
 const databaseUrl=process.env.DATABASE_URL;
 const integration=databaseUrl?describe:describe.skip;
@@ -39,7 +41,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql","0039_learner_listening_progress.sql"]);
  });
 
  it("creates lesson activity sessions only for subscribed verified learners and protects session ownership",async()=>{
@@ -1187,4 +1189,109 @@ integration("PostgreSQL placement session integration",()=>{
   expect(response.json().error.code).toBe("SESSION_EXPIRED");
   await app.close();
  });
+ it("imports the Stage 1 seed pack repeat-safely without publishing or overwriting reviewed versions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const client=await pool.connect();
+  try{
+   const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
+   const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
+   await client.query("BEGIN");
+   expect(await importStageOneSeed(client,seed)).toBe(21);
+   expect(await importStageOneSeed(client,seed)).toBe(21);
+   const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
+    "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
+   );
+   expect(counts.rows[0]).toMatchObject({lessons:21,versions:21,exercises:79,drafts:21});
+   await client.query("SAVEPOINT changed_seed_version_guard");
+   const changedSeed=stageOneSeedSchema.parse({
+    ...seed,
+    items:seed.items.map((item,index)=>index===0?{...item,body:{...item.body,explanation_ml:item.body.explanation_ml+"\nകൂടുതൽ വിശദീകരണം."}}:item)
+   });
+   expect(await importStageOneSeed(client,changedSeed)).toBe(21);
+   const revised=await client.query<{version_count:number;latest_version:number;latest_review_status:string;previous_status:string}>(
+    "SELECT COUNT(*)::int AS version_count,MAX(version_number)::int AS latest_version,MAX(educator_review_status) FILTER (WHERE version_number=2) AS latest_review_status,MAX(status) FILTER (WHERE version_number=1) AS previous_status FROM lesson_versions WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')"
+   );
+   expect(revised.rows[0]).toMatchObject({version_count:2,latest_version:2,latest_review_status:"not_reviewed",previous_status:"retired"});
+   await client.query("ROLLBACK TO SAVEPOINT changed_seed_version_guard");
+   await client.query("SAVEPOINT reviewed_version_guard");
+   await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
+   expect(await importStageOneSeed(client,seed)).toBe(21);
+   const reviewed=await client.query<{version_count:number;review_status:string;version_status:string}>(
+    "SELECT COUNT(*)::int AS version_count,MAX(v.educator_review_status) AS review_status,MAX(v.status) AS version_status FROM lessons l JOIN lesson_versions v ON v.lesson_id=l.id WHERE l.slug='ml-en-stage1-introductions'"
+   );
+   expect(reviewed.rows[0]).toMatchObject({version_count:1,review_status:"in_review",version_status:"draft"});
+   await client.query("ROLLBACK TO SAVEPOINT reviewed_version_guard");
+   await client.query("ROLLBACK");
+  }catch(error){
+   await client.query("ROLLBACK");
+   throw error;
+  }finally{client.release();}
+ });
+
+ it("publishes the whole Stage 1 course only through a superadmin after every lesson is educator-approved",async()=>{
+  if(!pool||!migrationApplied)return;
+  const client=await pool.connect();
+  const suffix=randomUUID();
+  const educatorEmail="curriculum-educator-"+suffix+"@example.test";
+  const superadminEmail="curriculum-superadmin-"+suffix+"@example.test";
+  const password="CurriculumPublishTest!2026";
+  const salt=Buffer.from(randomUUID().replaceAll("-","").slice(0,32),"hex");
+  const derived=scryptSync(password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
+  const passwordHash="scrypt$16384$8$1$"+salt.toString("base64url")+"$"+derived.toString("base64url");
+  let courseId:string|undefined,educatorId:string|undefined,superadminId:string|undefined;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  try{
+   const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
+   const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
+   await client.query("BEGIN");
+   await importStageOneSeed(client,seed);
+   await client.query("COMMIT");
+   const course=await pool.query<{id:string}>("SELECT id FROM courses WHERE code='ml-en-stage1-starter'");
+   courseId=course.rows[0]!.id;
+   const educator=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",[educatorEmail,passwordHash]);
+   educatorId=educator.rows[0]!.id;
+   await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",[educatorId]);
+   const superadmin=await pool.query<{id:string}>("INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",[superadminEmail,passwordHash]);
+   superadminId=superadmin.rows[0]!.id;
+   await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",[superadminId]);
+   const educatorLogin=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:educatorEmail,password}});
+   expect(educatorLogin.statusCode).toBe(200);
+   const denied=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers:{authorization:"Bearer "+educatorLogin.json().access_token},payload:{}});
+   expect(denied.statusCode).toBe(403);
+   const superadminLogin=await app.inject({method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}});
+   expect(superadminLogin.statusCode).toBe(200);
+   const headers={authorization:"Bearer "+superadminLogin.json().access_token};
+   const blockedPublish=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
+   expect(blockedPublish.statusCode).toBe(409);
+   await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by=$1,educator_reviewed_at=now() WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$2)",[educatorEmail,courseId]);
+   const readinessDenied=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers:{authorization:"Bearer "+educatorLogin.json().access_token}});
+   expect(readinessDenied.statusCode).toBe(403);
+   const readiness=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers});
+   expect(readiness.statusCode).toBe(200);
+   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:21,approved_count:21,publishable:true}));
+   const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
+   expect(published.statusCode).toBe(200);
+   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:21});
+   const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
+    "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
+   );
+   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:21,current_versions:21});
+   const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
+   expect(audit.rows).toHaveLength(1);
+  }finally{
+   await app.close();
+   if(courseId){
+    await pool.query("DELETE FROM admin_audit_events WHERE resource_id=$1 AND action='curriculum.course.published'",[courseId]);
+    await pool.query("UPDATE lessons SET current_published_version_id=NULL WHERE module_id IN (SELECT id FROM modules WHERE course_id=$1)",[courseId]);
+    await pool.query("DELETE FROM lesson_versions WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$1)",[courseId]);
+    await pool.query("DELETE FROM lessons WHERE module_id IN (SELECT id FROM modules WHERE course_id=$1)",[courseId]);
+    await pool.query("DELETE FROM modules WHERE course_id=$1",[courseId]);
+    await pool.query("DELETE FROM courses WHERE id=$1",[courseId]);
+   }
+   if(educatorId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[educatorId]);
+   if(superadminId)await pool.query("DELETE FROM admin_accounts WHERE id=$1",[superadminId]);
+   client.release();
+  }
+ });
+
 });

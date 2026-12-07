@@ -6,6 +6,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
+import {canChangeLessonTransferMode,requiresVerifiedSpeakingAttempt} from "./gabroo-speaking-gate.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
@@ -96,7 +97,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const parsedId=idSchema.safeParse((request.params as {id?:string}).id);
   const parsedBody=z.object({title:z.string().trim().min(1).max(120).nullable().optional(),mode:z.enum(modes).optional(),support_language:z.enum(["ml","en"]).optional()}).strict().safeParse(request.body);
   if(!parsedId.success||!parsedBody.success||Object.keys(parsedBody.data??{}).length===0)return error(reply,request.id,400,"VALIDATION_ERROR","Please provide valid conversation settings.");
-  const owned=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
+  const owned=await pool.query<{id:string;mode:GabrooConversationMode;current_lesson_id:string|null;current_exercise_id:string|null}>("SELECT id,mode,current_lesson_id,current_exercise_id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
+  if(!canChangeLessonTransferMode({currentMode:owned.rows[0].mode,nextMode:parsedBody.data.mode,currentLessonId:owned.rows[0].current_lesson_id,currentExerciseId:owned.rows[0].current_exercise_id}))return error(reply,request.id,409,"LESSON_SPEAKING_MODE_LOCKED","Lesson-transfer conversations must remain in speaking practice mode.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to update conversations.");
   const updated=await pool.query("UPDATE gabroo_conversations SET title=COALESCE($3,title),mode=COALESCE($4,mode),support_language=COALESCE($5,support_language),updated_at=now() WHERE id=$1 AND user_id=$2 AND status='open' RETURNING "+conversationSelect,[parsedId.data,learner.id,parsedBody.data.title??null,parsedBody.data.mode??null,parsedBody.data.support_language??null]);
   if(!updated.rows[0])return error(reply,request.id,409,"CONVERSATION_CLOSED","This conversation is closed and cannot be changed.");
@@ -139,6 +141,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    snapshot=found.rows[0];
    if(!snapshot){await client.query("ROLLBACK");return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");}
    if(snapshot.status!=="open"){await client.query("ROLLBACK");return error(reply,request.id,409,"CONVERSATION_CLOSED","This conversation is closed.");}
+   if(requiresVerifiedSpeakingAttempt({mode:snapshot.mode,currentLessonId:snapshot.current_lesson_id,currentExerciseId:snapshot.current_exercise_id})&&!parsedBody.data.voice_receipt_id){await client.query("ROLLBACK");return error(reply,request.id,428,"SPEAKING_ATTEMPT_REQUIRED","For lesson role-play, record and review your spoken answer before Gabroo responds.");}
    const reservation=await client.query<{request_hash:string;state:"processing"|"completed";response:{messages:unknown[]}|null;lease_expires_at:Date}>(
     "SELECT request_hash,state,response,lease_expires_at FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE",[snapshot.id,parsedBody.data.request_id]);
    if(reservation.rows[0]){
@@ -327,7 +330,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       JOIN modules m ON m.id=l.module_id
       JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=latest.learning_direction
       JOIN lesson_versions lv ON lv.id=latest.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
       CROSS JOIN LATERAL jsonb_array_elements(
        CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
       ) AS block(value)

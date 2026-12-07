@@ -60,3 +60,8 @@ Neither migration has been applied to production. Apply through the normal revie
 Migration `0037_learner_vocabulary_challenge_items.sql` records the two or three saved vocabulary items selected for a Gabroo conversation. It links the conversation, learner and vocabulary item, and cascades when any parent record is deleted. The challenge report is derived from the existing conversation-scoped vocabulary usage and contextual-feedback events; this table stores only the selected-word association, not duplicate practice or assessment events.
 
 The API verifies conversation ownership, active vocabulary ownership and learning direction before registering a challenge. Challenge reports are scoped to the authenticated learner and conversation. The migration has not been applied to production; deploy it through the reviewed migration process before enabling the corresponding API release.
+
+
+## Curriculum educator review notes — migration 0038
+
+Migration `0038_curriculum_review_notes.sql` adds reviewer notes to immutable lesson versions and an index for the draft curriculum review queue. The educator API can mark a draft version in review, approve it, or reject it. Approval requires learner-safe lesson structure and valid authored answer keys, is recorded with reviewer identity and timestamp, and does not publish the course, lesson or version. The importer and review API must first be exercised against a disposable PostgreSQL database; do not apply migrations or import seed content directly to production.

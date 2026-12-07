@@ -154,6 +154,26 @@
             ],
             "note_ml": "ഇപ്പോൾ അല്ലെങ്കിൽ ഈ കാലയളവിൽ നടക്കുന്ന കാര്യത്തിന് am learning ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "en": "name",
+            "ml": "പേര്",
+            "example": "My name is Anu.",
+            "example_ml": "എന്റെ പേര് അനു ആണ്."
+          },
+          {
+            "en": "from",
+            "ml": "നിന്ന് / സ്വദേശം",
+            "example": "I am from Kozhikode.",
+            "example_ml": "ഞാൻ കോഴിക്കോട് നിന്നാണ്."
+          },
+          {
+            "en": "learn",
+            "ml": "പഠിക്കുക",
+            "example": "I learn English every day.",
+            "example_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു."
+          }
         ]
       },
       "accepted_alternatives": [
@@ -298,7 +318,86 @@
             ],
             "note_ml": "I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്."
           }
-        ]
+        ],
+        "vocabulary": [
+          {
+            "en": "wake up",
+            "ml": "ഉണരുക",
+            "example": "I wake up at six.",
+            "example_ml": "ഞാൻ ആറു മണിക്ക് ഉണരും."
+          },
+          {
+            "en": "breakfast",
+            "ml": "പ്രഭാതഭക്ഷണം",
+            "example": "I have breakfast at home.",
+            "example_ml": "ഞാൻ വീട്ടിൽ നിന്ന് പ്രഭാതഭക്ഷണം കഴിക്കുന്നു."
+          },
+          {
+            "en": "usually",
+            "ml": "സാധാരണയായി",
+            "example": "I usually walk to work.",
+            "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
+          }
+        ],
+        "listening_activity": {
+          "id": "morning-routine",
+          "title": "A morning routine",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Anu",
+              "target": "What time do you wake up?",
+              "support": "നീ എപ്പോഴാണ് ഉണരുന്നത്?"
+            },
+            {
+              "speaker": "Ravi",
+              "target": "I wake up at six.",
+              "support": "ഞാൻ ആറു മണിക്ക് ഉണരും."
+            },
+            {
+              "speaker": "Anu",
+              "target": "Do you have breakfast at home?",
+              "support": "നീ വീട്ടിൽ നിന്നാണോ പ്രഭാതഭക്ഷണം കഴിക്കുന്നത്?"
+            },
+            {
+              "speaker": "Ravi",
+              "target": "Yes. I have breakfast with my family.",
+              "support": "അതെ. ഞാൻ കുടുംബത്തോടൊപ്പം പ്രഭാതഭക്ഷണം കഴിക്കും."
+            },
+            {
+              "speaker": "Anu",
+              "target": "When do you leave for work?",
+              "support": "നീ എപ്പോഴാണ് ജോലിക്ക് പോകുന്നത്?"
+            },
+            {
+              "speaker": "Ravi",
+              "target": "I leave at eight.",
+              "support": "ഞാൻ എട്ട് മണിക്ക് ഇറങ്ങും."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "routine-wake",
+              "prompt": "What time does Ravi wake up?",
+              "accepted_meanings": [
+                "six",
+                "six o'clock",
+                "6 am"
+              ]
+            },
+            {
+              "id": "routine-leave",
+              "prompt": "When does Ravi leave for work?",
+              "accepted_meanings": [
+                "at eight",
+                "eight o'clock",
+                "8 am"
+              ]
+            }
+          ],
+          "speaking_prompt": "Tell Gabroo what time you wake up and when you leave home.",
+          "speaking_sentence_frame": "I wake up at ___. I leave home at ___."
+        }
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
@@ -442,6 +541,26 @@
             ],
             "note_ml": "കഴിഞ്ഞ കാര്യത്തിന്റെ നിഷേധവാക്യത്തിൽ didn't കഴിഞ്ഞ് verb-ന്റെ അടിസ്ഥാനരൂപം വരും."
           }
+        ],
+        "vocabulary": [
+          {
+            "en": "need",
+            "ml": "ആവശ്യമുണ്ട്",
+            "example": "I need some water.",
+            "example_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം."
+          },
+          {
+            "en": "want",
+            "ml": "വേണം / ആഗ്രഹിക്കുന്നു",
+            "example": "I want a cup of tea.",
+            "example_ml": "എനിക്ക് ഒരു കപ്പ് ചായ വേണം."
+          },
+          {
+            "en": "help",
+            "ml": "സഹായം",
+            "example": "I need your help.",
+            "example_ml": "എനിക്ക് നിങ്ങളുടെ സഹായം വേണം."
+          }
         ]
       },
       "accepted_alternatives": [
@@ -579,6 +698,26 @@
             "target_en": "How much is this?",
             "accepted_alternatives": [],
             "note_ml": "വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "where",
+            "ml": "എവിടെ",
+            "example": "Where is the bus stop?",
+            "example_ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+          },
+          {
+            "en": "when",
+            "ml": "എപ്പോൾ",
+            "example": "When does the shop open?",
+            "example_ml": "കട എപ്പോഴാണ് തുറക്കുന്നത്?"
+          },
+          {
+            "en": "why",
+            "ml": "എന്തുകൊണ്ട്",
+            "example": "Why are you late?",
+            "example_ml": "നിങ്ങൾ എന്തുകൊണ്ടാണ് വൈകിയത്?"
           }
         ]
       },
@@ -725,6 +864,26 @@
             ],
             "note_ml": "സമയം ചോദിക്കുമ്പോൾ polite request ഉപയോഗിക്കാം."
           }
+        ],
+        "vocabulary": [
+          {
+            "en": "please",
+            "ml": "ദയവായി",
+            "example": "Please open the window.",
+            "example_ml": "ദയവായി ജനൽ തുറക്കൂ."
+          },
+          {
+            "en": "could",
+            "ml": "കഴിയുമോ",
+            "example": "Could you help me?",
+            "example_ml": "നിങ്ങൾക്ക് എന്നെ സഹായിക്കാമോ?"
+          },
+          {
+            "en": "borrow",
+            "ml": "കടം വാങ്ങുക",
+            "example": "Can I borrow your pen?",
+            "example_ml": "നിങ്ങളുടെ പേന എനിക്ക് കടം തരാമോ?"
+          }
         ]
       },
       "accepted_alternatives": [
@@ -743,6 +902,2855 @@
         ],
         "review_status": "pending",
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.food-and-drinks",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about food and drinks",
+      "summary": "Say what you like, need and would like to eat or drink.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "food",
+        "drinks",
+        "preferences"
+      ],
+      "learning_objectives": [
+        "Express a food preference and make a simple request."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.needs-and-wants"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Express a food preference and make a simple request.",
+        "explanation_ml": "ഭക്ഷണത്തെക്കുറിച്ച് പറയുമ്പോൾ ഇഷ്ടം അറിയിക്കാൻ like ഉപയോഗിക്കാം. എന്തെങ്കിലും വേണമെന്ന് പറയാൻ want അല്ലെങ്കിൽ would like ഉപയോഗിക്കാം. വിനയത്തോടെ ചോദിക്കാൻ please ചേർക്കാം.",
+        "explanation_en": "Use like to describe preferences. Use want for a direct need and would like for a more polite request. Add please when making a request.",
+        "examples": [
+          {
+            "en": "I like tea.",
+            "ml": "എനിക്ക് ചായ ഇഷ്ടമാണ്."
+          },
+          {
+            "en": "I would like some water, please.",
+            "ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം, ദയവായി."
+          },
+          {
+            "en": "I do not eat meat.",
+            "ml": "ഞാൻ മാംസം കഴിക്കാറില്ല."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ചായ ഇഷ്ടമാണ്.",
+            "answers": [
+              "I like tea."
+            ],
+            "accepted_answers": [
+              "Tea is what I like."
+            ],
+            "hint": "ഇഷ്ടം പറയാൻ I like ... ഉപയോഗിക്കുക.",
+            "feedback": "I like tea.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "answers": [
+              "I would like some water.",
+              "I want some water."
+            ],
+            "accepted_answers": [
+              "I want some water."
+            ],
+            "hint": "വിനയത്തോടെ ചോദിക്കാൻ I would like ... ഉപയോഗിക്കാം.",
+            "feedback": "I would like some water.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ മാംസം കഴിക്കാറില്ല.",
+            "answers": [
+              "I do not eat meat.",
+              "I don't eat meat."
+            ],
+            "accepted_answers": [
+              "I don't eat meat."
+            ],
+            "hint": "പതിവായി ചെയ്യാത്ത കാര്യം പറയാൻ do not ഉപയോഗിക്കുക.",
+            "feedback": "I do not eat meat.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo what food and drinks you like and what you would order.",
+        "speaking_sentence_frame": "I like ___. I would like ___, please.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
+          "reference_answer": "I like coffee. I would like a glass of water, please."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ചായ ഇഷ്ടമാണ്.",
+            "target_en": "I like tea.",
+            "accepted_alternatives": [
+              "I enjoy tea."
+            ],
+            "note_ml": "ഇഷ്ടം പറയാൻ I like + ഭക്ഷണം അല്ലെങ്കിൽ പാനീയം ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "target_en": "I would like some water.",
+            "accepted_alternatives": [
+              "I'd like some water, please.",
+              "I want some water."
+            ],
+            "note_ml": "കടയിലോ ഹോട്ടലിലോ മാന്യമായി ആവശ്യപ്പെടാൻ I would like ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ മാംസം കഴിക്കാറില്ല.",
+            "target_en": "I do not eat meat.",
+            "accepted_alternatives": [
+              "I don't eat meat."
+            ],
+            "note_ml": "പതിവ് ശീലം നിഷേധിക്കാൻ do not അല്ലെങ്കിൽ don't + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "hungry",
+            "ml": "വിശക്കുന്നു",
+            "example": "I am hungry.",
+            "example_ml": "എനിക്ക് വിശക്കുന്നു."
+          },
+          {
+            "en": "menu",
+            "ml": "ഭക്ഷണപ്പട്ടിക",
+            "example": "Could I see the menu?",
+            "example_ml": "എനിക്ക് മെനു കാണാമോ?"
+          },
+          {
+            "en": "order",
+            "ml": "ഓർഡർ ചെയ്യുക",
+            "example": "I would like to order tea.",
+            "example_ml": "എനിക്ക് ചായ ഓർഡർ ചെയ്യണം."
+          }
+        ]
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.shopping-and-prices",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Shop for everyday things",
+      "summary": "Ask the price of an item and make a simple purchase.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "shopping",
+        "prices",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask how much something costs and say what you want to buy."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask how much something costs and say what you want to buy.",
+        "explanation_ml": "വില ചോദിക്കാൻ How much is this? ഉപയോഗിക്കാം. ഒരു സാധനം വാങ്ങണമെന്ന് പറയാൻ I would like to buy ... എന്ന് പറയാം. ഒന്നിലധികം സാധനങ്ങൾ ആണെങ്കിൽ these ഉപയോഗിക്കാം.",
+        "explanation_en": "Use How much is this? to ask about one item. Use I would like to buy ... to say what you want. Keep the question short and clear.",
+        "examples": [
+          {
+            "en": "How much is this?",
+            "ml": "ഇതിന് എത്രയാണ്?"
+          },
+          {
+            "en": "I would like to buy this shirt.",
+            "ml": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം."
+          },
+          {
+            "en": "Do you have a smaller size?",
+            "ml": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഇതിന് എത്രയാണ്?",
+            "answers": [
+              "How much is this?",
+              "How much does this cost?"
+            ],
+            "accepted_answers": [
+              "What's the price of this?"
+            ],
+            "hint": "വില ചോദിക്കാൻ How much ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "How much is this?",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം.",
+            "answers": [
+              "I would like to buy this shirt.",
+              "I want to buy this shirt."
+            ],
+            "accepted_answers": [
+              "I want to buy this shirt."
+            ],
+            "hint": "വാങ്ങാൻ ആഗ്രഹം പറയാൻ I would like to buy ... ഉപയോഗിക്കുക.",
+            "feedback": "I would like to buy this shirt.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?",
+            "answers": [
+              "Do you have a smaller size?"
+            ],
+            "accepted_answers": [],
+            "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Do you have ...? ഉപയോഗിക്കുക.",
+            "feedback": "Do you have a smaller size?",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Practise buying one item. Ask its price and request another size if needed.",
+        "speaking_sentence_frame": "How much is this? I would like to buy ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.",
+          "reference_answer": "How much is this bag? I would like to buy it."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഇതിന് എത്രയാണ്?",
+            "target_en": "How much is this?",
+            "accepted_alternatives": [
+              "How much does this cost?"
+            ],
+            "note_ml": "വില ചോദിക്കാൻ How much is this? എന്നത് സാധാരണവും ലളിതവുമായ രൂപമാണ്."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം.",
+            "target_en": "I would like to buy this shirt.",
+            "accepted_alternatives": [
+              "I want to buy this shirt."
+            ],
+            "note_ml": "വാങ്ങാനുള്ള ആഗ്രഹം മാന്യമായി പറയാൻ I would like to buy ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?",
+            "target_en": "Do you have a smaller size?",
+            "accepted_alternatives": [
+              "Have you got a smaller size?"
+            ],
+            "note_ml": "ഒരു വസ്തുവിന്റെ മറ്റൊരു വലുപ്പം ചോദിക്കാൻ Do you have...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "price",
+            "ml": "വില",
+            "example": "What is the price?",
+            "example_ml": "ഇതിന്റെ വില എത്രയാണ്?"
+          },
+          {
+            "en": "cheap",
+            "ml": "വില കുറവുള്ള",
+            "example": "This bag is cheap.",
+            "example_ml": "ഈ ബാഗിന് വില കുറവാണ്."
+          },
+          {
+            "en": "change",
+            "ml": "ബാക്കി പണം",
+            "example": "Please give me the change.",
+            "example_ml": "ദയവായി ബാക്കി പണം തരൂ."
+          }
+        ],
+        "listening_activity": {
+          "id": "shop-notebook",
+          "title": "At a shop",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Shop assistant",
+              "target": "Hello. Can I help you?",
+              "support": "നമസ്കാരം. ഞാൻ സഹായിക്കട്ടേ?"
+            },
+            {
+              "speaker": "Customer",
+              "target": "Yes, please. I need a notebook.",
+              "support": "അതെ, ദയവായി. എനിക്ക് ഒരു നോട്ട്‌ബുക്ക് വേണം."
+            },
+            {
+              "speaker": "Shop assistant",
+              "target": "Here you are.",
+              "support": "ഇതാ."
+            },
+            {
+              "speaker": "Customer",
+              "target": "How much is it?",
+              "support": "ഇതിന് എത്രയാണ്?"
+            },
+            {
+              "speaker": "Shop assistant",
+              "target": "It is fifty rupees.",
+              "support": "അമ്പത് രൂപയാണ്."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "shop-item",
+              "prompt": "What does the customer need?",
+              "accepted_meanings": [
+                "a notebook",
+                "notebook"
+              ]
+            },
+            {
+              "id": "shop-price",
+              "prompt": "What does the customer ask about?",
+              "accepted_meanings": [
+                "the price",
+                "how much it costs"
+              ]
+            }
+          ],
+          "speaking_prompt": "The shop assistant asks, “Can I help you?” Answer with one thing you need.",
+          "speaking_sentence_frame": "I need a ___."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.asking-directions",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for directions",
+      "summary": "Find a place and understand simple direction words.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "directions",
+        "places",
+        "travel"
+      ],
+      "learning_objectives": [
+        "Ask where a place is and understand basic directions."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask where a place is and understand basic directions.",
+        "explanation_ml": "ഒരു സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം. ഇടത്തോട്ട്, വലത്തോട്ട്, നേരെ എന്നീ നിർദ്ദേശങ്ങൾ left, right, straight ahead എന്നിങ്ങനെ പറയാം.",
+        "explanation_en": "Use Where is ...? to ask for a location. Learn three common direction phrases: turn left, turn right and go straight ahead.",
+        "examples": [
+          {
+            "en": "Where is the bus station?",
+            "ml": "ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?"
+          },
+          {
+            "en": "Go straight ahead.",
+            "ml": "നേരെ പോകുക."
+          },
+          {
+            "en": "Turn left at the next street.",
+            "ml": "അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?",
+            "answers": [
+              "Where is the bus station?"
+            ],
+            "accepted_answers": [],
+            "hint": "സ്ഥലം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കുക.",
+            "feedback": "Where is the bus station?",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "നേരെ പോകുക.",
+            "answers": [
+              "Go straight ahead.",
+              "Go straight."
+            ],
+            "accepted_answers": [
+              "Walk straight ahead."
+            ],
+            "hint": "നിർദ്ദേശം നൽകാൻ Go ... എന്ന് തുടങ്ങാം.",
+            "feedback": "Go straight ahead.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക.",
+            "answers": [
+              "Turn left at the next street."
+            ],
+            "accepted_answers": [],
+            "hint": "ഇടത്തോട്ട് തിരിയുക എന്നതിന് Turn left ഉപയോഗിക്കുക.",
+            "feedback": "Turn left at the next street.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "Ask Gabroo how to reach a nearby place and practise following directions.",
+        "speaking_sentence_frame": "Where is ___? Go straight and turn ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
+          "reference_answer": "Where is the railway station? Turn right at the next road."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?",
+            "target_en": "Where is the bus station?",
+            "accepted_alternatives": [
+              "Where's the bus station?"
+            ],
+            "note_ml": "ഒരു സ്ഥലത്തിന്റെ സ്ഥാനം ചോദിക്കാൻ Where is...? ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "നേരെ പോകുക.",
+            "target_en": "Go straight ahead.",
+            "accepted_alternatives": [
+              "Go straight."
+            ],
+            "note_ml": "ദിശ നിർദ്ദേശിക്കുമ്പോൾ Go എന്ന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക.",
+            "target_en": "Turn left at the next street.",
+            "accepted_alternatives": [
+              "Take a left at the next street."
+            ],
+            "note_ml": "തിരിയാനുള്ള ദിശ പറയാൻ Turn left അല്ലെങ്കിൽ Turn right ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "straight",
+            "ml": "നേരെ",
+            "example": "Go straight ahead.",
+            "example_ml": "നേരെ പോകൂ."
+          },
+          {
+            "en": "turn",
+            "ml": "തിരിയുക",
+            "example": "Turn left at the signal.",
+            "example_ml": "സിഗ്നലിൽ ഇടത്തോട്ട് തിരിയൂ."
+          },
+          {
+            "en": "near",
+            "ml": "അടുത്ത്",
+            "example": "Is the bank near here?",
+            "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
+          }
+        ],
+        "listening_activity": {
+          "id": "asking-directions",
+          "title": "Asking for directions",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Visitor",
+              "target": "Excuse me. Where is the bus stop?",
+              "support": "ക്ഷമിക്കണം. ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+            },
+            {
+              "speaker": "Local person",
+              "target": "Go straight and turn left.",
+              "support": "നേരെ പോയിട്ട് ഇടത്തോട്ട് തിരിയുക."
+            },
+            {
+              "speaker": "Visitor",
+              "target": "Is it near the bank?",
+              "support": "അത് ബാങ്കിന്റെ അടുത്താണോ?"
+            },
+            {
+              "speaker": "Local person",
+              "target": "Yes. It is next to the bank.",
+              "support": "അതെ. അത് ബാങ്കിന്റെ തൊട്ടടുത്താണ്."
+            },
+            {
+              "speaker": "Visitor",
+              "target": "Thank you.",
+              "support": "നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "directions-turn",
+              "prompt": "Which direction should the visitor turn?",
+              "accepted_meanings": [
+                "left",
+                "turn left"
+              ]
+            },
+            {
+              "id": "directions-place",
+              "prompt": "Which place is next to the bus stop?",
+              "accepted_meanings": [
+                "the bank",
+                "bank"
+              ]
+            }
+          ],
+          "speaking_prompt": "Ask where a different familiar place is. Then give a simple direction using “Go straight” or “Turn left.”",
+          "speaking_sentence_frame": "Where is the ___? Go straight / Turn left."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.family-and-people",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about your family",
+      "summary": "Describe your family and introduce people close to you.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "functional_vocabulary",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "family",
+        "people",
+        "descriptions"
+      ],
+      "learning_objectives": [
+        "Describe who is in your family using simple sentences."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.introductions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Describe who is in your family using simple sentences.",
+        "explanation_ml": "കുടുംബത്തെക്കുറിച്ച് പറയുമ്പോൾ There are ... in my family എന്ന് ഉപയോഗിക്കാം. ബന്ധുക്കളെ പരിചയപ്പെടുത്താൻ This is my ... എന്ന് പറയാം.",
+        "explanation_en": "Use There are ... in my family to describe the number of people. Use This is my ... to introduce a family member.",
+        "examples": [
+          {
+            "en": "There are four people in my family.",
+            "ml": "എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്."
+          },
+          {
+            "en": "This is my sister.",
+            "ml": "ഇത് എന്റെ സഹോദരിയാണ്."
+          },
+          {
+            "en": "My father works in a bank.",
+            "ml": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്.",
+            "answers": [
+              "There are four people in my family."
+            ],
+            "accepted_answers": [],
+            "hint": "എണ്ണം പറയാൻ There are ... ഉപയോഗിക്കുക.",
+            "feedback": "There are four people in my family.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇത് എന്റെ സഹോദരിയാണ്.",
+            "answers": [
+              "This is my sister."
+            ],
+            "accepted_answers": [],
+            "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
+            "feedback": "This is my sister.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു.",
+            "answers": [
+              "My father works in a bank."
+            ],
+            "accepted_answers": [],
+            "hint": "He അല്ലെങ്കിൽ My father ഉപയോഗിക്കുമ്പോൾ പതിവ് ജോലിക്ക് works ശ്രദ്ധിക്കുക.",
+            "feedback": "My father works in a bank.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Introduce two people in your family to Gabroo.",
+        "speaking_sentence_frame": "There are ___ people in my family. This is my ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
+          "reference_answer": "There are three people in my family. This is my mother."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്.",
+            "target_en": "There are four people in my family.",
+            "accepted_alternatives": [
+              "There are four members in my family."
+            ],
+            "note_ml": "എണ്ണവും സാന്നിധ്യവും പറയാൻ There are + ബഹുവചന നാമം ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇത് എന്റെ സഹോദരിയാണ്.",
+            "target_en": "This is my sister.",
+            "accepted_alternatives": [],
+            "note_ml": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is + വ്യക്തിയുടെ ബന്ധം അല്ലെങ്കിൽ പേര് ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു.",
+            "target_en": "My father works in a bank.",
+            "accepted_alternatives": [
+              "My dad works at a bank."
+            ],
+            "note_ml": "he, she, it അല്ലെങ്കിൽ ഒരാളുടെ പേര് ഉപയോഗിക്കുമ്പോൾ simple present ക്രിയയ്ക്ക് സാധാരണയായി -s ചേർക്കും."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "parents",
+            "ml": "മാതാപിതാക്കൾ",
+            "example": "My parents live in Kannur.",
+            "example_ml": "എന്റെ മാതാപിതാക്കൾ കണ്ണൂരിലാണ് താമസിക്കുന്നത്."
+          },
+          {
+            "en": "sister",
+            "ml": "സഹോദരി",
+            "example": "My sister is a teacher.",
+            "example_ml": "എന്റെ സഹോദരി ഒരു അധ്യാപികയാണ്."
+          },
+          {
+            "en": "together",
+            "ml": "ഒരുമിച്ച്",
+            "example": "We have dinner together.",
+            "example_ml": "ഞങ്ങൾ ഒരുമിച്ച് അത്താഴം കഴിക്കുന്നു."
+          }
+        ],
+        "listening_activity": {
+          "id": "family-introduction",
+          "title": "Meeting a friend's family",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Maya",
+              "target": "This is my brother, Arun.",
+              "support": "ഇതാണ് എന്റെ സഹോദരൻ അരുൺ."
+            },
+            {
+              "speaker": "Sara",
+              "target": "Nice to meet you, Arun.",
+              "support": "അരുണിനെ കണ്ടതിൽ സന്തോഷം."
+            },
+            {
+              "speaker": "Arun",
+              "target": "Nice to meet you too.",
+              "support": "എനിക്കും നിങ്ങളെ കണ്ടതിൽ സന്തോഷം."
+            },
+            {
+              "speaker": "Sara",
+              "target": "Do you live together?",
+              "support": "നിങ്ങൾ ഒരുമിച്ചാണോ താമസിക്കുന്നത്?"
+            },
+            {
+              "speaker": "Maya",
+              "target": "Yes. We live with our parents.",
+              "support": "അതെ. ഞങ്ങൾ മാതാപിതാക്കളോടൊപ്പമാണ് താമസിക്കുന്നത്."
+            },
+            {
+              "speaker": "Sara",
+              "target": "That is lovely.",
+              "support": "അത് വളരെ നല്ലതാണ്."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "family-who",
+              "prompt": "Who is Arun?",
+              "accepted_meanings": [
+                "Maya's brother",
+                "her brother",
+                "brother"
+              ]
+            },
+            {
+              "id": "family-live",
+              "prompt": "Who does Maya live with?",
+              "accepted_meanings": [
+                "her parents",
+                "their parents",
+                "parents"
+              ]
+            }
+          ],
+          "speaking_prompt": "Introduce one person in your family and say who you live with.",
+          "speaking_sentence_frame": "This is my ___. I live with ___."
+        }
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.yesterday-and-past",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about yesterday",
+      "summary": "Describe a few simple things you did yesterday.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "grammar_and_patterns",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "past-simple",
+        "daily-life",
+        "time"
+      ],
+      "learning_objectives": [
+        "Use simple past-tense sentences to describe yesterday."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.daily-routine"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use simple past-tense sentences to describe yesterday.",
+        "explanation_ml": "ഇന്നലെ നടന്ന കാര്യങ്ങൾ പറയാൻ സാധാരണയായി past tense ഉപയോഗിക്കുന്നു. ചില ക്രിയകൾക്ക് -ed ചേർക്കും; ചില ക്രിയകൾക്ക് went, ate, saw പോലുള്ള വ്യത്യസ്ത രൂപങ്ങളുണ്ട്.",
+        "explanation_en": "Use the simple past to talk about finished actions. Some verbs take -ed, while others change form, such as go → went and eat → ate.",
+        "examples": [
+          {
+            "en": "I watched a film yesterday.",
+            "ml": "ഞാൻ ഇന്നലെ ഒരു സിനിമ കണ്ടു."
+          },
+          {
+            "en": "I went to the market.",
+            "ml": "ഞാൻ ചന്തയിൽ പോയി."
+          },
+          {
+            "en": "I cooked dinner at home.",
+            "ml": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ഇന്നലെ ഒരു സിനിമ കണ്ടു.",
+            "answers": [
+              "I watched a film yesterday.",
+              "I watched a movie yesterday."
+            ],
+            "accepted_answers": [
+              "I saw a film yesterday."
+            ],
+            "hint": "yesterday ഉള്ളതിനാൽ watched എന്ന past form ഉപയോഗിക്കുക.",
+            "feedback": "I watched a film yesterday.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ഞാൻ ചന്തയിൽ പോയി.",
+            "answers": [
+              "I went to the market."
+            ],
+            "accepted_answers": [],
+            "hint": "go എന്ന ക്രിയയുടെ past form went ആണ്.",
+            "feedback": "I went to the market.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "answers": [
+              "I cooked dinner at home."
+            ],
+            "accepted_answers": [],
+            "hint": "cook എന്ന ക്രിയയുടെ past form cooked ആണ്.",
+            "feedback": "I cooked dinner at home.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Tell Gabroo three simple things you did yesterday.",
+        "speaking_sentence_frame": "Yesterday, I ___. Then I ___.",
+        "speaking_completion_evidence": [
+          "communicates_the_intended_message",
+          "uses_a_clear_target_sentence",
+          "responds_to_a_simple_follow_up"
+        ],
+        "quick_check": {
+          "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
+          "reference_answer": "I stayed at home yesterday. I read a book."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ഇന്നലെ ഒരു സിനിമ കണ്ടു.",
+            "target_en": "I watched a film yesterday.",
+            "accepted_alternatives": [
+              "I watched a movie yesterday."
+            ],
+            "note_ml": "ഇന്നലെ നടന്ന കാര്യം പറയാൻ simple past ഉപയോഗിക്കുക; watch-ന്റെ past രൂപം watched ആണ്."
+          },
+          {
+            "prompt_ml": "ഞാൻ ചന്തയിൽ പോയി.",
+            "target_en": "I went to the market.",
+            "accepted_alternatives": [
+              "I went to the shops."
+            ],
+            "note_ml": "go എന്ന ക്രിയയുടെ past രൂപം went ആണ്; went-ന് ശേഷം സ്ഥലത്തിന് മുമ്പ് to ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "target_en": "I cooked dinner at home.",
+            "accepted_alternatives": [
+              "I made dinner at home."
+            ],
+            "note_ml": "cook എന്ന ക്രിയയുടെ past രൂപം cooked ആണ്."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "yesterday",
+            "ml": "ഇന്നലെ",
+            "example": "I visited my friend yesterday.",
+            "example_ml": "ഞാൻ ഇന്നലെ എന്റെ സുഹൃത്തിനെ സന്ദർശിച്ചു."
+          },
+          {
+            "en": "visited",
+            "ml": "സന്ദർശിച്ചു",
+            "example": "We visited the museum.",
+            "example_ml": "ഞങ്ങൾ മ്യൂസിയം സന്ദർശിച്ചു."
+          },
+          {
+            "en": "bought",
+            "ml": "വാങ്ങി",
+            "example": "I bought some fruit.",
+            "example_ml": "ഞാൻ കുറച്ച് പഴങ്ങൾ വാങ്ങി."
+          }
+        ]
+      },
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.describing-people-and-things",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Describe people and things",
+      "summary": "Use simple adjectives to describe people, objects and familiar places.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "describing-people-and-things"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Use common adjectives in short English sentences.",
+        "Place a basic adjective before a noun.",
+        "Describe a familiar person or object in one or two sentences."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.family-and-people",
+        "ml-en.stage1.food-and-drinks"
+      ],
+      "body": {
+        "explanation_ml": "ഒരു വ്യക്തിയെയോ വസ്തുവിനെയോ കുറിച്ച് കൂടുതൽ വിവരിക്കാൻ വിശേഷണങ്ങൾ ഉപയോഗിക്കാം. English-ൽ സാധാരണയായി adjective നാമത്തിന് മുമ്പാണ് വരുന്നത്: a small bag, a new phone. വാക്യത്തിൽ is ഉപയോഗിച്ചും വിശേഷണം പറയാം: The bag is small. ഒരാളെ വിവരിക്കുമ്പോൾ മാന്യവും പ്രസക്തവുമായ വാക്കുകൾ തിരഞ്ഞെടുക്കുക.",
+        "explanation_en": "Adjectives add useful detail. Put a basic adjective before a noun (a small bag, a new phone), or use be + adjective (The bag is small). Choose respectful, relevant descriptions of people.",
+        "examples": [
+          {
+            "en": "This is a small bag.",
+            "ml": "ഇത് ഒരു ചെറിയ ബാഗാണ്."
+          },
+          {
+            "en": "My phone is new.",
+            "ml": "എന്റെ ഫോൺ പുതിയതാണ്."
+          },
+          {
+            "en": "The room is clean.",
+            "ml": "മുറി വൃത്തിയുള്ളതാണ്."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "ഇത് ഒരു ചെറിയ ബാഗാണ്.",
+            "target_en": "This is a small bag.",
+            "accepted_alternatives": [
+              "It's a small bag."
+            ],
+            "note_ml": "small എന്ന വിശേഷണം bag എന്ന നാമത്തിന് മുമ്പിലാണ്."
+          },
+          {
+            "prompt_ml": "എന്റെ ഫോൺ പുതിയതാണ്.",
+            "target_en": "My phone is new.",
+            "accepted_alternatives": [
+              "My mobile phone is new."
+            ],
+            "note_ml": "ഇവിടെ new എന്ന വിശേഷണം is-ന് ശേഷം വരുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഇത് ഒരു ചെറിയ ബാഗാണ്.",
+            "answers": [
+              "This is a small bag.",
+              "It's a small bag."
+            ],
+            "accepted_answers": [
+              "This is a little bag."
+            ],
+            "hint": "This is + a + size adjective + noun എന്ന ക്രമം നോക്കൂ.",
+            "feedback": "ശരി! small എന്ന വാക്ക് bag-നെ വിവരിക്കുന്നു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എന്റെ മുറി വൃത്തിയുള്ളതാണ്.",
+            "answers": [
+              "My room is clean."
+            ],
+            "accepted_answers": [
+              "The room is clean."
+            ],
+            "hint": "My room എന്നതിന് ശേഷം is ചേർത്ത് clean ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! is clean എന്നത് മുറിയുടെ അവസ്ഥ പറയുന്നു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "അവൾക്ക് ഒരു പുതിയ ഫോൺ ഉണ്ട്.",
+            "answers": [
+              "She has a new phone."
+            ],
+            "accepted_answers": [
+              "She has got a new phone."
+            ],
+            "hint": "She has a... എന്ന രീതിയിൽ തുടങ്ങൂ. new എന്നത് phone-ന് മുമ്പിൽ വരും.",
+            "feedback": "ശരി! She has a new phone എന്നത് സ്വാഭാവികമായ വാക്യമാണ്.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ രണ്ട് ലളിതമായ വിശേഷണങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കൂ.",
+        "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
+        "quick_check": {
+          "prompt": "ഒരു പഴയ പുസ്തകത്തെ കുറിച്ച് പറയുമ്പോൾ adjective എവിടെ വരും?",
+          "reference_answer": "The book is old."
+        },
+        "vocabulary": [
+          {
+            "en": "friendly",
+            "ml": "സൗഹൃദപരമായ",
+            "example": "My neighbour is friendly.",
+            "example_ml": "എന്റെ അയൽക്കാരൻ സൗഹൃദപരമാണ്."
+          },
+          {
+            "en": "comfortable",
+            "ml": "സുഖകരമായ",
+            "example": "This chair is comfortable.",
+            "example_ml": "ഈ കസേര സുഖകരമാണ്."
+          },
+          {
+            "en": "heavy",
+            "ml": "ഭാരമുള്ള",
+            "example": "The bag is heavy.",
+            "example_ml": "ബാഗിന് ഭാരമുണ്ട്."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.places-and-weather",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about places and weather",
+      "summary": "Describe familiar places, say where something is and talk about everyday weather.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "places-and-weather"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Name familiar places and describe where they are.",
+        "Use simple place words such as near, in and opposite.",
+        "Talk about common weather in short sentences."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.describing-people-and-things"
+      ],
+      "body": {
+        "explanation_ml": "സ്ഥലം പറയാൻ in, near, opposite പോലുള്ള വാക്കുകൾ സഹായിക്കും. ഉദാഹരണം: The shop is near my house. കാലാവസ്ഥയെ കുറിച്ച് പറയുമ്പോൾ It is hot today, It is raining എന്നീ ലളിതമായ വാക്യങ്ങൾ ഉപയോഗിക്കാം. ഓരോ വാക്യത്തിലും വിഷയം വ്യക്തമായി പറയാൻ ശ്രദ്ധിക്കുക.",
+        "explanation_en": "Use place words such as in, near and opposite to explain location. For everyday weather, say It is hot today or It is raining. Keep the subject clear in a complete sentence.",
+        "examples": [
+          {
+            "en": "The shop is near my house.",
+            "ml": "കട എന്റെ വീടിന്റെ അടുത്താണ്."
+          },
+          {
+            "en": "The bus stop is opposite the school.",
+            "ml": "ബസ് സ്റ്റോപ്പ് സ്കൂളിന്റെ എതിർവശത്താണ്."
+          },
+          {
+            "en": "It is raining today.",
+            "ml": "ഇന്ന് മഴ പെയ്യുകയാണ്."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "കട എന്റെ വീടിന്റെ അടുത്താണ്.",
+            "target_en": "The shop is near my house.",
+            "accepted_alternatives": [
+              "A shop is near my house."
+            ],
+            "note_ml": "സ്ഥലം സൂചിപ്പിക്കാൻ near ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇന്ന് നല്ല ചൂടാണ്.",
+            "target_en": "It is hot today.",
+            "accepted_alternatives": [
+              "It's hot today."
+            ],
+            "note_ml": "കാലാവസ്ഥ പറയുമ്പോൾ It is എന്ന ഘടന ഉപയോഗിക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "കട എന്റെ വീടിന്റെ അടുത്താണ്.",
+            "answers": [
+              "The shop is near my house."
+            ],
+            "accepted_answers": [
+              "A shop is near my house."
+            ],
+            "hint": "The shop is near... എന്നതിൽ സ്ഥലം ചേർക്കൂ.",
+            "feedback": "ശരി! near എന്നത് അടുത്തുള്ള സ്ഥലം സൂചിപ്പിക്കുന്നു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇന്ന് നല്ല ചൂടാണ്.",
+            "answers": [
+              "It is hot today.",
+              "It's hot today."
+            ],
+            "accepted_answers": [
+              "The weather is hot today."
+            ],
+            "hint": "കാലാവസ്ഥയ്ക്ക് It is + adjective എന്ന ഘടന ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! It is hot today എന്നത് സ്വാഭാവികമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ബസ് സ്റ്റോപ്പ് ബാങ്കിന്റെ എതിർവശത്താണ്.",
+            "answers": [
+              "The bus stop is opposite the bank."
+            ],
+            "accepted_answers": [
+              "The bus stop is across from the bank."
+            ],
+            "hint": "opposite അല്ലെങ്കിൽ across from ഉപയോഗിച്ച് സ്ഥലം പറയാം.",
+            "feedback": "ശരി! opposite the bank എന്നത് എതിർവശം എന്നാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങളുടെ വീടിനടുത്തുള്ള ഒരു സ്ഥലം വിവരിക്കൂ. ഇന്നത്തെ കാലാവസ്ഥയും പറയൂ.",
+        "speaking_sentence_frame": "The ____ is near my ____. It is ____ today.",
+        "quick_check": {
+          "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
+          "reference_answer": "എതിർവശം."
+        },
+        "vocabulary": [
+          {
+            "en": "sunny",
+            "ml": "വെയിലുള്ള",
+            "example": "It is sunny today.",
+            "example_ml": "ഇന്ന് നല്ല വെയിലാണ്."
+          },
+          {
+            "en": "cloudy",
+            "ml": "മേഘാവൃതമായ",
+            "example": "The sky is cloudy.",
+            "example_ml": "ആകാശം മേഘാവൃതമാണ്."
+          },
+          {
+            "en": "crowded",
+            "ml": "തിരക്കുള്ള",
+            "example": "The market is crowded.",
+            "example_ml": "ചന്തയിൽ നല്ല തിരക്കുണ്ട്."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.feelings-and-simple-needs",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about feelings and simple needs",
+      "summary": "Express common feelings and say when you need rest, water or help.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "feelings-and-simple-needs"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Name common feelings such as happy, tired and worried.",
+        "Use I feel and I am to describe a current state.",
+        "Ask for simple help or rest politely."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.needs-and-wants",
+        "ml-en.stage1.describing-people-and-things"
+      ],
+      "body": {
+        "explanation_ml": "സ്വന്തം വികാരം പറയാൻ I feel happy, I feel tired എന്നിങ്ങനെ പറയാം. I am tired എന്നതും ശരിയാണ്. ആവശ്യം പറയാൻ I need some water, I need a rest എന്നീ വാക്യങ്ങൾ ഉപയോഗിക്കാം. സഹായം ചോദിക്കുമ്പോൾ Could you help me, please? എന്ന് മാന്യമായി പറയാം.",
+        "explanation_en": "Use I feel + adjective or I am + adjective for common feelings. Use I need + noun to express a simple need. You can ask politely with Could you help me, please?",
+        "examples": [
+          {
+            "en": "I feel tired.",
+            "ml": "എനിക്ക് ക്ഷീണം തോന്നുന്നു."
+          },
+          {
+            "en": "I need some water.",
+            "ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം."
+          },
+          {
+            "en": "Could you help me, please?",
+            "ml": "ദയവായി എന്നെ സഹായിക്കാമോ?"
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ക്ഷീണം തോന്നുന്നു.",
+            "target_en": "I feel tired.",
+            "accepted_alternatives": [
+              "I am tired."
+            ],
+            "note_ml": "I feel tired, I am tired എന്നീ രണ്ടും സാധാരണ സാഹചര്യങ്ങളിൽ ശരിയാണ്."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "target_en": "I need some water.",
+            "accepted_alternatives": [
+              "I need water."
+            ],
+            "note_ml": "need-ന് ശേഷം ആവശ്യമുള്ള വസ്തുവിന്റെ പേര് വരും."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ക്ഷീണം തോന്നുന്നു.",
+            "answers": [
+              "I feel tired.",
+              "I am tired."
+            ],
+            "accepted_answers": [
+              "I'm tired."
+            ],
+            "hint": "I feel tired അല്ലെങ്കിൽ I am tired എന്ന രണ്ട് രീതികളും ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ഈ രണ്ട് വാക്യങ്ങളും ക്ഷീണം പ്രകടിപ്പിക്കുന്നു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "answers": [
+              "I need some water."
+            ],
+            "accepted_answers": [
+              "I need water."
+            ],
+            "hint": "I need എന്നതിന് ശേഷം എന്താണ് വേണ്ടത് എന്ന് പറയൂ.",
+            "feedback": "നന്നായി! some water എന്നത് സ്വാഭാവികമായ പ്രയോഗമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ദയവായി എന്നെ സഹായിക്കാമോ?",
+            "answers": [
+              "Could you help me, please?"
+            ],
+            "accepted_answers": [
+              "Can you help me, please?"
+            ],
+            "hint": "Could you... please? എന്ന വിനയമുള്ള ചോദ്യരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! Could you help me, please? ഒരു മാന്യമായ അഭ്യർത്ഥനയാണ്.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയൂ.",
+        "speaking_sentence_frame": "I feel ____. I need ____.",
+        "quick_check": {
+          "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
+          "reference_answer": "happy."
+        },
+        "vocabulary": [
+          {
+            "en": "tired",
+            "ml": "ക്ഷീണിതൻ / ക്ഷീണിത",
+            "example": "I am tired after work.",
+            "example_ml": "ജോലി കഴിഞ്ഞ് എനിക്ക് ക്ഷീണമുണ്ട്."
+          },
+          {
+            "en": "worried",
+            "ml": "ആശങ്കയുള്ള",
+            "example": "I am worried about the exam.",
+            "example_ml": "പരീക്ഷയെക്കുറിച്ച് എനിക്ക് ആശങ്കയുണ്ട്."
+          },
+          {
+            "en": "thirsty",
+            "ml": "ദാഹമുള്ള",
+            "example": "I am thirsty.",
+            "example_ml": "എനിക്ക് ദാഹിക്കുന്നു."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.plans-and-invitations",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Make simple plans and invitations",
+      "summary": "Talk about tomorrow, suggest an activity and invite someone politely.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "plans-and-invitations"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Use tomorrow and simple future expressions.",
+        "Suggest a plan with Let's.",
+        "Invite someone with Would you like to...?"
+      ],
+      "prerequisites": [
+        "ml-en.stage1.daily-routine",
+        "ml-en.stage1.polite-requests"
+      ],
+      "body": {
+        "explanation_ml": "ഭാവിയിലെ ലളിതമായ കാര്യങ്ങൾ പറയാൻ I will..., I am going to... എന്നീ ഘടനകൾ ഉപയോഗിക്കാം. ഒരുമിച്ച് എന്തെങ്കിലും ചെയ്യാൻ നിർദ്ദേശിക്കുമ്പോൾ Let's go, Let's eat എന്നിങ്ങനെ പറയാം. ക്ഷണിക്കുമ്പോൾ Would you like to join us? എന്ന് ചോദിക്കാം. ക്ഷണം സ്വീകരിക്കാനും നിരസിക്കാനും മാന്യമായ വാക്കുകൾ ഉപയോഗിക്കുക.",
+        "explanation_en": "Use I will or I am going to for simple future plans. Suggest a shared activity with Let's + base verb. Invite someone politely with Would you like to...?",
+        "examples": [
+          {
+            "en": "I will call you tomorrow.",
+            "ml": "ഞാൻ നാളെ നിന്നെ വിളിക്കും."
+          },
+          {
+            "en": "Let's have lunch together.",
+            "ml": "നമുക്ക് ഒരുമിച്ച് ഉച്ചഭക്ഷണം കഴിക്കാം."
+          },
+          {
+            "en": "Would you like to join us?",
+            "ml": "ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?"
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ നാളെ നിന്നെ വിളിക്കും.",
+            "target_en": "I will call you tomorrow.",
+            "accepted_alternatives": [
+              "I'll call you tomorrow."
+            ],
+            "note_ml": "will-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം call വരുന്നു."
+          },
+          {
+            "prompt_ml": "നമുക്ക് ഒരുമിച്ച് ഉച്ചഭക്ഷണം കഴിക്കാം.",
+            "target_en": "Let's have lunch together.",
+            "accepted_alternatives": [
+              "Let's eat lunch together."
+            ],
+            "note_ml": "Let's-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ നാളെ നിന്നെ വിളിക്കും.",
+            "answers": [
+              "I will call you tomorrow.",
+              "I'll call you tomorrow."
+            ],
+            "accepted_answers": [
+              "I am going to call you tomorrow."
+            ],
+            "hint": "I will + call + you + tomorrow എന്ന ക്രമം നോക്കൂ.",
+            "feedback": "ശരി! will-ന് ശേഷം call എന്ന അടിസ്ഥാനരൂപമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "നമുക്ക് ഒരുമിച്ച് ചായ കുടിക്കാം.",
+            "answers": [
+              "Let's have tea together.",
+              "Let's drink tea together."
+            ],
+            "accepted_answers": [
+              "We can have tea together."
+            ],
+            "hint": "ഒരു നിർദ്ദേശത്തിന് Let's + ക്രിയ ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! Let's have tea together ഒരു സ്വാഭാവിക നിർദ്ദേശമാണ്.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
+            "answers": [
+              "Would you like to come with us?"
+            ],
+            "accepted_answers": [
+              "Would you like to join us?"
+            ],
+            "hint": "Would you like to + verb എന്ന ക്ഷണരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! ഇത് മാന്യമായ ക്ഷണമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "ഒരു സുഹൃത്തിനെ നാളെയൊരു കാര്യത്തിന് ക്ഷണിക്കൂ.",
+        "speaking_sentence_frame": "Would you like to ____ tomorrow? We can ____.",
+        "quick_check": {
+          "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
+          "reference_answer": "go."
+        },
+        "vocabulary": [
+          {
+            "en": "free",
+            "ml": "ഒഴിവുള്ള",
+            "example": "Are you free this evening?",
+            "example_ml": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് ഒഴിവുണ്ടോ?"
+          },
+          {
+            "en": "meet",
+            "ml": "കണ്ടുമുട്ടുക",
+            "example": "Let us meet tomorrow.",
+            "example_ml": "നമുക്ക് നാളെ കണ്ടുമുട്ടാം."
+          },
+          {
+            "en": "invite",
+            "ml": "ക്ഷണിക്കുക",
+            "example": "I want to invite my friend.",
+            "example_ml": "എന്റെ സുഹൃത്തിനെ ക്ഷണിക്കാൻ ഞാൻ ആഗ്രഹിക്കുന്നു."
+          }
+        ],
+        "listening_activity": {
+          "id": "appointment-call",
+          "title": "Calling to make an appointment",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Receptionist",
+              "target": "Good morning. How can I help you?",
+              "support": "സുപ്രഭാതം. എങ്ങനെ സഹായിക്കാം?"
+            },
+            {
+              "speaker": "Caller",
+              "target": "I'd like to make an appointment, please.",
+              "support": "എനിക്ക് ഒരു അപ്പോയിന്റ്മെന്റ് എടുക്കണം, ദയവായി."
+            },
+            {
+              "speaker": "Receptionist",
+              "target": "What day would you prefer?",
+              "support": "ഏത് ദിവസമാണ് നിങ്ങൾക്ക് സൗകര്യം?"
+            },
+            {
+              "speaker": "Caller",
+              "target": "Friday, if possible.",
+              "support": "സാധിക്കുമെങ്കിൽ വെള്ളിയാഴ്ച."
+            },
+            {
+              "speaker": "Receptionist",
+              "target": "Is ten in the morning okay?",
+              "support": "രാവിലെ പത്ത് മണി ശരിയാണോ?"
+            },
+            {
+              "speaker": "Caller",
+              "target": "Sorry, could you repeat that, please?",
+              "support": "ക്ഷമിക്കണം, അത് ഒന്ന് ആവർത്തിക്കാമോ?"
+            },
+            {
+              "speaker": "Receptionist",
+              "target": "Ten in the morning.",
+              "support": "രാവിലെ പത്ത് മണിക്ക്."
+            },
+            {
+              "speaker": "Caller",
+              "target": "Yes, that's fine. Thank you.",
+              "support": "അതെ, അത് ശരിയാണ്. നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "appointment-day",
+              "prompt": "Which day does the caller request?",
+              "accepted_meanings": [
+                "Friday"
+              ]
+            },
+            {
+              "id": "appointment-time",
+              "prompt": "What time is offered?",
+              "accepted_meanings": [
+                "ten in the morning",
+                "10 am",
+                "10:00 am"
+              ]
+            }
+          ],
+          "speaking_prompt": "Request an appointment on a different day and ask the receptionist to repeat one detail.",
+          "speaking_sentence_frame": "I'd like an appointment on ___. Could you repeat the ___, please?"
+        }
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.opinions-and-reasons",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Give simple opinions and reasons",
+      "summary": "Say what you like, share a simple opinion and give one reason.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "opinions-and-reasons"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Express likes and dislikes clearly.",
+        "Give a simple opinion with I think.",
+        "Connect an opinion to a reason with because."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.food-and-drinks",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "body": {
+        "explanation_ml": "ഇഷ്ടം പറയാൻ I like..., I don't like... എന്നീ വാക്യങ്ങൾ ഉപയോഗിക്കാം. അഭിപ്രായം പറയാൻ I think... എന്ന് തുടങ്ങാം. കാരണം ചേർക്കാൻ because ഉപയോഗിക്കുക: I like this book because it is interesting. കാരണം പറയുമ്പോൾ ഒരു ചെറിയ പൂർണ്ണവാക്യം ചേർക്കാൻ ശ്രമിക്കൂ.",
+        "explanation_en": "Use I like and I don't like to express preferences. Start a simple opinion with I think. Add a reason with because, followed by a clause: I like this book because it is interesting.",
+        "examples": [
+          {
+            "en": "I like this song.",
+            "ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്."
+          },
+          {
+            "en": "I think this place is beautiful.",
+            "ml": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു."
+          },
+          {
+            "en": "I like this book because it is interesting.",
+            "ml": "ഈ പുസ്തകം രസകരമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്."
+          }
+        ],
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.",
+            "target_en": "I like this song.",
+            "accepted_alternatives": [
+              "I really like this song."
+            ],
+            "note_ml": "ഇഷ്ടം പറയാൻ I like + വസ്തു ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഈ പുസ്തകം രസകരമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്.",
+            "target_en": "I like this book because it is interesting.",
+            "accepted_alternatives": [
+              "I like this book because it's interesting."
+            ],
+            "note_ml": "because ഉപയോഗിച്ച് ഇഷ്ടത്തിനുള്ള കാരണം ചേർക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.",
+            "answers": [
+              "I like this song."
+            ],
+            "accepted_answers": [
+              "I really like this song."
+            ],
+            "hint": "I like എന്നതിന് ശേഷം ഇഷ്ടമുള്ള കാര്യം പറയൂ.",
+            "feedback": "ശരി! I like this song എന്നത് വ്യക്തമായ അഭിപ്രായമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു.",
+            "answers": [
+              "I think this place is beautiful."
+            ],
+            "accepted_answers": [
+              "I think this is a beautiful place."
+            ],
+            "hint": "I think എന്നതിന് ശേഷം ഒരു പൂർണ്ണ ആശയം ചേർക്കൂ.",
+            "feedback": "നന്നായി! I think ഉപയോഗിച്ച് അഭിപ്രായം അവതരിപ്പിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഈ പുസ്തകം രസകരമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്.",
+            "answers": [
+              "I like this book because it is interesting."
+            ],
+            "accepted_answers": [
+              "I like this book because it's interesting."
+            ],
+            "hint": "because ഉപയോഗിച്ച് കാരണം ചേർക്കൂ: it is interesting.",
+            "feedback": "ശരി! because രണ്ട് ആശയങ്ങളെ ബന്ധിപ്പിക്കുന്നു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. എന്തുകൊണ്ട് ഇഷ്ടമാണെന്ന് പറയൂ.",
+        "speaking_sentence_frame": "I like ____. I think it is ____ because ____.",
+        "quick_check": {
+          "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
+          "reference_answer": "ഒരു കാരണമോ വിശദീകരണമോ ചേർക്കാൻ."
+        },
+        "vocabulary": [
+          {
+            "en": "think",
+            "ml": "കരുതുക / ചിന്തിക്കുക",
+            "example": "I think this is useful.",
+            "example_ml": "ഇത് ഉപകാരപ്രദമാണെന്ന് ഞാൻ കരുതുന്നു."
+          },
+          {
+            "en": "because",
+            "ml": "കാരണം",
+            "example": "I like it because it is simple.",
+            "example_ml": "ഇത് ലളിതമായതിനാൽ എനിക്ക് ഇഷ്ടമാണ്."
+          },
+          {
+            "en": "prefer",
+            "ml": "കൂടുതൽ ഇഷ്ടപ്പെടുക",
+            "example": "I prefer tea to coffee.",
+            "example_ml": "കാപ്പിയേക്കാൾ എനിക്ക് ചായയാണ് ഇഷ്ടം."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.transport-and-commuting",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about transport and commuting",
+      "summary": "Say how you travel, ask about buses and describe a simple journey.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "transport-and-commuting"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Say how you travel, ask about buses and describe a simple journey."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.places-and-weather",
+        "ml-en.stage1.asking-directions"
+      ],
+      "body": {
+        "explanation_ml": "യാത്രയെ കുറിച്ച് പറയാൻ by bus, by train, by car എന്നീ പ്രയോഗങ്ങൾ ഉപയോഗിക്കാം. I go to work by bus എന്നത് ബസിലാണ് ജോലിക്ക് പോകുന്നത് എന്നാണ്. യാത്രയുടെ സമയം ചോദിക്കാൻ How long does it take? എന്ന് ചോദിക്കാം. ബസ് അല്ലെങ്കിൽ ട്രെയിൻ എവിടെ നിന്ന് കിട്ടുമെന്ന് ചോദിക്കാനും ലളിതമായ ചോദ്യങ്ങൾ പരിശീലിക്കാം.",
+        "explanation_en": "Use by bus, by train or by car to describe how you travel. Ask about travel time with How long does it take? Use simple questions to find a stop or station.",
+        "examples": [
+          {
+            "en": "I go to work by bus.",
+            "ml": "ഞാൻ ബസിലാണ് ജോലിക്ക് പോകുന്നത്."
+          },
+          {
+            "en": "How long does it take?",
+            "ml": "എത്ര സമയം എടുക്കും?"
+          },
+          {
+            "en": "Where is the bus stop?",
+            "ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്.",
+            "answers": [
+              "I travel by train."
+            ],
+            "accepted_answers": [
+              "I go by train."
+            ],
+            "hint": "by train ഉപയോഗിച്ച് യാത്രാമാർഗം പറയൂ.",
+            "feedback": "ശരി! by train യാത്രാമാർഗം സൂചിപ്പിക്കുന്നു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഇവിടെ എത്താൻ എത്ര സമയം എടുക്കും?",
+            "answers": [
+              "How long does it take to get here?"
+            ],
+            "accepted_answers": [
+              "How long will it take to get here?"
+            ],
+            "hint": "How long does it take എന്ന ചോദ്യത്തോടെ തുടങ്ങൂ.",
+            "feedback": "നന്നായി! യാത്രാസമയം ചോദിക്കാൻ ഈ ഘടന ഉപയോഗിക്കാം.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
+            "answers": [
+              "Where is the bus stop?"
+            ],
+            "accepted_answers": [
+              "Could you tell me where the bus stop is?"
+            ],
+            "hint": "Where എന്ന ചോദ്യവാക്ക് ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! ഇത് വ്യക്തവും പ്രായോഗികവുമായ ചോദ്യമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾ സാധാരണ യാത്ര ചെയ്യുന്ന രീതി പറയൂ. യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്നും പറയൂ.",
+        "speaking_sentence_frame": "I travel by ____. It takes ____ minutes.",
+        "quick_check": {
+          "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
+          "reference_answer": "യാത്രാമാർഗം."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്.",
+            "target_en": "I travel by train.",
+            "accepted_alternatives": [
+              "I go by train."
+            ],
+            "note_ml": "യാത്രാമാർഗം പറയാൻ by + transport ഉപയോഗിക്കാം; സാധാരണയായി by train, by bus എന്നാണ് പറയുന്നത്."
+          },
+          {
+            "prompt_ml": "ഇവിടെ എത്താൻ എത്ര സമയം എടുക്കും?",
+            "target_en": "How long does it take to get here?",
+            "accepted_alternatives": [
+              "How long will it take to get here?"
+            ],
+            "note_ml": "സമയം ചോദിക്കാൻ How long does it take...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
+            "target_en": "Where is the bus stop?",
+            "accepted_alternatives": [
+              "Where's the bus stop?"
+            ],
+            "note_ml": "സ്ഥലം ചോദിക്കുന്ന ചോദ്യത്തിൽ Where is...? എന്ന ക്രമം ശ്രദ്ധിക്കുക."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "bus stop",
+            "ml": "ബസ് സ്റ്റോപ്പ്",
+            "example": "I wait at the bus stop.",
+            "example_ml": "ഞാൻ ബസ് സ്റ്റോപ്പിൽ കാത്തുനിൽക്കുന്നു."
+          },
+          {
+            "en": "ticket",
+            "ml": "ടിക്കറ്റ്",
+            "example": "I need a ticket to town.",
+            "example_ml": "എനിക്ക് പട്ടണത്തിലേക്ക് ഒരു ടിക്കറ്റ് വേണം."
+          },
+          {
+            "en": "traffic",
+            "ml": "ഗതാഗതക്കുരുക്ക്",
+            "example": "There is heavy traffic today.",
+            "example_ml": "ഇന്ന് വലിയ ഗതാഗതക്കുരുക്കുണ്ട്."
+          }
+        ],
+        "listening_activity": {
+          "id": "bus-to-town",
+          "title": "Taking a bus to town",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Passenger",
+              "target": "Does this bus go to the town centre?",
+              "support": "ഈ ബസ് ടൗൺ സെന്ററിലേക്ക് പോകുമോ?"
+            },
+            {
+              "speaker": "Conductor",
+              "target": "Yes, it does.",
+              "support": "അതെ, പോകും."
+            },
+            {
+              "speaker": "Passenger",
+              "target": "How much is the ticket?",
+              "support": "ടിക്കറ്റിന് എത്രയാണ്?"
+            },
+            {
+              "speaker": "Conductor",
+              "target": "Thirty rupees.",
+              "support": "മുപ്പത് രൂപ."
+            },
+            {
+              "speaker": "Passenger",
+              "target": "How long does it take?",
+              "support": "എത്ര സമയം എടുക്കും?"
+            },
+            {
+              "speaker": "Conductor",
+              "target": "About twenty minutes.",
+              "support": "ഏകദേശം ഇരുപത് മിനിറ്റ്."
+            },
+            {
+              "speaker": "Passenger",
+              "target": "Thank you.",
+              "support": "നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "bus-fare",
+              "prompt": "How much is the ticket?",
+              "accepted_meanings": [
+                "thirty rupees",
+                "30 rupees",
+                "30"
+              ]
+            },
+            {
+              "id": "bus-time",
+              "prompt": "How long does the journey take?",
+              "accepted_meanings": [
+                "about twenty minutes",
+                "twenty minutes",
+                "20 minutes"
+              ]
+            }
+          ],
+          "speaking_prompt": "Ask Gabroo if a bus goes to your destination and how much the ticket costs.",
+          "speaking_sentence_frame": "Does this bus go to ___? How much is the ticket?"
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.work-and-study",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk about work and study",
+      "summary": "Describe your job or studies and explain simple daily responsibilities.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "work-and-study"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Describe your job or studies and explain simple daily responsibilities."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.describing-people-and-things",
+        "ml-en.stage1.daily-routine"
+      ],
+      "body": {
+        "explanation_ml": "ജോലിയെ കുറിച്ച് പറയാൻ I work as a..., I work at... എന്നീ ഘടനകൾ ഉപയോഗിക്കാം. പഠനത്തെ കുറിച്ച് I study... എന്ന് പറയാം. പതിവായി ചെയ്യുന്ന ജോലികൾ വിവരിക്കാൻ I help customers, I attend classes പോലുള്ള വാക്യങ്ങൾ ഉപയോഗിക്കുക. ജോലി ചെയ്യുന്ന സ്ഥലം പറയുമ്പോൾ at, പഠിക്കുന്ന വിഷയം പറയുമ്പോൾ study ഉപയോഗിക്കുന്നതിൽ ശ്രദ്ധിക്കൂ.",
+        "explanation_en": "Use I work as a... to name your role and I work at... for your workplace. Use I study... for your subject or course. Describe regular responsibilities with simple present-tense verbs.",
+        "examples": [
+          {
+            "en": "I work as a teacher.",
+            "ml": "ഞാൻ അധ്യാപകനായി ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "I work at a small company.",
+            "ml": "ഞാൻ ഒരു ചെറിയ കമ്പനിയിൽ ജോലി ചെയ്യുന്നു."
+          },
+          {
+            "en": "I study computer science.",
+            "ml": "ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു.",
+            "answers": [
+              "I work at a shop."
+            ],
+            "accepted_answers": [
+              "I work in a shop."
+            ],
+            "hint": "ജോലി ചെയ്യുന്ന സ്ഥലം പറയാൻ work at ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! work at a shop എന്നത് സാധാരണ പ്രയോഗമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുന്നു.",
+            "answers": [
+              "I study English."
+            ],
+            "accepted_answers": [
+              "I am studying English."
+            ],
+            "hint": "I study എന്നതിന് ശേഷം പഠിക്കുന്ന വിഷയം ചേർക്കൂ.",
+            "feedback": "നന്നായി! രണ്ട് വാക്യങ്ങളും സാഹചര്യത്തിനനുസരിച്ച് ശരിയാണ്.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുന്നു.",
+            "answers": [
+              "I help customers."
+            ],
+            "accepted_answers": [
+              "I assist customers."
+            ],
+            "hint": "I എന്നതിന് ശേഷം help എന്ന ക്രിയ ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! help customers ഒരു ലളിതമായ ജോലിവിവരണമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങളുടെ ജോലി അല്ലെങ്കിൽ പഠനം രണ്ട് വാക്യങ്ങളിൽ വിവരിക്കൂ.",
+        "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____.",
+        "quick_check": {
+          "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
+          "reference_answer": "as a teacher."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു.",
+            "target_en": "I work at a shop.",
+            "accepted_alternatives": [
+              "I work in a shop."
+            ],
+            "note_ml": "ജോലി ചെയ്യുന്ന സ്ഥലം പറയാൻ work at അല്ലെങ്കിൽ work in ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുന്നു.",
+            "target_en": "I study English.",
+            "accepted_alternatives": [
+              "I'm studying English."
+            ],
+            "note_ml": "പൊതുവായ പഠനശീലം പറയാൻ I study; ഇപ്പോൾ പഠിച്ചുകൊണ്ടിരിക്കുകയാണെങ്കിൽ I'm studying ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുന്നു.",
+            "target_en": "I help customers.",
+            "accepted_alternatives": [],
+            "note_ml": "I, you, we, they എന്നിവയ്ക്കൊപ്പം simple present-ൽ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "meeting",
+            "ml": "യോഗം",
+            "example": "I have a meeting at ten.",
+            "example_ml": "എനിക്ക് പത്ത് മണിക്ക് ഒരു യോഗമുണ്ട്."
+          },
+          {
+            "en": "homework",
+            "ml": "വീട്ടുപാഠം",
+            "example": "I finished my homework.",
+            "example_ml": "ഞാൻ എന്റെ വീട്ടുപാഠം പൂർത്തിയാക്കി."
+          },
+          {
+            "en": "colleague",
+            "ml": "സഹപ്രവർത്തകൻ",
+            "example": "My colleague helped me.",
+            "example_ml": "എന്റെ സഹപ്രവർത്തകൻ എന്നെ സഹായിച്ചു."
+          }
+        ],
+        "listening_activity": {
+          "id": "work-and-study-intro",
+          "title": "Talking about work and study",
+          "instruction": "Listen to each turn first. Try to understand the exchange before revealing the transcript.",
+          "turns": [
+            {
+              "speaker": "Nikhil",
+              "target": "What do you do, Asha?",
+              "support": "ആശാ, നിങ്ങൾ എന്താണ് ചെയ്യുന്നത്?"
+            },
+            {
+              "speaker": "Asha",
+              "target": "I work as a nurse.",
+              "support": "ഞാൻ നഴ്സായി ജോലി ചെയ്യുന്നു."
+            },
+            {
+              "speaker": "Nikhil",
+              "target": "Where do you work?",
+              "support": "നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്?"
+            },
+            {
+              "speaker": "Asha",
+              "target": "I work at a hospital.",
+              "support": "ഞാൻ ഒരു ആശുപത്രിയിലാണ് ജോലി ചെയ്യുന്നത്."
+            },
+            {
+              "speaker": "Asha",
+              "target": "What about you?",
+              "support": "നിങ്ങളോ?"
+            },
+            {
+              "speaker": "Nikhil",
+              "target": "I study computer science.",
+              "support": "ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "work-role",
+              "prompt": "What is Asha's job?",
+              "accepted_meanings": [
+                "nurse",
+                "she is a nurse",
+                "a nurse"
+              ]
+            },
+            {
+              "id": "study-subject",
+              "prompt": "What does Nikhil study?",
+              "accepted_meanings": [
+                "computer science",
+                "he studies computer science"
+              ]
+            }
+          ],
+          "speaking_prompt": "Tell Gabroo whether you work or study. Add your role, workplace or subject.",
+          "speaking_sentence_frame": "I work as a ___. / I study ___."
+        }
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.phone-and-messages",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Talk on the phone and send messages",
+      "summary": "Start a simple phone conversation, ask someone to wait and leave a message.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "phone-and-messages"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Start a simple phone conversation, ask someone to wait and leave a message."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions",
+        "ml-en.stage1.polite-requests"
+      ],
+      "body": {
+        "explanation_ml": "ഫോണിൽ സംസാരിക്കുമ്പോൾ Hello, this is... എന്ന് പരിചയപ്പെടുത്താം. ഒരാളോട് കാത്തിരിക്കാനായി Please hold on for a moment എന്ന് പറയാം. പിന്നീട് വിളിക്കാമെന്ന് പറയാൻ I'll call you back ഉപയോഗിക്കാം. സന്ദേശം നൽകാൻ Can I leave a message? എന്ന് ചോദിക്കാം.",
+        "explanation_en": "Use Hello, this is... to introduce yourself on a call. Ask someone to wait with Please hold on for a moment. Use I'll call you back to promise another call and Can I leave a message? to leave information.",
+        "examples": [
+          {
+            "en": "Hello, this is Arun.",
+            "ml": "ഹലോ, ഇത് അരുണാണ്."
+          },
+          {
+            "en": "Please hold on for a moment.",
+            "ml": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ."
+          },
+          {
+            "en": "I'll call you back.",
+            "ml": "ഞാൻ തിരിച്ചു വിളിക്കാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ.",
+            "answers": [
+              "Please hold on for a moment."
+            ],
+            "accepted_answers": [
+              "Please wait for a moment."
+            ],
+            "hint": "Please hold on എന്ന് തുടങ്ങൂ.",
+            "feedback": "ശരി! ഇത് ഫോണിൽ ഉപയോഗിക്കാവുന്ന മാന്യമായ പ്രയോഗമാണ്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഞാൻ നിങ്ങളെ തിരിച്ചു വിളിക്കാം.",
+            "answers": [
+              "I'll call you back."
+            ],
+            "accepted_answers": [
+              "I will call you back."
+            ],
+            "hint": "I'll എന്നത് I will എന്നതിന്റെ ചുരുക്കമാണ്.",
+            "feedback": "നന്നായി! call you back എന്നത് തിരിച്ചു വിളിക്കുക എന്നാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു സന്ദേശം നൽകാമോ?",
+            "answers": [
+              "Can I leave a message?"
+            ],
+            "accepted_answers": [
+              "May I leave a message?"
+            ],
+            "hint": "Can I... എന്ന ചോദ്യരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! സന്ദേശം നൽകാൻ അനുമതി ചോദിക്കുന്ന രീതിയാണിത്.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിച്ച്, ഒരു നിമിഷം കാത്തിരിക്കാൻ പറഞ്ഞ്, തിരിച്ചു വിളിക്കാമെന്ന് പറയൂ.",
+        "speaking_sentence_frame": "Hello, this is ____. Please ____. I'll ____.",
+        "quick_check": {
+          "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
+          "reference_answer": "I will."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ.",
+            "target_en": "Please hold on for a moment.",
+            "accepted_alternatives": [
+              "Please wait a moment."
+            ],
+            "note_ml": "ഫോണിൽ കാത്തിരിക്കാൻ പറയുമ്പോൾ Please hold on എന്നത് സ്വാഭാവികമാണ്."
+          },
+          {
+            "prompt_ml": "ഞാൻ നിങ്ങളെ തിരിച്ചു വിളിക്കാം.",
+            "target_en": "I'll call you back.",
+            "accepted_alternatives": [
+              "I will call you back."
+            ],
+            "note_ml": "ഭാവിയിൽ ചെയ്യാമെന്ന് പറയാൻ will + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഒരു സന്ദേശം നൽകാമോ?",
+            "target_en": "Can I leave a message?",
+            "accepted_alternatives": [
+              "May I leave a message?"
+            ],
+            "note_ml": "സന്ദേശം നൽകാമോ എന്ന് ചോദിക്കാൻ Can I...? അല്ലെങ്കിൽ കൂടുതൽ ഔപചാരികമായി May I...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "call",
+            "ml": "വിളിക്കുക",
+            "example": "I will call you later.",
+            "example_ml": "ഞാൻ നിങ്ങളെ പിന്നീട് വിളിക്കാം."
+          },
+          {
+            "en": "message",
+            "ml": "സന്ദേശം",
+            "example": "I sent you a message.",
+            "example_ml": "ഞാൻ നിങ്ങൾക്ക് ഒരു സന്ദേശം അയച്ചു."
+          },
+          {
+            "en": "busy",
+            "ml": "തിരക്കുള്ള",
+            "example": "I am busy right now.",
+            "example_ml": "ഞാൻ ഇപ്പോൾ തിരക്കിലാണ്."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.permissions-and-availability",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for permission and check availability",
+      "summary": "Ask whether you may do something and find a suitable time to meet.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "permissions-and-availability"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Ask whether you may do something and find a suitable time to meet."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.polite-requests",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "body": {
+        "explanation_ml": "അനുമതി ചോദിക്കാൻ May I...? അല്ലെങ്കിൽ Can I...? ഉപയോഗിക്കാം. ഉദാഹരണം: May I sit here? ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are you free this evening? എന്ന് ചോദിക്കാം. സമയം അനുയോജ്യമല്ലെങ്കിൽ മറ്റൊരു സമയം നിർദ്ദേശിക്കാം: Is tomorrow okay?",
+        "explanation_en": "Use May I...? or Can I...? to ask permission. Check availability with Are you free this evening? Suggest another time with Is tomorrow okay? Keep the question polite and clear.",
+        "examples": [
+          {
+            "en": "May I sit here?",
+            "ml": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?"
+          },
+          {
+            "en": "Are you free this evening?",
+            "ml": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് സമയമുണ്ടോ?"
+          },
+          {
+            "en": "Is tomorrow okay?",
+            "ml": "നാളെ മതിയോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?",
+            "answers": [
+              "May I sit here?"
+            ],
+            "accepted_answers": [
+              "Can I sit here?"
+            ],
+            "hint": "May I അല്ലെങ്കിൽ Can I ഉപയോഗിച്ച് അനുമതി ചോദിക്കൂ.",
+            "feedback": "ശരി! രണ്ടും അനുമതി ചോദിക്കാൻ ഉപയോഗിക്കാം.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് സമയമുണ്ടോ?",
+            "answers": [
+              "Are you free this evening?"
+            ],
+            "accepted_answers": [
+              "Are you available this evening?"
+            ],
+            "hint": "Are you free എന്ന ചോദ്യത്തോടെ തുടങ്ങൂ.",
+            "feedback": "നന്നായി! ഒരാളുടെ സൗകര്യം ചോദിക്കുന്ന വാക്യമാണിത്.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "നാളെ നിങ്ങൾക്ക് പറ്റുമോ?",
+            "answers": [
+              "Is tomorrow okay for you?"
+            ],
+            "accepted_answers": [
+              "Would tomorrow work for you?"
+            ],
+            "hint": "Is tomorrow okay എന്ന രീതിയിൽ ചോദിക്കാം.",
+            "feedback": "ശരി! സമയം ഉറപ്പിക്കാൻ ഉപയോഗിക്കുന്ന സ്വാഭാവിക ചോദ്യമാണ്.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "ഒരു സുഹൃത്തിനോട് ഇന്ന് വൈകുന്നേരം കാണാൻ സമയം ഉണ്ടോ എന്ന് ചോദിക്കൂ. പറ്റില്ലെങ്കിൽ നാളെ നിർദ്ദേശിക്കൂ.",
+        "speaking_sentence_frame": "Are you free ____? If not, is ____ okay?",
+        "quick_check": {
+          "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
+          "reference_answer": "അനുമതി ചോദിക്കൽ."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?",
+            "target_en": "May I sit here?",
+            "accepted_alternatives": [
+              "Can I sit here?"
+            ],
+            "note_ml": "അനുമതി ചോദിക്കാൻ May I...? അല്ലെങ്കിൽ Can I...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് സമയമുണ്ടോ?",
+            "target_en": "Are you free this evening?",
+            "accepted_alternatives": [
+              "Are you available this evening?"
+            ],
+            "note_ml": "ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are you free...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "നാളെ നിങ്ങൾക്ക് പറ്റുമോ?",
+            "target_en": "Is tomorrow okay for you?",
+            "accepted_alternatives": [
+              "Does tomorrow work for you?"
+            ],
+            "note_ml": "ഒരു സമയം അനുയോജ്യമാണോ എന്ന് ചോദിക്കാൻ Is ... okay for you? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "available",
+            "ml": "ലഭ്യമായ / ഒഴിവുള്ള",
+            "example": "Are you available tomorrow?",
+            "example_ml": "നാളെ നിങ്ങൾക്ക് സമയം ലഭ്യമാണോ?"
+          },
+          {
+            "en": "permission",
+            "ml": "അനുമതി",
+            "example": "May I have permission to leave?",
+            "example_ml": "എനിക്ക് പോകാൻ അനുമതി ലഭിക്കുമോ?"
+          },
+          {
+            "en": "possible",
+            "ml": "സാധ്യമുള്ള",
+            "example": "Is it possible to meet today?",
+            "example_ml": "ഇന്ന് കണ്ടുമുട്ടാൻ സാധിക്കുമോ?"
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.apologies-and-clarification",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Apologise and ask for clarification",
+      "summary": "Apologise politely, ask someone to repeat and check that you understood.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "apologies-and-clarification"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Apologise politely, ask someone to repeat and check that you understood."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.phone-and-messages",
+        "ml-en.stage1.feelings-and-simple-needs"
+      ],
+      "body": {
+        "explanation_ml": "തെറ്റ് സംഭവിച്ചാൽ I'm sorry എന്ന് പറയാം. ആരെങ്കിലും പറഞ്ഞത് വ്യക്തമായില്ലെങ്കിൽ Could you repeat that, please? എന്ന് ചോദിക്കാം. കേട്ടത് ശരിയാണോ എന്ന് ഉറപ്പിക്കാൻ Do you mean...? ഉപയോഗിക്കാം. മനസ്സിലാകാത്തപ്പോൾ ഊഹിച്ച് മറുപടി പറയാതെ വീണ്ടും ചോദിക്കുന്നത് നല്ല ആശയവിനിമയമാണ്.",
+        "explanation_en": "Use I'm sorry to apologise. Ask someone to repeat information with Could you repeat that, please? Check your understanding with Do you mean...? Asking for clarification is a useful communication skill.",
+        "examples": [
+          {
+            "en": "I'm sorry I'm late.",
+            "ml": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം."
+          },
+          {
+            "en": "Could you repeat that, please?",
+            "ml": "ദയവായി അത് വീണ്ടും പറയാമോ?"
+          },
+          {
+            "en": "Do you mean this one?",
+            "ml": "നിങ്ങൾ ഉദ്ദേശിച്ചത് ഇതാണോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം.",
+            "answers": [
+              "I'm sorry I'm late."
+            ],
+            "accepted_answers": [
+              "Sorry I'm late."
+            ],
+            "hint": "I'm sorry എന്ന് തുടങ്ങി കാരണം ചേർക്കൂ.",
+            "feedback": "ശരി! ഇത് വൈകിയതിന് ക്ഷമ ചോദിക്കുന്ന മാന്യമായ രീതിയാണ്.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ദയവായി അത് വീണ്ടും പറയാമോ?",
+            "answers": [
+              "Could you repeat that, please?"
+            ],
+            "accepted_answers": [
+              "Can you say that again, please?"
+            ],
+            "hint": "Could you repeat എന്ന ചോദ്യരീതി ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! വീണ്ടും പറയാൻ മാന്യമായി അഭ്യർത്ഥിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "നിങ്ങൾ ഉദ്ദേശിച്ചത് ഈ പുസ്തകമാണോ?",
+            "answers": [
+              "Do you mean this book?"
+            ],
+            "accepted_answers": [
+              "Are you referring to this book?"
+            ],
+            "hint": "Do you mean എന്നതിനു ശേഷം കാര്യം വ്യക്തമാക്കൂ.",
+            "feedback": "ശരി! മനസ്സിലാക്കിയ കാര്യം ഉറപ്പിക്കാൻ ഈ രീതി സഹായിക്കും.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾക്ക് ഒരു കാര്യം കേൾക്കാൻ കഴിഞ്ഞില്ലെന്ന് കരുതി. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ.",
+        "speaking_sentence_frame": "I'm sorry, I didn't ____. Could you ____?",
+        "quick_check": {
+          "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
+          "reference_answer": "വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കാൻ."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം.",
+            "target_en": "I'm sorry I'm late.",
+            "accepted_alternatives": [
+              "I am sorry I am late."
+            ],
+            "note_ml": "ക്ഷമ ചോദിക്കാൻ I'm sorry + കാരണം പറയാം."
+          },
+          {
+            "prompt_ml": "ദയവായി അത് വീണ്ടും പറയാമോ?",
+            "target_en": "Could you repeat that, please?",
+            "accepted_alternatives": [
+              "Could you say that again, please?"
+            ],
+            "note_ml": "മനസ്സിലാകാത്തത് വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടാൻ Could you...? ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "നിങ്ങൾ ഉദ്ദേശിച്ചത് ഈ പുസ്തകമാണോ?",
+            "target_en": "Do you mean this book?",
+            "accepted_alternatives": [
+              "Are you referring to this book?"
+            ],
+            "note_ml": "അർത്ഥം ഉറപ്പാക്കാൻ Do you mean...? എന്ന് ചോദിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "sorry",
+            "ml": "ക്ഷമിക്കണം",
+            "example": "I am sorry I am late.",
+            "example_ml": "ഞാൻ വൈകിയതിന് ക്ഷമിക്കണം."
+          },
+          {
+            "en": "repeat",
+            "ml": "ആവർത്തിക്കുക",
+            "example": "Could you repeat that, please?",
+            "example_ml": "ദയവായി അത് ഒരിക്കൽ കൂടി പറയാമോ?"
+          },
+          {
+            "en": "understand",
+            "ml": "മനസ്സിലാക്കുക",
+            "example": "I do not understand this word.",
+            "example_ml": "ഈ വാക്ക് എനിക്ക് മനസ്സിലാകുന്നില്ല."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.cafe-and-restaurant",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Order food and drinks at a café",
+      "summary": "Read a simple menu, order politely and respond to one follow-up question.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "functional_vocabulary",
+        "conversation",
+        "speaking",
+        "listening",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "cafe",
+        "restaurant",
+        "food-and-drinks",
+        "polite-requests",
+        "ordering"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Ask for a menu and order one food item and one drink politely.",
+        "Understand a simple follow-up question about the order.",
+        "Ask for the bill and close the exchange courteously."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.food-and-drinks",
+        "ml-en.stage1.polite-requests"
+      ],
+      "body": {
+        "explanation_ml": "കഫേയിലോ റെസ്റ്റോറന്റിലോ ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like... അല്ലെങ്കിൽ Could I have...? എന്ന് പറയാം. ഉദാഹരണത്തിന്, I'd like a tea, please. (എനിക്ക് ഒരു ചായ വേണം, ദയവായി.) മെനു ചോദിക്കാൻ Could I see the menu, please? എന്ന് ഉപയോഗിക്കാം. ഓർഡർ കഴിഞ്ഞാൽ That's all, thank you. എന്ന് പറയാം. ബിൽ ആവശ്യപ്പെടാൻ Could I have the bill, please? എന്ന് ചോദിക്കാം. ഇവിടെ I'd like എന്നത് ഒരു ആഗ്രഹം മാന്യമായി പറയുന്ന രീതിയാണ്; I like എന്നത് പൊതുവായ ഇഷ്ടം പറയാനാണ്.",
+        "explanation_en": "Use Could I see the menu, please? to ask for the menu. Use I'd like... or Could I have... to order. A server may ask For here or to go? or Anything else? Answer briefly and clearly. Ask for the bill with Could I have the bill, please? In this lesson, I'd like expresses what you want now; I like usually describes a general preference.",
+        "examples": [
+          {
+            "en": "Could I see the menu, please?",
+            "ml": "ദയവായി മെനു കാണാമോ?"
+          },
+          {
+            "en": "I'd like a vegetable sandwich and a tea, please.",
+            "ml": "എനിക്ക് ഒരു വെജിറ്റബിൾ സാൻഡ്‌വിച്ചും ഒരു ചായയും വേണം, ദയവായി."
+          },
+          {
+            "en": "For here, please.",
+            "ml": "ഇവിടെ വെച്ച് കഴിക്കാനാണ്, ദയവായി."
+          },
+          {
+            "en": "Could I have the bill, please?",
+            "ml": "ദയവായി ബിൽ തരാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി മെനു കാണാമോ?",
+            "answers": [
+              "Could I see the menu, please?",
+              "Can I see the menu, please?"
+            ],
+            "accepted_answers": [
+              "May I see the menu, please?"
+            ],
+            "hint": "Could I... എന്ന് തുടങ്ങി മെനു കാണാമോ എന്ന് ചോദിക്കൂ.",
+            "feedback": "നന്നായി! മെനു മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു ചായ വേണം, ദയവായി.",
+            "answers": [
+              "I'd like a tea, please.",
+              "I would like a tea, please.",
+              "Could I have a tea, please?"
+            ],
+            "accepted_answers": [
+              "Can I have a tea, please?",
+              "I'd like some tea, please."
+            ],
+            "hint": "ഓർഡർ ചെയ്യാൻ I'd like... അല്ലെങ്കിൽ Could I have... ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ഒരു പാനീയം വ്യക്തമായും മാന്യമായും ആവശ്യപ്പെട്ടു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ദയവായി ബിൽ തരാമോ?",
+            "answers": [
+              "Could I have the bill, please?",
+              "Can I have the bill, please?"
+            ],
+            "accepted_answers": [
+              "Could you bring me the bill, please?"
+            ],
+            "hint": "ബിൽ ചോദിക്കാൻ Could I have the bill...? എന്ന് പറയാം.",
+            "feedback": "മികച്ചത്! ബിൽ ആവശ്യപ്പെടാനുള്ള സ്വാഭാവികമായ ചോദ്യം ഉപയോഗിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾ ഒരു കഫേയിൽ എത്തിയതായി കരുതൂ. മെനു ചോദിക്കൂ, ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. Gabroo ചോദിക്കുന്ന ഒരു ലളിതമായ തുടർചോദ്യത്തിന് മറുപടി നൽകി അവസാനം ബിൽ ചോദിക്കൂ.",
+        "speaking_sentence_frame": "Could I see the menu, please? I'd like ____ and ____, please.",
+        "speaking_completion_evidence": [
+          "Asks for the menu or makes a clear order.",
+          "Orders a food item and a drink using a polite request.",
+          "Responds to one follow-up question and asks for the bill."
+        ],
+        "quick_check": {
+          "prompt": "I'd like a sandwich എന്നതും I like sandwiches എന്നതും തമ്മിലുള്ള വ്യത്യാസം എന്താണ്?",
+          "reference_answer": "I'd like a sandwich എന്നത് ഇപ്പോൾ ഒരു സാൻഡ്‌വിച്ച് വേണമെന്ന് മാന്യമായി പറയുന്നതാണ്. I like sandwiches എന്നത് സാൻഡ്‌വിച്ചുകൾ പൊതുവെ ഇഷ്ടമാണെന്നാണ്."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഒരു ചായ വേണം, ദയവായി.",
+            "target_en": "I'd like a tea, please.",
+            "accepted_alternatives": [
+              "I would like a tea, please.",
+              "Could I have a tea, please?",
+              "Can I have a tea, please?"
+            ],
+            "note_ml": "ഇപ്പോൾ എന്തെങ്കിലും ഓർഡർ ചെയ്യുമ്പോൾ I'd like... അല്ലെങ്കിൽ Could I have...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇവിടെ വെച്ച് കഴിക്കാനാണ്.",
+            "target_en": "For here, please.",
+            "accepted_alternatives": [
+              "To have here, please.",
+              "Eat in, please."
+            ],
+            "note_ml": "ഭക്ഷണം ഇവിടെ വെച്ച് കഴിക്കാനാണെന്ന് ചുരുക്കത്തിൽ പറയാം. Takeaway ആണെങ്കിൽ To take away, please. എന്നും പറയാം."
+          },
+          {
+            "prompt_ml": "ദയവായി ബിൽ തരാമോ?",
+            "target_en": "Could I have the bill, please?",
+            "accepted_alternatives": [
+              "Can I have the bill, please?",
+              "Could you bring the bill, please?"
+            ],
+            "note_ml": "ബിൽ ചോദിക്കുമ്പോൾ Could I have...? എന്ന മാന്യമായ ചോദ്യരീതി ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "menu",
+            "ml": "ഭക്ഷണപ്പട്ടിക / മെനു",
+            "example": "Could I see the menu, please?",
+            "example_ml": "ദയവായി മെനു കാണാമോ?"
+          },
+          {
+            "en": "order",
+            "ml": "ഓർഡർ ചെയ്യുക",
+            "example": "I would like to order lunch.",
+            "example_ml": "എനിക്ക് ഉച്ചഭക്ഷണം ഓർഡർ ചെയ്യണം."
+          },
+          {
+            "en": "bill",
+            "ml": "ബിൽ",
+            "example": "Could I have the bill, please?",
+            "example_ml": "ദയവായി ബിൽ തരാമോ?"
+          },
+          {
+            "en": "takeaway",
+            "ml": "പാഴ്സൽ ആയി കൊണ്ടുപോകാനുള്ള ഭക്ഷണം",
+            "example": "I'd like this as takeaway, please.",
+            "example_ml": "ഇത് പാഴ്സലായി വേണം, ദയവായി."
+          }
+        ],
+        "listening_activity": {
+          "id": "cafe-order",
+          "title": "Ordering at a café",
+          "instruction": "Listen to each turn first. The transcript is optional; reveal it after your first attempt.",
+          "turns": [
+            {
+              "speaker": "Customer",
+              "target": "Could I see the menu, please?",
+              "support": "മെനു ഒന്ന് കാണാമോ, ദയവായി?"
+            },
+            {
+              "speaker": "Server",
+              "target": "Of course. Here you are.",
+              "support": "തീർച്ചയായും. ഇതാ."
+            },
+            {
+              "speaker": "Customer",
+              "target": "I'd like a tea and a sandwich, please.",
+              "support": "എനിക്ക് ഒരു ചായയും സാൻഡ്‌വിച്ചും വേണം, ദയവായി."
+            },
+            {
+              "speaker": "Server",
+              "target": "Would you like it here or takeaway?",
+              "support": "ഇവിടെ കഴിക്കാനാണോ, കൊണ്ടുപോകാനാണോ?"
+            },
+            {
+              "speaker": "Customer",
+              "target": "For here, please.",
+              "support": "ഇവിടെ കഴിക്കാനാണ്, ദയവായി."
+            },
+            {
+              "speaker": "Server",
+              "target": "Anything else?",
+              "support": "വേറെ എന്തെങ്കിലും വേണോ?"
+            },
+            {
+              "speaker": "Customer",
+              "target": "No, thank you.",
+              "support": "വേണ്ട, നന്ദി."
+            }
+          ],
+          "comprehension": [
+            {
+              "id": "cafe-order-items",
+              "prompt": "What two items does the customer order?",
+              "accepted_meanings": [
+                "tea and a sandwich",
+                "a sandwich and tea"
+              ]
+            },
+            {
+              "id": "cafe-takeaway",
+              "prompt": "Does the customer want takeaway?",
+              "accepted_meanings": [
+                "no",
+                "no, eating there",
+                "for here"
+              ]
+            }
+          ],
+          "speaking_prompt": "Order one drink and one food item, then answer “For here or takeaway?” in your own words.",
+          "speaking_sentence_frame": "I'd like a ___ and a ___. For here, please."
+        }
+      },
+      "editorial": {
+        "source_notes": "Original Stage 1 lesson draft. Review Kerala Malayalam register, article use with food and drink nouns, café terminology, and regional variation between bill/check and takeaway/to-go before publication. Listening prompts are text-led role-play cues; recorded audio is not included.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer",
+          "audio_qa"
+        ]
       },
       "status": "draft"
     }

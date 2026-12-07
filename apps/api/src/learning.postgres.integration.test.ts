@@ -102,7 +102,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    blocks:[
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",stage_one_domain:"functional_vocabulary",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
-    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"}
+    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"},
+    {type:"listening",id:"sample-dialogue",title:"A short greeting",instruction:"Listen to the greeting.",turns:[{speaker:"A",target:"Hello.",support:"ഹലോ."},{speaker:"B",target:"Hi.",support:"ഹായ്."}],comprehension:[{id:"greeting-check",prompt:"What greeting does speaker B use?"}],speaking_prompt:"Greet someone new.",speaking_sentence_frame:"Hello, my name is Sam."},
+     {type:"exercise",id:"sample-dialogue-greeting-check",instruction:"Answer after listening",prompt:"What greeting does speaker B use?",response_type:"text",accepted_answers:["Hi"],correct_feedback:"You understood the greeting.",incorrect_feedback:"Listen again and try once more.",incorrect_feedback_category:"meaning"}
    ]
   };
   await pool.query(
@@ -167,6 +169,66 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   finally{await adminPool.end();}
  },30000);
 
+ it("hides Malayalam-to-English lessons until their published version has educator approval",async()=>{
+  const visible=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(visible.statusCode).toBe(200);
+  const visibleCourse=visible.json().courses.find((course:{id:string})=>course.id===ids.course);
+  expect(visibleCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(true);
+   const freshLesson=visibleCourse.modules.flatMap((module:{lessons:Array<{id:string;progress?:unknown}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
+   expect(freshLesson.progress).toBeNull();
+   await pool.query("INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at) VALUES($1,$2,$3,$4,'ml_to_en','in_progress',40,now())",[ids.user,ids.course,ids.lesson,ids.version]);
+   const progressCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+   const progressLesson=progressCatalog.json().courses.find((course:{id:string})=>course.id===ids.course).modules.flatMap((module:{lessons:Array<{id:string;progress?:{status:string;progress_percent:number}|null}>})=>module.lessons).find((lesson:{id:string})=>lesson.id===ids.lesson);
+   expect(progressLesson.progress).toEqual({status:"in_progress",progress_percent:40});
+   await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
+  const hiddenCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(hiddenCatalog.statusCode).toBe(200);
+  const hiddenCourse=hiddenCatalog.json().courses.find((course:{id:string})=>course.id===ids.course);
+  expect(hiddenCourse.modules.flatMap((module:{lessons:Array<{id:string}>})=>module.lessons).some((lesson:{id:string})=>lesson.id===ids.lesson)).toBe(false);
+
+  const hiddenDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(hiddenDetail.statusCode).toBe(404);
+  expect(hiddenDetail.json().error.code).toBe("LESSON_NOT_FOUND");
+
+  const hiddenAttempt=await app.inject({
+   method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/exercises/greeting/attempts",headers,
+   payload:{response:"Hello"}
+  });
+  expect(hiddenAttempt.statusCode).toBe(404);
+  expect(hiddenAttempt.json().error.code).toBe("LESSON_NOT_FOUND");
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='rejected' WHERE id=$1",[ids.version]);
+  const rejectedDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(rejectedDetail.statusCode).toBe(404);
+
+  await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by='integration-test',educator_reviewed_at=now() WHERE id=$1",[ids.version]);
+  const restoredDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
+  expect(restoredDetail.statusCode).toBe(200);
+  expect(restoredDetail.json().lesson.id).toBe(ids.lesson);
+ });
+ it("persists first-listen completion for the current published listening block",async()=>{
+  const initial=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
+  expect(initial.statusCode).toBe(200);
+  expect(initial.json().completed_block_ids).toEqual([]);
+  const unknown=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"not-a-real-block",lesson_version_id:ids.version,stage:"first_listen_completed"}});
+  expect(unknown.statusCode).toBe(404);
+  expect(unknown.json().error.code).toBe("LISTENING_BLOCK_NOT_FOUND");
+  const stale=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version2,stage:"first_listen_completed"}});
+  expect(stale.statusCode).toBe(409);
+  expect(stale.json().error.code).toBe("LESSON_VERSION_CHANGED");
+  const saved=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}});
+  expect(saved.statusCode).toBe(200);
+  expect(saved.json()).toMatchObject({lesson_id:ids.lesson,listening_block_id:"sample-dialogue",stage:"first_listen_completed"});
+  const restored=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
+  expect(restored.statusCode).toBe(200);
+  expect(restored.json().completed_block_ids).toEqual(["sample-dialogue"]);
+  const repeated=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}});
+  expect(repeated.statusCode).toBe(200);
+  const count=await pool.query<{count:number}>("SELECT COUNT(*)::int AS count FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
+  expect(count.rows[0]?.count).toBe(1);
+ });
  it("sends only approved learner-safe lesson projections to Gabroo and isolates lesson titles from instructions",async()=>{
   // Keep the ordinary lesson out of this focused provider-boundary fixture.
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.lesson]);
@@ -356,6 +418,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   ]));
  });
  it("enforces exercise order and persists completion against the exact published version",async()=>{
+  await pool.query("DELETE FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
+  await pool.query("DELETE FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(lesson.statusCode).toBe(200);
@@ -410,6 +474,36 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(second.statusCode).toBe(200);
   expect(second.json().result.correct).toBe(true);
 
+  const bypassListening=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Hi"}
+  });
+  expect(bypassListening.statusCode).toBe(409);
+  expect(bypassListening.json().error.code).toBe("LISTENING_FIRST_REQUIRED");
+  const bypassRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/revision-attempts",headers,payload:{response:"Hi"}
+  });
+  expect(bypassRevision.statusCode).toBe(409);
+  expect(bypassRevision.json().error.code).toBe("LISTENING_FIRST_REQUIRED");
+  const savedFirstListen=await app.inject({
+   method:"POST",url:lessonUrl+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}
+  });
+  expect(savedFirstListen.statusCode).toBe(200);
+  const allowedRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/revision-attempts",headers,payload:{response:"Hi"}
+  });
+  expect(allowedRevision.statusCode).toBe(200);
+  expect(allowedRevision.json().attempt_mode).toBe("revision");
+  const listeningIncorrect=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Goodbye"}
+  });
+  expect(listeningIncorrect.statusCode).toBe(200);
+  expect(listeningIncorrect.json().result).toMatchObject({correct:false,feedback_category:"meaning"});
+  const listeningCheck=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Hi"}
+  });
+  expect(listeningCheck.statusCode).toBe(200);
+  expect(listeningCheck.json().result).toMatchObject({correct:true,feedback:"You understood the greeting."});
+
   const completion=await app.inject({
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
   });
@@ -423,7 +517,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   const practiceFocus=await app.inject({method:"GET",url:"/api/v1/progress/practice-focus",headers});
   expect(practiceFocus.statusCode).toBe(200);
-  expect(practiceFocus.json().summary).toEqual({categorized_incorrect_attempts:2,categories:2});
+  expect(practiceFocus.json().summary).toEqual({categorized_incorrect_attempts:3,categories:3});
   expect(practiceFocus.json().categories).toEqual(expect.arrayContaining([
    expect.objectContaining({category:"grammar",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"greeting"}),
    expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"introduction"})
@@ -448,8 +542,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,exercise_id,is_correct FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2",
    [ids.user,ids.lesson]
   );
-  expect(revisionRows.rows).toHaveLength(1);
-  expect(revisionRows.rows[0]).toMatchObject({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false});
+  expect(revisionRows.rows).toHaveLength(2);
+  expect(revisionRows.rows).toEqual(expect.arrayContaining([
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false}),
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"sample-dialogue-greeting-check",is_correct:true})
+  ]));
+  
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
@@ -562,10 +660,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,learning_direction,exercise_id,is_correct FROM learner_exercise_attempts WHERE lesson_id=$1 AND user_id=$2 AND lesson_version_id=$3 ORDER BY exercise_id",
    [ids.lesson,ids.user,ids.version]
   );
-  expect(stored.rows).toHaveLength(4);
+  expect(stored.rows).toHaveLength(6);
   expect(stored.rows.every(row=>row.user_id===ids.user&&row.lesson_version_id===ids.version&&row.learning_direction==="ml_to_en")).toBe(true);
-  expect(stored.rows.filter(row=>row.is_correct)).toHaveLength(2);
-  expect(stored.rows.filter(row=>!row.is_correct)).toHaveLength(2);
+  expect(stored.rows.filter(row=>row.is_correct)).toHaveLength(3);
+  expect(stored.rows.filter(row=>!row.is_correct)).toHaveLength(3);
   const currentVersionAttempts=await pool.query(
    "SELECT user_id,lesson_version_id FROM learner_exercise_attempts WHERE lesson_id=$1 AND lesson_version_id=$2 ORDER BY user_id",
    [ids.lesson,ids.version2]
@@ -609,7 +707,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(evidence.rows).toHaveLength(2);
   expect(new Set(evidence.rows.map(row=>row.learning_session_id)).size).toBe(2);
   expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
-  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+
  });
 
 });

@@ -193,7 +193,7 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
   const query=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
   if(!query.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Check the review queue filters.",request_id:request.id}});
   const [items,total]=await Promise.all([
-   pool.query(`SELECT a.id AS assessment_id,a.user_id,a.learning_direction,a.stage_number,a.status AS assessment_status,a.submitted_at,a.learner_reflection,
+   pool.query(`SELECT a.id AS assessment_id,a.learning_direction,a.stage_number,a.status AS assessment_status,a.submitted_at,a.learner_reflection,
       e.id AS evidence_id,e.learning_session_id,e.sample_id,e.domain,e.source_type,e.source_reference,e.response_mode,e.transcript_only,e.created_at AS evidence_created_at
      FROM learner_stage_assessments a JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
      WHERE a.status IN ('submitted','under_educator_review') AND e.review_status='pending'

@@ -57,6 +57,32 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
+ it("treats an identical retry with the same request ID as idempotent",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The learner message is waiting to send.",requestId};
+  await savePendingGabrooMessage(key,message);
+  const before=[...store.entries()].sort(([a],[b])=>a.localeCompare(b));
+  await expect(savePendingGabrooMessage(key,message)).resolves.toBeUndefined();
+  expect([...store.entries()].sort(([a],[b])=>a.localeCompare(b))).toEqual(before);
+ });
+
+ it("does not overwrite an unrecoverable chunk manifest when retrying its request ID",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:1}));
+  const chunkKey=key+".v2."+requestId+".0";
+  store.set(chunkKey,"not valid JSON");
+  const before=[...store.entries()].sort(([a],[b])=>a.localeCompare(b));
+  const retry={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Retry must not overwrite unknown chunks.",requestId};
+  await expect(savePendingGabrooMessage(key,retry)).rejects.toThrow("Pending Gabroo message cannot be recovered; use a new request ID.");
+  expect([...store.entries()].sort(([a],[b])=>a.localeCompare(b))).toEqual(before);
+ });
+
+ it("rejects reuse of a pending request ID for different content without changing the saved message",async()=>{
+  const original={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The original message remains recoverable.",requestId};
+  await savePendingGabrooMessage(key,original);
+  const replacement={...original,text:"Different content must use a new request ID."};
+  await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("Pending Gabroo request ID cannot be reused for different content.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(original);
+ });
+
  it("replaces old chunks without leaving the old request behind",async()=>{
   await savePendingGabrooMessage(key,{conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"First pending message",requestId});
   const nextId="223e4567-e89b-42d3-a456-426614174000";
@@ -94,6 +120,7 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+   expect([...store.keys()].some(name=>name.includes(replacement.requestId))).toBe(false);
  });
 
  it("does not clear a newer pending request when an older send finishes late",async()=>{
@@ -112,6 +139,7 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+   expect([...store.keys()].some(name=>name.includes(replacementId))).toBe(false);
  });
 
  it("serializes a late cleanup against a newer save for the same account",async()=>{

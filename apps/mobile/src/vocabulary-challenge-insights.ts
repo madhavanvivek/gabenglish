@@ -33,12 +33,12 @@ const DIMENSION_LABELS={
 export function buildVocabularyChallengeInsight(sessions:VocabularyChallengeInsightSession[]):VocabularyChallengeInsight|null{
   if(sessions.length===0)return null;
   const focusCounts=new Map<keyof typeof DIMENSION_LABELS,Set<string>>();
-  const revisit=new Map<string,{vocabulary_item_id:string;source_term:string;target_term:string;not_detected_sessions:number}>();
+  const revisit=new Map<string,{vocabulary_item_id:string;source_term:string;target_term:string;conversations:Set<string>}>();
   for(const session of sessions){
     for(const word of session.words){
       if(word.status==="not_yet_detected"){
-        const existing=revisit.get(word.vocabulary_item_id)??{vocabulary_item_id:word.vocabulary_item_id,source_term:word.source_term,target_term:word.target_term,not_detected_sessions:0};
-        existing.not_detected_sessions+=1;
+        const existing=revisit.get(word.vocabulary_item_id)??{vocabulary_item_id:word.vocabulary_item_id,source_term:word.source_term,target_term:word.target_term,conversations:new Set<string>()};
+        existing.conversations.add(session.conversation_id);
         revisit.set(word.vocabulary_item_id,existing);
       }
       if(word.sentence_attempt_count>0){
@@ -53,7 +53,7 @@ export function buildVocabularyChallengeInsight(sessions:VocabularyChallengeInsi
     }
   }
   const recurringFocus=[...focusCounts.entries()].filter(([,conversations])=>conversations.size>=2).map(([dimension])=>dimension);
-  const wordsToRevisit=[...revisit.values()].filter(word=>word.not_detected_sessions>=2).sort((a,b)=>b.not_detected_sessions-a.not_detected_sessions).slice(0,3);
+  const wordsToRevisit=[...revisit.values()].map(({conversations,...word})=>({...word,not_detected_sessions:conversations.size})).filter(word=>word.not_detected_sessions>=2).sort((a,b)=>b.not_detected_sessions-a.not_detected_sessions).slice(0,3);
   const focusText=recurringFocus.length
     ?recurringFocus.slice(0,2).map(dimension=>DIMENSION_LABELS[dimension]).join(" and ")
     :"trying saved words in a fresh everyday sentence";
@@ -68,7 +68,7 @@ export function buildVocabularyChallengeInsight(sessions:VocabularyChallengeInsi
     "Treat earlier AI notes and word-detection history only as practice hints, not proof of a weakness or mastery. Do not give me the answer before I try.",
   ].join(" ");
   return {
-    session_count:sessions.length,
+    session_count:new Set(sessions.map(session=>session.conversation_id)).size,
     recurring_focus:recurringFocus,
     words_to_revisit:wordsToRevisit,
     prompt,

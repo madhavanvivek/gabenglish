@@ -10,6 +10,36 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("natural, conversational Kerala Malayalam");
   expect(guidance).toContain("do not overuse slang");
  });
+ it("keeps Stage 1 English teaching Malayalam-first with short, practical target-language output",()=>{
+  const stageOne=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1});
+  const guidance=stageOne.responseGuidance.join(" ");
+  expect(guidance).toContain("Stage 1 is Malayalam Mode");
+  expect(guidance).toContain("begin explanations and encouragement in natural, conversational Kerala Malayalam");
+  expect(guidance).toContain("keep model English short and beginner-friendly");
+  expect(guidance).toContain("Do not switch into sustained English-only explanations");
+  expect(guidance).toContain("Do not mistake a learner's Malayalam-English code-switching for failure");
+  const stageTwo=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:2});
+  expect(stageTwo.responseGuidance.join(" ")).not.toContain("Stage 1 is Malayalam Mode");
+ });
+ it("turns lesson-linked topic practice into a fresh speaking transfer without implying completion",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1,lessonContext:[{title:"Introducing yourself"}]});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("lesson-linked speaking conversation, not a lesson-completion action");
+  expect(guidance).toContain("stop and wait for the learner’s own attempt");
+  expect(guidance).toContain("Never provide the model answer");
+  expect(guidance).toContain("without completing the answer");
+  expect(guidance).toContain("fresh, everyday situation that is different from the lesson examples");
+  expect(guidance).toContain("invite the learner to answer in simple English");
+  expect(guidance).toContain("do not mark an exercise complete");
+  expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"exercise-1"}).responseGuidance.join(" ")).not.toContain("lesson-linked speaking conversation, not a lesson-completion action");
+ });
+ it("requires a learner-first spoken attempt for lesson-linked role-play",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",lessonContext:[{title:"Shopping and prices"}]});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("wait for the learner’s own spoken attempt");
+  expect(guidance).toContain("verified voice-recognition receipt");
+  expect(guidance).toContain("Do not reveal a complete answer");
+ });
  it("keeps free-flow conversation natural and correction-light",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   expect(policy.correction).toBe("none");
@@ -226,6 +256,15 @@ describe("Gabroo teaching policy",()=>{
    expect(guidance).toContain("never frame silence or a short answer as failure");
   }
  });
+ it("respects a learner request to stop, pause, skip or change topic without pressure",()=>{
+  const modes=["free_flow","topic_practice","role_play","confidence_practice"] as const;
+  for(const mode of modes){
+   const guidance=buildGabrooTeachingPolicy({mode,supportLanguage:"ml"}).responseGuidance.join(" ");
+   expect(guidance).toContain("Respect learner control immediately");
+   expect(guidance).toContain("Do not repeat the declined prompt");
+   expect(guidance).toContain("unless they ask to return to it");
+  }
+ });
  it("adapts follow-up difficulty without treating response length as a proficiency score",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   const guidance=policy.responseGuidance.join(" ");
@@ -415,6 +454,14 @@ describe("Gabroo teaching policy",()=>{
    expect(guidance).toContain("do not treat ordinary code-switching as an error");
    expect(guidance).toContain("Correct only mistakes relevant to the target language");
   }
+ });
+ it("binds focused coaching to the exact exercise block in the approved lesson excerpt",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-42"});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("Find the exercise block with that exact ID");
+  expect(guidance).toContain("only that block’s learner-facing instruction and prompt");
+  expect(guidance).toContain("If the matching block is absent");
+  expect(guidance).toContain("instead of inventing exercise content");
  });
  it("waits for an independent attempt before giving feedback on a focused exercise",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1"});

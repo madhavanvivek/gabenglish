@@ -15,6 +15,7 @@ type CatalogRow={
  lesson_id:string|null;lesson_slug:string|null;lesson_title:string|null;lesson_sort:number|null;
  lesson_version_id:string|null;lesson_version_number:number|null;
  script_mode:string|null;register:string|null;dialect_scope:string|null;romanisation:string|null;
+ progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:string|null;
 };
 
 function failure(reply:any,requestId:string,status:number,code:string,message:string){
@@ -35,7 +36,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [lessonId,learner.id]
   );
   const lesson=published.rows[0];
@@ -92,7 +93,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lessons l ON l.module_id=m.id AND l.status='published'
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
       AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=c.id
       AND p.lesson_id=l.id AND p.lesson_version_id=lv.id
       AND p.learning_direction=c.learning_direction
@@ -135,7 +136,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN modules m ON m.id=l.module_id
     JOIN courses c ON c.id=m.course_id AND c.status='published' AND c.learning_direction=a.learning_direction
     JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
     CROSS JOIN LATERAL jsonb_array_elements(
       CASE WHEN jsonb_typeof(lv.content->'blocks')='array' THEN lv.content->'blocks' ELSE '[]'::jsonb END
     ) AS block
@@ -182,7 +183,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lessons l ON l.module_id=m.id AND l.status='published'
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
       AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=c.id
       AND p.lesson_id=l.id AND p.lesson_version_id=lv.id
       AND p.learning_direction=c.learning_direction
@@ -213,16 +214,19 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.id AS lesson_version_id,lv.version_number AS lesson_version_number,
-     lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation
+     lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation,
+     p.status AS progress_status,p.progress_percent::text AS progress_percent
     FROM courses c
     LEFT JOIN modules m ON m.course_id=c.id
     LEFT JOIN lessons l ON l.module_id=m.id AND l.status='published'
     LEFT JOIN lesson_versions lv ON lv.id=l.current_published_version_id
       AND lv.lesson_id=l.id AND lv.status='published'
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
+    LEFT JOIN learner_lesson_progress p ON p.user_id=$2 AND p.course_id=c.id
+      AND p.lesson_id=l.id AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
     WHERE c.status='published' AND c.learning_direction=$1
     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
-   [direction]
+   [direction,learner.id]
   );
   const courses=new Map<string,{id:string;code:string;title:string;description:string|null;direction:Direction;source_language:string;target_language:string;support_language:string;modules:Map<string,{id:string;title:string;lessons:Array<Record<string,unknown>>}>}>();
   for(const row of rows.rows){
@@ -240,7 +244,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     id:row.lesson_id,slug:row.lesson_slug,title:row.lesson_title,
     version_id:row.lesson_version_id,version:row.lesson_version_number,
     script_mode:row.script_mode,register:row.register,
-    dialect_scope:row.dialect_scope,romanisation:row.romanisation
+    dialect_scope:row.dialect_scope,romanisation:row.romanisation,
+    progress:row.progress_status?{status:row.progress_status,progress_percent:Number(row.progress_percent??0)}:null
    });
   }
   return {learning_direction:direction,target_language:direction==="ml_to_en"?"en":"ml",courses:[...courses.values()].map(course=>({...course,modules:[...course.modules.values()]})),publication_policy:{drafts_hidden:true,malayalam_requires_educator_approval:true}};
@@ -270,7 +275,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     WHERE l.id=$1 AND l.status='published' AND c.status='published'
       AND lv.status='published' AND c.learning_direction=COALESCE(
         (SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const lesson=result.rows[0];
@@ -279,6 +284,71 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!safeContent){request.log.error({request_id:request.id,lesson_id:id},"Published lesson content does not match the learner-safe schema");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
   return {lesson:{id:lesson.lesson_id,slug:lesson.slug,title:lesson.title,version_id:lesson.version_id,version:lesson.version_number,learning_direction:lesson.learning_direction,source_language:lesson.source_language,target_language:lesson.target_language,support_language:lesson.support_language,content:safeContent,script_mode:lesson.script_mode,register:lesson.register,dialect_scope:lesson.dialect_scope,romanisation:lesson.romanisation},progress:lesson.progress_status?{status:lesson.progress_status,progress_percent:Number(lesson.progress_percent),updated_at:lesson.progress_updated_at}:null};
  });
+ app.get("/api/v1/learning/lessons/:id/listening-progress",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to restore listening progress.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to restore listening progress.");
+  const id=(request.params as {id?:string}).id??"";
+  if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
+  const result=await pool.query<{version_id:string;content:unknown}>(
+   `SELECT lv.id AS version_id,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const lesson=result.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const safeContent=projectLearnerLessonContent(lesson.content);
+  if(!safeContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const blockIds=safeContent.blocks.filter((block):block is Extract<typeof block,{type:"listening"}>=>block.type==="listening").map(block=>block.id);
+  if(blockIds.length===0)return {lesson_id:id,lesson_version_id:lesson.version_id,completed_block_ids:[]};
+  const saved=await pool.query<{listening_block_id:string}>(
+   "SELECT listening_block_id FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND listening_block_id=ANY($4::text[]) AND first_listen_completed_at IS NOT NULL",
+   [learner.id,id,lesson.version_id,blockIds]
+  );
+  return {lesson_id:id,lesson_version_id:lesson.version_id,completed_block_ids:saved.rows.map(row=>row.listening_block_id)};
+ });
+
+ app.post("/api/v1/learning/lessons/:id/listening-progress",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to save listening progress.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to save listening progress.");
+  const id=(request.params as {id?:string}).id??"";
+  if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
+  const body=request.body as {listening_block_id?:unknown;lesson_version_id?:unknown;stage?:unknown}|null;
+  if(!body||typeof body.listening_block_id!=="string"||!/^[a-z0-9_-]{1,64}$/i.test(body.listening_block_id)||typeof body.lesson_version_id!=="string"||!/^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.test(body.lesson_version_id)||body.stage!=="first_listen_completed"||Object.keys(body).some(key=>key!=="listening_block_id"&&key!=="lesson_version_id"&&key!=="stage")){
+   return failure(reply,request.id,400,"VALIDATION_ERROR","Provide a valid lesson version, listening block and completed first-listen stage.");
+  }
+  const current=await pool.query<{version_id:string;content:unknown}>(
+   `SELECT lv.id AS version_id,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const lesson=current.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(lesson.version_id!==body.lesson_version_id)return failure(reply,request.id,409,"LESSON_VERSION_CHANGED","This lesson was updated. Reload it before saving listening progress.");
+  const safeContent=projectLearnerLessonContent(lesson.content);
+  if(!safeContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const block=safeContent.blocks.find((candidate):candidate is Extract<typeof candidate,{type:"listening"}>=>candidate.type==="listening"&&candidate.id===body.listening_block_id);
+  if(!block)return failure(reply,request.id,404,"LISTENING_BLOCK_NOT_FOUND","This listening activity is not part of the current published lesson.");
+  const saved=await pool.query<{first_listen_completed_at:Date}>(
+   `INSERT INTO learner_listening_progress(user_id,lesson_id,lesson_version_id,listening_block_id,first_listen_completed_at)
+    VALUES($1,$2,$3,$4,now())
+    ON CONFLICT(user_id,lesson_id,lesson_version_id,listening_block_id)
+    DO UPDATE SET first_listen_completed_at=COALESCE(learner_listening_progress.first_listen_completed_at,EXCLUDED.first_listen_completed_at)
+    RETURNING first_listen_completed_at`,
+   [learner.id,id,lesson.version_id,block.id]
+  );
+  return {lesson_id:id,lesson_version_id:lesson.version_id,listening_block_id:block.id,stage:"first_listen_completed",completed_at:saved.rows[0]!.first_listen_completed_at};
+ });
+
  app.post("/api/v1/learning/lessons/:id/progress",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to save lesson progress.");
@@ -299,7 +369,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
        AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
      FOR SHARE OF l,c,lv`,
     [id,learner.id]
    );
@@ -349,7 +419,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
        AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
      WHERE c.id=$2 AND c.learning_direction=$3 AND c.status='published'
        AND l.status='published' AND lv.status='published'
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
     [learner.id,lesson.course_id,lesson.direction]
    );
    await client.query(
@@ -388,7 +458,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const lesson=result.rows[0];
@@ -404,6 +474,14 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(new Set(exerciseIds).size!==exerciseIds.length)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
   const exerciseIndex=exerciseIds.indexOf(exerciseId);
   if(exerciseIndex<0)return failure(reply,request.id,404,"EXERCISE_NOT_FOUND","This exercise is not part of the published lesson.");
+  const linkedListening=learnerContent.blocks.find((block):block is Extract<typeof block,{type:"listening"}>=>block.type==="listening"&&block.comprehension.some(question=>exerciseId===(block.id+"-"+question.id).replace(/[^a-z0-9_-]/gi,"-").slice(0,64)));
+  if(linkedListening){
+   const firstListen=await pool.query(
+    "SELECT 1 FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND listening_block_id=$4 AND first_listen_completed_at IS NOT NULL LIMIT 1",
+    [learner.id,id,lesson.version_id,linkedListening.id]
+   );
+   if(!firstListen.rows[0])return failure(reply,request.id,409,"LISTENING_FIRST_REQUIRED","Complete and save the first listen before answering this listening comprehension check.");
+  }
   const previousExerciseIds=exerciseIds.slice(0,exerciseIndex);
   if(previousExerciseIds.length>0){
    const completed=await pool.query<{completed:number}>(
@@ -478,11 +556,21 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const learnerContent=projectLearnerLessonContent(lesson.content);
+  if(!learnerContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const linkedListening=learnerContent.blocks.find((block):block is Extract<typeof block,{type:"listening"}>=>block.type==="listening"&&block.comprehension.some(question=>exerciseId===(block.id+"-"+question.id).replace(/[^a-z0-9_-]/gi,"-").slice(0,64)));
+  if(linkedListening){
+   const firstListen=await pool.query(
+    "SELECT 1 FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND listening_block_id=$4 AND first_listen_completed_at IS NOT NULL LIMIT 1",
+    [learner.id,id,lesson.version_id,linkedListening.id]
+   );
+   if(!firstListen.rows[0])return failure(reply,request.id,409,"LISTENING_FIRST_REQUIRED","Complete and save the first listen before revising this listening comprehension check.");
+  }
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);
@@ -518,7 +606,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const published=lesson.rows[0];
@@ -552,7 +640,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
-      AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
    [id,learner.id]
   );
   const published=lesson.rows[0];

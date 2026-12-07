@@ -14,6 +14,17 @@ function learnerAuthHeader(secret:string){
  const signature=createHmac("sha256",secret).update(payload).digest("base64url");
  return "Bearer "+payload+"."+signature;
 }
+function adminAuthHeader(secret:string){
+ const payload=Buffer.from(JSON.stringify({
+  sub:"00000000-0000-4000-8000-000000000101",
+  sid:"00000000-0000-4000-8000-000000000102",
+  exp:Math.floor(Date.now()/1000)+300,
+  iss:"gabenglish-admin",
+  aud:"gabenglish-console"
+ })).toString("base64url");
+ const signature=createHmac("sha256",secret).update(payload).digest("base64url");
+ return "Bearer "+payload+"."+signature;
+}
 function recognitionPool(hasEntitlement:boolean){
  return {query:async(sql:string)=>{
   if(sql.includes("FROM users u JOIN refresh_sessions")){
@@ -116,7 +127,7 @@ describe("API foundation",()=>{
   expect(response.json().target_language).toBe("ml");
   expect(response.json().courses).toEqual([]);
   const catalogQuery=queries.find(query=>query.sql.includes("FROM courses c")&&query.sql.includes("LEFT JOIN lesson_versions"));
-  expect(catalogQuery?.values).toEqual(["en_to_ml"]);
+  expect(catalogQuery?.values).toEqual(["en_to_ml","00000000-0000-4000-8000-000000000001"]);
   expect(catalogQuery?.sql).toContain("c.learning_direction=$1");
   expect(catalogQuery?.sql).toContain("lv.educator_review_status='approved'");
   await app.close();
@@ -739,6 +750,43 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
    expect(writes).toHaveLength(1);
    expect(writes[0]?.values).toEqual([learnerId,courseId,lessonId,versionId,"ml_to_en","introduction","I am Sam",true,"Good work. Your answer is correct.",null]);
    expect(writes[0]?.sql).toContain("INSERT INTO learner_exercise_attempts");
+  }finally{await app.close();}
+ });
+
+ it("does not expose learner account identifiers in the educator evidence queue",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const educatorId="00000000-0000-4000-8000-000000000101";
+  const learnerId="00000000-0000-4000-8000-000000000201";
+  const queueQueries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("UPDATE admin_sessions SET last_seen_at"))return {rows:[{admin_account_id:educatorId}]};
+   if(sql.includes("SELECT a.id,a.email_normalized,array_agg"))return {rows:[{id:educatorId,email_normalized:"educator@example.com",roles:["educator"]}]};
+   if(sql.includes("SELECT a.id AS assessment_id")){
+    queueQueries.push(sql);
+    return {rows:[{
+     assessment_id:"00000000-0000-4000-8000-000000000301",
+     ...(sql.includes("a.user_id")?{user_id:learnerId}:{}),
+     learning_direction:"ml_to_en",stage_number:1,assessment_status:"submitted",
+     submitted_at:new Date("2026-12-05T08:00:00.000Z"),learner_reflection:"I want to improve.",
+     evidence_id:"00000000-0000-4000-8000-000000000401",learning_session_id:null,
+     sample_id:"sample-1",domain:"speaking",source_type:"text",source_reference:"prompt-1",
+     response_mode:"typed",transcript_only:false,evidence_created_at:new Date("2026-12-05T08:00:00.000Z")
+    }]};
+   }
+   if(sql.includes("SELECT count(*)::text AS count FROM learner_stage_assessments"))return {rows:[{count:"1"}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"GET",url:"/api/v1/admin/educator/stage-one/queue",
+    headers:{authorization:adminAuthHeader(config.AUTH_TOKEN_SECRET)}
+   });
+   expect(response.statusCode).toBe(200);
+   expect(queueQueries).toHaveLength(1);
+   expect(queueQueries[0]).not.toContain("a.user_id");
+   expect(response.json().items[0]).not.toHaveProperty("user_id");
+   expect(response.json().items[0]).toMatchObject({assessment_id:"00000000-0000-4000-8000-000000000301",sample_id:"sample-1"});
   }finally{await app.close();}
  });
 
