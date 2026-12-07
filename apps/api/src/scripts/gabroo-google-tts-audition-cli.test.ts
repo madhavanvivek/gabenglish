@@ -2,7 +2,7 @@ import {mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from "node:fs/promi
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {afterEach,describe,it,expect,vi} from "vitest";
-import {createGabrooGoogleTtsAuditionPack,resolveGabrooAuditionOutputDirectory} from "./gabroo-google-tts-audition-cli.js";
+import {assertGabrooAuditionOutputDirectoryRealPath,createGabrooGoogleTtsAuditionPack,resolveGabrooAuditionOutputDirectory} from "./gabroo-google-tts-audition-cli.js";
 
 describe("Gabroo Google TTS audition pack",()=>{
  let directory:string|undefined;
@@ -13,6 +13,20 @@ describe("Gabroo Google TTS audition pack",()=>{
  it("keeps repository-local output inside the ignored audition directory",()=>{
   expect(resolveGabrooAuditionOutputDirectory()).toContain(".local/gabroo-voice-auditions");
   expect(()=>resolveGabrooAuditionOutputDirectory("artifacts/voice-samples")).toThrow(/git-ignored/i);
+ });
+ it("rejects a repository-local output whose parent resolves through a symlink",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  const repository=join(directory,"repository");
+  const outside=join(directory,"outside");
+  const linkedLocal=join(repository,".local");
+  const defaultOutput=join(linkedLocal,"gabroo-voice-auditions");
+  const output=join(defaultOutput,"run-1");
+  await mkdir(repository);
+  await mkdir(outside);
+  await symlink(outside,linkedLocal,"dir");
+  await mkdir(output,{recursive:true});
+  await expect(assertGabrooAuditionOutputDirectoryRealPath(repository,defaultOutput,output))
+   .rejects.toThrow(/real git-ignored.*symbolic-link parents/i);
  });
  it("rejects a symbolic-link output directory before synthesis",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
