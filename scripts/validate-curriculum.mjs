@@ -28,7 +28,7 @@ for (const file of files) {
   }
 
   if (file === "ml-en-stage1-listening-dialogues.json" || Array.isArray(document.dialogues)) {
-    const hasMalayalam = (value) => typeof value === "string" && /[\\u0D00-\\u0D7F]/u.test(value);
+    const hasMalayalam = (value) => typeof value === "string" && /[\u0D00-\u0D7F]/u.test(value);
     if (document.status !== "draft" || !Array.isArray(document.dialogues) || document.dialogues.length === 0) {
       errors.push(`${file}: expected a draft document with a non-empty dialogues array`);
       continue;
