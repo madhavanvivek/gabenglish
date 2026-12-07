@@ -60,7 +60,7 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  if(previousManifest?.requestId===message.requestId){
   const existing=await readPendingGabrooMessageUnlocked(key);
   if(existing){
-   if(JSON.stringify(existing)===JSON.stringify(message))return;
+   if(existing.conversationId===message.conversationId&&existing.text===message.text&&existing.requestId===message.requestId&&existing.voiceReceiptId===message.voiceReceiptId)return;
    throw new Error("Pending Gabroo request ID cannot be reused for different content.");
   }
  }
