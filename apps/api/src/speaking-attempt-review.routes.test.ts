@@ -19,6 +19,7 @@ function poolWithAdminRoles(roles:string[]){
   queries.push(sql);
   if(sql.includes("UPDATE admin_sessions"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000101"}]};
   if(sql.includes("SELECT a.id,a.email_normalized"))return {rows:[{id:"00000000-0000-4000-8000-000000000101",email_normalized:"educator@example.test",roles}]};
+  if(sql.includes("SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts"))return {rows:[{count:"1"}]};
   if(sql.includes("FROM learner_lesson_speaking_attempts a"))return {rows:[{
    attempt_id:"00000000-0000-4000-8000-000000000201",
    user_id:"00000000-0000-4000-8000-000000000001",
@@ -30,7 +31,6 @@ function poolWithAdminRoles(roles:string[]){
    learner_display_name:"Sam",lesson_title:"Introduce yourself",lesson_slug:"introductions",
    course_code:"stage-1",course_title:"English foundations",version_number:1
   }]};
-  if(sql.includes("SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts"))return {rows:[{count:"1"}]};
   return {rows:[]};
  }} as any;
  return {pool,queries};
@@ -76,7 +76,7 @@ describe("educator speaking-attempt review access",()=>{
 
  it("returns learner transcripts only to an authenticated educator reviewer",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
-  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]));
+  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]).pool);
   const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/speaking-attempts",headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(200);
   expect(response.json()).toMatchObject({
