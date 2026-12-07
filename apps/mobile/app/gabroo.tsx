@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
+import {stopGabrooDeviceSpeech} from "../src/gabroo-device-speech";
 import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
@@ -166,7 +167,7 @@ export default function GabrooScreen(){
    setRecordingBusy(false);
    setRecordingActive(false);
    speechRunRef.current+=1;
-   void Speech.stop();
+   void stopGabrooDeviceSpeech(()=>Speech.stop());
    const transcriptionRecording=transcriptionRecordingRef.current;
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive)transcriptionUriRef.current=null;
@@ -273,7 +274,7 @@ export default function GabrooScreen(){
  };
  const stopSpeech=async()=>{
   const run=++speechRunRef.current;
-  await Speech.stop();
+  await stopGabrooDeviceSpeech(()=>Speech.stop());
   if(run===speechRunRef.current)setSpeakingMessageId(null);
  };
  const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<void>((resolve,reject)=>{
@@ -287,7 +288,7 @@ export default function GabrooScreen(){
  const speakMessage=async(message:GabrooConversationMessage)=>{
   if(speakingMessageId===message.id){await stopSpeech();return;}
   const run=++speechRunRef.current;
-  await Speech.stop();
+  await stopGabrooDeviceSpeech(()=>Speech.stop());
   if(run!==speechRunRef.current)return;
   setSpeakingMessageId(null);setSpeechNotice("");
   try{
@@ -563,7 +564,7 @@ export default function GabrooScreen(){
     setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
     setRecordingActive(false);
     speechRunRef.current+=1;
-    void Speech.stop();
+    void stopGabrooDeviceSpeech(()=>Speech.stop());
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
     const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
