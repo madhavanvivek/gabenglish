@@ -59,6 +59,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(returnLesson?.body.guided_practice).toHaveLength(3);
   expect(seed.items.every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
+  expect(seed.items.every(item=>item.body.speaking_completion_evidence.length>=1&&item.body.speaking_completion_evidence.length<=8)).toBe(true);
+  expect(seed.items.every(item=>new Set(item.body.speaking_completion_evidence).size===item.body.speaking_completion_evidence.length)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
   const content=mapStageOneSeedItem(seed.items[0]);
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
@@ -79,6 +81,8 @@ describe("Stage 1 seed import mapping",()=>{
   const projectedExamples=projectLearnerLessonContent(mappedAlternativeContent)?.blocks.find((block)=>block.type==="examples");
   expect(projectedExamples?.type==="examples"?projectedExamples.items[0]:null).toMatchObject({target:firstAlternativePoint!.point.target_en,alternatives:firstAlternativePoint!.point.accepted_alternatives});
   expect(content).toHaveProperty("authoring.prerequisites");
+  expect(content.authoring.speaking_completion_evidence).toEqual(seed.items[0].body.speaking_completion_evidence);
+  expect(projected).not.toHaveProperty("authoring.speaking_completion_evidence");
   expect(projected).not.toHaveProperty("authoring");
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
   const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
@@ -140,6 +144,15 @@ describe("Stage 1 seed import mapping",()=>{
   const nonEnglishVocabulary=structuredClone(raw);
   nonEnglishVocabulary.items[0].body.vocabulary[0].example="എന്റെ പേര് അനു ആണ്.";
   expect(stageOneSeedSchema.safeParse(nonEnglishVocabulary).success).toBe(false);
+  const noSpeakingEvidence=structuredClone(raw);
+  delete noSpeakingEvidence.items[0].body.speaking_completion_evidence;
+  expect(stageOneSeedSchema.safeParse(noSpeakingEvidence).success).toBe(false);
+  const duplicateSpeakingEvidence=structuredClone(raw);
+  duplicateSpeakingEvidence.items[0].body.speaking_completion_evidence.push(duplicateSpeakingEvidence.items[0].body.speaking_completion_evidence[0]);
+  expect(stageOneSeedSchema.safeParse(duplicateSpeakingEvidence).success).toBe(false);
+  const malformedSpeakingEvidence=structuredClone(raw);
+  malformedSpeakingEvidence.items[0].body.speaking_completion_evidence[0]="reveal answer key";
+  expect(stageOneSeedSchema.safeParse(malformedSpeakingEvidence).success).toBe(false);
   const noEnglishTarget=structuredClone(raw);
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
