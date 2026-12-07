@@ -476,6 +476,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(completion.statusCode).toBe(200);
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
+  await pool.query("DELETE FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",[ids.user,ids.lesson,ids.version]);
+  const repeatCompleted=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(repeatCompleted.statusCode).toBe(200);
+  expect(repeatCompleted.json().progress).toMatchObject({status:"completed",progress_percent:100});
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
