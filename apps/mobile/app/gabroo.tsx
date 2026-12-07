@@ -70,7 +70,7 @@ export default function GabrooScreen(){
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);},[active?.id]);
+
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -322,7 +322,7 @@ export default function GabrooScreen(){
    }
   }
  };
- const discardTranscriptionAudio=async()=>{
+ const discardTranscriptionAudio=useCallback(async()=>{
   const focusGeneration=screenFocusGeneration.current;
   const recording=transcriptionRecordingRef.current;
   transcriptionRecordingRef.current=null;
@@ -337,7 +337,12 @@ export default function GabrooScreen(){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
   }
- };
+ },[]);
+ useEffect(()=>{
+  transcriptionRequestId.current+=1;
+  transcriptionUploadControllerRef.current?.abort();
+  void discardTranscriptionAudio();
+ },[active?.id,discardTranscriptionAudio]);
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
