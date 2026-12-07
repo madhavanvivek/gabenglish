@@ -57,6 +57,26 @@ describe("Gabroo Google TTS audition pack",()=>{
   expect(synthesize).not.toHaveBeenCalled();
   await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).resolves.toBe("previous-review-packet");
  });
+ it("preserves a reviewer manifest created during synthesis",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  const protectedManifest="concurrent-review-packet";
+  let created=false;
+  const synthesize=vi.fn(async()=>{
+   if(!created){
+    created=true;
+    await writeFile(join(directory!,"reviewer-manifest.json"),protectedManifest,{mode:0o600});
+   }
+   return new Uint8Array([1,2,3]);
+  });
+  await expect(createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:directory,
+   synthesize
+  })).rejects.toMatchObject({code:"EEXIST"});
+  expect(synthesize).toHaveBeenCalledTimes(56);
+  await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).resolves.toBe(protectedManifest);
+  await expect(readFile(join(directory,"mapping.private.json"),"utf8")).rejects.toMatchObject({code:"ENOENT"});
+ });
  it("does not generate an empty sample",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
   await expect(createGabrooGoogleTtsAuditionPack({
