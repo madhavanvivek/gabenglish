@@ -214,6 +214,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const unknown=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"not-a-real-block",lesson_version_id:ids.version,stage:"first_listen_completed"}});
   expect(unknown.statusCode).toBe(404);
   expect(unknown.json().error.code).toBe("LISTENING_BLOCK_NOT_FOUND");
+  const stale=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version2,stage:"first_listen_completed"}});
+  expect(stale.statusCode).toBe(409);
+  expect(stale.json().error.code).toBe("LESSON_VERSION_CHANGED");
   const saved=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}});
   expect(saved.statusCode).toBe(200);
   expect(saved.json()).toMatchObject({lesson_id:ids.lesson,listening_block_id:"sample-dialogue",stage:"first_listen_completed"});
