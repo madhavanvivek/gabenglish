@@ -492,7 +492,7 @@ export type LearningLessonSpeakingAttemptResult={
  evidence:{status:"captured";review_status:"pending"};
  progression_decision:"not_made";
 };
-export async function submitLearningLessonSpeakingAttempt(lessonId:string,input:{response:string;activity_session_id:string}){
+export async function submitLearningLessonSpeakingAttempt(lessonId:string,input:{response:string;activity_session_id:string;request_id:string}){
  return await authorized(
   "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/speaking-attempts",
   "POST",
