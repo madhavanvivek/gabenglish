@@ -759,6 +759,51 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    await revoker.query("ROLLBACK");
    throw error;
   }finally{revoker.release();}
+
+  // In the opposite ordering, the review's FOR SHARE lock must make a
+  // concurrent revocation wait until the review transaction has finished.
+  const secondAssignment=await pool.query<{id:string}>(
+   "INSERT INTO educator_learner_assignments(educator_account_id,learner_user_id,assigned_by) VALUES($1,$2,$1) RETURNING id",
+   [educator.rows[0]!.id,ids.user]
+  );
+  const reviewerClient=await pool.connect();
+  const revokeClient=await pool.connect();
+  try{
+   await reviewerClient.query("BEGIN");
+   await reviewerClient.query(
+    `SELECT ea.id FROM educator_learner_assignments ea
+     JOIN learner_lesson_speaking_attempts a ON a.user_id=ea.learner_user_id
+     WHERE a.id=$1 AND ea.educator_account_id=$2 AND ea.revoked_at IS NULL
+     FOR SHARE OF ea`,
+    [saved.json().attempt.id,educator.rows[0]!.id]
+   );
+   await revokeClient.query("BEGIN");
+   const revokeUpdate=revokeClient.query(
+    "UPDATE educator_learner_assignments SET revoked_at=now(),revoked_by=$2 WHERE id=$1 RETURNING id",
+    [secondAssignment.rows[0]!.id,educator.rows[0]!.id]
+   );
+   const deadline=Date.now()+5000;
+   let revocationWaitingOnReview=false;
+   while(Date.now()<deadline){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query ILIKE '%UPDATE educator_learner_assignments SET revoked_at%') AS waiting"
+    );
+    if(activity.rows[0]?.waiting){revocationWaitingOnReview=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(revocationWaitingOnReview).toBe(true);
+   await reviewerClient.query("COMMIT");
+   const revoked=await revokeUpdate;
+   expect(revoked.rows).toHaveLength(1);
+   await revokeClient.query("COMMIT");
+  }catch(error){
+   await reviewerClient.query("ROLLBACK");
+   await revokeClient.query("ROLLBACK");
+   throw error;
+  }finally{
+   reviewerClient.release();
+   revokeClient.release();
+  }
   await pool.query(
    "UPDATE learner_lesson_speaking_attempts SET review_status='revision_requested',review_feedback=$2,reviewed_by=$3,reviewed_at=now() WHERE id=$1",
    [saved.json().attempt.id,"Try adding one detail about where you live.",educator.rows[0]!.id]
