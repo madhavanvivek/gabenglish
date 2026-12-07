@@ -4,7 +4,7 @@ export function stageOneModuleDescription(lessonCount:number):string{
  if(!Number.isSafeInteger(lessonCount)||lessonCount<1)throw new Error("Stage 1 module requires at least one lesson.");
  return `${lessonCount} beginner lessons for everyday communication`;
 }
-import {learnerLessonContentSchema} from "@gabenglish/contracts";
+import {authoredExerciseSchema,learnerLessonContentSchema} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
 
 /** Import the canonical Stage 1 pack inside the caller's transaction. Safe to repeat; never overwrites reviewed or published versions. */
@@ -50,6 +50,11 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Pr
   if(parent.rows[0]?.module_id!==module.id)throw new Error("Lesson "+slug+" belongs to a different module; refusing to reparent it.");
   const content=mapStageOneSeedItem(item);
   if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+slug);
+  for(const block of content.blocks){
+   if(block.type!=="exercise")continue;
+   const parsedExercise=authoredExerciseSchema.safeParse(block);
+   if(!parsedExercise.success)throw new Error("Generated exercise answer rubric failed schema validation for "+slug+"/"+block.id);
+  }
   const insertedVersion=await client.query<{id:string}>(
    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,1,$2::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') ON CONFLICT(lesson_id,version_number) DO NOTHING RETURNING id",
    [lesson.id,JSON.stringify(content)]
