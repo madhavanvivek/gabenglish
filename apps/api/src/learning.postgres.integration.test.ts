@@ -745,7 +745,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",request_id:"923e4567-e89b-42d3-a456-426614174000"}
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",request_id:"a23e4567-e89b-42d3-a456-426614174000"}
   });
   expect(foreignSession.statusCode).toBe(409);
   expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
