@@ -11,13 +11,13 @@ export const lessonExerciseBlockSchema=z.object({type:z.literal("exercise"),id:z
 export const lessonContentBlockSchema=z.union([lessonTextBlockSchema,lessonVocabularyBlockSchema,lessonExampleBlockSchema,lessonListeningBlockSchema,lessonExerciseBlockSchema]);
 export const learnerLessonContentSchema=z.object({schema_version:z.literal(1),blocks:z.array(lessonContentBlockSchema).min(1).max(80)}).superRefine((content,ctx)=>{
  const ids=new Set<string>();
- const listeningIds=new Set(content.blocks.filter((block):block is z.infer<typeof lessonListeningBlockSchema>=>block.type==="listening").map(block=>block.id));
+ const listeningIndexes=new Map(content.blocks.flatMap((block,index)=>block.type==="listening"?[[block.id,index] as const]:[]));
  for(const [index,block] of content.blocks.entries()){
   if(block.type!=="listening"&&block.type!=="exercise")continue;
   if(ids.has(block.id))ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"id"],message:"Lesson block IDs must be unique."});
   ids.add(block.id);
   if(block.type==="exercise"&&block.listening_activity_id){
-   if(!listeningIds.has(block.listening_activity_id))ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"listening_activity_id"],message:"Listening exercise must reference a listening activity in the same lesson."});
+   const listeningIndex=listeningIndexes.get(block.listening_activity_id);\n   if(listeningIndex===undefined)ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"listening_activity_id"],message:"Listening exercise must reference a listening activity in the same lesson."});\n   else if(listeningIndex>=index)ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"listening_activity_id"],message:"Listening activity must appear before its comprehension exercise."});
    if(block.response_type!=="single_choice")ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"response_type"],message:"Listening comprehension exercises must use single-choice responses."});
   }
  }
