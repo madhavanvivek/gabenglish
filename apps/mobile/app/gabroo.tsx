@@ -78,6 +78,7 @@ export default function GabrooScreen(){
  const transcriptionOperationRef=useRef(false);
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
+ const voiceCaptureRequestId=useRef(0);
  const appIsActiveRef=useRef(true);
  const screenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
@@ -503,15 +504,23 @@ export default function GabrooScreen(){
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   if(!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
+  const requestId=++voiceCaptureRequestId.current;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+   if(requestId!==voiceCaptureRequestId.current||!voiceCaptureConsent||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+   if(requestId!==voiceCaptureRequestId.current||!voiceCaptureConsent||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    created.recording.setOnRecordingStatusUpdate(null);
+    await created.recording.stopAndUnloadAsync().catch(()=>undefined);
+    const abandonedUri=created.recording.getURI();
+    if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
+    return;
+   }
    recordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
@@ -600,10 +609,12 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
-  // Revoking in-app consent must invalidate and abort any transcription upload already in flight.
+  // Revoking consent invalidates both native capture setup and transcription upload work.
+  voiceCaptureRequestId.current+=1;
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
-  // Let an in-flight native start/stop operation own its recording cleanup; otherwise discard immediately.
+  // Let in-flight native operations own cleanup; stop an already active local test immediately.
+  if(!recordingOperationRef.current&&recordingRef.current)void stopAndDiscardLocalCapture();
   if(!transcriptionOperationRef.current)void discardTranscriptionAudio();
   setVoiceConsent(false);
   setTranscriptionConsent(false);
