@@ -28,6 +28,12 @@ export function validateCurriculumVersionForApproval(content:unknown){
  return {ok:true as const};
 }
 
+export function canTransitionCurriculumReviewStatus(current:string,decision:"in_review"|"approved"|"rejected"):boolean{
+ if(!["not_reviewed","in_review","approved","rejected"].includes(current))return false;
+ if(current==="approved"||current==="rejected")return false;
+ return true;
+}
+
 export function isCurriculumLessonReadyForPublication(row:{
  lesson_status:string;
  version_id:string|null;
@@ -84,8 +90,8 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
    );
    const row=current.rows[0];
    if(!row){await client.query("ROLLBACK");return error(reply,request.id,404,"LESSON_VERSION_NOT_FOUND","The draft lesson version was not found.");}
-   if(row.educator_review_status==="approved"||row.educator_review_status==="rejected"){
-    await client.query("ROLLBACK");return error(reply,request.id,409,"CURRICULUM_REVIEW_FINAL","This lesson version already has a final educator review. Create a new version to request another review.");
+   if(!canTransitionCurriculumReviewStatus(row.educator_review_status,body.data.decision)){
+    await client.query("ROLLBACK");return error(reply,request.id,409,"CURRICULUM_REVIEW_FINAL","This lesson version already has a final educator review or an unsupported review state. Create a new version to request another review.");
    }
    if(body.data.decision==="approved"){
     const validation=validateCurriculumVersionForApproval(row.content);
