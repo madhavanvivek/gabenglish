@@ -659,6 +659,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    [ids.version,{speaking_completion_evidence:["clear_introduction","relevant_detail"]},[{type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."}]]
   );
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const statusBefore=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusBefore.statusCode).toBe(200);
+  expect(statusBefore.json()).toMatchObject({required:true,satisfied:false,attempt_count:0});
   const session=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(session.statusCode).toBe(201);
   const sessionId=session.json().session.id as string;
@@ -691,6 +694,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
   });
   expect(saved.json()).not.toHaveProperty("evidence.tags");
+  const statusAfter=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusAfter.statusCode).toBe(200);
+  expect(statusAfter.json()).toMatchObject({required:true,satisfied:true,attempt_count:1,review_status:"pending"});
+
   const completed=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
   expect(completed.statusCode).toBe(200);
   expect(completed.json().progress).toMatchObject({status:"completed",progress_percent:100});
