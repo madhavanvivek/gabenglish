@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {stopGabrooDeviceSpeech} from "../src/gabroo-device-speech";
+import {isGabrooTranscriptionActive} from "../src/gabroo-transcription-state";
 import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
@@ -569,7 +570,7 @@ export default function GabrooScreen(){
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
     const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
-    const transcriptionWasActive=transcriptionUploadActive||transcriptionOperationRef.current||!!transcriptionRecordingRef.current||!!transcriptionUriRef.current;
+    const transcriptionWasActive=isGabrooTranscriptionActive({uploadActive:transcriptionUploadActive,operationActive:transcriptionOperationRef.current,recordingPresent:!!transcriptionRecordingRef.current,audioUriPresent:!!transcriptionUriRef.current});
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
