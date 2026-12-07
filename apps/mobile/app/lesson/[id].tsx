@@ -17,6 +17,7 @@ const milestones=[25,50,75,100];
 function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,transcriptUnlocked}:{lessonId:string;activityId:string;title:string;instruction:string;audioUrl:string;transcriptUnlocked:boolean}){
  const soundRef=useRef<Audio.Sound|null>(null);
  const [playing,setPlaying]=useState(false);
+ const [finished,setFinished]=useState(false);
  const [speed,setSpeed]=useState<"natural"|"slow">("natural");
  const [loading,setLoading]=useState(false);
  const [playbackError,setPlaybackError]=useState("");
@@ -37,14 +38,20 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    const current=soundRef.current;
    if(current){
     if(playing){await current.pauseAsync();setPlaying(false);}
-    else{await current.playAsync();setPlaying(true);}
+    else{
+     if(finished)await current.setPositionAsync(0);
+     setFinished(false);
+     await current.playAsync();
+     setPlaying(true);
+    }
     return;
    }
    setLoading(true);
    const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
-    if(status.isLoaded&&status.didJustFinish)setPlaying(false);
+    if(status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);}
    });
    soundRef.current=created.sound;
+   setFinished(false);
    setPlaying(true);
   }catch{
    setPlaybackError("Audio could not be played. Check your connection and try again.");
@@ -59,7 +66,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow"}} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
   </View>
   <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
-   <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":"▶ Play audio"}</Text>
+   <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
   <Text style={s.detail}>Listen first. The transcript stays hidden while you practise.</Text>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
