@@ -99,10 +99,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   const content={
    schema_version:1,
-   authoring:{speaking_completion_evidence:["clear_introduction","relevant_detail"]},
    blocks:[
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
-    {type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."},
     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",stage_one_domain:"functional_vocabulary",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
     {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"}
    ]
@@ -656,10 +654,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
  it("captures reviewed learner speech transcripts against the active published lesson version without making progress decisions",async()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version]);
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(jsonb_set(content,'{authoring}',$2::jsonb,true),'{blocks}',(content->'blocks') || $3::jsonb,true) WHERE id=$1",
+   [ids.version,{speaking_completion_evidence:["clear_introduction","relevant_detail"]},[{type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."}]]
+  );
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const session=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(session.statusCode).toBe(201);
   const sessionId=session.json().session.id as string;
+  const greeting=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(greeting.statusCode).toBe(200);
+  const introduction=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I'm Sam"}});
+  expect(introduction.statusCode).toBe(200);
+  const blockedCompletion=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
+  expect(blockedCompletion.statusCode).toBe(409);
+  expect(blockedCompletion.json().error.code).toBe("LESSON_SPEAKING_ATTEMPT_REQUIRED");
   const invalidMode=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
    payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed",request_id:"723e4567-e89b-42d3-a456-426614174000"}
@@ -682,6 +691,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
   });
   expect(saved.json()).not.toHaveProperty("evidence.tags");
+  const completed=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
+  expect(completed.statusCode).toBe(200);
+  expect(completed.json().progress).toMatchObject({status:"completed",progress_percent:100});
+
   const replay=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
    payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"823e4567-e89b-42d3-a456-426614174000"}
