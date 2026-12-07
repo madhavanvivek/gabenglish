@@ -6,7 +6,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
-import {requiresVerifiedSpeakingAttempt} from "./gabroo-speaking-gate.js";
+import {canChangeLessonTransferMode,requiresVerifiedSpeakingAttempt} from "./gabroo-speaking-gate.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
@@ -98,7 +98,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const parsedBody=z.object({title:z.string().trim().min(1).max(120).nullable().optional(),mode:z.enum(modes).optional(),support_language:z.enum(["ml","en"]).optional()}).strict().safeParse(request.body);
   if(!parsedId.success||!parsedBody.success||Object.keys(parsedBody.data??{}).length===0)return error(reply,request.id,400,"VALIDATION_ERROR","Please provide valid conversation settings.");
   const owned=await pool.query<{id:string;mode:GabrooConversationMode;current_lesson_id:string|null;current_exercise_id:string|null}>("SELECT id,mode,current_lesson_id,current_exercise_id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
-  if(requiresVerifiedSpeakingAttempt({mode:owned.rows[0].mode,currentLessonId:owned.rows[0].current_lesson_id,currentExerciseId:owned.rows[0].current_exercise_id})&&parsedBody.data.mode&&parsedBody.data.mode!=="role_play")return error(reply,request.id,409,"LESSON_SPEAKING_MODE_LOCKED","Lesson-transfer conversations must remain in speaking practice mode.");
+  if(!canChangeLessonTransferMode({currentMode:owned.rows[0].mode,nextMode:parsedBody.data.mode,currentLessonId:owned.rows[0].current_lesson_id,currentExerciseId:owned.rows[0].current_exercise_id}))return error(reply,request.id,409,"LESSON_SPEAKING_MODE_LOCKED","Lesson-transfer conversations must remain in speaking practice mode.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to update conversations.");
   const updated=await pool.query("UPDATE gabroo_conversations SET title=COALESCE($3,title),mode=COALESCE($4,mode),support_language=COALESCE($5,support_language),updated_at=now() WHERE id=$1 AND user_id=$2 AND status='open' RETURNING "+conversationSelect,[parsedId.data,learner.id,parsedBody.data.title??null,parsedBody.data.mode??null,parsedBody.data.support_language??null]);
   if(!updated.rows[0])return error(reply,request.id,409,"CONVERSATION_CLOSED","This conversation is closed and cannot be changed.");
