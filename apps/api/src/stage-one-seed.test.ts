@@ -87,6 +87,30 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
  });
+ it("evaluates every authored Stage 1 answer while keeping all answer keys out of learner projections",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  let exerciseCount=0;
+  for(const item of seed.items){
+   const mapped=mapStageOneSeedItem(item);
+   const projected=projectLearnerLessonContent(mapped);
+   expect(projected).not.toBeNull();
+   expect(projected).not.toHaveProperty("authoring");
+   for(const block of mapped.blocks){
+    if(block.type!=="exercise")continue;
+    exerciseCount++;
+    expect(block.accepted_answers.length).toBeGreaterThan(0);
+    for(const answer of block.accepted_answers){
+     expect(evaluateAuthoredExercise(block,answer)?.correct).toBe(true);
+    }
+   }
+   for(const block of projected!.blocks){
+    if(block.type==="exercise")expect(block).not.toHaveProperty("accepted_answers");
+    if(block.type==="text")expect(block).not.toHaveProperty("reference_answer");
+   }
+  }
+  expect(exerciseCount).toBe(93);
+ });
  it("validates the answer rubric for every imported Stage 1 exercise",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
