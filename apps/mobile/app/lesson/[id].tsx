@@ -37,7 +37,7 @@ function ListeningActivity({title,instruction,audioUrl}:{title:string;instructio
     return;
    }
    setLoading(true);
-   const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true},status=>{
+   const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
     if(status.isLoaded&&status.didJustFinish)setPlaying(false);
    });
    soundRef.current=created.sound;
