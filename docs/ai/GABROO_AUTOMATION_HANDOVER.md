@@ -670,3 +670,31 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify API and mobile CI workflow `47749692568` for exact PR #171 head `8c6993f7eba72d0ca3d395e6b565fcafd7a84ae1`; inspect and repair any failure on that same branch. Then obtain and execute the documented Android device/emulator acceptance pass for the learner lesson-to-Gabroo journey. If no device session is available, continue targeted automated lifecycle coverage without adding another disconnected curriculum/governance PR.
+
+
+## Automation continuation — 2026-12-07 evening repository refresh
+
+### Repository state freshly inspected
+- Repository: `madhavanvivek/gabenglish`; default branch observed through repository-scoped recent commits. The latest two commits returned are `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` and `7fb431c2d22359a631b547a930a664b68e560bc3`; earlier observed main tip remains `779dc743f8210dc95793c9494cf07375f5e8a5b8`. The commit search response did not include commit messages/ref metadata for the two newest SHAs, so their branch association is not asserted.
+- Branch search returned 100 names and cursor `MTAw`; branch inventory is incomplete. Relevant discovered branches include `feature/educator-speaking-attempt-review`, `feature/lesson-speaking-attempt-capture`, and `content/ml-en-stage1-train-ticket-platform`.
+- Repository-scoped open-PR search returned 100 items (not a complete count). Relevant active work: #189 train-ticket/platform draft lesson; #188 superadmin educator-assignment management; #187 educator review workflow for Gabroo speaking attempts; #183 learner-confirmed speaking-attempt capture; #171 objective-aware coaching; #146 Stage 1 importer. All inspected entries remain open and draft. No submitted reviews were returned for #171, #187, #188 or #189. No merge was performed.
+- PR #187 describes assigned-learner educator review, transcript/evidence display, review/revision outcomes, learner-visible feedback without transcript leakage, and completion gating until a revised attempt is submitted. Its description reports workflow #47798196892 passed API and mobile jobs, but the connector search did not expose the PR's live head SHA. Therefore that reported success is recorded as PR-description evidence only, not independently re-certified against a freshly retrieved exact head in this run.
+- PR #188 reports its CI pending in the PR description; no exact head SHA or completed run was exposed in this run. PR #189 similarly reports CI will validate its new lesson; its content remains draft and educator review pending.
+- PR #171 reviews and PR #187/#188/#189 reviews all returned empty arrays. Inline review threads were not independently queried for every PR in this run.
+- The durable handover file is maintained on `foundation/gabroo-automation-handover`, not on `main`. Its fetched blob SHA before this append was `368ce93b05260c5af294013018854c416d9c7035`.
+
+### Priority and safe-work decision
+- The learner-to-Gabroo journey now has a substantial speaking evidence/review loop across #183 and #187. The next meaningful release gate is not another curriculum expansion: it is validating that the learner's confirmed transcript can be saved/retried safely, reviewed only by an assigned educator, and that a requested revision correctly blocks completion until a fresh attempt.
+- The PR #187 description documents PostgreSQL integration coverage for review privacy and revision gating; workflow #47798196892 is reported successful in the PR body. However the current live PR head SHA was not exposed by the available search result, so no exact-head CI claim is made here.
+- Attempted to inspect implementation files on the discovered #187 branch, but the guessed file paths returned 404. No speculative code patch was made. This prevents safely editing the correct owning implementation without first resolving the exact changed-file paths/head.
+- The #189 train-ticket lesson is deliberately not treated as ready for publication: it remains draft with review_status pending and requires qualified Kerala Malayalam/railway terminology, English pedagogy and audio review.
+- Exact current-main workflow lookup for `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` returned no push runs. This does not prove that no workflow exists under another event; no CI status is asserted for that SHA.
+
+### Release blockers and approvals
+- Physical Android device/emulator acceptance remains outstanding; Expo bundle export is not device QA.
+- Educator review and explicit publication authorization remain required for all beginner curriculum, especially Kerala Malayalam examples.
+- Provider selection, paid API calls and voice approval remain explicit owner decisions. No paid services, provider requests or voice auditions were initiated.
+- No merge, production migration, curriculum publication or deployment occurred.
+
+### Single next implementation step
+- Resolve the live changed-file list and exact head SHA for PR #187, then verify its CI on that exact SHA and perform a focused review of the learner transcript-save/retry → assigned educator review → revision-request → new attempt → completion-gate path. Fix only a concrete defect in the owning PR with regression coverage; do not create a parallel PR. If code checks are green, proceed to the documented Android device acceptance session.
