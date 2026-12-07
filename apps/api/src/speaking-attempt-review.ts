@@ -1,0 +1,98 @@
+import type {FastifyInstance} from "fastify";
+import type {Pool} from "pg";
+import {z} from "zod";
+import type {AppConfig} from "./config.js";
+import {authenticateAdmin} from "./admin.js";
+
+const filterSchema=z.object({
+ status:z.enum(["pending","reviewed","revision_requested"]).optional(),
+ limit:z.coerce.number().int().min(1).max(100).default(50),
+ offset:z.coerce.number().int().min(0).max(100000).default(0)
+}).strict();
+const reviewSchema=z.object({
+ decision:z.enum(["reviewed","revision_requested"]),
+ feedback:z.string().trim().max(2000).optional()
+}).strict().superRefine((value,ctx)=>{
+ if(value.decision==="revision_requested"&&!value.feedback)ctx.addIssue({code:z.ZodIssueCode.custom,path:["feedback"],message:"Feedback is required when requesting a revision."});
+});
+function fail(reply:any,requestId:string,status:number,code:string,message:string){
+ return reply.code(status).send({error:{code,message,request_id:requestId}});
+}
+
+/** Educator-only access to learner-confirmed transcripts. No scoring or progression is performed here. */
+export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
+ const secret=config.AUTH_TOKEN_SECRET;
+ app.get("/api/v1/admin/educator/speaking-attempts",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("educator")&&!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"EDUCATOR_ROLE_REQUIRED","An educator reviewer role is required.");
+  const parsed=filterSchema.safeParse(request.query);
+  if(!parsed.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Check the speaking-attempt review filters.");
+  const [items,total]=await Promise.all([
+   pool.query(
+    `SELECT a.id AS attempt_id,a.user_id,a.lesson_id,a.lesson_version_id,a.learning_direction,
+      a.response_text,a.evidence_tags,a.submitted_at,a.review_status,a.review_feedback,
+      a.reviewed_at,reviewer.email_normalized AS reviewer_email,
+      p.display_name AS learner_display_name,l.title AS lesson_title,l.slug AS lesson_slug,
+      c.code AS course_code,c.title AS course_title,lv.version_number
+     FROM learner_lesson_speaking_attempts a
+     JOIN lessons l ON l.id=a.lesson_id
+     JOIN lesson_versions lv ON lv.id=a.lesson_version_id AND lv.lesson_id=a.lesson_id
+     JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+     LEFT JOIN user_profiles p ON p.user_id=a.user_id
+     LEFT JOIN admin_accounts reviewer ON reviewer.id=a.reviewed_by
+     WHERE a.review_status=COALESCE($1,a.review_status)
+     ORDER BY CASE a.review_status WHEN 'pending' THEN 0 ELSE 1 END,a.submitted_at,a.id
+     LIMIT $2 OFFSET $3`,
+    [parsed.data.status??null,parsed.data.limit,parsed.data.offset]
+   ),
+   pool.query<{count:string}>(
+    "SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts WHERE review_status=COALESCE($1,review_status)",
+    [parsed.data.status??null]
+   )
+  ]);
+  return {
+   items:items.rows.map(row=>({
+    ...row,
+    // Transcript is visible only through this authenticated educator route.
+    review_policy:"Assess the observable evidence in the learner's response. Do not infer mastery or award lesson progress."
+   })),
+   total:Number(total.rows[0]?.count??0),limit:parsed.data.limit,offset:parsed.data.offset
+  };
+ });
+
+ app.post("/api/v1/admin/educator/speaking-attempts/:attemptId/review",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("educator")&&!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"EDUCATOR_ROLE_REQUIRED","An educator reviewer role is required.");
+  const attemptId=z.string().uuid().safeParse((request.params as {attemptId?:string}).attemptId);
+  if(!attemptId.success)return fail(reply,request.id,404,"SPEAKING_ATTEMPT_NOT_FOUND","The speaking attempt was not found.");
+  const body=reviewSchema.safeParse(request.body);
+  if(!body.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose a review outcome and provide feedback when requesting a revision.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const current=await client.query<{id:string;review_status:string}>(
+    "SELECT id,review_status FROM learner_lesson_speaking_attempts WHERE id=$1 FOR UPDATE",
+    [attemptId.data]
+   );
+   const row=current.rows[0];
+   if(!row){await client.query("ROLLBACK");return fail(reply,request.id,404,"SPEAKING_ATTEMPT_NOT_FOUND","The speaking attempt was not found.");}
+   if(row.review_status!=="pending"){
+    await client.query("ROLLBACK");
+    return fail(reply,request.id,409,"SPEAKING_ATTEMPT_ALREADY_REVIEWED","This speaking attempt already has a review. A new learner attempt is required for another review.");
+   }
+   const saved=await client.query(
+    `UPDATE learner_lesson_speaking_attempts SET review_status=$2,review_feedback=$3,reviewed_by=$4,reviewed_at=now()
+     WHERE id=$1 RETURNING id,review_status,review_feedback,reviewed_by,reviewed_at`,
+    [attemptId.data,body.data.decision,body.data.feedback??null,admin.id]
+   );
+   await client.query(
+    "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'learning.speaking_attempt.reviewed','learner_speaking_attempt',$2,$3,$4::jsonb)",
+    [admin.id,attemptId.data,request.id,JSON.stringify({decision:body.data.decision,feedback_present:Boolean(body.data.feedback)})]
+   );
+   await client.query("COMMIT");
+   return {attempt:saved.rows[0],progression_decision:"not_made",message:"Speaking-attempt review saved. No score, lesson completion, mastery or certification was changed."};
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+}
