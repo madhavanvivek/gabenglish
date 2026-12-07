@@ -46,4 +46,15 @@ describe("learner-safe lesson content",()=>{
   expect(projected).toEqual({schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",options:[{id:"a",label:"A"},{id:"b",label:"B"}]}]});
   expect(projectLearnerLessonContent({schema_version:1,blocks:[]})).toBeNull();
  });
+ it("preserves the safe listening activity association on its comprehension exercise",()=>{
+  const content={schema_version:1,blocks:[
+   {type:"listening",id:"listen-platform",title:"At the station",instruction:"Listen and answer.",audio_url:"https://cdn.example.com/platform.mp3",transcript_policy:"hide_until_first_attempt",transcript:"Platform two"},
+   {type:"exercise",id:"platform-question",instruction:"Choose the answer.",prompt:"Which platform is announced?",response_type:"single_choice",listening_activity_id:"listen-platform",options:[{id:"a",label:"Platform one"},{id:"b",label:"Platform two"}],correct_option_id:"b"}
+  ]};
+  const projected=projectLearnerLessonContent(content);
+  expect(projected?.blocks[1]).toMatchObject({type:"exercise",id:"platform-question",listening_activity_id:"listen-platform"});
+  expect(JSON.stringify(projected)).not.toContain("Platform two</transcript>");
+  expect(JSON.stringify(projected)).not.toContain("correct_option_id");
+ });
+
 });
