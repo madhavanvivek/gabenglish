@@ -457,6 +457,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(missingSpeaking.statusCode).toBe(409);
   expect(missingSpeaking.json().error.code).toBe("LESSON_SPEAKING_ATTEMPT_REQUIRED");
+  const lessonBeforeSpeaking=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(lessonBeforeSpeaking.statusCode).toBe(200);
+  expect(lessonBeforeSpeaking.json().speaking_evidence).toEqual({required:true,configured:true,captured:false});
   const speakingSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(speakingSession.statusCode).toBe(201);
   const speakingSessionId=speakingSession.json().session.id as string;
