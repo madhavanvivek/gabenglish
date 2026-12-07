@@ -3096,6 +3096,189 @@
         ]
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.cafe-and-restaurant",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Order food and drinks at a café",
+      "summary": "Read a simple menu, order politely and respond to one follow-up question.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "functional_vocabulary",
+        "conversation",
+        "speaking",
+        "listening",
+        "sentence_construction"
+      ],
+      "topic_tags": [
+        "cafe",
+        "restaurant",
+        "food-and-drinks",
+        "polite-requests",
+        "ordering"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "learning_objectives": [
+        "Ask for a menu and order one food item and one drink politely.",
+        "Understand a simple follow-up question about the order.",
+        "Ask for the bill and close the exchange courteously."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.food-and-drinks",
+        "ml-en.stage1.polite-requests"
+      ],
+      "body": {
+        "explanation_ml": "കഫേയിലോ റെസ്റ്റോറന്റിലോ ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like... അല്ലെങ്കിൽ Could I have...? എന്ന് പറയാം. ഉദാഹരണത്തിന്, I'd like a tea, please. (എനിക്ക് ഒരു ചായ വേണം, ദയവായി.) മെനു ചോദിക്കാൻ Could I see the menu, please? എന്ന് ഉപയോഗിക്കാം. ഓർഡർ കഴിഞ്ഞാൽ That's all, thank you. എന്ന് പറയാം. ബിൽ ആവശ്യപ്പെടാൻ Could I have the bill, please? എന്ന് ചോദിക്കാം. ഇവിടെ I'd like എന്നത് ഒരു ആഗ്രഹം മാന്യമായി പറയുന്ന രീതിയാണ്; I like എന്നത് പൊതുവായ ഇഷ്ടം പറയാനാണ്.",
+        "explanation_en": "Use Could I see the menu, please? to ask for the menu. Use I'd like... or Could I have... to order. A server may ask For here or to go? or Anything else? Answer briefly and clearly. Ask for the bill with Could I have the bill, please? In this lesson, I'd like expresses what you want now; I like usually describes a general preference.",
+        "examples": [
+          {
+            "en": "Could I see the menu, please?",
+            "ml": "ദയവായി മെനു കാണാമോ?"
+          },
+          {
+            "en": "I'd like a vegetable sandwich and a tea, please.",
+            "ml": "എനിക്ക് ഒരു വെജിറ്റബിൾ സാൻഡ്‌വിച്ചും ഒരു ചായയും വേണം, ദയവായി."
+          },
+          {
+            "en": "For here, please.",
+            "ml": "ഇവിടെ വെച്ച് കഴിക്കാനാണ്, ദയവായി."
+          },
+          {
+            "en": "Could I have the bill, please?",
+            "ml": "ദയവായി ബിൽ തരാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി മെനു കാണാമോ?",
+            "answers": [
+              "Could I see the menu, please?",
+              "Can I see the menu, please?"
+            ],
+            "accepted_answers": [
+              "May I see the menu, please?"
+            ],
+            "hint": "Could I... എന്ന് തുടങ്ങി മെനു കാണാമോ എന്ന് ചോദിക്കൂ.",
+            "feedback": "നന്നായി! മെനു മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഒരു ചായ വേണം, ദയവായി.",
+            "answers": [
+              "I'd like a tea, please.",
+              "I would like a tea, please.",
+              "Could I have a tea, please?"
+            ],
+            "accepted_answers": [
+              "Can I have a tea, please?",
+              "I'd like some tea, please."
+            ],
+            "hint": "ഓർഡർ ചെയ്യാൻ I'd like... അല്ലെങ്കിൽ Could I have... ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ഒരു പാനീയം വ്യക്തമായും മാന്യമായും ആവശ്യപ്പെട്ടു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ദയവായി ബിൽ തരാമോ?",
+            "answers": [
+              "Could I have the bill, please?",
+              "Can I have the bill, please?"
+            ],
+            "accepted_answers": [
+              "Could you bring me the bill, please?"
+            ],
+            "hint": "ബിൽ ചോദിക്കാൻ Could I have the bill...? എന്ന് പറയാം.",
+            "feedback": "മികച്ചത്! ബിൽ ആവശ്യപ്പെടാനുള്ള സ്വാഭാവികമായ ചോദ്യം ഉപയോഗിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "നിങ്ങൾ ഒരു കഫേയിൽ എത്തിയതായി കരുതൂ. മെനു ചോദിക്കൂ, ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. Gabroo ചോദിക്കുന്ന ഒരു ലളിതമായ തുടർചോദ്യത്തിന് മറുപടി നൽകി അവസാനം ബിൽ ചോദിക്കൂ.",
+        "speaking_sentence_frame": "Could I see the menu, please? I'd like ____ and ____, please.",
+        "speaking_completion_evidence": [
+          "Asks for the menu or makes a clear order.",
+          "Orders a food item and a drink using a polite request.",
+          "Responds to one follow-up question and asks for the bill."
+        ],
+        "quick_check": {
+          "prompt": "I'd like a sandwich എന്നതും I like sandwiches എന്നതും തമ്മിലുള്ള വ്യത്യാസം എന്താണ്?",
+          "reference_answer": "I'd like a sandwich എന്നത് ഇപ്പോൾ ഒരു സാൻഡ്‌വിച്ച് വേണമെന്ന് മാന്യമായി പറയുന്നതാണ്. I like sandwiches എന്നത് സാൻഡ്‌വിച്ചുകൾ പൊതുവെ ഇഷ്ടമാണെന്നാണ്."
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഒരു ചായ വേണം, ദയവായി.",
+            "target_en": "I'd like a tea, please.",
+            "accepted_alternatives": [
+              "I would like a tea, please.",
+              "Could I have a tea, please?",
+              "Can I have a tea, please?"
+            ],
+            "note_ml": "ഇപ്പോൾ എന്തെങ്കിലും ഓർഡർ ചെയ്യുമ്പോൾ I'd like... അല്ലെങ്കിൽ Could I have...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇവിടെ വെച്ച് കഴിക്കാനാണ്.",
+            "target_en": "For here, please.",
+            "accepted_alternatives": [
+              "To have here, please.",
+              "Eat in, please."
+            ],
+            "note_ml": "ഭക്ഷണം ഇവിടെ വെച്ച് കഴിക്കാനാണെന്ന് ചുരുക്കത്തിൽ പറയാം. Takeaway ആണെങ്കിൽ To take away, please. എന്നും പറയാം."
+          },
+          {
+            "prompt_ml": "ദയവായി ബിൽ തരാമോ?",
+            "target_en": "Could I have the bill, please?",
+            "accepted_alternatives": [
+              "Can I have the bill, please?",
+              "Could you bring the bill, please?"
+            ],
+            "note_ml": "ബിൽ ചോദിക്കുമ്പോൾ Could I have...? എന്ന മാന്യമായ ചോദ്യരീതി ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "menu",
+            "ml": "ഭക്ഷണപ്പട്ടിക / മെനു",
+            "example": "Could I see the menu, please?",
+            "example_ml": "ദയവായി മെനു കാണാമോ?"
+          },
+          {
+            "en": "order",
+            "ml": "ഓർഡർ ചെയ്യുക",
+            "example": "I would like to order lunch.",
+            "example_ml": "എനിക്ക് ഉച്ചഭക്ഷണം ഓർഡർ ചെയ്യണം."
+          },
+          {
+            "en": "bill",
+            "ml": "ബിൽ",
+            "example": "Could I have the bill, please?",
+            "example_ml": "ദയവായി ബിൽ തരാമോ?"
+          },
+          {
+            "en": "takeaway",
+            "ml": "പാഴ്സൽ ആയി കൊണ്ടുപോകാനുള്ള ഭക്ഷണം",
+            "example": "I'd like this as takeaway, please.",
+            "example_ml": "ഇത് പാഴ്സലായി വേണം, ദയവായി."
+          }
+        ]
+      },
+      "editorial": {
+        "source_notes": "Original Stage 1 lesson draft. Review Kerala Malayalam register, article use with food and drink nouns, café terminology, and regional variation between bill/check and takeaway/to-go before publication. Listening prompts are text-led role-play cues; recorded audio is not included.",
+        "review_status": "pending",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer",
+          "audio_qa"
+        ]
+      },
+      "status": "draft"
     }
   ]
 }
