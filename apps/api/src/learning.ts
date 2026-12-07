@@ -47,6 +47,21 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  return result.rows.length===slugs.length&&result.rows.every(row=>row.completed);
 }
 
+function lessonSpeakingEvidenceConfiguration(content:unknown):{required:boolean;configured:boolean}{
+ const lesson=content&&typeof content==="object"&&!Array.isArray(content)?content as {blocks?:unknown;authoring?:unknown}:{};
+ const required=Array.isArray(lesson.blocks)&&lesson.blocks.some(block=>
+  typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="text"
+   &&(block as Record<string,unknown>).heading==="Speak with Gabroo"
+ );
+ if(!required)return {required:false,configured:true};
+ const authoring=lesson.authoring&&typeof lesson.authoring==="object"&&!Array.isArray(lesson.authoring)?lesson.authoring as {speaking_completion_evidence?:unknown}:null;
+ const tags=authoring?.speaking_completion_evidence;
+ const configured=Array.isArray(tags)&&tags.length>=1&&tags.length<=8
+  &&tags.every(tag=>typeof tag==="string"&&/^[a-z][a-z0-9_]{1,63}$/i.test(tag))
+  &&new Set(tags).size===tags.length;
+ return {required,configured};
+}
+
 function failure(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
 }
@@ -423,7 +438,16 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before opening this lesson.");
   const safeContent=projectLearnerLessonContent(lesson.content);
   if(!safeContent){request.log.error({request_id:request.id,lesson_id:id},"Published lesson content does not match the learner-safe schema");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
-  return {lesson:{id:lesson.lesson_id,slug:lesson.slug,title:lesson.title,version_id:lesson.version_id,version:lesson.version_number,learning_direction:lesson.learning_direction,source_language:lesson.source_language,target_language:lesson.target_language,support_language:lesson.support_language,content:safeContent,script_mode:lesson.script_mode,register:lesson.register,dialect_scope:lesson.dialect_scope,romanisation:lesson.romanisation},progress:lesson.progress_status?{status:lesson.progress_status,progress_percent:Number(lesson.progress_percent),updated_at:lesson.progress_updated_at}:null};
+  const speakingConfig=lessonSpeakingEvidenceConfiguration(lesson.content);
+  const speakingAttempts=speakingConfig.required?await pool.query<{captured:number}>(
+   "SELECT COUNT(*)::int AS captured FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND learning_direction=$4 AND voice_receipt_id IS NOT NULL",
+   [learner.id,lesson.lesson_id,lesson.version_id,lesson.learning_direction]
+  ):null;
+  return {
+   lesson:{id:lesson.lesson_id,slug:lesson.slug,title:lesson.title,version_id:lesson.version_id,version:lesson.version_number,learning_direction:lesson.learning_direction,source_language:lesson.source_language,target_language:lesson.target_language,support_language:lesson.support_language,content:safeContent,script_mode:lesson.script_mode,register:lesson.register,dialect_scope:lesson.dialect_scope,romanisation:lesson.romanisation},
+   progress:lesson.progress_status?{status:lesson.progress_status,progress_percent:Number(lesson.progress_percent),updated_at:lesson.progress_updated_at}:null,
+   speaking_evidence:{required:speakingConfig.required,configured:speakingConfig.configured,captured:(speakingAttempts?.rows[0]?.captured??0)>0}
+  };
  });
  app.post("/api/v1/learning/lessons/:id/progress",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
@@ -458,6 +482,21 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     const requiredExerciseIds=[...new Set(safeContent.blocks
      .filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise")
      .map(block=>block.id))];
+    const speakingConfig=lessonSpeakingEvidenceConfiguration(lesson.content);
+    if(speakingConfig.required){
+     if(!speakingConfig.configured){
+      await client.query("ROLLBACK");
+      return failure(reply,request.id,409,"LESSON_SPEAKING_EVIDENCE_NOT_CONFIGURED","This lesson's speaking criteria are awaiting educator review.");
+     }
+     const speakingAttempts=await client.query<{captured:number}>(
+      "SELECT COUNT(*)::int AS captured FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND learning_direction=$4 AND voice_receipt_id IS NOT NULL",
+      [learner.id,id,lesson.version_id,lesson.direction]
+     );
+     if((speakingAttempts.rows[0]?.captured??0)<1){
+      await client.query("ROLLBACK");
+      return failure(reply,request.id,409,"LESSON_SPEAKING_ATTEMPT_REQUIRED","Complete a verified speaking practice with Gabroo before marking this lesson complete.");
+     }
+    }
     if(requiredExerciseIds.length>0){
      const completed=await client.query<{completed:number}>(
       `SELECT COUNT(DISTINCT exercise_id)::int AS completed
