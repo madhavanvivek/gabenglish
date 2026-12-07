@@ -326,10 +326,11 @@ export default function GabrooScreen(){
  };
  const discardTranscriptionAudio=useCallback(async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  const recording=transcriptionRecordingRef.current;
-  transcriptionRecordingRef.current=null;
-  const uri=transcriptionUriRef.current??recording?.getURI()??null;
-  transcriptionUriRef.current=null;
+  const operationInFlight=transcriptionOperationRef.current;
+  const recording=operationInFlight?null:transcriptionRecordingRef.current;
+  if(!operationInFlight)transcriptionRecordingRef.current=null;
+  const uri=operationInFlight?null:transcriptionUriRef.current??recording?.getURI()??null;
+  if(!operationInFlight)transcriptionUriRef.current=null;
   if(recording){
    recording.setOnRecordingStatusUpdate(null);
    await recording.stopAndUnloadAsync().catch(()=>undefined);
@@ -382,6 +383,7 @@ export default function GabrooScreen(){
  };
  const stopTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
+  const captureGeneration=transcriptionCaptureGenerationRef.current;
   const recording=transcriptionRecordingRef.current;
   if(!recording||transcriptionOperationRef.current)return;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);
@@ -392,7 +394,7 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+   if(captureGeneration!==transcriptionCaptureGenerationRef.current||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
     if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
      setTranscriptionRecording(false);
@@ -404,6 +406,10 @@ export default function GabrooScreen(){
    setTranscriptionRecording(false);
    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
   }catch(reason){
+   transcriptionRecordingRef.current=null;
+   transcriptionUriRef.current=null;
+   const failedUri=recording.getURI()??uri;
+   if(failedUri)await FileSystem.deleteAsync(failedUri,{idempotent:true}).catch(()=>undefined);
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
