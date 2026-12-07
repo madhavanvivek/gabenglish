@@ -569,7 +569,7 @@ export default function GabrooScreen(){
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
     const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
-    const transcriptionWasActive=transcriptionUploadActive||!!transcriptionRecordingRef.current||!!transcriptionUriRef.current;
+    const transcriptionWasActive=transcriptionUploadActive||transcriptionOperationRef.current||!!transcriptionRecordingRef.current||!!transcriptionUriRef.current;
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
