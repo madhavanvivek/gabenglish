@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
-import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../src/lesson-speech";
+import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech,playLessonSpeechToCompletion} from "../../src/lesson-speech";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -17,12 +17,13 @@ type LessonListeningBlock=Extract<LearnerLessonContent["blocks"][number],{type:"
 function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLanguage,firstListenDone,onFinishFirstListen,comprehensionComplete}:{lessonId:string;block:LessonListeningBlock;speechRate:number;speechLanguage:string;sourceSpeechLanguage:string;firstListenDone:boolean;onFinishFirstListen:()=>Promise<void>;comprehensionComplete:boolean}){
  const [showTranscript,setShowTranscript]=useState(false);
  const [firstListenStarted,setFirstListenStarted]=useState(false);
+ const [firstListenPlaying,setFirstListenPlaying]=useState(false);
  const [savingFirstListen,setSavingFirstListen]=useState(false);
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{block.title}</Text>
   <Text style={s.detail}>{block.instruction}</Text>
-  <Pressable accessibilityRole="button" accessibilityLabel="Play full listening dialogue" accessibilityHint="Listen to the complete conversation before revealing the transcript." onPress={()=>{void playLessonSpeech(Speech,block.turns.map(turn=>turn.target).join(". "),{language:speechLanguage,rate:speechRate}).then(started=>{if(started)setFirstListenStarted(true);});}} style={s.saveWord}>
-   <Text style={s.saveWordText}>▶ Play full dialogue</Text>
+  <Pressable accessibilityRole="button" accessibilityLabel="Play full listening dialogue" accessibilityHint="Listen to the complete conversation before revealing the transcript." disabled={firstListenPlaying} onPress={()=>{setFirstListenPlaying(true);void playLessonSpeechToCompletion(Speech,block.turns.map(turn=>turn.target).join(". "),{language:speechLanguage,rate:speechRate}).then(completed=>{if(completed)setFirstListenStarted(true);}).finally(()=>setFirstListenPlaying(false));}} style={s.saveWord}>
+   <Text style={s.saveWordText}>{firstListenPlaying?"▶ Playing full dialogue…":"▶ Play full dialogue"}</Text>
   </Pressable>
   <View style={s.listeningHeader}>
    <Text style={s.listeningEyebrow}>{showTranscript?"TRANSCRIPT":firstListenDone?"FIRST LISTEN COMPLETE":"STEP 1 · LISTEN FIRST"}</Text>
@@ -30,7 +31,7 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
     <Text style={s.saveWordText}>{showTranscript?"Hide transcript":firstListenDone?"Reveal transcript":"Finish listening to unlock transcript"}</Text>
    </Pressable>
   </View>
-  {!firstListenDone?<Pressable accessibilityRole="button" disabled={!firstListenStarted||savingFirstListen} onPress={()=>{setSavingFirstListen(true);void onFinishFirstListen().finally(()=>setSavingFirstListen(false));}} style={s.saveWord}><Text style={s.saveWordText}>{savingFirstListen?"Saving your listening progress…":firstListenStarted?"I've finished my first listen →":"Play the full dialogue to begin"}</Text></Pressable>:null}
+  {!firstListenDone?<Pressable accessibilityRole="button" disabled={!firstListenStarted||firstListenPlaying||savingFirstListen} onPress={()=>{setSavingFirstListen(true);void onFinishFirstListen().finally(()=>setSavingFirstListen(false));}} style={s.saveWord}><Text style={s.saveWordText}>{savingFirstListen?"Saving your listening progress…":firstListenPlaying?"Listening… please wait":firstListenStarted?"I've finished my first listen →":"Play the full dialogue to begin"}</Text></Pressable>:null}
   {block.turns.map((turn,index)=><View key={block.id+"-"+index} style={s.listeningTurn}>
    <View style={s.listeningTurnHeader}>
     <Text style={s.listeningTurnLabel}>{showTranscript?turn.speaker:"Turn "+(index+1)}</Text>
