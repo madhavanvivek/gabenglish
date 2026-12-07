@@ -38,20 +38,20 @@ Record reviewer, date, script version and corrections. Any script correction mus
 ## 4. Learner experience and accessibility
 
 - [ ] The first-listen flow clearly explains that the learner must play the complete dialogue before confirming the first listen.
-- [ ] The confirmation control remains disabled until full-dialogue playback has successfully started; the learner confirmation is an attestation, not proof that playback reached the end.
+- [ ] The confirmation control remains disabled until the platform reports that full-dialogue playback has completed; starting playback alone must not unlock confirmation.
 - [ ] Transcript reveal and listening comprehension checks remain locked until the learner confirms the first listen.
 - [ ] Comprehension checks unlock in the intended order, and the speaking transfer remains locked until every linked comprehension check is completed.
 - [ ] Leaving and reopening the lesson is tested explicitly: first-listen confirmation is restored from learner-owned server progress for the exact published lesson version and listening-block ID.
 - [ ] Confirm a republished lesson version does not inherit first-listen completion from the previous version.
 - [ ] Confirm another learner cannot see or reuse this learner's listening progress.
-- [ ] The saved first-listen flag records the learner's confirmation after playback has started; it does not prove that the audio reached its final turn.
+- [ ] The saved first-listen flag records the learner's confirmation only after the playback completion callback; interrupted or failed playback must not unlock it.
 - [ ] Existing correct exercise attempts are restored from the learner's saved attempt history and do not need to be repeated after reopening the lesson.
 - [ ] Learners can replay the full dialogue and individual turns.
 - [ ] Playback controls expose clear labels and accessible focus/selection states.
 - [ ] Starting a new phrase stops the previous phrase; leaving the screen stops playback.
 - [ ] Changing speech rate affects subsequent lesson playback consistently.
 - [ ] Audio failure shows a recoverable message and does not erase learner answers or saved lesson progress.
-- [ ] If speech playback cannot start, the first-listen confirmation remains unavailable and the learner can retry playback.
+- [ ] If speech playback cannot start, fails, or is interrupted before completion, the first-listen confirmation remains unavailable and the learner can retry playback.
 - [ ] The exercise remains usable with sound muted by providing an accessible transcript/support path.
 
 ## 5. Device and regression checks
