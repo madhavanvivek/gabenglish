@@ -377,6 +377,19 @@ export default function GabrooScreen(){
    });
    if(captureGeneration===transcriptionCaptureGenerationRef.current&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionRecording(true);
   }catch(reason){
+   // The capture operation owns cleanup while its in-flight flag is set. If
+   // setup failed after createAsync succeeded, explicitly unload and delete
+   // that partially-created recording before releasing ownership.
+   const failedRecording=transcriptionRecordingRef.current;
+   transcriptionRecordingRef.current=null;
+   const failedUri=transcriptionUriRef.current??failedRecording?.getURI()??null;
+   transcriptionUriRef.current=null;
+   if(failedRecording){
+    failedRecording.setOnRecordingStatusUpdate(null);
+    await failedRecording.stopAndUnloadAsync().catch(()=>undefined);
+   }
+   if(failedUri)await FileSystem.deleteAsync(failedUri,{idempotent:true}).catch(()=>undefined);
+   await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
   }finally{transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
