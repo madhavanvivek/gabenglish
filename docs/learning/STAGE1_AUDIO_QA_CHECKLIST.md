@@ -37,12 +37,18 @@ Record reviewer, date, script version and corrections. Any script correction mus
 
 ## 4. Learner experience and accessibility
 
-- [ ] First-listen mode can hide the transcript without making transcript-hidden playback mandatory to progress.
+- [ ] The first-listen flow clearly explains that the learner must play the complete dialogue before confirming the first listen.
+- [ ] The confirmation control remains disabled until full-dialogue playback has successfully started; the learner confirmation is an attestation, not proof that playback reached the end.
+- [ ] Transcript reveal and listening comprehension checks remain locked until the learner confirms the first listen.
+- [ ] Comprehension checks unlock in the intended order, and the speaking transfer remains locked until every linked comprehension check is completed.
+- [ ] Leaving and reopening the lesson is tested explicitly: current first-listen confirmation is held only in screen state and is not yet restored after a screen remount or app restart. Record this as a known limitation; do not imply that the first-listen stage is durably saved.
+- [ ] Existing correct exercise attempts are restored from the learner's saved attempt history and do not need to be repeated after reopening the lesson.
 - [ ] Learners can replay the full dialogue and individual turns.
 - [ ] Playback controls expose clear labels and accessible focus/selection states.
 - [ ] Starting a new phrase stops the previous phrase; leaving the screen stops playback.
 - [ ] Changing speech rate affects subsequent lesson playback consistently.
-- [ ] Audio failure shows a recoverable message and does not erase learner answers or lesson progress.
+- [ ] Audio failure shows a recoverable message and does not erase learner answers or saved lesson progress.
+- [ ] If speech playback cannot start, the first-listen confirmation remains unavailable and the learner can retry playback.
 - [ ] The exercise remains usable with sound muted by providing an accessible transcript/support path.
 
 ## 5. Device and regression checks
