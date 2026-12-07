@@ -698,3 +698,32 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Resolve the live changed-file list and exact head SHA for PR #187, then verify its CI on that exact SHA and perform a focused review of the learner transcript-save/retry → assigned educator review → revision-request → new attempt → completion-gate path. Fix only a concrete defect in the owning PR with regression coverage; do not create a parallel PR. If code checks are green, proceed to the documented Android device acceptance session.
+
+
+## Automation continuation — 2026-12-08: educator queue privacy minimisation
+
+### Fresh repository and active teaching-stack inspection
+- Repository: `madhavanvivek/gabenglish`; default branch `main`. Recent commit search returned `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`, `7fb431c2d22359a631b547a930a664b68e560bc3`, then `779dc743f8210dc95793c9494cf07375f5e8a5b8`. Branch search returned 100 names with a continuation cursor; branch enumeration is incomplete.
+- The current speaking-evidence dependency chain remains PR #183 (learner speaking-attempt capture), PR #187 (educator speaking review), and PR #188 (superadmin educator assignment UI). All are open drafts and unmerged.
+- PR #183: branch `feature/lesson-speaking-attempt-capture`, exact head `873bb2e6209a43c6c3d627c1b343c881d7399e01`, base `feature/educator-review-readiness-reasons` at `28b3d6ef0def3bfb673e0b2be6f97086dc50c751`. CI run `47793296145` passed on that exact head (API and mobile jobs).
+- PR #187: branch `feature/educator-speaking-attempt-review`, exact head before this iteration `720326c9ba0b878b0c0434aca57ed9163a674b03`, base PR #183 at `873bb2e6209a43c6c3d627c1b343c881d7399e01`. CI run `47798196892` passed on that exact head (API and mobile jobs). No submitted reviews were found.
+- PR #188: branch `feature/superadmin-educator-assignment-screen`, exact head `c29b79e1f643bde8ee4aac70cc2fa7ad42fa9e21`, base PR #187 at `720326c9ba0b878b0c0434aca57ed9163a674b03`. CI run `47800096641` passed on that exact head (API and mobile jobs).
+- PR #189 (train-ticket/platform speaking lesson) remains an independent draft content branch; its lesson remains unpublished pending educator review. Do not conflate content CI with editorial approval.
+- PR #183 and #188 review lists were not fetched in this iteration; PR #187's review list was empty. No merge or deployment occurred.
+
+### Focused privacy-minimisation correction in PR #187
+- Inspection found that the educator speaking-attempt queue selected and returned `learner_lesson_speaking_attempts.user_id`. The educator UI uses the learner display name, attempt ID and lesson context; it does not need the underlying account UUID.
+- Removed `a.user_id` from the queue SELECT projection and removed the unused `user_id` field from the mobile educator response type. The assignment-scope predicate still uses `a.user_id` server-side to enforce access; this does not weaken educator-to-learner assignment isolation.
+- Added route regression assertions that the queue response does not contain `user_id` and the SELECT projection does not expose it. The test fixture no longer returns the identifier.
+- Commits on PR #187: `fae60f59b8469a5b8bb2d87c3d8db8381105dac9` (API projection), `1156aced10cab66f7c01eb6dd8ae3a83e1353849` (mobile response type), `8f422e370ae2a31dc4bce43b7ba9bd913095f88d` (regression test).
+- Current PR #187 exact head: `8f422e370ae2a31dc4bce43b7ba9bd913095f88d`; base remains `873bb2e6209a43c6c3d627c1b343c881d7399e01`. PR remains open/draft/unmerged, with no submitted reviews.
+- No workflow run was returned for this exact new head for either `pull_request` or `push`; the GitHub combined commit status returned no statuses. Earlier run `47798196892` validates only the prior head `720326c9ba0b878b0c0434aca57ed9163a674b03`, not this privacy correction. Treat current code validation as pending; do not claim CI passed.
+
+### Release blockers and approvals
+- Android device/emulator acceptance remains outstanding; bundle export is not device acceptance.
+- Beginner Stage 1 content remains draft until English educator, fluent Kerala Malayalam editor and learning designer approve it.
+- Provider selection, paid API/service use, voice approval, PR merge and production deployment each require explicit user authorization.
+- No paid calls, provider/voice selection, curriculum publication, merge or deployment occurred.
+
+### Single next implementation step
+- Obtain and verify fresh CI for exact PR #187 head `8f422e370ae2a31dc4bce43b7ba9bd913095f88d`; inspect/fix failures. Then continue the speaking-evidence vertical slice by verifying educator assignment revocation and review authorization against concurrent requests, with focused PostgreSQL regression coverage if a concrete gap is found. Keep the existing PR stack and do not merge/deploy.
