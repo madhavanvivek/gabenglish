@@ -2,6 +2,7 @@ import * as SecureStore from "expo-secure-store";
 
 const API_BASE_URL=process.env.EXPO_PUBLIC_API_BASE_URL?.trim().replace(/\/$/,"");
 const ADMIN_ACCESS_KEY="gabenglish.educator.access";
+const ADMIN_IDENTITY_KEY="gabenglish.educator.identity";
 
 export type EducatorSession={access_token:string;token_type:"Bearer";expires_in:number;admin:{id:string;email:string;roles:string[]}};
 export type SpeakingAttemptReviewItem={
@@ -37,16 +38,17 @@ export async function loginEducator(email:string,password:string){
  const payload=await readResponse(response) as EducatorSession;
  if(!payload.access_token||!payload.admin?.roles?.some(role=>role==="educator"||role==="superadmin"))throw new EducatorApiError("This account is not authorised for educator review.");
  await SecureStore.setItemAsync(ADMIN_ACCESS_KEY,payload.access_token);
+ await SecureStore.setItemAsync(ADMIN_IDENTITY_KEY,JSON.stringify(payload.admin));
  return payload.admin;
 }
-async function educatorRequest(path:string,method:"GET"|"POST",body?:unknown){
+async function educatorRequest(path:string,method:"GET"|"POST"|"DELETE",body?:unknown){
  const token=await SecureStore.getItemAsync(ADMIN_ACCESS_KEY);
  if(!token)throw new EducatorApiError("Your educator session has expired. Please sign in again.",401);
  let response:Response;
  try{response=await fetch(baseUrl()+path,{method,headers:{"content-type":"application/json",accept:"application/json",authorization:"Bearer "+token},...(body===undefined?{}:{body:JSON.stringify(body)})});}
  catch{throw new EducatorApiError("Could not reach Gabenglish. Check your connection and try again.");}
  try{return await readResponse(response);}
- catch(error){if(error instanceof EducatorApiError&&error.status===401)await SecureStore.deleteItemAsync(ADMIN_ACCESS_KEY);throw error;}
+ catch(error){if(error instanceof EducatorApiError&&error.status===401){await SecureStore.deleteItemAsync(ADMIN_ACCESS_KEY);await SecureStore.deleteItemAsync(ADMIN_IDENTITY_KEY);}throw error;}
 }
 export async function listSpeakingAttemptReviews(status?:"pending"|"reviewed"|"revision_requested"){
  const query=status?"?status="+encodeURIComponent(status):"";
@@ -55,8 +57,29 @@ export async function listSpeakingAttemptReviews(status?:"pending"|"reviewed"|"r
 export async function submitSpeakingAttemptReview(attemptId:string,input:{decision:"reviewed"|"revision_requested";feedback?:string}){
  return await educatorRequest("/api/v1/admin/educator/speaking-attempts/"+encodeURIComponent(attemptId)+"/review","POST",input) as {attempt:{id:string;review_status:string;review_feedback:string|null;reviewed_at:string};progression_decision:"not_made";message:string};
 }
+export async function getEducatorIdentity(){
+ const raw=await SecureStore.getItemAsync(ADMIN_IDENTITY_KEY);
+ if(!raw)return null;
+ try{return JSON.parse(raw) as EducatorSession["admin"];}
+ catch{await SecureStore.deleteItemAsync(ADMIN_IDENTITY_KEY);return null;}
+}
+export type EducatorAssignment={id:string;educator_account_id:string;educator_email:string;learner_user_id:string;learner_display_name:string|null;assigned_at:string;assigned_by_email:string};
+export type EducatorAssignmentOptions={educators:{id:string;email:string}[];learners:{id:string;email:string|null;display_name:string|null}[];search:string};
+export async function getEducatorAssignmentOptions(query=""){
+ const suffix=query.trim()?"?q="+encodeURIComponent(query.trim()):"";
+ return await educatorRequest("/api/v1/admin/educator/assignment-options"+suffix,"GET") as EducatorAssignmentOptions;
+}
+export async function listEducatorAssignments(){
+ return await educatorRequest("/api/v1/admin/educator/assignments","GET") as {assignments:EducatorAssignment[]};
+}
+export async function createEducatorAssignment(educator_account_id:string,learner_user_id:string){
+ return await educatorRequest("/api/v1/admin/educator/assignments","POST",{educator_account_id,learner_user_id}) as {assignment:unknown};
+}
+export async function revokeEducatorAssignment(assignmentId:string){
+ return await educatorRequest("/api/v1/admin/educator/assignments/"+encodeURIComponent(assignmentId),"DELETE") as {assignment_id:string;revoked:boolean};
+}
 export async function logoutEducator(){
  const token=await SecureStore.getItemAsync(ADMIN_ACCESS_KEY);
  try{if(token)await educatorRequest("/api/v1/admin/auth/logout","POST");}
- finally{await SecureStore.deleteItemAsync(ADMIN_ACCESS_KEY);}
+ finally{await SecureStore.deleteItemAsync(ADMIN_ACCESS_KEY);await SecureStore.deleteItemAsync(ADMIN_IDENTITY_KEY);}
 }

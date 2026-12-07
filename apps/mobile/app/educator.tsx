@@ -1,15 +1,17 @@
 import {useCallback,useEffect,useState} from "react";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {router} from "expo-router";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors,radius,space} from "../src/theme";
 import {BrandMark} from "../src/ui";
-import {EducatorApiError,educatorHasSession,loginEducator,listSpeakingAttemptReviews,logoutEducator,submitSpeakingAttemptReview,type SpeakingAttemptReviewItem} from "../src/educator-api";
+import {EducatorApiError,educatorHasSession,getEducatorIdentity,loginEducator,listSpeakingAttemptReviews,logoutEducator,submitSpeakingAttemptReview,type SpeakingAttemptReviewItem} from "../src/educator-api";
 
 type ReviewFilter="pending"|"reviewed"|"revision_requested";
 export default function EducatorReviewScreen(){
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
  const [signedIn,setSignedIn]=useState(false);
+ const [isSuperadmin,setIsSuperadmin]=useState(false);
  const [checking,setChecking]=useState(true);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(false);
@@ -20,8 +22,9 @@ export default function EducatorReviewScreen(){
  const [notice,setNotice]=useState("");
  useEffect(()=>{
   let active=true;
-  educatorHasSession().then(value=>{if(active)setSignedIn(value);})
-   .catch(()=>{if(active)setSignedIn(false);})
+  Promise.all([educatorHasSession(),getEducatorIdentity()]).then(([value,identity])=>{
+   if(active){setSignedIn(value);setIsSuperadmin(Boolean(identity?.roles.includes("superadmin")));}
+  }).catch(()=>{if(active)setSignedIn(false);})
    .finally(()=>{if(active)setChecking(false);});
   return()=>{active=false;};
  },[]);
@@ -67,7 +70,7 @@ export default function EducatorReviewScreen(){
    <Pressable accessibilityRole="button" disabled={busy||!email.trim()||!password} onPress={()=>void signIn()} style={[s.primary,(busy||!email.trim()||!password)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.primaryText}>Sign in</Text>}</Pressable>
    <Text style={s.muted}>Only accounts assigned the educator or superadmin role can access learner transcripts.</Text>
   </View>:<>
-   <View style={s.row}><View><Text style={s.eyebrow}>REVIEW WORKSPACE</Text><Text style={s.heading}>Learner speaking attempts</Text></View><Pressable accessibilityRole="button" onPress={()=>void signOut()} disabled={busy}><Text style={s.link}>Sign out</Text></Pressable></View>
+   <View style={s.row}><View><Text style={s.eyebrow}>REVIEW WORKSPACE</Text><Text style={s.heading}>Learner speaking attempts</Text></View><Pressable accessibilityRole="button" onPress={()=>void signOut()} disabled={busy}><Text style={s.link}>Sign out</Text></Pressable></View>{isSuperadmin?<Pressable accessibilityRole="button" onPress={()=>router.push("/superadmin/educator-assignments" as never)} style={s.refresh}><Text style={s.link}>Manage educator assignments →</Text></Pressable>:null}
    <View style={s.filters}>{(["pending","reviewed","revision_requested"] as ReviewFilter[]).map(value=><Pressable key={value} accessibilityRole="button" accessibilityState={{selected:filter===value}} onPress={()=>setFilter(value)} style={[s.filter,filter===value&&s.filterSelected]}><Text style={[s.filterText,filter===value&&s.filterTextSelected]}>{value==="revision_requested"?"Revision requested":value[0]!.toUpperCase()+value.slice(1)}</Text></Pressable>)}</View>
    {loading?<View style={s.center}><ActivityIndicator color={colors.primary}/><Text style={s.muted}>Loading learner attempts…</Text></View>:items.length===0?<View style={s.card}><Text style={s.heading}>No attempts in this view</Text><Text style={s.muted}>No learner attempts are assigned to this educator in this view. Ask a superadmin to create or restore an educator-to-learner assignment.</Text></View>:items.map(item=><View key={item.attempt_id} style={s.card}>
     <View style={s.row}><Text style={s.eyebrow}>{item.course_code} · VERSION {item.version_number}</Text><Text style={s.status}>{item.review_status.replace("_"," ")}</Text></View>
