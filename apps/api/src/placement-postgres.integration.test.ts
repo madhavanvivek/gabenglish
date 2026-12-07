@@ -1202,6 +1202,17 @@ integration("PostgreSQL placement session integration",()=>{
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
    expect(counts.rows[0]).toMatchObject({lessons:20,versions:20,exercises:60,drafts:20});
+   await client.query("SAVEPOINT changed_seed_version_guard");
+   const changedSeed=stageOneSeedSchema.parse({
+    ...seed,
+    items:seed.items.map((item,index)=>index===0?{...item,body:{...item.body,explanation_ml:item.body.explanation_ml+"\nتوضيح إضافي."}}:item)
+   });
+   expect(await importStageOneSeed(client,changedSeed)).toBe(20);
+   const revised=await client.query<{version_count:number;latest_version:number;latest_review_status:string;previous_status:string}>(
+    "SELECT COUNT(*)::int AS version_count,MAX(version_number)::int AS latest_version,MAX(educator_review_status) FILTER (WHERE version_number=2) AS latest_review_status,MAX(status) FILTER (WHERE version_number=1) AS previous_status FROM lesson_versions WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')"
+   );
+   expect(revised.rows[0]).toMatchObject({version_count:2,latest_version:2,latest_review_status:"not_reviewed",previous_status:"retired"});
+   await client.query("ROLLBACK TO SAVEPOINT changed_seed_version_guard");
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
    expect(await importStageOneSeed(client,seed)).toBe(20);
