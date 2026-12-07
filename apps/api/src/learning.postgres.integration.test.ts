@@ -690,7 +690,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(retry.statusCode).toBe(200);
   expect(retry.json().attempt.id).toBe(saved.json().attempt.id);
   const count=await pool.query("SELECT COUNT(*)::int AS count FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND client_attempt_id=$2",[ids.user,attemptId]);
-  expect(count.rows[0]?.count).toBe(1);
+  expect(count.rows[0]?.count).toBe(1);\n  const conflictingRetry=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"A different transcript.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:attemptId}
+  });
+  expect(conflictingRetry.statusCode).toBe(409);
+  expect(conflictingRetry.json().error.code).toBe("SPEAKING_ATTEMPT_IDEMPOTENCY_CONFLICT");
+
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
    payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",client_attempt_id:randomUUID()}
