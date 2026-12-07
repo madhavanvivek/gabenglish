@@ -74,6 +74,7 @@ export default function GabrooScreen(){
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
+ const transcriptionCaptureGenerationRef=useRef(0);
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
@@ -157,6 +158,7 @@ export default function GabrooScreen(){
    screenFocusGeneration.current+=1;
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
+   transcriptionCaptureGenerationRef.current+=1;
    transcriptionRequestId.current+=1;
    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
    transcriptionUploadControllerRef.current?.abort();
@@ -339,21 +341,31 @@ export default function GabrooScreen(){
   }
  },[]);
  useEffect(()=>{
+  transcriptionCaptureGenerationRef.current+=1;
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
  },[active?.id,discardTranscriptionAudio]);
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
+  const captureGeneration=++transcriptionCaptureGenerationRef.current;
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+   if(captureGeneration!==transcriptionCaptureGenerationRef.current||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+   if(captureGeneration!==transcriptionCaptureGenerationRef.current||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    created.recording.setOnRecordingStatusUpdate(null);
+    const staleUri=created.recording.getURI();
+    await created.recording.stopAndUnloadAsync().catch(()=>undefined);
+    if(staleUri)await FileSystem.deleteAsync(staleUri,{idempotent:true}).catch(()=>undefined);
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+    return;
+   }
    transcriptionRecordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
@@ -362,7 +374,7 @@ export default function GabrooScreen(){
      void stopTranscriptionCapture();
     }
    });
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionRecording(true);
+   if(captureGeneration===transcriptionCaptureGenerationRef.current&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionRecording(true);
   }catch(reason){
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
@@ -572,6 +584,7 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    transcriptionCaptureGenerationRef.current+=1;
     setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
     setRecordingActive(false);
     speechRunRef.current+=1;
@@ -593,6 +606,7 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
+  transcriptionCaptureGenerationRef.current+=1;
   void discardTranscriptionAudio();
   setTranscriptionConsent(false);
   setVoiceConsent(false);
