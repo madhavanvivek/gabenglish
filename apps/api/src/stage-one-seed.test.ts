@@ -72,6 +72,14 @@ describe("Stage 1 seed import mapping",()=>{
    expect(learnerLessonContentSchema.safeParse(mapped).success).toBe(true);
    expect(listening?.type==="listening"?listening.turns.length:0).toBeGreaterThanOrEqual(5);
    expect(listening?.type==="listening"?listening.comprehension.length:0).toBe(2);
+   const comprehensionExercises=mapped.blocks.filter(block=>block.type==="exercise"&&block.id.startsWith(item.body.listening_activity!.id));
+   expect(comprehensionExercises).toHaveLength(2);
+   expect(comprehensionExercises[0]).toMatchObject({response_type:"text",accepted_answers:item.body.listening_activity!.comprehension[0].accepted_meanings,incorrect_feedback_category:"meaning"});
+   const learnerSafe=projectLearnerLessonContent(mapped);
+   const projectedChecks=learnerSafe?.blocks.filter(block=>block.type==="exercise"&&block.id.startsWith(item.body.listening_activity!.id));
+   expect(projectedChecks).toHaveLength(2);
+   expect(projectedChecks?.[0]).not.toHaveProperty("accepted_answers");
+   expect(evaluateAuthoredExercise(comprehensionExercises[0],"A notebook").correct).toBe(true);
   }
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
