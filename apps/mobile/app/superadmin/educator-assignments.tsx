@@ -14,6 +14,7 @@ export default function EducatorAssignmentManagementScreen(){
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(false);
  const [search,setSearch]=useState("");
+ const [appliedSearch,setAppliedSearch]=useState("");
  const [options,setOptions]=useState<EducatorAssignmentOptions|null>(null);
  const [assignments,setAssignments]=useState<EducatorAssignment[]>([]);
  const [educatorId,setEducatorId]=useState("");
@@ -33,13 +34,13 @@ export default function EducatorAssignmentManagementScreen(){
  const refresh=useCallback(async()=>{
   setLoading(true);setError("");
   try{
-   const [directory,current]=await Promise.all([getEducatorAssignmentOptions(search),listEducatorAssignments()]);
+   const [directory,current]=await Promise.all([getEducatorAssignmentOptions(appliedSearch),listEducatorAssignments()]);
    setOptions(directory);setAssignments(current.assignments);
   }catch(reason){
    setError(reason instanceof Error?reason.message:"Could not load educator assignments.");
    if(reason instanceof EducatorApiError&&reason.status===401)setSignedIn(false);
   }finally{setLoading(false);}
- },[search]);
+ },[appliedSearch]);
  useEffect(()=>{if(signedIn)void refresh();},[signedIn,refresh]);
  const signIn=async()=>{
   if(busy||!email.trim()||!password)return;
@@ -93,7 +94,7 @@ export default function EducatorAssignmentManagementScreen(){
    <View style={s.card}>
     <Text style={s.muted}>Search by educator email, learner email or learner display name. Results are limited to 25 per category.</Text>
     <TextInput value={search} onChangeText={setSearch} placeholder="Search educators or learners" autoCapitalize="none" style={s.input}/>
-    <Pressable accessibilityRole="button" onPress={()=>void refresh()} disabled={loading} style={s.secondary}><Text style={s.secondaryText}>Search directory</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={()=>setAppliedSearch(search.trim())} disabled={loading} style={s.secondary}><Text style={s.secondaryText}>Search directory</Text></Pressable>
     {options?<>
      <Text style={s.eyebrow}>SELECT EDUCATOR ({options.educators.length})</Text>
      {options.educators.length===0?<Text style={s.muted}>No active educator accounts found.</Text>:options.educators.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityState={{selected:educatorId===item.id}} onPress={()=>setEducatorId(item.id)} style={[s.option,educatorId===item.id&&s.optionSelected]}><Text style={[s.optionText,educatorId===item.id&&s.selectedText]}>{item.email}</Text><Text style={s.muted}>{educatorId===item.id?"Selected":"Tap to select"}</Text></Pressable>)}
