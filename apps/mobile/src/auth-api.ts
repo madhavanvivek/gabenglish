@@ -488,6 +488,12 @@ export async function getLearningLesson(id:string){
 export async function saveLearningLessonProgress(id:string,progress_percent:number){
  return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/progress","POST",{progress_percent}) as {lesson_id:string;learning_direction:"ml_to_en"|"en_to_ml";progress:{status:"not_started"|"in_progress"|"completed";progress_percent:number;updated_at:string};course_progress:{progress_percent:number;completed_lessons:number;total_started_lessons:number}};
 }
+export async function getLearningListeningProgress(id:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/listening-progress","GET") as {lesson_id:string;lesson_version_id:string;completed_block_ids:string[]};
+}
+export async function completeLearningFirstListen(id:string,listening_block_id:string){
+ return await authorized("/api/v1/learning/lessons/"+encodeURIComponent(id)+"/listening-progress","POST",{listening_block_id,stage:"first_listen_completed"}) as {lesson_id:string;lesson_version_id:string;listening_block_id:string;stage:"first_listen_completed";completed_at:string};
+}
 
 
 export type LearningExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
