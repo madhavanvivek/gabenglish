@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {mapStageOneSeedItem} from "./stage-one-seed.js";
-import {validateCurriculumVersionForApproval} from "./curriculum-admin.js";
+import {isCurriculumLessonReadyForPublication,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
@@ -31,5 +31,16 @@ describe("educator curriculum approval gate",()=>{
   const exercise=content.blocks.find(block=>block.type==="exercise") as Record<string,unknown>;
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
+ });
+ it("blocks course publication when a lesson has no latest version",()=>{
+  expect(isCurriculumLessonReadyForPublication({
+   lesson_status:"draft",version_id:null,version_status:null,educator_review_status:null,content:null
+  })).toBe(false);
+ });
+ it("allows publication readiness only for a draft lesson with an approved valid version",()=>{
+  expect(isCurriculumLessonReadyForPublication({
+   lesson_status:"draft",version_id:"version-1",version_status:"draft",educator_review_status:"approved",
+   content:mapStageOneSeedItem(item)
+  })).toBe(true);
  });
 });
