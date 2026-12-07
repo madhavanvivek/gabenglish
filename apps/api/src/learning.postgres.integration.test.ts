@@ -697,7 +697,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(saved.json()).toMatchObject({
    lesson_id:ids.lesson,evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"
   });
-  const stored=await pool.query<{response_text:string;response_mode:string;evidence_tags:string[];user_id:string;lesson_version_id:string}>(
+  const stored=await pool.query<{response_text:string;response_mode:string;evidence_tags:string[];user_id:string;lesson_version_id:string;voice_receipt_id:string}>(
    "SELECT response_text,response_mode,evidence_tags,user_id,lesson_version_id,voice_receipt_id FROM learner_lesson_speaking_attempts WHERE id=$1",
    [saved.json().attempt.id]
   );
