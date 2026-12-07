@@ -12,6 +12,7 @@ const seedDirectory = join(root, "content", "seed");
 const errors = [];
 const warnings = [];
 const lessons = [];
+const listeningAssets = [];
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
 
 if (files.length === 0) {
@@ -186,12 +187,82 @@ for (const file of files) {
     }
     lessons.push({ ...lesson, _source: file });
   }
+
+  if (document.audio_assets !== undefined) {
+    if (file !== "stage-one-listening-script-pack.json") {
+      errors.push(`${file}: audio_assets are only allowed in the dedicated listening script pack`);
+    }
+    if (!Array.isArray(document.audio_assets) || document.audio_assets.length === 0) {
+      errors.push(`${file}: audio_assets must be a non-empty array`);
+    } else {
+      for (const [assetIndex, asset] of document.audio_assets.entries()) {
+        const label = `${file} audio_assets[${assetIndex}]`;
+        if (!asset || typeof asset !== "object" || Array.isArray(asset)) {
+          errors.push(`${label}: expected an audio asset object`);
+          continue;
+        }
+        for (const key of ["id", "lesson_id", "title", "purpose", "speaker_notes"]) {
+          if (typeof asset[key] !== "string" || !asset[key].trim()) errors.push(`${label}: ${key} is required`);
+        }
+        if (asset.audio_status !== "script_only") errors.push(`${label}: assets must remain script_only until recording QA`);
+        if (asset.transcript_policy !== "hide_until_first_attempt") errors.push(`${label}: transcript must stay hidden until the first listening attempt`);
+        if (!Array.isArray(asset.playback_profiles) || !asset.playback_profiles.includes("slow_clear") || !asset.playback_profiles.includes("natural_paced")) {
+          errors.push(`${label}: slow_clear and natural_paced playback profiles are required`);
+        }
+        if (!Array.isArray(asset.turns) || asset.turns.length < 4 || asset.turns.length > 12) {
+          errors.push(`${label}: listening script requires 4–12 dialogue turns`);
+        } else {
+          for (const [turnIndex, turn] of asset.turns.entries()) {
+            if (!turn || typeof turn.speaker !== "string" || !turn.speaker.trim() || typeof turn.text !== "string" || !turn.text.trim()) {
+              errors.push(`${label} turns[${turnIndex}]: speaker and spoken text are required`);
+            }
+          }
+        }
+        if (!Array.isArray(asset.checks) || asset.checks.length < 2 || asset.checks.length > 5) {
+          errors.push(`${label}: 2–5 listening comprehension checks are required`);
+        } else {
+          const checkIds = new Set();
+          for (const [checkIndex, check] of asset.checks.entries()) {
+            const checkLabel = `${label} checks[${checkIndex}]`;
+            if (!check || typeof check.id !== "string" || !/^[a-z0-9-]{1,40}$/.test(check.id) || checkIds.has(check.id)) {
+              errors.push(`${checkLabel}: a unique machine-readable check id is required`);
+            }
+            checkIds.add(check?.id);
+            if (!containsMalayalamScript(check?.prompt_ml)) errors.push(`${checkLabel}: prompt_ml must contain Malayalam-script text`);
+            if (!Array.isArray(check?.choices) || check.choices.length < 2 || check.choices.length > 4) {
+              errors.push(`${checkLabel}: 2–4 answer choices are required`);
+            } else {
+              const choiceIds = new Set(check.choices.map(choice => choice?.id));
+              if (choiceIds.size !== check.choices.length || check.choices.some(choice => typeof choice?.label !== "string" || !choice.label.trim())) {
+                errors.push(`${checkLabel}: answer choices need unique ids and non-empty labels`);
+              }
+              if (!choiceIds.has(check.correct_option_id)) errors.push(`${checkLabel}: correct_option_id must reference an existing choice`);
+            }
+            if (typeof check?.evidence_tag !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(check.evidence_tag)) {
+              errors.push(`${checkLabel}: a valid listening evidence tag is required`);
+            }
+          }
+        }
+        if (!Array.isArray(asset.production_notes) || asset.production_notes.length < 1 || asset.production_notes.some(note => typeof note !== "string" || !note.trim())) {
+          errors.push(`${label}: audio production notes are required`);
+        }
+        listeningAssets.push({ ...asset, _source: file });
+      }
+    }
+  }
 }
 
 const byId = new Map();
 for (const lesson of lessons) {
   if (byId.has(lesson.id)) errors.push(`${lesson._source}: duplicate lesson id ${lesson.id}`);
   else byId.set(lesson.id, lesson);
+}
+
+const listeningIds = new Set();
+for (const asset of listeningAssets) {
+  if (listeningIds.has(asset.id)) errors.push(`${asset._source}: duplicate listening asset id ${asset.id}`);
+  listeningIds.add(asset.id);
+  if (!byId.has(asset.lesson_id)) errors.push(`${asset.id}: unresolved lesson_id ${asset.lesson_id}`);
 }
 
 for (const lesson of lessons) {
@@ -223,7 +294,7 @@ function visit(id, trail = []) {
 }
 for (const id of byId.keys()) visit(id);
 
-console.log(`Curriculum validation: ${lessons.length} lessons across ${files.length} files`);
+console.log(`Curriculum validation: ${lessons.length} lessons and ${listeningAssets.length} listening scripts across ${files.length} files`);
 console.log(`Errors: ${errors.length} · Warnings: ${warnings.length}`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
 for (const error of errors) console.error(`ERROR ${error}`);
