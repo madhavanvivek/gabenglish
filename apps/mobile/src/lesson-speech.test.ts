@@ -81,3 +81,37 @@ describe("playLessonSpeech",()=>{
   expect(adapter.speak).not.toHaveBeenCalled();
  });
 });
+
+
+describe("playLessonSpeechToCompletion",()=>{
+ it("does not report the first listen complete until the platform confirms playback finished",async()=>{
+  let finish!:()=>void;
+  const adapter:LessonSpeechAdapter={
+   stop:vi.fn(async()=>{}),
+   speak:vi.fn((_text,options)=>{finish=options.onDone!;})
+  };
+  const playback=import("./lesson-speech.js").then(({playLessonSpeechToCompletion})=>playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1}));
+  await Promise.resolve();
+  await Promise.resolve();
+  let settled=false;
+  void playback.then(()=>{settled=true;});
+  await Promise.resolve();
+  expect(settled).toBe(false);
+  finish();
+  await expect(playback).resolves.toBe(true);
+ });
+
+ it("does not count interrupted or failed playback as a completed first listen",async()=>{
+  let stopPlayback!:()=>void;
+  const adapter:LessonSpeechAdapter={
+   stop:vi.fn(async()=>{}),
+   speak:vi.fn((_text,options)=>{stopPlayback=options.onStopped!;})
+  };
+  const {playLessonSpeechToCompletion}=await import("./lesson-speech.js");
+  const playback=playLessonSpeechToCompletion(adapter,"A complete dialogue.",{language:"en-IN",rate:1});
+  await Promise.resolve();
+  await Promise.resolve();
+  stopPlayback();
+  await expect(playback).resolves.toBe(false);
+ });
+});
