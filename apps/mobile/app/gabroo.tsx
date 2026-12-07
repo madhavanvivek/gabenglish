@@ -275,8 +275,9 @@ export default function GabrooScreen(){
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===410&&messageRequest.voiceReceiptId){
     if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
+    setDraft(messageRequest.text);
     setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
-    setError("Your saved voice confirmation expired or was already used. Your message text is still here; record and review your answer again before sending.");
+    setError("Your saved voice confirmation expired or was already used. Your reviewed text has been preserved; record and review a fresh spoken answer before sending.");
    }else if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
   }}
