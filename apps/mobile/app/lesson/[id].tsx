@@ -1,10 +1,10 @@
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
 import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../src/lesson-speech";
-import {Link,useLocalSearchParams} from "expo-router";
+import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
+import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningLessonSpeakingStatus,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,type LearningExerciseAttempt,type LearningLessonDetail,type LearningLessonSpeakingStatus,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
@@ -99,11 +99,23 @@ export default function LessonScreen(){
  const [exerciseHistory,setExerciseHistory]=useState<Record<string,LearningExerciseAttempt[]>>({});
  const [historyLoading,setHistoryLoading]=useState(false);
  const [historyError,setHistoryError]=useState("");
+ const [speakingStatus,setSpeakingStatus]=useState<LearningLessonSpeakingStatus|null>(null);
+ const [speakingStatusLoading,setSpeakingStatusLoading]=useState(false);
  const historyRequestId=useRef(0);
  const lessonActionRequestId=useRef(0);
  const exerciseSubmissionInFlight=useRef<string|null>(null);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
+ useFocusEffect(useCallback(()=>{
+  let active=true;
+  if(id){
+   setSpeakingStatusLoading(true);
+   void getLearningLessonSpeakingStatus(id).then(value=>{if(active)setSpeakingStatus(value);})
+    .catch(()=>{if(active)setSpeakingStatus(null);})
+    .finally(()=>{if(active)setSpeakingStatusLoading(false);});
+  }
+  return ()=>{active=false;};
+ },[id]));
  useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[]);
  const [busyExercise,setBusyExercise]=useState<string|null>(null);
  const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
@@ -113,6 +125,7 @@ export default function LessonScreen(){
  const exerciseSequence=getLessonExerciseSequence(exerciseIds,exerciseHistory,exerciseResults);
  const completedExerciseIds=exerciseSequence.completedIds;
  const activeExerciseId=exerciseSequence.activeId;
+ const speakingCompletionBlocked=speakingStatusLoading||(speakingStatus?.required===true&&!speakingStatus.satisfied);
  const setAnswer=(exerciseId:string,value:string)=>{
   setAnswersState(current=>({...current,[exerciseId]:value}));
   // Once the learner edits an answer, the previous checker feedback is stale.
@@ -150,7 +163,7 @@ export default function LessonScreen(){
    if(isCurrent())setBusyExercise(null);
   }
  }
- useEffect(()=>{let active=true;void getLearnerMe().then(learner=>{if(active)setSpeechRate(learner.preferences?.gabroo_speech_rate??1);}).catch(()=>undefined);historyRequestId.current+=1;lessonActionRequestId.current+=1;exerciseSubmissionInFlight.current=null;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setPrerequisiteBlocked(false);setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setBusyExercise(null);setReviewingExerciseId(null);if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active){if(e instanceof AuthApiError&&e.status===409){setPrerequisiteBlocked(true);setError("");}else setError(e instanceof Error?e.message:"Could not load this lesson.");}});return()=>{active=false;historyRequestId.current+=1;lessonActionRequestId.current+=1;};},[id,requestedExerciseId]);
+ useEffect(()=>{let active=true;void getLearnerMe().then(learner=>{if(active)setSpeechRate(learner.preferences?.gabroo_speech_rate??1);}).catch(()=>undefined);historyRequestId.current+=1;lessonActionRequestId.current+=1;exerciseSubmissionInFlight.current=null;setData(null);setBusy(false);setSavingVocabulary(null);setMessage("");setError("");setPrerequisiteBlocked(false);setNextLesson(null);setNextLessonChecked(false);setProgressOverview(null);setAnswersState({});setExerciseResults({});setExerciseHistory({});setHistoryError("");setHistoryLoading(false);setSpeakingStatus(null);setSpeakingStatusLoading(Boolean(id));setBusyExercise(null);setReviewingExerciseId(null);if(id)void getLearningLesson(id).then(async value=>{if(!active)return;setData(value);setProgress(value.progress?.progress_percent??0);void listLearnerVocabulary().then(({items})=>{if(active)setSavedVocabulary(Object.fromEntries(items.filter(item=>item.status==="active").map(item=>[item.source_term,true])));}).catch(()=>undefined);const exercises=value.lesson.content.blocks.filter((block):block is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>block.type==="exercise");if(active&&requestedExerciseId&&exercises.some(exercise=>exercise.id===requestedExerciseId))setReviewingExerciseId(requestedExerciseId);if(active)await loadExerciseHistory(id,exercises.map(exercise=>exercise.id));}).catch(e=>{if(active){if(e instanceof AuthApiError&&e.status===409){setPrerequisiteBlocked(true);setError("");}else setError(e instanceof Error?e.message:"Could not load this lesson.");}});return()=>{active=false;historyRequestId.current+=1;lessonActionRequestId.current+=1;};},[id,requestedExerciseId]);
  async function save(value:number){
   if(!id||busy)return;
   const requestId=lessonActionRequestId.current;
@@ -172,9 +185,10 @@ export default function LessonScreen(){
    <Link href={{pathname:"/gabroo",params:{lessonId:data.lesson.id}}} style={s.saveWordText}>Ask Gabroo about this lesson →</Link><Pressable accessibilityRole="button" accessibilityLabel="Stop lesson audio" onPress={()=>{void cancelLessonSpeech(Speech);}} style={s.saveWord}><Text style={s.saveWordText}>■ Stop audio</Text></Pressable>
    </SurfaceCard>
    <SurfaceCard><Eyebrow>YOUR PROGRESS</Eyebrow><Text style={s.progress}>{progress}%</Text><View style={s.track}><View style={[s.fill,{width:`${progress}%` as `${number}%`}]}/></View><Text style={s.detail}>{data.progress?.status==="completed"?"Completed":data.progress?.status==="in_progress"?"In progress":"Not started"}</Text><Text style={s.body}>Save your place as you work through this lesson. Completion is recorded only when you mark it complete.</Text>
-    <View style={s.actions}>{milestones.map(value=><Pressable key={value} accessibilityRole="button" accessibilityLabel={value===100?"Mark lesson complete":`Save lesson progress at ${value} percent`} accessibilityHint={value===100?"Available after every lesson exercise is completed and exercise history is restored.":"Save your current lesson progress at this milestone."} accessibilityState={{selected:progress===value,disabled:busy||(value===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length))}} disabled={busy||(value===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length))} onPress={()=>void save(value)} style={[s.milestone,progress===value&&s.selected]}><Text style={[s.milestoneText,progress===value&&s.selectedText]}>{value===100?"Complete":value+"%"}</Text></Pressable>)}</View>
+    {speakingStatusLoading?<Text style={s.detail}>Checking speaking practice…</Text>:null}{speakingStatus?.required?<Text style={s.detail}>{speakingStatus.satisfied?`Speaking practice saved (${speakingStatus.attempt_count} attempt${speakingStatus.attempt_count===1?"":"s"}) · awaiting educator review.`:"Complete the speaking practice with Gabroo and save your reviewed transcript before completing this lesson."}</Text>:null}
+    <View style={s.actions}>{milestones.map(value=><Pressable key={value} accessibilityRole="button" accessibilityLabel={value===100?"Mark lesson complete":`Save lesson progress at ${value} percent`} accessibilityHint={value===100?"Available after all exercises and required speaking practice are saved.":"Save your current lesson progress at this milestone."} accessibilityState={{selected:progress===value,disabled:busy||(value===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length||speakingCompletionBlocked))}} disabled={busy||(value===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length||speakingCompletionBlocked))} onPress={()=>void save(value)} style={[s.milestone,progress===value&&s.selected]}><Text style={[s.milestoneText,progress===value&&s.selectedText]}>{value===100?"Complete":value+"%"}</Text></Pressable>)}</View>
     {busy?<Text style={s.detail}>Saving progress…</Text>:null}{message?<Text style={s.success}>{message}</Text>:null}{error?<Text style={s.error}>{error}</Text>:null}
-    <PrimaryButton label={busy?"Saving…":"Save progress"} onPress={()=>void save(progress)} disabled={busy||(progress===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length))}/>
+    <PrimaryButton label={busy?"Saving…":"Save progress"} onPress={()=>void save(progress)} disabled={busy||(progress===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length||speakingCompletionBlocked))}/>
     {exerciseIds.length>completedExerciseIds.length?<Text style={s.detail}>Complete every exercise correctly to unlock lesson completion.</Text>:null}
    </SurfaceCard>
    <>{progressOverview?<SurfaceCard soft><Eyebrow>YOUR LEARNING MILESTONE</Eyebrow><Text style={s.progress}>{progressOverview.summary.progress_percent}%</Text><View style={s.track}><View style={[s.fill,{width:`${progressOverview.summary.progress_percent}%` as `${number}%`}]}/></View><Text style={s.detail}>{progressOverview.summary.completed_lessons} of {progressOverview.summary.total_lessons} published lessons completed across your learning path.</Text><Text style={s.detail}>{progressOverview.summary.started_lessons} lessons started · {progressOverview.summary.total_courses} courses available</Text></SurfaceCard>:null}</>

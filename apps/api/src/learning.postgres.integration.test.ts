@@ -652,6 +652,78 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
  });
 
+ it("captures reviewed learner speech transcripts against the active published lesson version without making progress decisions",async()=>{
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version]);
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(jsonb_set(content,'{authoring}',$2::jsonb,true),'{blocks}',(content->'blocks') || $3::jsonb,true) WHERE id=$1",
+   [ids.version,JSON.stringify({speaking_completion_evidence:["clear_introduction","relevant_detail"]}),JSON.stringify([{type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."}]) ]
+  );
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const statusBefore=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusBefore.statusCode).toBe(200);
+  expect(statusBefore.json()).toMatchObject({required:true,satisfied:false,attempt_count:0});
+  const session=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(session.statusCode).toBe(201);
+  const sessionId=session.json().session.id as string;
+  const greeting=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(greeting.statusCode).toBe(200);
+  const introduction=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I'm Sam"}});
+  expect(introduction.statusCode).toBe(200);
+  const blockedCompletion=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
+  expect(blockedCompletion.statusCode).toBe(409);
+  expect(blockedCompletion.json().error.code).toBe("LESSON_SPEAKING_ATTEMPT_REQUIRED");
+  const invalidMode=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed",request_id:"723e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(invalidMode.statusCode).toBe(400);
+  const saved=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"823e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(saved.statusCode).toBe(201);
+  expect(saved.json()).toMatchObject({
+   lesson_id:ids.lesson,evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"
+  });
+  const stored=await pool.query<{response_text:string;response_mode:string;evidence_tags:string[];user_id:string;lesson_version_id:string}>(
+   "SELECT response_text,response_mode,evidence_tags,user_id,lesson_version_id FROM learner_lesson_speaking_attempts WHERE id=$1",
+   [saved.json().attempt.id]
+  );
+  expect(stored.rows[0]).toMatchObject({
+   response_text:"My name is Sam. I live in Kozhikode.",response_mode:"confirmed_transcript",
+   evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
+  });
+  expect(saved.json()).not.toHaveProperty("evidence.tags");
+  const statusAfter=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusAfter.statusCode).toBe(200);
+  expect(statusAfter.json()).toMatchObject({required:true,satisfied:true,attempt_count:1,review_status:"pending"});
+
+  const completed=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
+  expect(completed.statusCode).toBe(200);
+  expect(completed.json().progress).toMatchObject({status:"completed",progress_percent:100});
+
+  const replay=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode.",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"823e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(replay.statusCode).toBe(200);
+  expect(replay.json().attempt.id).toBe(saved.json().attempt.id);
+  const reusedKey=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"A different sentence.",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"823e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(reusedKey.statusCode).toBe(409);
+  expect(reusedKey.json().error.code).toBe("SPEAKING_ATTEMPT_REQUEST_ID_REUSED");
+  const attemptCount=await pool.query("SELECT id FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND activity_session_id=$2",[ids.user,sessionId]);
+  expect(attemptCount.rows).toHaveLength(1);
+
+  const foreignSession=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",request_id:"923e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(foreignSession.statusCode).toBe(409);
+  expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
+ });
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
   const prerequisiteVersionId=randomUUID();
