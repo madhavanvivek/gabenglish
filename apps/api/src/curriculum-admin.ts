@@ -62,7 +62,11 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
    ),
    pool.query<{count:string}>(`SELECT count(*)::text AS count FROM lesson_versions lv JOIN lessons l ON l.id=lv.lesson_id JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id WHERE c.learning_direction='ml_to_en' AND lv.status='draft' AND l.status='draft' AND c.status='draft' AND lv.educator_review_status=ANY($1::text[])`,[query.data.status?[query.data.status]:["not_reviewed","in_review"]])
   ]);
-  return {items:items.rows,total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset,publication_policy:"Review approval does not publish a course, lesson or lesson version."};
+  const reviewItems=items.rows.map((row:any)=>({
+   ...row,
+   approval_readiness:validateCurriculumVersionForApproval(row.content)
+  }));
+  return {items:reviewItems,total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset,publication_policy:"Review approval does not publish a course, lesson or lesson version."};
  });
  app.post("/api/v1/admin/educator/curriculum/lesson-versions/:versionId/review",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,secret);
