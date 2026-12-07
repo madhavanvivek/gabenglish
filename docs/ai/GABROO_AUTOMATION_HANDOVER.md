@@ -748,3 +748,26 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Obtain fresh CI for exact PR #187 head `9903ec78341f83df5769da6af18f11851a8f86d6`; verify the new route regression and full API/mobile jobs. Then add a real PostgreSQL concurrency regression for review-versus-revocation if the test infrastructure supports deterministic two-connection orchestration.
+
+
+
+## Automation continuation — 2026-12-08: PostgreSQL review/revocation race coverage
+
+### Implementation
+- Continued the existing PR #187 branch `feature/educator-speaking-attempt-review`; no new PR was opened.
+- Extended `apps/api/src/learning.postgres.integration.test.ts` with a real two-connection PostgreSQL race test using the existing isolated-database integration harness.
+- Revocation-first ordering: hold an uncommitted assignment revocation, invoke the real educator review HTTP route, verify PostgreSQL reports the review query waiting on a row lock, commit revocation, then assert the review returns 404 and the speaking attempt remains pending.
+- Review-first ordering: acquire the same `FOR SHARE OF ea` assignment lock used by the route, start a concurrent revocation update on a second connection, verify it waits on the lock, then commit the review-side transaction and assert revocation proceeds.
+- Added a signed educator admin-session fixture using the same token claims and SHA-256 token hash expected by `authenticateAdmin`.
+- Commits in this continuation: `f2316bfa5ebf2f76fbd1e1bae346bf753edb417d` (real route race test and signed educator fixture), `78a03b1dd7be7609ae16bb94a31ae3f998e4b231` (hash helper import), `ae70c06779936380c1461902ff3509fa98689b64` (both lock orderings).
+- Current PR #187 exact head: `ae70c06779936380c1461902ff3509fa98689b64`; base remains `873bb2e6209a43c6c3d627c1b343c881d7399e01`. PR is open, draft, and unmerged.
+- Workflow run `47900910025` was observed for earlier exact head `9903ec78341f83df5769da6af18f11851a8f86d6` and concluded `startup_failure` with no jobs. No workflow run was returned for latest head `ae70c06779936380c1461902ff3509fa98689b64` for either pull_request or push. No tests have been executed in this environment; the new PostgreSQL regression is committed but unverified.
+
+### Interpretation and blockers
+- The test deliberately exercises both possible lock orderings against PostgreSQL and the real review route. It is not a substitute for running the integration suite; the CI startup failure must be resolved before treating the regression as passing.
+- Android device/emulator acceptance remains outstanding.
+- Curriculum remains draft pending qualified English educator, fluent Kerala Malayalam editor and learning-design review.
+- Provider/voice selection, paid API usage, merge and production deployment remain explicit approval gates. None occurred.
+
+### Single next implementation step
+- Restore a working GitHub Actions runner and run the API test suite with `GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS=true` against the isolated PostgreSQL integration database; fix any compile, SQL or timing issues revealed by the real test.
