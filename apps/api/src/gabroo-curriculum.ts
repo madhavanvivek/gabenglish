@@ -9,6 +9,7 @@ export type GabrooCurriculumContextItem={
  stage:1|2|3|4|5;
  learningDirection:GabrooLearningDirection;
  learningObjectives:string[];
+ speakingCompletionEvidence:string[];
  content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>;
 };
 
@@ -39,6 +40,19 @@ function extractLearningObjectives(value:unknown):string[]{
   .filter(item=>item.length>0)
   .filter(item=>{const key=item.toLocaleLowerCase("en");if(seen.has(key))return false;seen.add(key);return true;})
   .slice(0,5);
+}
+
+/** Extract only bounded machine-readable speaking evidence tags from private authoring metadata. */
+function extractSpeakingCompletionEvidence(value:unknown):string[]{
+ if(!value||typeof value!=="object"||Array.isArray(value))return [];
+ const authoring=(value as Record<string,unknown>).authoring;
+ if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return [];
+ const raw=(authoring as Record<string,unknown>).speaking_completion_evidence;
+ if(!Array.isArray(raw))return [];
+ const seen=new Set<string>();
+ return raw.filter((item):item is string=>typeof item==="string"&&/^[a-z][a-z0-9_]{1,79}$/i.test(item))
+  .filter(item=>{if(seen.has(item))return false;seen.add(item);return true;})
+  .slice(0,8);
 }
 
 /**
@@ -73,6 +87,7 @@ export function buildGabrooCurriculumContext(
    stage:Number(row.stage) as 1|2|3|4|5,
    learningDirection,
    learningObjectives:extractLearningObjectives(row.content),
+   speakingCompletionEvidence:extractSpeakingCompletionEvidence(row.content),
    content
   });
   seen.add(row.lesson_id);
