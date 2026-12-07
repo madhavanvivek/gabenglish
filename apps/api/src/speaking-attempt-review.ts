@@ -22,6 +22,97 @@ function fail(reply:any,requestId:string,status:number,code:string,message:strin
 /** Educator-only access to learner-confirmed transcripts. No scoring or progression is performed here. */
 export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
  const secret=config.AUTH_TOKEN_SECRET;
+ const assignmentSchema=z.object({educator_account_id:z.string().uuid(),learner_user_id:z.string().uuid()}).strict();
+ app.get("/api/v1/admin/educator/assignments",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can manage educator learner assignments.");
+  const result=await pool.query(
+   `SELECT ea.id,ea.educator_account_id,educator.email_normalized AS educator_email,
+     ea.learner_user_id,p.display_name AS learner_display_name,ea.assigned_at,
+     assigner.email_normalized AS assigned_by_email
+    FROM educator_learner_assignments ea
+    JOIN admin_accounts educator ON educator.id=ea.educator_account_id
+    JOIN admin_accounts assigner ON assigner.id=ea.assigned_by
+    LEFT JOIN user_profiles p ON p.user_id=ea.learner_user_id
+    WHERE ea.revoked_at IS NULL
+    ORDER BY ea.assigned_at DESC,ea.id DESC LIMIT 100`
+  );
+  return {assignments:result.rows};
+ });
+ app.post("/api/v1/admin/educator/assignments",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can assign learners to educators.");
+  const body=assignmentSchema.safeParse(request.body);
+  if(!body.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose a valid educator account and learner account.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const educator=await client.query(
+    `SELECT a.id FROM admin_accounts a
+     JOIN admin_account_roles ar ON ar.admin_account_id=a.id
+     JOIN admin_roles r ON r.id=ar.admin_role_id AND r.code='educator'
+     WHERE a.id=$1 AND a.status='active' FOR UPDATE OF a`,
+    [body.data.educator_account_id]
+   );
+   if(!educator.rows[0]){
+    await client.query("ROLLBACK");
+    return fail(reply,request.id,404,"EDUCATOR_ACCOUNT_NOT_FOUND","The active educator account was not found.");
+   }
+   const learner=await client.query(
+    "SELECT id FROM users WHERE id=$1 AND status='active' AND deleted_at IS NULL FOR UPDATE",
+    [body.data.learner_user_id]
+   );
+   if(!learner.rows[0]){
+    await client.query("ROLLBACK");
+    return fail(reply,request.id,404,"LEARNER_ACCOUNT_NOT_FOUND","The active learner account was not found.");
+   }
+   const inserted=await client.query(
+    `INSERT INTO educator_learner_assignments(educator_account_id,learner_user_id,assigned_by)
+     VALUES($1,$2,$3)
+     ON CONFLICT (educator_account_id,learner_user_id) WHERE revoked_at IS NULL DO NOTHING
+     RETURNING id,educator_account_id,learner_user_id,assigned_at`,
+    [body.data.educator_account_id,body.data.learner_user_id,admin.id]
+   );
+   const assignment=inserted.rows[0]??(await client.query(
+    "SELECT id,educator_account_id,learner_user_id,assigned_at FROM educator_learner_assignments WHERE educator_account_id=$1 AND learner_user_id=$2 AND revoked_at IS NULL",
+    [body.data.educator_account_id,body.data.learner_user_id]
+   )).rows[0];
+   await client.query(
+    "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'educator.learner.assigned','educator_learner_assignment',$2,$3,'{}'::jsonb)",
+    [admin.id,assignment.id,request.id]
+   );
+   await client.query("COMMIT");
+   return reply.code(inserted.rows[0]?201:200).send({assignment});
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+ app.delete("/api/v1/admin/educator/assignments/:assignmentId",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can revoke educator learner assignments.");
+  const id=z.string().uuid().safeParse((request.params as {assignmentId?:string}).assignmentId);
+  if(!id.success)return fail(reply,request.id,404,"EDUCATOR_ASSIGNMENT_NOT_FOUND","The educator assignment was not found.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const revoked=await client.query(
+    "UPDATE educator_learner_assignments SET revoked_at=now(),revoked_by=$2 WHERE id=$1 AND revoked_at IS NULL RETURNING id",
+    [id.data,admin.id]
+   );
+   if(!revoked.rows[0]){
+    await client.query("ROLLBACK");
+    return fail(reply,request.id,404,"EDUCATOR_ASSIGNMENT_NOT_FOUND","The active educator assignment was not found.");
+   }
+   await client.query(
+    "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'educator.learner.assignment_revoked','educator_learner_assignment',$2,$3,'{}'::jsonb)",
+    [admin.id,id.data,request.id]
+   );
+   await client.query("COMMIT");
+   return {assignment_id:id.data,revoked:true};
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+
  app.get("/api/v1/admin/educator/speaking-attempts",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,secret);
   if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
@@ -29,6 +120,7 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
   const parsed=filterSchema.safeParse(request.query);
   if(!parsed.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Check the speaking-attempt review filters.");
   const assignmentScope=admin.roles.includes("superadmin")?"":" AND EXISTS (SELECT 1 FROM educator_learner_assignments ea WHERE ea.educator_account_id=$4 AND ea.learner_user_id=a.user_id AND ea.revoked_at IS NULL)";
+  const countAssignmentScope=admin.roles.includes("superadmin")?"":" AND EXISTS (SELECT 1 FROM educator_learner_assignments ea WHERE ea.educator_account_id=$2 AND ea.learner_user_id=a.user_id AND ea.revoked_at IS NULL)";
   const [items,total]=await Promise.all([
    pool.query(
     `SELECT a.id AS attempt_id,a.user_id,a.lesson_id,a.lesson_version_id,a.learning_direction,
