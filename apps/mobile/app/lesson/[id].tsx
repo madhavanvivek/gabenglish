@@ -127,6 +127,7 @@ export default function LessonScreen(){
  const requestedExerciseId=typeof exerciseId==="string"&&/^[a-z0-9_-]{1,64}$/i.test(exerciseId)?exerciseId:null;
  const [data,setData]=useState<LearningLessonDetail|null>(null);
  const [progress,setProgress]=useState(0);
+ const [listeningCompletedBlockIds,setListeningCompletedBlockIds]=useState<string[]>([]);
  const [speechRate,setSpeechRate]=useState(1);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
