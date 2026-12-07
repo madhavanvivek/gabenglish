@@ -65,6 +65,16 @@ describe("Gabroo pending message secure storage",()=>{
   expect([...store.entries()].sort(([a],[b])=>a.localeCompare(b))).toEqual(before);
  });
 
+ it("does not overwrite an unrecoverable chunk manifest when retrying its request ID",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:1}));
+  const chunkKey=key+".v2."+requestId+".0";
+  store.set(chunkKey,"not valid JSON");
+  const before=[...store.entries()].sort(([a],[b])=>a.localeCompare(b));
+  const retry={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Retry must not overwrite unknown chunks.",requestId};
+  await expect(savePendingGabrooMessage(key,retry)).rejects.toThrow("Pending Gabroo message cannot be recovered; use a new request ID.");
+  expect([...store.entries()].sort(([a],[b])=>a.localeCompare(b))).toEqual(before);
+ });
+
  it("rejects reuse of a pending request ID for different content without changing the saved message",async()=>{
   const original={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The original message remains recoverable.",requestId};
   await savePendingGabrooMessage(key,original);
