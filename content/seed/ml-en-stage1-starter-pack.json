@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-starter-001",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "source_schema": "gabenglish.lesson-content.v1",
   "correction_policy": {
     "evaluateDimensions": [
@@ -4942,6 +4942,180 @@
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 payment conversation draft. Verify natural Kerala Malayalam, payment terminology, politeness and spoken pronunciation with qualified educators before approval."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.train-ticket-and-platform",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Buy a train ticket and find the platform",
+      "summary": "Ask for a train ticket, check the fare and find the correct platform.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "train-travel",
+        "tickets",
+        "platforms",
+        "transport",
+        "polite-requests"
+      ],
+      "learning_objectives": [
+        "Ask for a train ticket to a destination, check the fare and ask which platform to use."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.transport-and-commuting",
+        "ml-en.stage1.shopping-and-prices",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use short, polite questions to buy a train ticket and find the correct platform.",
+        "explanation_ml": "ട്രെയിൻ ടിക്കറ്റ് വാങ്ങുമ്പോൾ I'd like a ticket to ... എന്ന് പറയാം. ടിക്കറ്റിന്റെ വില അറിയാൻ How much is a ticket to ...? എന്ന് ചോദിക്കാം. ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് അറിയാൻ Which platform does the train leave from? എന്ന് ചോദിക്കാം. destination പറയുമ്പോൾ സ്ഥലത്തിന്റെ പേര് ചേർക്കുക.",
+        "explanation_en": "Use I'd like a ticket to ... to ask for a ticket politely. Ask How much is a ticket to ...? to check the fare. Use Which platform does the train leave from? to find where to board. Replace the destination with the place you want to visit.",
+        "examples": [
+          {
+            "en": "I'd like a ticket to Kannur, please.",
+            "ml": "എനിക്ക് കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് വേണം, ദയവായി."
+          },
+          {
+            "en": "How much is a ticket to Kannur?",
+            "ml": "കണ്ണൂരിലേക്കുള്ള ടിക്കറ്റിന് എത്രയാണ്?"
+          },
+          {
+            "en": "Which platform does the train leave from?",
+            "ml": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് വേണം, ദയവായി.",
+            "answers": [
+              "I'd like a ticket to Kannur, please."
+            ],
+            "accepted_answers": [
+              "I would like a ticket to Kannur, please.",
+              "Can I have a ticket to Kannur, please?"
+            ],
+            "hint": "ടിക്കറ്റ് വിനയത്തോടെ ചോദിക്കാൻ I'd like a ticket to ... എന്ന് തുടങ്ങാം.",
+            "feedback": "ശരി! ലക്ഷ്യസ്ഥലം പറഞ്ഞ് ടിക്കറ്റ് ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "കണ്ണൂരിലേക്കുള്ള ടിക്കറ്റിന് എത്രയാണ്?",
+            "answers": [
+              "How much is a ticket to Kannur?"
+            ],
+            "accepted_answers": [
+              "How much does a ticket to Kannur cost?",
+              "What is the fare to Kannur?"
+            ],
+            "hint": "വില ചോദിക്കാൻ How much ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ടിക്കറ്റിന്റെ വില ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
+            "answers": [
+              "Which platform does the train leave from?"
+            ],
+            "accepted_answers": [
+              "What platform does the train leave from?",
+              "Which platform will the train leave from?"
+            ],
+            "hint": "ഏത് പ്ലാറ്റ്ഫോം എന്ന് ചോദിക്കാൻ Which platform ...? എന്ന് തുടങ്ങൂ.",
+            "feedback": "ശരി! ട്രെയിൻ പുറപ്പെടുന്ന പ്ലാറ്റ്ഫോം ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          }
+        ],
+        "speaking_prompt": "ഒരു റെയിൽവേ സ്റ്റേഷനിൽ ടിക്കറ്റ് കൗണ്ടറിൽ നിൽക്കുന്നതായി കരുതൂ. കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, വില അറിയൂ, പിന്നെ ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ.",
+        "speaking_sentence_frame": "I'd like a ticket to ____. How much is it? Which platform does the train leave from?",
+        "speaking_completion_evidence": [
+          "requests_a_ticket_to_a_destination",
+          "asks_for_the_ticket_fare",
+          "asks_which_platform_to_use"
+        ],
+        "quick_check": {
+          "prompt": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് എങ്ങനെ ചോദിക്കും?",
+          "reference_answer": "Which platform does the train leave from?"
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് വേണം, ദയവായി.",
+            "target_en": "I'd like a ticket to Kannur, please.",
+            "accepted_alternatives": [
+              "I would like a ticket to Kannur, please.",
+              "Can I have a ticket to Kannur, please?"
+            ],
+            "note_ml": "ടിക്കറ്റ് പോലുള്ളത് വിനയത്തോടെ ആവശ്യപ്പെടാൻ I'd like ... അല്ലെങ്കിൽ Can I have ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "കണ്ണൂരിലേക്കുള്ള ടിക്കറ്റിന് എത്രയാണ്?",
+            "target_en": "How much is a ticket to Kannur?",
+            "accepted_alternatives": [
+              "How much does a ticket to Kannur cost?",
+              "What is the fare to Kannur?"
+            ],
+            "note_ml": "വില ചോദിക്കാൻ How much ...? എന്ന ചോദ്യരീതി ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
+            "target_en": "Which platform does the train leave from?",
+            "accepted_alternatives": [
+              "What platform does the train leave from?"
+            ],
+            "note_ml": "ഒരു തിരഞ്ഞെടുപ്പിൽ ഏതാണ് എന്ന് ചോദിക്കാൻ Which ...? ഉപയോഗിക്കാം. ഇവിടെ platform എന്ന വാക്കാണ് ഉപയോഗിക്കുന്നത്."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "train",
+            "ml": "തീവണ്ടി / ട്രെയിൻ",
+            "example": "The train leaves at six.",
+            "example_ml": "ട്രെയിൻ ആറുമണിക്ക് പുറപ്പെടും."
+          },
+          {
+            "en": "ticket",
+            "ml": "ടിക്കറ്റ്",
+            "example": "I need a train ticket.",
+            "example_ml": "എനിക്ക് ഒരു ട്രെയിൻ ടിക്കറ്റ് വേണം."
+          },
+          {
+            "en": "platform",
+            "ml": "പ്ലാറ്റ്ഫോം",
+            "example": "The train is on platform two.",
+            "example_ml": "ട്രെയിൻ രണ്ടാം പ്ലാറ്റ്ഫോമിലാണ്."
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "I would like a ticket to Kannur, please.",
+        "Can I have a ticket to Kannur, please?",
+        "How much does a ticket to Kannur cost?",
+        "What is the fare to Kannur?",
+        "What platform does the train leave from?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "English educator",
+          "Fluent Kerala Malayalam editor",
+          "Learning designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 train-travel draft. Verify natural Kerala Malayalam, railway terminology, fare/platform phrasing, accepted alternatives and spoken pronunciation before approval."
       },
       "status": "draft"
     }
