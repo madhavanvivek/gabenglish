@@ -40,6 +40,7 @@ Record reviewer, date, script version and corrections. Any script correction mus
 - [ ] The first-listen flow clearly explains that the learner must play the complete dialogue before confirming the first listen.
 - [ ] The confirmation control remains disabled until the platform reports that full-dialogue playback has completed; starting playback alone must not unlock confirmation.
 - [ ] Transcript reveal and listening comprehension checks remain locked until the learner confirms the first listen.
+- [ ] The API rejects linked comprehension attempts without a saved first-listen record for the exact learner, lesson version, and listening block; a direct API request must not bypass the mobile gate.
 - [ ] Comprehension checks unlock in the intended order, and the speaking transfer remains locked until every linked comprehension check is completed.
 - [ ] Leaving and reopening the lesson is tested explicitly: first-listen confirmation is restored from learner-owned server progress for the exact published lesson version and listening-block ID.
 - [ ] Confirm a republished lesson version does not inherit first-listen completion from the previous version.
