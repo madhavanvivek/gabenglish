@@ -1,0 +1,360 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en.stage1.listening-dialogues",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "status": "draft",
+  "review_required": [
+    "kerala_malayalam_editor",
+    "english_language_editor",
+    "audio_qa",
+    "learning_designer"
+  ],
+  "learner_policy": {
+    "first_listen_transcript": "hidden_optional",
+    "transcript_reveal": "after_first_attempt_or_on_request",
+    "comprehension_scoring": "meaning_not_exact_translation",
+    "speaking_transfer": "learner_generates_new_response_before_model_answer",
+    "accent_scoring": false
+  },
+  "dialogues": [
+    {
+      "id": "shop-notebook",
+      "title": "At a shop",
+      "level": "beginner",
+      "progression": "recognition",
+      "learning_objectives": [
+        "Recognise a greeting and a simple offer of help",
+        "Understand a request for an item and a price question"
+      ],
+      "turns": [
+        {
+          "speaker": "Shop assistant",
+          "en": "Hello. Can I help you?",
+          "ml": "നമസ്കാരം. ഞാൻ സഹായിക്കട്ടേ?"
+        },
+        {
+          "speaker": "Customer",
+          "en": "Yes, please. I need a notebook.",
+          "ml": "അതെ, ദയവായി. എനിക്ക് ഒരു നോട്ട്‌ബുക്ക് വേണം."
+        },
+        {
+          "speaker": "Shop assistant",
+          "en": "Here you are.",
+          "ml": "ഇതാ."
+        },
+        {
+          "speaker": "Customer",
+          "en": "How much is it?",
+          "ml": "ഇതിന് എത്രയാണ്?"
+        },
+        {
+          "speaker": "Shop assistant",
+          "en": "It is fifty rupees.",
+          "ml": "അമ്പത് രൂപയാണ്."
+        }
+      ],
+      "listen_for": [
+        "Can I help you?",
+        "I need ...",
+        "How much is it?"
+      ],
+      "comprehension": [
+        {
+          "id": "shop-item",
+          "prompt_en": "What does the customer need?",
+          "prompt_ml": "ഉപഭോക്താവിന് എന്താണ് വേണ്ടത്?",
+          "accepted_meanings": [
+            "a notebook",
+            "notebook"
+          ]
+        },
+        {
+          "id": "shop-price",
+          "prompt_en": "What does the customer ask about?",
+          "prompt_ml": "ഉപഭോക്താവ് എന്തിനെക്കുറിച്ചാണ് ചോദിക്കുന്നത്?",
+          "accepted_meanings": [
+            "the price",
+            "how much it costs"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "The shop assistant asks, “Can I help you?” Answer with one thing you need.",
+        "prompt_ml": "കടയിലെ ജീവനക്കാരൻ “Can I help you?” എന്ന് ചോദിക്കുന്നു. നിങ്ങൾക്ക് വേണ്ട ഒരു സാധനം പറഞ്ഞ് മറുപടി നൽകുക.",
+        "sentence_frame": "I need a ___.",
+        "model_responses": [
+          "I need a pen.",
+          "I need a bag."
+        ]
+      },
+      "alternatives": [
+        "I'd like a notebook, please.",
+        "How much does it cost?"
+      ],
+      "common_difficulty": "Do not teach “How much it is?” as a direct question. Model the question word order in “How much is it?”."
+    },
+    {
+      "id": "asking-directions",
+      "title": "Asking for directions",
+      "level": "beginner",
+      "progression": "two_information_points",
+      "learning_objectives": [
+        "Understand a destination question",
+        "Follow a simple direction and location clue"
+      ],
+      "turns": [
+        {
+          "speaker": "Visitor",
+          "en": "Excuse me. Where is the bus stop?",
+          "ml": "ക്ഷമിക്കണം. ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?"
+        },
+        {
+          "speaker": "Local person",
+          "en": "Go straight and turn left.",
+          "ml": "നേരെ പോയിട്ട് ഇടത്തോട്ട് തിരിയുക."
+        },
+        {
+          "speaker": "Visitor",
+          "en": "Is it near the bank?",
+          "ml": "അത് ബാങ്കിന്റെ അടുത്താണോ?"
+        },
+        {
+          "speaker": "Local person",
+          "en": "Yes. It is next to the bank.",
+          "ml": "അതെ. അത് ബാങ്കിന്റെ തൊട്ടടുത്താണ്."
+        },
+        {
+          "speaker": "Visitor",
+          "en": "Thank you.",
+          "ml": "നന്ദി."
+        }
+      ],
+      "listen_for": [
+        "Where is ...?",
+        "Go straight",
+        "turn left",
+        "next to"
+      ],
+      "comprehension": [
+        {
+          "id": "directions-turn",
+          "prompt_en": "Which direction should the visitor turn?",
+          "prompt_ml": "സന്ദർശകൻ ഏത് ദിശയിലേക്കാണ് തിരിയേണ്ടത്?",
+          "accepted_meanings": [
+            "left",
+            "turn left"
+          ]
+        },
+        {
+          "id": "directions-place",
+          "prompt_en": "Which place is next to the bus stop?",
+          "prompt_ml": "ബസ് സ്റ്റോപ്പിന്റെ തൊട്ടടുത്ത് ഏത് സ്ഥലമാണ്?",
+          "accepted_meanings": [
+            "the bank",
+            "bank"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Ask where a different familiar place is. Then give a simple direction using “Go straight” or “Turn left.”",
+        "prompt_ml": "പരിചയമുള്ള മറ്റൊരു സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കുക. തുടർന്ന് “Go straight” അല്ലെങ്കിൽ “Turn left” ഉപയോഗിച്ച് വഴി പറഞ്ഞുകൊടുക്കുക.",
+        "sentence_frame": "Where is the ___? Go straight / Turn left.",
+        "model_responses": [
+          "Where is the hospital?",
+          "Go straight and turn right."
+        ]
+      },
+      "alternatives": [
+        "Could you tell me where the bus stop is?",
+        "It's beside the bank."
+      ],
+      "common_difficulty": "Distinguish next to (beside) from near (not necessarily immediately beside)."
+    },
+    {
+      "id": "cafe-order",
+      "title": "Ordering at a café",
+      "level": "beginner",
+      "progression": "follow_up_question",
+      "learning_objectives": [
+        "Follow a simple food and drink order",
+        "Understand a choice question and close the interaction"
+      ],
+      "turns": [
+        {
+          "speaker": "Customer",
+          "en": "Could I see the menu, please?",
+          "ml": "മെനു ഒന്ന് കാണാമോ, ദയവായി?"
+        },
+        {
+          "speaker": "Server",
+          "en": "Of course. Here you are.",
+          "ml": "തീർച്ചയായും. ഇതാ."
+        },
+        {
+          "speaker": "Customer",
+          "en": "I'd like a tea and a sandwich, please.",
+          "ml": "എനിക്ക് ഒരു ചായയും സാൻഡ്‌വിച്ചും വേണം, ദയവായി."
+        },
+        {
+          "speaker": "Server",
+          "en": "Would you like it here or takeaway?",
+          "ml": "ഇവിടെ കഴിക്കാനാണോ, കൊണ്ടുപോകാനാണോ?"
+        },
+        {
+          "speaker": "Customer",
+          "en": "For here, please.",
+          "ml": "ഇവിടെ കഴിക്കാനാണ്, ദയവായി."
+        },
+        {
+          "speaker": "Server",
+          "en": "Anything else?",
+          "ml": "വേറെ എന്തെങ്കിലും വേണോ?"
+        },
+        {
+          "speaker": "Customer",
+          "en": "No, thank you.",
+          "ml": "വേണ്ട, നന്ദി."
+        }
+      ],
+      "listen_for": [
+        "I'd like ...",
+        "Would you like ...?",
+        "For here",
+        "Anything else?"
+      ],
+      "comprehension": [
+        {
+          "id": "cafe-order-items",
+          "prompt_en": "What two items does the customer order?",
+          "prompt_ml": "ഉപഭോക്താവ് ഏതെല്ലാം രണ്ട് സാധനങ്ങളാണ് ഓർഡർ ചെയ്യുന്നത്?",
+          "accepted_meanings": [
+            "tea and a sandwich",
+            "a sandwich and tea"
+          ]
+        },
+        {
+          "id": "cafe-takeaway",
+          "prompt_en": "Does the customer want takeaway?",
+          "prompt_ml": "ഉപഭോക്താവിന് ഭക്ഷണം കൊണ്ടുപോകണോ?",
+          "accepted_meanings": [
+            "no",
+            "no, eating there",
+            "for here"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Order one drink and one food item, then answer “For here or takeaway?” in your own words.",
+        "prompt_ml": "ഒരു പാനീയവും ഒരു ഭക്ഷണവും ഓർഡർ ചെയ്യുക. തുടർന്ന് “For here or takeaway?” എന്ന ചോദ്യത്തിന് സ്വന്തം വാക്കുകളിൽ മറുപടി നൽകുക.",
+        "sentence_frame": "I'd like a ___ and a ___. For here, please.",
+        "model_responses": [
+          "I'd like a coffee and a dosa, please.",
+          "For here, please."
+        ]
+      },
+      "alternatives": [
+        "Can I have a tea and a sandwich, please?",
+        "To eat here, please."
+      ],
+      "common_difficulty": "Explain that I'd like is a polite request here; it is different from the general preference “I like tea”."
+    },
+    {
+      "id": "appointment-call",
+      "title": "Calling to make an appointment",
+      "level": "beginner_stretch",
+      "progression": "retain_day_time_and_clarify",
+      "learning_objectives": [
+        "Identify a requested day and offered time",
+        "Ask for repetition when a detail is unclear"
+      ],
+      "turns": [
+        {
+          "speaker": "Receptionist",
+          "en": "Good morning. How can I help you?",
+          "ml": "സുപ്രഭാതം. എങ്ങനെ സഹായിക്കാം?"
+        },
+        {
+          "speaker": "Caller",
+          "en": "I'd like to make an appointment, please.",
+          "ml": "എനിക്ക് ഒരു അപ്പോയിന്റ്മെന്റ് എടുക്കണം, ദയവായി."
+        },
+        {
+          "speaker": "Receptionist",
+          "en": "What day would you prefer?",
+          "ml": "ഏത് ദിവസമാണ് നിങ്ങൾക്ക് സൗകര്യം?"
+        },
+        {
+          "speaker": "Caller",
+          "en": "Friday, if possible.",
+          "ml": "സാധിക്കുമെങ്കിൽ വെള്ളിയാഴ്ച."
+        },
+        {
+          "speaker": "Receptionist",
+          "en": "Is ten in the morning okay?",
+          "ml": "രാവിലെ പത്ത് മണി ശരിയാണോ?"
+        },
+        {
+          "speaker": "Caller",
+          "en": "Sorry, could you repeat that, please?",
+          "ml": "ക്ഷമിക്കണം, അത് ഒന്ന് ആവർത്തിക്കാമോ?"
+        },
+        {
+          "speaker": "Receptionist",
+          "en": "Ten in the morning.",
+          "ml": "രാവിലെ പത്ത് മണിക്ക്."
+        },
+        {
+          "speaker": "Caller",
+          "en": "Yes, that's fine. Thank you.",
+          "ml": "അതെ, അത് ശരിയാണ്. നന്ദി."
+        }
+      ],
+      "listen_for": [
+        "make an appointment",
+        "What day",
+        "if possible",
+        "Could you repeat that?"
+      ],
+      "comprehension": [
+        {
+          "id": "appointment-day",
+          "prompt_en": "Which day does the caller request?",
+          "prompt_ml": "വിളിക്കുന്നയാൾ ഏത് ദിവസമാണ് ആവശ്യപ്പെടുന്നത്?",
+          "accepted_meanings": [
+            "Friday"
+          ]
+        },
+        {
+          "id": "appointment-time",
+          "prompt_en": "What time is offered?",
+          "prompt_ml": "ഏത് സമയമാണ് നിർദ്ദേശിക്കുന്നത്?",
+          "accepted_meanings": [
+            "ten in the morning",
+            "10 am",
+            "10:00 am"
+          ]
+        }
+      ],
+      "speak_back": {
+        "prompt_en": "Request an appointment on a different day and ask the receptionist to repeat one detail.",
+        "prompt_ml": "മറ്റൊരു ദിവസത്തേക്ക് അപ്പോയിന്റ്മെന്റ് ചോദിക്കുക. ഒരു വിവരം വീണ്ടും പറയാൻ റിസപ്ഷനിസ്റ്റിനോട് ആവശ്യപ്പെടുക.",
+        "sentence_frame": "I'd like an appointment on ___. Could you repeat the ___, please?",
+        "model_responses": [
+          "I'd like an appointment on Monday.",
+          "Could you repeat the time, please?"
+        ]
+      },
+      "alternatives": [
+        "Could you say that again, please?",
+        "Would Friday be possible?"
+      ],
+      "common_difficulty": "Teach “Could you repeat that?” as a useful clarification request, not as a sign of failure."
+    }
+  ],
+  "editorial_note": "Authoring-only listening practice. No audio recordings are included. Verify Malayalam idiom, English naturalness, answer meaning variants, and TTS pronunciation before importing or publishing."
+}
