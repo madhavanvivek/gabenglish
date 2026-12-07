@@ -68,8 +68,17 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
    <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
-  <Text style={s.detail}>Listen first. The transcript stays hidden while you practise.</Text>
+  <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
+  {transcriptUnlocked?(
+   <View style={{gap:7,marginTop:6}}>
+    <Pressable accessibilityRole="button" accessibilityState={{disabled:transcriptLoading}} disabled={transcriptLoading} onPress={()=>void revealTranscript()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
+     <Text style={s.saveWordText}>{transcriptLoading?"Loading transcript…":transcript?"Transcript available":"Show listening transcript"}</Text>
+    </Pressable>
+    {transcript?<View style={[s.feedback,{marginTop:2}]}><Text style={s.historyHeading}>LISTENING TRANSCRIPT</Text><Text selectable style={s.blockBody}>{transcript}</Text></View>:null}
+    {transcriptError?<Text style={s.error}>{transcriptError}</Text>:null}
+   </View>
+  ):<Text style={s.detail}>Submit the listening question below to unlock transcript review.</Text>}
  </View>;
 }
 
