@@ -41,7 +41,10 @@ Record reviewer, date, script version and corrections. Any script correction mus
 - [ ] The confirmation control remains disabled until full-dialogue playback has successfully started; the learner confirmation is an attestation, not proof that playback reached the end.
 - [ ] Transcript reveal and listening comprehension checks remain locked until the learner confirms the first listen.
 - [ ] Comprehension checks unlock in the intended order, and the speaking transfer remains locked until every linked comprehension check is completed.
-- [ ] Leaving and reopening the lesson is tested explicitly: current first-listen confirmation is held only in screen state and is not yet restored after a screen remount or app restart. Record this as a known limitation; do not imply that the first-listen stage is durably saved.
+- [ ] Leaving and reopening the lesson is tested explicitly: first-listen confirmation is restored from learner-owned server progress for the exact published lesson version and listening-block ID.
+- [ ] Confirm a republished lesson version does not inherit first-listen completion from the previous version.
+- [ ] Confirm another learner cannot see or reuse this learner's listening progress.
+- [ ] The saved first-listen flag records the learner's confirmation after playback has started; it does not prove that the audio reached its final turn.
 - [ ] Existing correct exercise attempts are restored from the learner's saved attempt history and do not need to be repeated after reopening the lesson.
 - [ ] Learners can replay the full dialogue and individual turns.
 - [ ] Playback controls expose clear labels and accessible focus/selection states.
