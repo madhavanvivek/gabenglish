@@ -727,3 +727,24 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Obtain and verify fresh CI for exact PR #187 head `8f422e370ae2a31dc4bce43b7ba9bd913095f88d`; inspect/fix failures. Then continue the speaking-evidence vertical slice by verifying educator assignment revocation and review authorization against concurrent requests, with focused PostgreSQL regression coverage if a concrete gap is found. Keep the existing PR stack and do not merge/deploy.
+
+
+
+## Automation continuation — 2026-12-08: serialize educator review with assignment revocation
+
+### Implementation
+- Continued the existing PR #187 branch `feature/educator-speaking-attempt-review`; no duplicate PR was opened.
+- Found a race in the review authorization path: it checked for an active educator-to-learner assignment inside an `EXISTS` predicate, but did not lock that assignment row. A concurrent superadmin revocation could therefore race with the review transaction.
+- Changed educator review to first select and lock the matching active assignment row with `FOR SHARE OF ea`, then lock the speaking-attempt row with `FOR UPDATE OF a`. Revocation updates the same assignment row, so PostgreSQL serializes the operations. If revocation wins, the review sees no active assignment; if the review obtains the lock first, it completes before revocation can commit.
+- Added a route regression test asserting the assignment lock is acquired before the speaking-attempt lock.
+- Commits on PR #187: `00e85d03853d3017029aa8f6e6613c2cafad358f` (transactional assignment lock) and `9903ec78341f83df5769da6af18f11851a8f86d6` (regression test).
+- Current PR #187 exact head: `9903ec78341f83df5769da6af18f11851a8f86d6`; base remains PR #183 head `873bb2e6209a43c6c3d627c1b343c881d7399e01`. PR remains open and draft; it has not been merged.
+- Fresh workflow lookups for both `pull_request` and `push` returned no runs for this exact head. CI is therefore pending/unverified; the earlier successful run applies only to an earlier SHA. The route test was added but has not been executed in this environment.
+
+### Release blockers and approvals
+- Android physical-device/emulator acceptance remains outstanding.
+- Curriculum remains draft pending qualified English educator, fluent Kerala Malayalam editor and learning-design review.
+- Provider/voice selection, paid API usage, merge and production deployment remain explicit approval gates. None occurred in this iteration.
+
+### Single next implementation step
+- Obtain fresh CI for exact PR #187 head `9903ec78341f83df5769da6af18f11851a8f86d6`; verify the new route regression and full API/mobile jobs. Then add a real PostgreSQL concurrency regression for review-versus-revocation if the test infrastructure supports deterministic two-connection orchestration.
