@@ -390,6 +390,7 @@ export default function GabrooScreen(){
    if(!savedUri)throw new Error("The recording file was not created.");
    if(requestId!==transcriptionRequestId.current||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionRecording(false);
     return;
    }
    if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
