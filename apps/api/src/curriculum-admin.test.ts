@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {mapStageOneSeedItem} from "./stage-one-seed.js";
-import {isCurriculumLessonReadyForPublication,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
+import {canTransitionCurriculumReviewStatus,isCurriculumLessonReadyForPublication,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
@@ -16,6 +16,27 @@ const item={
  },
  editorial:{review_status:"pending" as const,reviewer_roles:["English educator"]},status:"draft" as const
 };
+
+describe("educator curriculum review transitions",()=>{
+ it("allows an unreviewed or in-review version to receive a review decision",()=>{
+  for(const current of ["not_reviewed","in_review"]){
+   for(const decision of ["in_review","approved","rejected"] as const){
+    expect(canTransitionCurriculumReviewStatus(current,decision)).toBe(true);
+   }
+  }
+ });
+ it("keeps final educator decisions immutable",()=>{
+  for(const current of ["approved","rejected"]){
+   for(const decision of ["in_review","approved","rejected"] as const){
+    expect(canTransitionCurriculumReviewStatus(current,decision)).toBe(false);
+   }
+  }
+ });
+ it("fails closed for unknown review states",()=>{
+  expect(canTransitionCurriculumReviewStatus("pending","approved")).toBe(false);
+  expect(canTransitionCurriculumReviewStatus("","in_review")).toBe(false);
+ });
+});
 
 describe("educator curriculum approval gate",()=>{
  it("allows approval only when learner content and all authored exercise answer keys are valid",()=>{
