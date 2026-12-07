@@ -22,10 +22,23 @@ describe("buildGabrooSessionProgress",()=>{
     ],"ml_to_en")).toBeNull();
   });
 
-  it("trims and bounds the displayed learner excerpt",()=>{
+  it("trims and visibly marks a truncated learner excerpt",()=>{
     const longMessage="  "+"a".repeat(240)+"  ";
     const result=buildGabrooSessionProgress([{role:"user",content:longMessage}],"ml_to_en");
     expect(result?.learnerTurnCount).toBe(1);
-    expect(result?.latestLearnerMessage).toBe("a".repeat(180));
+    expect(result?.latestLearnerMessage).toBe("a".repeat(179)+"…");
+    expect(Array.from(result?.latestLearnerMessage??"")).toHaveLength(180);
+  });
+
+  it("does not split a Unicode surrogate pair when truncating",()=>{
+    const message="a".repeat(178)+"😀"+"z".repeat(20);
+    const result=buildGabrooSessionProgress([{role:"user",content:message}],"ml_to_en");
+    expect(result?.latestLearnerMessage).toBe("a".repeat(178)+"😀…");
+    expect(Array.from(result?.latestLearnerMessage??"")).toHaveLength(180);
+  });
+
+  it("keeps shorter learner messages unchanged",()=>{
+    const message="I am learning English.";
+    expect(buildGabrooSessionProgress([{role:"user",content:message}],"ml_to_en")?.latestLearnerMessage).toBe(message);
   });
 });
