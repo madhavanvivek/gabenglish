@@ -19,6 +19,13 @@ describe("Gabroo message history merging",()=>{
   expect(appendUniqueGabrooMessages([],incoming)).toEqual([incoming[0]]);
  });
 
+
+ it("preserves the already displayed message when the server repeats its ID",()=>{
+  const displayed={id:"assistant-1",content:"The first saved reply."};
+  const replayed={id:"assistant-1",content:"A conflicting duplicate payload."};
+  expect(appendUniqueGabrooMessages([displayed],[replayed])).toEqual([displayed]);
+ });
+
  it("does not mutate either input array",()=>{
   const current=[{id:"user-1",content:"Hello"}];
   const incoming=[{id:"assistant-1",content:"Hi"}];
