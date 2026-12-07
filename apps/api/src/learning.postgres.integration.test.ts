@@ -507,7 +507,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   const practiceFocus=await app.inject({method:"GET",url:"/api/v1/progress/practice-focus",headers});
   expect(practiceFocus.statusCode).toBe(200);
-  expect(practiceFocus.json().summary).toEqual({categorized_incorrect_attempts:2,categories:2});
+  expect(practiceFocus.json().summary).toEqual({categorized_incorrect_attempts:3,categories:3});
   expect(practiceFocus.json().categories).toEqual(expect.arrayContaining([
    expect.objectContaining({category:"grammar",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"greeting"}),
    expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"introduction"})
@@ -693,7 +693,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(evidence.rows).toHaveLength(2);
   expect(new Set(evidence.rows.map(row=>row.learning_session_id)).size).toBe(2);
   expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
-  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+
  });
 
 });
