@@ -348,8 +348,8 @@ export default function GabrooScreen(){
  },[active?.id,discardTranscriptionAudio]);
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  const captureGeneration=++transcriptionCaptureGenerationRef.current;
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
+  const captureGeneration=++transcriptionCaptureGenerationRef.current;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
