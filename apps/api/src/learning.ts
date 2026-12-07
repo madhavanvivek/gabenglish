@@ -123,7 +123,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(existing.rows[0]){
    const prior=existing.rows[0];
    if(prior.activity_session_id!==body.activity_session_id||prior.lesson_id!==id||prior.lesson_version_id!==lesson.lesson_version_id||prior.response_text!==body.response.trim()){
-    return failure(reply,request.id,"409","SPEAKING_ATTEMPT_REQUEST_ID_REUSED","This speaking attempt request ID was already used for different content.");
+    return failure(reply,request.id,409,"SPEAKING_ATTEMPT_REQUEST_ID_REUSED","This speaking attempt request ID was already used for different content.");
    }
    return reply.code(200).send({lesson_id:id,attempt:{id:prior.id,submitted_at:prior.submitted_at},evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"});
   }
