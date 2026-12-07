@@ -4,6 +4,20 @@ export function stageOneModuleDescription(lessonCount:number):string{
  if(!Number.isSafeInteger(lessonCount)||lessonCount<1)throw new Error("Stage 1 module requires at least one lesson.");
  return `${lessonCount} beginner lessons for everyday communication`;
 }
+
+export function planStageOneLessonVersion(
+ existingVersions:Array<{version_number:number;content:unknown}>,
+ nextContent:unknown
+):{unchanged:boolean;versionNumber:number}{
+ const latest=existingVersions[0];
+ if(latest&&canonicalJson(latest.content)===canonicalJson(nextContent)){
+  return {unchanged:true,versionNumber:latest.version_number};
+ }
+ return {
+  unchanged:false,
+  versionNumber:Math.max(0,...existingVersions.map(version=>version.version_number))+1
+ };
+}
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
 
@@ -50,14 +64,21 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Pr
   if(parent.rows[0]?.module_id!==module.id)throw new Error("Lesson "+slug+" belongs to a different module; refusing to reparent it.");
   const content=mapStageOneSeedItem(item);
   if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+slug);
-  const insertedVersion=await client.query<{id:string}>(
-   "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,1,$2::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') ON CONFLICT(lesson_id,version_number) DO NOTHING RETURNING id",
-   [lesson.id,JSON.stringify(content)]
+  const existingVersions=await client.query<{id:string;version_number:number;content:unknown;status:string;educator_review_status:string}>(
+   "SELECT id,version_number,content,status,educator_review_status FROM lesson_versions WHERE lesson_id=$1 ORDER BY version_number DESC FOR UPDATE",
+   [lesson.id]
   );
-  if(!insertedVersion.rows[0]){
-   const existing=await client.query<{content:unknown;status:string;educator_review_status:string}>("SELECT content,status,educator_review_status FROM lesson_versions WHERE lesson_id=$1 AND version_number=1",[lesson.id]);
-   if(!existing.rows[0]||canonicalJson(existing.rows[0].content)!==canonicalJson(content))throw new Error("Immutable lesson version mismatch for "+slug+"; increment the source content version before importing changes.");
-   if(existing.rows[0].status!=="draft"||existing.rows[0].educator_review_status!=="not_reviewed")throw new Error("Existing version for "+slug+" has entered review/publication; refusing to alter it.");
+  const plan=planStageOneLessonVersion(existingVersions.rows,content);
+  if(!plan.unchanged){
+   const latest=existingVersions.rows[0];
+   if(latest?.status==="draft"){
+    await client.query("UPDATE lesson_versions SET status='retired' WHERE id=$1 AND status='draft'",[latest.id]);
+   }
+   const insertedVersion=await client.query<{id:string}>(
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,$2,$3::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') RETURNING id",
+    [lesson.id,plan.versionNumber,JSON.stringify(content)]
+   );
+   if(!insertedVersion.rows[0])throw new Error("Could not create the next immutable lesson version for "+slug);
   }
   imported++;
  }
