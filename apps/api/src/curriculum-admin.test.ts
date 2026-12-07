@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {mapStageOneSeedItem} from "./stage-one-seed.js";
-import {validateCurriculumVersionForApproval} from "./curriculum-admin.js";
+import {projectEducatorReviewQueueItem,validateCurriculumVersionForApproval} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
@@ -31,6 +31,21 @@ describe("educator curriculum approval gate",()=>{
   const exercise=content.blocks.find(block=>block.type==="exercise") as Record<string,unknown>;
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
+ });
+ it("includes actionable approval blockers in educator review queue items",()=>{
+  const content=mapStageOneSeedItem(item);
+  delete (content.authoring as Record<string,unknown>).speaking_completion_evidence;
+  const projected=projectEducatorReviewQueueItem({lesson_id:"lesson-1",content});
+  expect(projected).toMatchObject({
+   lesson_id:"lesson-1",
+   approval_readiness:{ok:false,reason:expect.stringContaining("speaking-completion evidence")}
+  });
+ });
+ it("marks complete educator review queue items as ready",()=>{
+  const content=mapStageOneSeedItem(item);
+  const projected=projectEducatorReviewQueueItem({lesson_id:"lesson-2",content});
+  expect(projected.approval_readiness).toEqual({ok:true});
+  expect(projected.content).toEqual(content);
  });
  it("rejects a lesson when speaking-completion evidence was lost during import",()=>{
   const content=mapStageOneSeedItem(item);
