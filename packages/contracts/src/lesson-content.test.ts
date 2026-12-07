@@ -57,4 +57,12 @@ describe("learner-safe lesson content",()=>{
   expect(JSON.stringify(projected)).not.toContain("correct_option_id");
  });
 
+ it("rejects orphaned listening exercise references and duplicate block IDs",()=>{
+  const exercise={type:"exercise",id:"question-1",instruction:"Choose.",prompt:"What did you hear?",response_type:"single_choice",listening_activity_id:"missing-audio",options:[{id:"a",label:"A"},{id:"b",label:"B"}]};
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[exercise]}).success).toBe(false);
+  const listening={type:"listening",id:"listen-1",title:"Listen",instruction:"Listen.",audio_url:"https://cdn.example.com/audio.mp3",transcript_policy:"hide_until_first_attempt"};
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[listening,{...listening,title:"Duplicate"}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[listening,{...exercise,listening_activity_id:"listen-1",response_type:"text",options:undefined}]}).success).toBe(false);
+ });
+
 });
