@@ -220,7 +220,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const restored=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
   expect(restored.statusCode).toBe(200);
   expect(restored.json().completed_block_ids).toEqual(["sample-dialogue"]);
-  const repeated=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",stage:"first_listen_completed"}});
+  const repeated=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",lesson_version_id:ids.version,stage:"first_listen_completed"}});
   expect(repeated.statusCode).toBe(200);
   const count=await pool.query<{count:number}>("SELECT COUNT(*)::int AS count FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
   expect(count.rows[0]?.count).toBe(1);
