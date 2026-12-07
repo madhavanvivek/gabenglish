@@ -685,7 +685,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
    payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript"}
   });
-  expect(foreignSession.statusCode).toBe(500);
+  expect(foreignSession.statusCode).toBe(409);
+  expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
  });
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
