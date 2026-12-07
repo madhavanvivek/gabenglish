@@ -522,6 +522,17 @@ describe("Gabroo teaching policy",()=>{
    expect(guidance).toContain("respect that choice");
   }
  });
+ it("recognises improved retry attempts without demanding identical wording",()=>{
+  for(const learningDirection of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:learningDirection==="ml_to_en"?"ml":"en",learningDirection,lessonContext:[{title:"Everyday conversations"}]});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("compare the new attempt only with the specific point you just coached");
+   expect(guidance).toContain("name the improvement precisely");
+   expect(guidance).toContain("do not demand identical wording");
+   expect(guidance).toContain("address only that issue");
+   expect(guidance).toContain("follow their lead instead of forcing the retry");
+  }
+ });
  it("binds focused coaching to the exact exercise block in the approved lesson excerpt",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-42"});
   const guidance=policy.responseGuidance.join(" ");
