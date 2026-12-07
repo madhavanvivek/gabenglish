@@ -656,7 +656,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version]);
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(jsonb_set(content,'{authoring}',$2::jsonb,true),'{blocks}',(content->'blocks') || $3::jsonb,true) WHERE id=$1",
-   [ids.version,{speaking_completion_evidence:["clear_introduction","relevant_detail"]},[{type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."}]]
+   [ids.version,JSON.stringify({speaking_completion_evidence:["clear_introduction","relevant_detail"]}),JSON.stringify([{type:"text",heading:"Speak with Gabroo",body:"Introduce yourself and share one relevant detail."}]) ]
   );
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const statusBefore=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
