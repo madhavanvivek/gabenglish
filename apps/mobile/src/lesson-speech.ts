@@ -26,6 +26,8 @@ export async function cancelLessonSpeech(adapter:Pick<LessonSpeechAdapter,"stop"
 
 /** Stop the previous phrase and let only the most recently requested clip start. */
 export async function playLessonSpeech(adapter:LessonSpeechAdapter,text:string,options:LessonSpeechOptions):Promise<boolean>{
+ const phrase=text.trim();
+ if(!phrase)return false;
  const request=++playbackSequence;
  try{
   await adapter.stop();
@@ -35,7 +37,7 @@ export async function playLessonSpeech(adapter:LessonSpeechAdapter,text:string,o
  }
  if(request!==playbackSequence)return false;
  try{
-  adapter.speak(text,options);
+  adapter.speak(phrase,options);
   return true;
  }catch{
   // A platform TTS failure should not become an unhandled promise rejection.
