@@ -15,6 +15,13 @@ describe("learner-safe lesson content",()=>{
   const examples=projectLearnerLessonContent(content)?.blocks.find(block=>block.type==="examples");
   expect(examples).toMatchObject({items:[{target:"My name is Anu.",alternatives:["I'm Anu."]}]});
  });
+ it("accepts bilingual listening blocks and strips authoring-only answer keys",()=>{
+  const content={schema_version:1,blocks:[{type:"listening",id:"shop-dialogue",title:"At a shop",instruction:"Listen first, then reveal the transcript.",turns:[{speaker:"Assistant",target:"Can I help you?",support:"ഞാൻ സഹായിക്കട്ടേ?"},{speaker:"Customer",target:"I need a notebook.",support:"എനിക്ക് ഒരു നോട്ട്‌ബുക്ക് വേണം."}],comprehension:[{id:"item",prompt:"What does the customer need?",accepted_meanings:["a notebook"]}],speaking_prompt:"Tell the assistant one thing you need.",speaking_sentence_frame:"I need a ___."}]};
+  const parsed=learnerLessonContentSchema.safeParse(content);
+  expect(parsed.success).toBe(true);
+  const projected=projectLearnerLessonContent(content);
+  expect(projected?.blocks[0]).toEqual({type:"listening",id:"shop-dialogue",title:"At a shop",instruction:"Listen first, then reveal the transcript.",turns:[{speaker:"Assistant",target:"Can I help you?",support:"ഞാൻ സഹായിക്കട്ടേ?"},{speaker:"Customer",target:"I need a notebook.",support:"എനിക്ക് ഒരു നോട്ട്‌ബുക്ക് വേണം."}],comprehension:[{id:"item",prompt:"What does the customer need?"}],speaking_prompt:"Tell the assistant one thing you need.",speaking_sentence_frame:"I need a ___."});
+ });
  it("rejects malformed or unsupported content blocks",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{type:"video",url:"https://example.com"}]}).success).toBe(false);
   expect(learnerLessonContentSchema.safeParse({schema_version:2,blocks:[{type:"text",body:"Hello"}]}).success).toBe(false);
