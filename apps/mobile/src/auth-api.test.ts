@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
+const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary,startLearningLessonSession,submitLearningLessonSpeakingAttempt}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -60,6 +60,28 @@ describe("Vocabulary review priority API",()=>{
   const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
   expect(url).toContain("/api/v1/vocabulary/review/priority?limit=12");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+ });
+});
+
+describe("Lesson speaking evidence API",()=>{
+ it("starts a lesson session and returns its session identity",async()=>{
+  const lessonId="323e4567-e89b-42d3-a456-426614174000";
+  const payload={session:{id:"423e4567-e89b-42d3-a456-426614174000",started_at:"2026-12-07T07:00:00.000Z"},lesson_id:lessonId,lesson_version_id:"523e4567-e89b-42d3-a456-426614174000",learning_direction:"ml_to_en",status:"active"};
+  vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(payload),{status:201,headers:{"content-type":"application/json"}}));
+  await expect(startLearningLessonSession(lessonId)).resolves.toEqual(payload);
+  const [url,init]=vi.mocked(fetch).mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/sessions");
+  expect(JSON.parse(String(init.body))).toEqual({});
+ });
+ it("submits a reviewed transcript with its stable idempotency key",async()=>{
+  const lessonId="323e4567-e89b-42d3-a456-426614174000";
+  const sessionId="423e4567-e89b-42d3-a456-426614174000";
+  const payload={lesson_id:lessonId,attempt:{id:"623e4567-e89b-42d3-a456-426614174000",submitted_at:"2026-12-07T07:00:00.000Z"},evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"};
+  vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(payload),{status:201,headers:{"content-type":"application/json"}}));
+  await expect(submitLearningLessonSpeakingAttempt(lessonId,sessionId,"My name is Sam.",requestId)).resolves.toEqual(payload);
+  const [url,init]=vi.mocked(fetch).mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/speaking-attempts");
+  expect(JSON.parse(String(init.body))).toEqual({response:"My name is Sam.",activity_session_id:sessionId,response_mode:"confirmed_transcript",client_attempt_id:requestId});
  });
 });
 
