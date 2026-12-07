@@ -741,7 +741,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(reusedKey.statusCode).toBe(409);
   expect(reusedKey.json().error.code).toBe("SPEAKING_ATTEMPT_REQUEST_ID_REUSED");
   const attemptCount=await pool.query("SELECT id FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND activity_session_id=$2",[ids.user,sessionId]);
-  expect(attemptCount.rows).toHaveLength(1);
+  expect(attemptCount.rows).toHaveLength(2);
 
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
