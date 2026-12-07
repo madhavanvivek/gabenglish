@@ -2,7 +2,7 @@ name: Gabenglish CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, "foundation/**"]
+    branches: [main, "foundation/**", "fix/**"]
   pull_request:
     branches: [main]
 jobs:
@@ -49,8 +49,7 @@ jobs:
           node-version: 22
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm --filter @gabenglish/mobile typecheck
-      - name: Mobile unit tests
-        run: pnpm --filter @gabenglish/mobile test
+      - run: pnpm --filter @gabenglish/mobile test
       - name: Export Android bundle (Expo production bundle smoke test)
         working-directory: apps/mobile
         run: pnpm exec expo export --platform android
