@@ -33,6 +33,13 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("do not mark an exercise complete");
   expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"exercise-1"}).responseGuidance.join(" ")).not.toContain("lesson-linked speaking conversation, not a lesson-completion action");
  });
+ it("requires a learner-first spoken attempt for lesson-linked role-play",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",lessonContext:[{title:"Shopping and prices"}]});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("wait for the learner’s own spoken attempt");
+  expect(guidance).toContain("verified voice-recognition receipt");
+  expect(guidance).toContain("Do not reveal a complete answer");
+ });
  it("keeps free-flow conversation natural and correction-light",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml"});
   expect(policy.correction).toBe("none");
