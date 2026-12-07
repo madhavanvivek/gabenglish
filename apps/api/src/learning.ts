@@ -421,6 +421,43 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   }finally{client.release();}
  });
 
+ app.get("/api/v1/learning/lessons/:id/listening/:activityId/transcript",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view the listening transcript.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view listening transcripts.");
+  const params=request.params as {id?:string;activityId?:string};
+  const id=params.id??"",activityId=params.activityId??"";
+  if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(activityId))return failure(reply,request.id,400,"INVALID_LISTENING_REFERENCE","This listening activity link is invalid.");
+  const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;content:unknown}>(
+   `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const lesson=result.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons before viewing this transcript.");
+  const raw=lesson.content as {blocks?:unknown};
+  const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
+  const activity=blocks.find((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="listening"&&(block as Record<string,unknown>).id===activityId);
+  if(!activity||typeof activity.transcript!=="string"||!activity.transcript.trim())return failure(reply,request.id,404,"LISTENING_TRANSCRIPT_NOT_FOUND","This listening transcript is not available.");
+  const exerciseIds=blocks.filter((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).listening_activity_id===activityId).map(block=>block.id).filter((value):value is string=>typeof value==="string");
+  if(exerciseIds.length===0)return failure(reply,request.id,404,"LISTENING_TRANSCRIPT_NOT_FOUND","This listening transcript is not available.");
+  const attempt=await pool.query<{exists:boolean}>(
+   `SELECT EXISTS(
+     SELECT 1 FROM learner_exercise_attempts
+     WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+       AND learning_direction=$4 AND exercise_id=ANY($5::text[])
+   ) AS exists`,
+   [learner.id,id,lesson.version_id,lesson.learning_direction,exerciseIds]
+  );
+  if(!attempt.rows[0]?.exists)return failure(reply,request.id,403,"LISTENING_TRANSCRIPT_LOCKED","Submit at least one listening comprehension answer before viewing the transcript.");
+  return {lesson_id:id,lesson_version_id:lesson.version_id,listening_activity_id:activityId,transcript:activity.transcript};
+ });
+
  app.post("/api/v1/learning/lessons/:id/exercises/:exerciseId/attempts",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to submit an exercise.");
