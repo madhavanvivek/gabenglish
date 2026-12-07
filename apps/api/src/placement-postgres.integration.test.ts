@@ -1205,7 +1205,7 @@ integration("PostgreSQL placement session integration",()=>{
    await client.query("SAVEPOINT changed_seed_version_guard");
    const changedSeed=stageOneSeedSchema.parse({
     ...seed,
-    items:seed.items.map((item,index)=>index===0?{...item,body:{...item.body,explanation_ml:item.body.explanation_ml+"\nتوضيح إضافي."}}:item)
+    items:seed.items.map((item,index)=>index===0?{...item,body:{...item.body,explanation_ml:item.body.explanation_ml+"\nകൂടുതൽ വിശദീകരണം."}}:item)
    });
    expect(await importStageOneSeed(client,changedSeed)).toBe(20);
    const revised=await client.query<{version_count:number;latest_version:number;latest_review_status:string;previous_status:string}>(
