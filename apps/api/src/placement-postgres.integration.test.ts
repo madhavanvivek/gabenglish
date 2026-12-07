@@ -1196,18 +1196,18 @@ integration("PostgreSQL placement session integration",()=>{
    const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
    const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
    await client.query("BEGIN");
-   expect(await importStageOneSeed(client,seed)).toBe(20);
-   expect(await importStageOneSeed(client,seed)).toBe(20);
+   expect(await importStageOneSeed(client,seed)).toBe(21);
+   expect(await importStageOneSeed(client,seed)).toBe(21);
    const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
-   expect(counts.rows[0]).toMatchObject({lessons:20,versions:20,exercises:60,drafts:20});
+   expect(counts.rows[0]).toMatchObject({lessons:21,versions:21,exercises:63,drafts:21});
    await client.query("SAVEPOINT changed_seed_version_guard");
    const changedSeed=stageOneSeedSchema.parse({
     ...seed,
     items:seed.items.map((item,index)=>index===0?{...item,body:{...item.body,explanation_ml:item.body.explanation_ml+"\nകൂടുതൽ വിശദീകരണം."}}:item)
    });
-   expect(await importStageOneSeed(client,changedSeed)).toBe(20);
+   expect(await importStageOneSeed(client,changedSeed)).toBe(21);
    const revised=await client.query<{version_count:number;latest_version:number;latest_review_status:string;previous_status:string}>(
     "SELECT COUNT(*)::int AS version_count,MAX(version_number)::int AS latest_version,MAX(educator_review_status) FILTER (WHERE version_number=2) AS latest_review_status,MAX(status) FILTER (WHERE version_number=1) AS previous_status FROM lesson_versions WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')"
    );
@@ -1215,7 +1215,7 @@ integration("PostgreSQL placement session integration",()=>{
    await client.query("ROLLBACK TO SAVEPOINT changed_seed_version_guard");
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
-   expect(await importStageOneSeed(client,seed)).toBe(20);
+   expect(await importStageOneSeed(client,seed)).toBe(21);
    const reviewed=await client.query<{version_count:number;review_status:string;version_status:string}>(
     "SELECT COUNT(*)::int AS version_count,MAX(v.educator_review_status) AS review_status,MAX(v.status) AS version_status FROM lessons l JOIN lesson_versions v ON v.lesson_id=l.id WHERE l.slug='ml-en-stage1-introductions'"
    );
@@ -1268,14 +1268,14 @@ integration("PostgreSQL placement session integration",()=>{
    expect(readinessDenied.statusCode).toBe(403);
    const readiness=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers});
    expect(readiness.statusCode).toBe(200);
-   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:20,approved_count:20,publishable:true}));
+   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:21,approved_count:21,publishable:true}));
    const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
    expect(published.statusCode).toBe(200);
-   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:20});
+   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:21});
    const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
     "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
    );
-   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:20,current_versions:20});
+   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:20,current_versions:21});
    const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
    expect(audit.rows).toHaveLength(1);
   }finally{
