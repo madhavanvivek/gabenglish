@@ -27,6 +27,43 @@ for (const file of files) {
     continue;
   }
 
+  if (file === "ml-en-stage1-listening-dialogues.json") {
+    const hasMalayalam = (value) => typeof value === "string" && /[\\u0D00-\\u0D7F]/u.test(value);
+    if (document.status !== "draft" || !Array.isArray(document.dialogues) || document.dialogues.length === 0) {
+      errors.push(`${file}: expected a draft document with a non-empty dialogues array`);
+      continue;
+    }
+    const ids = new Set();
+    for (const [index, dialogue] of document.dialogues.entries()) {
+      const label = `${file} dialogues[${index}]`;
+      for (const key of ["id", "title", "level", "progression"]) {
+        if (typeof dialogue?.[key] !== "string" || !dialogue[key].trim()) errors.push(`${label}: missing non-empty ${key}`);
+      }
+      if (ids.has(dialogue.id)) errors.push(`${label}: duplicate dialogue id ${dialogue.id}`);
+      ids.add(dialogue.id);
+      if (!Array.isArray(dialogue.learning_objectives) || dialogue.learning_objectives.length === 0) errors.push(`${label}: learning objectives are required`);
+      if (!Array.isArray(dialogue.turns) || dialogue.turns.length < 2) errors.push(`${label}: at least two turns are required`);
+      for (const [turnIndex, turn] of (dialogue.turns ?? []).entries()) {
+        const turnLabel = `${label} turns[${turnIndex}]`;
+        if (typeof turn?.speaker !== "string" || !turn.speaker.trim()) errors.push(`${turnLabel}: speaker is required`);
+        if (typeof turn?.en !== "string" || !/[A-Za-z]/u.test(turn.en)) errors.push(`${turnLabel}: English text is required`);
+        if (!hasMalayalam(turn?.ml)) errors.push(`${turnLabel}: Malayalam support is required`);
+      }
+      if (!Array.isArray(dialogue.comprehension) || dialogue.comprehension.length === 0) errors.push(`${label}: comprehension questions are required`);
+      for (const [qIndex, question] of (dialogue.comprehension ?? []).entries()) {
+        const qLabel = `${label} comprehension[${qIndex}]`;
+        if (typeof question?.prompt_en !== "string" || !question.prompt_en.trim()) errors.push(`${qLabel}: English prompt is required`);
+        if (!hasMalayalam(question?.prompt_ml)) errors.push(`${qLabel}: Malayalam prompt is required`);
+        if (!Array.isArray(question?.accepted_meanings) || question.accepted_meanings.length === 0) errors.push(`${qLabel}: accepted meanings are required`);
+      }
+      if (typeof dialogue.speak_back?.prompt_en !== "string" || !dialogue.speak_back.prompt_en.trim()) errors.push(`${label}: spoken response prompt is required`);
+      if (!hasMalayalam(dialogue.speak_back?.prompt_ml)) errors.push(`${label}: Malayalam spoken response prompt is required`);
+      if (typeof dialogue.speak_back?.sentence_frame !== "string" || !dialogue.speak_back.sentence_frame.trim()) errors.push(`${label}: spoken response sentence frame is required`);
+      if (!Array.isArray(dialogue.speak_back?.model_responses) || dialogue.speak_back.model_responses.length === 0) errors.push(`${label}: model response examples are required`);
+    }
+    continue;
+  }
+
   if (!Array.isArray(document.items)) {
     errors.push(`${file}: expected an items array`);
     continue;
