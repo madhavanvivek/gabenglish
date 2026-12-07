@@ -9,7 +9,7 @@ const filterSchema=z.object({
  limit:z.coerce.number().int().min(1).max(100).default(50),
  offset:z.coerce.number().int().min(0).max(100000).default(0)
 }).strict();
-const reviewSchema=z.object({
+export const speakingAttemptReviewSchema=z.object({
  decision:z.enum(["reviewed","revision_requested"]),
  feedback:z.string().trim().max(2000).optional()
 }).strict().superRefine((value,ctx)=>{
@@ -67,7 +67,7 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
   if(!admin.roles.includes("educator")&&!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"EDUCATOR_ROLE_REQUIRED","An educator reviewer role is required.");
   const attemptId=z.string().uuid().safeParse((request.params as {attemptId?:string}).attemptId);
   if(!attemptId.success)return fail(reply,request.id,404,"SPEAKING_ATTEMPT_NOT_FOUND","The speaking attempt was not found.");
-  const body=reviewSchema.safeParse(request.body);
+  const body=speakingAttemptReviewSchema.safeParse(request.body);
   if(!body.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Choose a review outcome and provide feedback when requesting a revision.");
   const client=await pool.connect();
   try{
