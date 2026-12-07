@@ -53,6 +53,7 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  // Never overwrite a previous blind packet or spend provider quota before
  // discovering that the destination already contains an earlier/partial run.
  const existingEntries=await readdir(outputDirectory);
+ if(existingEntries.includes(".gabroo-audition.lock"))throw new Error("Another audition run is already using this directory. Wait for it to finish or choose a fresh directory.");
  if(existingEntries.length>0)throw new Error("Audition output directory is not empty. Choose a fresh directory so earlier samples and reviewer mappings remain unchanged.");
  // Serialize concurrent runs targeting the same fresh directory. The lock is
  // created exclusively, before any provider request, and released on every exit.
