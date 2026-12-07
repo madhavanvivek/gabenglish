@@ -2,13 +2,13 @@ import {describe,expect,it} from "vitest";
 import {buildGabrooSessionProgress} from "./gabroo-session-progress";
 
 describe("buildGabrooSessionProgress",()=>{
-  it("counts learner messages and returns the latest learner attempt",()=>{
+  it("counts non-empty learner turns and returns the latest learner message",()=>{
     expect(buildGabrooSessionProgress([
       {role:"assistant",content:"Tell me about your day."},
       {role:"user",content:"I went to work."},
       {role:"assistant",content:"What did you do there?"},
       {role:"user",content:"I met my friend."}
-    ],"ml_to_en")).toEqual({learnerAttemptCount:2,latestLearnerMessage:"I met my friend.",targetLanguageLabel:"English practice"});
+    ],"ml_to_en")).toEqual({learnerTurnCount:2,latestLearnerMessage:"I met my friend.",targetLanguageLabel:"English practice"});
   });
 
   it("labels Malayalam as the target language in the reverse learning direction",()=>{
@@ -25,7 +25,7 @@ describe("buildGabrooSessionProgress",()=>{
   it("trims and bounds the displayed learner excerpt",()=>{
     const longMessage="  "+"a".repeat(240)+"  ";
     const result=buildGabrooSessionProgress([{role:"user",content:longMessage}],"ml_to_en");
-    expect(result?.learnerAttemptCount).toBe(1);
+    expect(result?.learnerTurnCount).toBe(1);
     expect(result?.latestLearnerMessage).toBe("a".repeat(180));
   });
 });
