@@ -474,6 +474,14 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(new Set(exerciseIds).size!==exerciseIds.length)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
   const exerciseIndex=exerciseIds.indexOf(exerciseId);
   if(exerciseIndex<0)return failure(reply,request.id,404,"EXERCISE_NOT_FOUND","This exercise is not part of the published lesson.");
+  const linkedListening=learnerContent.blocks.find((block):block is Extract<typeof block,{type:"listening"}>=>block.type==="listening"&&exerciseId.startsWith(block.id+"-"));
+  if(linkedListening){
+   const firstListen=await pool.query(
+    "SELECT 1 FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND listening_block_id=$4 AND first_listen_completed_at IS NOT NULL LIMIT 1",
+    [learner.id,id,lesson.version_id,linkedListening.id]
+   );
+   if(!firstListen.rows[0])return failure(reply,request.id,409,"LISTENING_FIRST_REQUIRED","Complete and save the first listen before answering this listening comprehension check.");
+  }
   const previousExerciseIds=exerciseIds.slice(0,exerciseIndex);
   if(previousExerciseIds.length>0){
    const completed=await pool.query<{completed:number}>(
