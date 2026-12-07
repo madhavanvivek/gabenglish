@@ -23,6 +23,35 @@ function fail(reply:any,requestId:string,status:number,code:string,message:strin
 export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
  const secret=config.AUTH_TOKEN_SECRET;
  const assignmentSchema=z.object({educator_account_id:z.string().uuid(),learner_user_id:z.string().uuid()}).strict();
+ const assignmentOptionsSchema=z.object({q:z.string().trim().max(100).optional()}).strict();
+ app.get("/api/v1/admin/educator/assignment-options",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can view educator assignment options.");
+  const parsed=assignmentOptionsSchema.safeParse(request.query);
+  if(!parsed.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Search text must be 100 characters or fewer.");
+  const search=parsed.data.q?.trim()??"";
+  const [educators,learners]=await Promise.all([
+   pool.query(
+    `SELECT a.id,a.email_normalized AS email
+     FROM admin_accounts a
+     JOIN admin_account_roles ar ON ar.admin_account_id=a.id
+     JOIN admin_roles r ON r.id=ar.admin_role_id AND r.code='educator'
+     WHERE a.status='active' AND ($1='' OR a.email_normalized ILIKE '%'||$1||'%')
+     ORDER BY a.email_normalized,a.id LIMIT 25`,
+    [search]
+   ),
+   pool.query(
+    `SELECT u.id,u.email_normalized AS email,p.display_name
+     FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id
+     WHERE u.status='active' AND u.deleted_at IS NULL
+       AND ($1='' OR u.email_normalized ILIKE '%'||$1||'%' OR p.display_name ILIKE '%'||$1||'%')
+     ORDER BY COALESCE(p.display_name,u.email_normalized),u.id LIMIT 25`,
+    [search]
+   )
+  ]);
+  return {educators:educators.rows,learners:learners.rows,search};
+ });
  app.get("/api/v1/admin/educator/assignments",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,secret);
   if(!admin)return fail(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
