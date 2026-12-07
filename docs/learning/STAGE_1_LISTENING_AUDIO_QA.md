@@ -41,3 +41,15 @@ Do not convert a multiple-choice guess into proof of speaking ability. Listening
 ## Release gate
 
 No asset in this pack is approved for production. A script can pass structural validation while still being linguistically or pedagogically wrong. Structural validation does not replace human review, recording QA, learner-flow implementation or release approval.
+
+
+## Learner app integration contract
+
+The learner lesson schema now supports a dedicated `listening` block with:
+- A stable activity ID, learner-facing title, and listening instruction
+- An HTTPS audio asset URL
+- The fixed `hide_until_first_attempt` transcript policy
+
+The Android-first lesson screen renders this block with play/pause controls and unloads the audio player when the activity is removed. The learner projection allowlists only the listening fields, so authoring-only transcript and answer-key fields are not sent to the learner.
+
+This is playback scaffolding, not a completed listening assessment. The five script assets above still have no recorded audio URL and are not imported into lessons. Before adding a listening activity to a published lesson, the team must record and approve the audio, attach the HTTPS asset, add the comprehension questions as server-graded exercises, and verify that the transcript remains unavailable until the first attempt. Do not use placeholder or example URLs in curriculum seed data.
