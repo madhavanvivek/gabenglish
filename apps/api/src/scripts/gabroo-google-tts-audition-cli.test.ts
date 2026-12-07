@@ -132,6 +132,30 @@ describe("Gabroo Google TTS audition pack",()=>{
   const entries=await readdir(directory);
   expect(entries.length).toBeGreaterThan(0);
  });
+ it("blocks a concurrent audition run before it can make provider requests",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  let releaseFirst!:()=>void;
+  let announceFirst!:()=>void;
+  const firstStarted=new Promise<void>(resolve=>{announceFirst=resolve;});
+  const firstGate=new Promise<void>(resolve=>{releaseFirst=resolve;});
+  const firstSynthesize=vi.fn(async()=>{announceFirst();await firstGate;return new Uint8Array([1,2,3]);});
+  const firstRun=createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:directory,
+   synthesize:firstSynthesize
+  });
+  await firstStarted;
+  const secondSynthesize=vi.fn(async()=>new Uint8Array([4,5,6]));
+  await expect(createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:directory,
+   synthesize:secondSynthesize
+  })).rejects.toThrow(/not empty.*fresh directory/i);
+  expect(secondSynthesize).not.toHaveBeenCalled();
+  releaseFirst();
+  await expect(firstRun).resolves.toMatchObject({variantCount:8,sampleCount:56});
+  await expect(readdir(directory)).resolves.not.toContain(".gabroo-audition.lock");
+ });
  it("does not generate an empty sample",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
   await expect(createGabrooGoogleTtsAuditionPack({
