@@ -476,7 +476,12 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    const lesson=current.rows[0];
    if(!lesson){await client.query("ROLLBACK");return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");}
    if(!await hasCompletedLessonPrerequisites(client,learner.id,lesson.course_id,lesson.direction,lesson.content)){await client.query("ROLLBACK");return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before saving progress.");}
-   if(percent===100){
+   const existingProgress=await client.query<{status:string}>(
+    "SELECT status FROM learner_lesson_progress WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND learning_direction=$4",
+    [learner.id,id,lesson.version_id,lesson.direction]
+   );
+   const alreadyCompleted=existingProgress.rows[0]?.status==="completed";
+   if(percent===100&&!alreadyCompleted){
     const safeContent=projectLearnerLessonContent(lesson.content);
     if(!safeContent){await client.query("ROLLBACK");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
     const requiredExerciseIds=[...new Set(safeContent.blocks
