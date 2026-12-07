@@ -487,7 +487,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"POST",url:lessonUrl+"/exercises/sample-dialogue-greeting-check/attempts",headers,payload:{response:"Hi"}
   });
   expect(listeningCheck.statusCode).toBe(200);
-  expect(listeningCheck.json().result).toMatchObject({correct:true,feedback_category:"meaning"});
+  expect(listeningCheck.json().result).toMatchObject({correct:true,feedback:"You understood the greeting."});
 
   const completion=await app.inject({
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
