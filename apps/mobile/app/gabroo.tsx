@@ -264,7 +264,28 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
+  try{
+   const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId,messageRequest.voiceReceiptId);
+   if(requestId!==conversationActionRequestId.current)return;
+   setMessages(current=>{
+    const known=new Set(current.map(message=>message.id));
+    return [...current,...result.messages.filter(message=>!known.has(message.id))];
+   });
+   updateConversationAfterReply(conversationId);
+   if(isLessonTransfer&&currentLessonId&&currentActivitySessionId&&messageRequest.voiceReceiptId){
+    try{
+     await submitLearningLessonSpeakingAttempt(currentLessonId,currentActivitySessionId,text,messageRequest.requestId,messageRequest.voiceReceiptId);
+     if(requestId!==conversationActionRequestId.current)return;
+     setSpeechNotice("Your reviewed speaking attempt is verified and saved to this lesson.");
+    }catch(captureError){
+     setError(captureError instanceof Error?"Gabroo received your message, but its lesson speaking record still needs saving: "+captureError.message:"Gabroo received your message, but its lesson speaking record still needs saving. Tap Send again to retry safely.");
+     return;
+    }
+   }
+   if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}
+   setDraft("");
+   if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
+  }
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
