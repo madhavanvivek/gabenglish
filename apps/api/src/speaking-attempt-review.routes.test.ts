@@ -31,7 +31,16 @@ function poolWithAdminRoles(roles:string[]){
    course_code:"stage-1",course_title:"English foundations",version_number:1
   }]};
   return {rows:[]};
- }} as any;
+ },connect:async()=>({
+  query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("SELECT ea.id FROM educator_learner_assignments"))return {rows:[{id:"00000000-0000-4000-8000-000000000501"}]};
+   if(sql.includes("SELECT a.id,a.review_status FROM learner_lesson_speaking_attempts"))return {rows:[{id:"00000000-0000-4000-8000-000000000201",review_status:"pending"}]};
+   if(sql.includes("UPDATE learner_lesson_speaking_attempts SET review_status"))return {rows:[{id:"00000000-0000-4000-8000-000000000201",review_status:"reviewed"}]};
+   return {rows:[]};
+  },
+  release:()=>{}
+ })} as any;
  return {pool,queries};
 }
 describe("educator speaking-attempt review access",()=>{
@@ -73,6 +82,22 @@ describe("educator speaking-attempt review access",()=>{
   await app.close();
  });
 
+ it("locks the active educator assignment before locking and reviewing an attempt",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const fake=poolWithAdminRoles(["educator"]);
+  const app=await buildApp(config,async()=>true,fake.pool);
+  const response=await app.inject({
+   method:"POST",url:"/api/v1/admin/educator/speaking-attempts/00000000-0000-4000-8000-000000000201/review",
+   headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)},
+   payload:{decision:"reviewed"}
+  });
+  expect(response.statusCode).toBe(200);
+  const assignmentLock=fake.queries.findIndex(sql=>sql.includes("SELECT ea.id FROM educator_learner_assignments")&&sql.includes("FOR SHARE OF ea"));
+  const attemptLock=fake.queries.findIndex(sql=>sql.includes("SELECT a.id,a.review_status FROM learner_lesson_speaking_attempts")&&sql.includes("FOR UPDATE OF a"));
+  expect(assignmentLock).toBeGreaterThan(-1);
+  expect(attemptLock).toBeGreaterThan(assignmentLock);
+  await app.close();
+ });
  it("returns learner transcripts only to an authenticated educator reviewer",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]).pool);
