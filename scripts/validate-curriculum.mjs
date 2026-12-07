@@ -164,6 +164,21 @@ for (const file of files) {
       if (typeof lesson.body?.speaking_sentence_frame !== "string" || !lesson.body.speaking_sentence_frame.trim()) {
         errors.push(label + ": Stage 1 requires a speaking sentence frame");
       }
+      const speakingEvidence = lesson.body?.speaking_completion_evidence;
+      if (!Array.isArray(speakingEvidence) || speakingEvidence.length < 1 || speakingEvidence.length > 8) {
+        errors.push(label + ": Stage 1 requires 1–8 speaking completion evidence tags");
+      } else {
+        const evidenceSet = new Set();
+        for (const [evidenceIndex, tag] of speakingEvidence.entries()) {
+          const evidenceLabel = label + " speaking_completion_evidence[" + evidenceIndex + "]";
+          if (typeof tag !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(tag)) {
+            errors.push(evidenceLabel + ": evidence tags must be lowercase machine-readable identifiers");
+          } else if (evidenceSet.has(tag)) {
+            errors.push(evidenceLabel + ": duplicate speaking completion evidence tag " + tag);
+          }
+          evidenceSet.add(tag);
+        }
+      }
       if (typeof lesson.body?.quick_check?.prompt !== "string" || !lesson.body.quick_check.prompt.trim()
         || typeof lesson.body?.quick_check?.reference_answer !== "string" || !lesson.body.quick_check.reference_answer.trim()) {
         errors.push(label + ": Stage 1 requires a quick-check prompt and authoring reference answer");
