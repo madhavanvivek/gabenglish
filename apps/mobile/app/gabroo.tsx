@@ -273,7 +273,11 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId,messageRequest.voiceReceiptId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>appendUniqueGabrooMessages(current,result.messages));updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
-   if(reason instanceof AuthApiError&&reason.status===410&&messageRequest.voiceReceiptId){
+   if(reason instanceof AuthApiError&&reason.status===428){
+    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
+    setDraft(messageRequest.text);
+    setError("This lesson requires a spoken attempt. Your text is preserved; use the microphone to record and review your answer before sending.");
+   }else if(reason instanceof AuthApiError&&reason.status===410&&messageRequest.voiceReceiptId){
     if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
     setDraft(messageRequest.text);
     setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
