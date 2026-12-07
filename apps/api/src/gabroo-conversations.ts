@@ -6,6 +6,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
+import {requiresVerifiedSpeakingAttempt} from "./gabroo-speaking-gate.js";
 import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
@@ -139,6 +140,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    snapshot=found.rows[0];
    if(!snapshot){await client.query("ROLLBACK");return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");}
    if(snapshot.status!=="open"){await client.query("ROLLBACK");return error(reply,request.id,409,"CONVERSATION_CLOSED","This conversation is closed.");}
+   if(requiresVerifiedSpeakingAttempt({mode:snapshot.mode,currentLessonId:snapshot.current_lesson_id,currentExerciseId:snapshot.current_exercise_id})&&!parsedBody.data.voice_receipt_id){await client.query("ROLLBACK");return error(reply,request.id,428,"SPEAKING_ATTEMPT_REQUIRED","For lesson role-play, record and review your spoken answer before Gabroo responds.");}
    const reservation=await client.query<{request_hash:string;state:"processing"|"completed";response:{messages:unknown[]}|null;lease_expires_at:Date}>(
     "SELECT request_hash,state,response,lease_expires_at FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE",[snapshot.id,parsedBody.data.request_id]);
    if(reservation.rows[0]){
