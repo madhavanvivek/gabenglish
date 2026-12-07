@@ -18,7 +18,7 @@ function poolWithAdminRoles(roles:string[]){
  const pool={query:async(sql:string)=>{
   queries.push(sql);
   if(sql.includes("UPDATE admin_sessions"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000101"}]};
-  if(sql.includes("SELECT a.id,a.email_normalized"))return {rows:[{id:"00000000-0000-4000-8000-000000000101",email_normalized:"educator@example.test",roles}]};
+  if(sql.includes("array_agg(r.code)")&&sql.includes("GROUP BY a.id,a.email_normalized"))return {rows:[{id:"00000000-0000-4000-8000-000000000101",email_normalized:"educator@example.test",roles}]};
   if(sql.includes("SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts"))return {rows:[{count:"1"}]};
   if(sql.includes("FROM learner_lesson_speaking_attempts a"))return {rows:[{
    attempt_id:"00000000-0000-4000-8000-000000000201",
