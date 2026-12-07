@@ -188,7 +188,7 @@ export default function LessonScreen(){
     {speakingStatusLoading?<Text style={s.detail}>Checking speaking practice…</Text>:null}{speakingStatus?.required?<View style={{marginTop:8,padding:12,borderRadius:12,backgroundColor:colors.surfaceSoft,gap:6}}>
      <Text style={s.blockHeading}>Speaking practice</Text>
      <Text style={s.detail}>{!speakingStatus.satisfied?"Complete the speaking practice with Gabroo and save your reviewed transcript before completing this lesson.":speakingStatus.review_status==="reviewed"?"Your educator has reviewed this speaking attempt.":speakingStatus.review_status==="revision_requested"?"Your educator has requested another speaking attempt. Read the feedback, then practise with Gabroo again.":"Your speaking attempt is saved and waiting for educator review."}</Text>
-     {speakingStatus.review_feedback?<><Text style={{fontSize:10,fontWeight:"900",letterSpacing:0.8,color:colors.textMuted}}>EDUCATOR FEEDBACK</Text><Text style={s.blockBody}>{speakingStatus.review_feedback}</Text></>:null}
+     {speakingStatus.review_feedback?<><Text style={{fontSize:10,fontWeight:"900",letterSpacing:0.8,color:colors.textMuted}}>EDUCATOR FEEDBACK</Text><Text style={s.blockBody}>{speakingStatus.review_feedback}</Text></>:null}{speakingStatus.review_status==="revision_requested"?<Link href={{pathname:"/gabroo",params:{lessonId:data.lesson.id}}} style={s.saveWordText}>Try another speaking attempt with Gabroo →</Link>:null}
      {speakingStatus.reviewed_at?<Text style={s.detail}>Reviewed {new Date(speakingStatus.reviewed_at).toLocaleDateString()}</Text>:null}
      <Text style={s.detail}>{speakingStatus.attempt_count} saved attempt{speakingStatus.attempt_count===1?"":"s"}</Text>
     </View>:null}
