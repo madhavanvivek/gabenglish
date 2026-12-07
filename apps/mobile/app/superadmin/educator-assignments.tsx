@@ -102,7 +102,7 @@ export default function EducatorAssignmentManagementScreen(){
     </>:null}
     <Pressable accessibilityRole="button" disabled={busy||!educatorId||!learnerId} onPress={()=>void assign()} style={[s.primary,(busy||!educatorId||!learnerId)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.primaryText}>Grant review access</Text>}</Pressable>
    </View>
-   <View style={s.row}><Text style={s.heading}>Active assignments</Text><Text style={s.muted}>{assignments.length} shown</Text></View>
+   <View style={s.row}><Text style={s.heading}>Active assignments</Text><Text style={s.muted}>{assignments.length} shown</Text></View><Text style={s.muted}>Showing up to the latest 100 active assignments.</Text>
    {loading?<View style={s.center}><ActivityIndicator color={colors.primary}/><Text style={s.muted}>Loading assignments…</Text></View>:assignments.length===0?<View style={s.card}><Text style={s.muted}>No active educator-to-learner assignments yet.</Text></View>:assignments.map(item=><View key={item.id} style={s.card}>
     <Text style={s.optionText}>{item.learner_display_name||"Learner"}</Text>
     <Text style={s.muted}>{item.educator_email}</Text>
