@@ -482,6 +482,19 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     const requiredExerciseIds=[...new Set(safeContent.blocks
      .filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise")
      .map(block=>block.id))];
+    if(requiredExerciseIds.length>0){
+     const completed=await client.query<{completed:number}>(
+      `SELECT COUNT(DISTINCT exercise_id)::int AS completed
+       FROM learner_exercise_attempts
+       WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+        AND learning_direction=$4 AND exercise_id=ANY($5::text[]) AND is_correct=true`,
+      [learner.id,id,lesson.version_id,lesson.direction,requiredExerciseIds]
+     );
+     if((completed.rows[0]?.completed??0)<requiredExerciseIds.length){
+      await client.query("ROLLBACK");
+      return failure(reply,request.id,409,"LESSON_EXERCISES_INCOMPLETE","Complete each lesson exercise correctly before marking this lesson complete.");
+     }
+    }
     const speakingConfig=lessonSpeakingEvidenceConfiguration(lesson.content);
     if(speakingConfig.required){
      if(!speakingConfig.configured){
@@ -495,19 +508,6 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      if((speakingAttempts.rows[0]?.captured??0)<1){
       await client.query("ROLLBACK");
       return failure(reply,request.id,409,"LESSON_SPEAKING_ATTEMPT_REQUIRED","Complete a verified speaking practice with Gabroo before marking this lesson complete.");
-     }
-    }
-    if(requiredExerciseIds.length>0){
-     const completed=await client.query<{completed:number}>(
-      `SELECT COUNT(DISTINCT exercise_id)::int AS completed
-       FROM learner_exercise_attempts
-       WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
-        AND learning_direction=$4 AND exercise_id=ANY($5::text[]) AND is_correct=true`,
-      [learner.id,id,lesson.version_id,lesson.direction,requiredExerciseIds]
-     );
-     if((completed.rows[0]?.completed??0)<requiredExerciseIds.length){
-      await client.query("ROLLBACK");
-      return failure(reply,request.id,409,"LESSON_EXERCISES_INCOMPLETE","Complete each lesson exercise correctly before marking this lesson complete.");
      }
     }
    }
