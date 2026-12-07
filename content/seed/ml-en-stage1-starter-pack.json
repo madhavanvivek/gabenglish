@@ -1089,7 +1089,10 @@
             "answers": [
               "Do you have a smaller size?"
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "Do you have a smaller size?",
+              "Do you have this in a smaller size?"
+            ],
             "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Do you have ...? ഉപയോഗിക്കുക.",
             "feedback": "Do you have a smaller size?",
             "stage_one_domain": "grammar_and_patterns"
@@ -1221,7 +1224,10 @@
             "answers": [
               "Where is the bus station?"
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "Where is the bus station?",
+              "Could you tell me where the bus station is?"
+            ],
             "hint": "സ്ഥലം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കുക.",
             "feedback": "Where is the bus station?",
             "stage_one_domain": "functional_vocabulary"
@@ -1244,7 +1250,10 @@
             "answers": [
               "Turn left at the next street."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "Turn left at the next street.",
+              "Take a left at the next street."
+            ],
             "hint": "ഇടത്തോട്ട് തിരിയുക എന്നതിന് Turn left ഉപയോഗിക്കുക.",
             "feedback": "Turn left at the next street.",
             "stage_one_domain": "sentence_construction"
@@ -1376,7 +1385,10 @@
             "answers": [
               "There are four people in my family."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "There are four people in my family.",
+              "My family has four members."
+            ],
             "hint": "എണ്ണം പറയാൻ There are ... ഉപയോഗിക്കുക.",
             "feedback": "There are four people in my family.",
             "stage_one_domain": "sentence_construction"
@@ -1386,7 +1398,10 @@
             "answers": [
               "This is my sister."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "This is my sister.",
+              "She is my sister."
+            ],
             "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
             "feedback": "This is my sister.",
             "stage_one_domain": "functional_vocabulary"
@@ -1396,7 +1411,10 @@
             "answers": [
               "My father works in a bank."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "My father works in a bank.",
+              "My dad works at a bank."
+            ],
             "hint": "He അല്ലെങ്കിൽ My father ഉപയോഗിക്കുമ്പോൾ പതിവ് ജോലിക്ക് works ശ്രദ്ധിക്കുക.",
             "feedback": "My father works in a bank.",
             "stage_one_domain": "grammar_and_patterns"
@@ -1539,7 +1557,10 @@
             "answers": [
               "I went to the market."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "I went to the market.",
+              "I went to the local market."
+            ],
             "hint": "go എന്ന ക്രിയയുടെ past form went ആണ്.",
             "feedback": "I went to the market.",
             "stage_one_domain": "sentence_construction"
@@ -1549,7 +1570,10 @@
             "answers": [
               "I cooked dinner at home."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "I cooked dinner at home.",
+              "I made dinner at home."
+            ],
             "hint": "cook എന്ന ക്രിയയുടെ past form cooked ആണ്.",
             "feedback": "I cooked dinner at home.",
             "stage_one_domain": "grammar_and_patterns"
