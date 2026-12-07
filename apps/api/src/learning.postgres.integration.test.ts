@@ -102,7 +102,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    blocks:[
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",stage_one_domain:"functional_vocabulary",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
-    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"}
+    {type:"exercise",id:"introduction",instruction:"Introduce yourself",prompt:"Say that your name is Sam",response_type:"text",stage_one_domain:"sentence_construction",accepted_answers:["I am Sam","I'm Sam"],correct_feedback:"Nice introduction.",incorrect_feedback:"Try the phrase again.",incorrect_feedback_category:"vocabulary"},
+    {type:"listening",id:"sample-dialogue",title:"A short greeting",instruction:"Listen to the greeting.",turns:[{speaker:"A",target:"Hello.",support:"ഹലോ."},{speaker:"B",target:"Hi.",support:"ഹായ്."}],comprehension:[],speaking_prompt:"Greet someone new.",speaking_sentence_frame:"Hello, my name is Sam."}
    ]
   };
   await pool.query(
@@ -205,6 +206,24 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const restoredDetail=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson,headers});
   expect(restoredDetail.statusCode).toBe(200);
   expect(restoredDetail.json().lesson.id).toBe(ids.lesson);
+ });
+ it("persists first-listen completion for the current published listening block",async()=>{
+  const initial=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
+  expect(initial.statusCode).toBe(200);
+  expect(initial.json().completed_block_ids).toEqual([]);
+  const unknown=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"not-a-real-block",stage:"first_listen_completed"}});
+  expect(unknown.statusCode).toBe(404);
+  expect(unknown.json().error.code).toBe("LISTENING_BLOCK_NOT_FOUND");
+  const saved=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",stage:"first_listen_completed"}});
+  expect(saved.statusCode).toBe(200);
+  expect(saved.json()).toMatchObject({lesson_id:ids.lesson,listening_block_id:"sample-dialogue",stage:"first_listen_completed"});
+  const restored=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers});
+  expect(restored.statusCode).toBe(200);
+  expect(restored.json().completed_block_ids).toEqual(["sample-dialogue"]);
+  const repeated=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+ids.lesson+"/listening-progress",headers,payload:{listening_block_id:"sample-dialogue",stage:"first_listen_completed"}});
+  expect(repeated.statusCode).toBe(200);
+  const count=await pool.query<{count:number}>("SELECT COUNT(*)::int AS count FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2",[ids.user,ids.lesson]);
+  expect(count.rows[0]?.count).toBe(1);
  });
  it("sends only approved learner-safe lesson projections to Gabroo and isolates lesson titles from instructions",async()=>{
   // Keep the ordinary lesson out of this focused provider-boundary fixture.
