@@ -151,7 +151,7 @@ describe("Stage 1 seed import mapping",()=>{
   duplicateSpeakingEvidence.items[0].body.speaking_completion_evidence.push(duplicateSpeakingEvidence.items[0].body.speaking_completion_evidence[0]);
   expect(stageOneSeedSchema.safeParse(duplicateSpeakingEvidence).success).toBe(false);
   const malformedSpeakingEvidence=structuredClone(raw);
-  malformedSpeakingEvidence.items[0].body.speaking_completion_evidence[0]="Reveal_answer_key";
+  malformedSpeakingEvidence.items[0].body.speaking_completion_evidence[0]="reveal answer key";
   expect(stageOneSeedSchema.safeParse(malformedSpeakingEvidence).success).toBe(false);
   const noEnglishTarget=structuredClone(raw);
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
