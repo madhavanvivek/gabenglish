@@ -64,7 +64,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(cafeLesson?.body.vocabulary).toHaveLength(4);
   expect(learnerLessonContentSchema.safeParse(mapStageOneSeedItem(cafeLesson!)).success).toBe(true);
 
-  expect(seed.items.filter(item=>item.body.listening_activity).map(item=>item.body.listening_activity?.id).sort()).toEqual(["appointment-call","asking-directions","cafe-order","shop-notebook"]);
+  expect(seed.items.filter(item=>item.body.listening_activity).map(item=>item.body.listening_activity?.id).sort()).toEqual(["appointment-call","asking-directions","bus-to-town","cafe-order","family-introduction","morning-routine","shop-notebook","work-and-study-intro"]);
   for(const item of seed.items.filter(item=>item.body.listening_activity)){
    const mapped=mapStageOneSeedItem(item);
    const listening=mapped.blocks.find(block=>block.type==="listening");
