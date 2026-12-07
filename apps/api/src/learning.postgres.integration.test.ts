@@ -700,4 +700,30 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(unlockedProgress.statusCode).toBe(200);
  });
 
+ it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
+  const content={
+   schema_version:1,
+   blocks:[
+    {type:"listening",id:"listen-gate",title:"At the station",instruction:"Listen and answer.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt",transcript:"Passenger: Which platform? Staff: Platform three."},
+    {type:"exercise",id:"listen-platform",listening_activity_id:"listen-gate",instruction:"Choose the platform.",prompt:"Which platform does the train leave from?",response_type:"single_choice",options:[{id:"a",label:"Platform two"},{id:"b",label:"Platform three"}],correct_option_id:"b",correct_feedback:"Correct.",incorrect_feedback:"Listen again."}
+   ]
+  };
+  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[ids.version2,content]);
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version2]);
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const transcriptUrl=lessonUrl+"/listening/listen-gate/transcript";
+  const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(lesson.statusCode).toBe(200);
+  expect(JSON.stringify(lesson.json().lesson.content)).not.toContain("Passenger: Which platform?");
+  const locked=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(locked.statusCode).toBe(403);
+  expect(locked.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+  const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"b"}});
+  expect(submitted.statusCode).toBe(200);
+  expect(submitted.json().result.correct).toBe(true);
+  const unlocked=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(unlocked.statusCode).toBe(200);
+  expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
+ });
+
 });
