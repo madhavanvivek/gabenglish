@@ -9,16 +9,23 @@ CREATE TABLE learner_lesson_speaking_attempts (
   lesson_version_id uuid NOT NULL,
   learning_direction text NOT NULL CHECK (learning_direction IN ('ml_to_en','en_to_ml')),
   client_attempt_id uuid NOT NULL,
+  voice_receipt_id uuid,
+  voice_receipt_verified_at timestamptz NOT NULL DEFAULT now(),
   response_text text NOT NULL CHECK (length(btrim(response_text)) BETWEEN 1 AND 2000),
   response_mode text NOT NULL CHECK (response_mode='confirmed_transcript'),
   evidence_tags text[] NOT NULL CHECK (cardinality(evidence_tags) BETWEEN 1 AND 8),
   submitted_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (lesson_id,lesson_version_id)
-    REFERENCES lesson_versions(lesson_id,id) ON DELETE RESTRICT
+    REFERENCES lesson_versions(lesson_id,id) ON DELETE RESTRICT,
+  FOREIGN KEY (voice_receipt_id)
+    REFERENCES gabroo_voice_recognition_receipts(id) ON DELETE SET NULL
 );
 
 CREATE UNIQUE INDEX learner_lesson_speaking_attempts_client_attempt_uidx
   ON learner_lesson_speaking_attempts(user_id,client_attempt_id);
+
+CREATE UNIQUE INDEX learner_lesson_speaking_attempts_voice_receipt_uidx
+  ON learner_lesson_speaking_attempts(voice_receipt_id);
 
 CREATE INDEX learner_lesson_speaking_attempts_learner_lesson_idx
   ON learner_lesson_speaking_attempts(user_id,lesson_id,lesson_version_id,submitted_at DESC);
@@ -34,6 +41,9 @@ DECLARE
   session_status text;
   session_direction text;
 BEGIN
+  IF TG_OP='INSERT' AND NEW.voice_receipt_id IS NULL THEN
+    RAISE EXCEPTION 'A verified Gabroo voice receipt is required for speaking evidence';
+  END IF;
   SELECT s.user_id,s.course_id,s.lesson_id,s.lesson_version_id,s.activity_type,s.status,c.learning_direction
     INTO session_owner,session_course,session_lesson,session_version,session_activity,session_status,session_direction
     FROM speaking_sessions s
