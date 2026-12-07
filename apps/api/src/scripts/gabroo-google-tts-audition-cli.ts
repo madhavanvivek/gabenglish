@@ -1,5 +1,5 @@
 import {createHash,randomInt} from "node:crypto";
-import {chmod,mkdir,writeFile} from "node:fs/promises";
+import {chmod,lstat,mkdir,readdir,unlink,writeFile} from "node:fs/promises";
 import {dirname,isAbsolute,relative,resolve,sep} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {createGoogleCloudTtsProvider} from "../google-cloud-tts-provider.js";
@@ -47,7 +47,19 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
  if(!options.apiKey.trim())throw new Error("A server-side Google Cloud TTS API key is required.");
  const outputDirectory=resolve(options.outputDirectory);
  await mkdir(outputDirectory,{recursive:true,mode:0o700});
+ const outputDirectoryInfo=await lstat(outputDirectory);
+ if(outputDirectoryInfo.isSymbolicLink()||!outputDirectoryInfo.isDirectory())throw new Error("Audition output path must be a real directory, not a symbolic link or file.");
  await chmod(outputDirectory,0o700);
+ // Never overwrite a previous blind packet or spend provider quota before
+ // discovering that the destination already contains an earlier/partial run.
+ const existingEntries=await readdir(outputDirectory);
+ if(existingEntries.includes(".gabroo-audition.lock"))throw new Error("Another audition run is already using this directory. Wait for it to finish or choose a fresh directory.");
+ if(existingEntries.length>0)throw new Error("Audition output directory is not empty. Choose a fresh directory so earlier samples and reviewer mappings remain unchanged.");
+ // Serialize concurrent runs targeting the same fresh directory. The lock is
+ // created exclusively, before any provider request, and released on every exit.
+ const lockPath=resolve(outputDirectory,".gabroo-audition.lock");
+ await writeFile(lockPath,String(process.pid)+"\n",{mode:0o600,flag:"wx"});
+ try{
  const synthesize=options.synthesize??(async(voice,text,inputMode)=>{
   const provider=createGoogleCloudTtsProvider({
    GABROO_GOOGLE_TTS_API_KEY:options.apiKey,
@@ -79,34 +91,39 @@ export async function createGabrooGoogleTtsAuditionPack(options:{
   blindIndex+=1;
   const blindCode="SAMPLE-"+String(blindIndex).padStart(2,"0");
   const candidateDirectory=resolve(outputDirectory,blindCode);
-  await mkdir(candidateDirectory,{recursive:true,mode:0o700});
+  await mkdir(candidateDirectory,{mode:0o700});
   await chmod(candidateDirectory,0o700);
   const samples:{sample_id:string;label:string;file:string}[]=[];
   for(const segment of SEGMENTS){
    const audio=await synthesize(candidate.voice,segment.text,inputMode);
    if(audio.byteLength===0)throw new Error("Provider returned empty audio for "+blindCode+"/"+segment.id+".");
    const filename=segment.id+".mp3";
-   await writeFile(resolve(candidateDirectory,filename),audio,{mode:0o600});
+   await writeFile(resolve(candidateDirectory,filename),audio,{mode:0o600,flag:"wx"});
    samples.push({sample_id:segment.id,label:segment.label,file:blindCode+"/"+filename});
    sampleCount+=1;
   }
   reviewerManifest.variants.push({blind_code:blindCode,samples});
   privateMapping.push({blind_code:blindCode,provider:"Google Cloud Text-to-Speech",voice_id:candidate.voice,model_family:candidate.family,input_mode:inputMode});
   }
- await writeFile(resolve(outputDirectory,"reviewer-manifest.json"),JSON.stringify(reviewerManifest,null,2)+"\n",{mode:0o600});
+ // Publish the private mapping first. The reviewer manifest is the public
+ // completion marker and must never advertise a packet without its mapping.
  await writeFile(resolve(outputDirectory,"mapping.private.json"),JSON.stringify({
   warning:"RESTRICTED: do not share this file with blind reviewers.",
   generated_at:reviewerManifest.generated_at,
   variants:privateMapping
- },null,2)+"\n",{mode:0o600});
+ },null,2)+"\n",{mode:0o600,flag:"wx"});
+ await writeFile(resolve(outputDirectory,"reviewer-manifest.json"),JSON.stringify(reviewerManifest,null,2)+"\n",{mode:0o600,flag:"wx"});
  return {outputDirectory,variantCount:tasks.length,sampleCount};
+ }finally{
+  await unlink(lockPath).catch(()=>undefined);
+ }
 }
 
 async function main():Promise<void>{
  const args=process.argv.slice(2);
  if(args.includes("--help")||args.includes("-h")){
   process.stdout.write("Usage: pnpm --filter @gabenglish/api audition:google-tts -- --confirm-provider-usage\n");
-  process.stdout.write("Requires GABROO_GOOGLE_TTS_API_KEY. Optional GABROO_AUDITION_OUTPUT_DIR defaults to .local/gabroo-voice-auditions. Generates 56 paid-or-quota-counted samples: four voices × two input modes × seven scripts.\n");
+  process.stdout.write("Requires GABROO_GOOGLE_TTS_API_KEY. Optional GABROO_AUDITION_OUTPUT_DIR defaults to .local/gabroo-voice-auditions and must be empty (use a fresh directory for each run). Generates 56 paid-or-quota-counted samples: four voices × two input modes × seven scripts.\n");
   return;
  }
  if(!args.includes("--confirm-provider-usage")){
