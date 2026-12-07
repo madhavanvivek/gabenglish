@@ -511,6 +511,17 @@ describe("Gabroo teaching policy",()=>{
    expect(guidance).toContain("Correct only mistakes relevant to the target language");
   }
  });
+ it("scaffolds a stuck speaking retry without supplying the learner’s answer",()=>{
+  for(const learningDirection of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:learningDirection==="ml_to_en"?"ml":"en",learningDirection,lessonTitles:["Everyday conversations"]});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("If the learner says they do not know, cannot retry, or repeats the same difficulty");
+   expect(guidance).toContain("one short sentence frame with a single meaningful blank");
+   expect(guidance).toContain("Give only one scaffold at a time");
+   expect(guidance).toContain("do not fill the blank");
+   expect(guidance).toContain("respect that choice");
+  }
+ });
  it("binds focused coaching to the exact exercise block in the approved lesson excerpt",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-42"});
   const guidance=policy.responseGuidance.join(" ");
