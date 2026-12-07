@@ -118,7 +118,7 @@ export default function LessonScreen(){
  const speakingEvidenceRequired=data?.speaking_evidence.required??false;
  const speakingEvidenceConfigured=data?.speaking_evidence.configured??true;
  const speakingEvidenceCaptured=data?.speaking_evidence.captured??false;
- const speakingEvidenceBlocked=speakingEvidenceRequired&&(!speakingEvidenceConfigured||!speakingEvidenceCaptured);
+ const speakingEvidenceBlocked=data?.progress?.status!=="completed"&&speakingEvidenceRequired&&(!speakingEvidenceConfigured||!speakingEvidenceCaptured);
  const activeExerciseId=exerciseSequence.activeId;
  const setAnswer=(exerciseId:string,value:string)=>{
   setAnswersState(current=>({...current,[exerciseId]:value}));
@@ -205,8 +205,8 @@ export default function LessonScreen(){
     {busy?<Text style={s.detail}>Saving progress…</Text>:null}{message?<Text style={s.success}>{message}</Text>:null}{error?<Text style={s.error}>{error}</Text>:null}
     <PrimaryButton label={busy?"Saving…":"Save progress"} onPress={()=>void save(progress)} disabled={busy||(progress===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length||speakingEvidenceBlocked))}/>
     {exerciseIds.length>completedExerciseIds.length?<Text style={s.detail}>Complete every exercise correctly to unlock lesson completion.</Text>:null}
-    {speakingEvidenceRequired&&!speakingEvidenceConfigured?<Text style={s.error}>This lesson's speaking criteria are awaiting educator review. Completion is not available yet.</Text>:null}
-    {speakingEvidenceRequired&&speakingEvidenceConfigured&&!speakingEvidenceCaptured?<View style={{gap:6}}><Text style={s.detail}>Complete and confirm a voice practice with Gabroo to unlock lesson completion.</Text>{activitySessionId?<Link href={{pathname:"/gabroo",params:{lessonId:data.lesson.id,practiceMode:"lesson_transfer",activitySessionId}}} style={s.saveWordText}>Practise speaking with Gabroo →</Link>:<Text style={s.detail}>Preparing your secure speaking session…</Text>}</View>:null}
+    {data.progress?.status!=="completed"&&speakingEvidenceRequired&&!speakingEvidenceConfigured?<Text style={s.error}>This lesson's speaking criteria are awaiting educator review. Completion is not available yet.</Text>:null}
+    {data.progress?.status!=="completed"&&speakingEvidenceRequired&&speakingEvidenceConfigured&&!speakingEvidenceCaptured?<View style={{gap:6}}><Text style={s.detail}>Complete and confirm a voice practice with Gabroo to unlock lesson completion.</Text>{activitySessionId?<Link href={{pathname:"/gabroo",params:{lessonId:data.lesson.id,practiceMode:"lesson_transfer",activitySessionId}}} style={s.saveWordText}>Practise speaking with Gabroo →</Link>:<Text style={s.detail}>Preparing your secure speaking session…</Text>}</View>:null}
    </SurfaceCard>
    <>{progressOverview?<SurfaceCard soft><Eyebrow>YOUR LEARNING MILESTONE</Eyebrow><Text style={s.progress}>{progressOverview.summary.progress_percent}%</Text><View style={s.track}><View style={[s.fill,{width:`${progressOverview.summary.progress_percent}%` as `${number}%`}]}/></View><Text style={s.detail}>{progressOverview.summary.completed_lessons} of {progressOverview.summary.total_lessons} published lessons completed across your learning path.</Text><Text style={s.detail}>{progressOverview.summary.started_lessons} lessons started · {progressOverview.summary.total_courses} courses available</Text></SurfaceCard>:null}</>
    {nextLessonChecked&&nextLesson?<SurfaceCard soft><Eyebrow>YOUR NEXT LESSON</Eyebrow><Text style={s.blockHeading}>{nextLesson.lesson.title}</Text><Text style={s.detail}>{nextLesson.course.title} · {nextLesson.module.title}</Text><Text style={s.body}>{nextLesson.reason}</Text><Link href={{pathname:"/lesson/[id]",params:{id:nextLesson.lesson.id}}} style={s.saveWordText}>Continue learning →</Link></SurfaceCard>:null}
