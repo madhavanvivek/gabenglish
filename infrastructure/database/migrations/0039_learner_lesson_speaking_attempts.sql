@@ -11,7 +11,9 @@ CREATE TABLE learner_lesson_speaking_attempts (
   response_text text NOT NULL CHECK (length(btrim(response_text)) BETWEEN 1 AND 2000),
   response_mode text NOT NULL CHECK (response_mode='confirmed_transcript'),
   evidence_tags text[] NOT NULL CHECK (cardinality(evidence_tags) BETWEEN 1 AND 8),
+  request_id uuid NOT NULL,
   submitted_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id,request_id),
   FOREIGN KEY (lesson_id,lesson_version_id)
     REFERENCES lesson_versions(lesson_id,id) ON DELETE RESTRICT
 );
