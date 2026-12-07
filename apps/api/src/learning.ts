@@ -284,6 +284,70 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!safeContent){request.log.error({request_id:request.id,lesson_id:id},"Published lesson content does not match the learner-safe schema");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
   return {lesson:{id:lesson.lesson_id,slug:lesson.slug,title:lesson.title,version_id:lesson.version_id,version:lesson.version_number,learning_direction:lesson.learning_direction,source_language:lesson.source_language,target_language:lesson.target_language,support_language:lesson.support_language,content:safeContent,script_mode:lesson.script_mode,register:lesson.register,dialect_scope:lesson.dialect_scope,romanisation:lesson.romanisation},progress:lesson.progress_status?{status:lesson.progress_status,progress_percent:Number(lesson.progress_percent),updated_at:lesson.progress_updated_at}:null};
  });
+ app.get("/api/v1/learning/lessons/:id/listening-progress",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to restore listening progress.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to restore listening progress.");
+  const id=(request.params as {id?:string}).id??"";
+  if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
+  const result=await pool.query<{version_id:string;content:unknown}>(
+   `SELECT lv.id AS version_id,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const lesson=result.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const safeContent=projectLearnerLessonContent(lesson.content);
+  if(!safeContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const blockIds=safeContent.blocks.filter((block):block is Extract<typeof block,{type:"listening"}>=>block.type==="listening").map(block=>block.id);
+  if(blockIds.length===0)return {lesson_id:id,lesson_version_id:lesson.version_id,completed_block_ids:[]};
+  const saved=await pool.query<{listening_block_id:string}>(
+   "SELECT listening_block_id FROM learner_listening_progress WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND listening_block_id=ANY($4::text[]) AND first_listen_completed_at IS NOT NULL",
+   [learner.id,id,lesson.version_id,blockIds]
+  );
+  return {lesson_id:id,lesson_version_id:lesson.version_id,completed_block_ids:saved.rows.map(row=>row.listening_block_id)};
+ });
+
+ app.post("/api/v1/learning/lessons/:id/listening-progress",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to save listening progress.");
+  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to save listening progress.");
+  const id=(request.params as {id?:string}).id??"";
+  if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
+  const body=request.body as {listening_block_id?:unknown;stage?:unknown}|null;
+  if(!body||typeof body.listening_block_id!=="string"||!/^[a-z0-9_-]{1,64}$/i.test(body.listening_block_id)||body.stage!=="first_listen_completed"||Object.keys(body).some(key=>key!=="listening_block_id"&&key!=="stage")){
+   return failure(reply,request.id,400,"VALIDATION_ERROR","Provide a valid listening block and completed first-listen stage.");
+  }
+  const current=await pool.query<{version_id:string;content:unknown}>(
+   `SELECT lv.id AS version_id,lv.content
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
+    WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
+      AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
+      AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
+   [id,learner.id]
+  );
+  const lesson=current.rows[0];
+  if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const safeContent=projectLearnerLessonContent(lesson.content);
+  if(!safeContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
+  const block=safeContent.blocks.find((candidate):candidate is Extract<typeof candidate,{type:"listening"}>=>candidate.type==="listening"&&candidate.id===body.listening_block_id);
+  if(!block)return failure(reply,request.id,404,"LISTENING_BLOCK_NOT_FOUND","This listening activity is not part of the current published lesson.");
+  const saved=await pool.query<{first_listen_completed_at:Date}>(
+   `INSERT INTO learner_listening_progress(user_id,lesson_id,lesson_version_id,listening_block_id,first_listen_completed_at)
+    VALUES($1,$2,$3,$4,now())
+    ON CONFLICT(user_id,lesson_id,lesson_version_id,listening_block_id)
+    DO UPDATE SET first_listen_completed_at=COALESCE(learner_listening_progress.first_listen_completed_at,EXCLUDED.first_listen_completed_at)
+    RETURNING first_listen_completed_at`,
+   [learner.id,id,lesson.version_id,block.id]
+  );
+  return {lesson_id:id,lesson_version_id:lesson.version_id,listening_block_id:block.id,stage:"first_listen_completed",completed_at:saved.rows[0]!.first_listen_completed_at};
+ });
+
  app.post("/api/v1/learning/lessons/:id/progress",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to save lesson progress.");
