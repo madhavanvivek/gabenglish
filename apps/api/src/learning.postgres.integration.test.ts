@@ -697,6 +697,22 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const statusAfter=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
   expect(statusAfter.statusCode).toBe(200);
   expect(statusAfter.json()).toMatchObject({required:true,satisfied:true,attempt_count:1,review_status:"pending"});
+  expect(statusAfter.json()).not.toHaveProperty("review_feedback");
+  const educator=await pool.query<{id:string}>(
+   "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
+   ["speaking-reviewer-"+ids.user+"@example.test"]
+  );
+  await pool.query(
+   "UPDATE learner_lesson_speaking_attempts SET review_status='revision_requested',review_feedback=$2,reviewed_by=$3,reviewed_at=now() WHERE id=$1",
+   [saved.json().attempt.id,"Try adding one detail about where you live.",educator.rows[0]!.id]
+  );
+  const statusReviewed=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusReviewed.statusCode).toBe(200);
+  expect(statusReviewed.json()).toMatchObject({
+   required:true,satisfied:true,attempt_count:1,review_status:"revision_requested",
+   review_feedback:"Try adding one detail about where you live."
+  });
+  expect(statusReviewed.json()).not.toHaveProperty("response_text");
 
   const completed=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
   expect(completed.statusCode).toBe(200);
