@@ -28,6 +28,14 @@ describe("Stage 1 seed import mapping",()=>{
    {version_number:1,content:{body:"v1"}}
   ],{body:"v4"})).toEqual({unchanged:false,versionNumber:4});
  });
+ it("finds the latest revision by version number even if records arrive unordered",()=>{
+  const latest={body:"current",metadata:{source:"seed",revision:2}};
+  expect(planStageOneLessonVersion([
+   {version_number:1,content:{body:"older"}},
+   {version_number:3,content:latest},
+   {version_number:2,content:{body:"middle"}}
+  ],{metadata:{revision:2,source:"seed"},body:"current"})).toEqual({unchanged:true,versionNumber:3});
+ });
  it("retires only unreviewed draft versions when seed content changes",()=>{
   expect(canRetireUnreviewedDraftVersion({status:"draft",educator_review_status:"not_reviewed"})).toBe(true);
   expect(canRetireUnreviewedDraftVersion({status:"draft",educator_review_status:"pending"})).toBe(true);
