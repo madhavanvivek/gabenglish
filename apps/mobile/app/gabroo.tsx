@@ -449,7 +449,7 @@ export default function GabrooScreen(){
   try{
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
-   setMessages(current=>[...current,...result.messages]);
+   setMessages(current=>appendUniqueGabrooMessages(current,result.messages));
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);
