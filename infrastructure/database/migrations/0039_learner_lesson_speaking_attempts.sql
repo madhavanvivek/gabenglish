@@ -16,9 +16,7 @@ CREATE TABLE learner_lesson_speaking_attempts (
   evidence_tags text[] NOT NULL CHECK (cardinality(evidence_tags) BETWEEN 1 AND 8),
   submitted_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (lesson_id,lesson_version_id)
-    REFERENCES lesson_versions(lesson_id,id) ON DELETE RESTRICT,
-  FOREIGN KEY (voice_receipt_id)
-    REFERENCES gabroo_voice_recognition_receipts(id) ON DELETE SET NULL
+    REFERENCES lesson_versions(lesson_id,id) ON DELETE RESTRICT
 );
 
 CREATE UNIQUE INDEX learner_lesson_speaking_attempts_client_attempt_uidx
@@ -73,6 +71,9 @@ $$;
 CREATE TRIGGER learner_lesson_speaking_attempt_session_guard
   BEFORE INSERT OR UPDATE ON learner_lesson_speaking_attempts
   FOR EACH ROW EXECUTE FUNCTION enforce_learner_lesson_speaking_attempt_session();
+
+COMMENT ON COLUMN learner_lesson_speaking_attempts.voice_receipt_id IS
+  'Verified one-time Gabroo voice receipt reference; intentionally retained after short-lived receipt metadata is pruned.';
 
 COMMENT ON TABLE learner_lesson_speaking_attempts IS
   'Stores only learner-confirmed speech transcripts tied to an active published lesson session; does not award progress, mastery, or certification.';
