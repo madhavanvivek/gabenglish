@@ -14,7 +14,9 @@ function adminHeader(secret:string){
  return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");
 }
 function poolWithAdminRoles(roles:string[]){
- return {query:async(sql:string)=>{
+ const queries:string[]=[];
+ const pool={query:async(sql:string)=>{
+  queries.push(sql);
   if(sql.includes("UPDATE admin_sessions"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000101"}]};
   if(sql.includes("SELECT a.id,a.email_normalized"))return {rows:[{id:"00000000-0000-4000-8000-000000000101",email_normalized:"educator@example.test",roles}]};
   if(sql.includes("FROM learner_lesson_speaking_attempts a"))return {rows:[{
@@ -31,22 +33,47 @@ function poolWithAdminRoles(roles:string[]){
   if(sql.includes("SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts"))return {rows:[{count:"1"}]};
   return {rows:[]};
  }} as any;
+ return {pool,queries};
 }
 describe("educator speaking-attempt review access",()=>{
  it("requires an authenticated admin session",async()=>{
-  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,poolWithAdminRoles(["educator"]));
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,poolWithAdminRoles(["educator"]).pool);
   const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/speaking-attempts"});
   expect(response.statusCode).toBe(401);
   await app.close();
  });
  it("rejects admin accounts without the educator or superadmin role",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
-  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["billing"]));
+  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["billing"]).pool);
   const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/speaking-attempts",headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(403);
   expect(response.json().error.code).toBe("EDUCATOR_ROLE_REQUIRED");
   await app.close();
  });
+
+ it("limits educator review queue queries to explicitly assigned learners",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const fake=poolWithAdminRoles(["educator"]);
+  const app=await buildApp(config,async()=>true,fake.pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/speaking-attempts",headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(fake.queries.some(sql=>sql.includes("educator_learner_assignments")&&sql.includes("ea.educator_account_id=$4"))).toBe(true);
+  expect(fake.queries.some(sql=>sql.includes("ea.educator_account_id=$2"))).toBe(true);
+  await app.close();
+ });
+ it("prevents educators from assigning themselves learner transcript access",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]).pool);
+  const response=await app.inject({
+   method:"POST",url:"/api/v1/admin/educator/assignments",
+   headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)},
+   payload:{educator_account_id:"00000000-0000-4000-8000-000000000201",learner_user_id:"00000000-0000-4000-8000-000000000202"}
+  });
+  expect(response.statusCode).toBe(403);
+  expect(response.json().error.code).toBe("SUPERADMIN_REQUIRED");
+  await app.close();
+ });
+
  it("returns learner transcripts only to an authenticated educator reviewer",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]));
