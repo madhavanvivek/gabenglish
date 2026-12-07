@@ -592,6 +592,7 @@ export default function GabrooScreen(){
   void discardTranscriptionAudio();
   setTranscriptionConsent(false);
   setVoiceConsent(false);
+  setTranscriptionConsent(false);
   setVoiceCaptureConsent(false);
   setVoicePermissionStatus("not_requested");
   setVoiceSessionState(current=>current==="ready"||current==="error"||current==="interrupted"
