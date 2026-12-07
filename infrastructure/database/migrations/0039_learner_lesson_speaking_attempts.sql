@@ -8,6 +8,7 @@ CREATE TABLE learner_lesson_speaking_attempts (
   lesson_id uuid NOT NULL,
   lesson_version_id uuid NOT NULL,
   learning_direction text NOT NULL CHECK (learning_direction IN ('ml_to_en','en_to_ml')),
+  client_attempt_id uuid NOT NULL,
   response_text text NOT NULL CHECK (length(btrim(response_text)) BETWEEN 1 AND 2000),
   response_mode text NOT NULL CHECK (response_mode='confirmed_transcript'),
   evidence_tags text[] NOT NULL CHECK (cardinality(evidence_tags) BETWEEN 1 AND 8),
@@ -15,6 +16,9 @@ CREATE TABLE learner_lesson_speaking_attempts (
   FOREIGN KEY (lesson_id,lesson_version_id)
     REFERENCES lesson_versions(lesson_id,id) ON DELETE RESTRICT
 );
+
+CREATE UNIQUE INDEX learner_lesson_speaking_attempts_client_attempt_uidx
+  ON learner_lesson_speaking_attempts(user_id,client_attempt_id);
 
 CREATE INDEX learner_lesson_speaking_attempts_learner_lesson_idx
   ON learner_lesson_speaking_attempts(user_id,lesson_id,lesson_version_id,submitted_at DESC);
