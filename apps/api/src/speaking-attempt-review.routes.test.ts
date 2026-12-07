@@ -74,6 +74,25 @@ describe("educator speaking-attempt review access",()=>{
   await app.close();
  });
 
+ it("restricts the assignment directory to superadmins",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]).pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignment-options",headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(403);
+  expect(response.json().error.code).toBe("SUPERADMIN_REQUIRED");
+  await app.close();
+ });
+ it("returns bounded educator and learner options to superadmins",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const fake=poolWithAdminRoles(["superadmin"]);
+  const app=await buildApp(config,async()=>true,fake.pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignment-options?q=sam",headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({educators:[],learners:[],search:"sam"});
+  expect(fake.queries.some(sql=>sql.includes("r.code='educator'")&&sql.includes("LIMIT 25"))).toBe(true);
+  expect(fake.queries.some(sql=>sql.includes("u.deleted_at IS NULL")&&sql.includes("LIMIT 25"))).toBe(true);
+  await app.close();
+ });
  it("returns learner transcripts only to an authenticated educator reviewer",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]).pool);
