@@ -123,7 +123,7 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
   const countAssignmentScope=admin.roles.includes("superadmin")?"":" AND EXISTS (SELECT 1 FROM educator_learner_assignments ea WHERE ea.educator_account_id=$2 AND ea.learner_user_id=a.user_id AND ea.revoked_at IS NULL)";
   const [items,total]=await Promise.all([
    pool.query(
-    `SELECT a.id AS attempt_id,a.user_id,a.lesson_id,a.lesson_version_id,a.learning_direction,
+    `SELECT a.id AS attempt_id,a.lesson_id,a.lesson_version_id,a.learning_direction,
       a.response_text,a.evidence_tags,a.submitted_at,a.review_status,a.review_feedback,
       a.reviewed_at,reviewer.email_normalized AS reviewer_email,
       p.display_name AS learner_display_name,l.title AS lesson_title,l.slug AS lesson_slug,
