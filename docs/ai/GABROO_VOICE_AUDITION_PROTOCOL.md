@@ -264,3 +264,13 @@ No production speed-quality threshold has been invented. Review the observed res
 The unified contract `buildGabrooVoiceAuditionComparison(reviews, technicalEvidence, playbackRateTrials)` can now include the learner playback-rate benchmark. For each blind candidate it reports grouped summaries at each applied speed and marks playback-rate evidence complete only when every standard test point (0.75×, 0.85×, 1.00×, 1.15×, 1.30× and 1.50×) has at least one completed or recorded client-side rate-adjustment trial. Provider re-synthesis alone does not satisfy this gate.
 
 This is an evidence-coverage check, not a quality pass threshold. The packet preserves intelligibility, naturalness, artifact and completion observations for human interpretation. It does not rank candidates or automatically approve a voice. The product owner must review the underlying samples and evidence before making an explicit decision.
+
+## 14. Audition CLI filesystem and interrupted-run handling
+
+The guarded Google Cloud TTS audition CLI writes private samples beneath the git-ignored `.local/gabroo-voice-auditions` directory by default. Repository-local output paths must resolve through the real filesystem to that directory; a symlinked parent that redirects samples elsewhere is rejected. Explicit external output directories are supported, but they must also be real directories and must be empty before a run begins.
+
+Each run creates `.gabroo-audition.lock` exclusively before its first provider request. This prevents two processes from generating into the same destination. The lock is removed on normal completion and handled failures.
+
+If the process is forcibly terminated (for example, the machine loses power or the process is killed), the lock may remain. Do not automatically delete a lock merely because it looks old: first verify that no audition process is still running and that no other operator is using the directory. Preserve any partial samples for diagnosis. The safest recovery is to leave the interrupted directory untouched and choose a new, empty output directory for the next run. Remove an abandoned lock only after confirming the owning process has stopped and the partial packet is no longer in use.
+
+A reviewer manifest is published only after all samples and the restricted private mapping have been written. A missing reviewer manifest means the packet is incomplete and must not be sent to reviewers. Never share `mapping.private.json`; it reveals the provider and voice identities behind blind codes. A completed packet remains audition evidence only and does not approve a canonical voice.
