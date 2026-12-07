@@ -14,7 +14,7 @@ import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
 const milestones=[25,50,75,100];
 type LessonListeningBlock=Extract<LearnerLessonContent["blocks"][number],{type:"listening"}>;
 
-function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLanguage}:{lessonId:string;block:LessonListeningBlock;speechRate:number;speechLanguage:string;sourceSpeechLanguage:string}){
+function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLanguage,firstListenDone,onFinishFirstListen,comprehensionComplete}:{lessonId:string;block:LessonListeningBlock;speechRate:number;speechLanguage:string;sourceSpeechLanguage:string;firstListenDone:boolean;onFinishFirstListen:()=>void;comprehensionComplete:boolean}){
  const [showTranscript,setShowTranscript]=useState(false);
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{block.title}</Text>
@@ -23,11 +23,12 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
    <Text style={s.saveWordText}>▶ Play full dialogue</Text>
   </Pressable>
   <View style={s.listeningHeader}>
-   <Text style={s.listeningEyebrow}>{showTranscript?"TRANSCRIPT":"FIRST LISTEN · TRANSCRIPT HIDDEN"}</Text>
-   <Pressable accessibilityRole="button" accessibilityState={{expanded:showTranscript}} onPress={()=>setShowTranscript(value=>!value)} style={s.saveWord}>
-    <Text style={s.saveWordText}>{showTranscript?"Hide transcript":"Reveal transcript"}</Text>
+   <Text style={s.listeningEyebrow}>{showTranscript?"TRANSCRIPT":firstListenDone?"FIRST LISTEN COMPLETE":"STEP 1 · LISTEN FIRST"}</Text>
+   <Pressable accessibilityRole="button" disabled={!firstListenDone} accessibilityState={{expanded:showTranscript,disabled:!firstListenDone}} onPress={()=>setShowTranscript(value=>!value)} style={s.saveWord}>
+    <Text style={s.saveWordText}>{showTranscript?"Hide transcript":firstListenDone?"Reveal transcript":"Finish listening to unlock transcript"}</Text>
    </Pressable>
   </View>
+  {!firstListenDone?<Pressable accessibilityRole="button" onPress={onFinishFirstListen} style={s.saveWord}><Text style={s.saveWordText}>I've finished my first listen →</Text></Pressable>:null}
   {block.turns.map((turn,index)=><View key={block.id+"-"+index} style={s.listeningTurn}>
    <View style={s.listeningTurnHeader}>
     <Text style={s.listeningTurnLabel}>{showTranscript?turn.speaker:"Turn "+(index+1)}</Text>
@@ -38,13 +39,19 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
    {showTranscript?<><Text style={s.listeningTarget}>{turn.target}</Text>{turn.support?<View style={s.listeningSupportRow}><Text style={s.listeningSupport}>{turn.support}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to Malayalam support for turn "+(index+1)} onPress={()=>{void playLessonSpeech(Speech,turn.support!,{language:sourceSpeechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ മലയാളം</Text></Pressable></View>:null}</>:null}
   </View>)}
   {block.comprehension.length>0?<View style={s.listeningQuestions}><Text style={s.listeningEyebrow}>CHECK YOUR UNDERSTANDING</Text><Text style={s.blockBody}>Answer the listening checks below in your own words. You can replay any turn before submitting.</Text></View>:null}
-  {block.speaking_prompt?<View style={s.listeningQuestions}><Text style={s.listeningEyebrow}>SPEAK IN A NEW WAY</Text><Text style={s.blockBody}>{block.speaking_prompt}</Text>{block.speaking_sentence_frame?<Text style={s.listeningFrame}>{block.speaking_sentence_frame}</Text>:null}<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} style={s.saveWordText}>Practise your response with Gabroo →</Link></View>:null}
+  {block.speaking_prompt?<View style={s.listeningQuestions}><Text style={s.listeningEyebrow}>STEP 3 · SPEAK IN A NEW WAY</Text>{comprehensionComplete?<><Text style={s.blockBody}>{block.speaking_prompt}</Text>{block.speaking_sentence_frame?<Text style={s.listeningFrame}>{block.speaking_sentence_frame}</Text>:null}<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} style={s.saveWordText}>Practise your response with Gabroo →</Link></>:<Text style={s.detail}>Complete both listening comprehension checks to unlock your speaking practice.</Text>}</View>:null}
  </View>;
 }
 
 function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSubmit,busyExercise,onSaveVocabulary,savedVocabulary,savingVocabulary,activeExerciseId,completedExerciseIds,historyLoading,historyError,reviewingExerciseId,onReviewExercise,speechRate,speechLanguage,sourceSpeechLanguage}:{lessonId:string;content:LearnerLessonContent;answers:Record<string,string>;setAnswers:(id:string,value:string)=>void;results:Record<string,{correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"}>;history:Record<string,LearningExerciseAttempt[]>;onSubmit:(id:string)=>void;busyExercise:string|null;onSaveVocabulary:(term:string,meaning:string,example?:string)=>void;savedVocabulary:Record<string,boolean>;savingVocabulary:string|null;activeExerciseId:string|null;completedExerciseIds:string[];historyLoading:boolean;historyError:string;reviewingExerciseId:string|null;onReviewExercise:(id:string|null)=>void;speechRate:number;speechLanguage:string;sourceSpeechLanguage:string}){
+ const [listeningFirstListenDone,setListeningFirstListenDone]=useState<Record<string,boolean>>({});
+ const listeningBlocks=content.blocks.filter((block):block is LessonListeningBlock=>block.type==="listening");
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
+   const linkedListening=block.type==="exercise"?listeningBlocks.find(listening=>block.id.startsWith(listening.id+"-")):undefined;
+   if(linkedListening&&!listeningFirstListenDone[linkedListening.id]){
+    return <View key={"listening-gate-"+block.id} style={s.contentBlock}><Text style={s.blockHeading}>Listen before answering</Text><Text style={s.detail}>Complete the first listen above before attempting this comprehension check.</Text></View>;
+   }
    if(block.type==="exercise"&&completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
     const latestAttempt=history[block.id]?.[0];
     const feedback=results[block.id]?.feedback??latestAttempt?.feedback;
@@ -67,7 +74,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
    }
    if(block.type==="exercise"&&block.id!==(reviewingExerciseId??activeExerciseId))return null;
    return <View key={"block-"+index} style={s.contentBlock}>
-   {block.type==="listening"?<ListeningBlock lessonId={lessonId} block={block} speechRate={speechRate} speechLanguage={speechLanguage} sourceSpeechLanguage={sourceSpeechLanguage}/>:null}
+   {block.type==="listening"?<ListeningBlock lessonId={lessonId} block={block} speechRate={speechRate} speechLanguage={speechLanguage} sourceSpeechLanguage={sourceSpeechLanguage} firstListenDone={!!listeningFirstListenDone[block.id]} onFinishFirstListen={()=>setListeningFirstListenDone(current=>({...current,[block.id]:true}))} comprehensionComplete={content.blocks.filter(candidate=>candidate.type==="exercise"&&candidate.id.startsWith(block.id+"-")).every(candidate=>candidate.type==="exercise"&&completedExerciseIds.includes(candidate.id))}/>:null}
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text>{block.heading==="Speak with Gabroo"?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link>:null}</>:null}
    {block.type==="vocabulary"?(
     <>
