@@ -590,7 +590,6 @@ export default function GabrooScreen(){
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
-  setTranscriptionConsent(false);
   setVoiceConsent(false);
   setTranscriptionConsent(false);
   setVoiceCaptureConsent(false);
