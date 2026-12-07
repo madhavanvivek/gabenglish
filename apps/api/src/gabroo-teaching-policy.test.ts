@@ -25,6 +25,9 @@ describe("Gabroo teaching policy",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1,lessonContext:[{title:"Introducing yourself"}]});
   const guidance=policy.responseGuidance.join(" ");
   expect(guidance).toContain("lesson-linked speaking conversation, not a lesson-completion action");
+  expect(guidance).toContain("stop and wait for the learner’s own attempt");
+  expect(guidance).toContain("Never provide the model answer");
+  expect(guidance).toContain("without completing the answer");
   expect(guidance).toContain("fresh, everyday situation that is different from the lesson examples");
   expect(guidance).toContain("invite the learner to answer in simple English");
   expect(guidance).toContain("do not mark an exercise complete");
