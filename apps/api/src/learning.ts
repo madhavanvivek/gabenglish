@@ -85,12 +85,12 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to save speaking practice.");
   const id=(request.params as {id?:string}).id??"";
   if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_REFERENCE","This lesson link is invalid.");
-  const body=request.body as {response?:unknown;activity_session_id?:unknown;response_mode?:unknown}|null;
+  const body=request.body as {response?:unknown;activity_session_id?:unknown;response_mode?:unknown;request_id?:unknown}|null;
   const validUuid=(value:unknown)=>typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
   if(!body||typeof body.response!=="string"||!body.response.trim()||body.response.trim().length>2000
-    ||!validUuid(body.activity_session_id)||body.response_mode!=="confirmed_transcript"
-    ||Object.keys(body).some(key=>!["response","activity_session_id","response_mode"].includes(key))){
-   return failure(reply,request.id,400,"VALIDATION_ERROR","Submit a reviewed speech transcript of up to 2,000 characters from an active lesson session.");
+    ||!validUuid(body.activity_session_id)||!validUuid(body.request_id)||body.response_mode!=="confirmed_transcript"
+    ||Object.keys(body).some(key=>!["response","activity_session_id","response_mode","request_id"].includes(key))){
+   return failure(reply,request.id,400,"VALIDATION_ERROR","Submit a reviewed speech transcript and request ID of up to 2,000 characters from an active lesson session.");
   }
   const published=await pool.query<{course_id:string;learning_direction:Direction;lesson_version_id:string;content:unknown}>(
    `SELECT c.id AS course_id,c.learning_direction,lv.id AS lesson_version_id,lv.content
@@ -116,6 +116,17 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     ||new Set(tags).size!==tags.length){
    return failure(reply,request.id,409,"SPEAKING_EVIDENCE_NOT_CONFIGURED","This lesson's speaking prompt is awaiting educator review.");
   }
+  const existing=await pool.query<{id:string;activity_session_id:string;lesson_id:string;lesson_version_id:string;response_text:string;submitted_at:Date}>(
+   "SELECT id,activity_session_id,lesson_id,lesson_version_id,response_text,submitted_at FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND request_id=$2",
+   [learner.id,body.request_id]
+  );
+  if(existing.rows[0]){
+   const prior=existing.rows[0];
+   if(prior.activity_session_id!==body.activity_session_id||prior.lesson_id!==id||prior.lesson_version_id!==lesson.lesson_version_id||prior.response_text!==body.response.trim()){
+    return failure(reply,request.id,"409","SPEAKING_ATTEMPT_REQUEST_ID_REUSED","This speaking attempt request ID was already used for different content.");
+   }
+   return reply.code(200).send({lesson_id:id,attempt:{id:prior.id,submitted_at:prior.submitted_at},evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"});
+  }
   const activeSession=await pool.query<{id:string}>(
    "SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='lesson' AND status='active' AND course_id=$3 AND lesson_id=$4 AND lesson_version_id=$5",
    [body.activity_session_id,learner.id,lesson.course_id,id,lesson.lesson_version_id]
@@ -123,11 +134,23 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!activeSession.rows[0])return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","Start or resume an active session for this published lesson before saving speaking practice.");
   const saved=await pool.query<{id:string;submitted_at:Date}>(
    `INSERT INTO learner_lesson_speaking_attempts
-    (user_id,activity_session_id,course_id,lesson_id,lesson_version_id,learning_direction,response_text,response_mode,evidence_tags)
-    VALUES($1,$2,$3,$4,$5,$6,$7,'confirmed_transcript',$8::text[])
+    (user_id,activity_session_id,course_id,lesson_id,lesson_version_id,learning_direction,response_text,response_mode,evidence_tags,request_id)
+    VALUES($1,$2,$3,$4,$5,$6,$7,'confirmed_transcript',$8::text[],$9)
+    ON CONFLICT (user_id,request_id) DO NOTHING
     RETURNING id,submitted_at`,
-   [learner.id,body.activity_session_id,lesson.course_id,id,lesson.lesson_version_id,lesson.learning_direction,body.response.trim(),tags]
+   [learner.id,body.activity_session_id,lesson.course_id,id,lesson.lesson_version_id,lesson.learning_direction,body.response.trim(),tags,body.request_id]
   );
+  if(!saved.rows[0]){
+   const prior=await pool.query<{id:string;activity_session_id:string;lesson_id:string;lesson_version_id:string;response_text:string;submitted_at:Date}>(
+    "SELECT id,activity_session_id,lesson_id,lesson_version_id,response_text,submitted_at FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND request_id=$2",
+    [learner.id,body.request_id]
+   );
+   const attempt=prior.rows[0];
+   if(!attempt||attempt.activity_session_id!==body.activity_session_id||attempt.lesson_id!==id||attempt.lesson_version_id!==lesson.lesson_version_id||attempt.response_text!==body.response.trim()){
+    return failure(reply,request.id,409,"SPEAKING_ATTEMPT_REQUEST_ID_REUSED","This speaking attempt request ID was already used for different content.");
+   }
+   return reply.code(200).send({lesson_id:id,attempt:{id:attempt.id,submitted_at:attempt.submitted_at},evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"});
+  }
   return reply.code(201).send({
    lesson_id:id,attempt:saved.rows[0],
    evidence:{status:"captured",review_status:"pending"},
