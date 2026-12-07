@@ -14,12 +14,18 @@ import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
 
 const milestones=[25,50,75,100];
 
-function ListeningActivity({title,instruction,audioUrl}:{title:string;instruction:string;audioUrl:string}){
+function ListeningActivity({title,instruction,audioUrl,slowAudioUrl}:{title:string;instruction:string;audioUrl:string;slowAudioUrl?:string}){
  const soundRef=useRef<Audio.Sound|null>(null);
  const [playing,setPlaying]=useState(false);
+ const [speed,setSpeed]=useState<"natural"|"slow">("natural");
  const [loading,setLoading]=useState(false);
  const [playbackError,setPlaybackError]=useState("");
  useEffect(()=>()=>{const sound=soundRef.current;soundRef.current=null;if(sound)void sound.unloadAsync();},[]);
+ async function selectSpeed(next:"natural"|"slow"){
+  setSpeed(next);
+  const sound=soundRef.current;
+  if(sound){try{await sound.setRateAsync(next==="slow"?0.8:1,true);}catch{setPlaybackError("Playback speed could not be changed.");}}
+ }
  async function togglePlayback(){
   if(loading)return;
   setPlaybackError("");
@@ -44,6 +50,10 @@ function ListeningActivity({title,instruction,audioUrl}:{title:string;instructio
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{title}</Text>
   <Text style={s.blockBody}>{instruction}</Text>
+  <View style={s.exampleLine}>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural"}} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow"}} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
+  </View>
   <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
    <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":"▶ Play audio"}</Text>
   </Pressable>
@@ -108,7 +118,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
      ))}
     </>
    ):null}
-   {block.type==="examples"?<>{block.items.map((item,i)=><View key={i} style={s.exampleRow}><View style={s.exampleLine}><Text style={s.example}>{item.target}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+item.target} onPress={()=>{void playLessonSpeech(Speech,item.target,{language:speechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ Listen</Text></Pressable></View>{item.support?<Text style={s.blockBody}>{item.support}</Text>:null}{item.note?<Text style={s.detail}>{item.note}</Text>:null}{item.alternatives?.map((alternative,alternativeIndex)=><View key={alternativeIndex} style={s.exampleLine}><Text style={s.detail}>Also natural: {alternative}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+alternative} onPress={()=>{void playLessonSpeech(Speech,alternative,{language:speechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ Listen</Text></Pressable></View>)}</View>)}</>:null}\n   {block.type==="listening"?<ListeningActivity title={block.title} instruction={block.instruction} audioUrl={block.audio_url}/>:null}
+   {block.type==="examples"?<>{block.items.map((item,i)=><View key={i} style={s.exampleRow}><View style={s.exampleLine}><Text style={s.example}>{item.target}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+item.target} onPress={()=>{void playLessonSpeech(Speech,item.target,{language:speechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ Listen</Text></Pressable></View>{item.support?<Text style={s.blockBody}>{item.support}</Text>:null}{item.note?<Text style={s.detail}>{item.note}</Text>:null}{item.alternatives?.map((alternative,alternativeIndex)=><View key={alternativeIndex} style={s.exampleLine}><Text style={s.detail}>Also natural: {alternative}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+alternative} onPress={()=>{void playLessonSpeech(Speech,alternative,{language:speechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ Listen</Text></Pressable></View>)}</View>)}</>:null}\n   {block.type==="listening"?<ListeningActivity title={block.title} instruction={block.instruction} audioUrl={block.audio_url} slowAudioUrl={block.slow_audio_url}/>:null}
    {block.type==="exercise"?<><Text style={s.blockHeading}>{completedExerciseIds.includes(block.id)?"Practise again":"Try it"}</Text>{completedExerciseIds.includes(block.id)?<Pressable accessibilityRole="button" onPress={()=>onReviewExercise(null)} style={s.saveWord}><Text style={s.saveWordText}>Return to lesson sequence</Text></Pressable>:null}<Text style={s.detail}>{block.instruction}</Text><Text style={s.blockBody}>{block.prompt}</Text>
     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id}}} style={s.saveWordText}>Practise this exercise with Gabroo →</Link>
     {block.response_type==="single_choice"?block.options?.map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityLabel={option.label} accessibilityHint={`Choose ${option.label} as your answer.`} accessibilityState={{checked:answers[block.id]===option.id,disabled:historyLoading||!!historyError||busyExercise!==null}} onPress={()=>setAnswers(block.id,option.id)} disabled={historyLoading||!!historyError||busyExercise!==null} style={[s.option,answers[block.id]===option.id&&s.optionSelected]}><Text style={s.blockBody}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={`Answer: ${block.prompt}`} accessibilityHint="Enter your response here. Your answer is locked while Gabroo checks it." value={answers[block.id]??""} onChangeText={value=>setAnswers(block.id,value)} editable={!historyLoading&&!historyError&&busyExercise===null} multiline placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.answerInput}/>}
