@@ -586,6 +586,9 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
+  // Revoking in-app consent must invalidate and abort any transcription upload already in flight.
+  transcriptionRequestId.current+=1;
+  transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
   setTranscriptionConsent(false);
   setVoiceConsent(false);
