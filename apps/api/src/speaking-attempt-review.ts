@@ -28,6 +28,7 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
   if(!admin.roles.includes("educator")&&!admin.roles.includes("superadmin"))return fail(reply,request.id,403,"EDUCATOR_ROLE_REQUIRED","An educator reviewer role is required.");
   const parsed=filterSchema.safeParse(request.query);
   if(!parsed.success)return fail(reply,request.id,400,"VALIDATION_ERROR","Check the speaking-attempt review filters.");
+  const assignmentScope=admin.roles.includes("superadmin")?"":" AND EXISTS (SELECT 1 FROM educator_learner_assignments ea WHERE ea.educator_account_id=$4 AND ea.learner_user_id=a.user_id AND ea.revoked_at IS NULL)";
   const [items,total]=await Promise.all([
    pool.query(
     `SELECT a.id AS attempt_id,a.user_id,a.lesson_id,a.lesson_version_id,a.learning_direction,
@@ -41,14 +42,16 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
      JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
      LEFT JOIN user_profiles p ON p.user_id=a.user_id
      LEFT JOIN admin_accounts reviewer ON reviewer.id=a.reviewed_by
-     WHERE a.review_status=COALESCE($1,a.review_status)
+     WHERE a.review_status=COALESCE($1,a.review_status)${assignmentScope}
      ORDER BY CASE a.review_status WHEN 'pending' THEN 0 ELSE 1 END,a.submitted_at,a.id
      LIMIT $2 OFFSET $3`,
-    [parsed.data.status??null,parsed.data.limit,parsed.data.offset]
+    admin.roles.includes("superadmin")
+     ?[parsed.data.status??null,parsed.data.limit,parsed.data.offset]
+     :[parsed.data.status??null,parsed.data.limit,parsed.data.offset,admin.id]
    ),
    pool.query<{count:string}>(
-    "SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts WHERE review_status=COALESCE($1,review_status)",
-    [parsed.data.status??null]
+    `SELECT count(*)::text AS count FROM learner_lesson_speaking_attempts a WHERE a.review_status=COALESCE($1,a.review_status)${assignmentScope}`,
+    admin.roles.includes("superadmin")?[parsed.data.status??null]:[parsed.data.status??null,admin.id]
    )
   ]);
   return {
@@ -73,8 +76,14 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
   try{
    await client.query("BEGIN");
    const current=await client.query<{id:string;review_status:string}>(
-    "SELECT id,review_status FROM learner_lesson_speaking_attempts WHERE id=$1 FOR UPDATE",
-    [attemptId.data]
+    `SELECT a.id,a.review_status FROM learner_lesson_speaking_attempts a
+     WHERE a.id=$1 AND (
+      $2::boolean OR EXISTS (
+       SELECT 1 FROM educator_learner_assignments ea
+       WHERE ea.educator_account_id=$3 AND ea.learner_user_id=a.user_id AND ea.revoked_at IS NULL
+      )
+     ) FOR UPDATE OF a`,
+    [attemptId.data,admin.roles.includes("superadmin"),admin.id]
    );
    const row=current.rows[0];
    if(!row){await client.query("ROLLBACK");return fail(reply,request.id,404,"SPEAKING_ATTEMPT_NOT_FOUND","The speaking attempt was not found.");}
