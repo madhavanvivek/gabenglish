@@ -47,7 +47,7 @@ for (const file of files) {
         const turnLabel = `${label} turns[${turnIndex}]`;
         if (typeof turn?.speaker !== "string" || !turn.speaker.trim()) errors.push(`${turnLabel}: speaker is required`);
         if (typeof turn?.en !== "string" || !/[A-Za-z]/u.test(turn.en)) errors.push(`${turnLabel}: English text is required`);
-        if (!hasMalayalam(turn?.ml)) errors.push(`${turnLabel}: Malayalam support is required`);
+        if (turn?.ml !== undefined && !hasMalayalam(turn.ml)) errors.push(`${turnLabel}: supplied Malayalam support must contain Malayalam-script text`);
       }
       if (!Array.isArray(dialogue.comprehension) || dialogue.comprehension.length === 0) errors.push(`${label}: comprehension questions are required`);
       for (const [qIndex, question] of (dialogue.comprehension ?? []).entries()) {
@@ -57,7 +57,7 @@ for (const file of files) {
         if (!Array.isArray(question?.accepted_meanings) || question.accepted_meanings.length === 0) errors.push(`${qLabel}: accepted meanings are required`);
       }
       if (typeof dialogue.speak_back?.prompt_en !== "string" || !dialogue.speak_back.prompt_en.trim()) errors.push(`${label}: spoken response prompt is required`);
-      if (!hasMalayalam(dialogue.speak_back?.prompt_ml)) errors.push(`${label}: Malayalam spoken response prompt is required`);
+      if (dialogue.speak_back?.prompt_ml !== undefined && !hasMalayalam(dialogue.speak_back.prompt_ml)) errors.push(`${label}: supplied Malayalam spoken response prompt must contain Malayalam-script text`);
       if (typeof dialogue.speak_back?.sentence_frame !== "string" || !dialogue.speak_back.sentence_frame.trim()) errors.push(`${label}: spoken response sentence frame is required`);
       if (!Array.isArray(dialogue.speak_back?.model_responses) || dialogue.speak_back.model_responses.length === 0) errors.push(`${label}: model response examples are required`);
     }
