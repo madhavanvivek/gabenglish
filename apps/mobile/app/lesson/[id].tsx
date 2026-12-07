@@ -16,10 +16,11 @@ type LessonListeningBlock=Extract<LearnerLessonContent["blocks"][number],{type:"
 
 function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLanguage,firstListenDone,onFinishFirstListen,comprehensionComplete}:{lessonId:string;block:LessonListeningBlock;speechRate:number;speechLanguage:string;sourceSpeechLanguage:string;firstListenDone:boolean;onFinishFirstListen:()=>void;comprehensionComplete:boolean}){
  const [showTranscript,setShowTranscript]=useState(false);
+ const [firstListenStarted,setFirstListenStarted]=useState(false);
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{block.title}</Text>
   <Text style={s.detail}>{block.instruction}</Text>
-  <Pressable accessibilityRole="button" accessibilityLabel="Play full listening dialogue" accessibilityHint="Listen to the complete conversation before revealing the transcript." onPress={()=>{void playLessonSpeech(Speech,block.turns.map(turn=>turn.target).join(". "),{language:speechLanguage,rate:speechRate});}} style={s.saveWord}>
+  <Pressable accessibilityRole="button" accessibilityLabel="Play full listening dialogue" accessibilityHint="Listen to the complete conversation before revealing the transcript." onPress={()=>{void playLessonSpeech(Speech,block.turns.map(turn=>turn.target).join(". "),{language:speechLanguage,rate:speechRate}).then(started=>{if(started)setFirstListenStarted(true);});}} style={s.saveWord}>
    <Text style={s.saveWordText}>▶ Play full dialogue</Text>
   </Pressable>
   <View style={s.listeningHeader}>
@@ -28,7 +29,7 @@ function ListeningBlock({lessonId,block,speechRate,speechLanguage,sourceSpeechLa
     <Text style={s.saveWordText}>{showTranscript?"Hide transcript":firstListenDone?"Reveal transcript":"Finish listening to unlock transcript"}</Text>
    </Pressable>
   </View>
-  {!firstListenDone?<Pressable accessibilityRole="button" onPress={onFinishFirstListen} style={s.saveWord}><Text style={s.saveWordText}>I've finished my first listen →</Text></Pressable>:null}
+  {!firstListenDone?<Pressable accessibilityRole="button" disabled={!firstListenStarted} onPress={onFinishFirstListen} style={s.saveWord}><Text style={s.saveWordText}>{firstListenStarted?"I've finished my first listen →":"Play the full dialogue to begin"}</Text></Pressable>:null}
   {block.turns.map((turn,index)=><View key={block.id+"-"+index} style={s.listeningTurn}>
    <View style={s.listeningTurnHeader}>
     <Text style={s.listeningTurnLabel}>{showTranscript?turn.speaker:"Turn "+(index+1)}</Text>
@@ -49,7 +50,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
    const linkedListening=block.type==="exercise"?listeningBlocks.find(listening=>block.id.startsWith(listening.id+"-")):undefined;
-   if(linkedListening&&!listeningFirstListenDone[linkedListening.id]){
+   if(linkedListening&&!listeningFirstListenDone[linkedListening.id]&&!completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
     return <View key={"listening-gate-"+block.id} style={s.contentBlock}><Text style={s.blockHeading}>Listen before answering</Text><Text style={s.detail}>Complete the first listen above before attempting this comprehension check.</Text></View>;
    }
    if(block.type==="exercise"&&completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
