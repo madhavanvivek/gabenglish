@@ -59,7 +59,20 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"മലയാളത്തിൽ മനസ്സിലാക്കാം",body:item.body.explanation_ml},
   {type:"text" as const,heading:"Learning note",body:item.body.explanation_en},
   {type:"examples" as const,items:examples},
-  ...(item.body.listening_activity?[{type:"listening" as const,id:item.body.listening_activity.id,title:item.body.listening_activity.title,instruction:item.body.listening_activity.instruction,turns:item.body.listening_activity.turns.map(turn=>({speaker:turn.speaker,target:turn.target,...(turn.support?{support:turn.support}:{})})),comprehension:item.body.listening_activity.comprehension.map(question=>({id:question.id,prompt:question.prompt})),speaking_prompt:item.body.listening_activity.speaking_prompt,speaking_sentence_frame:item.body.listening_activity.speaking_sentence_frame}]:[]),
+  ...(item.body.listening_activity?[
+   {type:"listening" as const,id:item.body.listening_activity.id,title:item.body.listening_activity.title,instruction:item.body.listening_activity.instruction,turns:item.body.listening_activity.turns.map(turn=>({speaker:turn.speaker,target:turn.target,...(turn.support?{support:turn.support}:{})})),comprehension:item.body.listening_activity.comprehension.map(question=>({id:question.id,prompt:question.prompt})),speaking_prompt:item.body.listening_activity.speaking_prompt,speaking_sentence_frame:item.body.listening_activity.speaking_sentence_frame},
+   ...item.body.listening_activity.comprehension.map((question,index)=>({
+    type:"exercise" as const,
+    id:(item.body.listening_activity!.id+"-"+question.id).replace(/[^a-z0-9_-]/gi,"-").slice(0,64),
+    instruction:"Answer after listening. Use your own words; exact wording is not required.",
+    prompt:question.prompt,
+    response_type:"text" as const,
+    accepted_answers:[...new Set(question.accepted_meanings)],
+    correct_feedback:"ശരി! You understood the conversation.",
+    incorrect_feedback:"Listen again and try to explain the meaning in your own words.",
+    incorrect_feedback_category:"meaning" as const
+   }))
+  ]:[]),
   {type:"vocabulary" as const,items:item.body.vocabulary.map(entry=>({term:entry.en,meaning:entry.ml,example:entry.example,example_translation:entry.example_ml}))},
   ...item.body.guided_practice.map((exercise,index)=>({
    type:"exercise" as const,
