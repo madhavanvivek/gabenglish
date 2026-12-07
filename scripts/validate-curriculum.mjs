@@ -81,6 +81,7 @@ for (const file of files) {
     if (!Array.isArray(examples) || examples.length === 0) {
       warnings.push(`${lesson.id || label}: no example, vocabulary, sound target or practice sequence`);
     }
+    const hasMalayalam = (value) => typeof value === "string" && /[\u0D00-\u0D7F]/u.test(value);
     const vocabularyEntries = [
       ...(Array.isArray(lesson.body?.vocabulary) ? lesson.body.vocabulary : []),
       ...(Array.isArray(lesson.body?.useful_verbs) ? lesson.body.useful_verbs : []),
@@ -93,7 +94,7 @@ for (const file of files) {
         if (typeof word.term !== "string" || !/[A-Za-z]/u.test(word.term)) {
           errors.push(`${wordLabel}: term must contain English text`);
         }
-        if (typeof word.meaning !== "string" || !/[\\\\u0D00-\\\\u0D7F]/u.test(word.meaning)) {
+        if (!hasMalayalam(word.meaning)) {
           errors.push(`${wordLabel}: meaning must contain Malayalam-script text`);
         }
         if (typeof word.example !== "string" || !/[A-Za-z]/u.test(word.example)) {
@@ -104,6 +105,16 @@ for (const file of files) {
           if (typeof word[key] !== "string" || !word[key].trim()) {
             errors.push(`${wordLabel}: missing bilingual field ${key}`);
           }
+        }
+        if (typeof word.en !== "string" || !/[A-Za-z]/u.test(word.en)) {
+          errors.push(`${wordLabel}: en must contain English text`);
+        }
+        if (!hasMalayalam(word.ml)) errors.push(`${wordLabel}: ml must contain Malayalam-script text`);
+        if (typeof word.example !== "string" || !/[A-Za-z]/u.test(word.example)) {
+          errors.push(`${wordLabel}: example must contain English text`);
+        }
+        if (!hasMalayalam(word.example_ml)) {
+          errors.push(`${wordLabel}: example_ml must contain Malayalam-script text`);
         }
       }
     }
@@ -128,7 +139,6 @@ for (const file of files) {
     // Enforce the learner-facing completeness contract for the dedicated
     // Malayalam-to-English Stage 1 pack, without constraining other seed packs.
     if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1) {
-      const hasMalayalam = (value) => typeof value === "string" && /[\u0D00-\u0D7F]/u.test(value);
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
         errors.push(label + ": Stage 1 requires at least three bilingual examples");
@@ -138,6 +148,9 @@ for (const file of files) {
             errors.push(label + " examples[" + exampleIndex + "]: English and Malayalam example text are required");
           }
         }
+      }
+      if (vocabularyEntries.length < 3) {
+        errors.push(label + ": Stage 1 requires at least three bilingual vocabulary entries");
       }
       if (!hasMalayalam(lesson.body?.explanation_ml)) {
         errors.push(label + ": Stage 1 requires a Malayalam-script explanation");
