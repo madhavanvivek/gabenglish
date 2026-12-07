@@ -80,10 +80,10 @@ describe("Lesson speaking evidence API",()=>{
   const payload={lesson_id:lessonId,attempt:{id:"623e4567-e89b-42d3-a456-426614174000",submitted_at:"2026-12-07T09:01:00.000Z"},evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"};
   const fetchMock=vi.mocked(fetch);
   fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:201,headers:{"content-type":"application/json"}}));
-  await expect(submitLearningLessonSpeakingAttempt(lessonId,{response:"My name is Sam.",activity_session_id:sessionId})).resolves.toEqual(payload);
+  await expect(submitLearningLessonSpeakingAttempt(lessonId,{response:"My name is Sam.",activity_session_id:sessionId,request_id:"723e4567-e89b-42d3-a456-426614174000"})).resolves.toEqual(payload);
   const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
   expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/speaking-attempts");
-  expect(JSON.parse(String(init.body))).toEqual({response:"My name is Sam.",activity_session_id:sessionId,response_mode:"confirmed_transcript"});
+  expect(JSON.parse(String(init.body))).toEqual({response:"My name is Sam.",activity_session_id:sessionId,request_id:"723e4567-e89b-42d3-a456-426614174000",response_mode:"confirmed_transcript"});
  });
 });
 
