@@ -32,6 +32,13 @@ describe("playLessonSpeech",()=>{
   expect(adapter.speak).not.toHaveBeenCalled();
  });
 
+ it("returns false when the platform speech adapter throws",async()=>{
+  const adapter:LessonSpeechAdapter={stop:vi.fn(async()=>{}),speak:vi.fn(()=>{throw new Error("speech unavailable");})};
+
+  await expect(playLessonSpeech(adapter,"Hello.",{language:"en-IN",rate:1})).resolves.toBe(false);
+  expect(adapter.speak).toHaveBeenCalledOnce();
+ });
+
  it("allows only the latest rapid playback request to speak",async()=>{
   let releaseFirstStop!:()=>void;
   const firstStop=new Promise<void>(resolve=>{releaseFirstStop=resolve;});
