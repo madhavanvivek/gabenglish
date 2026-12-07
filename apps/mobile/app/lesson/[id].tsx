@@ -50,8 +50,9 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
    const linkedListening=block.type==="exercise"?listeningBlocks.find(listening=>block.id.startsWith(listening.id+"-")):undefined;
-   if(linkedListening&&!listeningFirstListenDone[linkedListening.id]&&!completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
-    return <View key={"listening-gate-"+block.id} style={s.contentBlock}><Text style={s.blockHeading}>Listen before answering</Text><Text style={s.detail}>Complete the first listen above before attempting this comprehension check.</Text></View>;
+   if(linkedListening&&!listeningFirstListenDone[linkedListening.id]&&block.type==="exercise"&&!completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
+    if(block.id!==(reviewingExerciseId??activeExerciseId))return null;
+    return <View key={"listening-gate-"+linkedListening.id+"-"+index} style={s.contentBlock}><Text style={s.blockHeading}>Listen before answering</Text><Text style={s.detail}>Complete the first listen above before attempting this comprehension check.</Text></View>;
    }
    if(block.type==="exercise"&&completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
     const latestAttempt=history[block.id]?.[0];
@@ -75,7 +76,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
    }
    if(block.type==="exercise"&&block.id!==(reviewingExerciseId??activeExerciseId))return null;
    return <View key={"block-"+index} style={s.contentBlock}>
-   {block.type==="listening"?<ListeningBlock lessonId={lessonId} block={block} speechRate={speechRate} speechLanguage={speechLanguage} sourceSpeechLanguage={sourceSpeechLanguage} firstListenDone={!!listeningFirstListenDone[block.id]} onFinishFirstListen={()=>setListeningFirstListenDone(current=>({...current,[block.id]:true}))} comprehensionComplete={content.blocks.filter(candidate=>candidate.type==="exercise"&&candidate.id.startsWith(block.id+"-")).every(candidate=>candidate.type==="exercise"&&completedExerciseIds.includes(candidate.id))}/>:null}
+   {block.type==="listening"?<ListeningBlock lessonId={lessonId} block={block} speechRate={speechRate} speechLanguage={speechLanguage} sourceSpeechLanguage={sourceSpeechLanguage} firstListenDone={!!listeningFirstListenDone[block.id]} onFinishFirstListen={()=>setListeningFirstListenDone(current=>({...current,[block.id]:true}))} comprehensionComplete={content.blocks.filter((candidate):candidate is Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>=>candidate.type==="exercise"&&candidate.id.startsWith(block.id+"-")).every(candidate=>completedExerciseIds.includes(candidate.id))}/>:null}
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text>{block.heading==="Speak with Gabroo"?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link>:null}</>:null}
    {block.type==="vocabulary"?(
     <>
