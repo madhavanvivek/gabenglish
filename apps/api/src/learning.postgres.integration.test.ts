@@ -713,6 +713,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    review_feedback:"Try adding one detail about where you live."
   });
   expect(statusReviewed.json()).not.toHaveProperty("response_text");
+  const blockedRevision=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
+  expect(blockedRevision.statusCode).toBe(409);
+  expect(blockedRevision.json().error.code).toBe("LESSON_SPEAKING_REVISION_REQUIRED");
+  const retry=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode and enjoy reading.",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"923e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(retry.statusCode).toBe(201);
+  const statusRetried=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusRetried.json()).toMatchObject({attempt_count:2,review_status:"pending",review_feedback:null});
 
   const completed=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
   expect(completed.statusCode).toBe(200);
