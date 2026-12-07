@@ -22,7 +22,7 @@ const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"f
 
 
 export default function GabrooScreen(){
- const {lessonId,exerciseId,practiceMode,activitySessionId,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
+ const {lessonId,exerciseId,practiceMode,activitySessionId,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;activitySessionId?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
  const isRevisionSession=practiceMode==="revision";
  const isLessonTransfer=practiceMode==="lesson_transfer";
  const currentLessonId=typeof lessonId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lessonId)?lessonId:undefined;
