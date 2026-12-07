@@ -75,7 +75,28 @@ describe("Gabroo Google TTS audition pack",()=>{
   })).rejects.toMatchObject({code:"EEXIST"});
   expect(synthesize).toHaveBeenCalledTimes(56);
   await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).resolves.toBe(protectedManifest);
-  await expect(readFile(join(directory,"mapping.private.json"),"utf8")).rejects.toMatchObject({code:"ENOENT"});
+  const mapping=JSON.parse(await readFile(join(directory,"mapping.private.json"),"utf8")) as {variants:unknown[]};
+  expect(mapping.variants).toHaveLength(8);
+ });
+ it("does not publish the reviewer manifest when the private mapping path is claimed concurrently",async()=>{
+  directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
+  const protectedMapping="pre-existing-private-mapping";
+  let created=false;
+  const synthesize=vi.fn(async()=>{
+   if(!created){
+    created=true;
+    await writeFile(join(directory!,"mapping.private.json"),protectedMapping,{mode:0o600});
+   }
+   return new Uint8Array([1,2,3]);
+  });
+  await expect(createGabrooGoogleTtsAuditionPack({
+   apiKey:"server-only-test-key",
+   outputDirectory:directory,
+   synthesize
+  })).rejects.toMatchObject({code:"EEXIST"});
+  expect(synthesize).toHaveBeenCalledTimes(56);
+  await expect(readFile(join(directory,"mapping.private.json"),"utf8")).resolves.toBe(protectedMapping);
+  await expect(readFile(join(directory,"reviewer-manifest.json"),"utf8")).rejects.toMatchObject({code:"ENOENT"});
  });
  it("does not publish either manifest when synthesis fails partway through",async()=>{
   directory=await mkdtemp(join(tmpdir(),"gabroo-audition-"));
