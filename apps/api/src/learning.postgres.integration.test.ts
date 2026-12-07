@@ -99,6 +99,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   const content={
    schema_version:1,
+   authoring:{speaking_completion_evidence:["clear_introduction","relevant_detail"]},
    blocks:[
     {type:"text",heading:"Greetings",body:"Use a simple greeting."},
     {type:"exercise",id:"greeting",instruction:"Write a greeting",prompt:"Say hello",response_type:"text",stage_one_domain:"functional_vocabulary",accepted_answers:["Hello","Hi"],correct_feedback:"Well done.",incorrect_feedback:"Try a greeting.",incorrect_feedback_category:"grammar"},
@@ -652,6 +653,40 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
  });
 
+ it("captures reviewed learner speech transcripts against the active published lesson version without making progress decisions",async()=>{
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version]);
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const session=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(session.statusCode).toBe(201);
+  const sessionId=session.json().session.id as string;
+  const invalidMode=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam.",activity_session_id:sessionId,response_mode:"typed"}
+  });
+  expect(invalidMode.statusCode).toBe(400);
+  const saved=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"  My name is Sam. I live in Kozhikode.  ",activity_session_id:sessionId,response_mode:"confirmed_transcript"}
+  });
+  expect(saved.statusCode).toBe(201);
+  expect(saved.json()).toMatchObject({
+   lesson_id:ids.lesson,evidence:{status:"captured",review_status:"pending"},progression_decision:"not_made"
+  });
+  const stored=await pool.query<{response_text:string;response_mode:string;evidence_tags:string[];user_id:string;lesson_version_id:string}>(
+   "SELECT response_text,response_mode,evidence_tags,user_id,lesson_version_id FROM learner_lesson_speaking_attempts WHERE id=$1",
+   [saved.json().attempt.id]
+  );
+  expect(stored.rows[0]).toMatchObject({
+   response_text:"My name is Sam. I live in Kozhikode.",response_mode:"confirmed_transcript",
+   evidence_tags:["clear_introduction","relevant_detail"],user_id:ids.user,lesson_version_id:ids.version
+  });
+  expect(saved.json()).not.toHaveProperty("evidence.tags");
+  const foreignSession=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript"}
+  });
+  expect(foreignSession.statusCode).toBe(500);
+ });
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
   const prerequisiteVersionId=randomUUID();
