@@ -63,6 +63,7 @@ describe("learner-safe lesson content",()=>{
   const listening={type:"listening",id:"listen-1",title:"Listen",instruction:"Listen.",audio_url:"https://cdn.example.com/audio.mp3",transcript_policy:"hide_until_first_attempt"};
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[listening,{...listening,title:"Duplicate"}]}).success).toBe(false);
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[listening,{...exercise,listening_activity_id:"listen-1",response_type:"text",options:undefined}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...exercise,listening_activity_id:"listen-1"},listening]}).success).toBe(false);
  });
 
 });
