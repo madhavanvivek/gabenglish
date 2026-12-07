@@ -21,6 +21,15 @@ function accessToken(userId:string,sessionId:string,secret:string){
  return payload+"."+signature;
 }
 
+function adminAccessToken(adminId:string,sessionId:string,secret:string){
+ const payload=Buffer.from(JSON.stringify({
+  sub:adminId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
+  iss:"gabenglish-admin",aud:"gabenglish-console"
+ })).toString("base64url");
+ const signature=createHmac("sha256",secret).update(payload).digest("base64url");
+ return payload+"."+signature;
+}
+
 integration("PostgreSQL learner lesson exercise flow",()=>{
  const databaseName="gabenglish_learning_"+randomUUID().replace(/-/g,"");
  const adminDatabaseUrl=new URL(databaseUrl!);
@@ -702,6 +711,54 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
    ["speaking-reviewer-"+ids.user+"@example.test"]
   );
+  await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",[educator.rows[0]!.id]);
+  const educatorSessionId=randomUUID();
+  const educatorToken=adminAccessToken(educator.rows[0]!.id,educatorSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [educatorSessionId,educator.rows[0]!.id,createHash("sha256").update(educatorToken).digest("hex")]
+  );
+  const assignment=await pool.query<{id:string}>(
+   "INSERT INTO educator_learner_assignments(educator_account_id,learner_user_id,assigned_by) VALUES($1,$2,$1) RETURNING id",
+   [educator.rows[0]!.id,ids.user]
+  );
+
+  // Make revocation own the assignment row first. The real review route must
+  // wait for that transaction, then observe that the assignment is revoked.
+  const revoker=await pool.connect();
+  try{
+   await revoker.query("BEGIN");
+   await revoker.query(
+    "UPDATE educator_learner_assignments SET revoked_at=now(),revoked_by=$2 WHERE id=$1",
+    [assignment.rows[0]!.id,educator.rows[0]!.id]
+   );
+   const reviewRequest=app.inject({
+    method:"POST",url:"/api/v1/admin/educator/speaking-attempts/"+saved.json().attempt.id+"/review",
+    headers:{authorization:"Bearer "+educatorToken},payload:{decision:"reviewed"}
+   });
+   const deadline=Date.now()+5000;
+   let reviewWaitingOnRevocation=false;
+   while(Date.now()<deadline){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query ILIKE '%SELECT ea.id FROM educator_learner_assignments%') AS waiting"
+    );
+    if(activity.rows[0]?.waiting){reviewWaitingOnRevocation=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(reviewWaitingOnRevocation).toBe(true);
+   await revoker.query("COMMIT");
+   const rejectedReview=await reviewRequest;
+   expect(rejectedReview.statusCode).toBe(404);
+   expect(rejectedReview.json().error.code).toBe("SPEAKING_ATTEMPT_NOT_FOUND");
+   const stillPending=await pool.query<{review_status:string}>(
+    "SELECT review_status FROM learner_lesson_speaking_attempts WHERE id=$1",
+    [saved.json().attempt.id]
+   );
+   expect(stillPending.rows[0]?.review_status).toBe("pending");
+  }catch(error){
+   await revoker.query("ROLLBACK");
+   throw error;
+  }finally{revoker.release();}
   await pool.query(
    "UPDATE learner_lesson_speaking_attempts SET review_status='revision_requested',review_feedback=$2,reviewed_by=$3,reviewed_at=now() WHERE id=$1",
    [saved.json().attempt.id,"Try adding one detail about where you live.",educator.rows[0]!.id]
