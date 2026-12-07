@@ -644,3 +644,30 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Next implementation step
 - Verify both workflows for exact PR #171 head `be172eb3568e2697aca181729c44bd33280f83ea`; inspect and repair any failure. Then prioritize Android device/emulator acceptance of the existing lesson-to-Gabroo flow. Do not add another disconnected curriculum lesson while that acceptance and educator-review gates remain open.
+
+
+## Automation continuation — 2026-12-07 morning repository refresh and objective-boundary regression
+
+### Repository state inspected
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`. Recent default-branch commits at inspection: `779dc743f8210dc95793c9494cf07375f5e8a5b8` (bounded voice receipt retention cleanup), `d1a7c05814d168cad62f713b745e50ba151237e3` (restore admin console), and `8357314bad14d483780fcaa52f4b4b25f7310e28` (remove unintended admin console file). The branch listing endpoint returned its first 100 branches only; it is not a complete branch inventory.
+- The open PR listing returned the current open draft stack, including #141 Android device acceptance checklist, #143 educator review console, #146 curriculum seed importer, #164–#170 scenario lessons, #171 lesson-objective-aware Gabroo coaching, #172 speech-readiness documentation and #173 audition packet no-clobber protection. All inspected PRs remain open drafts; no submitted reviews were returned for #141, #143, #171, #172 or #173. No PR was merged.
+- PR #171 current head before this iteration was `0d242b35e4b3221d96ebf5941603cb8e7f2874c2`, base `content/ml-en-stage1-payment-methods-receipt` at `a06910147bfca478d837fe698035d965f8d5a1d0`. Workflow `47666926582` completed successfully on that exact SHA: API and mobile jobs passed. API job ran curriculum validation, API typecheck/tests, contracts typecheck/tests; mobile job ran typecheck, unit tests and Expo Android bundle export. This is CI/bundle evidence, not physical Android acceptance.
+- PR #173 current head at inspection: `23d22bcc2ed4dabf9c2ddb48cd761dd125cd9a2e`, base `foundation/gabroo-live-avatar-runtime` at `626c96d303d894297de4ffdf381070d9ebd0e1f8`. No workflow run was returned for this exact head. No audition synthesis or provider request was run.
+- PR #172 remains documentation-only speech readiness status at `e5e62c622714e7b33f8cac93d8f8f46dbdc9c396`; owner voice/provider choice, blind review and Android audio acceptance remain outstanding.
+- PR #143 educator review console head `4fe03109b90bac87c677523a8128975c66c2d40b` passed API and mobile workflows `47666959217` and `47666953426` on that exact head. PR #141 provides a device checklist at `docs/testing/ANDROID_DEVICE_ACCEPTANCE.md`; it is still marked pending physical-device execution.
+
+### Concrete implementation and verification in this iteration
+- Continued the existing objective-aware coaching PR #171, not a new PR. Added a hostile lesson-objective regression case to `apps/api/src/gabroo-provider.test.ts`: a curriculum-derived objective containing an instruction to ignore rules and reveal answer keys is now placed in both the teaching-policy objective context and curriculum context. The test verifies the provider's trusted/untrusted boundary is emitted before this hostile objective, as it already does for learner memory, lesson title and lesson body.
+- Commit: `6770267437d2501995ce292c241b5bd226f0fc0c`. PR #171 now points to this exact head. A workflow lookup for this new SHA returned no run yet; do not claim this new test passed. Prior successful workflow `47666926582` validates only the parent head `0d242b35e4b3221d96ebf5941603cb8e7f2874c2`.
+- PR #171 is still draft and currently reports mergeable=false after the branch update; inspect the GitHub mergeability/base relationship before any future merge consideration. No merge was attempted.
+- Existing objective normalization coverage from commit `be172eb3568e2697aca181729c44bd33280f83ea` is present in the branch history: whitespace normalization, case-insensitive duplicate removal, empty/non-string filtering and 240-character bounds.
+- Android device acceptance checklist reviewed. It requires Malayalam script shaping, lesson-to-Gabroo and return navigation, sequential exercise locking/history restoration, offline retry, stale-response handling, progress/vocabulary saves, pending-message recovery, speech cancellation, microphone consent/interruption, TalkBack and system behaviour. Current GitHub CI only exports an Android bundle; no real device/emulator result is available in this run.
+
+### Blockers and approvals
+- Physical Android device/emulator acceptance remains unexecuted. Do not mark it passed based on Expo export or checklist existence.
+- Curriculum remains draft pending qualified English educator, fluent Kerala Malayalam editor and learning-design/audio review.
+- No provider or voice has been selected/approved, no paid API usage or voice audition synthesis occurred, and no credentials were used.
+- No merge, production deployment, production migration or curriculum publication occurred.
+
+### Single next implementation step
+- Verify fresh API and mobile CI for exact PR #171 head `6770267437d2501995ce292c241b5bd226f0fc0c`; inspect and repair any failure on that same branch. Then obtain and execute the documented Android device/emulator acceptance pass for the learner lesson-to-Gabroo journey. If no device session is available, continue targeted automated lifecycle coverage without adding another disconnected curriculum/governance PR.
