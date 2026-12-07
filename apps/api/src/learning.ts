@@ -116,6 +116,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     ||new Set(tags).size!==tags.length){
    return failure(reply,request.id,409,"SPEAKING_EVIDENCE_NOT_CONFIGURED","This lesson's speaking prompt is awaiting educator review.");
   }
+  const activeSession=await pool.query<{id:string}>(
+   "SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='lesson' AND status='active' AND course_id=$3 AND lesson_id=$4 AND lesson_version_id=$5",
+   [body.activity_session_id,learner.id,lesson.course_id,id,lesson.lesson_version_id]
+  );
+  if(!activeSession.rows[0])return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","Start or resume an active session for this published lesson before saving speaking practice.");
   const saved=await pool.query<{id:string;submitted_at:Date}>(
    `INSERT INTO learner_lesson_speaking_attempts
     (user_id,activity_session_id,course_id,lesson_id,lesson_version_id,learning_direction,response_text,response_mode,evidence_tags)
