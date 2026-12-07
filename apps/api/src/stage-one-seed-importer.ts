@@ -9,7 +9,10 @@ export function planStageOneLessonVersion(
  existingVersions:Array<{version_number:number;content:unknown}>,
  nextContent:unknown
 ):{unchanged:boolean;versionNumber:number}{
- const latest=existingVersions[0];
+ const latest=existingVersions.reduce<typeof existingVersions[number]|undefined>(
+  (current,version)=>!current||version.version_number>current.version_number?version:current,
+  undefined
+ );
  if(latest&&canonicalJson(latest.content)===canonicalJson(nextContent)){
   return {unchanged:true,versionNumber:latest.version_number};
  }
