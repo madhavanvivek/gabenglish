@@ -131,6 +131,9 @@ describe("Stage 1 seed import mapping",()=>{
   const nonEnglishSpeakingPrompt=structuredClone(raw);
   nonEnglishSpeakingPrompt.items[0].body.speaking_prompt="സ്വയം പരിചയപ്പെടുത്തുക.";
   expect(stageOneSeedSchema.safeParse(nonEnglishSpeakingPrompt).success).toBe(false);
+  const englishOnlySpeakingPrompt=structuredClone(raw);
+  englishOnlySpeakingPrompt.items[0].body.speaking_prompt="Tell Gabroo your name and where you are from.";
+  expect(stageOneSeedSchema.safeParse(englishOnlySpeakingPrompt).success).toBe(false);
   const nonEnglishSentenceFrame=structuredClone(raw);
   nonEnglishSentenceFrame.items[0].body.speaking_sentence_frame="എന്റെ പേര് ___ ആണ്.";
   expect(stageOneSeedSchema.safeParse(nonEnglishSentenceFrame).success).toBe(false);
