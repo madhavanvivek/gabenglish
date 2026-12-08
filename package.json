@@ -17,6 +17,7 @@
     "validate:stage1-review": "node scripts/validate-stage-one-review.mjs",
     "stage1:record-review": "node scripts/record-stage-one-review.mjs",
     "validate:admin-console": "node scripts/validate-admin-console.mjs",
-    "stage1:prepare-recordings": "node scripts/prepare-stage-one-recordings.mjs"
+    "stage1:prepare-recordings": "node scripts/prepare-stage-one-recordings.mjs",
+    "test:stage1-recording-gate": "node --test scripts/prepare-stage-one-recordings.test.mjs"
   }
 }
