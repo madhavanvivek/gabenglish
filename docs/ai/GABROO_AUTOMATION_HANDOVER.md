@@ -1239,3 +1239,7 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Prior playback-control commit `3160a1a453541deaa5b73c2ca328e67c717bf842` passed API and mobile CI in workflow `48003093195`.
 - Latest commit: `7637d72073c0cb902f658e386671248445b79378`, PR #200 head, draft and mergeable. Exact-head CI run was not yet visible at the time of this note; verify before calling this change tested.
 - No merge, import, publication, or deployment.
+
+### Handover correction — latest speech-usage CI state
+- The preceding push run 48093956104 has now been identified for the exact PR #215 head 1256aa3c0862781db23b2a7f16f3e924364c84a4. At the latest check, both API and mobile jobs were still in progress; no result is claimed yet.
+- The next action remains to poll this exact run and address any failure before adding further usage features.
