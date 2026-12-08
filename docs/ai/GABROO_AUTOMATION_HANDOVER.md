@@ -1152,3 +1152,20 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Added `docs/learning/STAGE_1_ENRICHMENT_EDITORIAL_REVIEW.md` (commit `6be24a607ccb14ecf69e46db750a2c1ae995dfa7` on this handover branch) to record the structural audit, context-sensitive review cases, reviewer roles and release gates. It explicitly does not mark the content approved.
 - All 32 enrichment supplements remain draft/pending and import-blocked. No learner content, API, database, scoring, seed, or production code was changed in this content audit.
 - No expert sign-off was inferred. Kerala Malayalam idiom, complete pedagogical progression, cultural/accessibility review and all 96 Malayalam explanations remain human review requirements.
+
+
+### Automation continuation — 2026-12-08: first-attempt transcript unlock regression
+
+- Added a PostgreSQL-backed API integration regression in `apps/api/src/learning.postgres.integration.test.ts` on `content/stage1-enrichment-batch-10`.
+- The existing listening transcript contract says the transcript is revealed after the learner's first associated comprehension attempt, whether correct or incorrect. The endpoint already gates on a persisted attempt tied to the authenticated learner, current lesson, current published lesson version, learning direction and associated exercise ID. The prior integration case only proved the correct-answer path.
+- Updated the case to submit the incorrect option first, assert the exercise result is incorrect, and then assert that the transcript becomes available. Existing checks still verify that an unrelated exercise attempt, a stale lesson-version attempt, or another learner's attempt does not unlock it.
+- Commit: `ebd23259063dcd0c36c679ceabd1c01baa5e602f`.
+- Exact-commit CI run `47999675155` completed successfully: API typecheck, API tests (including the PostgreSQL transcript-gate regression), contracts typecheck/tests, mobile typecheck/unit tests, and Android bundle export all passed. [Workflow](https://github.com/madhavanvivek/gabenglish/actions/runs/47999675155).
+- PR #200 now points to this tested head and remains open/draft with its existing base branch; no merge was performed.
+
+### PR stack status refresh — 2026-12-08
+
+- PRs #191–#200 are all still open and draft; each current head checked has a successful exact-head Gabenglish CI run.
+- PR #200 head is now `ebd23259063dcd0c36c679ceabd1c01baa5e602f`; its latest CI is run `47999675155` (success).
+- PR #191 is reported mergeable by GitHub, but its commit comparison remains diverged: 7 commits ahead and 2 behind its base, with merge base `3795c49cf1413ab21bcb42655521986ef01fd525`. Do not rebase, retarget, force-push or merge without explicit authorization; retain the branch history for a deliberate integration decision.
+- No PR was merged, no content was imported or published, and no production deployment was triggered.
