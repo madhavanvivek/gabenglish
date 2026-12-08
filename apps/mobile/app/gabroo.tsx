@@ -14,6 +14,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
+import {getInitialGabrooMode} from "../src/gabroo-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -42,7 +43,7 @@ export default function GabrooScreen(){
  const challengeProgressConversationIdRef=useRef<string|null>(null);
  const [selectedLessonTransferScenarioId,setSelectedLessonTransferScenarioId]=useState<"home"|"work_study"|"shopping"|"travel"|"restaurant">("home");
  const [draft,setDraft]=useState(initialVocabularyChallenge||vocabularyPracticePrompt||(isLessonTransfer?getLessonTransferScenarios("ml_to_en")[0]?.prompt??"":""));
- const [mode,setMode]=useState<GabrooConversationMode>(currentLessonId?"topic_practice":initialVocabularyChallenge||vocabularyPracticePrompt?"vocabulary_building":"gentle_correction");
+ const [mode,setMode]=useState<GabrooConversationMode>(getInitialGabrooMode({isLessonTransfer,hasLessonContext:!!currentLessonId,hasVocabularyChallenge:!!initialVocabularyChallenge,hasVocabularyPracticePrompt:!!vocabularyPracticePrompt}));
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
