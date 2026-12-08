@@ -3229,7 +3229,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ ഒരു കൂടിക്കാഴ്ച വേണമെന്ന് കരുതൂ. ലഭ്യമായ സമയം ചോദിച്ച് ഒരു സമയം നിശ്ചയിക്കൂ. പിന്നീട് സമയം മാറ്റേണ്ടിവന്നാൽ അത് എങ്ങനെ ചോദിക്കും?",
+        "speaking_prompt": "Imagine you need an appointment at an office or service centre. Ask what times are available, book one and practise asking to change it. ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ ഒരു കൂടിക്കാഴ്ച വേണമെന്ന് കരുതൂ. ലഭ്യമായ സമയം ചോദിച്ച് ഒരു സമയം നിശ്ചയിക്കൂ. പിന്നീട് സമയം മാറ്റേണ്ടിവന്നാൽ അത് എങ്ങനെ ചോദിക്കും?",
         "speaking_sentence_frame": "I'd like to make an appointment. Is ____ available? Could I ____?",
         "speaking_completion_evidence": [
           "asks_about_a_specific_available_time",
@@ -3391,7 +3391,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾ ഒരു ഭക്ഷണശാലയിൽ എത്തിയെന്ന് കരുതൂ. മെനു ചോദിക്കൂ, ഒരു ഭക്ഷണവും പാനീയവും ഓർഡർ ചെയ്യൂ, അവസാനം ബിൽ ആവശ്യപ്പെടൂ.",
+        "speaking_prompt": "Imagine you are at a restaurant. Ask for the menu, order food and a drink, and ask for the bill. നിങ്ങൾ ഒരു ഭക്ഷണശാലയിൽ എത്തിയെന്ന് കരുതൂ. മെനു ചോദിക്കൂ, ഒരു ഭക്ഷണവും പാനീയവും ഓർഡർ ചെയ്യൂ, അവസാനം ബിൽ ആവശ്യപ്പെടൂ.",
         "speaking_sentence_frame": "Could we see the menu, please? I'd like ____ and ____, please. Could we have ____?",
         "speaking_completion_evidence": [
           "requests_a_menu_politely",
@@ -5080,7 +5080,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഒരു റെയിൽവേ സ്റ്റേഷനിൽ ടിക്കറ്റ് കൗണ്ടറിൽ നിൽക്കുന്നതായി കരുതൂ. കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, വില അറിയൂ, പിന്നെ ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ.",
+        "speaking_prompt": "Imagine you are at a railway station. Ask for a ticket to Kannur, check the fare and ask which platform the train leaves from. ഒരു റെയിൽവേ സ്റ്റേഷനിൽ ടിക്കറ്റ് കൗണ്ടറിൽ നിൽക്കുന്നതായി കരുതൂ. കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, വില അറിയൂ, പിന്നെ ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ.",
         "speaking_sentence_frame": "I'd like a ticket to ____. How much is it? Which platform does the train leave from?",
         "speaking_completion_evidence": [
           "requests_a_ticket_to_a_destination",
