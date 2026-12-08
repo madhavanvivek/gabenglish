@@ -1188,3 +1188,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #200 head now points to this commit and remains open/draft. A workflow run for this exact head has not yet appeared in the Actions query; do not mark this additional test verified until CI runs and passes.
 - The preceding commit's workflow `48000336506` passed both API and mobile jobs, including curriculum validation, API tests, contracts tests, mobile tests and Android bundle export.
 - No merge, curriculum import, publication, or deployment.
+
+
+### Automation continuation — 2026-12-08: transcript direction isolation
+
+- Extended the PostgreSQL listening transcript integration test on `content/stage1-enrichment-batch-10`.
+- After the learner has legitimately unlocked an ML-to-EN transcript, the test switches the learner preference to EN-to-ML and asserts the old-direction transcript returns HTTP 404 with `LESSON_NOT_FOUND`; it then restores ML-to-EN before checking subscription revocation.
+- Commit: `095a4276e1bd6bf00cc536e7ab13ac7199a2766d`.
+- PR #200 now points to this head and remains open/draft. No Actions run for this exact commit was visible at the time of this update; await CI before claiming it passes.
+- Previous head `025f235ef1fcbda81caf065307885b389c46727c` passed workflow `48000954252` in both API and mobile jobs.
+- No merge, curriculum import, publication, or deployment.
