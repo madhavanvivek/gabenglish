@@ -75,3 +75,17 @@ Migration `0040_stage_one_listening_audio_assets.sql` adds one database record p
 The migration also prevents an approved editorial sign-off from being silently reset after a recording slot has advanced beyond its initial blocked state. An audited correction path is required before changing an already-recorded asset's script approval history.
 
 This is the persistence and integrity foundation only. No object-storage provider, upload endpoint, signed URL, recording, or learner playback has been configured. A storage adapter must be selected and tested before any real upload workflow is enabled. The database integration tests exercise approval, provenance, QA and sign-off-protection constraints using disposable test rows.
+
+
+## Provider-neutral storage adapter contract
+
+`apps/api/src/stage-one-listening-audio-storage.ts` defines the boundary expected of a future private-object-storage adapter:
+
+- Create a short-lived HTTPS `PUT` upload intent for a server-selected object key and exact audio content type.
+- Inspect the stored object after upload and return its actual byte size and SHA-256 checksum; never trust client-submitted checksum or size as proof.
+- Issue a short-lived HTTPS playback grant only after the API has independently confirmed that the database asset is `qa_approved`.
+- Keep object keys, storage credentials and provider-specific SDK details on the server.
+
+The contract validators reject unsafe URLs, unexpected object keys or media types, expired/excessively long grants, oversized objects and malformed checksums. Unit tests use deterministic fake values and do not contact a storage provider.
+
+This is an interface and validation layer only. No provider adapter, credentials, upload endpoint, object upload, or playback endpoint is configured by this change. A storage provider must be selected and configured before any recording can be uploaded. Learner playback must remain unavailable until an independently QA-approved database record exists.
