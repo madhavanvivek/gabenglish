@@ -69,6 +69,35 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     expect(queue.json().items).toHaveLength(1);
     expect(queue.json().items[0].approved).toBe(false);
 
+    if(index===0){
+     const crossRole=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/english_language_editor",
+      headers,
+      payload:{status:"approved"}
+     });
+     expect(crossRole.statusCode).toBe(403);
+     expect(crossRole.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+
+     const missingChangeNote=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+      headers,
+      payload:{status:"changes_requested"}
+     });
+     expect(missingChangeNote.statusCode).toBe(400);
+     expect(missingChangeNote.json().error.code).toBe("VALIDATION_ERROR");
+
+     const started=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+      headers,
+      payload:{status:"in_review"}
+     });
+     expect(started.statusCode).toBe(200);
+     expect(started.json().script_approved).toBe(false);
+    }
+
     const approved=await app.inject({
      method:"POST",
      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
