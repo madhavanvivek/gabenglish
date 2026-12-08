@@ -67,6 +67,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_sentence_frame))).toBe(true);
   expect(seed.items.every(item=>item.body.guided_practice.every(exercise=>/[\u0D00-\u0D7F]/u.test(exercise.prompt)&&(!exercise.hint||/[\u0D00-\u0D7F]/u.test(exercise.hint))))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_completion_evidence.length>=2)).toBe(true);
+  expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.quick_check.prompt)&&/[\u0D00-\u0D7F]/u.test(item.body.quick_check.prompt)&&/[A-Za-z]/u.test(item.body.quick_check.reference_answer)&&/[\u0D00-\u0D7F]/u.test(item.body.quick_check.reference_answer))).toBe(true);
   expect(seed.items.every(item=>new Set(item.body.speaking_completion_evidence).size===item.body.speaking_completion_evidence.length)).toBe(true);
   expect(mapStageOneSeedItem(seed.items[0]).authoring.speaking_completion_evidence).toEqual(seed.items[0].body.speaking_completion_evidence);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
@@ -143,6 +144,12 @@ describe("Stage 1 seed import mapping",()=>{
   const englishOnlySpeakingPrompt=structuredClone(raw);
   englishOnlySpeakingPrompt.items[0].body.speaking_prompt="Tell Gabroo your name and where you are from.";
   expect(stageOneSeedSchema.safeParse(englishOnlySpeakingPrompt).success).toBe(false);
+  const MalayalamOnlyQuickCheckAnswer=structuredClone(raw);
+  MalayalamOnlyQuickCheckAnswer.items[0].body.quick_check.reference_answer="പേര്.";
+  expect(stageOneSeedSchema.safeParse(MalayalamOnlyQuickCheckAnswer).success).toBe(false);
+  const englishOnlyQuickCheckPrompt=structuredClone(raw);
+  englishOnlyQuickCheckPrompt.items[0].body.quick_check.prompt="What does opposite mean?";
+  expect(stageOneSeedSchema.safeParse(englishOnlyQuickCheckPrompt).success).toBe(false);
   const nonEnglishSentenceFrame=structuredClone(raw);
   nonEnglishSentenceFrame.items[0].body.speaking_sentence_frame="എന്റെ പേര് ___ ആണ്.";
   expect(stageOneSeedSchema.safeParse(nonEnglishSentenceFrame).success).toBe(false);
