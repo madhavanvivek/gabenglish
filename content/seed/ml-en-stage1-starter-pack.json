@@ -117,7 +117,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Tell Gabroo your name, where you are from and what you are learning.",
+        "speaking_prompt": "Tell Gabroo your name, where you are from and what you are learning. നിങ്ങളുടെ പേര്, നിങ്ങൾ എവിടെ നിന്നാണ്, എന്താണ് പഠിക്കുന്നത് എന്നിവ ഗബ്രൂവിനോട് പറയൂ.",
         "speaking_sentence_frame": "My name is ___. I am from ___. I am learning ___.",
         "speaking_completion_evidence": [
           "produces_a_name_sentence",
@@ -285,7 +285,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo what you usually do in the morning.",
+        "speaking_prompt": "Tell Gabroo what you usually do in the morning. രാവിലെ നിങ്ങൾ സാധാരണയായി ചെയ്യുന്ന കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ.",
         "speaking_sentence_frame": "I wake up at ___. Then I ___.",
         "speaking_completion_evidence": [
           "uses_a_routine_verb",
@@ -447,7 +447,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Imagine you are in a classroom or shop. Tell Gabroo what you need and what you did not understand.",
+        "speaking_prompt": "Imagine you are in a classroom or shop. Tell Gabroo what you need and what you did not understand. ഒരു ക്ലാസ് മുറിയിലോ കടയിലോ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് എന്താണ് വേണ്ടതെന്നും മനസ്സിലാകാത്തത് എന്താണെന്നും ഗബ്രൂവിനോട് പറയൂ.",
         "speaking_sentence_frame": "I need ___. I didn't understand ___.",
         "speaking_completion_evidence": [
           "communicates_a_need",
@@ -609,7 +609,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Roleplay a short shop conversation. Ask the price of an item and one follow-up question.",
+        "speaking_prompt": "Roleplay a short shop conversation. Ask the price of an item and one follow-up question. ഒരു ചെറിയ കടയിലെ സംഭാഷണം അഭിനയിക്കൂ. ഒരു സാധനത്തിന്റെ വിലയും അതിനെക്കുറിച്ചുള്ള ഒരു തുടർചോദ്യവും ചോദിക്കൂ.",
         "speaking_sentence_frame": "How much is this ___? Is it ___?",
         "speaking_completion_evidence": [
           "asks_a_where_question",
@@ -768,7 +768,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "When Gabroo speaks too quickly, ask for a slower repeat. Asking for clarification is a useful communication skill.",
+        "speaking_prompt": "When Gabroo speaks too quickly, ask for a slower repeat. Asking for clarification is a useful communication skill. ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ പതുക്കെ വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ. മനസ്സിലാകാത്തത് ചോദിക്കുന്നത് നല്ല ആശയവിനിമയ ശീലമാണ്.",
         "speaking_sentence_frame": "Could you speak slowly, please? Could you repeat that?",
         "speaking_completion_evidence": [
           "makes_a_polite_request",
@@ -936,7 +936,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo what food and drinks you like and what you would order.",
+        "speaking_prompt": "Tell Gabroo what food and drinks you like and what you would order. നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭക്ഷണവും പാനീയവും എന്താണെന്നും എന്താണ് ഓർഡർ ചെയ്യാൻ ആഗ്രഹിക്കുന്നതെന്നും ഗബ്രൂവിനോട് പറയൂ.",
         "speaking_sentence_frame": "I like ___. I would like ___, please.",
         "speaking_completion_evidence": [
           "communicates_the_intended_message",
@@ -1095,7 +1095,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Practise buying one item. Ask its price and request another size if needed.",
+        "speaking_prompt": "Practise buying one item. Ask its price and request another size if needed. ഒരു സാധനം വാങ്ങുന്നത് പരിശീലിക്കൂ. വില ചോദിക്കൂ; ആവശ്യമെങ്കിൽ മറ്റൊരു സൈസ് ആവശ്യപ്പെടൂ.",
         "speaking_sentence_frame": "How much is this? I would like to buy ___.",
         "speaking_completion_evidence": [
           "communicates_the_intended_message",
@@ -1250,7 +1250,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Ask Gabroo how to reach a nearby place and practise following directions.",
+        "speaking_prompt": "Ask Gabroo how to reach a nearby place and practise following directions. അടുത്തുള്ള ഒരു സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് ഗബ്രൂവിനോട് ചോദിച്ച് വഴി നിർദ്ദേശങ്ങൾ പിന്തുടരാൻ പരിശീലിക്കൂ.",
         "speaking_sentence_frame": "Where is ___? Go straight and turn ___.",
         "speaking_completion_evidence": [
           "communicates_the_intended_message",
@@ -1402,7 +1402,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Introduce two people in your family to Gabroo.",
+        "speaking_prompt": "Introduce two people in your family to Gabroo. നിങ്ങളുടെ കുടുംബത്തിലെ രണ്ട് പേരെ ഗബ്രൂവിന് പരിചയപ്പെടുത്തൂ.",
         "speaking_sentence_frame": "There are ___ people in my family. This is my ___.",
         "speaking_completion_evidence": [
           "communicates_the_intended_message",
@@ -1555,7 +1555,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo three simple things you did yesterday.",
+        "speaking_prompt": "Tell Gabroo three simple things you did yesterday. ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ.",
         "speaking_sentence_frame": "Yesterday, I ___. Then I ___.",
         "speaking_completion_evidence": [
           "communicates_the_intended_message",
@@ -3556,7 +3556,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine you have arrived at a hotel. Tell the receptionist you have a reservation, give the booking name, ask the check-out time and ask whether Wi-Fi is available.",
+        "speaking_prompt": "Imagine you have arrived at a hotel. Tell the receptionist you have a reservation, give the booking name, ask the check-out time and ask whether Wi-Fi is available. ഒരു ഹോട്ടലിൽ എത്തിയെന്ന് കരുതൂ. റിസർവേഷൻ ഉണ്ടെന്ന് റിസപ്ഷനിസ്റ്റിനോട് പറയൂ, ബുക്കിംഗ് പേര് നൽകൂ, ചെക്ക്-ഔട്ട് സമയം ചോദിക്കൂ, വൈ-ഫൈ ലഭ്യമാണോ എന്നും ചോദിക്കൂ.",
         "speaking_sentence_frame": "I have a reservation under ___. Could you tell me what time ___ is? Is ___ available in the room?",
         "speaking_completion_evidence": [
           "confirms_a_reservation_and_name",
@@ -3728,7 +3728,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine that your phone is not charging or a fan is not working. Tell Gabroo what the problem is and ask someone politely to help you check it.",
+        "speaking_prompt": "Imagine that your phone is not charging or a fan is not working. Tell Gabroo what the problem is and ask someone politely to help you check it. നിങ്ങളുടെ ഫോൺ ചാർജ് ആകുന്നില്ലെന്നോ ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്നോ കരുതൂ. പ്രശ്നം എന്താണെന്ന് പറയുകയും അത് പരിശോധിക്കാൻ വിനയത്തോടെ സഹായം ചോദിക്കുകയും ചെയ്യൂ.",
         "speaking_sentence_frame": "There is a problem with ___. It isn't ___. Could you help me ___, please?",
         "speaking_completion_evidence": [
           "describes_a_simple_problem",
@@ -3897,7 +3897,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine that a shirt you bought is too large. Tell the shop assistant when you bought it, explain the issue and ask to exchange it for a smaller size.",
+        "speaking_prompt": "Imagine that a shirt you bought is too large. Tell the shop assistant when you bought it, explain the issue and ask to exchange it for a smaller size. നിങ്ങൾ വാങ്ങിയ ഷർട്ട് വളരെ വലുതാണെന്ന് കരുതൂ. എപ്പോഴാണ് വാങ്ങിയതെന്ന് പറയൂ, പ്രശ്നം വിശദീകരിക്കൂ, ചെറിയ സൈസിലേക്ക് മാറ്റാമോ എന്ന് ചോദിക്കൂ.",
         "speaking_sentence_frame": "I bought this ___ ___. It ___. Could I exchange it for ___, please?",
         "speaking_completion_evidence": [
           "identifies_the_purchased_item",
@@ -4064,7 +4064,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine that you cannot find your keys or bag. Tell Gabroo what is missing, ask whether someone has seen it and say where you last had it.",
+        "speaking_prompt": "Imagine that you cannot find your keys or bag. Tell Gabroo what is missing, ask whether someone has seen it and say where you last had it. നിങ്ങളുടെ താക്കോലോ ബാഗോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി എവിടെയാണ് ഉണ്ടായിരുന്നതെന്ന് പറയൂ.",
         "speaking_sentence_frame": "I can't find ___. Have you seen it? I last had it ___.",
         "speaking_completion_evidence": [
           "names_the_missing_item",
@@ -4233,7 +4233,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine you are waiting at a bus stop. Ask Gabroo when the next bus will arrive, check whether it is delayed and explain where you need to go.",
+        "speaking_prompt": "Imagine you are waiting at a bus stop. Ask Gabroo when the next bus will arrive, check whether it is delayed and explain where you need to go. നിങ്ങൾ ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുകയാണെന്ന് കരുതൂ. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കൂ, വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കൂ, എവിടേക്കാണ് പോകേണ്ടതെന്ന് പറയൂ.",
         "speaking_sentence_frame": "When will the next bus arrive? Is it delayed? I need to get to ___.",
         "speaking_completion_evidence": [
           "asks_next_bus_arrival",
@@ -4402,7 +4402,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine you are chatting with a shop's customer-support team because your order has not arrived. Ask where it is, ask when it will arrive and explain that you are still waiting.",
+        "speaking_prompt": "Imagine you are chatting with a shop's customer-support team because your order has not arrived. Ask where it is, ask when it will arrive and explain that you are still waiting. നിങ്ങളുടെ ഓർഡർ ഇതുവരെ എത്തിയിട്ടില്ലാത്തതിനാൽ ഒരു കടയുടെ കസ്റ്റമർ സപ്പോർട്ടുമായി ചാറ്റ് ചെയ്യുകയാണെന്ന് കരുതൂ. ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിച്ച് നിങ്ങൾ ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് പറയൂ.",
         "speaking_sentence_frame": "Where is my order? When will it arrive? I am still waiting for ___.",
         "speaking_completion_evidence": [
           "asks_for_order_status",
@@ -4571,7 +4571,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine you are planning to visit a shop or office. Ask Gabroo what time it opens, what time it closes and whether it is open on Sundays.",
+        "speaking_prompt": "Imagine you are planning to visit a shop or office. Ask Gabroo what time it opens, what time it closes and whether it is open on Sundays. ഒരു കടയിലോ ഓഫീസിലോ പോകാൻ പദ്ധതിയിടുകയാണെന്ന് കരുതൂ. എപ്പോൾ തുറക്കുമെന്നും അടയ്ക്കുമെന്നും ഞായറാഴ്ച തുറന്നിരിക്കുമോ എന്നും ഗബ്രൂവിനോട് ചോദിക്കൂ.",
         "speaking_sentence_frame": "What time do you open? What time do you close? Are you open on ___?",
         "speaking_completion_evidence": [
           "asks_opening_time",
@@ -4738,7 +4738,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Role-play choosing a shirt in a clothing shop. Ask for a different size, check another colour and ask to try it on.",
+        "speaking_prompt": "Role-play choosing a shirt in a clothing shop. Ask for a different size, check another colour and ask to try it on. ഒരു വസ്ത്രക്കടയിൽ ഷർട്ട് തിരഞ്ഞെടുക്കുന്ന സാഹചര്യം അഭിനയിക്കൂ. വേറൊരു സൈസ് ചോദിക്കൂ, മറ്റൊരു നിറം ഉണ്ടോ എന്ന് അന്വേഷിക്കൂ, ധരിച്ച് നോക്കാമോ എന്നും ചോദിക്കൂ.",
         "speaking_sentence_frame": "Do you have this in ___? Can I try this on?",
         "speaking_completion_evidence": [
           "asks_for_a_different_size",
@@ -4908,7 +4908,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Role-play paying for an item in a shop. Ask whether cards are accepted, check if you can pay in cash, and request a receipt.",
+        "speaking_prompt": "Role-play paying for an item in a shop. Ask whether cards are accepted, check if you can pay in cash, and request a receipt. ഒരു കടയിൽ സാധനത്തിന് പണം നൽകുന്ന സാഹചര്യം അഭിനയിക്കൂ. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കൂ, പണമായി നൽകാമോ എന്ന് അന്വേഷിക്കൂ, രസീത് ആവശ്യപ്പെടൂ.",
         "speaking_sentence_frame": "Do you accept ___? Can I pay in ___? Can I have a receipt, please?",
         "speaking_completion_evidence": [
           "checks_card_payment",
