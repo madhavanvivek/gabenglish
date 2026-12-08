@@ -15,7 +15,12 @@ const registerPath=fileURLToPath(new URL("content/review/stage-one-review-regist
 const sourcePath=fileURLToPath(new URL("content/seed/stage-one-listening-script-pack.json",root));
 const source=JSON.parse(await readFile(sourcePath,"utf8")) as {version:string;audio_assets:Array<{id:string} & Record<string,unknown>>};
 const register=JSON.parse(await readFile(registerPath,"utf8")) as Register;
+if(!source.version||!Array.isArray(source.audio_assets)||source.audio_assets.length===0)throw new Error("The Stage 1 listening source pack is empty or malformed.");
+if(!Array.isArray(register.listening_reviews))throw new Error("The Stage 1 review register has no listening_reviews array.");
+const sourceIds=new Set<string>();
+for(const item of source.audio_assets){if(!item.id||sourceIds.has(item.id))throw new Error("The Stage 1 source pack contains a missing or duplicate script ID.");sourceIds.add(item.id);}
 const byId=new Map(register.listening_reviews.map(item=>[item.id,item]));
+if(byId.size!==register.listening_reviews.length)throw new Error("The Stage 1 review register contains duplicate listening script IDs.");
 if(source.audio_assets.length!==register.listening_reviews.length)throw new Error("Listening source and review register counts differ.");
 for(const item of source.audio_assets)if(!byId.has(item.id))throw new Error("Review register is missing listening script "+item.id);
 if(!process.env.DATABASE_URL)throw new Error("DATABASE_URL is required to read authenticated listening-script reviews.");
