@@ -38,3 +38,26 @@ Freeze examples and reference annotations; run candidates with equivalent settin
 
 ## 9. Privacy
 Obtain recording consent; use synthetic/consented data; minimise raw audio retention; do not permit provider training without separate explicit authorisation; review processing/retention terms; do not infer sensitive traits from voice; never treat accent similarity as intelligence or learner worth.
+
+## 10. Provider-specific validation checklist (December 2026)
+Do not treat advertised language support as proof of Kerala Malayalam quality. For every shortlisted provider, record the exact model/voice identifier, API version, date checked, billing unit, current India pricing, free-tier limits, streaming behaviour, concurrency limits, request size limits, voice commercial-use rights, data retention and model-training defaults.
+
+### Sarvam
+Evaluate Sarvam's Malayalam-capable speech synthesis as a first-class candidate. Verify Malayalam language code and supported model/voice combinations against the current official API reference before implementation. Test natural Kerala Malayalam, Malayalam-English code-switching, English words inside Malayalam sentences, numerals, names and punctuation. Record whether text normalization changes the words or pronunciation. Do not hard-code an assumed price or language code in the application; capture the official price page and API revision in the benchmark results.
+
+### Google Cloud Text-to-Speech
+Benchmark a Malayalam voice and an Indian-English voice separately, plus the mixed-language segmentation strategy used by the app. Confirm the exact voice availability, supported SSML features, quota and billing class from current Google documentation. Treat character billing as provider-defined and count the exact submitted text, not a word-count approximation.
+
+### ElevenLabs
+Benchmark multilingual voice quality and the ability to preserve a consistent character across Malayalam and English. Confirm Malayalam support for the specific model/voice, commercial-use terms, concurrency, streaming, and the current plan/API billing unit. Do not assume a voice that sounds natural in English will pronounce Malayalam correctly.
+
+### One-hour session cost model
+Use measured Gabroo output text from real lesson and roleplay sessions. For each provider:
+- Sum provider-billable characters or other documented units across every TTS request, applying that provider's exact counting rule.
+- Split the total by model/voice if Malayalam and English are sent to different voices.
+- Multiply by the published unit price, then include applicable taxes, minimum request charges, plan fees and overage where relevant.
+- Report learner speech recognition (STT), tutor text generation (LLM), and Gabroo synthesis (TTS) separately; never present TTS-only cost as total AI cost.
+- Report at least three speaking-share scenarios (learner 25%, 40%, 60% of a 60-minute session). Use actual observed speech rates and character counts when available; until then label all results as estimates.
+
+### Release gate
+No provider selection until the benchmark contains official dated pricing evidence, privacy/commercial terms review, at least 100 consented/licensed Malayalam and mixed-language utterances, blind review by Kerala Malayalam-fluent evaluators, and latency/cost measurements from the same test corpus. Keep provider adapters replaceable and keep credentials server-side.
