@@ -810,3 +810,35 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Recheck CI for #188 commit `ce36ca47d463d80b632f4ed713bc3f3f72c1da84`; then reconcile #188 with the latest #187 base and add PostgreSQL-backed assignment create/revoke coverage (including audit persistence and duplicate-assignment idempotency) before requesting review. Keep all branches unmerged until explicitly approved.
+
+
+## Automation continuation — 2026-12-08: assignment audit idempotency
+
+### Repository and teaching-workflow state
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`. The repository currently has a large active branch set (100 branches returned on the first page; page two was inspected for the handover branch).
+- PR #187 `feature/educator-speaking-attempt-review` is open, draft and unmerged. Its latest head after this iteration is `bcd653916ace383bf4c763f30b754a9041ea28a9`; base `feature/lesson-speaking-attempt-capture` at `873bb2e6209a43c6c3d627c1b343c881d7399e01`. GitHub currently reports mergeable=false; no submitted reviews or requested reviewers.
+- Before this iteration, PR #187 exact head `f7c547fc375dbf55d97be1084ab5526db7bb09f6` had both push workflow `47987495028` and pull-request workflow `47987499518` pass. API and mobile jobs both passed, including PostgreSQL integration suite, contracts, mobile tests and Android bundle smoke test. These results validate only that earlier SHA.
+- PR #188 `feature/superadmin-educator-assignment-screen` remains open/draft/unmerged at `ce36ca47d463d80b632f4ed713bc3f3f72c1da84`, based on older PR #187 head `720326c9ba0b878b0c0434aca57ed9163a674b03`. GitHub reports mergeable=false. No PR-requested workflow run was returned for that exact head at inspection. Reconcile its base with the current #187 head before treating it as merge-ready.
+- PR #183 learner speaking-attempt capture remains open/draft/unmerged at `873bb2e6209a43c6c3d627c1b343c881d7399e01`, based on #182 at `28b3d6ef0def3bfb673e0b2be6f97086dc50c751`.
+
+### Focused implementation on PR #187
+- Found an audit consistency issue in superadmin assignment creation: the database insert was idempotent via partial unique-index conflict handling, but the route wrote `educator.learner.assigned` audit events even when the request returned an already-existing active assignment.
+- Changed the route to emit the assignment-created audit event only when the INSERT actually creates a row. Duplicate requests still return the existing assignment with HTTP 200, but no longer create a misleading second “assigned” event.
+- Added PostgreSQL integration coverage for the complete assignment lifecycle: superadmin creates an assignment (201), duplicate creation returns the same assignment (200), exactly one creation audit event is persisted, the active assignment appears in the list, educator role cannot access the superadmin assignment list (403), revocation removes it from the active list and writes one revocation audit event, and repeated revocation returns 404.
+- Route implementation commit: `7e1a8552b983d8157bf7e0474bfdc154c4de2425`.
+- PostgreSQL integration test commit: `bcd653916ace383bf4c763f30b754a9041ea28a9`.
+- The test uses the existing isolated PostgreSQL integration database and migration runner; no production database was touched.
+
+### Exact-head validation status
+- Current PR #187 head is `bcd653916ace383bf4c763f30b754a9041ea28a9`.
+- At the time of this handover update, GitHub had not yet returned push or pull-request workflow runs for this exact SHA. Do not claim the new implementation or integration test passed CI until both relevant jobs complete on this exact head.
+- PR #187 remains draft and unmerged. No merge, deployment, production migration, curriculum publication, paid provider call, provider selection or voice approval occurred.
+
+### Release blockers and approvals
+- Physical Android device/emulator acceptance remains outstanding; Expo bundle export is not device acceptance.
+- Stage 1 curriculum remains unpublished pending qualified English educator, fluent Kerala Malayalam editor, learning-design and audio review.
+- Provider choice, paid API/service use and voice selection/approval require explicit user authorization. Keep the architecture provider-independent.
+- PR reviews, merges and production deployment require explicit authorization.
+
+### Single next implementation step
+- Inspect push and pull-request CI for exact PR #187 head `bcd653916ace383bf4c763f30b754a9041ea28a9`; fix any concrete failure. Then reconcile PR #188 with the latest #187 base and verify its assignment-management UI against the now-tested PostgreSQL assignment lifecycle.
