@@ -894,3 +894,17 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify exact-head CI for PR #187 `3e32a811e6b01d8f8b7110e2b8ebc27727e330db` and handover branch `3b733ca507d677ff87c6daa02ef202e5c9918e77`. Fix only concrete failures, then reconcile PR #188 with the current #187 base and rerun its full CI.
+
+### Automation continuation — 2026-12-08: Stage 1 completeness audit and CI recovery
+
+- PR #187 current head is `705643da7f11aa48537ec85113ac51a079b11738`. Both push run `47994140505` and pull-request run `47994146167` completed successfully; API and mobile jobs passed. The preceding CI failure was fixed by removing a duplicate token helper and then creating valid persisted admin sessions for superadmin and educator integration-test requests.
+- PR #187 remains open/draft/unmerged. No merge was performed.
+- PR #188 remains open/draft/unmerged at `9eed2c0475cea54be343248fcfd68d786b2edd46`, based on old #187 commit `720326c9ba0b878b0c0434aca57ed9163a674b03`. Compared with the current #187 head, the branches diverge (12 commits unique to #188, 13 commits unique to #187). Do not blindly overlay or force-update; the integration test file overlaps substantially and needs a conflict-aware reconciliation.
+- PR #189 train-ticket/platform curriculum addition is green on head `f27bfa8dac63ac2628b29557d66c52689fcd672a`: push workflow `47994063710` and PR workflow `47994071426` both passed. The lesson remains draft/pending review. No import or publication.
+- Audited Stage 1 seed v1.3.0: 32 draft lessons, 96 guided practice turns, 96 bilingual examples, 96 vocabulary entries, 91 teaching points (2–3 per lesson), 32 speaking-evidence sets, 53 prerequisite edges, one root lesson (introductions), and five listening scripts. All 32 lessons remain draft/pending.
+- Found substantive completeness gaps not enforced by current validator: 0/32 lessons have distinct independent retrieval practice, 0/32 have dedicated lesson-level common-error guidance, and 0/32 have a spaced-review prompt. The separate five listening scripts are all script-only; there are zero recorded listening assets and no imported learner listening block in the starter pack.
+- Added documentation-only audit PR #190: `docs/learning/STAGE_1_COMPLETENESS_AUDIT.md`, commit `46717498e974f99cae421f7889ae91a129470514`. PR URL: https://github.com/madhavanvivek/gabenglish/pull/190. It records the measured gaps and recommends adding meaningful lesson-specific practice/error/review content before extending the validator; no generic placeholders were added.
+- No production deployment, production migration, curriculum import/publication, paid provider call, voice selection, or merge occurred. English, Kerala Malayalam, learning-design and audio review remain required.
+
+### Single next implementation step
+- Start a content-authoring iteration for the 32 Stage 1 lessons: design one independent retrieval task, 2–3 lesson-specific common errors with Malayalam corrective notes, and a spaced-review cue per lesson; add schema/validator requirements only after real content is authored. Keep every lesson draft/pending until qualified review. Separately, reconcile #188 after careful overlapping-file integration against current #187.
