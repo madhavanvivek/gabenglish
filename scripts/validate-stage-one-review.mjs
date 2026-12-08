@@ -39,6 +39,28 @@ for(const item of scripts){
  if(!scriptIds.has(item.id))fail(`Unknown listening script review ID: ${item.id}`);
  if(item.kind!=="listening_script")fail(`Listening item ${item.id} has invalid kind.`);
 }
+for(const script of listening.audio_assets){
+ if(typeof script.title!=="string"||!script.title.trim())fail(`Listening script ${script.id} needs a title.`);
+ if(typeof script.purpose!=="string"||!script.purpose.trim())fail(`Listening script ${script.id} needs a learning purpose.`);
+ if(!Array.isArray(script.turns)||script.turns.length<2)fail(`Listening script ${script.id} needs at least two dialogue turns.`);
+ const speakers=new Set();
+ for(const [index,turn] of (script.turns??[]).entries()){
+  if(typeof turn.speaker!=="string"||!turn.speaker.trim())fail(`Listening script ${script.id} turn ${index+1} needs a speaker.`);
+  else speakers.add(turn.speaker);
+  if(typeof turn.text!=="string"||!turn.text.trim())fail(`Listening script ${script.id} turn ${index+1} needs spoken text.`);
+ }
+ if(speakers.size<2)fail(`Listening script ${script.id} must contain at least two distinct speakers.`);
+ if(!Array.isArray(script.checks)||script.checks.length<2)fail(`Listening script ${script.id} needs at least two comprehension checks.`);
+ unique((script.checks??[]).map(check=>check.id),`Listening script ${script.id} comprehension checks`);
+ for(const check of script.checks??[]){
+  if(typeof check.prompt_ml!=="string"||!check.prompt_ml.trim())fail(`Listening script ${script.id} check ${check.id} needs a Malayalam learner prompt.`);
+  if(typeof check.evidence_tag!=="string"||!check.evidence_tag.trim())fail(`Listening script ${script.id} check ${check.id} needs an evidence tag.`);
+  if(!Array.isArray(check.choices)||check.choices.length<2)fail(`Listening script ${script.id} check ${check.id} needs at least two answer choices.`);
+  unique((check.choices??[]).map(choice=>choice.id),`Listening script ${script.id} check ${check.id} answer choices`);
+  if((check.choices??[]).some(choice=>typeof choice.label!=="string"||!choice.label.trim()))fail(`Listening script ${script.id} check ${check.id} has an empty answer choice.`);
+  if(!(check.choices??[]).some(choice=>choice.id===check.correct_option_id))fail(`Listening script ${script.id} check ${check.id} has a correct option ID that does not exist.`);
+ }
+}
 function validateReviewItems(items,requiredRoles,label){
  for(const item of items){
   if(!itemStatuses.has(item.status))fail(`${label} ${item.id} has invalid item status: ${item.status}`);
