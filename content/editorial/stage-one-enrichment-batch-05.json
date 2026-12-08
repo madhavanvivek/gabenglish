@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-05",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 13–15. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review Malayalam register, emotion vocabulary, invitation politeness and reason clauses for natural beginner-level Kerala usage. Keep this supplement outside learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "independent_practice": {
+        "task_type": "feeling_need_and_support_request",
+        "prompt_ml": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയുക. ഒരു ലളിതമായ ആവശ്യം വ്യക്തമാക്കുക. ആവശ്യമെങ്കിൽ ഒരാളോട് സഹായം മാന്യമായി ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, describe one feeling, state one simple need, and make a polite request if you choose.",
+        "constraints": [
+          "Use I feel + adjective or I am + adjective for a current feeling.",
+          "Use I need + noun for a simple need.",
+          "Use a polite request form with a base verb after could.",
+          "Do not require learners to disclose private or distressing feelings; fictional examples are acceptable."
+        ],
+        "expected_evidence": [
+          "communicates_a_current_feeling",
+          "expresses_a_simple_need",
+          "forms_a_polite_help_request"
+        ],
+        "feedback_policy": "Accept 'I feel tired' and 'I am tired' as valid in ordinary contexts. Respond supportively without diagnosing emotions; accept a learner's choice not to share personal details."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am feel tired.",
+          "correction_en": "I feel tired. / I am tired.",
+          "explanation_ml": "Feel ഇവിടെ പ്രധാന ക്രിയയായതിനാൽ I am feel എന്ന് പറയില്ല. I feel tired എന്നും I am tired എന്നും പറയാം; രണ്ടും സ്വാഭാവികമാണ്.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് സന്തോഷമോ ക്ഷീണമോ തോന്നുന്നു എന്ന് ഈ രണ്ട് ശരിയായ രൂപങ്ങളിൽ ഒന്ന് ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I need to water.",
+          "correction_en": "I need water. / I need some water.",
+          "explanation_ml": "വെള്ളം എന്ന വസ്തു ആവശ്യപ്പെടുമ്പോൾ I need water എന്ന് പറയാം. ഒരു പ്രവൃത്തി ചെയ്യേണ്ടതുണ്ടെങ്കിൽ മാത്രമാണ് need to + verb ഉപയോഗിക്കുന്നത്.",
+          "retry_prompt_ml": "കുറച്ച് വിശ്രമം വേണമെന്ന് I need ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Could you helps me?",
+          "correction_en": "Could you help me?",
+          "explanation_ml": "Could എന്ന modal verb-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരേണ്ടത്. അതിനാൽ helps അല്ല, help ആണ് ഉപയോഗിക്കേണ്ടത്.",
+          "retry_prompt_ml": "Could you ഉപയോഗിച്ച് ഒരാളോട് കാത്തിരിക്കാൻ സഹായം ചോദിക്കുന്ന വാക്യം പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ സാഹചര്യത്തിൽ നിങ്ങളുടെ അവസ്ഥ വിവരിക്കുക, ഒരു ആവശ്യം പറയുക, സഹായം ആവശ്യമെങ്കിൽ വിനയത്തോടെ ചോദിക്കുക. വ്യക്തിപരമായ വിവരങ്ങൾ പങ്കിടാൻ താൽപര്യമില്ലെങ്കിൽ സാങ്കൽപ്പിക സാഹചര്യം ഉപയോഗിക്കാം.",
+        "context": "A busy day at a learning centre; use a different feeling and need from the original examples.",
+        "success_criteria": [
+          "Uses a natural feeling expression.",
+          "States a need with an appropriate noun phrase.",
+          "Forms a polite request with the base verb after could."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "independent_practice": {
+        "task_type": "future_plan_and_social_invitation",
+        "prompt_ml": "നാളെയ്ക്കുള്ള ഒരു ലളിതമായ പദ്ധതി പറയുക. ഒരുമിച്ച് ചെയ്യാൻ ഒരു പ്രവർത്തനം നിർദ്ദേശിക്കുക. ഒരു സുഹൃത്തിനെ മാന്യമായി ക്ഷണിക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, share a plan for tomorrow, suggest an activity together, and invite someone politely.",
+        "constraints": [
+          "Use will or going to for a suitable future plan.",
+          "Use Let's + base verb for a shared suggestion.",
+          "Use Would you like to + base verb for a polite invitation.",
+          "Do not treat a polite decline as a failure."
+        ],
+        "expected_evidence": [
+          "communicates_a_future_plan",
+          "makes_a_lets_suggestion",
+          "forms_a_polite_invitation"
+        ],
+        "feedback_policy": "Accept will and going to where context permits, including contractions. Accept natural invitations such as 'Do you want to join us?' and teach register rather than rejecting a valid alternative."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I will calling you tomorrow.",
+          "correction_en": "I will call you tomorrow.",
+          "explanation_ml": "Will-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരുന്നത്. അതിനാൽ calling അല്ല, call ആണ് ഉപയോഗിക്കേണ്ടത്.",
+          "retry_prompt_ml": "നാളെ ഒരാളെ കാണുമെന്ന് will + അടിസ്ഥാന ക്രിയ ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Let's to go for lunch.",
+          "correction_en": "Let's go for lunch.",
+          "explanation_ml": "Let's എന്നത് Let us എന്നതിന്റെ ചുരുക്കമാണ്. അതിന് ശേഷം to ഇല്ലാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "Let's ഉപയോഗിച്ച് ഒരുമിച്ച് ചായ കുടിക്കാൻ നിർദ്ദേശിക്കൂ."
+        },
+        {
+          "learner_pattern": "Would you like join us?",
+          "correction_en": "Would you like to join us?",
+          "explanation_ml": "Would like-ന് ശേഷം മറ്റൊരു ക്രിയ വരുമ്പോൾ to + verb ഉപയോഗിക്കണം. അതിനാൽ to join എന്നാണ് ശരി.",
+          "retry_prompt_ml": "ഒരു സുഹൃത്തിനെ നാളെ നടക്കാൻ ക്ഷണിക്കാൻ Would you like to ...? ഉപയോഗിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "വാരാന്ത്യത്തിൽ ചെയ്യാൻ ആഗ്രഹിക്കുന്ന ഒരു കാര്യം പറയുക. മറ്റൊരാളുമായി ചേർന്ന് ചെയ്യാൻ നിർദ്ദേശിക്കുകയും ക്ഷണിക്കുകയും ചെയ്യുക.",
+        "context": "Planning a different weekend activity with a classmate; use new activity vocabulary.",
+        "success_criteria": [
+          "Uses a suitable future expression.",
+          "Uses Let's with a base verb.",
+          "Forms a polite invitation with to + verb or a natural alternative."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "independent_practice": {
+        "task_type": "opinion_preference_and_reason",
+        "prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണം, സ്ഥലം, പുസ്തകം അല്ലെങ്കിൽ പ്രവർത്തനം തിരഞ്ഞെടുക്കുക. അതിനെക്കുറിച്ച് ഒരു അഭിപ്രായം പറയുക. ഇഷ്ടപ്പെടാനുള്ള ഒരു കാരണം ചേർക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, state one preference or opinion and support it with a simple reason.",
+        "constraints": [
+          "Use I like, I prefer or I think where appropriate.",
+          "Use because to introduce a reason clause.",
+          "Make the reason a clear idea, not just an unrelated word.",
+          "The learner may choose a fictional or everyday topic."
+        ],
+        "expected_evidence": [
+          "states_a_preference_or_opinion",
+          "uses_because_to_give_a_reason",
+          "produces_an_understandable_reason_clause"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'I enjoy ... because ...' and 'For me, ...'. Do not treat a personal preference as factually right or wrong; focus on clarity and the reason structure."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I like this place because beautiful.",
+          "correction_en": "I like this place because it is beautiful.",
+          "explanation_ml": "Because കഴിഞ്ഞ് കാരണം വ്യക്തമാക്കുന്ന ഒരു ആശയം ചേർക്കണം. ഇവിടെ it is beautiful എന്ന ചെറിയ വാക്യം ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ഒരു ഭക്ഷണം ഇഷ്ടമാണെന്ന് പറഞ്ഞ് because it is ... ഉപയോഗിച്ച് കാരണം ചേർക്കൂ."
+        },
+        {
+          "learner_pattern": "I think this movie is good because I like.",
+          "correction_en": "I think this movie is good because I like it. / I like this movie because it is good.",
+          "explanation_ml": "Like എന്ന ക്രിയയ്ക്ക് ശേഷം എന്താണ് ഇഷ്ടം എന്ന് പറയാൻ object വേണം. ഇവിടെ it ഉപയോഗിച്ച് സിനിമയെ സൂചിപ്പിക്കാം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു പാട്ടിനെക്കുറിച്ച് because ഉപയോഗിച്ച് കാരണം പറയൂ."
+        },
+        {
+          "learner_pattern": "I prefer tea than coffee.",
+          "correction_en": "I prefer tea to coffee. / I like tea more than coffee.",
+          "explanation_ml": "Prefer ഉപയോഗിക്കുമ്പോൾ സാധാരണയായി prefer A to B എന്നാണ് പറയുന്നത്. Like ഉപയോഗിക്കുമ്പോൾ more than ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ചായയും കാപ്പിയും അല്ലാത്ത രണ്ട് ഭക്ഷണങ്ങൾ ഉപയോഗിച്ച് prefer ... to ... എന്ന ഘടനയിൽ പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ വിഷയത്തെക്കുറിച്ച് നിങ്ങളുടെ അഭിപ്രായം പറയുക. തുടർന്ന് because ഉപയോഗിച്ച് ഒരു വ്യക്തമായ കാരണം ചേർക്കുക. ഇഷ്ടം പറയാൻ prefer ഉപയോഗിക്കണമെങ്കിൽ രണ്ട് കാര്യങ്ങൾ താരതമ്യം ചെയ്യുക.",
+        "context": "A conversation about a hobby or local place not used in the lesson examples.",
+        "success_criteria": [
+          "States a clear preference or opinion.",
+          "Uses because followed by a meaningful clause.",
+          "Uses prefer A to B or another natural comparison form correctly."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 13–15. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
