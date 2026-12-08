@@ -288,8 +288,8 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     return reply.code(404).send({error:{code:"ASSESSMENT_NOT_DECIDABLE",message:"The submitted checkpoint is not available for a final decision.",request_id:request.id}});
    }
    const [evidence,pending]=await Promise.all([
-    client.query<{domain:string;sample_id:string;learning_session_id:string|null;rubric_score:number|null;review_status:string}>(
-     "SELECT domain,sample_id,learning_session_id,rubric_score,review_status FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
+    client.query<{domain:string;sample_id:string;learning_session_id:string|null;rubric_score:number|null;review_status:string;transcript_only:boolean}>(
+     "SELECT domain,sample_id,learning_session_id,rubric_score,review_status,transcript_only FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
      [assessmentId.data]
     ),
     client.query<{count:string}>("SELECT count(*)::text AS count FROM learner_stage_assessment_evidence WHERE assessment_id=$1 AND review_status='pending'",[assessmentId.data])
