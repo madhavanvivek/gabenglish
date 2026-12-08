@@ -715,6 +715,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(lesson.statusCode).toBe(200);
   expect(JSON.stringify(lesson.json().lesson.content)).not.toContain("Passenger: Which platform?");
+  const unauthenticated=await app.inject({method:"GET",url:transcriptUrl});
+  expect(unauthenticated.statusCode).toBe(401);
+  expect(unauthenticated.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+
+  const invalidActivityReference=await app.inject({method:"GET",url:lessonUrl+"/listening/not%20valid/transcript",headers});
+  expect(invalidActivityReference.statusCode).toBe(400);
+  expect(invalidActivityReference.json().error.code).toBe("INVALID_LISTENING_REFERENCE");
+
   const locked=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(locked.statusCode).toBe(403);
   expect(locked.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
@@ -737,12 +745,26 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(staleVersionAttempt.statusCode).toBe(403);
   expect(staleVersionAttempt.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
 
-  const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"b"}});
+  // The first attempt unlocks the transcript even when the learner chooses an incorrect answer.
+  const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"a"}});
   expect(submitted.statusCode).toBe(200);
-  expect(submitted.json().result.correct).toBe(true);
+  expect(submitted.json().result.correct).toBe(false);
   const unlocked=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(unlocked.statusCode).toBe(200);
   expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
+
+  // A learner switched to the opposite learning direction cannot access this direction's transcript.
+  await pool.query("UPDATE user_preferences SET learning_direction='en_to_ml' WHERE user_id=$1",[ids.user]);
+  const wrongDirection=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(wrongDirection.statusCode).toBe(404);
+  expect(wrongDirection.json().error.code).toBe("LESSON_NOT_FOUND");
+  await pool.query("UPDATE user_preferences SET learning_direction='ml_to_en' WHERE user_id=$1",[ids.user]);
+
+  // A prior attempt does not bypass the active-subscription entitlement check.
+  await pool.query("DELETE FROM subscription_entitlements WHERE user_id=$1",[ids.user]);
+  const expiredEntitlement=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(expiredEntitlement.statusCode).toBe(403);
+  expect(expiredEntitlement.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
 
   // A different authenticated learner with an active subscription cannot reuse this learner's attempt.
   const otherSuffix=randomUUID();

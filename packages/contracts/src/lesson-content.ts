@@ -23,6 +23,11 @@ export const learnerLessonContentSchema=z.object({schema_version:z.literal(1),bl
    if(block.response_type!=="single_choice")ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"response_type"],message:"Listening comprehension exercises must use single-choice responses."});
   }
  }
+ for(const [activityId,index] of listeningIndexes){
+  if(!content.blocks.some(block=>block.type==="exercise"&&block.listening_activity_id===activityId)){
+   ctx.addIssue({code:z.ZodIssueCode.custom,path:["blocks",index,"id"],message:"Listening activities require at least one linked comprehension exercise."});
+  }
+ }
 });
 export type LearnerLessonContent=z.infer<typeof learnerLessonContentSchema>;
 
