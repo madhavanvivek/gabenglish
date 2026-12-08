@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-01",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Editorial enrichment supplement for Stage 1 lessons 1–3. This file is not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Check Malayalam phrasing, intended meaning, natural English alternatives, task difficulty and feedback tone. Confirm these authoring-only fields remain excluded from learner-facing lesson projections until explicitly integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.introductions",
+      "independent_practice": {
+        "task_type": "personalised_sentence_production",
+        "prompt_ml": "ഒരു പുതിയ സഹപാഠിയെ പരിചയപ്പെടുമ്പോൾ നിങ്ങളുടെ പേര്, സ്വദേശം, ഇപ്പോൾ പഠിക്കുന്ന കാര്യം എന്നിവ ഇംഗ്ലീഷിൽ പറയുക.",
+        "learner_instruction_en": "Without looking at the model sentences, write or say three sentences about yourself.",
+        "constraints": [
+          "Use your own details.",
+          "Include a name, a place and something you are learning.",
+          "Do not display a sentence frame or reference answer before the first attempt."
+        ],
+        "expected_evidence": [
+          "communicates_name",
+          "communicates_origin",
+          "communicates_current_learning"
+        ],
+        "feedback_policy": "Respond to meaning first. Correct one high-value pattern at a time; accept both 'I am from …' and 'I come from …' when appropriate."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am come from Kozhikode.",
+          "correction_en": "I am from Kozhikode. / I come from Kozhikode.",
+          "explanation_ml": "സ്ഥലം പറയാൻ ഈ രണ്ട് രൂപങ്ങളും ഉപയോഗിക്കാം. 'I am from' എന്ന രൂപത്തിൽ 'am' കഴിഞ്ഞ് 'come' ചേർക്കേണ്ടതില്ല. 'I come from' എന്ന രൂപത്തിൽ 'am' വേണ്ട.",
+          "retry_prompt_ml": "നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് 'I am from …' എന്നോ 'I come from …' എന്നോ ഒരു വാക്യം വീണ്ടും പറയൂ."
+        },
+        {
+          "learner_pattern": "I learning English.",
+          "correction_en": "I am learning English. / I'm learning English.",
+          "explanation_ml": "ഇപ്പോൾ പഠിച്ചുകൊണ്ടിരിക്കുന്ന കാര്യം പറയുമ്പോൾ 'I am + verb-ing' എന്ന ഘടന വേണം. സംസാരത്തിൽ 'I am' ചുരുക്കി 'I'm' എന്നും പറയാം.",
+          "retry_prompt_ml": "ഇപ്പോൾ നിങ്ങൾ പഠിക്കുന്ന മറ്റൊരു കാര്യം ഉപയോഗിച്ച് 'I am learning …' എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "My name Anu.",
+          "correction_en": "My name is Anu. / I'm Anu.",
+          "explanation_ml": "'My name' എന്നതിന് ശേഷം പേര് പറയുമ്പോൾ 'is' ചേർക്കണം. അല്ലെങ്കിൽ 'I'm' ഉപയോഗിച്ച് നേരിട്ട് പരിചയപ്പെടുത്താം.",
+          "retry_prompt_ml": "നിങ്ങളുടെ പേര് ഉപയോഗിച്ച് രണ്ട് സ്വാഭാവിക പരിചയപ്പെടുത്തൽ രൂപങ്ങളിൽ ഒന്ന് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, ഒരു പുതിയ വ്യക്തിയെ കണ്ടുമുട്ടിയതായി കരുതി നിങ്ങളുടെ പേര്, താമസിക്കുന്ന സ്ഥലം, പഠിക്കുന്ന കാര്യം എന്നിവ മോഡൽ നോക്കാതെ പറയൂ.",
+        "context": "A short introduction at a community class; use a different place or learning activity from the original lesson.",
+        "success_criteria": [
+          "Produces three understandable sentences independently.",
+          "Uses a natural name pattern.",
+          "Uses a valid origin pattern.",
+          "Uses am learning or another suitable current-learning expression."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.daily-routine",
+      "independent_practice": {
+        "task_type": "routine_and_today_contrast",
+        "prompt_ml": "നിങ്ങളുടെ ഒരു പതിവ് പ്രവൃത്തിയും ഇന്ന് മാത്രം ചെയ്യുന്ന ഒരു കാര്യവും ഇംഗ്ലീഷിൽ പറയുക.",
+        "learner_instruction_en": "Without viewing the examples, say or write two sentences: one about a usual routine and one about today.",
+        "constraints": [
+          "Use a routine verb in the first sentence.",
+          "Make the second sentence clearly about today.",
+          "Do not show a sentence frame before the first attempt."
+        ],
+        "expected_evidence": [
+          "uses_simple_present_for_routine",
+          "communicates_today_specific_activity_or_state"
+        ],
+        "feedback_policy": "Do not mark present continuous as universally wrong; explain whether the learner means a habit or an activity happening now/during this period."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am wake up at six.",
+          "correction_en": "I wake up at six.",
+          "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ സാധാരണയായി 'I + verb' ഉപയോഗിക്കുന്നു. 'wake up' എന്ന ക്രിയയ്ക്ക് മുമ്പ് ഇവിടെ 'am' ചേർക്കേണ്ടതില്ല.",
+          "retry_prompt_ml": "നിങ്ങളുടെ പതിവ് സമയത്ത് എഴുന്നേൽക്കുന്ന കാര്യം 'I wake up at …' എന്ന് വീണ്ടും പറയൂ."
+        },
+        {
+          "learner_pattern": "I am work every day.",
+          "correction_en": "I work every day.",
+          "explanation_ml": "ദിവസവും ചെയ്യുന്ന പതിവ് ജോലിയെക്കുറിച്ച് പറയുമ്പോൾ 'I work' ഉപയോഗിക്കുക. ഇപ്പോൾ ജോലി ചെയ്യുകയാണ് എന്ന അർത്ഥത്തിൽ 'I am working' ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "നിങ്ങൾ പതിവായി ചെയ്യുന്ന ഒരു ജോലി അല്ലെങ്കിൽ പഠനപ്രവൃത്തി പറയൂ."
+        },
+        {
+          "learner_pattern": "I wake up yesterday at six.",
+          "correction_en": "I woke up yesterday at six.",
+          "explanation_ml": "'Yesterday' കഴിഞ്ഞ കാലത്തെ സൂചിപ്പിക്കുന്നു. അതിനാൽ 'wake up' എന്നതിന്റെ past രൂപമായ 'woke up' ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "ഇന്നലെ ചെയ്ത മറ്റൊരു ലളിതമായ പ്രവൃത്തി past രൂപത്തിൽ പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു സാധാരണ പ്രവൃത്തിദിവസത്തെക്കുറിച്ച് രണ്ട് വാക്യങ്ങളും ഇന്ന് വ്യത്യസ്തമായി നടക്കുന്ന ഒരു കാര്യത്തെക്കുറിച്ച് ഒരു വാക്യവും മോഡൽ നോക്കാതെ പറയൂ.",
+        "context": "Compare a usual weekday with today; choose new activities and times.",
+        "success_criteria": [
+          "Uses a simple-present form for a habit.",
+          "Uses a suitable form for today's activity or state.",
+          "Can explain the difference in meaning when prompted."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.needs-and-wants",
+      "independent_practice": {
+        "task_type": "functional_need_and_clarification",
+        "prompt_ml": "ഒരു കടയിലോ ക്ലാസ് മുറിയിലോ നിങ്ങൾക്ക് ആവശ്യമായ ഒരു കാര്യം ചോദിക്കുകയും മനസ്സിലാകാത്ത ഒരു കാര്യം വ്യക്തമാക്കുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without looking at the examples, produce one sentence about something you need and one sentence about something you did not understand.",
+        "constraints": [
+          "Use need for a genuine requirement.",
+          "Use a past-negative form for the thing you did not understand.",
+          "Do not reveal the model answer before the attempt."
+        ],
+        "expected_evidence": [
+          "expresses_a_need",
+          "forms_did_not_or_didnt_plus_base_verb"
+        ],
+        "feedback_policy": "Accept 'I need help' and 'I need some help'. Distinguish need from want by intended meaning rather than treating them as interchangeable."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am need some water.",
+          "correction_en": "I need some water.",
+          "explanation_ml": "'Need' ഇവിടെ പ്രധാന ക്രിയയാണ്. അതിന് മുമ്പ് 'am' ചേർക്കേണ്ടതില്ല. 'I need …' എന്ന രൂപം ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഇപ്പോൾ ആവശ്യമായ മറ്റൊരു കാര്യം 'I need …' ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I didn't understood the question.",
+          "correction_en": "I didn't understand the question.",
+          "explanation_ml": "'Didn't' വന്നാൽ അതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം. അതിനാൽ 'understood' അല്ല, 'understand' ആണ് ശരി.",
+          "retry_prompt_ml": "മനസ്സിലാകാത്ത മറ്റൊരു കാര്യം ഉപയോഗിച്ച് 'I didn't understand …' എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "I want help.",
+          "correction_en": "I need help. (when expressing a requirement) / I want help. (when expressing a desire or preference)",
+          "explanation_ml": "'Need' ആവശ്യകതയും 'want' ആഗ്രഹമോ ഇഷ്ടമോ സൂചിപ്പിക്കുന്നു. സന്ദർഭം അനുസരിച്ചാണ് ശരിയായ വാക്ക് തിരഞ്ഞെടുക്കേണ്ടത്; രണ്ടും എല്ലായ്പ്പോഴും തെറ്റോ ശരിയോ അല്ല.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് നിർബന്ധമായി ആവശ്യമുള്ള ഒരു കാര്യം പറയൂ; തുടർന്ന് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു കാര്യം പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു യാത്രയ്ക്കിടെ സഹായം ചോദിക്കേണ്ട സാഹചര്യം കരുതി, നിങ്ങൾക്ക് ആവശ്യമായ കാര്യം പറയുകയും കേട്ട നിർദ്ദേശം മനസ്സിലായില്ലെന്ന് വ്യക്തമാക്കുകയും ചെയ്യൂ.",
+        "context": "A new travel situation with different vocabulary from the lesson examples.",
+        "success_criteria": [
+          "Chooses need or want according to intended meaning.",
+          "Uses a clear need statement.",
+          "Uses didn't + base verb for a past misunderstanding."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft editorial supplement only. Lessons 1–3 have independent retrieval, lesson-specific common-error coaching and spaced-review prompts. Lessons 4–6 are maintained in the separate batch-02 supplement. Not imported into learner content; pending English, Kerala Malayalam and learning-design review."
+}
