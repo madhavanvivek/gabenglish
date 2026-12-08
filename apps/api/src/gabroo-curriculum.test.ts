@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {buildGabrooCurriculumContext,buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
 
 const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}],authoring_notes:"Never send this field to learners."};
 function row(overrides:Record<string,unknown>={}){
