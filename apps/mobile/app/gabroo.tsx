@@ -9,6 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
+import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
@@ -55,6 +56,7 @@ export default function GabrooScreen(){
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [speakingMessageId,setSpeakingMessageId]=useState<string|null>(null);
+ const [playbackUsage,setPlaybackUsage]=useState<GabrooPlaybackUsage>(emptyGabrooPlaybackUsage);
  const [speechNotice,setSpeechNotice]=useState("");
  const [speechSaving,setSpeechSaving]=useState(false);
  const [voiceConsent,setVoiceConsent]=useState(false);
@@ -71,7 +73,7 @@ export default function GabrooScreen(){
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);},[active?.id]);
+ useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -278,12 +280,20 @@ export default function GabrooScreen(){
   await Speech.stop();
   if(run===speechRunRef.current)setSpeakingMessageId(null);
  };
- const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<void>((resolve,reject)=>{
+ const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<{outcome:GabrooPlaybackSegmentOutcome;elapsedMs:number;errorMessage?:string}>(resolve=>{
+  let startedAt=Date.now();
+  let settled=false;
+  const finish=(outcome:GabrooPlaybackSegmentOutcome,errorMessage?:string)=>{
+   if(settled)return;
+   settled=true;
+   resolve({outcome,elapsedMs:Math.max(0,Date.now()-startedAt),...(errorMessage?{errorMessage}:{})});
+  };
   Speech.speak(text,{
    ...options,
-   onDone:resolve,
-   onStopped:resolve,
-   onError:error=>reject(new Error(error.message??"Speech playback failed."))
+   onStart:()=>{startedAt=Date.now();},
+   onDone:()=>finish("completed"),
+   onStopped:()=>finish("interrupted"),
+   onError:error=>finish("failed",error.message??"Speech playback failed.")
   });
  });
  const speakMessage=async(message:GabrooConversationMessage)=>{
@@ -307,11 +317,13 @@ export default function GabrooScreen(){
    await playGabrooSpeechSegments(segments,{
     speak:async(segment,rate)=>{
      const voice=segment.language==="ml"?malayalamVoice:englishVoice;
-     await speakSegment(segment.text,{
+     const result=await speakSegment(segment.text,{
       rate,
       language:voice?.language??(segment.language==="ml"?"ml-IN":"en-IN"),
       ...(voice?{voice:voice.identifier}:{})
      });
+     setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
+     if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
    if(run===speechRunRef.current)setSpeakingMessageId(null);
@@ -692,6 +704,13 @@ export default function GabrooScreen(){
      </View>
     </View>
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
+    {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
+     <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
+     <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(playbackUsage.elapsedPlaybackMs)} playback elapsed · {playbackUsage.completedText.wordCount} completed words · {playbackUsage.completedSegmentCount} completed segments</Text>
+     {playbackUsage.interruptedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.interruptedSegmentCount} interrupted segment(s) · interrupted text is excluded from the spoken-word estimate</Text>:null}
+     {playbackUsage.failedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.failedSegmentCount} failed segment(s) excluded</Text>:null}
+     <Text style={s.challengeProgressDisclaimer}>Device playback elapsed is measured from speech callbacks. Completed words are estimates, not provider billing units; interrupted segments are not counted as fully spoken.</Text>
+    </View>:null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>YOUR WORDS IN THIS CONVERSATION</Text>
      {challengeProgress?<>
