@@ -10,6 +10,7 @@ export type GabrooCurriculumContextItem={
  learningDirection:GabrooLearningDirection;
  content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>;
  /** Up to three target-language examples/terms from approved learner-facing blocks only. */
+ roleplayFocusLanguage:"en"|"ml";
  roleplayFocus:string[];
 };
 
@@ -81,6 +82,7 @@ export function buildGabrooCurriculumContext(
    stage:Number(row.stage) as 1|2|3|4|5,
    learningDirection,
    content,
+   roleplayFocusLanguage:learningDirection==="ml_to_en"?"en":"ml",
    roleplayFocus:buildGabrooLessonRoleplayFocus(content)
   });
   seen.add(row.lesson_id);
