@@ -1208,3 +1208,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - CI run for this exact head was not yet visible immediately after the commit; verify before treating this regression test as passed.
 - Prior head `095a4276e1bd6bf00cc536e7ab13ac7199a2766d` passed API and mobile CI in workflow `48001221081`.
 - No merge, curriculum import, publication, or deployment.
+
+
+### Automation continuation — 2026-12-08: listening activity contract integrity
+
+- Tightened `learnerLessonContentSchema`: every listening block must have at least one linked comprehension exercise in the same lesson. Existing ordering and single-choice constraints remain enforced.
+- Reason: the transcript endpoint deliberately refuses to reveal a transcript if no linked comprehension exercise exists; rejecting such incomplete lesson content at contract validation prevents a published-but-ununlockable listening activity.
+- Updated contract tests: valid linked activity accepted; HTTPS enforcement retained; an unlinked listening activity rejected.
+- Schema commit: `261e304c5b20dbe34d75a8a49af8d590d5d3723b`.
+- Test commit / PR #200 head: `97d87ebfa9a0cf811cc1f609dca4d72f45dcd53d`.
+- CI for this exact head must be checked before treating the change as verified.
+- Prior exact-head workflow `48001506129` passed API and mobile jobs for commit `6838a1ba11bcd6039e0bdeb910501fb09bf0d9c8`.
+- No merge, curriculum import, publication, or deployment.
