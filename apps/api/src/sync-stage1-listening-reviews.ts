@@ -5,7 +5,7 @@ import pg from "pg";
 type ReviewStatus="pending"|"in_review"|"changes_requested"|"approved";
 type ReviewerRecord={status:ReviewStatus;reviewer:string|null;reviewed_at:string|null;notes:string[]};
 type RegisterItem={id:string;status:string;reviewers:Record<string,ReviewerRecord>;decision:string|null;decision_notes:string[];updated_at:string|null};
-type Register={listening_reviews:RegisterItem[];summary:{approved_listening_scripts:number};status:string};
+type Register={listening_reviews:RegisterItem[];summary:{lesson_count:number;approved_lessons:number;approved_listening_scripts:number};status:string};
 type DbReview={listening_script_id:string;reviewer_role:string;status:ReviewStatus;reviewed_at:Date|string|null;notes:string|null;reviewer_email:string|null;updated_at:Date|string};
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
 const root=new URL("../../../",import.meta.url);
@@ -38,9 +38,7 @@ try{
   const item=byId.get(row.listening_script_id)!;
   const review=item.reviewers[row.reviewer_role];
   if(!review)throw new Error("Register is missing reviewer role "+row.reviewer_role+" for "+row.listening_script_id);
-  if(row.status==="pending"){
-   review.status="pending";review.reviewer=null;review.reviewed_at=null;review.notes=[];
-  }else{
+  if(row.status!=="pending"){
    if(!row.reviewer_email||!row.reviewed_at)throw new Error("Active database review is missing authenticated reviewer identity or timestamp: "+key);
    review.status=row.status;
    review.reviewer=row.reviewer_email;
