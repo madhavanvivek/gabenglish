@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
@@ -16,6 +16,15 @@ function accessToken(userId:string,sessionId:string,secret:string){
  const payload=Buffer.from(JSON.stringify({
   sub:userId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
   iss:"gabenglish-api",aud:"gabenglish-app"
+ })).toString("base64url");
+ const signature=createHmac("sha256",secret).update(payload).digest("base64url");
+ return payload+"."+signature;
+}
+
+function adminAccessToken(adminId:string,sessionId:string,secret:string){
+ const payload=Buffer.from(JSON.stringify({
+  sub:adminId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
+  iss:"gabenglish-admin",aud:"gabenglish-console"
  })).toString("base64url");
  const signature=createHmac("sha256",secret).update(payload).digest("base64url");
  return payload+"."+signature;
@@ -697,6 +706,125 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const statusAfter=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
   expect(statusAfter.statusCode).toBe(200);
   expect(statusAfter.json()).toMatchObject({required:true,satisfied:true,attempt_count:1,review_status:"pending"});
+  expect(statusAfter.json().review_feedback).toBeNull();
+  const educator=await pool.query<{id:string}>(
+   "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
+   ["speaking-reviewer-"+ids.user+"@example.test"]
+  );
+  await pool.query("INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",[educator.rows[0]!.id]);
+  const educatorSessionId=randomUUID();
+  const educatorToken=adminAccessToken(educator.rows[0]!.id,educatorSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [educatorSessionId,educator.rows[0]!.id,createHash("sha256").update(educatorToken).digest("hex")]
+  );
+  const assignment=await pool.query<{id:string}>(
+   "INSERT INTO educator_learner_assignments(educator_account_id,learner_user_id,assigned_by) VALUES($1,$2,$1) RETURNING id",
+   [educator.rows[0]!.id,ids.user]
+  );
+
+  // Make revocation own the assignment row first. The real review route must
+  // wait for that transaction, then observe that the assignment is revoked.
+  const revoker=await pool.connect();
+  try{
+   await revoker.query("BEGIN");
+   await revoker.query(
+    "UPDATE educator_learner_assignments SET revoked_at=now(),revoked_by=$2 WHERE id=$1",
+    [assignment.rows[0]!.id,educator.rows[0]!.id]
+   );
+   const reviewRequest=app.inject({
+    method:"POST",url:"/api/v1/admin/educator/speaking-attempts/"+saved.json().attempt.id+"/review",
+    headers:{authorization:"Bearer "+educatorToken},payload:{decision:"reviewed"}
+   });
+   const deadline=Date.now()+5000;
+   let reviewWaitingOnRevocation=false;
+   while(Date.now()<deadline){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query ILIKE '%SELECT ea.id FROM educator_learner_assignments%') AS waiting"
+    );
+    if(activity.rows[0]?.waiting){reviewWaitingOnRevocation=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(reviewWaitingOnRevocation).toBe(true);
+   await revoker.query("COMMIT");
+   const rejectedReview=await reviewRequest;
+   expect(rejectedReview.statusCode).toBe(404);
+   expect(rejectedReview.json().error.code).toBe("SPEAKING_ATTEMPT_NOT_FOUND");
+   const stillPending=await pool.query<{review_status:string}>(
+    "SELECT review_status FROM learner_lesson_speaking_attempts WHERE id=$1",
+    [saved.json().attempt.id]
+   );
+   expect(stillPending.rows[0]?.review_status).toBe("pending");
+  }catch(error){
+   await revoker.query("ROLLBACK");
+   throw error;
+  }finally{revoker.release();}
+
+  // In the opposite ordering, the review's FOR SHARE lock must make a
+  // concurrent revocation wait until the review transaction has finished.
+  const secondAssignment=await pool.query<{id:string}>(
+   "INSERT INTO educator_learner_assignments(educator_account_id,learner_user_id,assigned_by) VALUES($1,$2,$1) RETURNING id",
+   [educator.rows[0]!.id,ids.user]
+  );
+  const reviewerClient=await pool.connect();
+  const revokeClient=await pool.connect();
+  try{
+   await reviewerClient.query("BEGIN");
+   await reviewerClient.query(
+    `SELECT ea.id FROM educator_learner_assignments ea
+     JOIN learner_lesson_speaking_attempts a ON a.user_id=ea.learner_user_id
+     WHERE a.id=$1 AND ea.educator_account_id=$2 AND ea.revoked_at IS NULL
+     FOR SHARE OF ea`,
+    [saved.json().attempt.id,educator.rows[0]!.id]
+   );
+   await revokeClient.query("BEGIN");
+   const revokeUpdate=revokeClient.query(
+    "UPDATE educator_learner_assignments SET revoked_at=now(),revoked_by=$2 WHERE id=$1 RETURNING id",
+    [secondAssignment.rows[0]!.id,educator.rows[0]!.id]
+   );
+   const deadline=Date.now()+5000;
+   let revocationWaitingOnReview=false;
+   while(Date.now()<deadline){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock' AND query ILIKE '%UPDATE educator_learner_assignments SET revoked_at%') AS waiting"
+    );
+    if(activity.rows[0]?.waiting){revocationWaitingOnReview=true;break;}
+    await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(revocationWaitingOnReview).toBe(true);
+   await reviewerClient.query("COMMIT");
+   const revoked=await revokeUpdate;
+   expect(revoked.rows).toHaveLength(1);
+   await revokeClient.query("COMMIT");
+  }catch(error){
+   await reviewerClient.query("ROLLBACK");
+   await revokeClient.query("ROLLBACK");
+   throw error;
+  }finally{
+   reviewerClient.release();
+   revokeClient.release();
+  }
+  await pool.query(
+   "UPDATE learner_lesson_speaking_attempts SET review_status='revision_requested',review_feedback=$2,reviewed_by=$3,reviewed_at=now() WHERE id=$1",
+   [saved.json().attempt.id,"Try adding one detail about where you live.",educator.rows[0]!.id]
+  );
+  const statusReviewed=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusReviewed.statusCode).toBe(200);
+  expect(statusReviewed.json()).toMatchObject({
+   required:true,satisfied:true,attempt_count:1,review_status:"revision_requested",
+   review_feedback:"Try adding one detail about where you live."
+  });
+  expect(statusReviewed.json()).not.toHaveProperty("response_text");
+  const blockedRevision=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
+  expect(blockedRevision.statusCode).toBe(409);
+  expect(blockedRevision.json().error.code).toBe("LESSON_SPEAKING_REVISION_REQUIRED");
+  const retry=await app.inject({
+   method:"POST",url:lessonUrl+"/speaking-attempts",headers,
+   payload:{response:"My name is Sam. I live in Kozhikode and enjoy reading.",activity_session_id:sessionId,response_mode:"confirmed_transcript",request_id:"923e4567-e89b-42d3-a456-426614174000"}
+  });
+  expect(retry.statusCode).toBe(201);
+  const statusRetried=await app.inject({method:"GET",url:lessonUrl+"/speaking-attempts",headers});
+  expect(statusRetried.json()).toMatchObject({attempt_count:2,review_status:"pending",review_feedback:null});
 
   const completed=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}});
   expect(completed.statusCode).toBe(200);
@@ -715,14 +843,78 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(reusedKey.statusCode).toBe(409);
   expect(reusedKey.json().error.code).toBe("SPEAKING_ATTEMPT_REQUEST_ID_REUSED");
   const attemptCount=await pool.query("SELECT id FROM learner_lesson_speaking_attempts WHERE user_id=$1 AND activity_session_id=$2",[ids.user,sessionId]);
-  expect(attemptCount.rows).toHaveLength(1);
+  expect(attemptCount.rows).toHaveLength(2);
 
   const foreignSession=await app.inject({
    method:"POST",url:lessonUrl+"/speaking-attempts",headers,
-   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",request_id:"923e4567-e89b-42d3-a456-426614174000"}
+   payload:{response:"I live here.",activity_session_id:randomUUID(),response_mode:"confirmed_transcript",request_id:"a23e4567-e89b-42d3-a456-426614174000"}
   });
   expect(foreignSession.statusCode).toBe(409);
   expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
+ });
+ it("creates educator assignments idempotently and audits only real changes",async()=>{
+  const educator=await pool.query<{id:string}>(
+   "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
+   ["assignment-educator-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",
+   [educator.rows[0]!.id]
+  );
+  const superadmin=await pool.query<{id:string}>(
+   "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
+   ["assignment-superadmin-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",
+   [superadmin.rows[0]!.id]
+  );
+  const superadminSessionId=randomUUID();
+  const superadminToken=adminAccessToken(superadmin.rows[0]!.id,superadminSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [superadminSessionId,superadmin.rows[0]!.id,createHash("sha256").update(superadminToken).digest("hex")]
+  );
+  const superadminHeaders={authorization:"Bearer "+superadminToken};
+  const payload={educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user};
+  const first=await app.inject({method:"POST",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders,payload});
+  expect(first.statusCode).toBe(201);
+  const assignmentId=first.json().assignment.id as string;
+  const duplicate=await app.inject({method:"POST",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders,payload});
+  expect(duplicate.statusCode).toBe(200);
+  expect(duplicate.json().assignment.id).toBe(assignmentId);
+  const assignmentAudit=await pool.query<{count:string}>(
+   "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='educator_learner_assignment' AND resource_id=$1 AND action='educator.learner.assigned'",
+   [assignmentId]
+  );
+  expect(assignmentAudit.rows[0]?.count).toBe("1");
+  const listed=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders});
+  expect(listed.statusCode).toBe(200);
+  expect(listed.json().assignments).toEqual(expect.arrayContaining([
+   expect.objectContaining({id:assignmentId,educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user,learner_display_name:"Integration learner"})
+  ]));
+  const educatorSessionId=randomUUID();
+  const educatorToken=adminAccessToken(educator.rows[0]!.id,educatorSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [educatorSessionId,educator.rows[0]!.id,createHash("sha256").update(educatorToken).digest("hex")]
+  );
+  const forbidden=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:{authorization:"Bearer "+educatorToken}});
+  expect(forbidden.statusCode).toBe(403);
+  expect(forbidden.json().error.code).toBe("SUPERADMIN_REQUIRED");
+  const revoked=await app.inject({method:"DELETE",url:"/api/v1/admin/educator/assignments/"+assignmentId,headers:superadminHeaders});
+  expect(revoked.statusCode).toBe(200);
+  expect(revoked.json()).toMatchObject({assignment_id:assignmentId,revoked:true});
+  const afterRevoke=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders});
+  expect(afterRevoke.statusCode).toBe(200);
+  expect(afterRevoke.json().assignments).not.toEqual(expect.arrayContaining([expect.objectContaining({id:assignmentId})]));
+  const revokeAudit=await pool.query<{count:string}>(
+   "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='educator_learner_assignment' AND resource_id=$1 AND action='educator.learner.assignment_revoked'",
+   [assignmentId]
+  );
+  expect(revokeAudit.rows[0]?.count).toBe("1");
+  const repeatedRevoke=await app.inject({method:"DELETE",url:"/api/v1/admin/educator/assignments/"+assignmentId,headers:superadminHeaders});
+  expect(repeatedRevoke.statusCode).toBe(404);
  });
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
