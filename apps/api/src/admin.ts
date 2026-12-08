@@ -222,6 +222,46 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
    return {...safeItem,evaluation_status:evaluation.status,domain_results:evaluation.domainResults};
   })};
  });
+ app.post("/api/v1/admin/educator/stage-one/assessments/:assessmentId/observations",async(request,reply)=>{
+  const educator=await authenticateAdmin(request,pool,secret);
+  if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
+  const assessmentId=z.string().uuid().safeParse((request.params as {assessmentId?:string}).assessmentId);
+  const parsed=z.object({learning_session_id:z.string().uuid()}).strict().safeParse(request.body);
+  if(!assessmentId.success||!parsed.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Provide a valid checkpoint and completed conversation session.",request_id:request.id}});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const assessment=await client.query<{id:string;user_id:string}>(
+    "SELECT id,user_id FROM learner_stage_assessments WHERE id=$1 AND status IN ('submitted','under_educator_review') FOR UPDATE",
+    [assessmentId.data]
+   );
+   if(!assessment.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"ASSESSMENT_NOT_OBSERVABLE",message:"The submitted checkpoint is not available for an educator observation.",request_id:request.id}});
+   }
+   const session=await client.query<{id:string}>(
+    "SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='conversation' AND status='completed'",
+    [parsed.data.learning_session_id,assessment.rows[0].user_id]
+   );
+   if(!session.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(400).send({error:{code:"INVALID_OBSERVATION_SESSION",message:"Choose a completed Gabroo conversation belonging to this learner. A transcript alone is not a spoken observation.",request_id:request.id}});
+   }
+   const inserted=await client.query(
+    `INSERT INTO learner_stage_assessment_evidence
+      (assessment_id,domain,learning_session_id,source_type,source_reference,response_mode,transcript_only)
+     VALUES($1,'guided_conversation',$2,'educator_observation','educator-live-observation','live_observation',false)
+     RETURNING id,sample_id,domain,learning_session_id,source_type,response_mode,transcript_only,review_status,created_at`,
+    [assessmentId.data,parsed.data.learning_session_id]
+   );
+   await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'stage_one.spoken_observation.recorded','stage_assessment_evidence',$2,$3,$4::jsonb)",
+    [educator.id,inserted.rows[0].id,request.id,JSON.stringify({assessment_id:assessmentId.data,learning_session_id:parsed.data.learning_session_id,domain:"guided_conversation"})]);
+   await client.query("COMMIT");
+   return reply.code(201).send({evidence:inserted.rows[0],progression_decision:"not_made",message:"Live observation recorded for independent educator scoring. No audio or transcript was stored."});
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+
  app.patch("/api/v1/admin/educator/stage-one/evidence/:evidenceId",async(request,reply)=>{
   const educator=await authenticateAdmin(request,pool,secret);
   if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
