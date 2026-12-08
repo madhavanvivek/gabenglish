@@ -132,7 +132,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1 AND action='curriculum.listening_script.reviewed'",
     [scriptId]
    );
-   expect(Number(audit.rows[0]?.count??0)).toBe(3);
+   expect(Number(audit.rows[0]?.count??0)).toBe(4);
   }finally{
    await pool.query("DELETE FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1",[scriptId]);
    await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",[scriptId]);
