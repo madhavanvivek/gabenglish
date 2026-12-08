@@ -1178,3 +1178,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Commit: `4977b6221f1fa97157850b59be1bcb02acdf10c6`.
 - Workflow `48000336506` was triggered and is in progress; do not report this change as CI-verified until all required jobs pass.
 - PR #200 remains draft/open. No merge, content import, publication, or deployment.
+
+
+### Automation continuation — 2026-12-08: transcript entitlement remains mandatory after unlock
+
+- Extended the PostgreSQL listening transcript integration case on `content/stage1-enrichment-batch-10` to prove a previously unlocked transcript still requires an active subscription entitlement.
+- After a valid associated attempt unlocks the transcript, the test deletes that learner's entitlement row and expects HTTP 403 with `PAID_SUBSCRIPTION_REQUIRED`. This guards against a stale attempt becoming a subscription bypass.
+- Commit: `025f235ef1fcbda81caf065307885b389c46727c`.
+- PR #200 head now points to this commit and remains open/draft. A workflow run for this exact head has not yet appeared in the Actions query; do not mark this additional test verified until CI runs and passes.
+- The preceding commit's workflow `48000336506` passed both API and mobile jobs, including curriculum validation, API tests, contracts tests, mobile tests and Android bundle export.
+- No merge, curriculum import, publication, or deployment.
