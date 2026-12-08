@@ -9,6 +9,8 @@ export type GabrooCurriculumContextItem={
  stage:1|2|3|4|5;
  learningDirection:GabrooLearningDirection;
  content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>;
+ /** Up to three target-language examples/terms from approved learner-facing blocks only. */
+ roleplayFocus:string[];
 };
 
 export type GabrooCurriculumCandidate={
@@ -24,6 +26,28 @@ export type GabrooCurriculumCandidate={
  educator_review_status:unknown;
  content:unknown;
 };
+
+/** Select a tiny, deterministic role-play focus from approved learner-facing examples and vocabulary. */
+export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>):string[]{
+ const candidates:string[]=[];
+ for(const block of content.blocks){
+  if(block.type==="examples")candidates.push(...block.items.map(item=>item.target));
+ }
+ for(const block of content.blocks){
+  if(block.type==="vocabulary")candidates.push(...block.items.map(item=>item.term));
+ }
+ const seen=new Set<string>();
+ const focus:string[]=[];
+ for(const candidate of candidates){
+  const phrase=candidate.normalize("NFKC").trim().replace(/\\s+/gu," ").slice(0,240);
+  const key=phrase.toLocaleLowerCase("en");
+  if(!phrase||seen.has(key))continue;
+  seen.add(key);
+  focus.push(phrase);
+  if(focus.length===3)break;
+ }
+ return focus;
+}
 
 /**
  * Fail-closed projection for model context. SQL retrieval is already restricted
@@ -56,7 +80,8 @@ export function buildGabrooCurriculumContext(
    version:Number(row.version_number),
    stage:Number(row.stage) as 1|2|3|4|5,
    learningDirection,
-   content
+   content,
+   roleplayFocus:buildGabrooLessonRoleplayFocus(content)
   });
   seen.add(row.lesson_id);
   if(selected.length>=limit)break;
