@@ -32,6 +32,17 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   const sound=soundRef.current;
   if(sound){try{await sound.setRateAsync(next==="slow"?0.8:1,true);}catch{if(mountedRef.current)setPlaybackError("Playback speed could not be changed.");}}
  }
+ async function stopPlayback(){
+  const sound=soundRef.current;
+  if(!sound)return;
+  try{
+   await sound.stopAsync();
+   await sound.setPositionAsync(0);
+   if(mountedRef.current){setPlaying(false);setFinished(false);}
+  }catch{
+   if(mountedRef.current)setPlaybackError("Audio could not be stopped. Please try again.");
+  }
+ }
  async function togglePlayback(){
   if(loading)return;
   setPlaybackError("");
@@ -67,9 +78,14 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural"}} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow"}} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
   </View>
-  <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
-   <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
-  </Pressable>
+  <View style={s.exampleLine}>
+   <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{flex:1,backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
+    <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
+   </Pressable>
+   <Pressable accessibilityRole="button" accessibilityLabel="Stop listening audio and return to the beginning" disabled={loading||(!playing&&!finished)} onPress={()=>void stopPlayback()} style={[s.option,{backgroundColor:colors.surface,borderColor:colors.border,opacity:loading||(!playing&&!finished)?0.5:1}]}>
+    <Text style={s.saveWordText}>■ Stop</Text>
+   </Pressable>
+  </View>
   <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
@@ -242,7 +258,7 @@ export default function LessonScreen(){
    {data.lesson.register?<Text style={s.detail}>Register: {data.lesson.register}</Text>:null}
    {data.lesson.dialect_scope?<Text style={s.detail}>Language context: {data.lesson.dialect_scope}</Text>:null}
    {data.lesson.script_mode==="native_with_optional_romanisation"?<Text style={s.detail}>Malayalam script is primary. Romanisation is an optional support.</Text>:null}
-   <Link href={{pathname:"/gabroo",params:{lessonId:data.lesson.id}}} style={s.saveWordText}>Ask Gabroo about this lesson →</Link><Pressable accessibilityRole="button" accessibilityLabel="Stop lesson audio" onPress={()=>{void cancelLessonSpeech(Speech);}} style={s.saveWord}><Text style={s.saveWordText}>■ Stop audio</Text></Pressable>
+   <Link href={{pathname:"/gabroo",params:{lessonId:data.lesson.id}}} style={s.saveWordText}>Ask Gabroo about this lesson →</Link><Pressable accessibilityRole="button" accessibilityLabel="Stop spoken examples" onPress={()=>{void cancelLessonSpeech(Speech);}} style={s.saveWord}><Text style={s.saveWordText}>■ Stop spoken examples</Text></Pressable>
    </SurfaceCard>
    <SurfaceCard><Eyebrow>YOUR PROGRESS</Eyebrow><Text style={s.progress}>{progress}%</Text><View style={s.track}><View style={[s.fill,{width:`${progress}%` as `${number}%`}]}/></View><Text style={s.detail}>{data.progress?.status==="completed"?"Completed":data.progress?.status==="in_progress"?"In progress":"Not started"}</Text><Text style={s.body}>Save your place as you work through this lesson. Completion is recorded only when you mark it complete.</Text>
     <View style={s.actions}>{milestones.map(value=><Pressable key={value} accessibilityRole="button" accessibilityLabel={value===100?"Mark lesson complete":`Save lesson progress at ${value} percent`} accessibilityHint={value===100?"Available after every lesson exercise is completed and exercise history is restored.":"Save your current lesson progress at this milestone."} accessibilityState={{selected:progress===value,disabled:busy||(value===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length))}} disabled={busy||(value===100&&(historyLoading||!!historyError||completedExerciseIds.length<exerciseIds.length))} onPress={()=>void save(value)} style={[s.milestone,progress===value&&s.selected]}><Text style={[s.milestoneText,progress===value&&s.selectedText]}>{value===100?"Complete":value+"%"}</Text></Pressable>)}</View>
