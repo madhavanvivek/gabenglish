@@ -6,7 +6,7 @@ const ADMIN_IDENTITY_KEY="gabenglish.educator.identity";
 
 export type EducatorSession={access_token:string;token_type:"Bearer";expires_in:number;admin:{id:string;email:string;roles:string[]}};
 export type SpeakingAttemptReviewItem={
- attempt_id:string;user_id:string;lesson_id:string;lesson_version_id:string;
+ attempt_id:string;lesson_id:string;lesson_version_id:string;
  learning_direction:"ml_to_en"|"en_to_ml";response_text:string;evidence_tags:string[];
  submitted_at:string;review_status:"pending"|"reviewed"|"revision_requested";
  review_feedback:string|null;reviewed_at:string|null;reviewer_email:string|null;
