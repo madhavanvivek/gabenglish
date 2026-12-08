@@ -108,7 +108,11 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    await pool.query("DELETE FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1",[scriptId]);
    await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",[scriptId]);
    await pool.query("DELETE FROM stage_one_listening_scripts WHERE id=$1",[scriptId]);
-   if(adminIds.length)await pool.query("DELETE FROM admin_accounts WHERE id=ANY($1::uuid[])",[adminIds]);
+   if(adminIds.length){
+    await pool.query("DELETE FROM admin_sessions WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
+    await pool.query("DELETE FROM admin_account_roles WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
+    await pool.query("DELETE FROM admin_accounts WHERE id=ANY($1::uuid[])",[adminIds]);
+   }
    await app.close();
   }
  });
