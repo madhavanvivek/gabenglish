@@ -26,9 +26,10 @@ async function runCase(options={},args=[]){
   await writeFile(registerPath,JSON.stringify(data.register,null,2)+"\n");
   await writeFile(manifestPath,JSON.stringify(data.manifest,null,2)+"\n");
   const before=await readFile(manifestPath,"utf8");
+  const beforeRegister=await readFile(registerPath,"utf8");
   const result=spawnSync(process.execPath,[script,...args],{cwd:dir,encoding:"utf8"});
   const after=await readFile(manifestPath,"utf8");
-  return {result,after,before};
+  return {result,after,before,beforeRegister};
  }finally{await rm(dir,{recursive:true,force:true});}
 }
 test("pending editorial reviews keep both recording slots blocked",async()=>{
@@ -55,8 +56,8 @@ test("approval without a valid ISO timestamp is rejected",async()=>{
  assert.equal(after,before);
 });
 test("approved register cannot bypass a missing reviewer role",async()=>{
- const {result,after,before}=await runCase({approved:true});
- const parsed=JSON.parse(before);
+ const {result,after,beforeRegister}=await runCase({approved:true});
+ const parsed=JSON.parse(beforeRegister);
  delete parsed.listening_reviews[0].reviewers.listening_assessment_designer;
  const dir=await mkdtemp(join(tmpdir(),"gabenglish-recording-gate-invalid-"));
  try{
