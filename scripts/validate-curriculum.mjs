@@ -366,6 +366,99 @@ try {
   errors.push(`stage-one-enrichment-batch-01.json: unable to validate editorial supplement (${error.message})`);
 }
 
+// Validate the editorial review register as a coverage and approval-integrity record.
+// This does not require draft content to be approved; it prevents missing review rows
+// and prevents an item from claiming approval before every required reviewer signs off.
+const reviewRegisterPath = join(root, "content", "review", "stage-one-review-register.json");
+try {
+  const register = JSON.parse(await readFile(reviewRegisterPath, "utf8"));
+  if (register.schema_version !== "gabenglish.editorial-review-register.v1") {
+    errors.push("stage-one-review-register.json: unsupported schema_version");
+  }
+  const expectedLessons = stageOneLessons.map(lesson => lesson.id).sort();
+  const expectedListening = listeningAssets.map(asset => asset.id).sort();
+  const reviewSets = [
+    {
+      name: "lesson_reviews",
+      expected: expectedLessons,
+      actual: register.lesson_reviews,
+      roles: ["kerala_malayalam_editor", "english_language_editor", "learning_designer"],
+    },
+    {
+      name: "listening_reviews",
+      expected: expectedListening,
+      actual: register.listening_reviews,
+      roles: ["kerala_malayalam_editor", "english_language_editor", "listening_assessment_designer", "audio_qa"],
+    },
+  ];
+  const validRoleStatuses = new Set(["pending", "in_review", "changes_requested", "approved", "not_applicable"]);
+  const validItemStatuses = new Set(["pending_review", "in_review", "changes_requested", "approved", "blocked"]);
+  for (const set of reviewSets) {
+    if (!Array.isArray(set.actual)) {
+      errors.push("stage-one-review-register.json: " + set.name + " must be an array");
+      continue;
+    }
+    const actualIds = set.actual.map(item => item?.id).filter(id => typeof id === "string");
+    const actualSet = new Set(actualIds);
+    if (actualSet.size !== actualIds.length) {
+      errors.push("stage-one-review-register.json: " + set.name + " contains duplicate ids");
+    }
+    for (const id of set.expected) {
+      if (!actualSet.has(id)) errors.push("stage-one-review-register.json: " + set.name + " is missing " + id);
+    }
+    for (const id of actualSet) {
+      if (!set.expected.includes(id)) errors.push("stage-one-review-register.json: " + set.name + " has unknown id " + id);
+    }
+    for (const item of set.actual) {
+      if (!item || typeof item !== "object") continue;
+      if (!validItemStatuses.has(item.status)) {
+        errors.push("stage-one-review-register.json " + item.id + ": invalid item status");
+      }
+      const reviewerMap = item.reviewers;
+      if (!reviewerMap || typeof reviewerMap !== "object" || Array.isArray(reviewerMap)) {
+        errors.push("stage-one-review-register.json " + item.id + ": reviewers must be an object");
+        continue;
+      }
+      for (const role of set.roles) {
+        const review = reviewerMap[role];
+        if (!review || typeof review !== "object") {
+          errors.push("stage-one-review-register.json " + item.id + ": missing reviewer role " + role);
+          continue;
+        }
+        if (!validRoleStatuses.has(review.status)) {
+          errors.push("stage-one-review-register.json " + item.id + ": invalid status for " + role);
+        }
+        if (review.status === "approved") {
+          if (typeof review.reviewer !== "string" || !review.reviewer.trim()) {
+            errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires reviewer identity");
+          }
+          if (typeof review.reviewed_at !== "string" || Number.isNaN(Date.parse(review.reviewed_at))) {
+            errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires an ISO-compatible reviewed_at timestamp");
+          }
+        }
+      }
+      const allRequiredApproved = set.roles.every(role => reviewerMap[role]?.status === "approved");
+      if (item.status === "approved" && !allRequiredApproved) {
+        errors.push("stage-one-review-register.json " + item.id + ": item cannot be approved before every required reviewer signs off");
+      }
+      if (item.status === "approved" && item.decision !== "approved") {
+        errors.push("stage-one-review-register.json " + item.id + ": approved item requires decision=approved");
+      }
+      if (item.decision === "approved" && item.status !== "approved") {
+        errors.push("stage-one-review-register.json " + item.id + ": approved decision requires item status=approved");
+      }
+    }
+  }
+  const expectedLessonCount = expectedLessons.length;
+  const expectedListeningCount = expectedListening.length;
+  if (register.summary?.lesson_count !== expectedLessonCount
+    || register.summary?.listening_script_count !== expectedListeningCount) {
+    errors.push("stage-one-review-register.json: summary counts do not match validated Stage 1 content");
+  }
+} catch (error) {
+  errors.push("stage-one-review-register.json: unable to validate editorial review register (" + error.message + ")");
+}
+
 console.log(`Curriculum validation: ${lessons.length} lessons and ${listeningAssets.length} listening scripts across ${files.length} files`);
 console.log(`Errors: ${errors.length} · Warnings: ${warnings.length}`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
