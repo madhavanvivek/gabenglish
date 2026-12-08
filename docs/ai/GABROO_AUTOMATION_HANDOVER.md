@@ -988,3 +988,23 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify exact-head CI for #196 and #197, then continue Stage 1 lessons 22–24 in a new editorial-only batch. Keep the same learner-choice, privacy and draft safeguards.
+
+
+### Automation continuation — 2026-12-08: Stage 1 enrichment batches 07–08
+
+- PR #197: https://github.com/madhavanvivek/gabenglish/pull/197
+  - Head `a6da74c3912953e6af0d561f6345a65122b10889`; base `content/stage1-enrichment-batch-06`; draft/open.
+  - Lessons 19–21: permission/availability, apologies/clarification, appointments.
+  - Workflows `47995881247` and `47995947207` were in progress at last check.
+- PR #198: https://github.com/madhavanvivek/gabenglish/pull/198
+  - Head `40f1877e94a5df71bb8630a24ae3b867fe07fd0f`; base `content/stage1-enrichment-batch-07`; draft/open.
+  - Lessons 22–24: restaurant ordering, hotel check-in, reporting a problem.
+  - Workflow `47995977387` was in progress at last check.
+- #194 exact-head workflows `47995705413` and `47995439762` succeeded.
+- #195 exact-head workflows `47995779523` and `47995710210` succeeded.
+- #196 exact-head workflows `47995848147` and `47995785460` succeeded.
+- Stage 1 authoring-only enrichment now covers 24 of 32 lessons in eight batches. All supplements remain draft/pending and blocked from learner import until expert editorial review and schema/privacy integration. No seed import, learner projection, scoring, production data, publication, merge or deployment.
+- PRs remain stacked sequentially. Do not merge them without explicit approval; recheck mergeability and exact-head CI before any future integration.
+
+### Single next implementation step
+- Verify exact-head CI for #197 and #198. Continue with lessons 25–27 as batch 09, retaining independent production, meaningful lesson-specific error/retry guidance and spaced review.
