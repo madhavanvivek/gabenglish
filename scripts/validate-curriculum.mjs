@@ -265,6 +265,17 @@ for (const asset of listeningAssets) {
   if (!byId.has(asset.lesson_id)) errors.push(`${asset.id}: unresolved lesson_id ${asset.lesson_id}`);
 }
 
+// The dedicated Malayalam-to-English Stage 1 curriculum must have at least one
+// listening script per lesson. Extra scripts are allowed for complementary skills.
+const stageOneLessons = lessons.filter(
+  lesson => lesson._source === "ml-en-stage1-starter-pack.json" && lesson.stage === 1,
+);
+for (const lesson of stageOneLessons) {
+  if (!listeningAssets.some(asset => asset.lesson_id === lesson.id)) {
+    errors.push(`${lesson.id}: Stage 1 requires at least one listening script`);
+  }
+}
+
 for (const lesson of lessons) {
   for (const prerequisite of lesson.prerequisites ?? []) {
     if (!byId.has(prerequisite)) {
