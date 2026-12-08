@@ -18,9 +18,9 @@ describe("Stage 1 checkpoint preparation content",()=>{
    expect(item.evidence.trim().length).toBeGreaterThan(30);
   }
   for(const item of stageOneCheckpointDomains){
-   expect(item.titleMl).toMatch(/[\\u0D00-\\u0D7F]/u);
-   expect(item.descriptionMl).toMatch(/[\\u0D00-\\u0D7F]/u);
-   expect(item.evidenceMl).toMatch(/[\\u0D00-\\u0D7F]/u);
+   expect(item.titleMl).toSatisfy(value=>Array.from(value).some(char=>{const code=char.codePointAt(0)!;return code>=0x0D00&&code<=0x0D7F;}));
+   expect(item.descriptionMl).toSatisfy(value=>Array.from(value).some(char=>{const code=char.codePointAt(0)!;return code>=0x0D00&&code<=0x0D7F;}));
+   expect(item.evidenceMl).toSatisfy(value=>Array.from(value).some(char=>{const code=char.codePointAt(0)!;return code>=0x0D00&&code<=0x0D7F;}));
   }
  });
  it("does not treat a transcript as proof of listening or pronunciation",()=>{
