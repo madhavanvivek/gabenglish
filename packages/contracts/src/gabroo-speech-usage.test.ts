@@ -8,13 +8,13 @@ describe("Gabroo speech usage estimates",()=>{
  it("counts mixed Malayalam and English words and Unicode characters",()=>{
   expect(measureGabrooSpeechText("ഹായ്! How are you?")).toEqual({
    words:4,
-   characters:17,
-   nonWhitespaceCharacters:14
+   characters:18,
+   nonWhitespaceCharacters:15
   });
  });
  it("returns zero usage for empty text",()=>{
   expect(measureGabrooSpeechText("  \n ")).toEqual({
-   words:0,characters:3,nonWhitespaceCharacters:0
+   words:0,characters:4,nonWhitespaceCharacters:0
   });
  });
  it("estimates learner, Gabroo and TTS volume separately for a one-hour session",()=>{
