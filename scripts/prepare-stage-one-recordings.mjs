@@ -7,7 +7,7 @@ const manifestPath=resolve(root,"content/review/stage-one-listening-recording-ma
 const register=JSON.parse(await readFile(registerPath,"utf8"));
 const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"];
-const iso=value=>typeof value==="string"&&!Number.isNaN(Date.parse(value))&&/^\\d{4}-\\d{2}-\\d{2}T/.test(value);
+const iso=value=>typeof value==="string"&&!Number.isNaN(Date.parse(value))&&/^\d{4}-\d{2}-\d{2}T/.test(value);
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")throw new Error("Unsupported recording manifest schema.");
 if(manifest.release_policy?.no_recording_before_script_editorial_approval!==true)throw new Error("Recording-before-approval policy must remain enabled.");
 if(!Array.isArray(register.listening_reviews)||!Array.isArray(manifest.assets))throw new Error("Review register or recording manifest is malformed.");
@@ -43,14 +43,14 @@ const eligible=[...slotsByScript.values()].flat().filter(slot=>slot.status==="re
 const blocked=[...slotsByScript.values()].flat().filter(slot=>slot.status==="blocked_pending_script_approval").length;
 const write=process.argv.includes("--write");
 if(!write){
- process.stdout.write("Dry run: "+eligible+" recording slots are ready; "+blocked+" remain blocked. No files changed. Re-run with --write to update the manifest.\\n");
+ process.stdout.write("Dry run: "+eligible+" recording slots are ready; "+blocked+" remain blocked. No files changed. Re-run with --write to update the manifest.\n");
 }else{
  const temporaryPath=manifestPath+"."+process.pid+".tmp";
  try{
-  await writeFile(temporaryPath,JSON.stringify(manifest,null,2)+"\\n",{encoding:"utf8",flag:"wx"});
+  await writeFile(temporaryPath,JSON.stringify(manifest,null,2)+"\n",{encoding:"utf8",flag:"wx"});
   await rename(temporaryPath,manifestPath);
  }finally{
   await unlink(temporaryPath).catch(error=>{if(error.code!=="ENOENT")throw error;});
  }
- process.stdout.write("Recording readiness updated: "+eligible+" ready-to-record slots; "+blocked+" remain blocked. No audio was created or marked QA-approved.\\n");
+ process.stdout.write("Recording readiness updated: "+eligible+" ready-to-record slots; "+blocked+" remain blocked. No audio was created or marked QA-approved.\n");
 }
