@@ -26,7 +26,11 @@ const s=StyleSheet.create({
  heroTitle:{fontSize:22,fontWeight:"900",color:colors.text,marginTop:space.sm,marginBottom:space.sm},
  domainHeader:{flexDirection:"row",alignItems:"center",gap:space.md,marginBottom:space.sm},
  number:{fontSize:12,fontWeight:"900",color:colors.primary,backgroundColor:"#EDE2FC",overflow:"hidden",padding:9,borderRadius:radius.sm},
- domainTitle:{fontSize:18,fontWeight:"900",color:colors.text,flex:1},\n domainMalayalam:{fontSize:16,fontWeight:"800",color:colors.text,lineHeight:25},\n heroMalayalam:{fontSize:17,fontWeight:"800",color:colors.text,lineHeight:26,marginBottom:space.sm},\n bodyMalayalam:{fontSize:14,color:colors.text,lineHeight:24},
+  domainTitle:{fontSize:18,fontWeight:"900",color:colors.text,flex:1},
+  domainMalayalam:{fontSize:16,fontWeight:"800",color:colors.text,lineHeight:25},
+  heroMalayalam:{fontSize:17,fontWeight:"800",color:colors.text,lineHeight:26,marginBottom:space.sm},
+  bodyMalayalam:{fontSize:14,color:colors.text,lineHeight:24},
+
  body:{fontSize:14,color:colors.textMuted,lineHeight:22},
  evidenceLabel:{fontSize:12,fontWeight:"900",color:colors.primary,marginTop:space.md,marginBottom:space.xs,textTransform:"uppercase",letterSpacing:.5},
  evidence:{fontSize:14,color:colors.text,lineHeight:21},
