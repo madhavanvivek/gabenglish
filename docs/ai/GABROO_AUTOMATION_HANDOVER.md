@@ -1092,3 +1092,19 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Re-audited the ten batch files after correction: 32 lesson records, 32 unique IDs, zero duplicates. PRs #192–#200 report mergeable=true at the latest check; PR #191 currently reports mergeable=false and remains a separate ancestry/base issue.
 - Latest PR #200 head is `497858dc62a336fe7f6235191dd29afe9ffc6e9d`. The all-batches validator remains in place. New exact-head workflow `47997412670` is running; do not report it green until API curriculum validation and both jobs finish.
 - Note: branches 02–10 received independent corrective commits and remain stacked/diverged relative to their prior base snapshots. Inspect each PR's diff and exact-head CI before any future integration. No PR was merged, no curriculum was imported or published, and no deployment occurred.
+
+
+### Learner-content privacy boundary audit — 2026-12-08
+
+- Inspected the existing API and contracts on `content/stage1-enrichment-batch-10`:
+  - `apps/api/src/learning.ts` selects published lesson versions only, checks learner ownership/entitlement and prerequisite completion, and passes lesson content through `projectLearnerLessonContent` before returning learner lesson content.
+  - `packages/contracts/src/lesson-content.ts` defines a strict learner-safe block projection. The Zod projection strips unknown fields and removes `stage_one_domain`; it does not expose authoring-only accepted answers, answer keys or private feedback.
+  - `apps/api/src/curriculum-admin.ts` exposes raw draft content only through educator/superadmin-authorized review routes. Review approval does not itself publish content.
+  - `apps/api/src/stage-one-seed.ts` keeps quick-check reference answers and editorial metadata in the authoring representation; the learner projection schema strips top-level authoring metadata and unknown text-block fields.
+  - `apps/api/src/stage-one-seed-importer.ts` imports only the canonical learner seed, creates draft course/lessons/versions, and refuses to overwrite mismatched or reviewed/published versions. It does not read editorial enrichment supplements.
+- Added a regression test in `packages/contracts/src/lesson-content.test.ts` on PR #200 head:
+  - Commit `f53798d15077fa308147dc1633a7262d40371a5c`.
+  - Verifies learner projection removes top-level editorial metadata, quick-check reference answer, exercise accepted answers, answer feedback and evidence-domain metadata.
+  - No API route, DB migration, learner seed or import behavior was changed.
+- CI run `47998164403` for this test commit is in progress at handover time. Do not call the regression test verified until the contracts/API tests complete successfully.
+- Integration remains blocked on editorial sign-off and branch-stack reconciliation. Do not import enrichment into the canonical seed or DB until a reviewed versioned authoring schema, separate learner projection, answer-key privacy tests and editorial approval are in place.
