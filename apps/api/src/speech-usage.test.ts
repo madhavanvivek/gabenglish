@@ -5,7 +5,7 @@ describe("speech usage metrics", () => {
   it("counts whitespace-delimited words and Unicode code points separately", () => {
     expect(measureSpeechText("  Hello,   ലോകം! 😊  ")).toEqual({
       wordCount: 3,
-      unicodeCodePointCount: 18,
+      unicodeCodePointCount: 20,
       utf8ByteCount: new TextEncoder().encode("  Hello,   ലോകം! 😊  ").length,
     });
   });
