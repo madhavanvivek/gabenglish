@@ -1108,3 +1108,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
   - No API route, DB migration, learner seed or import behavior was changed.
 - CI run `47998164403` for this test commit is in progress at handover time. Do not call the regression test verified until the contracts/API tests complete successfully.
 - Integration remains blocked on editorial sign-off and branch-stack reconciliation. Do not import enrichment into the canonical seed or DB until a reviewed versioned authoring schema, separate learner projection, answer-key privacy tests and editorial approval are in place.
+
+
+### Learner-projection privacy regression CI result — 2026-12-08
+
+- Regression-test commit `f53798d15077fa308147dc1633a7262d40371a5c` completed exact-head workflow `47998164403` successfully.
+- Both jobs passed:
+  - Mobile: typecheck, unit tests and Android bundle export.
+  - API: curriculum validation, API typecheck/tests, contracts typecheck/tests, including the new learner-projection privacy regression.
+- PR #200 remains open/draft, head `f53798d15077fa308147dc1633a7262d40371a5c`, base `content/stage1-enrichment-batch-09`, mergeable=true.
+- Exact-head CI for current corrective heads of PRs #192–#200 also passed: #192 `47997346086`, #193 `47997356311`, #194 `47997366118`, #195 `47997371015`, #196 `47997378915`, #197 `47997388461`, #198 `47997397129`, #199 `47997405872`, #200 prior corrected validator head `47997412670`. PR #200's later privacy-test commit is green on `47998164403`.
+- PR #191 remains the only mergeability exception. Its comparison to `content/ml-en-stage1-train-ticket-platform` is divergent (7 commits ahead, 19 behind), while its exact-head CI run `47995910794` passed. Do not retarget, rebase or merge without approval.
+- No merges, seed import, content publication or deployment were performed.
