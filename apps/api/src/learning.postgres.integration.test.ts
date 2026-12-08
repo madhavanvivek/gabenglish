@@ -737,9 +737,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(staleVersionAttempt.statusCode).toBe(403);
   expect(staleVersionAttempt.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
 
-  const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"b"}});
+  // The first attempt unlocks the transcript even when the learner chooses an incorrect answer.
+  const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"a"}});
   expect(submitted.statusCode).toBe(200);
-  expect(submitted.json().result.correct).toBe(true);
+  expect(submitted.json().result.correct).toBe(false);
   const unlocked=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(unlocked.statusCode).toBe(200);
   expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
