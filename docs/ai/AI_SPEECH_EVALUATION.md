@@ -107,3 +107,6 @@ At a 40% learner talk share, the illustrative 60-minute session contains about 4
 
 ### Provider selection status
 Sarvam Bulbul v3, Google ml-IN male voices and ElevenLabs v4/Turbo remain benchmark candidates only. No provider is selected or wired into production by this research. The next implementation step is to build a repeatable sample runner that sends the same consented Malayalam, English and code-mixed corpus to each eligible voice, records request IDs, exact billable input counts and latency, and stores evaluator scores without retaining learner audio.
+
+### Initial synthetic smoke-test corpus
+A first text-only smoke-test pack is available at content/seed/gabroo-tts-benchmark-synthetic-v1.json. It contains 24 synthetic utterances (8 Malayalam, 8 Indian English and 8 code-mixed Malayalam-English). It is a smoke-test starting point, not the full 300-utterance evaluation corpus and not production lesson content. No audio is included. Expand it with consented/licensed examples and evaluator annotations before final provider selection.
