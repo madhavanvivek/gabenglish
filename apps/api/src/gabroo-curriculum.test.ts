@@ -21,7 +21,7 @@ describe("Gabroo approved curriculum context",()=>{
   expect(result).toHaveLength(1);
   expect(result[0]).toMatchObject({lessonId:"lesson-1",slug:"using-am",version:2,stage:1,learningDirection:"ml_to_en"});
   expect(result[0]?.content).toEqual({schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}]});
-t  expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
+  expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
   expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
  });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
@@ -60,4 +60,16 @@ t  expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"
   expect(serialized).not.toContain("educator_notes");
  });
 
+ it("normalizes, deduplicates and bounds focus phrases",()=>{
+  const projected=buildGabrooCurriculumContext([row()], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
+ });
+ it("returns an empty focus when content has no examples or vocabulary",()=>{
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"text",heading:"Intro",body:"Read the lesson."}]}})], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual([]);
+ });
+ it("does not derive role-play targets from exercises or hidden answers",()=>{
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",id:"ex-1",instruction:"Choose",prompt:"I ___ ready.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}] }]}})], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual([]);
+ });
 });
