@@ -28,20 +28,20 @@ describe("getLessonTransferScenarios",()=>{
 
  it("anchors each Malayalam-to-English role-play in a distinct practical task",()=>{
   const scenarios=getLessonTransferScenarios("ml_to_en");
-  expect(scenarios[0]?.prompt).toContain("അതിഥിക്ക് ചായയോ വെള്ളമോ");
-  expect(scenarios[1]?.prompt).toContain("സമയപരിധിയും സഹായവും");
-  expect(scenarios[2]?.prompt).toContain("ഷർട്ടിന്റെ വിലയും");
-  expect(scenarios[3]?.prompt).toContain("പ്ലാറ്റ്ഫോം");
-  expect(scenarios[4]?.prompt).toContain("ഭക്ഷണവും പാനീയവും");
+  expect(scenarios.find(item=>item.id==="home")?.prompt).toContain("അതിഥിക്ക് ചായയോ വെള്ളമോ");
+  expect(scenarios.find(item=>item.id==="work_study")?.prompt).toContain("സമയപരിധിയും സഹായവും");
+  expect(scenarios.find(item=>item.id==="shopping")?.prompt).toContain("ഷർട്ടിന്റെ വിലയും");
+  expect(scenarios.find(item=>item.id==="travel")?.prompt).toContain("പ്ലാറ്റ്ഫോം");
+  expect(scenarios.find(item=>item.id==="restaurant")?.prompt).toContain("ഭക്ഷണവും പാനീയവും");
   expect(scenarios.every(item=>item.prompt.includes("ഒരു സമയം ഒരു ചോദ്യം"))).toBe(true);
  });
  it("anchors reverse-direction practice in the same everyday scenarios",()=>{
   const scenarios=getLessonTransferScenarios("en_to_ml");
-  expect(scenarios[0]?.prompt).toContain("tea or water");
-  expect(scenarios[1]?.prompt).toContain("work deadline");
-  expect(scenarios[2]?.prompt).toContain("shirt");
-  expect(scenarios[3]?.prompt).toContain("railway station");
-  expect(scenarios[4]?.prompt).toContain("ordering food");
+  expect(scenarios.find(item=>item.id==="home")?.prompt).toContain("tea or water");
+  expect(scenarios.find(item=>item.id==="work_study")?.prompt).toContain("work deadline");
+  expect(scenarios.find(item=>item.id==="shopping")?.prompt).toContain("shirt");
+  expect(scenarios.find(item=>item.id==="travel")?.prompt).toContain("railway station");
+  expect(scenarios.find(item=>item.id==="restaurant")?.prompt).toContain("ordering food");
   expect(scenarios.every(item=>item.prompt.includes("one question at a time"))).toBe(true);
  });
 });
