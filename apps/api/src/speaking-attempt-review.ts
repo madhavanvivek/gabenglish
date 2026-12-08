@@ -79,10 +79,12 @@ export async function registerSpeakingAttemptReviewRoutes(app:FastifyInstance,po
     "SELECT id,educator_account_id,learner_user_id,assigned_at FROM educator_learner_assignments WHERE educator_account_id=$1 AND learner_user_id=$2 AND revoked_at IS NULL",
     [body.data.educator_account_id,body.data.learner_user_id]
    )).rows[0];
-   await client.query(
-    "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'educator.learner.assigned','educator_learner_assignment',$2,$3,'{}'::jsonb)",
-    [admin.id,assignment.id,request.id]
-   );
+   if(inserted.rows[0]){
+    await client.query(
+     "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'educator.learner.assigned','educator_learner_assignment',$2,$3,'{}'::jsonb)",
+     [admin.id,assignment.id,request.id]
+    );
+   }
    await client.query("COMMIT");
    return reply.code(inserted.rows[0]?201:200).send({assignment});
   }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
