@@ -25,6 +25,8 @@ export type ReviewedDomainEvidence = {
   score: number;
   /** Explicit confirmation that the task and answer rubric were reviewed. */
   educatorReviewed: boolean;
+  /** Only approved evidence can satisfy a domain for completion. */
+  reviewStatus?: "approved" | "needs_revision" | "rejected";
 };
 
 export type StageOneAssessmentInput = {
@@ -61,7 +63,8 @@ export function evaluateStageOneAssessment(
   const domainResults = stageOneAssessmentDomains.map((domain) => {
     const unique = new Map<string, ReviewedDomainEvidence>();
     for (const item of input.evidence) {
-      if (item.domain !== domain || !item.educatorReviewed) continue;
+      if (item.domain !== domain || !item.educatorReviewed ||
+          (item.reviewStatus !== undefined && item.reviewStatus !== "approved")) continue;
       if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
           typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
       if (!Number.isInteger(item.score) || item.score < 0 || item.score > 4) continue;
