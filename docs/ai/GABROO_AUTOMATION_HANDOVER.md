@@ -1169,3 +1169,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #200 head is now `ebd23259063dcd0c36c679ceabd1c01baa5e602f`; its latest CI is run `47999675155` (success).
 - PR #191 is reported mergeable by GitHub, but its commit comparison remains diverged: 7 commits ahead and 2 behind its base, with merge base `3795c49cf1413ab21bcb42655521986ef01fd525`. Do not rebase, retarget, force-push or merge without explicit authorization; retain the branch history for a deliberate integration decision.
 - No PR was merged, no content was imported or published, and no production deployment was triggered.
+
+
+### Automation continuation — 2026-12-08: unauthenticated listening transcript guard
+
+- Added a PostgreSQL API integration assertion on `content/stage1-enrichment-batch-10` proving the listening transcript endpoint rejects requests without an authenticated learner session.
+- The test expects HTTP 401 and error code `VERIFIED_ACCOUNT_REQUIRED` before continuing the existing locked-before-attempt and learner-specific transcript checks.
+- Commit: `4977b6221f1fa97157850b59be1bcb02acdf10c6`.
+- Workflow `48000336506` was triggered and is in progress; do not report this change as CI-verified until all required jobs pass.
+- PR #200 remains draft/open. No merge, content import, publication, or deployment.
