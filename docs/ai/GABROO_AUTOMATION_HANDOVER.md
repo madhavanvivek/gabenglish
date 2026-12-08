@@ -1058,3 +1058,9 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 3. Define a versioned schema for authoring-only enrichment and explicitly test that private educator feedback, answer keys and editorial metadata cannot leak into learner projections.
 4. Extend the curriculum validator and API import path only after schema/privacy review; keep all content unpublished until expert approval.
 5. Complete the separate listening track: record slow-clear and natural-paced audio, review it, then implement audio-first listening evidence with transcript/answer-key privacy.
+
+
+### Final CI refresh — 2026-12-08
+- PR #199 latest exact-head workflow `47996116502` completed successfully: mobile and API both passed.
+- PR #200 exact-head workflow `47996163965` remained in progress at last check: mobile was exporting the Android bundle and API was running typecheck. Do not report #200 as green until both jobs complete.
+- PR #191 current head remains CI-green but GitHub mergeability is false; resolve ancestry/conflict only on a dedicated integration branch and never force-push or merge without approval.
