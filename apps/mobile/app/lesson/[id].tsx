@@ -25,12 +25,12 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const [transcript,setTranscript]=useState("");
  const [transcriptLoading,setTranscriptLoading]=useState(false);
  const [transcriptError,setTranscriptError]=useState("");
- async function revealTranscript(){if(!transcriptUnlocked||transcript||transcriptLoading)return;setTranscriptLoading(true);setTranscriptError("");try{const result=await getLearningListeningTranscript(lessonId,activityId);setTranscript(result.transcript);}catch(error){setTranscriptError(error instanceof Error?error.message:"Transcript is not available yet.");}finally{setTranscriptLoading(false);}}
+ async function revealTranscript(){if(!transcriptUnlocked||transcript||transcriptLoading)return;setTranscriptLoading(true);setTranscriptError("");try{const result=await getLearningListeningTranscript(lessonId,activityId);if(mountedRef.current)setTranscript(result.transcript);}catch(error){if(mountedRef.current)setTranscriptError(error instanceof Error?error.message:"Transcript is not available yet.");}finally{if(mountedRef.current)setTranscriptLoading(false);}}
  useEffect(()=>{mountedRef.current=true;return()=>{mountedRef.current=false;const sound=soundRef.current;soundRef.current=null;if(sound)void sound.unloadAsync();};},[]);
  async function selectSpeed(next:"natural"|"slow"){
   setSpeed(next);
   const sound=soundRef.current;
-  if(sound){try{await sound.setRateAsync(next==="slow"?0.8:1,true);}catch{setPlaybackError("Playback speed could not be changed.");}}
+  if(sound){try{await sound.setRateAsync(next==="slow"?0.8:1,true);}catch{if(mountedRef.current)setPlaybackError("Playback speed could not be changed.");}}
  }
  async function togglePlayback(){
   if(loading)return;
@@ -56,9 +56,8 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    setFinished(false);
    setPlaying(true);
   }catch{
-   setPlaybackError("Audio could not be played. Check your connection and try again.");
-   setPlaying(false);
-  }finally{setLoading(false);}
+   if(mountedRef.current){setPlaybackError("Audio could not be played. Check your connection and try again.");setPlaying(false);}
+  }finally{if(mountedRef.current)setLoading(false);}
  }
  return <View style={s.contentBlock}>
   <Text style={s.blockHeading}>{title}</Text>
