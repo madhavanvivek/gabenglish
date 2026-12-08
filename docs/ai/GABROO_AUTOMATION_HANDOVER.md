@@ -908,3 +908,17 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Start a content-authoring iteration for the 32 Stage 1 lessons: design one independent retrieval task, 2–3 lesson-specific common errors with Malayalam corrective notes, and a spaced-review cue per lesson; add schema/validator requirements only after real content is authored. Keep every lesson draft/pending until qualified review. Separately, reconcile #188 after careful overlapping-file integration against current #187.
+
+
+### Automation continuation — 2026-12-08: first Stage 1 enrichment batch
+
+- Created draft PR #191: https://github.com/madhavanvivek/gabenglish/pull/191
+- Branch: `content/stage1-enrichment-batch-01`; head: `066ecb7edb46ac116b9539de02d5eef76d144a06`; base: `content/ml-en-stage1-train-ticket-platform`.
+- Added `content/editorial/stage-one-enrichment-batch-01.json` for the first three Stage 1 lessons: introductions, daily routine, and needs/wants.
+- Each lesson now has a distinct no-model independent production task, three lesson-specific learner error patterns with corrected English, Malayalam explanation and retry cue, and a spaced-review prompt in a fresh context with observable success criteria.
+- Kept this as a separate editorial-only supplement, explicitly marked `do_not_import_until_editorial_approval_and_schema_integration`. The learner import seed, learner projections, scoring and production data were not changed.
+- All content remains draft/pending and requires qualified English educator, fluent Kerala Malayalam editor and learning-design review. In particular, validate Malayalam phrasing and the appropriateness of the error patterns before any integration.
+- Push workflow `47994746910` was queued at last inspection. No pull-request workflow was listed yet. Verify exact-head CI before treating this batch as validated. PR creation returned `mergeable=false`; inspect current PR/base state before any later integration. No merge, import or publication occurred.
+
+### Single next implementation step
+- Verify PR #191 exact-head CI and review the editorial supplement for structural consistency. Then author the next small coherent batch of Stage 1 lessons using the same explicit editorial-only contract; do not change the learner seed or validator until the schema/privacy boundary is confirmed.
