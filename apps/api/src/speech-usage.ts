@@ -119,7 +119,7 @@ export function measureSpeechText(text: string): SpeechTextMetrics {
   return { ...accumulator.finish(1).learner };
 }
 
-/** Aggregate complete transcript segments; streaming callers can use the accumulator directly. */
+/** Aggregate complete transcript segments; each segment is a distinct utterance. */
 export function summarizeSpeechUsage(
   segments: SpeechUsageSegment[],
   durationSeconds: number,
@@ -127,6 +127,9 @@ export function summarizeSpeechUsage(
   const accumulator = new SpeechUsageAccumulator();
   for (const segment of segments) {
     accumulator.addText(segment.direction, segment.text);
+    // Separate utterances even when the same speaker speaks consecutively.
+    // Streaming integrations should call addText for chunks within one utterance.
+    accumulator.addText(segment.direction, " ");
   }
   return accumulator.finish(durationSeconds);
 }
