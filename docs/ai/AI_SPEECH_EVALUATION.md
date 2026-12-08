@@ -68,13 +68,13 @@ The following are published self-serve/list prices and must be rechecked before 
 | Provider/model | Malayalam availability in current docs | Published TTS price | Implementation implication |
 |---|---|---:|---|
 | Sarvam Bulbul v3 | Malayalam is included in the v3 11-language set | ₹3 / 1,000 characters (Pay as you go) | First Sarvam candidate for Malayalam; validate exact voice behaviour |
-| Sarvam Bulbul v4 Flash | Current persona catalogue lists Hindi, English, Bengali, Gujarati, Kannada, Marathi, Punjabi, Tamil and Telugu, but not Malayalam | ₹2 / 1,000 characters (Pay as you go) | Do not assume it can replace v3 for Malayalam; may be tested for English separately |
+| Sarvam Bulbul v4 Flash | Malayalam is supported by language_code ml-IN using any v4 persona, but the dedicated persona catalogue does not contain Malayalam-specific personas | ₹2 / 1,000 characters (Pay as you go) | Can be tested for Malayalam using a non-Malayalam-specific persona; verify whether one persona remains natural across Malayalam and English |
 | Google Chirp 3 HD | ml-IN male voices are listed | US$30 / 1M characters after free tier | Candidate for Malayalam voice; test code-switching and a consistent English character |
 | Google WaveNet | ml-IN male voices are listed | US$16 / 1M characters after free tier | Lower-cost comparison; compare naturalness and latency |
 | ElevenLabs v4 | Provider advertises 90+ languages, including Malayalam in its current language information | US$0.08 / 1,000 characters | Candidate; confirm model-specific Malayalam output and voice rights in a real test |
 | ElevenLabs v4 Turbo | Provider advertises 90+ languages | US$0.04 / 1,000 characters | Low-latency candidate; confirm Malayalam pronunciation and quality |
 
-Sarvam's current Model API pricing page lists Bulbul v3/v4 Flash per 1,000 characters, with rates varying by plan. It also documents REST, HTTP streaming and WebSocket streaming, and a 2,500-character request maximum. Its current v4 Flash voice catalogue does not list Malayalam personas, while its v3 language set includes Malayalam. Therefore a production comparison must not silently assume v4 Flash is a Malayalam-capable replacement for v3.
+Sarvam's current Model API pricing page lists Bulbul v3/v4 Flash per 1,000 characters, with rates varying by plan. It also documents REST, HTTP streaming and WebSocket streaming, and a 2,500-character request maximum. Its current v4 Flash voice catalogue has no Malayalam-specific personas, but the model documentation explicitly says Malayalam and Odia work with any v4 persona when language_code is set accordingly. Therefore test a single consistent male persona across Malayalam and English against Bulbul v3's Malayalam-recommended Shubh and English-recommended Ratan before choosing.
 
 Google's current voice list includes male ml-IN Chirp 3 HD and WaveNet voices. Google's pricing counts spaces and newline characters in the input; check the current SKU and free-tier threshold for the chosen voice family. ElevenLabs publishes different prices by model and plan; do not apply a generic per-minute estimate when character pricing is available.
 
@@ -97,7 +97,7 @@ Indicative TTS-only spend from those assumptions:
 | Provider/model | 25% learner talk | 40% learner talk | 60% learner talk |
 |---|---:|---:|---:|
 | Sarvam Bulbul v3 | ₹97.20 | ₹77.76 | ₹51.84 |
-| Sarvam Bulbul v4 Flash (English-only comparison; not Malayalam-qualified) | ₹64.80 | ₹51.84 | ₹34.56 |
+| Sarvam Bulbul v4 Flash (Malayalam supported; persona not Malayalam-specific) | ₹64.80 | ₹51.84 | ₹34.56 |
 | Google Chirp 3 HD | US$0.972 | US$0.778 | US$0.518 |
 | Google WaveNet | US$0.518 | US$0.415 | US$0.276 |
 | ElevenLabs v4 | US$2.592 | US$2.074 | US$1.382 |
