@@ -962,3 +962,29 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - #192 exact head `9442d67c7aa16debc0ed0511214c7b4534be7d9d`: workflow `47995224981` succeeded for API and mobile; another workflow `47995315658` was still in progress. PR currently reports mergeable=true.
 - #193 exact head `026c55b3d284450d8f61d83afbc2163d7ec1f215`: workflow `47995347561` was still in progress. PR currently reports mergeable=true.
 - Do not merge any of these stacked draft PRs. Confirm exact-head CI and reconcile the #191 base state before integration.
+
+
+### Automation continuation — 2026-12-08: Stage 1 enrichment batches 04–07
+
+- PR #194: https://github.com/madhavanvivek/gabenglish/pull/194
+  - Head `60f2484b0c0cdbae5bcbad4f5ca4235b192c7561`; base `content/stage1-enrichment-batch-03`; draft/open.
+  - Lessons 10–12: yesterday/past events, describing people and things, places/weather.
+  - Exact-head push workflows `47995705413` and `47995439762` succeeded.
+- PR #195: https://github.com/madhavanvivek/gabenglish/pull/195
+  - Head `4231d617baada4a37cba012f1ab3c0f919bd8026`; base `content/stage1-enrichment-batch-04`; draft/open.
+  - Lessons 13–15: feelings/simple needs, plans/invitations, opinions/reasons.
+  - Exact-head push workflows `47995779523` and `47995710210` succeeded. An earlier unrelated workflow failure was superseded by these successful exact-head runs; retain test history and don't conceal the earlier failure.
+- PR #196: https://github.com/madhavanvivek/gabenglish/pull/196
+  - Head `e074cd8674bd99223693e243d0d5352f925f6b96`; base `content/stage1-enrichment-batch-05`; draft/open.
+  - Lessons 16–18: commuting/transport, work/study, phone/messages.
+  - Workflow `47995785460` succeeded; latest exact-head workflow `47995848147` was in progress at last inspection.
+- PR #197: https://github.com/madhavanvivek/gabenglish/pull/197
+  - Head `a6da74c3912953e6af0d561f6345a65122b10889`; base `content/stage1-enrichment-batch-06`; draft/open.
+  - Lessons 19–21: permission/availability, apologies/clarification, appointments.
+  - Workflow `47995881247` was in progress at last inspection.
+- Each batch remains an authoring-only supplement, explicitly blocked from learner import pending expert review and schema/privacy integration. No learner seed, learner API projection, scoring, production data, import, publication, merge or deployment changes.
+- Enrichment content now covers 21 of 32 Stage 1 lessons (7 batches). Exact-head CI status must be rechecked for #196 and #197 before claiming they passed.
+- No PR has been merged. The PRs are stacked sequentially; keep them draft and do not merge/rebase/retarget automatically.
+
+### Single next implementation step
+- Verify exact-head CI for #196 and #197, then continue Stage 1 lessons 22–24 in a new editorial-only batch. Keep the same learner-choice, privacy and draft safeguards.
