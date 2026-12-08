@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-04",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 10–12. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review all Malayalam prompts and grammar explanations for natural Kerala usage, learner level and appropriate register. Keep this authoring-only supplement out of learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.yesterday-and-past",
+      "independent_practice": {
+        "task_type": "past_event_recount",
+        "prompt_ml": "ഇന്നലെ ചെയ്ത രണ്ട് കാര്യങ്ങൾ പറയുക. ഒന്ന് രാവിലെ ചെയ്തതും മറ്റൊന്ന് വൈകുന്നേരം ചെയ്തതുമായിരിക്കട്ടെ. ഒരു കാര്യത്തെക്കുറിച്ച് ചെറിയൊരു അധികവിവരവും ചേർക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, describe two things you did yesterday and add one detail about either event.",
+        "constraints": [
+          "Use a past form for completed events yesterday.",
+          "Keep the subject and verb clear.",
+          "Do not show a model answer before the first attempt."
+        ],
+        "expected_evidence": [
+          "uses_past_simple_for_completed_event",
+          "uses_irregular_or_regular_past_form_appropriately",
+          "adds_relevant_detail"
+        ],
+        "feedback_policy": "Accept different truthful events and natural time expressions. Correct one high-value tense or verb-form issue at a time; do not require a specific irregular verb if another valid sentence communicates the meaning."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Yesterday I go to work.",
+          "correction_en": "Yesterday I went to work.",
+          "explanation_ml": "Yesterday കഴിഞ്ഞുപോയ സമയമാണ് സൂചിപ്പിക്കുന്നത്. അതിനാൽ go എന്നതിന്റെ past രൂപമായ went ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "ഇന്നലെ നിങ്ങൾ പോയ മറ്റൊരു സ്ഥലത്തെക്കുറിച്ച് went ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I didn't went outside.",
+          "correction_en": "I didn't go outside.",
+          "explanation_ml": "Didn't വന്നാൽ അതിന് ശേഷം verb-ന്റെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം. അതിനാൽ went അല്ല, go ആണ് ശരി.",
+          "retry_prompt_ml": "ഇന്നലെ ചെയ്യാതിരുന്ന ഒരു കാര്യം didn't + അടിസ്ഥാന ക്രിയ ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I was eat dinner at eight.",
+          "correction_en": "I ate dinner at eight. / I was eating dinner at eight.",
+          "explanation_ml": "ഒരു പൂർത്തിയായ പ്രവൃത്തി പറയുമ്പോൾ I ate ഉപയോഗിക്കാം. ആ സമയത്ത് പ്രവൃത്തി നടക്കുകയായിരുന്നു എന്ന് ഊന്നുമ്പോൾ I was eating ഉപയോഗിക്കാം. അർത്ഥം അനുസരിച്ചാണ് തിരഞ്ഞെടുക്കേണ്ടത്.",
+          "retry_prompt_ml": "ഇന്നലെ ഒരു സമയത്ത് നടന്നുകൊണ്ടിരുന്ന പ്രവൃത്തി was + verb-ing ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "കഴിഞ്ഞ ഞായറാഴ്ചയെക്കുറിച്ച് രണ്ട് കാര്യങ്ങൾ പറയുക. ഒരു പൂർത്തിയായ പ്രവൃത്തിയും ഒരു പ്രത്യേക സമയത്ത് നടന്നുകൊണ്ടിരുന്ന പ്രവൃത്തിയും ഉൾപ്പെടുത്തുക.",
+        "context": "A short conversation about a different day and different activities from the original lesson.",
+        "success_criteria": [
+          "Uses a suitable past form for a completed event.",
+          "Uses didn't plus the base verb for a negative past statement if needed.",
+          "Distinguishes a completed event from an action in progress when context requires it."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.describing-people-and-things",
+      "independent_practice": {
+        "task_type": "simple_description_and_comparison",
+        "prompt_ml": "നിങ്ങൾക്ക് പരിചയമുള്ള ഒരു വ്യക്തിയെയോ ഒരു വസ്തുവെയോ മൂന്ന് ലളിതമായ വാക്യങ്ങളിൽ വിവരിക്കുക. നിറം, വലുപ്പം, സ്വഭാവം അല്ലെങ്കിൽ ഉപയോഗം എന്നിവയിൽ നിന്ന് അനുയോജ്യമായ വിവരങ്ങൾ തിരഞ്ഞെടുക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, describe one person or object using three clear details. You may choose a fictional person or an everyday object.",
+        "constraints": [
+          "Use an adjective in a natural position.",
+          "Use is/has/looks like according to the meaning.",
+          "Do not make sensitive or insulting comments about a real person."
+        ],
+        "expected_evidence": [
+          "uses_adjective_with_be_or_noun",
+          "distinguishes_is_from_has_for_description",
+          "produces_three_relevant_details"
+        ],
+        "feedback_policy": "Accept more than one natural adjective order where meaning remains clear. Encourage respectful, observable descriptions; do not infer personality or sensitive characteristics from appearance."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "She has tall.",
+          "correction_en": "She is tall.",
+          "explanation_ml": "ഉയരം പോലുള്ള ഗുണം പറയുമ്പോൾ be verb ഉപയോഗിക്കാം: She is tall. Has ഉപയോഗിക്കുന്നത് കൈവശമുള്ളതോ ശരീരഭാഗമോ പോലുള്ള കാര്യങ്ങൾ പറയാനാണ്: She has long hair.",
+          "retry_prompt_ml": "ഒരു വ്യക്തിയുടെ ഉയരമോ മുടിയോ വിവരിക്കാൻ is അല്ലെങ്കിൽ has ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "He is a long hair.",
+          "correction_en": "He has long hair.",
+          "explanation_ml": "മുടിയുടെ നീളം പറയുമ്പോൾ has long hair എന്നാണ് പറയുന്നത്. Hair ഇവിടെ സാധാരണയായി uncountable noun ആയി ഉപയോഗിക്കുന്നു; a long hair എന്നത് ഒരു ഒറ്റ മുടിനാരിനെ സൂചിപ്പിക്കാം.",
+          "retry_prompt_ml": "ഒരു വ്യക്തിക്ക് ചെറിയ മുടിയാണെന്ന് has ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "This bag is more cheaper.",
+          "correction_en": "This bag is cheaper. / This bag is much cheaper.",
+          "explanation_ml": "Cheaper എന്നത് തന്നെ comparative രൂപമാണ്. അതിന് മുമ്പ് more ചേർക്കേണ്ടതില്ല. ഊന്നിപ്പറയാൻ much cheaper ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "രണ്ട് ഫോണുകൾ താരതമ്യം ചെയ്ത് cheaper അല്ലെങ്കിൽ more expensive ഉപയോഗിച്ച് ഒരു വാക്യം പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ ബാഗിനെയോ ഉപകരണത്തെയോ മൂന്ന് വിവരങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കുക. തുടർന്ന് മറ്റൊന്നുമായി ഒരു താരതമ്യം നടത്തുക.",
+        "context": "Describe different everyday objects from the lesson examples; allow an imagined item.",
+        "success_criteria": [
+          "Uses adjectives in understandable sentences.",
+          "Chooses is or has according to the type of detail.",
+          "Forms a comparative without double marking."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.places-and-weather",
+      "independent_practice": {
+        "task_type": "place_weather_and_current_conditions",
+        "prompt_ml": "നിങ്ങൾ താമസിക്കുന്ന സ്ഥലമോ സാങ്കൽപ്പികമായ ഒരു സ്ഥലമോ വിവരിക്കുക. അവിടത്തെ കാലാവസ്ഥയെക്കുറിച്ച് പറയുക. ഇന്ന് അവിടെ കാലാവസ്ഥ എങ്ങനെയാണെന്നും ചേർക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, describe a place and say what the weather is usually like and what it is like today.",
+        "constraints": [
+          "Use a natural there is/there are or place description where suitable.",
+          "Use an adjective or weather expression accurately.",
+          "Distinguish usual conditions from today's conditions."
+        ],
+        "expected_evidence": [
+          "describes_place_with_clear_detail",
+          "uses_weather_vocabulary",
+          "distinguishes_usual_weather_from_today"
+        ],
+        "feedback_policy": "Accept locally natural weather descriptions and regional vocabulary. Do not treat weather statements as factual claims about the learner's actual location; fictional examples are welcome."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "In Kozhikode have many beaches.",
+          "correction_en": "There are many beaches in Kozhikode.",
+          "explanation_ml": "ഒരു സ്ഥലത്ത് എന്തൊക്കെയുണ്ട് എന്ന് പറയാൻ There is/There are ഉപയോഗിക്കാം. പല beaches ഉള്ളതിനാൽ There are എന്നാണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു പട്ടണത്തിൽ നിരവധി കടകളുണ്ടെന്ന് There are ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Today weather is raining.",
+          "correction_en": "It is raining today. / The weather is rainy today.",
+          "explanation_ml": "മഴ പെയ്യുന്നു എന്ന പ്രവൃത്തി പറയാൻ It is raining today എന്നാണ് സ്വാഭാവികം. കാലാവസ്ഥയുടെ സ്വഭാവം പറയാൻ The weather is rainy today എന്നും പറയാം.",
+          "retry_prompt_ml": "ഇന്ന് കാറ്റുള്ള കാലാവസ്ഥയാണെന്ന് രണ്ട് സ്വാഭാവിക രൂപങ്ങളിൽ ഒന്ന് ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "It rain every day in June.",
+          "correction_en": "It rains every day in June. / It often rains in June.",
+          "explanation_ml": "പതിവായി സംഭവിക്കുന്ന കാര്യങ്ങൾ simple present-ൽ പറയുമ്പോൾ it എന്ന subject-നൊപ്പം rains എന്ന് -s ചേർക്കണം.",
+          "retry_prompt_ml": "നിങ്ങളുടെ പ്രദേശത്ത് ഒരു കാലത്ത് പതിവായി മഴ പെയ്യുന്നു എന്ന് It rains ... ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു യാത്രാസുഹൃത്തിനോട് മറ്റൊരു പട്ടണത്തെക്കുറിച്ച് പറയുക. അവിടെയുള്ള ഒരു കാര്യം വിവരിക്കുക, സാധാരണ കാലാവസ്ഥയും ഇന്നത്തെ കാലാവസ്ഥയും വേർതിരിച്ച് പറയുക.",
+        "context": "A different town and season from the lesson; learner may invent the destination.",
+        "success_criteria": [
+          "Uses there is/there are or another suitable place-description structure.",
+          "Uses a natural weather expression.",
+          "Distinguishes a usual pattern from today's weather."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 10–12. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
