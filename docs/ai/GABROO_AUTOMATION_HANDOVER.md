@@ -866,3 +866,31 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify both #187 workflows for exact head `3e32a811e6b01d8f8b7110e2b8ebc27727e330db`; if green, review the changed speaking-review and assignment lifecycle code, then prepare a separate conflict-aware #188 integration branch without merging either PR.
+
+
+## Automation continuation — 2026-12-08: repair exact-head API validation
+
+### PR #187 CI diagnosis and correction
+- The assignment lifecycle implementation and PostgreSQL test were committed on PR #187 as `7e1a8552b983d8157bf7e0474bfdc154c4de2425` and `bcd653916ace383bf4c763f30b754a9041ea28a9`.
+- Exact-head push workflow `47993434817` and pull-request workflow `47993444898` failed API typecheck; mobile jobs passed. Logs identified TS2393 duplicate function implementation in `apps/api/src/learning.postgres.integration.test.ts`: the branch already had an `adminAccessToken` helper, and the added test had introduced a second declaration.
+- Removed the redundant helper and reused the existing one. Fix commit: `3e32a811e6b01d8f8b7110e2b8ebc27727e330db`.
+- Fresh push workflow `47993981694` and pull-request workflow `47993990299` were triggered for exact head `3e32a811e6b01d8f8b7110e2b8ebc27727e330db`; both were still in progress at last inspection. Do not claim CI success until exact-head API and mobile jobs finish.
+
+### Continuity-branch test fixture repair
+- The handover branch's own CI exposed a stale authored-exercise fixture in `packages/contracts/src/lesson-exercises.test.ts`: a test case intended to exercise punctuation normalisation omitted required `instruction` and `prompt` fields, so schema parsing returned null before punctuation evaluation.
+- Added valid authoring fields to that test fixture only; no production normalisation or scoring logic changed.
+- Commit: `3b733ca507d677ff87c6daa02ef202e5c9918e77`.
+- Handover-branch push workflow `47994065203` was queued at last inspection; verify its API and mobile jobs before recording green.
+
+### PR #188 superadmin assignment screen
+- PR #188 latest head at inspection: `9eed2c0475cea54be343248fcfd68d786b2edd46`; its push workflow `47993528032` passed API and mobile jobs.
+- PR #188 remains open/draft/unmerged and is based on stale PR #187 head `720326c9ba0b878b0c0434aca57ed9163a674b03`. GitHub reports mergeable=false. The superadmin screen uses the superadmin-only directory/list/create/revoke APIs, but do not merge or assume integration is complete until its base is reconciled to the current #187 branch and fresh CI passes.
+- Current PR #187 head is `3e32a811e6b01d8f8b7110e2b8ebc27727e330db`; base remains `873bb2e6209a43c6c3d627c1b343c881d7399e01`. PR #187 is open/draft/unmerged.
+
+### Safety and release gates
+- No PR merged, production deployment, production migration, curriculum publication, paid provider call, provider selection or voice approval occurred.
+- Physical Android device/emulator acceptance remains outstanding; Android bundle export is not device acceptance.
+- Stage 1 curriculum remains unpublished pending qualified English educator, fluent Kerala Malayalam editor, learning-design and audio review.
+
+### Single next implementation step
+- Verify exact-head CI for PR #187 `3e32a811e6b01d8f8b7110e2b8ebc27727e330db` and handover branch `3b733ca507d677ff87c6daa02ef202e5c9918e77`. Fix only concrete failures, then reconcile PR #188 with the current #187 base and rerun its full CI.
