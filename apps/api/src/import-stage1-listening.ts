@@ -14,6 +14,7 @@ for(const item of source.audio_assets){
  ids.add(item.id);
 }
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
+const stableJson=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 const dryRun=process.argv.includes("--dry-run");
 if(dryRun){process.stdout.write(`Validated ${source.audio_assets.length} unique Stage 1 listening scripts for import.\n`);process.exit(0);}
 const databaseUrl=process.env.DATABASE_URL;
@@ -30,7 +31,7 @@ try{
   const content=JSON.stringify(item);
   const contentChanged=existing.rows.length>0&&(
    existing.rows[0]!.source_version!==source.version||
-   JSON.stringify(existing.rows[0]!.content)!==JSON.stringify(item)
+   stableJson(existing.rows[0]!.content)!==stableJson(item)
   );
   await client.query(
    `INSERT INTO stage_one_listening_scripts(id,lesson_id,title,source_version,content)
