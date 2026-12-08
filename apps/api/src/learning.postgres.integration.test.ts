@@ -815,12 +815,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(learnerClaim.statusCode).toBe(400);
   const activeSession=await app.inject({
-   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:activeSessionId}
+   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:activeSessionId,attested_live_observation:true}
   });
   expect(activeSession.statusCode).toBe(400);
   expect(activeSession.json().error.code).toBe("INVALID_OBSERVATION_SESSION");
   const observed=await app.inject({
-   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:conversationSessionId}
+   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:conversationSessionId,attested_live_observation:true}
   });
   expect(observed.statusCode).toBe(201);
   expect(observed.json().evidence).toMatchObject({
