@@ -37,7 +37,14 @@ Teaching-point alternatives are carried into learner-facing example blocks as op
 
 `content/review/stage-one-review-register.json` tracks the human sign-offs for all 32 lessons and 33 listening scripts. Lesson sign-offs require a Kerala Malayalam editor, English-language editor and learning designer. Listening-script sign-offs require a Kerala Malayalam editor, English-language editor and listening-assessment designer. The `audio_qa` role is a post-recording check, not a prerequisite for script approval; requiring it before recording would create a circular gate. Reviewer identity and ISO-8601 timestamps are required for approvals.
 
-The register is a review-planning and audit artifact; it is not currently the same workflow as the database-backed Curriculum review tab in the admin console. That tab reviews imported draft lesson versions. Listening-script sign-offs must be completed against the review register, and recording slots must be updated only with real recording provenance and completed QA evidence. `pnpm validate:stage1-review` checks source-to-register coverage, sign-off rules, script-to-lesson mapping, recording slot identities, and recording/QA status consistency. Structural validation never substitutes for human editorial approval.
+The JSON register and the authenticated listening-script queue serve different purposes and must not be treated as two independent sign-off systems:
+
+- The authenticated **Listening scripts** queue is the operational source of truth for live listening-script decisions. It records the signed-in administrator account, role, decision, timestamp and audit event in PostgreSQL. Use this workflow for reviewer sign-offs when the application database is provisioned.
+- The JSON register remains a source-controlled planning/structural record used by `pnpm validate:stage1-review` to verify script coverage, reviewer-role requirements and recording-manifest gates. It is not automatically synchronised with PostgreSQL.
+- Do not record the same live sign-off separately through the CLI and the admin console. Doing so can create conflicting records. The CLI remains available for source-controlled/offline review-register maintenance; it does not authenticate reviewer identity and does not write PostgreSQL.
+- The admin console's separate **Curriculum review** tab continues to review imported lesson versions; it is not the listening-script queue.
+
+Recording slots must be updated only with real recording provenance and completed post-recording QA evidence. The validator checks source-to-register coverage, sign-off rules, script-to-lesson mapping, recording slot identities, and recording/QA status consistency. Structural validation never substitutes for human editorial approval.
 
 ### Recording editorial sign-offs
 
