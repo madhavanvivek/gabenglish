@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-listening-pack-001",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "status": "draft",
   "items": [],
   "review_required": [
@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Twenty-five authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Thirty-three authoring-only Stage 1 listening scripts are present, including coverage for every Stage 1 lesson. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -2577,6 +2577,850 @@
         "Keep cloudy and cool clearly distinguishable.",
         "The speaker says it is not raining now; do not imply the whole day is dry.",
         "Keep Wayanad easy to recognise in both playback profiles."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.feelings-needs",
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "title": "Expressing a simple need",
+      "purpose": "Understand a speaker's feeling and a practical request for help.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult friends speaking supportively. Keep the tone warm and ordinary; avoid pressuring the learner to disclose personal feelings.",
+      "turns": [
+        {
+          "speaker": "Friend A",
+          "text": "You look tired. Are you okay?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "I'm a little tired. I didn't sleep well."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Would you like some water?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "Yes, please. I also need a few minutes to rest."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Of course. Take your time."
+        }
+      ],
+      "checks": [
+        {
+          "id": "feeling",
+          "prompt_ml": "സുഹൃത്തിന് എങ്ങനെയാണ് തോന്നുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A little tired"
+            },
+            {
+              "id": "b",
+              "label": "Very excited"
+            },
+            {
+              "id": "c",
+              "label": "Angry"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_simple_feeling"
+        },
+        {
+          "id": "reason",
+          "prompt_ml": "സുഹൃത്ത് എന്തുകൊണ്ടാണ് ക്ഷീണിതനാകുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "They walked a long way"
+            },
+            {
+              "id": "b",
+              "label": "They did not sleep well"
+            },
+            {
+              "id": "c",
+              "label": "They missed lunch"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "understands_a_simple_reason"
+        },
+        {
+          "id": "need",
+          "prompt_ml": "വെള്ളത്തിന് പുറമെ സുഹൃത്തിന് എന്താണ് വേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A phone call"
+            },
+            {
+              "id": "b",
+              "label": "A meal"
+            },
+            {
+              "id": "c",
+              "label": "A few minutes to rest"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_practical_need"
+        }
+      ],
+      "production_notes": [
+        "Keep the exchange supportive and non-intrusive.",
+        "Make tired and didn't sleep well clear without exaggeration.",
+        "Do not add medical or diagnostic language."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.plans-invitations",
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "title": "Making a weekend plan",
+      "purpose": "Understand an invitation, a proposed day and a response.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two friends arranging a casual outing. Friendly, natural conversation with clear day names.",
+      "turns": [
+        {
+          "speaker": "Asha",
+          "text": "Are you free this Saturday?"
+        },
+        {
+          "speaker": "Nikhil",
+          "text": "I think so. Why?"
+        },
+        {
+          "speaker": "Asha",
+          "text": "Would you like to visit the beach?"
+        },
+        {
+          "speaker": "Nikhil",
+          "text": "That sounds nice. What time?"
+        },
+        {
+          "speaker": "Asha",
+          "text": "Let's meet at four in the afternoon."
+        },
+        {
+          "speaker": "Nikhil",
+          "text": "Great. I'll see you there."
+        }
+      ],
+      "checks": [
+        {
+          "id": "day",
+          "prompt_ml": "അവർ ഏത് ദിവസമാണ് കൂടിക്കാഴ്ചയ്ക്ക് തീരുമാനിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Friday"
+            },
+            {
+              "id": "b",
+              "label": "Saturday"
+            },
+            {
+              "id": "c",
+              "label": "Sunday"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_proposed_day"
+        },
+        {
+          "id": "activity",
+          "prompt_ml": "ആശ എന്താണ് നിർദ്ദേശിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Going to the beach"
+            },
+            {
+              "id": "b",
+              "label": "Watching a film"
+            },
+            {
+              "id": "c",
+              "label": "Having dinner"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_invited_activity"
+        },
+        {
+          "id": "time",
+          "prompt_ml": "അവർ എപ്പോഴാണ് കാണാൻ തീരുമാനിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At three"
+            },
+            {
+              "id": "b",
+              "label": "At four"
+            },
+            {
+              "id": "c",
+              "label": "At five"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_meeting_time"
+        }
+      ],
+      "production_notes": [
+        "Keep Saturday distinct from Sunday.",
+        "Make Would you like an invitation rather than a question about ability.",
+        "Read four in the afternoon clearly."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.opinions-reasons",
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "title": "Giving an opinion about a film",
+      "purpose": "Identify an opinion and the reason supporting it.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two friends discussing a film after watching it. Natural, friendly delivery; distinguish opinion from reason.",
+      "turns": [
+        {
+          "speaker": "Friend A",
+          "text": "Did you enjoy the film?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "Yes, I liked it."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "What did you like about it?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "The story was interesting, and the music was beautiful."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Was it too long?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "A little, but I still recommend it."
+        }
+      ],
+      "checks": [
+        {
+          "id": "opinion",
+          "prompt_ml": "സുഹൃത്തിന് സിനിമ ഇഷ്ടമായോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Yes"
+            },
+            {
+              "id": "b",
+              "label": "No"
+            },
+            {
+              "id": "c",
+              "label": "They did not watch it"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_opinion"
+        },
+        {
+          "id": "reason",
+          "prompt_ml": "സിനിമ ഇഷ്ടപ്പെടാൻ പറഞ്ഞ കാരണങ്ങൾ ഏതൊക്കെയാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The actors and costumes"
+            },
+            {
+              "id": "b",
+              "label": "The story and music"
+            },
+            {
+              "id": "c",
+              "label": "The length and location"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_supporting_reasons"
+        },
+        {
+          "id": "qualification",
+          "prompt_ml": "സിനിമയെക്കുറിച്ച് സുഹൃത്ത് എന്ത് ചെറിയ വിമർശനമാണ് പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "It was too loud"
+            },
+            {
+              "id": "b",
+              "label": "It was confusing"
+            },
+            {
+              "id": "c",
+              "label": "It was a little long"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "understands_a_qualified_opinion"
+        }
+      ],
+      "production_notes": [
+        "Keep liked it distinct from recommend it.",
+        "Make the two reasons story and music clear.",
+        "The final response is positive but includes a small qualification."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.transport-commuting",
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "title": "Talking about the daily commute",
+      "purpose": "Understand a transport choice, journey duration and a routine departure time.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two colleagues chatting before work. Clear transport vocabulary and natural time expressions.",
+      "turns": [
+        {
+          "speaker": "Colleague A",
+          "text": "How do you come to work?"
+        },
+        {
+          "speaker": "Colleague B",
+          "text": "I usually take the bus."
+        },
+        {
+          "speaker": "Colleague A",
+          "text": "How long does it take?"
+        },
+        {
+          "speaker": "Colleague B",
+          "text": "About thirty minutes."
+        },
+        {
+          "speaker": "Colleague A",
+          "text": "What time do you leave home?"
+        },
+        {
+          "speaker": "Colleague B",
+          "text": "I leave at eight fifteen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "transport",
+          "prompt_ml": "ജോലിക്ക് പോകാൻ സഹപ്രവർത്തകൻ ഏത് യാത്രാമാർഗമാണ് ഉപയോഗിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The bus"
+            },
+            {
+              "id": "b",
+              "label": "A train"
+            },
+            {
+              "id": "c",
+              "label": "A bicycle"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_mode_of_transport"
+        },
+        {
+          "id": "duration",
+          "prompt_ml": "യാത്രയ്ക്ക് എത്ര സമയം എടുക്കും?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Fifteen minutes"
+            },
+            {
+              "id": "b",
+              "label": "Thirty minutes"
+            },
+            {
+              "id": "c",
+              "label": "One hour"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_journey_duration"
+        },
+        {
+          "id": "departure",
+          "prompt_ml": "അവർ എപ്പോഴാണ് വീട്ടിൽ നിന്ന് ഇറങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At eight"
+            },
+            {
+              "id": "b",
+              "label": "At eight fifteen"
+            },
+            {
+              "id": "c",
+              "label": "At eight thirty"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_commute_departure_time"
+        }
+      ],
+      "production_notes": [
+        "Keep thirty minutes and eight fifteen clearly distinct.",
+        "Do not imply the bus journey takes thirty minutes each way beyond what is said.",
+        "Use natural stress in take the bus."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.work-study",
+      "lesson_id": "ml-en.stage1.work-and-study",
+      "title": "Talking about work and study",
+      "purpose": "Identify a person's role, workplace and regular responsibility.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adults meeting at a training programme. Respect different life situations; the dialogue describes one person's work and current study.",
+      "turns": [
+        {
+          "speaker": "Participant A",
+          "text": "What do you do, Meera?"
+        },
+        {
+          "speaker": "Meera",
+          "text": "I work at a bank."
+        },
+        {
+          "speaker": "Participant A",
+          "text": "What is your role there?"
+        },
+        {
+          "speaker": "Meera",
+          "text": "I'm a customer service assistant."
+        },
+        {
+          "speaker": "Participant A",
+          "text": "Are you studying too?"
+        },
+        {
+          "speaker": "Meera",
+          "text": "Yes. I'm studying English in the evening."
+        }
+      ],
+      "checks": [
+        {
+          "id": "workplace",
+          "prompt_ml": "മീര എവിടെയാണ് ജോലി ചെയ്യുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At a school"
+            },
+            {
+              "id": "b",
+              "label": "At a bank"
+            },
+            {
+              "id": "c",
+              "label": "At a hospital"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_workplace"
+        },
+        {
+          "id": "role",
+          "prompt_ml": "മീരയുടെ ജോലി എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Customer service assistant"
+            },
+            {
+              "id": "b",
+              "label": "Teacher"
+            },
+            {
+              "id": "c",
+              "label": "Accountant"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_job_role"
+        },
+        {
+          "id": "study",
+          "prompt_ml": "മീര വൈകുന്നേരം എന്താണ് പഠിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Computer science"
+            },
+            {
+              "id": "b",
+              "label": "Mathematics"
+            },
+            {
+              "id": "c",
+              "label": "English"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_study_subject"
+        }
+      ],
+      "production_notes": [
+        "Keep bank and role information separate and clear.",
+        "Customer service assistant should be spoken as one job title.",
+        "Emphasise that she studies English in the evening, not at the bank."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.phone-messages",
+      "lesson_id": "ml-en.stage1.phone-and-messages",
+      "title": "Leaving a phone message",
+      "purpose": "Understand who called, whom they want and the callback request.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A short phone call between two adults. Clean close-mic recording, natural phone etiquette without simulated call distortion.",
+      "turns": [
+        {
+          "speaker": "Caller",
+          "text": "Hello. Could I speak to Arun, please?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "I'm sorry. He's not available right now."
+        },
+        {
+          "speaker": "Caller",
+          "text": "Could I leave a message?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Of course. What's the message?"
+        },
+        {
+          "speaker": "Caller",
+          "text": "Please tell him that Priya called. I'll call back this evening."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Certainly. I'll let him know."
+        }
+      ],
+      "checks": [
+        {
+          "id": "person",
+          "prompt_ml": "വിളിക്കുന്നയാളോട് ആരോടാണ് സംസാരിക്കേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Arun"
+            },
+            {
+              "id": "b",
+              "label": "Rahul"
+            },
+            {
+              "id": "c",
+              "label": "Nikhil"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_requested_contact"
+        },
+        {
+          "id": "caller",
+          "prompt_ml": "ആരാണ് വിളിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Meera"
+            },
+            {
+              "id": "b",
+              "label": "Priya"
+            },
+            {
+              "id": "c",
+              "label": "Anu"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_caller_name"
+        },
+        {
+          "id": "callback",
+          "prompt_ml": "വിളിച്ചയാൾ എപ്പോഴാണ് വീണ്ടും വിളിക്കുമെന്ന് പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At lunchtime"
+            },
+            {
+              "id": "b",
+              "label": "Tomorrow morning"
+            },
+            {
+              "id": "c",
+              "label": "This evening"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "understands_a_callback_plan"
+        }
+      ],
+      "production_notes": [
+        "Keep Arun and Priya clearly distinguishable.",
+        "Make not available right now and call back this evening clear.",
+        "Do not add artificial telephone filtering in the first recording."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.permissions-availability",
+      "lesson_id": "ml-en.stage1.permissions-and-availability",
+      "title": "Checking availability before a visit",
+      "purpose": "Understand a permission request, a person's availability and an alternative time.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two friends arranging a short visit. Polite but relaxed conversation with clear days and times.",
+      "turns": [
+        {
+          "speaker": "Asha",
+          "text": "May I visit you tomorrow?"
+        },
+        {
+          "speaker": "Ravi",
+          "text": "Of course. What time?"
+        },
+        {
+          "speaker": "Asha",
+          "text": "Are you free in the afternoon?"
+        },
+        {
+          "speaker": "Ravi",
+          "text": "I'm busy until three."
+        },
+        {
+          "speaker": "Asha",
+          "text": "Is four o'clock okay for you?"
+        },
+        {
+          "speaker": "Ravi",
+          "text": "Yes, four is fine."
+        }
+      ],
+      "checks": [
+        {
+          "id": "permission",
+          "prompt_ml": "ആശ എന്തിനാണ് അനുമതി ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "To borrow a book"
+            },
+            {
+              "id": "b",
+              "label": "To visit Ravi"
+            },
+            {
+              "id": "c",
+              "label": "To use a computer"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_permission_request"
+        },
+        {
+          "id": "busy-until",
+          "prompt_ml": "രവി എത്ര മണിവരെ തിരക്കിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Until two"
+            },
+            {
+              "id": "b",
+              "label": "Until three"
+            },
+            {
+              "id": "c",
+              "label": "Until four"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_an_availability_limit"
+        },
+        {
+          "id": "agreed-time",
+          "prompt_ml": "അവർ ഏത് സമയത്താണ് സമ്മതിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Three o'clock"
+            },
+            {
+              "id": "b",
+              "label": "Four o'clock"
+            },
+            {
+              "id": "c",
+              "label": "Five o'clock"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_an_agreed_time"
+        }
+      ],
+      "production_notes": [
+        "Keep May I as a polite permission request, not a question about ability.",
+        "Make busy until three distinct from the agreed time of four.",
+        "Use natural intonation for Is four o'clock okay for you?"
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.apologies-clarification",
+      "lesson_id": "ml-en.stage1.apologies-and-clarification",
+      "title": "Apologising and checking information",
+      "purpose": "Understand an apology, a request to repeat and a clarification of a meeting place.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two colleagues arranging a meeting. Clear, patient tone; the repeat request should sound polite and realistic.",
+      "turns": [
+        {
+          "speaker": "Colleague A",
+          "text": "I'm sorry I'm late."
+        },
+        {
+          "speaker": "Colleague B",
+          "text": "That's okay. The meeting is in room fourteen."
+        },
+        {
+          "speaker": "Colleague A",
+          "text": "Sorry, could you repeat that, please?"
+        },
+        {
+          "speaker": "Colleague B",
+          "text": "Room fourteen, next to the library."
+        },
+        {
+          "speaker": "Colleague A",
+          "text": "Do you mean the room on the first floor?"
+        },
+        {
+          "speaker": "Colleague B",
+          "text": "Yes, that's right."
+        }
+      ],
+      "checks": [
+        {
+          "id": "apology",
+          "prompt_ml": "ആദ്യമായി സംസാരിക്കുന്നയാൾ എന്തിനാണ് ക്ഷമ ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "For being late"
+            },
+            {
+              "id": "b",
+              "label": "For forgetting a file"
+            },
+            {
+              "id": "c",
+              "label": "For missing a call"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_reason_for_apology"
+        },
+        {
+          "id": "room",
+          "prompt_ml": "മീറ്റിംഗ് ഏത് മുറിയിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Room thirteen"
+            },
+            {
+              "id": "b",
+              "label": "Room fourteen"
+            },
+            {
+              "id": "c",
+              "label": "Room fifteen"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_room_number"
+        },
+        {
+          "id": "location",
+          "prompt_ml": "മുറി ഏത് നിലയിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Ground floor"
+            },
+            {
+              "id": "b",
+              "label": "Second floor"
+            },
+            {
+              "id": "c",
+              "label": "First floor"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "confirms_a_clarified_location"
+        }
+      ],
+      "production_notes": [
+        "Keep fourteen distinct from forty.",
+        "The repeat request should be clear and polite, not impatient.",
+        "Ensure the final confirmation answers the clarification question."
       ]
     }
   ]
