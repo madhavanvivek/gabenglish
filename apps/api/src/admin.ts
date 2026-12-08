@@ -212,16 +212,56 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     count(e.id)::int AS evidence_count,
     count(e.id) FILTER (WHERE e.review_status='pending')::int AS pending_count,
     count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count,
-    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending')) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
+    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending','review_status',e.review_status,'transcript_only',e.transcript_only)) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
    FROM learner_stage_assessments a LEFT JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
    WHERE a.status IN ('submitted','under_educator_review') AND a.final_decision IS NULL
    GROUP BY a.id ORDER BY a.submitted_at ASC,a.id ASC LIMIT 100`);
   return {items:rows.rows.map((item:any)=>{
-   const evaluation=evaluateStageOneAssessment({evidence:item.evidence.map((sample:any)=>({domain:sample.domain,sampleId:sample.sample_id,sessionId:sample.session_id??"",score:Number(sample.score),educatorReviewed:Boolean(sample.educator_reviewed)&&sample.score!==null})),learnerConfidenceConfirmed:item.learner_confidence_confirmed_at!==null});
+   const evaluation=evaluateStageOneAssessment({evidence:item.evidence.map((sample:any)=>({domain:sample.domain,sampleId:sample.sample_id,sessionId:sample.session_id??"",score:Number(sample.score),educatorReviewed:Boolean(sample.educator_reviewed)&&sample.score!==null,reviewStatus:sample.review_status as "approved"|"needs_revision"|"rejected",transcriptOnly:sample.transcript_only})),learnerConfidenceConfirmed:item.learner_confidence_confirmed_at!==null});
    const {evidence,...safeItem}=item;
    return {...safeItem,evaluation_status:evaluation.status,domain_results:evaluation.domainResults};
   })};
  });
+ app.post("/api/v1/admin/educator/stage-one/assessments/:assessmentId/observations",async(request,reply)=>{
+  const educator=await authenticateAdmin(request,pool,secret);
+  if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!educator.roles.includes("educator")&&!educator.roles.includes("superadmin"))return reply.code(403).send({error:{code:"EDUCATOR_ROLE_REQUIRED",message:"An educator reviewer role is required.",request_id:request.id}});
+  const assessmentId=z.string().uuid().safeParse((request.params as {assessmentId?:string}).assessmentId);
+  const parsed=z.object({learning_session_id:z.string().uuid(),attested_live_observation:z.literal(true)}).strict().safeParse(request.body);
+  if(!assessmentId.success||!parsed.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Provide a valid checkpoint and completed conversation session.",request_id:request.id}});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const assessment=await client.query<{id:string;user_id:string}>(
+    "SELECT id,user_id FROM learner_stage_assessments WHERE id=$1 AND status IN ('submitted','under_educator_review') FOR UPDATE",
+    [assessmentId.data]
+   );
+   if(!assessment.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"ASSESSMENT_NOT_OBSERVABLE",message:"The submitted checkpoint is not available for an educator observation.",request_id:request.id}});
+   }
+   const session=await client.query<{id:string}>(
+    "SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='conversation' AND status='completed' FOR UPDATE",
+    [parsed.data.learning_session_id,assessment.rows[0].user_id]
+   );
+   if(!session.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(400).send({error:{code:"INVALID_OBSERVATION_SESSION",message:"Choose a completed Gabroo conversation belonging to this learner. A transcript alone is not a spoken observation.",request_id:request.id}});
+   }
+   const inserted=await client.query(
+    `INSERT INTO learner_stage_assessment_evidence
+      (assessment_id,domain,learning_session_id,source_type,source_reference,response_mode,transcript_only)
+     VALUES($1,'guided_conversation',$2,'educator_observation','educator-live-observation','live_observation',false)
+     RETURNING id,sample_id,domain,learning_session_id,source_type,response_mode,transcript_only,review_status,created_at`,
+    [assessmentId.data,parsed.data.learning_session_id]
+   );
+   await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'stage_one.spoken_observation.recorded','stage_assessment_evidence',$2,$3,$4::jsonb)",
+    [educator.id,inserted.rows[0].id,request.id,JSON.stringify({assessment_id:assessmentId.data,learning_session_id:parsed.data.learning_session_id,domain:"guided_conversation",attested_live_observation:true})]);
+   await client.query("COMMIT");
+   return reply.code(201).send({evidence:inserted.rows[0],progression_decision:"not_made",message:"Educator-attested live observation recorded and queued for rubric review. No audio or transcript was stored."});
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+
  app.patch("/api/v1/admin/educator/stage-one/evidence/:evidenceId",async(request,reply)=>{
   const educator=await authenticateAdmin(request,pool,secret);
   if(!educator)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
@@ -288,8 +328,8 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     return reply.code(404).send({error:{code:"ASSESSMENT_NOT_DECIDABLE",message:"The submitted checkpoint is not available for a final decision.",request_id:request.id}});
    }
    const [evidence,pending]=await Promise.all([
-    client.query<{domain:string;sample_id:string;learning_session_id:string|null;rubric_score:number|null;review_status:string}>(
-     "SELECT domain,sample_id,learning_session_id,rubric_score,review_status FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
+    client.query<{domain:string;sample_id:string;learning_session_id:string|null;rubric_score:number|null;review_status:string;transcript_only:boolean}>(
+     "SELECT domain,sample_id,learning_session_id,rubric_score,review_status,transcript_only FROM learner_stage_assessment_evidence WHERE assessment_id=$1 ORDER BY created_at,id",
      [assessmentId.data]
     ),
     client.query<{count:string}>("SELECT count(*)::text AS count FROM learner_stage_assessment_evidence WHERE assessment_id=$1 AND review_status='pending'",[assessmentId.data])
@@ -299,7 +339,7 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     return reply.code(409).send({error:{code:"EVIDENCE_REVIEW_PENDING",message:"Review every evidence item before recording a final checkpoint decision.",request_id:request.id}});
    }
    const evaluation=evaluateStageOneAssessment({
-    evidence:evidence.rows.map(item=>({domain:item.domain as any,sampleId:item.sample_id,sessionId:item.learning_session_id??"",score:Number(item.rubric_score),educatorReviewed:item.review_status!=="pending"&&item.rubric_score!==null})),
+    evidence:evidence.rows.map(item=>({domain:item.domain as any,sampleId:item.sample_id,sessionId:item.learning_session_id??"",score:Number(item.rubric_score),educatorReviewed:item.review_status!=="pending"&&item.rubric_score!==null,reviewStatus:item.review_status as "approved"|"needs_revision"|"rejected",transcriptOnly:item.transcript_only})),
     learnerConfidenceConfirmed:row.learner_confidence_confirmed_at!==null
    });
    if(parsed.data.decision==="stage_1_completed"&&evaluation.status!=="ready_for_educator_review"){

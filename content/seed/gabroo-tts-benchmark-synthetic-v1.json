@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "pack_id": "gabroo-tts-benchmark-synthetic-v1",
+  "status": "synthetic_draft_not_curriculum_content",
+  "purpose": "Provider comparison for Malayalam, Indian English and Malayalam-English code-switching. Text only; no learner recordings or generated audio.",
+  "evaluation_notes": [
+    "Use the same exact text for every provider and voice candidate.",
+    "For code-mixed items, compare both native-script Malayalam plus English words and the provider's documented language setting.",
+    "Evaluate pronunciation, intelligibility, naturalness, prosody, pace and consistency; do not score accent similarity as learner ability.",
+    "Record provider model, speaker, language_code, request ID, latency and exact billable input count.",
+    "Have at least two Kerala Malayalam-fluent evaluators blind-rate the audio."
+  ],
+  "samples": [
+    {
+      "id": "ml-01",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "നമസ്കാരം! ഇന്ന് നമുക്ക് ഇംഗ്ലീഷ് സംസാരിക്കാൻ പരിശീലിക്കാം."
+    },
+    {
+      "id": "ml-02",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "നിങ്ങളുടെ പേര് എന്താണ്? പതുക്കെ പറഞ്ഞാൽ മതി."
+    },
+    {
+      "id": "ml-03",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "തെറ്റുകൾ വരുന്നത് സ്വാഭാവികമാണ്. വീണ്ടും ശ്രമിക്കാം."
+    },
+    {
+      "id": "ml-04",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "ഞാൻ രാവിലെ ഏഴ് മണിക്ക് വീട്ടിൽ നിന്ന് പുറപ്പെട്ടു."
+    },
+    {
+      "id": "ml-05",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "റെയിൽവേ സ്റ്റേഷനിൽ ടിക്കറ്റ് കൗണ്ടർ എവിടെയാണ്?"
+    },
+    {
+      "id": "ml-06",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "ദയവായി ഈ വാക്ക് കുറച്ച് പതുക്കെ ഉച്ചരിക്കാമോ?"
+    },
+    {
+      "id": "ml-07",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "എനിക്ക് ഒരു കപ്പ് ചായയും രണ്ട് ദോശയും വേണം."
+    },
+    {
+      "id": "ml-08",
+      "language": "ml-IN",
+      "category": "malayalam",
+      "text": "നാളെ രാവിലെ പത്ത് മണിക്ക് നമുക്ക് വീണ്ടും കാണാം."
+    },
+    {
+      "id": "en-01",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "Good morning! What would you like to practise today?"
+    },
+    {
+      "id": "en-02",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "I usually travel to work by bus, but today I walked."
+    },
+    {
+      "id": "en-03",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "Could you please tell me where the ticket counter is?"
+    },
+    {
+      "id": "en-04",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "I have been learning English for three months."
+    },
+    {
+      "id": "en-05",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "That's a good attempt. Let's make the sentence more natural."
+    },
+    {
+      "id": "en-06",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "The train leaves at six fifteen in the evening."
+    },
+    {
+      "id": "en-07",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "Would you mind repeating that a little more slowly?"
+    },
+    {
+      "id": "en-08",
+      "language": "en-IN",
+      "category": "indian_english",
+      "text": "I bought three notebooks for one hundred and twenty rupees."
+    },
+    {
+      "id": "mix-01",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "ഇന്ന് നമുക്ക് ഒരു short conversation practice ചെയ്യാം."
+    },
+    {
+      "id": "mix-02",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "നിങ്ങൾ പറഞ്ഞ sentence almost correct ആണ്. ഒരു ചെറിയ change മതി."
+    },
+    {
+      "id": "mix-03",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "Ticket counter എവിടെയാണെന്ന് ചോദിക്കാൻ ഈ sentence ഉപയോഗിക്കാം."
+    },
+    {
+      "id": "mix-04",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "നിങ്ങൾക്ക് comfortable ആണെങ്കിൽ കുറച്ച് faster ആയി പറയാം."
+    },
+    {
+      "id": "mix-05",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "I went to the market എന്ന് പറയാം; I go yesterday എന്ന് പറയരുത്."
+    },
+    {
+      "id": "mix-06",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "നിങ്ങളുടെ pronunciation clear ആണ്. ഇനി sentence മുഴുവൻ പറയൂ."
+    },
+    {
+      "id": "mix-07",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "നാളെ 10 AM-ന് class തുടങ്ങും. Please be ready."
+    },
+    {
+      "id": "mix-08",
+      "language": "ml-IN",
+      "category": "code_mixed",
+      "text": "Good job! ഇനി അതേ idea സ്വന്തം words ഉപയോഗിച്ച് പറയൂ."
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "schema_version": "gabenglish.listening-script-pack.v1",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "content_id": "ml-en-stage1-listening-pack-001",
+  "version": "0.1.0",
+  "status": "draft",
+  "items": [],
+  "review_required": [
+    "kerala_malayalam_editor",
+    "english_language_editor",
+    "listening_assessment_designer",
+    "audio_qa"
+  ],
+  "release_note": "Scripts and answer keys are authoring material only. No audio files are attached; assets must remain unavailable to learners until recorded, checked, imported through the approved lesson-content schema and educator-approved.",
+  "audio_assets": [
+    {
+      "id": "ml-en.stage1.listen.shop-purchase",
+      "lesson_id": "ml-en.stage1.shopping-and-prices",
+      "title": "Buying a notebook",
+      "purpose": "Understand an item, its price and a simple purchase response.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers. Friendly everyday Indian English; neutral, clear pronunciation. Do not exaggerate regional accents.",
+      "turns": [
+        {
+          "speaker": "Shopkeeper",
+          "text": "Hello. Can I help you?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Yes, please. How much is this notebook?"
+        },
+        {
+          "speaker": "Shopkeeper",
+          "text": "It is forty rupees."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Okay. I will take one, please."
+        },
+        {
+          "speaker": "Shopkeeper",
+          "text": "Here you are."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Thank you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "item",
+          "prompt_ml": "ഉപഭോക്താവിന് എന്താണ് വേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A notebook"
+            },
+            {
+              "id": "b",
+              "label": "A pen"
+            },
+            {
+              "id": "c",
+              "label": "A bag"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_the_requested_item"
+        },
+        {
+          "id": "price",
+          "prompt_ml": "നോട്ട്ബുക്കിന്റെ വില എത്രയാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Thirty rupees"
+            },
+            {
+              "id": "b",
+              "label": "Forty rupees"
+            },
+            {
+              "id": "c",
+              "label": "Fifty rupees"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_stated_price"
+        }
+      ],
+      "production_notes": [
+        "Record both slow-clear and natural-paced versions without changing wording.",
+        "Keep short natural pauses; omit background music and shop noise until speech intelligibility passes QA.",
+        "Verify forty is clearly distinguishable from fourteen."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.directions",
+      "lesson_id": "ml-en.stage1.asking-directions",
+      "title": "Finding the bus station",
+      "purpose": "Follow a short direction and identify a landmark.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers. Calm helpful exchange; pronounce left and next distinctly.",
+      "turns": [
+        {
+          "speaker": "Visitor",
+          "text": "Excuse me. How can I get to the bus station?"
+        },
+        {
+          "speaker": "Local",
+          "text": "Go straight and turn left at the bank."
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Is it far from here?"
+        },
+        {
+          "speaker": "Local",
+          "text": "No. It is next to the post office."
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Thank you for your help."
+        },
+        {
+          "speaker": "Local",
+          "text": "You're welcome."
+        }
+      ],
+      "checks": [
+        {
+          "id": "turn",
+          "prompt_ml": "ബാങ്കിന് സമീപം എത്തിയാൽ ഏത് ദിശയിലേക്കാണ് തിരിയേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Turn right"
+            },
+            {
+              "id": "b",
+              "label": "Turn left"
+            },
+            {
+              "id": "c",
+              "label": "Turn back"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "follows_a_simple_direction"
+        },
+        {
+          "id": "landmark",
+          "prompt_ml": "ബസ് സ്റ്റേഷൻ ഏത് സ്ഥലത്തിനടുത്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The bank"
+            },
+            {
+              "id": "b",
+              "label": "The school"
+            },
+            {
+              "id": "c",
+              "label": "The post office"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_landmark"
+        }
+      ],
+      "production_notes": [
+        "Keep go straight, turn left and next to clearly separated.",
+        "Do not add street ambience until the clean recording is approved."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.train-platform",
+      "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "title": "Checking a train platform",
+      "purpose": "Understand a platform number and a departure time.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Railway enquiry exchange recorded cleanly in a quiet indoor setting. No station announcement effects in the first release.",
+      "turns": [
+        {
+          "speaker": "Passenger",
+          "text": "Excuse me. Which platform does the train to Kannur leave from?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "It leaves from platform three."
+        },
+        {
+          "speaker": "Passenger",
+          "text": "What time does it leave?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "It leaves at ten twenty."
+        },
+        {
+          "speaker": "Passenger",
+          "text": "Thank you."
+        },
+        {
+          "speaker": "Staff",
+          "text": "You're welcome."
+        }
+      ],
+      "checks": [
+        {
+          "id": "platform",
+          "prompt_ml": "കണ്ണൂരിലേക്കുള്ള ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Platform two"
+            },
+            {
+              "id": "b",
+              "label": "Platform three"
+            },
+            {
+              "id": "c",
+              "label": "Platform four"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_platform_number"
+        },
+        {
+          "id": "time",
+          "prompt_ml": "ട്രെയിൻ എത്ര മണിക്കാണ് പുറപ്പെടുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Ten ten"
+            },
+            {
+              "id": "b",
+              "label": "Ten twenty"
+            },
+            {
+              "id": "c",
+              "label": "Ten thirty"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_departure_time"
+        }
+      ],
+      "production_notes": [
+        "Read ten twenty naturally, then repeat in the slow-clear version; do not say each digit separately.",
+        "Confirm platform and time details are consistent in transcript, audio and answer key."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.appointment",
+      "lesson_id": "ml-en.stage1.make-appointments",
+      "title": "Changing an appointment",
+      "purpose": "Understand a proposed time and confirm the new appointment.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Phone conversation with clean, close-mic voices and no call distortion in the initial release.",
+      "turns": [
+        {
+          "speaker": "Caller",
+          "text": "Hello. I have an appointment at three today."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Okay. Would you like to change it?"
+        },
+        {
+          "speaker": "Caller",
+          "text": "Yes, please. Is four o'clock available?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Yes. Four o'clock is available."
+        },
+        {
+          "speaker": "Caller",
+          "text": "Great. Thank you."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "You're welcome. See you then."
+        }
+      ],
+      "checks": [
+        {
+          "id": "original-time",
+          "prompt_ml": "ആദ്യം നിശ്ചയിച്ചിരുന്ന സമയം എത്രയായിരുന്നു?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Two o'clock"
+            },
+            {
+              "id": "b",
+              "label": "Three o'clock"
+            },
+            {
+              "id": "c",
+              "label": "Four o'clock"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_the_original_appointment_time"
+        },
+        {
+          "id": "new-time",
+          "prompt_ml": "പുതിയ സമയം ഏതാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Three o'clock"
+            },
+            {
+              "id": "b",
+              "label": "Five o'clock"
+            },
+            {
+              "id": "c",
+              "label": "Four o'clock"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_confirmed_new_time"
+        }
+      ],
+      "production_notes": [
+        "Make three and four clearly distinguishable in both playback speeds.",
+        "Keep the exchange polite but conversational; avoid overly formal announcer delivery."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.restaurant-order",
+      "lesson_id": "ml-en.stage1.restaurant-ordering",
+      "title": "Ordering a meal",
+      "purpose": "Identify a food order and a follow-up choice.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Friendly restaurant exchange with clear turn-taking. No music or clatter in the first recording.",
+      "turns": [
+        {
+          "speaker": "Server",
+          "text": "Good evening. Are you ready to order?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Yes. I'd like a vegetable biryani, please."
+        },
+        {
+          "speaker": "Server",
+          "text": "Would you like a drink with that?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Just water, please."
+        },
+        {
+          "speaker": "Server",
+          "text": "Certainly. I'll bring that for you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "meal",
+          "prompt_ml": "ഉപഭോക്താവ് എന്താണ് ഓർഡർ ചെയ്തത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Vegetable biryani"
+            },
+            {
+              "id": "b",
+              "label": "Fried rice"
+            },
+            {
+              "id": "c",
+              "label": "A sandwich"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_food_order"
+        },
+        {
+          "id": "drink",
+          "prompt_ml": "ഉപഭോക്താവ് കുടിക്കാൻ എന്താണ് ആവശ്യപ്പെട്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Tea"
+            },
+            {
+              "id": "b",
+              "label": "Juice"
+            },
+            {
+              "id": "c",
+              "label": "Water"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_follow_up_choice"
+        }
+      ],
+      "production_notes": [
+        "Speak I'd like as a natural contraction, but keep the phrase intelligible.",
+        "Do not introduce unfamiliar menu vocabulary beyond the target lesson."
+      ]
+    }
+  ]
+}

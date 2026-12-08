@@ -1,11 +1,12 @@
 import {z} from "zod";
 
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
+const hasEnglish=(value:string)=>/[A-Za-z]/u.test(value);
 const seedExerciseSchema=z.object({
- prompt:z.string().trim().min(1),
+ prompt:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam learner prompt"),
  answers:z.array(z.string().trim().min(1)).min(1),
  accepted_answers:z.array(z.string().trim().min(1)).optional(),
- hint:z.string().optional(),
+ hint:z.string().optional().refine(value=>value===undefined||hasMalayalam(value),"must contain Malayalam learner guidance"),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
 });
@@ -25,15 +26,16 @@ const seedItemSchema=z.object({
  learning_objectives:z.array(z.string().min(1)).min(1),
  prerequisites:z.array(z.string()),
  body:z.object({
-  explanation_ml:z.string().min(1),
+  explanation_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script teaching text"),
   explanation_en:z.string().min(1),
-  examples:z.array(z.object({en:z.string().min(1),ml:z.string().min(1)})).min(1),
+  examples:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English example text"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script example translation")})).min(1),
   vocabulary:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English term"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam meaning"),example:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English example"),example_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam example translation")})).min(3).max(12),
   teaching_points:z.array(z.object({prompt_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script text"),target_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English text"),accepted_alternatives:z.array(z.string().trim().min(1)),note_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script teaching note")})).min(2),
   guided_practice:z.array(seedExerciseSchema).min(1),
-  speaking_prompt:z.string().min(1),
-  speaking_sentence_frame:z.string().min(1),
-  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
+  speaking_prompt:z.string().trim().min(1).refine(value=>hasEnglish(value)&&hasMalayalam(value),"must contain an English speaking prompt and Malayalam guidance"),
+  speaking_sentence_frame:z.string().trim().min(1).refine(hasEnglish,"must contain an English speaking sentence frame"),
+  speaking_completion_evidence:z.array(z.string().trim().min(1).max(120)).min(2).max(8).refine(values=>new Set(values).size===values.length,"speaking completion evidence tags must be unique"),
+  quick_check:z.object({prompt:z.string().min(1).refine(value=>hasEnglish(value)&&hasMalayalam(value),"must contain English and Malayalam quick-check text"),reference_answer:z.string().min(1).refine(value=>hasEnglish(value)&&hasMalayalam(value),"must contain an English answer and Malayalam explanation")})
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
  status:z.literal("draft")
@@ -103,19 +105,19 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   ...item.body.guided_practice.map((exercise,index)=>({
    type:"exercise" as const,
    id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-"+String(index+1).padStart(2,"0"),
-   instruction:"Translate the Malayalam sentence into English.",
+   instruction:"Translate the Malayalam sentence into English. മലയാളം വാക്യം ഇംഗ്ലീഷിലേക്ക് വിവർത്തനം ചെയ്യുക.",
    prompt:exercise.prompt,
    response_type:"text" as const,
    stage_one_domain:exercise.stage_one_domain,
    accepted_answers:[...new Set([...exercise.answers,...(exercise.accepted_answers??[])])],
-   correct_feedback:exercise.feedback??"ശരി! നല്ല ശ്രമം.",
+   correct_feedback:exercise.feedback?(hasEnglish(exercise.feedback)&&hasMalayalam(exercise.feedback)?exercise.feedback:hasEnglish(exercise.feedback)?exercise.feedback+" നല്ല ശ്രമം. ഈ വാക്യം മാതൃകയായി പരിശീലിക്കൂ.":exercise.feedback+" മാതൃകാ ഉത്തരം: "+exercise.answers[0]):"ശരി! നല്ല ശ്രമം.",
    incorrect_feedback:exercise.hint??"സാരമില്ല. സൂചന നോക്കി വീണ്ടും ശ്രമിക്കൂ.",
    incorrect_feedback_category:"other" as const
   })),
   {type:"text" as const,heading:"Speak with Gabroo",body:item.body.speaking_prompt+" "+item.body.speaking_sentence_frame},
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer}
  ];
- return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
+ return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,speaking_completion_evidence:item.body.speaking_completion_evidence,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }
 
 export function canonicalJson(value:unknown):string{

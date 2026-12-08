@@ -93,7 +93,8 @@ export default function ProgressScreen(){
  },[]);
  useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
-  <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>\n  <SurfaceCard soft><Eyebrow>STAGE 1 PREPARATION</Eyebrow><Text style={s.cardTitle}>See what your first checkpoint will cover</Text><Text style={s.body}>Explore the five learning areas and understand what meaningful progress looks like. This guide is not a test or a stage-placement decision.</Text><Link href="/stage-one-checkpoint" style={s.action}>Open Stage 1 checkpoint guide →</Link></SurfaceCard>
+  <View style={s.header}><Link href="/home" style={s.back}>‹ Home</Link><BrandMark size={42}/><Text style={s.brand}>Your progress</Text><Text style={s.subtitle}>A clear picture of what we have learned so far.</Text></View>
+  <SurfaceCard soft><Eyebrow>STAGE 1 PREPARATION</Eyebrow><Text style={s.cardTitle}>See what your first checkpoint will cover</Text><Text style={s.body}>Explore the five learning areas and understand what meaningful progress looks like. This guide is not a test or a stage-placement decision.</Text><Link href="/stage-one-checkpoint" style={s.action}>Open Stage 1 checkpoint guide →</Link></SurfaceCard>
   {stageOneCheckpoint&&!stageOneCheckpoint.assessment?<SurfaceCard soft>
    <Eyebrow>READY WHEN YOU ARE</Eyebrow><Text style={s.cardTitle}>Start your Stage 1 checkpoint</Text>
    <Text style={s.body}>Create a checkpoint to collect learning evidence. Evidence must come from supported learning activities; draft lessons are not available for this process.</Text>

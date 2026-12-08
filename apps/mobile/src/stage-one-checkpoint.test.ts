@@ -17,6 +17,11 @@ describe("Stage 1 checkpoint preparation content",()=>{
    expect(item.description.trim().length).toBeGreaterThan(30);
    expect(item.evidence.trim().length).toBeGreaterThan(30);
   }
+  for(const item of stageOneCheckpointDomains){
+   expect(Array.from(item.titleMl).some(char=>{const code=char.codePointAt(0)!;return code>=0x0D00&&code<=0x0D7F;})).toBe(true);
+   expect(Array.from(item.descriptionMl).some(char=>{const code=char.codePointAt(0)!;return code>=0x0D00&&code<=0x0D7F;})).toBe(true);
+   expect(Array.from(item.evidenceMl).some(char=>{const code=char.codePointAt(0)!;return code>=0x0D00&&code<=0x0D7F;})).toBe(true);
+  }
  });
  it("does not treat a transcript as proof of listening or pronunciation",()=>{
   const listening=stageOneCheckpointDomains.find(item=>item.title==="Listening comprehension")!;

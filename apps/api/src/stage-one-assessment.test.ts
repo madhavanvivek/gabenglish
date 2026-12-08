@@ -6,8 +6,8 @@ import {
 } from "./stage-one-assessment.js";
 
 const completeEvidence: ReviewedDomainEvidence[] = stageOneAssessmentDomains.flatMap((domain) => [
-  { domain, sampleId: domain + "-sample-1", sessionId: domain + "-session-1", score: 3, educatorReviewed: true },
-  { domain, sampleId: domain + "-sample-2", sessionId: domain + "-session-2", score: 3, educatorReviewed: true },
+  { domain, sampleId: domain + "-sample-1", sessionId: domain + "-session-1", score: 3, educatorReviewed: true, ...(domain === "guided_conversation" ? { transcriptOnly: false } : {}) },
+  { domain, sampleId: domain + "-sample-2", sessionId: domain + "-session-2", score: 3, educatorReviewed: true, ...(domain === "guided_conversation" ? { transcriptOnly: false } : {}) },
 ]);
 
 describe("Malayalam-to-English Stage 1 assessment evidence", () => {
@@ -74,6 +74,46 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
     expect(result.status).toBe("insufficient_evidence");
     expect(result.missingDomains).toContain("guided_conversation");
+  });
+
+  it("does not count transcript-only text as spoken conversation evidence", () => {
+    const evidence = completeEvidence.map((item) =>
+      item.domain === "guided_conversation" ? { ...item, transcriptOnly: true } : item,
+    );
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.status).toBe("insufficient_evidence");
+    expect(result.domainResults.find((item) => item.domain === "guided_conversation"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
+  it("fails closed when spoken evidence has no provenance declaration", () => {
+    const evidence = completeEvidence.map((item) => {
+      if (item.domain !== "guided_conversation") return item;
+      const { transcriptOnly: _transcriptOnly, ...withoutProvenance } = item;
+      return withoutProvenance;
+    });
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.status).toBe("insufficient_evidence");
+    expect(result.domainResults.find((item) => item.domain === "guided_conversation"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+  });
+
+  it("does not count needs-revision or rejected evidence toward completion", () => {
+    const evidence = completeEvidence.map((item) =>
+      item.domain === "functional_vocabulary"
+        ? { ...item, reviewStatus: "needs_revision" as const }
+        : item.domain === "grammar_and_patterns"
+          ? { ...item, reviewStatus: "rejected" as const }
+          : { ...item, reviewStatus: "approved" as const },
+    );
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.status).toBe("insufficient_evidence");
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.domainResults.find((item) => item.domain === "grammar_and_patterns"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
   });
 
   it("ignores fractional rubric scores because the rubric is an integer 0–4 scale", () => {

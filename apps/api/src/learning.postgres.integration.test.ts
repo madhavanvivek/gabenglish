@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
@@ -27,7 +27,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  adminDatabaseUrl.pathname="/postgres";
  let pool:ReturnType<typeof createPool>;
  const ids={
-  user:randomUUID(),session:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
+  user:randomUUID(),session:randomUUID(),otherUser:randomUUID(),otherSession:randomUUID(),otherSubscription:randomUUID(),otherPayment:randomUUID(),plan:randomUUID(),subscription:randomUUID(),
   payment:randomUUID(),stage:randomUUID(),course:randomUUID(),module:randomUUID(),
   lesson:randomUUID(),version:randomUUID(),version2:randomUUID(),gabrooLesson:randomUUID(),gabrooVersion:randomUUID(),focusLesson:randomUUID(),focusVersion:randomUUID(),focusVersion2:randomUUID()
  };
@@ -699,5 +699,140 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const unlockedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}});
   expect(unlockedProgress.statusCode).toBe(200);
  });
+
+ it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
+  const content={
+   schema_version:1,
+   blocks:[
+    {type:"listening",id:"listen-gate",title:"At the station",instruction:"Listen and answer.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt",transcript:"Passenger: Which platform? Staff: Platform three."},
+    {type:"exercise",id:"listen-platform",listening_activity_id:"listen-gate",instruction:"Choose the platform.",prompt:"Which platform does the train leave from?",response_type:"single_choice",options:[{id:"a",label:"Platform two"},{id:"b",label:"Platform three"}],correct_option_id:"b",correct_feedback:"Correct.",incorrect_feedback:"Listen again."}
+   ]
+  };
+  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[ids.version2,content]);
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version2]);
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const transcriptUrl=lessonUrl+"/listening/listen-gate/transcript";
+  const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(lesson.statusCode).toBe(200);
+  expect(JSON.stringify(lesson.json().lesson.content)).not.toContain("Passenger: Which platform?");
+  const locked=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(locked.statusCode).toBe(403);
+  expect(locked.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+
+  // An unrelated exercise attempt in this version must not unlock the transcript.
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','unrelated-exercise','hello',true,'Correct.')",
+   [ids.user,ids.course,ids.lesson,ids.version2]
+  );
+  const unrelatedAttempt=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(unrelatedAttempt.statusCode).toBe(403);
+  expect(unrelatedAttempt.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+
+  // A matching exercise ID from an older lesson version must not unlock the current version.
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','listen-platform','b',true,'Correct.')",
+   [ids.user,ids.course,ids.lesson,ids.version]
+  );
+  const staleVersionAttempt=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(staleVersionAttempt.statusCode).toBe(403);
+  expect(staleVersionAttempt.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+
+  const submitted=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"b"}});
+  expect(submitted.statusCode).toBe(200);
+  expect(submitted.json().result.correct).toBe(true);
+  const unlocked=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(unlocked.statusCode).toBe(200);
+  expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
+
+  // A different authenticated learner with an active subscription cannot reuse this learner's attempt.
+  const otherSuffix=randomUUID();
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [ids.otherUser,"other-listening-"+otherSuffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [ids.otherSession,ids.otherUser,otherSuffix]
+  );
+  await pool.query(
+   "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
+   [ids.otherSubscription,ids.otherUser,ids.plan]
+  );
+  await pool.query(
+   "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
+   [ids.otherPayment,ids.otherSubscription,otherSuffix]
+  );
+  await pool.query(
+   "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
+   [randomUUID(),ids.otherUser,ids.otherSubscription,ids.otherPayment,otherSuffix]
+  );
+  const otherHeaders={authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)};
+  const otherLearnerTranscript=await app.inject({method:"GET",url:transcriptUrl,headers:otherHeaders});
+  expect(otherLearnerTranscript.statusCode).toBe(403);
+  expect(otherLearnerTranscript.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
+ });
+ it("allows educators to record a pending live observation but rejects learner-claimed observations",async()=>{
+  const assessmentId=randomUUID();
+  const conversationSessionId=randomUUID();
+  const activeSessionId=randomUUID();
+  const adminId=randomUUID();
+  const adminSessionId=randomUUID();
+  const email="educator-"+randomUUID()+"@example.test";
+  await pool.query(
+   "INSERT INTO learner_stage_assessments(id,user_id,status,submitted_at) VALUES($1,$2,'submitted',now())",
+   [assessmentId,ids.user]
+  );
+  await pool.query(
+   "INSERT INTO speaking_sessions(id,user_id,status,activity_type,ended_at) VALUES($1,$2,'completed','conversation',now())",
+   [conversationSessionId,ids.user]
+  );
+  await pool.query(
+   "INSERT INTO speaking_sessions(id,user_id,status,activity_type) VALUES($1,$2,'active','conversation')",
+   [activeSessionId,ids.user]
+  );
+  await pool.query(
+   "INSERT INTO admin_accounts(id,email_normalized,status) VALUES($1,$2,'active')",
+   [adminId,email]
+  );
+  await pool.query(
+   "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",
+   [adminId]
+  );
+  const adminPayload=Buffer.from(JSON.stringify({
+   sub:adminId,sid:adminSessionId,exp:Math.floor(Date.now()/1000)+300,
+   iss:"gabenglish-admin",aud:"gabenglish-console"
+  })).toString("base64url");
+  const adminToken=adminPayload+"."+createHmac("sha256",config.AUTH_TOKEN_SECRET).update(adminPayload).digest("base64url");
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '5 minutes',now())",
+   [adminSessionId,adminId,createHash("sha256").update(adminToken).digest("hex")]
+  );
+  const adminHeaders={authorization:"Bearer "+adminToken};
+  const endpoint="/api/v1/admin/educator/stage-one/assessments/"+assessmentId+"/observations";
+  const learnerClaim=await app.inject({
+   method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,
+   payload:{domain:"guided_conversation",learning_session_id:conversationSessionId,source_type:"educator_observation",response_mode:"live_observation",transcript_only:false}
+  });
+  expect(learnerClaim.statusCode).toBe(400);
+  const activeSession=await app.inject({
+   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:activeSessionId,attested_live_observation:true}
+  });
+  expect(activeSession.statusCode).toBe(400);
+  expect(activeSession.json().error.code).toBe("INVALID_OBSERVATION_SESSION");
+  const observed=await app.inject({
+   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:conversationSessionId,attested_live_observation:true}
+  });
+  expect(observed.statusCode).toBe(201);
+  expect(observed.json().evidence).toMatchObject({
+   domain:"guided_conversation",source_type:"educator_observation",
+   response_mode:"live_observation",transcript_only:false,review_status:"pending"
+  });
+  const audit=await pool.query(
+   "SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND resource_id=$2",
+   [adminId,observed.json().evidence.id]
+  );
+  expect(audit.rows[0]?.action).toBe("stage_one.spoken_observation.recorded");
+ });
+
 
 });
