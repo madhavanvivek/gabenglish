@@ -97,6 +97,90 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   }catch(errorValue){await client.query("ROLLBACK");throw errorValue;}finally{client.release();}
  });
 
+ const listeningReviewerRoles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
+ app.get("/api/v1/admin/educator/curriculum/listening-scripts/review-queue",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  const permitted=admin.roles.filter(role=>listeningReviewerRoles.includes(role as typeof listeningReviewerRoles[number]));
+  if(!admin.roles.includes("superadmin")&&permitted.length===0)return error(reply,request.id,403,"LISTENING_REVIEW_ROLE_REQUIRED","A listening-script editorial reviewer role is required.");
+  const query=z.object({status:z.enum(["pending","in_review","changes_requested","approved"]).optional(),limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
+  if(!query.success)return error(reply,request.id,400,"VALIDATION_ERROR","Check the listening-script review filters.");
+  const roles=admin.roles.includes("superadmin")?[...listeningReviewerRoles]:permitted;
+  const [scripts,total]=await Promise.all([
+   pool.query(
+    `SELECT s.id,s.lesson_id,s.title,s.source_version,s.content,s.updated_at
+     FROM stage_one_listening_scripts s
+     WHERE EXISTS(SELECT 1 FROM stage_one_listening_script_reviews r
+       WHERE r.listening_script_id=s.id AND r.reviewer_role=ANY($1::text[])
+         AND ($2::text IS NULL OR r.status=$2))
+     ORDER BY s.lesson_id,s.title,s.id LIMIT $3 OFFSET $4`,
+    [roles,query.data.status??null,query.data.limit,query.data.offset]
+   ),
+   pool.query<{count:string}>(
+    `SELECT count(*)::text AS count FROM stage_one_listening_scripts s
+     WHERE EXISTS(SELECT 1 FROM stage_one_listening_script_reviews r
+       WHERE r.listening_script_id=s.id AND r.reviewer_role=ANY($1::text[])
+         AND ($2::text IS NULL OR r.status=$2))`,
+    [roles,query.data.status??null]
+   )
+  ]);
+  const ids=scripts.rows.map((item:any)=>item.id);
+  const reviews=ids.length?await pool.query(
+   `SELECT r.listening_script_id,r.reviewer_role,r.status,r.reviewed_at,r.notes,a.email_normalized AS reviewer_email
+    FROM stage_one_listening_script_reviews r
+    LEFT JOIN admin_accounts a ON a.id=r.reviewer_admin_account_id
+    WHERE r.listening_script_id=ANY($1::text[])
+    ORDER BY r.reviewer_role`,
+   [ids]
+  ): {rows:[]};
+  const byScript=new Map<string,any[]>();
+  for(const review of reviews.rows){const current=byScript.get(review.listening_script_id)??[];current.push(review);byScript.set(review.listening_script_id,current);}
+  const items=scripts.rows.map((item:any)=>{
+   const signoffs=byScript.get(item.id)??[];
+   return {...item,reviews:signoffs,approved:signoffs.length===listeningReviewerRoles.length&&signoffs.every(review=>review.status==="approved")};
+  });
+  return {items,total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset,reviewer_roles:roles,approval_policy:"All three assigned editorial roles must approve the script. Audio QA remains a separate check after recording."};
+ });
+ app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/reviews/:role",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  const params=z.object({scriptId:z.string().min(1).max(160),role:z.enum(listeningReviewerRoles)}).safeParse(request.params);
+  if(!params.success)return error(reply,request.id,404,"LISTENING_SCRIPT_REVIEW_NOT_FOUND","The listening-script review was not found.");
+  const {scriptId,role}=params.data;
+  if(!admin.roles.includes("superadmin")&&!admin.roles.includes(role))return error(reply,request.id,403,"LISTENING_REVIEW_ROLE_REQUIRED","Your administrator account is not assigned to this editorial role.");
+  const body=z.object({status:z.enum(["in_review","changes_requested","approved"]),notes:z.string().trim().max(2000).optional()}).strict().superRefine((value,ctx)=>{
+   if(value.status==="changes_requested"&&!value.notes)ctx.addIssue({code:z.ZodIssueCode.custom,path:["notes"],message:"A reason is required when requesting changes."});
+  }).safeParse(request.body);
+  if(!body.success)return error(reply,request.id,400,"VALIDATION_ERROR","Choose a review status and provide notes when requesting changes.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const current=await client.query<{status:string}>(
+    "SELECT status FROM stage_one_listening_script_reviews WHERE listening_script_id=$1 AND reviewer_role=$2 FOR UPDATE",
+    [scriptId,role]
+   );
+   if(!current.rows[0]){await client.query("ROLLBACK");return error(reply,request.id,404,"LISTENING_SCRIPT_REVIEW_NOT_FOUND","The listening-script review was not found.");}
+   if(current.rows[0].status==="approved"){await client.query("ROLLBACK");return error(reply,request.id,409,"LISTENING_SCRIPT_REVIEW_FINAL","This reviewer sign-off is final. Use a separately audited amendment process if correction is necessary.");}
+   const saved=await client.query(
+    `UPDATE stage_one_listening_script_reviews
+     SET status=$3,reviewer_admin_account_id=$4,reviewed_at=now(),notes=$5,updated_at=now()
+     WHERE listening_script_id=$1 AND reviewer_role=$2
+     RETURNING listening_script_id,reviewer_role,status,reviewed_at,notes`,
+    [scriptId,role,body.data.status,admin.id,body.data.notes??null]
+   );
+   const aggregate=await client.query<{approved_count:string;required_count:string}>(
+    "SELECT count(*) FILTER (WHERE status='approved')::text AS approved_count,count(*)::text AS required_count FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
+    [scriptId]
+   );
+   await client.query(
+    "INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_script.reviewed','listening_script',$2,$3,$4::jsonb)",
+    [admin.id,scriptId,request.id,JSON.stringify({reviewer_role:role,status:body.data.status,notes_present:Boolean(body.data.notes)})]
+   );
+   await client.query("COMMIT");
+   const approved=Number(aggregate.rows[0]?.approved_count??0)===listeningReviewerRoles.length&&Number(aggregate.rows[0]?.required_count??0)===listeningReviewerRoles.length;
+   return {review:saved.rows[0],script_approved:approved,published:false,message:approved?"All editorial sign-offs are complete. The script remains unpublished and awaits recording and audio QA.":"Listening-script editorial review saved. Recording remains blocked until all three editorial roles approve."};
+  }catch(errorValue){await client.query("ROLLBACK");throw errorValue;}finally{client.release();}
+ });
  app.get("/api/v1/admin/curriculum/publishable-courses",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,secret);
   if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
