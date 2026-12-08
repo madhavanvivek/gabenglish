@@ -1120,3 +1120,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - Exact-head CI for current corrective heads of PRs #192–#200 also passed: #192 `47997346086`, #193 `47997356311`, #194 `47997366118`, #195 `47997371015`, #196 `47997378915`, #197 `47997388461`, #198 `47997397129`, #199 `47997405872`, #200 prior corrected validator head `47997412670`. PR #200's later privacy-test commit is green on `47998164403`.
 - PR #191 remains the only mergeability exception. Its comparison to `content/ml-en-stage1-train-ticket-platform` is divergent (7 commits ahead, 19 behind), while its exact-head CI run `47995910794` passed. Do not retarget, rebase or merge without approval.
 - No merges, seed import, content publication or deployment were performed.
+
+
+### Automation continuation — 2026-12-08: PR ancestry refresh
+
+- Rechecked PR #200 after the learner-projection privacy test. Current head remains `f53798d15077fa308147dc1633a7262d40371a5c`; workflow `47998169837` completed successfully. Both mobile and API jobs passed, including curriculum validation, API/contracts typecheck and tests, mobile unit tests and Android bundle export.
+- Rechecked PR #191. Current head is `6d00a4230fc01ec64d1465866d3e6c1bc44ea13d`; exact-head workflow `47995910794` succeeded and GitHub currently reports mergeable=true.
+- PR #191's base branch has advanced since the PR's captured base SHA. Comparing the captured PR base SHA `44c9988d4910f0ab57fb5d3f38bbb665dced023c` to the head shows 7 commits ahead / 2 behind, with merge base `3795c49cf1413ab21bcb42655521986ef01fd525`. Comparing the current base branch tip to the head shows 7 ahead / 19 behind. This explains the larger current divergence count; it is not evidence that 19 commits were part of the original PR base snapshot.
+- PR #191 changes are limited to two small lesson-transfer prompt/test refinements, the batch-01 authoring-only enrichment file, and the validator extension. No retarget, rebase, merge, force-push or deployment was performed. Although GitHub reports mergeable=true, preserve the draft stack and resolve integration ordering deliberately.
+- No enrichment import or publication occurred; all 32 lessons remain draft and pending expert editorial review.
