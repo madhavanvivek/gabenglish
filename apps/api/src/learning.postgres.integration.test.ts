@@ -869,7 +869,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",
    [superadmin.rows[0]!.id]
   );
-  const superadminToken=adminAccessToken(superadmin.rows[0]!.id,randomUUID(),config.AUTH_TOKEN_SECRET);
+  const superadminSessionId=randomUUID();
+  const superadminToken=adminAccessToken(superadmin.rows[0]!.id,superadminSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [superadminSessionId,superadmin.rows[0]!.id,createHash("sha256").update(superadminToken).digest("hex")]
+  );
   const superadminHeaders={authorization:"Bearer "+superadminToken};
   const payload={educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user};
   const first=await app.inject({method:"POST",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders,payload});
@@ -888,7 +893,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(listed.json().assignments).toEqual(expect.arrayContaining([
    expect.objectContaining({id:assignmentId,educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user,learner_display_name:"Integration learner"})
   ]));
-  const educatorToken=adminAccessToken(educator.rows[0]!.id,randomUUID(),config.AUTH_TOKEN_SECRET);
+  const educatorSessionId=randomUUID();
+  const educatorToken=adminAccessToken(educator.rows[0]!.id,educatorSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [educatorSessionId,educator.rows[0]!.id,createHash("sha256").update(educatorToken).digest("hex")]
+  );
   const forbidden=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:{authorization:"Bearer "+educatorToken}});
   expect(forbidden.statusCode).toBe(403);
   expect(forbidden.json().error.code).toBe("SUPERADMIN_REQUIRED");
