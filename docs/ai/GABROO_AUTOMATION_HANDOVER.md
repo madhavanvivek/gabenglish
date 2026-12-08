@@ -1230,3 +1230,12 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - The latest preceding contract-integrity head `97d87ebfa9a0cf811cc1f609dca4d72f45dcd53d` passed API and mobile CI in workflow `48001767123`.
 - CI for this mobile playback-control change must be checked at its exact head before marking verified.
 - No merge, import, publication, or deployment.
+
+
+### Automation continuation — 2026-12-08: prevent duplicate listening audio loads
+
+- Added a synchronous ref guard around initial Expo AV sound creation. Rapid repeated taps can no longer start parallel `Audio.Sound.createAsync` calls before React state updates.
+- The guard is released in `finally`, including playback creation failures; UI loading state still updates only while mounted.
+- Prior playback-control commit `3160a1a453541deaa5b73c2ca328e67c717bf842` passed API and mobile CI in workflow `48003093195`.
+- Latest commit: `7637d72073c0cb902f658e386671248445b79378`, PR #200 head, draft and mergeable. Exact-head CI run was not yet visible at the time of this note; verify before calling this change tested.
+- No merge, import, publication, or deployment.
