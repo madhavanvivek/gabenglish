@@ -70,6 +70,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>new Set(item.body.speaking_completion_evidence).size===item.body.speaking_completion_evidence.length)).toBe(true);
   expect(mapStageOneSeedItem(seed.items[0]).authoring.speaking_completion_evidence).toEqual(seed.items[0].body.speaking_completion_evidence);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
+  expect(seed.items.every(item=>mapStageOneSeedItem(item).blocks.filter(block=>block.type==="exercise").every(block=>/[A-Za-z]/u.test(block.correct_feedback)&&/[\\u0D00-\\u0D7F]/u.test(block.correct_feedback)))).toBe(true);
   const content=mapStageOneSeedItem(seed.items[0]);
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
   const firstAlternativePoint=seed.items.flatMap(item=>item.body.teaching_points.map(point=>({lesson:item,point}))).find(entry=>entry.point.accepted_alternatives.length>0);
