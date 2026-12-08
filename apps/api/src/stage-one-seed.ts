@@ -3,10 +3,10 @@ import {z} from "zod";
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
 const hasEnglish=(value:string)=>/[A-Za-z]/u.test(value);
 const seedExerciseSchema=z.object({
- prompt:z.string().trim().min(1),
+ prompt:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam learner prompt"),
  answers:z.array(z.string().trim().min(1)).min(1),
  accepted_answers:z.array(z.string().trim().min(1)).optional(),
- hint:z.string().optional(),
+ hint:z.string().optional().refine(value=>value===undefined||hasMalayalam(value),"must contain Malayalam learner guidance"),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
 });
