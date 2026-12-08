@@ -771,3 +771,30 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Restore a working GitHub Actions runner and run the API test suite with `GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS=true` against the isolated PostgreSQL integration database; fix any compile, SQL or timing issues revealed by the real test.
+
+
+## Automation continuation — 2026-12-08: repair educator review test and revalidate
+
+### Fresh repository state
+- Repository: `madhavanvivek/gabenglish`; default branch `main`. The fetched recent-commit list begins `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` (remove educator screen from default branch) and `7fb431c2d22359a631b547a930a664b68e560bc3` (add educator speaking review screen). The repository branch endpoint returned 100 branch names; inventory is truncated at the API page limit and should not be treated as exhaustive.
+- Active learner-speaking path: #183 capture (`873bb2e6209a43c6c3d627c1b343c881d7399e01`), #187 educator review (`f7c547fc375dbf55d97be1084ab5526db7bb09f6` after this run's fix), #188 superadmin assignment UI (`c29b79e1f643bde8ee4aac70cc2fa7ad42fa9e21`), with #184/#185/#186 as earlier capture/verification/completion-gate stages. All remain open drafts; #184 and #188 currently report mergeable=false, so their base/branch integration needs reconciliation before any merge. #187 reports mergeable=false after its new commit pending GitHub recomputation.
+- #189 train-ticket/platform content PR is open draft at `6b5e4bf4ec9079ca73116f7e90cf374e2544dc18`; both workflows `47929965021` and `47929957466` succeeded on that exact SHA. Editorial review remains pending.
+- #171 objective coaching PR remains open draft at `9e01d97c100dadfea373230f09d5b71a80865c74`; its earlier exact head is not the same as the more recent handover narrative's temporary commits, so do not infer current validation from that earlier narrative. No merge was made.
+- PR #187 has no submitted reviews and no issue comments at this inspection.
+
+### CI diagnosis and implementation
+- Inspected PR #187 API failures in workflows `47930119490` and `47930104895` on head `ae70c06779936380c1461902ff3509fa98689b64`. Both API jobs failed TypeScript compilation at `apps/api/src/speaking-attempt-review.routes.test.ts:117`: the privacy regression referenced `fake.queries` but the test had constructed the pool inline, so `fake` was undefined (and the callback parameter consequently inferred as any). Mobile jobs passed.
+- Fixed the test fixture to retain `const fake=poolWithAdminRoles(["educator"])` and pass `fake.pool` into `buildApp`, enabling the test to inspect captured SQL while asserting the response excludes `user_id`. No production route or authorization predicate was changed.
+- Commit: `f7c547fc375dbf55d97be1084ab5526db7bb09f6` — “Fix educator queue privacy test fixture”.
+- Current PR #187 exact head is `f7c547fc375dbf55d97be1084ab5526db7bb09f6`; base `873bb2e6209a43c6c3d627c1b343c881d7399e01`. PR is open/draft; mergeable is currently false pending GitHub recalculation.
+- Fresh CI is now running against the exact new head: workflows `47987495028` and `47987499518`; both API and mobile jobs were in progress at last inspection. Do not mark this commit green until these runs finish.
+- The earlier exact-head failure in workflow `47930164241` on the handover branch exposed an unrelated contracts regression: `packages/contracts/src/lesson-exercises.test.ts` expects `evaluateAuthoredExercise(exercise,"  HELLO!!! ")?.correct` to be true but receives undefined. That failure is not yet repaired and should be triaged separately if it remains in the active PR dependency path; do not attribute it to #187's test fixture patch.
+
+### Release blockers and approvals
+- Android device/emulator acceptance is still not evidenced by CI; Expo bundle export does not establish native device behaviour.
+- Curriculum remains unpublished pending qualified English educator, fluent Kerala Malayalam editor and learning-design/audio review.
+- No provider was selected, no paid service/API was called, and no voice was approved or auditioned.
+- No PR was merged, no production deployment or migration was run, and no curriculum was published.
+
+### Single next implementation step
+- Verify both workflows `47987495028` and `47987499518` against exact PR #187 head `f7c547fc375dbf55d97be1084ab5526db7bb09f6`; fix any remaining API/PostgreSQL test failures on the same PR branch. Then resolve the contracts punctuation-evaluation failure only if it is present in the active learner speaking path's CI, before proceeding to Android device acceptance.
