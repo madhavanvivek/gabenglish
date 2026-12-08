@@ -1080,3 +1080,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #200 now points to the validator commit above and remains open/draft/mergeable. Previous exact-head run `47996176864` passed both API and mobile before the validator change.
 - New exact-head CI run `47997128257` is in progress. Mobile typecheck and unit tests have passed; Android bundle export is running. API dependency installation is running before the curriculum validator step. Do not call this new commit green until both jobs complete.
 - PR #191 is now reported mergeable=true (previously false). Its branch comparison against its base is still divergent (7 commits ahead, 16 behind at the time checked); inspect ancestry and the full stacked PR chain before integration. No merge, rebase, force-push or deployment was performed.
+
+
+### Validator findings and stacked-branch correction — 2026-12-08
+
+- Exact-head CI run `47997128257` on validator commit `ff430448f5e924907a44d5a4060f3f1ae15bd499`:
+  - Mobile passed typecheck, unit tests and Android bundle export.
+  - API curriculum validation failed and correctly exposed three duplicate lesson IDs: `simple-questions`, `polite-requests`, and `food-and-drinks`.
+- Root cause: the later stacked branches had inherited an older six-lesson version of batch 01, while batch 02 also held those same three lessons. The current batch-01 branch itself contains the intended three lessons; the duplicated six-lesson snapshot was present in branches 02–10.
+- Corrected `content/editorial/stage-one-enrichment-batch-01.json` on branches 02–10 to match the canonical three-lesson batch-01 file. Each update was committed on its own branch; no force-push, merge or rebase was used.
+- Re-audited the ten batch files after correction: 32 lesson records, 32 unique IDs, zero duplicates. PRs #192–#200 report mergeable=true at the latest check; PR #191 currently reports mergeable=false and remains a separate ancestry/base issue.
+- Latest PR #200 head is `497858dc62a336fe7f6235191dd29afe9ffc6e9d`. The all-batches validator remains in place. New exact-head workflow `47997412670` is running; do not report it green until API curriculum validation and both jobs finish.
+- Note: branches 02–10 received independent corrective commits and remain stacked/diverged relative to their prior base snapshots. Inspect each PR's diff and exact-head CI before any future integration. No PR was merged, no curriculum was imported or published, and no deployment occurred.
