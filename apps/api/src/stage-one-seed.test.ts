@@ -65,6 +65,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_prompt))).toBe(true);
   expect(seed.items.every(item=>/[\u0D00-\u0D7F]/u.test(item.body.speaking_prompt))).toBe(true);
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_sentence_frame))).toBe(true);
+  expect(seed.items.every(item=>item.body.guided_practice.every(exercise=>/[\\u0D00-\\u0D7F]/u.test(exercise.prompt)&&(!exercise.hint||/[\\u0D00-\\u0D7F]/u.test(exercise.hint))))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_completion_evidence.length>=2)).toBe(true);
   expect(seed.items.every(item=>new Set(item.body.speaking_completion_evidence).size===item.body.speaking_completion_evidence.length)).toBe(true);
   expect(mapStageOneSeedItem(seed.items[0]).authoring.speaking_completion_evidence).toEqual(seed.items[0].body.speaking_completion_evidence);
