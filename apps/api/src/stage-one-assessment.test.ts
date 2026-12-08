@@ -85,7 +85,9 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.domainResults.find((item) => item.domain === "guided_conversation"))
       .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
     expect(result.progressionDecision).toBe("not_made");
-  });\n\n  it("does not count needs-revision or rejected evidence toward completion", () => {
+  });
+
+  it("does not count needs-revision or rejected evidence toward completion", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "functional_vocabulary"
         ? { ...item, reviewStatus: "needs_revision" as const }
