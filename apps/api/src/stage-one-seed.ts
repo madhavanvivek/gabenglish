@@ -33,6 +33,7 @@ const seedItemSchema=z.object({
   guided_practice:z.array(seedExerciseSchema).min(1),
   speaking_prompt:z.string().min(1),
   speaking_sentence_frame:z.string().min(1),
+  speaking_completion_evidence:z.array(z.string().trim().min(1).max(120)).min(2).max(8),
   quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
@@ -115,7 +116,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"Speak with Gabroo",body:item.body.speaking_prompt+" "+item.body.speaking_sentence_frame},
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer}
  ];
- return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
+ return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,speaking_completion_evidence:item.body.speaking_completion_evidence,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }
 
 export function canonicalJson(value:unknown):string{
