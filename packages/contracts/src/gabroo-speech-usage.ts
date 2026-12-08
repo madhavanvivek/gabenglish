@@ -10,9 +10,9 @@ export type GabrooSpeechTextUsage={
 };
 
 export function measureGabrooSpeechText(text:string):GabrooSpeechTextUsage{
- const words=text.trim().length===0?0:text.trim().split(/\\s+/u).length;
+ const words=text.trim().length===0?0:text.trim().split(/\s+/u).length;
  const characters=Array.from(text).length;
- const nonWhitespaceCharacters=Array.from(text).filter(character=>! /\\s/u.test(character)).length;
+ const nonWhitespaceCharacters=Array.from(text).filter(character=>! /\s/u.test(character)).length;
  return {words,characters,nonWhitespaceCharacters};
 }
 
