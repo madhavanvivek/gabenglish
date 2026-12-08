@@ -12,6 +12,7 @@ import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence} from "../../src/lesson-exercise-flow";
 import {canAttemptListeningComprehension} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
+import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
 
 const milestones=[25,50,75,100];
@@ -152,6 +153,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
     <PrimaryButton label={busyExercise===block.id?"Checking…":"Check answer"} onPress={()=>onSubmit(block.id)} disabled={historyLoading||!!historyError||busyExercise!==null||!(answers[block.id]??"").trim()}/>
     {results[block.id]?<View style={s.feedback}><Text style={results[block.id]!.correct?s.correct:s.incorrect}>{results[block.id]!.correct?"Correct":"Keep practising"}</Text><Text style={s.blockBody}>{results[block.id]!.feedback}</Text>{results[block.id]!.feedback_category?<Text style={s.detail}>Practice focus: {({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[results[block.id]!.feedback_category!]}</Text>:null}</View>:null}
     {block.listening_activity_id&&results[block.id]?<Text style={s.detail}>{getListeningAttemptGuidance({isListening:true,isCorrect:results[block.id]!.correct})}</Text>:null}
+    {block.listening_activity_id&&(history[block.id]??[]).length>0?(()=>{const summary=getListeningReviewSummary(history[block.id]!);return summary?<View style={s.feedback}><Text style={s.historyHeading}>LISTENING PRACTICE PROGRESS</Text><Text style={s.blockBody}>{summary.attemptCount} saved attempt{summary.attemptCount===1?"":"s"} · {summary.correctCount} correct ({summary.accuracyPercent}%)</Text><Text style={s.detail}>{summary.recommendation}</Text></View>:null;})():null}
     {(history[block.id]??[]).length>0?<View style={s.history}><Text style={s.historyHeading}>YOUR RECENT ATTEMPTS</Text>{history[block.id]!.slice(0,3).map((attempt,index)=><View key={attempt.attempted_at+"-"+index} style={s.historyRow}><Text style={attempt.is_correct?s.correct:s.incorrect}>{attempt.is_correct?"Correct":"Try again"}</Text><Text style={s.detail}>Your answer: {attempt.response}</Text>{attempt.feedback?<Text style={s.detail}>{attempt.feedback}</Text>:null}{attempt.feedback_category?<Text style={s.detail}>Practice focus: {({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[attempt.feedback_category]}</Text>:null}<Text style={s.historyDate}>{new Date(attempt.attempted_at).toLocaleString()}</Text></View>)}</View>:null}
    </>:null}
   </View>;
