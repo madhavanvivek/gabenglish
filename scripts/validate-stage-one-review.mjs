@@ -15,7 +15,7 @@ const unique=(items,label)=>{
  for(const item of items){if(seen.has(item))fail(`${label} contains duplicate ID: ${item}`);seen.add(item);}
 };
 const lessonIds=new Set(seed.items.map(item=>item.id));
-const scriptIds=new Set(listening.items.map(item=>item.id));
+const scriptIds=new Set(listening.audio_assets.map(item=>item.id));
 const requiredLessonRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
 const requiredListeningRoles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"];
 const reviewStatuses=new Set(["pending","in_review","changes_requested","approved","not_applicable"]);
@@ -28,7 +28,7 @@ if(register.policy?.reviewer_identity_required!==true||register.policy?.reviewed
 const lessons=register.lesson_reviews??[];
 const scripts=register.listening_reviews??[];
 if(lessons.length!==seed.items.length)fail(`Lesson review count ${lessons.length} does not match seed count ${seed.items.length}.`);
-if(scripts.length!==listening.items.length)fail(`Listening review count ${scripts.length} does not match script pack count ${listening.scripts.length}.`);
+if(scripts.length!==listening.audio_assets.length)fail(`Listening review count ${scripts.length} does not match script pack count ${listening.audio_assets.length}.`);
 unique(lessons.map(x=>x.id),"Lesson review register");
 unique(scripts.map(x=>x.id),"Listening review register");
 for(const item of lessons){
@@ -58,7 +58,7 @@ validateReviewItems(lessons,requiredLessonRoles,"Lesson");
 validateReviewItems(scripts,requiredListeningRoles,"Listening script");
 const approvedLessons=lessons.filter(x=>x.status==="approved"&&x.decision==="approved").length;
 const approvedScripts=scripts.filter(x=>x.status==="approved"&&x.decision==="approved").length;
-if(register.summary?.lesson_count!==seed.items.length||register.summary?.listening_script_count!==listening.scripts.length)fail("Review register summary counts do not match source packs.");
+if(register.summary?.lesson_count!==seed.items.length||register.summary?.listening_script_count!==listening.audio_assets.length)fail("Review register summary counts do not match source packs.");
 if(register.summary?.lesson_items!==lessons.length)fail("Review register lesson_items summary is stale.");
 if(register.summary?.approved_lessons!==approvedLessons)fail("Review register approved_lessons summary is stale.");
 if(register.summary?.approved_listening_scripts!==approvedScripts)fail("Review register approved_listening_scripts summary is stale.");
@@ -66,7 +66,7 @@ if(register.summary?.approved_listening_scripts!==approvedScripts)fail("Review r
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")fail("Unsupported listening recording manifest schema_version.");
 if(manifest.status!=="planning_only")fail("Listening recording manifest must remain planning_only until a separately approved production workflow exists.");
 const assets=manifest.assets??[];
-if(assets.length!==listening.scripts.length*2)fail(`Expected two recording slots per listening script; found ${assets.length}.`);
+if(assets.length!==listening.audio_assets.length*2)fail(`Expected two recording slots per listening script; found ${assets.length}.`);
 unique(assets.map(x=>x.id),"Listening recording manifest");
 const profiles=new Set(["slow_clear","natural_paced"]);
 const slotsByScript=new Map();
