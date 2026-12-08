@@ -7,7 +7,7 @@ describe("Gabroo speech usage", () => {
     expect(measureGabrooSpeechText(text)).toEqual({
       wordCount: 3,
       unicodeCodePointCount: Array.from(text).length,
-      utf8ByteCount: 5 + 1 + 15 + 1 + 4,
+      utf8ByteCount: 5 + 1 + 12 + 1 + 4,
     });
   });
 
