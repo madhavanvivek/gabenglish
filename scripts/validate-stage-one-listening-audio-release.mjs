@@ -17,7 +17,7 @@ const requiredChecks=[
  "playback_profile_verified",
  "transcript_timing_verified"
 ];
-const validTimestamp=value=>typeof value==="string"&&/^\\d{4}-\\d{2}-\\d{2}T/.test(value)&&!Number.isNaN(Date.parse(value));
+const validTimestamp=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(value)&&!Number.isNaN(Date.parse(value));
 const errors=[];
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")errors.push("Unsupported recording manifest schema.");
 if(manifest.release_policy?.no_learner_playback_before_audio_qa_approval!==true)errors.push("Learner playback must remain blocked until audio QA approval.");
@@ -43,5 +43,5 @@ for(const asset of manifest.assets??[]){
   if(!errors.some(error=>error.startsWith(label+": ")))eligible++;
  }else blocked++;
 }
-if(errors.length){process.stderr.write("Listening audio release validation failed:\\n"+errors.map(error=>"- "+error).join("\\n")+"\\n");process.exitCode=1;}
-else process.stdout.write("Listening audio release validation passed: "+eligible+" QA-approved assets eligible for playback; "+blocked+" assets remain blocked. Metadata validation does not download audio or independently verify its checksum.\\n");
+if(errors.length){process.stderr.write("Listening audio release validation failed:\n"+errors.map(error=>"- "+error).join("\n")+"\n");process.exitCode=1;}
+else process.stdout.write("Listening audio release validation passed: "+eligible+" QA-approved assets eligible for playback; "+blocked+" assets remain blocked. Metadata validation does not download audio or independently verify its checksum.\n");
