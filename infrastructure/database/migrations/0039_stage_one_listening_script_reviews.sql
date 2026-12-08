@@ -34,9 +34,7 @@ CREATE TABLE stage_one_listening_script_reviews (
   CHECK (
     (status='pending' AND reviewer_admin_account_id IS NULL AND reviewed_at IS NULL)
     OR
-    (status='in_review' AND reviewer_admin_account_id IS NULL AND reviewed_at IS NULL)
-    OR
-    (status IN ('changes_requested','approved') AND reviewer_admin_account_id IS NOT NULL AND reviewed_at IS NOT NULL)
+    (status IN ('in_review','changes_requested','approved') AND reviewer_admin_account_id IS NOT NULL AND reviewed_at IS NOT NULL)
   ),
   CHECK (status<>'changes_requested' OR (notes IS NOT NULL AND length(btrim(notes))>0))
 );
