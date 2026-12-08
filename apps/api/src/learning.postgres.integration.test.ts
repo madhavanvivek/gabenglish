@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
@@ -771,5 +771,68 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(otherLearnerTranscript.statusCode).toBe(403);
   expect(otherLearnerTranscript.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
  });
+ it("allows educators to record a pending live observation but rejects learner-claimed observations",async()=>{
+  const assessmentId=randomUUID();
+  const conversationSessionId=randomUUID();
+  const activeSessionId=randomUUID();
+  const adminId=randomUUID();
+  const adminSessionId=randomUUID();
+  const email="educator-"+randomUUID()+"@example.test";
+  await pool.query(
+   "INSERT INTO learner_stage_assessments(id,user_id,status,submitted_at) VALUES($1,$2,'submitted',now())",
+   [assessmentId,ids.user]
+  );
+  await pool.query(
+   "INSERT INTO speaking_sessions(id,user_id,status,activity_type,ended_at) VALUES($1,$2,'completed','conversation',now())",
+   [conversationSessionId,ids.user]
+  );
+  await pool.query(
+   "INSERT INTO speaking_sessions(id,user_id,status,activity_type) VALUES($1,$2,'active','conversation')",
+   [activeSessionId,ids.user]
+  );
+  await pool.query(
+   "INSERT INTO admin_accounts(id,email_normalized,status) VALUES($1,$2,'active')",
+   [adminId,email]
+  );
+  await pool.query(
+   "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",
+   [adminId]
+  );
+  const adminPayload=Buffer.from(JSON.stringify({
+   sub:adminId,sid:adminSessionId,exp:Math.floor(Date.now()/1000)+300,
+   iss:"gabenglish-admin",aud:"gabenglish-console"
+  })).toString("base64url");
+  const adminToken=adminPayload+"."+createHmac("sha256",config.AUTH_TOKEN_SECRET).update(adminPayload).digest("base64url");
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '5 minutes',now())",
+   [adminSessionId,adminId,createHash("sha256").update(adminToken).digest("hex")]
+  );
+  const adminHeaders={authorization:"Bearer "+adminToken};
+  const endpoint="/api/v1/admin/educator/stage-one/assessments/"+assessmentId+"/observations";
+  const learnerClaim=await app.inject({
+   method:"POST",url:"/api/v1/stage-one/assessments/"+assessmentId+"/evidence",headers,
+   payload:{domain:"guided_conversation",learning_session_id:conversationSessionId,source_type:"educator_observation",response_mode:"live_observation",transcript_only:false}
+  });
+  expect(learnerClaim.statusCode).toBe(400);
+  const activeSession=await app.inject({
+   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:activeSessionId}
+  });
+  expect(activeSession.statusCode).toBe(400);
+  expect(activeSession.json().error.code).toBe("INVALID_OBSERVATION_SESSION");
+  const observed=await app.inject({
+   method:"POST",url:endpoint,headers:adminHeaders,payload:{learning_session_id:conversationSessionId}
+  });
+  expect(observed.statusCode).toBe(201);
+  expect(observed.json().evidence).toMatchObject({
+   domain:"guided_conversation",source_type:"educator_observation",
+   response_mode:"live_observation",transcript_only:false,review_status:"pending"
+  });
+  const audit=await pool.query(
+   "SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND resource_id=$2",
+   [adminId,observed.json().evidence.id]
+  );
+  expect(audit.rows[0]?.action).toBe("stage_one.spoken_observation.recorded");
+ });
+
 
 });
