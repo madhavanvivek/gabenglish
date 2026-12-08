@@ -63,3 +63,19 @@ pnpm validate:curriculum
 ```
 
 Malayalam, English register, pedagogy and audio QA still require qualified educator review before any publication decision.
+
+## Authenticated listening-script review workflow
+
+The listening-script pack is imported separately from lesson content:
+
+```bash
+pnpm --filter @gabenglish/api curriculum:import:stage1-listening
+```
+
+Run database migrations first. The importer upserts the 33 source scripts and creates three independent review rows per script. Re-importing updates source content while preserving existing reviewer decisions.
+
+The administration console exposes a Listening scripts queue to accounts assigned one of these explicit roles: `kerala_malayalam_editor`, `english_language_editor`, or `listening_assessment_designer`. The API enforces the assigned role on every sign-off; a reviewer cannot submit another role's approval. Superadmins may inspect the queue but cannot sign off under a role they do not hold.
+
+Each reviewer can mark their own review in progress, request changes with notes, or approve. A script is editorially approved only after all three distinct role records are approved. This does not publish the script or unblock audio automatically. The separate recording manifest remains authoritative for recording readiness, and audio QA is performed only after real audio has been recorded.
+
+Provisioning a reviewer requires explicitly assigning the matching role in `admin_account_roles`; no existing administrator is granted these roles automatically by the migration. The reviewer account must be provisioned through the established administrator provisioning process.
