@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest";
-import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
 
-const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."}],authoring_notes:"Never send this field to learners."};
+const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}],authoring_notes:"Never send this field to learners."};
 function row(overrides:Record<string,unknown>={}){
  return {
   lesson_id:"lesson-1",slug:"using-am",title:"Using am",version_number:2,stage:1,
@@ -20,7 +20,8 @@ describe("Gabroo approved curriculum context",()=>{
   ],"ml_to_en");
   expect(result).toHaveLength(1);
   expect(result[0]).toMatchObject({lessonId:"lesson-1",slug:"using-am",version:2,stage:1,learningDirection:"ml_to_en"});
-  expect(result[0]?.content).toEqual({schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."}]});
+  expect(result[0]?.content).toEqual({schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}]});
+t  expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
   expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
  });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
