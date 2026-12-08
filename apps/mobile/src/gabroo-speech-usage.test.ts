@@ -12,12 +12,12 @@ describe("Gabroo speech usage", () => {
   });
 
   it("treats repeated whitespace as boundaries and empty text as zero usage", () => {
-    expect(measureGabrooSpeechText("  one\\n\\ttwo  ")).toEqual({
+    expect(measureGabrooSpeechText("  one\n\ttwo  ")).toEqual({
       wordCount: 2,
       unicodeCodePointCount: 12,
       utf8ByteCount: 12,
     });
-    expect(measureGabrooSpeechText(" \\n ")).toEqual({
+    expect(measureGabrooSpeechText(" \n ")).toEqual({
       wordCount: 0,
       unicodeCodePointCount: 3,
       utf8ByteCount: 3,
