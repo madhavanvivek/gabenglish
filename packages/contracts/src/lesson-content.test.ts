@@ -22,6 +22,34 @@ describe("learner-safe lesson content",()=>{
   expect(projected?.blocks[0]).toEqual({type:"listening",id:"listen-1",title:"At the station",instruction:"Listen and identify the platform.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt"});
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...activity,audio_url:"http://cdn.example.com/station.mp3"}]}).success).toBe(false);
  });
+ it("strips authoring metadata, answer keys and private feedback from learner projections",()=>{
+  const content={
+   schema_version:1,
+   source_content_id:"ml-en.stage1.demo",
+   authoring:{
+    editorial:{review_status:"pending",reviewer_roles:["English educator"]},
+    quick_check_reference_answer:"I am ready."
+   },
+   blocks:[
+    {type:"text",heading:"Quick check",body:"Translate: ഞാൻ തയ്യാറാണ്.",reference_answer:"I am ready."},
+    {type:"exercise",id:"ready-1",instruction:"Translate the sentence.",prompt:"ഞാൻ തയ്യാറാണ്.",response_type:"text",
+     accepted_answers:["I am ready.","I'm ready."],correct_feedback:"Private positive feedback.",
+     incorrect_feedback:"Private hint for a retry.",incorrect_feedback_category:"grammar",stage_one_domain:"sentence_construction"}
+   ]
+  };
+  const projected=projectLearnerLessonContent(content);
+  expect(projected).toEqual({
+   schema_version:1,
+   blocks:[
+    {type:"text",heading:"Quick check",body:"Translate: ഞാൻ തയ്യാറാണ്."},
+    {type:"exercise",id:"ready-1",instruction:"Translate the sentence.",prompt:"ഞാൻ തയ്യാറാണ്.",response_type:"text"}
+   ]
+  });
+  const serialised=JSON.stringify(projected);
+  for(const privateValue of ["I am ready.","review_status","reviewer_roles","accepted_answers","correct_feedback","incorrect_feedback","stage_one_domain","sentence_construction"]){
+   expect(serialised).not.toContain(privateValue);
+  }
+ });
  it("rejects malformed or unsupported content blocks",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{type:"video",url:"https://example.com"}]}).success).toBe(false);
   expect(learnerLessonContentSchema.safeParse({schema_version:2,blocks:[{type:"text",body:"Hello"}]}).success).toBe(false);
