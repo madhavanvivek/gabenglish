@@ -212,12 +212,12 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     count(e.id)::int AS evidence_count,
     count(e.id) FILTER (WHERE e.review_status='pending')::int AS pending_count,
     count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count,
-    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending','review_status',e.review_status)) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
+    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending','review_status',e.review_status,'transcript_only',e.transcript_only)) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
    FROM learner_stage_assessments a LEFT JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
    WHERE a.status IN ('submitted','under_educator_review') AND a.final_decision IS NULL
    GROUP BY a.id ORDER BY a.submitted_at ASC,a.id ASC LIMIT 100`);
   return {items:rows.rows.map((item:any)=>{
-   const evaluation=evaluateStageOneAssessment({evidence:item.evidence.map((sample:any)=>({domain:sample.domain,sampleId:sample.sample_id,sessionId:sample.session_id??"",score:Number(sample.score),educatorReviewed:Boolean(sample.educator_reviewed)&&sample.score!==null,reviewStatus:sample.review_status as "approved"|"needs_revision"|"rejected"})),learnerConfidenceConfirmed:item.learner_confidence_confirmed_at!==null});
+   const evaluation=evaluateStageOneAssessment({evidence:item.evidence.map((sample:any)=>({domain:sample.domain,sampleId:sample.sample_id,sessionId:sample.session_id??"",score:Number(sample.score),educatorReviewed:Boolean(sample.educator_reviewed)&&sample.score!==null,reviewStatus:sample.review_status as "approved"|"needs_revision"|"rejected",transcriptOnly:sample.transcript_only})),learnerConfidenceConfirmed:item.learner_confidence_confirmed_at!==null});
    const {evidence,...safeItem}=item;
    return {...safeItem,evaluation_status:evaluation.status,domain_results:evaluation.domainResults};
   })};
@@ -299,7 +299,7 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     return reply.code(409).send({error:{code:"EVIDENCE_REVIEW_PENDING",message:"Review every evidence item before recording a final checkpoint decision.",request_id:request.id}});
    }
    const evaluation=evaluateStageOneAssessment({
-    evidence:evidence.rows.map(item=>({domain:item.domain as any,sampleId:item.sample_id,sessionId:item.learning_session_id??"",score:Number(item.rubric_score),educatorReviewed:item.review_status!=="pending"&&item.rubric_score!==null,reviewStatus:item.review_status as "approved"|"needs_revision"|"rejected"})),
+    evidence:evidence.rows.map(item=>({domain:item.domain as any,sampleId:item.sample_id,sessionId:item.learning_session_id??"",score:Number(item.rubric_score),educatorReviewed:item.review_status!=="pending"&&item.rubric_score!==null,reviewStatus:item.review_status as "approved"|"needs_revision"|"rejected",transcriptOnly:item.transcript_only})),
     learnerConfidenceConfirmed:row.learner_confidence_confirmed_at!==null
    });
    if(parsed.data.decision==="stage_1_completed"&&evaluation.status!=="ready_for_educator_review"){
