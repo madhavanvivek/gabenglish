@@ -624,3 +624,15 @@ Next implementation sequence:
 - The session inventory excludes expired/revoked sessions and sessions belonging to suspended administrator accounts. Session revocation is audited.
 - This is an initial functional static console prototype, not a production security sign-off. MFA, invitations/recovery, CSP/idle-timeout hardening, audit export, hosted browser QA and penetration testing remain outstanding.
 - The latest console commits have not yet been verified by a reported CI run. Do not treat this UI as CI-validated or production-ready. The PR remains draft and unmerged; no deployment has been performed.
+
+
+## 23. Stage 1 listening and lesson-linked speaking flow (2026-12-08)
+
+- Added a Stage 1 listening recording and QA plan covering 33 listening scripts and 66 proposed recording slots (slow-clear and natural-paced). All slots remain blocked until script approval and audio QA; no audio asset or recording metadata is fabricated.
+- Added a Stage 1 editorial review register for 32 lessons and 33 listening scripts, with required reviewer roles, per-role decisions and explicit learner-publication gates. The register begins pending; structural validation does not substitute for fluent Kerala Malayalam, English and learning-design review.
+- Added a first-listen gate before linked listening comprehension, targeted retry guidance, and a lesson-screen summary of saved listening attempts. These changes preserve the existing scoring and spaced-repetition rules and do not publish unreviewed content.
+- Improved lesson transfer so it starts in role-play mode, offers a lesson-focus option by default in both learning directions, and keeps five everyday scenarios available as alternatives.
+- Added lesson-aligned role-play policy and structured speaking anchors derived only from published, educator-approved learner-facing examples and vocabulary. The target language is explicit for both directions; exercise prompts/options, hidden answers and educator-only fields are excluded from focus extraction.
+- Latest top-of-stack change: PR #215 (feature/gabroo-approved-lesson-focus-data, commit f51d272754a8985bbcf5020ea2143bf235c31c8a). GitHub Actions run #6156 (pull_request, run ID 48004646692) passed both API and mobile jobs; run #6155 (push, run ID 48004638997) also passed. The API job completed curriculum validation, typecheck, API tests and shared-contract checks. The mobile job completed typecheck, unit tests and Android production-bundle export smoke test.
+- The related PR stack #211–#215 remains open and draft. These checks validate the latest branch commit but do not constitute educator approval, Android physical-device QA, production AI/TTS readiness, merge, or deployment. No production resources or provider spend were initiated.
+- Next release-critical work: complete and record human editorial review for the Stage 1 Malayalam-to-English lessons and listening scripts; obtain and QA the approved audio assets; then run end-to-end learner-flow QA on a real Android device before requesting merge/release approval.
