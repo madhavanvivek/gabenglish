@@ -14,14 +14,22 @@ if(!Array.isArray(register.listening_reviews)||!Array.isArray(manifest.assets))t
 const reviews=new Map(register.listening_reviews.map(item=>[item.id,item]));
 if(reviews.size!==register.listening_reviews.length)throw new Error("Duplicate listening script review IDs.");
 const slotsByScript=new Map();
+const seenSlotIds=new Set();
+const profiles=["slow_clear","natural_paced"];
+const recordingStatuses=["blocked_pending_script_approval","ready_to_record","recorded_pending_qa","qa_changes_requested","qa_approved","blocked"];
 for(const slot of manifest.assets){
+ if(!slot.id||seenSlotIds.has(slot.id))throw new Error("Recording manifest contains a missing or duplicate slot ID.");
+ seenSlotIds.add(slot.id);
  if(!reviews.has(slot.listening_script_id))throw new Error("Recording slot references an unknown script: "+slot.id);
+ if(!profiles.includes(slot.profile))throw new Error("Recording slot has an unsupported profile: "+slot.id);
+ if(slot.id!==slot.listening_script_id+"."+slot.profile)throw new Error("Recording slot ID does not match its script and profile: "+slot.id);
+ if(!recordingStatuses.includes(slot.status))throw new Error("Recording slot has an unsupported status: "+slot.id);
  const slots=slotsByScript.get(slot.listening_script_id)??[];
  slots.push(slot);slotsByScript.set(slot.listening_script_id,slots);
 }
 for(const [id,item] of reviews){
  const slots=slotsByScript.get(id)??[];
- if(slots.length!==2||new Set(slots.map(slot=>slot.profile)).size!==2||!["slow_clear","natural_paced"].every(profile=>slots.some(slot=>slot.profile===profile)))throw new Error("Script must have exactly one slow-clear and one natural-paced recording slot: "+id);
+ if(slots.length!==2||new Set(slots.map(slot=>slot.profile)).size!==2||!profiles.every(profile=>slots.some(slot=>slot.profile===profile)))throw new Error("Script must have exactly one slow-clear and one natural-paced recording slot: "+id);
  for(const role of roles){
   const review=item.reviewers?.[role];
   if(!review)throw new Error("Missing required editorial reviewer "+role+" for "+id);
