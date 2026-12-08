@@ -77,7 +77,7 @@ test("duplicate recording slot identities are rejected",async()=>{
  assert.match(result.stderr,/missing or duplicate slot ID/);
 });
 test("recording slot IDs must match their script and profile",async()=>{
- const {result}=await runCase({},[],data=>{data.manifest.assets[1].id=scriptId+".slow_clear";});
+ const {result}=await runCase({},[],data=>{data.manifest.assets[1].id=scriptId+".unsupported_profile";});
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/ID does not match its script and profile/);
 });
