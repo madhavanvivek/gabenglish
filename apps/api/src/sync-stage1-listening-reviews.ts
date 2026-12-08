@@ -1,4 +1,4 @@
-import {readFile,writeFile} from "node:fs/promises";
+import {readFile,rename,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import pg from "pg";
 
@@ -77,7 +77,9 @@ try{
  register.status=register.summary.approved_listening_scripts===register.listening_reviews.length&&register.summary.approved_lessons===register.summary.lesson_count?"approved":"review_in_progress";
  const output=JSON.stringify(register,null,2)+"\n";
  if(write){
-  await writeFile(registerPath,output,"utf8");
+  const temporaryPath=registerPath+"."+process.pid+".tmp";
+  await writeFile(temporaryPath,output,{encoding:"utf8",flag:"wx"});
+  await rename(temporaryPath,registerPath);
   process.stdout.write("Synced "+seen.size+" authenticated listening reviewer decisions into the source register. "+approvedCount+" of "+source.audio_assets.length+" scripts have all three editorial approvals.\n");
  }else{
   process.stdout.write("Dry run: "+seen.size+" authenticated reviewer decisions are ready to sync; "+approvedCount+" of "+source.audio_assets.length+" scripts have all three editorial approvals. No files changed. Re-run with --write to update the source register.\n");
