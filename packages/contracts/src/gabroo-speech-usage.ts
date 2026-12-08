@@ -66,3 +66,15 @@ export function estimateGabrooConversationUsage(
   })
  };
 }
+
+/** Measure multiple provider-bound text chunks without losing chunk boundaries. */
+export function measureGabrooSpeechTexts(texts:readonly string[]):GabrooSpeechTextUsage{
+ const totals={words:0,characters:0,nonWhitespaceCharacters:0};
+ for(const text of texts){
+  const usage=measureGabrooSpeechText(text);
+  totals.words+=usage.words;
+  totals.characters+=usage.characters;
+  totals.nonWhitespaceCharacters+=usage.nonWhitespaceCharacters;
+ }
+ return totals;
+}
