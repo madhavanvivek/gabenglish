@@ -10,6 +10,7 @@ import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
+import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
@@ -57,6 +58,7 @@ export default function GabrooScreen(){
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [speakingMessageId,setSpeakingMessageId]=useState<string|null>(null);
  const [playbackUsage,setPlaybackUsage]=useState<GabrooPlaybackUsage>(emptyGabrooPlaybackUsage);
+ const [learnerSpeechUsage,setLearnerSpeechUsage]=useState<GabrooLearnerSpeechUsage>(emptyGabrooLearnerSpeechUsage);
  const [speechNotice,setSpeechNotice]=useState("");
  const [speechSaving,setSpeechSaving]=useState(false);
  const [voiceConsent,setVoiceConsent]=useState(false);
@@ -73,7 +75,7 @@ export default function GabrooScreen(){
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());},[active?.id]);
+ useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -471,6 +473,7 @@ export default function GabrooScreen(){
      setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
     }
    }
+   setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
@@ -713,6 +716,14 @@ export default function GabrooScreen(){
      {playbackUsage.failedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.failedSegmentCount} failed segment(s) excluded</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>Device playback elapsed is measured from speech callbacks. Completed words are estimates, not provider billing units; interrupted segments are not counted as fully spoken.</Text>
     </View>:null}
+    {active&&(learnerSpeechUsage.submittedTurnCount>0||playbackUsage.elapsedPlaybackMs>0)?(()=>{const estimate=estimateGabrooConversationSpeech(learnerSpeechUsage,playbackUsage);return <View style={s.challengeProgressPanel}>
+     <Text style={s.challengeProgressTitle}>VOICE USAGE · THIS CONVERSATION</Text>
+     <Text style={s.challengeProgressCopy}>{learnerSpeechUsage.submittedTurnCount} learner voice turn(s) · {formatGabrooRecordingDuration(estimate.learnerRecordingMs)} learner audio · {estimate.learnerWordCount} reviewed learner words</Text>
+     <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(estimate.gabrooPlaybackMs)} Gabroo device playback · {estimate.gabrooWordCount} completed Gabroo words</Text>
+     <Text style={s.challengeProgressCopy}>{estimate.combinedWordCount} combined words across {formatGabrooRecordingDuration(estimate.observedSpeechMs)} measured speech time</Text>
+     <Text style={s.challengeProgressCopy}>{estimate.estimatedWordsPerHour===null?"Hourly estimate appears after at least one minute of measured speech.":"Observed pace projects to approximately "+estimate.estimatedWordsPerHour.toLocaleString()+" combined words per hour of active speech."}</Text>
+     <Text style={s.challengeProgressDisclaimer}>This combines reviewed learner text with completed device playback text. It is a small-sample analytics projection, not conversation wall time, transcription-provider billing, or paid TTS usage. Interrupted and failed Gabroo segments are excluded from completed word totals.</Text>
+    </View>;})():null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>YOUR WORDS IN THIS CONVERSATION</Text>
      {challengeProgress?<>
