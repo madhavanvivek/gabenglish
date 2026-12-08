@@ -1884,7 +1884,7 @@
         "speaking_sentence_frame": "The ____ is near my ____. It is ____ today.",
         "quick_check": {
           "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
-          "reference_answer": "എതിർവശം."
+          "reference_answer": "എതിർവശം. (Opposite side.)"
         },
         "vocabulary": [
           {
@@ -2331,7 +2331,7 @@
         "speaking_sentence_frame": "I like ____. I think it is ____ because ____.",
         "quick_check": {
           "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
-          "reference_answer": "ഒരു കാരണമോ വിശദീകരണമോ ചേർക്കാൻ."
+          "reference_answer": "ഒരു കാരണമോ വിശദീകരണമോ ചേർക്കാൻ. (To add a reason or explanation.)"
         },
         "vocabulary": [
           {
@@ -2459,7 +2459,7 @@
         "speaking_sentence_frame": "I travel by ____. It takes ____ minutes.",
         "quick_check": {
           "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
-          "reference_answer": "യാത്രാമാർഗം."
+          "reference_answer": "യാത്രാമാർഗം. (The means of transport.)"
         },
         "teaching_points": [
           {
@@ -2919,7 +2919,7 @@
         "speaking_sentence_frame": "Are you free ____? If not, is ____ okay?",
         "quick_check": {
           "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
-          "reference_answer": "അനുമതി ചോദിക്കൽ."
+          "reference_answer": "അനുമതി ചോദിക്കൽ. (Asking for permission.)"
         },
         "teaching_points": [
           {
@@ -3073,7 +3073,7 @@
         "speaking_sentence_frame": "I'm sorry, I didn't ____. Could you ____?",
         "quick_check": {
           "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
-          "reference_answer": "വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കാൻ."
+          "reference_answer": "വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കാൻ. (To ask someone to repeat.)"
         },
         "teaching_points": [
           {
@@ -3238,7 +3238,7 @@
         ],
         "quick_check": {
           "prompt": "I'd like to make an appointment എന്ന വാക്യം എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
-          "reference_answer": "ഒരു കൂടിക്കാഴ്ചയോ സന്ദർശനസമയമോ നിശ്ചയിക്കണമെന്ന് വിനയത്തോടെ പറയാൻ."
+          "reference_answer": "ഒരു കൂടിക്കാഴ്ചയോ സന്ദർശനസമയമോ നിശ്ചയിക്കണമെന്ന് വിനയത്തോടെ പറയാൻ. (To politely request an appointment.)"
         },
         "teaching_points": [
           {
@@ -3400,7 +3400,7 @@
         ],
         "quick_check": {
           "prompt": "ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... ഉപയോഗിക്കുന്നത് എന്തുകൊണ്ട്?",
-          "reference_answer": "ആവശ്യം വിനയത്തോടെ പറയാൻ."
+          "reference_answer": "ആവശ്യം വിനയത്തോടെ പറയാൻ. (To express a request politely.)"
         },
         "teaching_points": [
           {
