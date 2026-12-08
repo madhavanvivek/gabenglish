@@ -749,6 +749,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(unlocked.statusCode).toBe(200);
   expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
 
+  // A learner switched to the opposite learning direction cannot access this direction's transcript.
+  await pool.query("UPDATE user_preferences SET learning_direction='en_to_ml' WHERE user_id=$1",[ids.user]);
+  const wrongDirection=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(wrongDirection.statusCode).toBe(404);
+  expect(wrongDirection.json().error.code).toBe("LESSON_NOT_FOUND");
+  await pool.query("UPDATE user_preferences SET learning_direction='ml_to_en' WHERE user_id=$1",[ids.user]);
+
   // A prior attempt does not bypass the active-subscription entitlement check.
   await pool.query("DELETE FROM subscription_entitlements WHERE user_id=$1",[ids.user]);
   const expiredEntitlement=await app.inject({method:"GET",url:transcriptUrl,headers});
