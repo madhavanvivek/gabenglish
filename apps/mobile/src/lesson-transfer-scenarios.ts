@@ -1,6 +1,6 @@
 import type {GabenglishLearningDirection} from "./learner-settings";
 
-export type LessonTransferScenario={id:"home"|"work_study"|"shopping"|"travel"|"restaurant";label:string;prompt:string};
+export type LessonTransferScenario={id:"lesson_focus"|"home"|"work_study"|"shopping"|"travel"|"restaurant";label:string;prompt:string};
 
 /** Keep scenarios concrete and beginner-safe; Gabroo should wait for the learner's attempt. */
 export function getLessonTransferScenarios(direction:GabenglishLearningDirection):LessonTransferScenario[]{
