@@ -39,6 +39,19 @@ Teaching-point alternatives are carried into learner-facing example blocks as op
 
 The register is a review-planning and audit artifact; it is not currently the same workflow as the database-backed Curriculum review tab in the admin console. That tab reviews imported draft lesson versions. Listening-script sign-offs must be completed against the review register, and recording slots must be updated only with real recording provenance and completed QA evidence. `pnpm validate:stage1-review` checks source-to-register coverage, sign-off rules, script-to-lesson mapping, recording slot identities, and recording/QA status consistency. Structural validation never substitutes for human editorial approval.
 
+### Recording editorial sign-offs
+
+Use the repository command to record a real reviewer decision in the source-controlled register:
+
+```bash
+pnpm stage1:record-review -- --kind lesson --id ml-en.stage1.introductions --role kerala_malayalam_editor --status approved --reviewer "Reviewer full name" --notes "Reviewed Kerala Malayalam wording and register."
+pnpm validate:stage1-review
+```
+
+For listening scripts, use `--kind listening_script` and the exact script ID, with one of the three required editorial roles. Supported statuses are `in_review`, `changes_requested`, `approved` and `pending`. A reviewer identity is required for active decisions; a reason is required for `changes_requested`. Use `--dry-run` to inspect the resulting register without writing it. The command derives the item-level decision and approval counts from the role-level reviews. Do not enter a review on behalf of another person or mark a review approved without that person's completed review.
+
+The `audio_qa` role is intentionally excluded from this editorial command. Audio QA is recorded against each real recording slot only after the file exists; it cannot be used to approve a script before recording. The manifest validator enforces recording provenance, all required QA checks, and the post-recording gate.
+
 ## Checks
 
 ```bash
