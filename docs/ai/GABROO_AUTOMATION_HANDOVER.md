@@ -1198,3 +1198,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #200 now points to this head and remains open/draft. No Actions run for this exact commit was visible at the time of this update; await CI before claiming it passes.
 - Previous head `025f235ef1fcbda81caf065307885b389c46727c` passed workflow `48000954252` in both API and mobile jobs.
 - No merge, curriculum import, publication, or deployment.
+
+
+### Automation continuation — 2026-12-08: malformed transcript reference validation
+
+- Extended the listening transcript PostgreSQL integration test with a malformed activity reference containing an encoded space.
+- Expected response is HTTP 400 `INVALID_LISTENING_REFERENCE`, before lesson content or transcript lookup.
+- Commit: `6838a1ba11bcd6039e0bdeb910501fb09bf0d9c8` on `content/stage1-enrichment-batch-10`.
+- CI run for this exact head was not yet visible immediately after the commit; verify before treating this regression test as passed.
+- Prior head `095a4276e1bd6bf00cc536e7ab13ac7199a2766d` passed API and mobile CI in workflow `48001221081`.
+- No merge, curriculum import, publication, or deployment.
