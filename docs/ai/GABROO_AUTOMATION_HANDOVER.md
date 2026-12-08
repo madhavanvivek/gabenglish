@@ -922,3 +922,21 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify PR #191 exact-head CI and review the editorial supplement for structural consistency. Then author the next small coherent batch of Stage 1 lessons using the same explicit editorial-only contract; do not change the learner seed or validator until the schema/privacy boundary is confirmed.
+
+
+### Automation continuation — 2026-12-08: Stage 1 enrichment batches 01–02
+
+- PR #191: https://github.com/madhavanvivek/gabenglish/pull/191
+  - Initial editorial supplement commit: `066ecb7edb46ac116b9539de02d5eef76d144a06`.
+  - Added three lessons (introductions, daily routine, needs/wants), each with independent retrieval, three specific common errors/corrections/Malayalam retry guidance, and spaced review.
+  - Initial CI run `47994746910`: API passed; mobile failed four assertions in `lesson-transfer-scenarios.test.ts`. Exact-head source inspection showed the role-play prompts did not consistently use the literal one-question instruction required by the stricter test assertions (Malayalam home/travel and English travel wording).
+  - Aligned the role-play prompt wording on the PR branch to the existing one-question guidance; correction commit: `7afa3826feef657ad34cb76c12cbe66629bc83e0`. Fresh push workflow `47995218857` was in progress at last inspection. Do not mark green until both jobs finish.
+- PR #192: https://github.com/madhavanvivek/gabenglish/pull/192
+  - Branch `content/stage1-enrichment-batch-02`; initial content commit `fe3a13a6594b8dc58f5fde69764ddb58c705d56d`; latest prompt consistency commit `9442d67c7aa16debc0ed0511214c7b4534be7d9d`.
+  - Adds lessons 4–6: simple questions, polite requests, food/drinks. Each includes a no-model independent task, three lesson-specific error/correction/retry examples, and a fresh-context spaced review.
+  - PR is draft/open; its push workflow `47995224981` was in progress at last inspection. PR #192 is stacked on PR #191; verify mergeability again after #191 head/base changes.
+- Both supplements remain separate from the learner import seed and explicitly blocked from import until editorial approval and schema integration. No learner projections, scoring, production data, import, publication, merge or deployment changed.
+- Review must validate Malayalam wording, English naturalness, acceptable alternatives and learning difficulty. Do not convert the editorial supplements to learner content or enforce them in the validator before schema/privacy integration is understood.
+
+### Single next implementation step
+- Verify fresh exact-head CI for #191 (`7afa3826feef657ad34cb76c12cbe66629bc83e0`) and #192 (`9442d67c7aa16debc0ed0511214c7b4534be7d9d`). If both are green, continue with Stage 1 lessons 7–9 using the same editorial-only structure; otherwise fix only concrete failures and rerun.
