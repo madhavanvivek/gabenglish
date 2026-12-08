@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-03",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Editorial enrichment supplement for Stage 1 lessons 7–9. This file is not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review the Malayalam prompts and explanations, natural English alternatives, and contextual appropriateness. Keep this authoring supplement excluded from learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.shopping-and-prices",
+      "independent_practice": {
+        "task_type": "shop_purchase_roleplay",
+        "prompt_ml": "ഒരു കടയിൽ ഒരു സാധനത്തിന്റെ വില ചോദിക്കുക, അത് വാങ്ങണമെന്ന് പറയുക, നിങ്ങൾക്ക് അനുയോജ്യമായ മറ്റൊരു വലുപ്പം ഉണ്ടോ എന്നും ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the model sentences, ask about a price, say what you would like to buy, and ask for a different size.",
+        "constraints": [
+          "Form a complete price question with is where needed.",
+          "Use would like to buy for a polite purchase intention.",
+          "Use smaller or another suitable size phrase when asking about size."
+        ],
+        "expected_evidence": [
+          "forms_price_question",
+          "expresses_purchase_intention_politely",
+          "asks_for_alternative_size"
+        ],
+        "feedback_policy": "Accept 'How much does this cost?' as a natural alternative to 'How much is this?'. Accept 'I'd like to buy …' as the contracted form."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "How much this shirt?",
+          "correction_en": "How much is this shirt? / How much does this shirt cost?",
+          "explanation_ml": "വില ചോദിക്കുമ്പോൾ 'How much is this …?' എന്നോ 'How much does this … cost?' എന്നോ ചോദിക്കാം. ആദ്യ രൂപത്തിൽ 'is' മറക്കരുത്.",
+          "retry_prompt_ml": "ഒരു ബാഗിന്റെ വില ചോദിക്കാൻ ഈ രണ്ട് രൂപങ്ങളിൽ ഒന്ന് ഉപയോഗിക്കൂ."
+        },
+        {
+          "learner_pattern": "I would like buy this shirt.",
+          "correction_en": "I would like to buy this shirt.",
+          "explanation_ml": "'Would like' കഴിഞ്ഞ് മറ്റൊരു ക്രിയ വരുമ്പോൾ സാധാരണയായി 'to + verb' ഉപയോഗിക്കുന്നു. അതിനാൽ 'to buy' എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു പുസ്തകം വാങ്ങണമെന്ന് 'I would like to buy …' ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Do you have more small size?",
+          "correction_en": "Do you have a smaller size? / Do you have this in a smaller size?",
+          "explanation_ml": "രണ്ട് വലുപ്പങ്ങൾ താരതമ്യം ചെയ്യുമ്പോൾ 'small' എന്നതിന്റെ comparative രൂപമായ 'smaller' ഉപയോഗിക്കുക. 'size' എന്ന ഏകവചന എണ്ണാവുന്ന നാമത്തിന് മുമ്പ് a ചേർക്കാം.",
+          "retry_prompt_ml": "വലിയ വലുപ്പം ചോദിക്കാൻ 'larger size' ഉപയോഗിച്ച് ചോദ്യം പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുസ്തകക്കടയിൽ പുതിയൊരു സാധനം വാങ്ങുന്ന സാഹചര്യം കരുതി, വില ചോദിക്കുക, വാങ്ങാനുള്ള ആഗ്രഹം പറയുക, മറ്റൊരു വലുപ്പമോ നിറമോ ചോദിക്കുക.",
+        "context": "A different shop and product from the original shirt example.",
+        "success_criteria": [
+          "Asks a complete and natural price question.",
+          "Uses would like to buy or a valid alternative.",
+          "Asks for a size or colour alternative clearly."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.asking-directions",
+      "independent_practice": {
+        "task_type": "directions_exchange",
+        "prompt_ml": "ഒരു ബസ് സ്റ്റാൻഡിലേക്കുള്ള വഴി ചോദിക്കുകയും നേരെ പോകാനും അടുത്ത തെരുവിൽ വലത്തോട്ട് തിരിയാനും നിർദ്ദേശം നൽകുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without viewing the examples, ask where a place is and give two simple directions.",
+        "constraints": [
+          "Use Where is …? or another natural location question.",
+          "Use an imperative verb for directions.",
+          "Use left/right/straight ahead accurately."
+        ],
+        "expected_evidence": [
+          "asks_location_question",
+          "uses_direction_imperatives",
+          "uses_direction_vocabulary"
+        ],
+        "feedback_policy": "Accept locally natural place names such as bus stop or bus station when they fit the context. Prioritise clear directions over memorised wording."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Where the bus station?",
+          "correction_en": "Where is the bus station?",
+          "explanation_ml": "ഒരു സ്ഥലത്തിന്റെ സ്ഥാനം ചോദിക്കുമ്പോൾ 'Where is …?' എന്ന ഘടന ഉപയോഗിക്കുക. ഇവിടെ 'is' ആവശ്യമാണ്.",
+          "retry_prompt_ml": "'railway station' ഉപയോഗിച്ച് സ്ഥലം ചോദിക്കുന്ന ചോദ്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "Go straightly.",
+          "correction_en": "Go straight. / Go straight ahead.",
+          "explanation_ml": "ദിശ പറയുമ്പോൾ 'straight' അല്ലെങ്കിൽ 'straight ahead' ഉപയോഗിക്കാം. ഈ സാഹചര്യത്തിൽ 'straightly' സ്വാഭാവിക പ്രയോഗമല്ല.",
+          "retry_prompt_ml": "നേരെ പോയതിന് ശേഷം ഇടത്തോട്ട് തിരിയാൻ രണ്ട് ഘട്ടങ്ങളുള്ള നിർദ്ദേശം പറയൂ."
+        },
+        {
+          "learner_pattern": "Turn to left at the next street.",
+          "correction_en": "Turn left at the next street.",
+          "explanation_ml": "ദിശ നിർദ്ദേശിക്കുമ്പോൾ 'turn left' അല്ലെങ്കിൽ 'turn right' എന്നാണ് സാധാരണ പറയുന്നത്. 'left' എന്നതിന് മുമ്പ് 'to' വേണ്ട.",
+          "retry_prompt_ml": "അടുത്ത കവലയിൽ വലത്തോട്ട് തിരിയാൻ നിർദ്ദേശം നൽകൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആശുപത്രിയിലേക്കുള്ള വഴി ഒരു സന്ദർശകനോട് വിശദീകരിക്കുക. സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കുകയും കുറഞ്ഞത് രണ്ട് ദിശാ നിർദ്ദേശങ്ങൾ നൽകുകയും ചെയ്യുക.",
+        "context": "A new destination and route; do not reuse the bus-station example.",
+        "success_criteria": [
+          "Forms a natural location question.",
+          "Gives at least two understandable imperative directions.",
+          "Uses left, right or straight ahead accurately."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.family-and-people",
+      "independent_practice": {
+        "task_type": "family_description",
+        "prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ട് എന്ന് പറയുക, ഒരു കുടുംബാംഗത്തെ പരിചയപ്പെടുത്തുക, ആ വ്യക്തി ചെയ്യുന്ന ഒരു ജോലി അല്ലെങ്കിൽ പതിവ് പ്രവൃത്തി പറയുക.",
+        "learner_instruction_en": "Without looking at the examples, produce three short sentences about your family and one family member.",
+        "constraints": [
+          "Use there are with a plural count when appropriate.",
+          "Introduce one person with this is or another natural form.",
+          "Use the correct simple-present verb form for the person."
+        ],
+        "expected_evidence": [
+          "describes_family_size",
+          "introduces_family_member",
+          "uses_third_person_singular_verb"
+        ],
+        "feedback_policy": "Accept truthful variations in family size and relationships. Avoid assuming a particular family structure; allow the learner to choose any relative or household member."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "There is four people in my family.",
+          "correction_en": "There are four people in my family.",
+          "explanation_ml": "'Four people' ബഹുവചനമാണ്. അതിനാൽ 'There is' എന്നതിന് പകരം 'There are' ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിലെ ആളുകളുടെ എണ്ണം മാറ്റി 'There are … people …' എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "My father work in a bank.",
+          "correction_en": "My father works in a bank.",
+          "explanation_ml": "ഒരു വ്യക്തിയെ (he/she/it) കുറിച്ച് simple present-ൽ പറയുമ്പോൾ പ്രധാന ക്രിയയ്ക്ക് സാധാരണയായി -s അല്ലെങ്കിൽ -es ചേർക്കും. അതിനാൽ 'works' ആണ് ശരി.",
+          "retry_prompt_ml": "ഒരു കുടുംബാംഗം ചെയ്യുന്ന പതിവ് പ്രവൃത്തി ഉപയോഗിച്ച് works, studies അല്ലെങ്കിൽ lives എന്ന രൂപത്തിൽ വാക്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "I have two brother.",
+          "correction_en": "I have two brothers.",
+          "explanation_ml": "'Two' എന്ന സംഖ്യയ്ക്ക് ശേഷം എണ്ണാവുന്ന നാമം ബഹുവചനമായിരിക്കണം. അതിനാൽ 'brother' എന്നതിന് 'brothers' എന്ന് -s ചേർക്കുക.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് രണ്ട് സഹോദരിമാരോ രണ്ട് കസിന്മാരോ ഉണ്ടെന്ന് കരുതി ഒരു വാക്യം പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു സുഹൃത്തിനോട് നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ച് പറയുക. കുടുംബത്തിലെ ആളുകളുടെ എണ്ണം, ഒരു ബന്ധുവിനെ പരിചയപ്പെടുത്തൽ, ആ വ്യക്തിയുടെ ഒരു പതിവ് പ്രവൃത്തി എന്നിവ മോഡൽ നോക്കാതെ പറയൂ.",
+        "context": "A casual conversation with a new classmate; choose a different relative and activity.",
+        "success_criteria": [
+          "Uses there are with a plural count if describing multiple people.",
+          "Introduces a chosen family member clearly.",
+          "Uses a suitable third-person singular verb form where required."
+        ]
+      }
+    }
+  ]
+}
