@@ -212,7 +212,7 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
     count(e.id)::int AS evidence_count,
     count(e.id) FILTER (WHERE e.review_status='pending')::int AS pending_count,
     count(e.id) FILTER (WHERE e.review_status<>'pending')::int AS reviewed_count,
-    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending')) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
+    COALESCE(json_agg(json_build_object('domain',e.domain,'sample_id',e.sample_id,'session_id',e.learning_session_id,'score',e.rubric_score,'educator_reviewed',e.review_status<>'pending','review_status',e.review_status)) FILTER (WHERE e.id IS NOT NULL),'[]'::json) AS evidence
    FROM learner_stage_assessments a LEFT JOIN learner_stage_assessment_evidence e ON e.assessment_id=a.id
    WHERE a.status IN ('submitted','under_educator_review') AND a.final_decision IS NULL
    GROUP BY a.id ORDER BY a.submitted_at ASC,a.id ASC LIMIT 100`);
