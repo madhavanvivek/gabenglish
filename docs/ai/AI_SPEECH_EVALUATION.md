@@ -110,3 +110,14 @@ Sarvam Bulbul v3, Google ml-IN male voices and ElevenLabs v4/Turbo remain benchm
 
 ### Initial synthetic smoke-test corpus
 A first text-only smoke-test pack is available at content/seed/gabroo-tts-benchmark-synthetic-v1.json. It contains 24 synthetic utterances (8 Malayalam, 8 Indian English and 8 code-mixed Malayalam-English). It is a smoke-test starting point, not the full 300-utterance evaluation corpus and not production lesson content. No audio is included. Expand it with consented/licensed examples and evaluator annotations before final provider selection.
+
+### Official source references
+- Sarvam model comparison and Malayalam support: https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul
+- Sarvam TTS language codes: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/how-to/set-the-language
+- Sarvam TTS pricing and rate limits: https://docs.sarvam.ai/api/getting-started/pricing
+- Sarvam TTS speaker recommendations: https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v3-best-practices
+- Sarvam TTS REST request details: https://docs.sarvam.ai/api-reference/text-to-speech/convert
+- Google Cloud supported voices: https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types
+- Google Cloud TTS pricing: https://cloud.google.com/text-to-speech/pricing
+- ElevenLabs API pricing: https://elevenlabs.io/pricing/api
+- ElevenLabs supported TTS languages: https://elevenlabs.io/text-to-speech
