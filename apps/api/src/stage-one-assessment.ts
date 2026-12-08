@@ -27,6 +27,8 @@ export type ReviewedDomainEvidence = {
   educatorReviewed: boolean;
   /** Only approved evidence can satisfy a domain for completion. */
   reviewStatus?: "approved" | "needs_revision" | "rejected";
+  /** True when the source is only a text transcript, not observed speech. */
+  transcriptOnly?: boolean;
 };
 
 export type StageOneAssessmentInput = {
@@ -64,7 +66,8 @@ export function evaluateStageOneAssessment(
     const unique = new Map<string, ReviewedDomainEvidence>();
     for (const item of input.evidence) {
       if (item.domain !== domain || !item.educatorReviewed ||
-          (item.reviewStatus !== undefined && item.reviewStatus !== "approved")) continue;
+          (item.reviewStatus !== undefined && item.reviewStatus !== "approved") ||
+          (domain === "guided_conversation" && item.transcriptOnly !== false)) continue;
       if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
           typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
       if (!Number.isInteger(item.score) || item.score < 0 || item.score > 4) continue;
