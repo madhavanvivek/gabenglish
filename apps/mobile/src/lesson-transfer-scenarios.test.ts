@@ -12,10 +12,10 @@ describe("getLessonTransferScenarios",()=>{
   expect(malayalam?.prompt).toContain("approved lesson");
   expect(malayalam?.prompt).toContain("do not pretend this role-play is lesson-aligned");
  });
- it("offers five distinct, everyday Malayalam-first speaking situations",()=>{
+ it("offers a lesson-focus option and five distinct everyday Malayalam-first speaking situations",()=>{
   const scenarios=getLessonTransferScenarios("ml_to_en");
   expect(scenarios.map(item=>item.id)).toEqual(["lesson_focus","home","work_study","shopping","travel","restaurant"]);
-  expect(new Set(scenarios.map(item=>item.label)).size).toBe(5);
+  expect(new Set(scenarios.map(item=>item.label)).size).toBe(6);
   expect(scenarios.every(item=>item.prompt.includes("ഒരു സമയം ഒരു ചോദ്യം"))).toBe(true);
   expect(scenarios.every(item=>item.prompt.includes("ഇംഗ്ലീഷിൽ"))).toBe(true);
  });
