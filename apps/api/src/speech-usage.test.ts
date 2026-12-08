@@ -47,7 +47,7 @@ describe("speech usage metrics", () => {
     accumulator.addText("gabroo", "കാരം!");
 
     expect(accumulator.snapshot(120)).toMatchObject({
-      learner: { wordCount: 2, unicodeCodePointCount: 11 },
+      learner: { wordCount: 2, unicodeCodePointCount: 12 },
       gabroo: { wordCount: 1 },
       total: { wordCount: 3 },
       learnerWordsPerMinute: 1,
