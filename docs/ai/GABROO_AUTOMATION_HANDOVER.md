@@ -955,3 +955,10 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify #192's latest workflow and #193's exact-head CI; update the handover with terminal statuses. Continue lessons 10–12 only after the current batch's structural and editorial checks are complete.
+
+
+### CI/PR refresh — 2026-12-08 11:35 IST
+- #191 exact head `7afa3826feef657ad34cb76c12cbe66629bc83e0`: workflow `47995218857` succeeded for API and mobile. PR currently reports mergeable=false; keep draft and inspect base conflict before any integration.
+- #192 exact head `9442d67c7aa16debc0ed0511214c7b4534be7d9d`: workflow `47995224981` succeeded for API and mobile; another workflow `47995315658` was still in progress. PR currently reports mergeable=true.
+- #193 exact head `026c55b3d284450d8f61d83afbc2163d7ec1f215`: workflow `47995347561` was still in progress. PR currently reports mergeable=true.
+- Do not merge any of these stacked draft PRs. Confirm exact-head CI and reconcile the #191 base state before integration.
