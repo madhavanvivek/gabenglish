@@ -80,9 +80,8 @@ export class SpeechUsageAccumulator {
     }
   }
 
-  snapshot(durationSeconds: number): SpeechUsageSummary {
-    // A lone trailing surrogate is encoded as U+FFFD by TextEncoder, matching
-    // the byte count of the equivalent one-shot encoding.
+  /** Finalize a completed stream, counting any unmatched trailing surrogate as U+FFFD. */
+  finish(durationSeconds: number): SpeechUsageSummary {
     for (const direction of ["learner", "gabroo"] as const) {
       const pending = this.pendingHighSurrogate[direction];
       if (pending) {
@@ -90,7 +89,11 @@ export class SpeechUsageAccumulator {
         this.pendingHighSurrogate[direction] = "";
       }
     }
+    return this.snapshot(durationSeconds);
+  }
 
+  /** Read current complete-code-point metrics without changing stream state. */
+  snapshot(durationSeconds: number): SpeechUsageSummary {
     const learner = { ...this.metrics.learner };
     const gabroo = { ...this.metrics.gabroo };
     const total = emptyMetrics();
@@ -113,7 +116,7 @@ export class SpeechUsageAccumulator {
 export function measureSpeechText(text: string): SpeechTextMetrics {
   const accumulator = new SpeechUsageAccumulator();
   accumulator.addText("learner", text);
-  return { ...accumulator.snapshot(1).learner };
+  return { ...accumulator.finish(1).learner };
 }
 
 /** Aggregate complete transcript segments; streaming callers can use the accumulator directly. */
@@ -125,5 +128,5 @@ export function summarizeSpeechUsage(
   for (const segment of segments) {
     accumulator.addText(segment.direction, segment.text);
   }
-  return accumulator.snapshot(durationSeconds);
+  return accumulator.finish(durationSeconds);
 }
