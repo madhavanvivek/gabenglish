@@ -19,6 +19,8 @@ describe("getLessonTransferScenarios",()=>{
  it("anchors each Malayalam-to-English role-play in a distinct practical task",()=>{
   const scenarios=getLessonTransferScenarios("ml_to_en");
   expect(scenarios[0]?.prompt).toContain("അതിഥിക്ക് ചായയോ വെള്ളമോ");
+  expect(scenarios[0]?.prompt).toContain("നീ വീട്ടുകാരനായി ഇംഗ്ലീഷിൽ സംസാരിക്കൂ");
+  expect(scenarios[0]?.prompt).toContain("ഞാൻ അതിഥിയായി മറുപടി പറയാം");
   expect(scenarios[1]?.prompt).toContain("സമയപരിധിയും സഹായവും");
   expect(scenarios[2]?.prompt).toContain("ഷർട്ടിന്റെ വിലയും");
   expect(scenarios[3]?.prompt).toContain("പ്ലാറ്റ്ഫോം");
