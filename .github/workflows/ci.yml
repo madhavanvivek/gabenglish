@@ -35,6 +35,8 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - name: Validate curriculum seed content and prerequisite graph
         run: pnpm validate:curriculum
+      - name: Validate Stage 1 editorial review register and audio recording gates
+        run: pnpm validate:stage1-review
       - run: pnpm --filter @gabenglish/api typecheck
       - run: pnpm --filter @gabenglish/api test
       - run: pnpm --filter @gabenglish/contracts typecheck
