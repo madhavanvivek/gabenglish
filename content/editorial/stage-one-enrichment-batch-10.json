@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-10",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for the final Stage 1 lessons 28–32. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Final-batch review: verify service-language naturalness, article and preposition choices, phrasal verbs, and the clarity of train-station questions. Ensure all five lessons remain draft and outside learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.ask-about-delivery",
+      "independent_practice": {
+        "task_type": "order_tracking_and_delivery_update",
+        "prompt_ml": "ഒരു ഓൺലൈൻ ഓർഡറിന്റെ നിലവിലെ സ്ഥിതി ചോദിക്കുക. അത് എപ്പോൾ എത്തുമെന്ന് അന്വേഷിക്കുക. ഓർഡർ ഇതുവരെ ലഭിച്ചിട്ടില്ലെന്ന് വ്യക്തമാക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask for an order update, ask when it will arrive, and explain that you are still waiting.",
+        "constraints": [
+          "Use Where is ...? or another natural status question.",
+          "Use direct-question word order with When will ...?",
+          "Use am/is still waiting for ... to describe an ongoing wait."
+        ],
+        "expected_evidence": [
+          "asks_for_order_status",
+          "asks_about_future_arrival",
+          "describes_an_ongoing_wait"
+        ],
+        "feedback_policy": "Accept 'Could you check the status of my order?' as a polite alternative. Distinguish the direct question 'When will it arrive?' from the embedded form 'Could you tell me when it will arrive?'."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Where my order is?",
+          "correction_en": "Where is my order?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ is subject-ന് മുമ്പ് വരും. അതിനാൽ Where is my order? എന്നാണ് ചോദിക്കേണ്ടത്.",
+          "retry_prompt_ml": "നിങ്ങളുടെ പാഴ്സൽ എവിടെയാണെന്ന് Where is ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "When it will arrive?",
+          "correction_en": "When will it arrive?",
+          "explanation_ml": "നേരിട്ടുള്ള future ചോദ്യത്തിൽ will subject-ന് മുമ്പ് വരണം: When will it arrive? Indirect question-ൽ മാത്രമാണ് When it will arrive എന്ന ക്രമം വരുന്നത്.",
+          "retry_prompt_ml": "അടുത്ത ഡെലിവറി എപ്പോൾ എത്തുമെന്ന് നേരിട്ട് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "I still waiting for my order.",
+          "correction_en": "I am still waiting for my order.",
+          "explanation_ml": "ഇപ്പോൾ തുടരുന്ന പ്രവൃത്തി പറയാൻ I am + verb-ing ഉപയോഗിക്കണം. അതിനാൽ waiting-ന് മുമ്പ് am ചേർക്കുക.",
+          "retry_prompt_ml": "നിങ്ങൾ ഒരു മറുപടിക്കായി ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് I am still waiting ... ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ഭക്ഷണ ഡെലിവറിയുടെ വിവരം അന്വേഷിക്കുക. ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിക്കുക; ഇതുവരെ ലഭിച്ചിട്ടില്ലെന്ന് പറയുക.",
+        "context": "A different order type and delivery context from the original parcel example.",
+        "success_criteria": [
+          "Asks a clear order-status question.",
+          "Uses correct word order for a direct future question.",
+          "Uses am still waiting for or a natural alternative."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-opening-hours",
+      "independent_practice": {
+        "task_type": "business_opening_hours_enquiry",
+        "prompt_ml": "ഒരു കടയോ സേവനകേന്ദ്രമോ എത്ര മണിക്ക് തുറക്കുകയും അടയ്ക്കുകയും ചെയ്യുന്നു എന്ന് ചോദിക്കുക. ഞായറാഴ്ച തുറന്നിരിക്കുമോ എന്നും അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, ask about opening time, closing time, and whether the business is open on a particular day.",
+        "constraints": [
+          "Use do-support in What time do you open/close?",
+          "Use Are you open ...? to ask about a day.",
+          "Use on with days of the week."
+        ],
+        "expected_evidence": [
+          "asks_opening_time",
+          "asks_closing_time",
+          "asks_about_weekday_or_weekend_hours"
+        ],
+        "feedback_policy": "Accept 'What are your opening hours?' and 'Are you open on Sunday?' as natural alternatives. Use singular Sunday for one specific Sunday and Sundays for a regular weekly pattern."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "What time you open?",
+          "correction_en": "What time do you open?",
+          "explanation_ml": "Simple present-ൽ open എന്ന പ്രധാന ക്രിയയുള്ള ചോദ്യത്തിൽ you എന്ന subject-ന് മുമ്പ് do ചേർക്കണം: What time do you open?",
+          "retry_prompt_ml": "ഒരു കട എത്ര മണിക്ക് അടയ്ക്കുമെന്ന് What time do ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "What time does the shop opens?",
+          "correction_en": "What time does the shop open?",
+          "explanation_ml": "Does വന്നാൽ അതിന് ശേഷം പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് ഉപയോഗിക്കേണ്ടത്. അതിനാൽ opens അല്ല, open ആണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു ബാങ്ക് എത്ര മണിക്ക് തുറക്കുമെന്ന് What time does ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Are you open in Sundays?",
+          "correction_en": "Are you open on Sundays?",
+          "explanation_ml": "ആഴ്ചയിലെ ദിവസങ്ങൾക്ക് മുമ്പ് സാധാരണയായി on ഉപയോഗിക്കുന്നു: on Sundays, on Monday. അതിനാൽ in Sundays എന്നതിന് പകരം on Sundays പറയുക.",
+          "retry_prompt_ml": "ശനിയാഴ്ച തുറന്നിരിക്കുമോ എന്ന് Are you open ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ഫാർമസിയുടെയോ ലൈബ്രറിയുടെയോ പ്രവർത്തനസമയം ചോദിക്കുക. തുറക്കുന്ന സമയം, അടയ്ക്കുന്ന സമയം, ഞായറാഴ്ച തുറക്കുമോ എന്നിവ അന്വേഷിക്കുക.",
+        "context": "A different business from the shop/service-centre example.",
+        "success_criteria": [
+          "Uses do-support for opening/closing questions.",
+          "Uses does with the base verb when the subject is singular.",
+          "Uses on correctly with a day or recurring weekday."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-clothing-size-colour",
+      "independent_practice": {
+        "task_type": "clothing_size_colour_and_fitting",
+        "prompt_ml": "ഒരു കടയിൽ ഒരു വസ്ത്രത്തിന് മറ്റൊരു സൈസ് ഉണ്ടോ എന്ന് ചോദിക്കുക. മറ്റൊരു നിറം ലഭ്യമാണോ എന്നും അന്വേഷിക്കുക. വസ്ത്രം ഇട്ടുനോക്കാൻ അനുമതി ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask about a different size, ask for another colour, and request to try an item on.",
+        "constraints": [
+          "Use Do you have this in ...? for a size or colour.",
+          "Use Can I ...? with the base verb to ask permission.",
+          "Keep the object placement natural with the phrasal verb try on."
+        ],
+        "expected_evidence": [
+          "asks_for_an_alternative_size",
+          "asks_for_an_alternative_colour",
+          "asks_permission_to_try_on"
+        ],
+        "feedback_policy": "Accept 'Do you have a medium size?' and 'Do you have this in a medium?' as natural options. With a pronoun object, say 'try it on'; with a noun object, both 'try on this shirt' and 'try this shirt on' are possible."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Do you have this on blue?",
+          "correction_en": "Do you have this in blue?",
+          "explanation_ml": "ഒരു വസ്തുവിന്റെ നിറം ചോദിക്കുമ്പോൾ സാധാരണയായി in blue എന്നാണ് പറയുന്നത്. അതിനാൽ on blue എന്നതിന് പകരം in blue ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഈ വസ്ത്രം കറുപ്പ് നിറത്തിൽ ഉണ്ടോ എന്ന് Do you have this ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Can I trying this on?",
+          "correction_en": "Can I try this on?",
+          "explanation_ml": "Can എന്ന modal verb-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരേണ്ടത്. അതിനാൽ trying അല്ല, try ആണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഈ ജാക്കറ്റ് ഇട്ടുനോക്കാമോ എന്ന് Can I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Can I try on it?",
+          "correction_en": "Can I try it on?",
+          "explanation_ml": "Try on എന്ന phrasal verb-നൊപ്പം it പോലുള്ള pronoun object സാധാരണയായി try-നും on-നും ഇടയിൽ വരും: try it on.",
+          "retry_prompt_ml": "ഈ ഷർട്ട് ഇട്ടുനോക്കാമോ എന്ന് it ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ഷൂസ് കടയിൽ മറ്റൊരു വലുപ്പവും നിറവും ചോദിക്കുക. തുടർന്ന് ഷൂസ് ഇട്ടുനോക്കാൻ അനുമതി ചോദിക്കുക.",
+        "context": "Use shoes and a different size/colour from the clothing examples.",
+        "success_criteria": [
+          "Asks for size and colour alternatives clearly.",
+          "Uses can plus the base verb.",
+          "Places a pronoun object between try and on."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-payment-methods-receipt",
+      "independent_practice": {
+        "task_type": "payment_method_and_receipt_exchange",
+        "prompt_ml": "ഒരു കടയിൽ കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കുക. പണമായി നൽകാമോ എന്നും അന്വേഷിക്കുക. വാങ്ങിയതിന് ശേഷം രസീത് ആവശ്യപ്പെടുക.",
+        "learner_instruction_en": "Without viewing the examples, ask about card payment, check whether cash is accepted, and request a receipt.",
+        "constraints": [
+          "Use Do you accept ...? to check a payment method.",
+          "Use Can I pay in cash? or a natural alternative.",
+          "Use a/an or another suitable determiner with the countable noun receipt."
+        ],
+        "expected_evidence": [
+          "checks_card_acceptance",
+          "asks_about_cash_payment",
+          "requests_a_receipt"
+        ],
+        "feedback_policy": "Accept 'Do you take cards?' and 'Can I pay by card?' as natural alternatives. 'In cash' and 'by cash' vary by usage; prefer 'in cash' for this beginner pattern while recognising valid regional alternatives."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Do you accepting cards?",
+          "correction_en": "Do you accept cards?",
+          "explanation_ml": "Do വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരേണ്ടത്. അതിനാൽ accepting അല്ല, accept ആണ് ഉപയോഗിക്കേണ്ടത്.",
+          "retry_prompt_ml": "ഈ കട ഡിജിറ്റൽ പേയ്മെന്റ് സ്വീകരിക്കുമോ എന്ന് Do you accept ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Can I pay by cash?",
+          "correction_en": "Can I pay in cash? / Can I pay by card?",
+          "explanation_ml": "പണം ഉപയോഗിച്ചുള്ള പേയ്മെന്റ് പറയുമ്പോൾ in cash എന്നും കാർഡ് ഉപയോഗിച്ചുള്ള പേയ്മെന്റ് പറയുമ്പോൾ by card എന്നും പറയാം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് പണമായി നൽകാമോ എന്ന് Can I pay ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Can I have receipt, please?",
+          "correction_en": "Can I have a receipt, please?",
+          "explanation_ml": "Receipt ഇവിടെ ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ receipt-ന് മുമ്പ് a ചേർക്കണം.",
+          "retry_prompt_ml": "ഒരു രസീത് ആവശ്യപ്പെടാൻ Can I have ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ കടയിൽ വാങ്ങിയ സാധനത്തിന് പണം നൽകുക. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കുക, പണമായി നൽകാനുള്ള സാധ്യത അന്വേഷിക്കുക, രസീത് വാങ്ങുക.",
+        "context": "A different retail purchase from the original shop example.",
+        "success_criteria": [
+          "Checks a payment method using a clear question.",
+          "Uses a natural cash/card preposition.",
+          "Requests a receipt with an appropriate article."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "independent_practice": {
+        "task_type": "train_ticket_purchase_and_platform_enquiry",
+        "prompt_ml": "ഒരു റെയിൽവേ കൗണ്ടറിൽ ഒരു സ്ഥലത്തേക്കുള്ള ടിക്കറ്റ് ആവശ്യപ്പെടുക. ടിക്കറ്റിന്റെ വില ചോദിക്കുക. ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, request a ticket to a destination, ask its price, and find out which platform the train leaves from.",
+        "constraints": [
+          "Use I'd like a ticket to ... or Can I have a ticket to ...?",
+          "Use How much is a ticket to ...? for the fare.",
+          "Use Which platform does the train leave from? or another natural platform question."
+        ],
+        "expected_evidence": [
+          "requests_a_ticket_to_a_destination",
+          "asks_about_ticket_price",
+          "asks_which_platform_the_train_leaves_from"
+        ],
+        "feedback_policy": "Accept 'I'd like a one-way ticket to ...' and 'Can I get a ticket to ...?' where suitable. Accept 'Which platform is it on?' when the train is clear from context; do not require the longest model question."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I'd like ticket to Kannur.",
+          "correction_en": "I'd like a ticket to Kannur, please.",
+          "explanation_ml": "Ticket ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ അതിന് മുമ്പ് a ചേർക്കണം: a ticket.",
+          "retry_prompt_ml": "ഒരു സാങ്കൽപ്പിക സ്ഥലത്തേക്കുള്ള ടിക്കറ്റ് ആവശ്യപ്പെടൂ."
+        },
+        {
+          "learner_pattern": "How much ticket to Kannur?",
+          "correction_en": "How much is a ticket to Kannur?",
+          "explanation_ml": "വില ചോദിക്കാൻ How much is ...? എന്ന ഘടന ഉപയോഗിക്കാം. ഇവിടെ is എന്ന ക്രിയയും a ticket എന്ന നാമഘടനയും വേണം.",
+          "retry_prompt_ml": "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന മറ്റൊരു സ്ഥലത്തേക്കുള്ള ടിക്കറ്റിന്റെ വില ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Which platform train leaves from?",
+          "correction_en": "Which platform does the train leave from?",
+          "explanation_ml": "Simple present-ൽ പ്രധാന ക്രിയയായ leave ഉള്ള ചോദ്യത്തിൽ does subject-ന് മുമ്പ് വരും; does വന്നതിനാൽ leave അടിസ്ഥാനരൂപത്തിൽ തന്നെ വേണം.",
+          "retry_prompt_ml": "ട്രെയിൻ ഏത് സമയത്താണ് പുറപ്പെടുന്നതെന്ന് What time does ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ ലക്ഷ്യസ്ഥാനത്തേക്കുള്ള ട്രെയിൻ ടിക്കറ്റ് വാങ്ങുക. നിരക്ക് ചോദിക്കുകയും പുറപ്പെടുന്ന പ്ലാറ്റ്ഫോം ഉറപ്പാക്കുകയും ചെയ്യുക.",
+        "context": "Choose a different destination from Kannur; use a one-way or return ticket if appropriate.",
+        "success_criteria": [
+          "Requests a ticket using a natural polite form.",
+          "Forms a complete fare question.",
+          "Asks a clear platform question with correct do-support where needed."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
