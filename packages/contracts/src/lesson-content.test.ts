@@ -8,7 +8,7 @@ describe("learner-safe lesson content",()=>{
    {type:"vocabulary",items:[{term:"hello",meaning:"നമസ്കാരം",example:"Hello, Anu.",example_translation:"ഹലോ, അനു."}]},
    {type:"examples",items:[{target:"My name is Anu.",support:"എന്റെ പേര് അനു എന്നാണ്.",alternatives:["I'm Anu."]}]},
    {type:"listening",id:"listen-greeting",title:"Listen to a greeting",instruction:"Listen once, then answer the questions.",audio_url:"https://cdn.example.com/greeting.mp3",transcript_policy:"hide_until_first_attempt"},
-   {type:"exercise",id:"greeting-choice",instruction:"Choose a greeting.",prompt:"You meet someone in the morning.",response_type:"single_choice",options:[{id:"a",label:"Good morning"},{id:"b",label:"Good night"}]}
+   {type:"exercise",id:"greeting-choice",instruction:"Choose a greeting.",prompt:"You meet someone in the morning.",response_type:"single_choice",listening_activity_id:"listen-greeting",options:[{id:"a",label:"Good morning"},{id:"b",label:"Good night"}]}
   ]};
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
   const vocabulary=projectLearnerLessonContent(content)?.blocks.find(block=>block.type==="vocabulary");
@@ -18,9 +18,11 @@ describe("learner-safe lesson content",()=>{
  });
  it("accepts HTTPS listening activities without exposing transcripts or answer keys",()=>{
   const activity={type:"listening",id:"listen-1",title:"At the station",instruction:"Listen and identify the platform.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt",transcript:"Platform number two",correct_option_id:"b"};
-  const projected=projectLearnerLessonContent({schema_version:1,blocks:[activity]});
+  const comprehension={type:"exercise",id:"platform-choice",instruction:"Choose the platform.",prompt:"Which platform was announced?",response_type:"single_choice",listening_activity_id:"listen-1",options:[{id:"a",label:"Platform one"},{id:"b",label:"Platform two"}]};
+  const projected=projectLearnerLessonContent({schema_version:1,blocks:[activity,comprehension]});
   expect(projected?.blocks[0]).toEqual({type:"listening",id:"listen-1",title:"At the station",instruction:"Listen and identify the platform.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt"});
-  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...activity,audio_url:"http://cdn.example.com/station.mp3"}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...activity,audio_url:"http://cdn.example.com/station.mp3"},comprehension]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[activity]}).success).toBe(false);
  });
  it("strips authoring metadata, answer keys and private feedback from learner projections",()=>{
   const content={
