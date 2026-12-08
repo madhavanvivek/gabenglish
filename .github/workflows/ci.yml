@@ -51,6 +51,8 @@ jobs:
         run: pnpm --filter @gabenglish/api curriculum:import:stage1-listening
       - name: Verify authenticated listening-review sync against PostgreSQL
         run: pnpm --filter @gabenglish/api curriculum:sync:stage1-listening-reviews
+      - name: Smoke-test recording readiness gate without changing the manifest
+        run: pnpm stage1:prepare-recordings
       - run: pnpm --filter @gabenglish/contracts typecheck
       - run: pnpm --filter @gabenglish/contracts test
   mobile:
