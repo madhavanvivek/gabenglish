@@ -569,4 +569,28 @@ describe("Gabroo teaching policy",()=>{
   expect(establishedGuidance).toContain("does not identify the learner’s exact mistake or justify a level change");
   expect(emergingGuidance).not.toContain("offer one sentence-order activity");
  });
+
+ it("keeps role-play learner-led with one short counterpart turn at a time",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage:1});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(policy.primaryGoal).toBe("rehearse_roleplay");
+  expect(guidance).toContain("do not write both sides of the dialogue");
+  expect(guidance).toContain("one short spoken turn at a time");
+  expect(guidance).toContain("wait for the learner to respond");
+  expect(guidance).toContain("hand the turn back immediately");
+ });
+ it("keeps Stage 1 role-play exchanges in simple English with Malayalam support",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage:1});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("natural Kerala Malayalam");
+  expect(guidance).toContain("short beginner-friendly English");
+  expect(guidance).toContain("give Malayalam clarification only when needed or requested");
+ });
+ it("limits role-play correction and requires a grounded end-of-scene debrief",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"ml_to_en",stage:1});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("correct at most one high-value issue");
+  expect(guidance).toContain("based on what the learner actually says");
+  expect(guidance).toContain("one success, at most one useful improvement");
+ });
 });
