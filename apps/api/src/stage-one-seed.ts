@@ -32,7 +32,7 @@ const seedItemSchema=z.object({
   vocabulary:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English term"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam meaning"),example:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English example"),example_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam example translation")})).min(3).max(12),
   teaching_points:z.array(z.object({prompt_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script text"),target_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English text"),accepted_alternatives:z.array(z.string().trim().min(1)),note_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script teaching note")})).min(2),
   guided_practice:z.array(seedExerciseSchema).min(1),
-  speaking_prompt:z.string().trim().min(1).refine(hasEnglish,"must contain an English speaking prompt"),
+  speaking_prompt:z.string().trim().min(1).refine(value=>hasEnglish(value)&&hasMalayalam(value),"must contain an English speaking prompt and Malayalam guidance"),
   speaking_sentence_frame:z.string().trim().min(1).refine(hasEnglish,"must contain an English speaking sentence frame"),
   speaking_completion_evidence:z.array(z.string().trim().min(1).max(120)).min(2).max(8).refine(values=>new Set(values).size===values.length,"speaking completion evidence tags must be unique"),
   quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
