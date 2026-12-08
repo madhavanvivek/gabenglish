@@ -842,3 +842,14 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Inspect push and pull-request CI for exact PR #187 head `bcd653916ace383bf4c763f30b754a9041ea28a9`; fix any concrete failure. Then reconcile PR #188 with the latest #187 base and verify its assignment-management UI against the now-tested PostgreSQL assignment lifecycle.
+
+### Automation continuation — 2026-12-08: PostgreSQL coverage for superadmin assignment lifecycle
+- PR #188 latest head is `9eed2c0475cea54be343248fcfd68d786b2edd46`; base remains the earlier #187 branch commit `720326c9ba0b878b0c0434aca57ed9163a674b03`. PR is open/draft/unmerged and mergeability remains false; do not merge or retarget to main while the dependent #187 work is unmerged.
+- PR #188 commit `ce36ca47d463d80b632f4ed713bc3f3f72c1da84` completed both API and mobile CI jobs successfully, including PostgreSQL-enabled API tests, mobile tests, and Android bundle export.
+- Added a real PostgreSQL integration path in `apps/api/src/learning.postgres.integration.test.ts` that authenticates a superadmin and exercises assignment directory search, create, duplicate create (same ID and one active row), listing, revocation, persisted revoker identity, audit records, and repeated-revoke 404.
+- Adjusted the assignment create route so an idempotent duplicate request does not emit a second misleading `educator.learner.assigned` audit event. The assignment remains unchanged and returns the existing row.
+- Latest commit: `9eed2c0475cea54be343248fcfd68d786b2edd46`. Workflow `47993528032` was still running at last inspection; API container initialization and mobile dependency installation were in progress. Do not claim this test passed until the exact-head workflow completes successfully.
+- PR #187 remains open/draft/unmerged at `f7c547fc375dbf55d97be1084ab5526db7bb09f6`, with CI green and mergeable=true. No merge was made.
+
+### Single next implementation step
+- Verify workflow `47993528032` on exact head `9eed2c0475cea54be343248fcfd68d786b2edd46`; fix any PostgreSQL fixture/schema/audit failures. Then reconcile #188 with #187's current head without merging either PR, and continue Android device acceptance planning.
