@@ -63,6 +63,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_prompt))).toBe(true);
+  expect(seed.items.every(item=>/[\u0D00-\u0D7F]/u.test(item.body.speaking_prompt))).toBe(true);
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_sentence_frame))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_completion_evidence.length>=2)).toBe(true);
   expect(seed.items.every(item=>new Set(item.body.speaking_completion_evidence).size===item.body.speaking_completion_evidence.length)).toBe(true);
