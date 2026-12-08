@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-06",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 16–18. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review travel expressions and local usage, work/study distinctions, and phone register for beginner accessibility and natural Kerala Malayalam. Keep this supplement outside learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "independent_practice": {
+        "task_type": "commute_and_journey_information_exchange",
+        "prompt_ml": "നിങ്ങൾ സാധാരണ ജോലിക്കോ ക്ലാസിലേക്കോ എങ്ങനെ യാത്ര ചെയ്യുന്നു എന്ന് പറയുക. ഒരു യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്ന് ചോദിക്കുക. ബസ് സ്റ്റോപ്പിലേക്കോ റെയിൽവേ സ്റ്റേഷനിലേക്കോ പോകാനുള്ള വഴി അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, describe your usual transport, ask how long a journey takes, and ask where to find a stop or station.",
+        "constraints": [
+          "Use by + transport for a general mode of travel where suitable.",
+          "Use How long does it take...? for a general journey-time question; use will it take for a future journey.",
+          "Use a natural location question for the stop or station."
+        ],
+        "expected_evidence": [
+          "states_a_mode_of_transport",
+          "asks_about_journey_duration",
+          "asks_for_a_transport_location"
+        ],
+        "feedback_policy": "Accept 'I take the bus' and 'I go by bus' as natural alternatives with slightly different structures. Accept 'How long will it take?' for a specific upcoming trip; explain context rather than overcorrecting."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I go to office with bus.",
+          "correction_en": "I go to the office by bus. / I take the bus to work.",
+          "explanation_ml": "യാത്രാമാർഗം പറയാൻ by bus ഉപയോഗിക്കാം. Take the bus എന്നതും സ്വാഭാവികമാണ്. Office എന്നതിന് മുമ്പ് ഈ സന്ദർഭത്തിൽ the ചേർക്കാം; work എന്നും പറയാം.",
+          "retry_prompt_ml": "നിങ്ങൾ കടയിലേക്കോ ക്ലാസിലേക്കോ പോകുന്ന യാത്രാമാർഗം by ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "How many time does it take?",
+          "correction_en": "How much time does it take? / How long does it take?",
+          "explanation_ml": "സമയം എത്രയെന്ന് ചോദിക്കാൻ How long does it take? ആണ് ഏറ്റവും സ്വാഭാവികം. Time എന്ന നാമം ഉപയോഗിച്ചാൽ How much time എന്നാണ് പറയേണ്ടത്; many time അല്ല.",
+          "retry_prompt_ml": "വീട്ടിൽ നിന്ന് സ്റ്റേഷനിലെത്താൻ എത്ര സമയം എടുക്കുമെന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Where bus stop is?",
+          "correction_en": "Where is the bus stop?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ Where കഴിഞ്ഞ് is വരുകയും തുടർന്ന് subject വരികയും ചെയ്യും: Where is the bus stop? എന്ന ക്രമം ശ്രദ്ധിക്കുക.",
+          "retry_prompt_ml": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണെന്ന് Where is ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ യാത്രയെക്കുറിച്ച് പറയുക. നിങ്ങൾ എങ്ങനെ യാത്ര ചെയ്യുന്നു, എത്ര സമയം എടുക്കും, അടുത്തുള്ള സ്റ്റോപ്പ് എവിടെയാണ് എന്നിവ വ്യക്തമാക്കുക.",
+        "context": "A trip to a clinic or library using different transport and destination details.",
+        "success_criteria": [
+          "Uses a natural transport expression.",
+          "Chooses a suitable journey-duration question for the context.",
+          "Forms a clear location question with correct word order."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.work-and-study",
+      "independent_practice": {
+        "task_type": "role_study_and_responsibility_description",
+        "prompt_ml": "നിങ്ങൾ ജോലി ചെയ്യുന്നുണ്ടെങ്കിൽ നിങ്ങളുടെ ജോലി അല്ലെങ്കിൽ പദവി പറയുക. പഠിക്കുകയാണെങ്കിൽ പഠിക്കുന്ന വിഷയം പറയുക. തുടർന്ന് പതിവായി ചെയ്യുന്ന ഒരു ഉത്തരവാദിത്തമോ പ്രവർത്തനമോ വിശദീകരിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, describe your job or studies and add one regular responsibility. You may use an imagined role if you prefer.",
+        "constraints": [
+          "Use work as + role for a job title, work at/in + place for a workplace, or study + subject for a course.",
+          "Use a simple-present verb for a regular responsibility.",
+          "Do not assume every learner is employed or enrolled in formal education."
+        ],
+        "expected_evidence": [
+          "describes_a_role_or_study_subject",
+          "uses_work_as_or_work_at_or_study_appropriately",
+          "describes_a_regular_responsibility"
+        ],
+        "feedback_policy": "Accept 'I work in a shop' and 'I work at a shop' where natural. Accept 'I am studying...' when referring to a current course or period. Learners may describe home responsibilities, training or an invented example."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am working as teacher.",
+          "correction_en": "I work as a teacher. / I am working as a teacher.",
+          "explanation_ml": "പൊതുവായ ജോലി അല്ലെങ്കിൽ തൊഴിൽ പറയാൻ I work as a teacher ഉപയോഗിക്കാം. ഇപ്പോഴത്തെ താൽക്കാലിക ജോലിയെ ഊന്നുമ്പോൾ I am working as a teacher എന്നും പറയാം. Teacher എന്ന ഏകവചന എണ്ണാവുന്ന നാമത്തിന് മുമ്പ് a വേണം.",
+          "retry_prompt_ml": "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഒരു ജോലിയോ സാങ്കൽപ്പിക പദവിയോ work as ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I study in computer science.",
+          "correction_en": "I study computer science. / I am studying computer science.",
+          "explanation_ml": "പഠിക്കുന്ന വിഷയം നേരിട്ട് പറയുമ്പോൾ study + subject ഉപയോഗിക്കാം. ഒരു സ്ഥാപനത്തിൽ പഠിക്കുന്നു എന്നാണെങ്കിൽ I study at ... എന്ന് പറയാം.",
+          "retry_prompt_ml": "നിങ്ങൾ പഠിക്കുന്ന ഒരു ഭാഷയോ വിഷയമോ I study ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "She help customers every day.",
+          "correction_en": "She helps customers every day.",
+          "explanation_ml": "He, she, it പോലുള്ള ഏകവചന subject-നൊപ്പം simple present affirmative വാക്യത്തിൽ ക്രിയയ്ക്ക് സാധാരണയായി -s അല്ലെങ്കിൽ -es ചേർക്കണം. അതിനാൽ helps ആണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു സഹപ്രവർത്തകൻ അല്ലെങ്കിൽ വിദ്യാർത്ഥി പതിവായി ചെയ്യുന്ന പ്രവൃത്തി he/she + verb-s ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ വ്യക്തിയുടെ ജോലി അല്ലെങ്കിൽ പഠനം പരിചയപ്പെടുത്തുക. ആ വ്യക്തി പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ കൂടി പറയുക.",
+        "context": "A short introduction at a training centre; choose a different role and responsibilities from the examples.",
+        "success_criteria": [
+          "Uses a natural role, workplace or study-subject phrase.",
+          "Uses an appropriate simple-present form for a routine responsibility.",
+          "Uses third-person -s when describing another person's routine."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.phone-and-messages",
+      "independent_practice": {
+        "task_type": "phone_call_and_message_roleplay",
+        "prompt_ml": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിക്കുക. മറുവശത്തുള്ളയാൾ തിരക്കിലാണെങ്കിൽ ഒരു സന്ദേശം നൽകാമോ എന്ന് ചോദിക്കുക. പിന്നീട് തിരിച്ചു വിളിക്കാമെന്ന് പറയുക അല്ലെങ്കിൽ ഒരു നിമിഷം കാത്തിരിക്കണമെന്ന് അഭ്യർത്ഥിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, open a short phone call, ask to leave a message, and say what will happen next.",
+        "constraints": [
+          "Use a natural phone greeting and identify yourself when appropriate.",
+          "Use Can I or May I to ask permission to leave a message.",
+          "Use will + base verb for a callback promise.",
+          "Keep the request suitable for a phone conversation."
+        ],
+        "expected_evidence": [
+          "opens_a_phone_conversation",
+          "asks_to_leave_a_message",
+          "communicates_a_callback_or_wait_request"
+        ],
+        "feedback_policy": "Accept 'This is ... speaking' and 'It's ...' where contextually natural. Accept 'May I leave a message?' as a more formal alternative to 'Can I leave a message?'."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am Arun speaking.",
+          "correction_en": "This is Arun speaking. / Arun speaking.",
+          "explanation_ml": "ഫോണിൽ സ്വയം പരിചയപ്പെടുത്താൻ This is Arun speaking അല്ലെങ്കിൽ ചുരുക്കി Arun speaking എന്ന് പറയാം. I am Arun speaking എന്നത് ഈ സാഹചര്യത്തിൽ സ്വാഭാവികമല്ല.",
+          "retry_prompt_ml": "ഫോണിൽ നിങ്ങളുടെ പേര് അല്ലെങ്കിൽ സാങ്കൽപ്പിക പേര് ഉപയോഗിച്ച് പരിചയപ്പെടുത്തൂ."
+        },
+        {
+          "learner_pattern": "I will call back you.",
+          "correction_en": "I will call you back.",
+          "explanation_ml": "Call back എന്ന phrasal verb-ന്റെ object you പോലുള്ള pronoun ആണെങ്കിൽ സാധാരണയായി call-നും back-നും ഇടയിൽ വരും: call you back.",
+          "retry_prompt_ml": "ഒരു സുഹൃത്തിനെ പിന്നീട് തിരിച്ചു വിളിക്കുമെന്ന് I will call ... back ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Can I leave message?",
+          "correction_en": "Can I leave a message?",
+          "explanation_ml": "Message എന്നത് ഇവിടെ ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ a ചേർക്കണം: leave a message.",
+          "retry_prompt_ml": "ഒരു സഹപ്രവർത്തകനായി ഒരു സന്ദേശം നൽകാമോ എന്ന് Can I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ ഫോൺ സംഭാഷണത്തിൽ സ്വയം പരിചയപ്പെടുത്തുക, സന്ദേശം നൽകാൻ അനുമതി ചോദിക്കുക, തിരിച്ചു വിളിക്കാമെന്ന് പറയുക.",
+        "context": "Calling a training centre or a service desk; use a different reason for the call.",
+        "success_criteria": [
+          "Uses an understandable phone introduction.",
+          "Asks to leave a message with a suitable article and polite form.",
+          "Uses will + base verb and places the pronoun naturally in call ... back."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 16–18. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
