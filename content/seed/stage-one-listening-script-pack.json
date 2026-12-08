@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-listening-pack-001",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "draft",
   "items": [],
   "review_required": [
@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Fifteen authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Twenty authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -1517,6 +1517,536 @@
         "Read one hundred and twenty as a complete natural number phrase, then clearly in slow-clear playback.",
         "Keep one way distinct from return.",
         "Platform three must match both the spoken dialogue and the answer key."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.introductions",
+      "lesson_id": "ml-en.stage1.introductions",
+      "title": "Meeting someone for the first time",
+      "purpose": "Identify a person's name, hometown and occupation in a short introduction.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers meeting at a community class. Warm and relaxed, with clear names and no exaggerated accent.",
+      "turns": [
+        {
+          "speaker": "Anu",
+          "text": "Hello. My name is Anu. What's your name?"
+        },
+        {
+          "speaker": "Rahul",
+          "text": "I'm Rahul. Nice to meet you."
+        },
+        {
+          "speaker": "Anu",
+          "text": "Nice to meet you too. Where are you from?"
+        },
+        {
+          "speaker": "Rahul",
+          "text": "I'm from Kannur, but I live in Kozhikode now."
+        },
+        {
+          "speaker": "Anu",
+          "text": "What do you do?"
+        },
+        {
+          "speaker": "Rahul",
+          "text": "I'm a graphic designer."
+        }
+      ],
+      "checks": [
+        {
+          "id": "name",
+          "prompt_ml": "പുരുഷന്റെ പേര് എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Anu"
+            },
+            {
+              "id": "b",
+              "label": "Rahul"
+            },
+            {
+              "id": "c",
+              "label": "Ravi"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_speaker_name"
+        },
+        {
+          "id": "hometown",
+          "prompt_ml": "റാഹുൽ എവിടെ നിന്നാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Kannur"
+            },
+            {
+              "id": "b",
+              "label": "Kozhikode"
+            },
+            {
+              "id": "c",
+              "label": "Kochi"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_hometown"
+        },
+        {
+          "id": "job",
+          "prompt_ml": "റാഹുലിന്റെ ജോലി എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Teacher"
+            },
+            {
+              "id": "b",
+              "label": "Designer"
+            },
+            {
+              "id": "c",
+              "label": "Doctor"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_persons_occupation"
+        }
+      ],
+      "production_notes": [
+        "Keep Anu and Rahul distinct and consistent throughout.",
+        "Make Kannur and Kozhikode clearly distinguishable.",
+        "Read graphic designer as a natural two-word job title."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.daily-routine",
+      "lesson_id": "ml-en.stage1.daily-routine",
+      "title": "Talking about a morning routine",
+      "purpose": "Understand a sequence of everyday activities and their approximate times.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adults discussing a familiar morning routine. Conversational, steady pace and clear time phrases.",
+      "turns": [
+        {
+          "speaker": "Maya",
+          "text": "I usually wake up at six thirty."
+        },
+        {
+          "speaker": "Friend",
+          "text": "What do you do first?"
+        },
+        {
+          "speaker": "Maya",
+          "text": "I brush my teeth and make tea."
+        },
+        {
+          "speaker": "Friend",
+          "text": "Do you have breakfast at home?"
+        },
+        {
+          "speaker": "Maya",
+          "text": "Yes. I have breakfast at seven fifteen."
+        },
+        {
+          "speaker": "Friend",
+          "text": "When do you leave for work?"
+        },
+        {
+          "speaker": "Maya",
+          "text": "I leave at eight."
+        }
+      ],
+      "checks": [
+        {
+          "id": "wake",
+          "prompt_ml": "മായ സാധാരണ എപ്പോഴാണ് എഴുന്നേൽക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Six fifteen"
+            },
+            {
+              "id": "b",
+              "label": "Six thirty"
+            },
+            {
+              "id": "c",
+              "label": "Seven"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_routine_time"
+        },
+        {
+          "id": "first",
+          "prompt_ml": "മായ ആദ്യം എന്താണ് ചെയ്യുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Makes lunch"
+            },
+            {
+              "id": "b",
+              "label": "Reads a book"
+            },
+            {
+              "id": "c",
+              "label": "Brushes her teeth and makes tea"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "follows_a_routine_sequence"
+        },
+        {
+          "id": "leave",
+          "prompt_ml": "മായ എപ്പോഴാണ് ജോലിക്ക് പോകുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At seven"
+            },
+            {
+              "id": "b",
+              "label": "At seven fifteen"
+            },
+            {
+              "id": "c",
+              "label": "At eight"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_departure_time"
+        }
+      ],
+      "production_notes": [
+        "Keep six thirty, seven fifteen and eight clearly distinct.",
+        "Do not add unnecessary routine steps that could confuse the sequence.",
+        "Use natural contractions only where they do not reduce beginner intelligibility."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.needs-wants",
+      "lesson_id": "ml-en.stage1.needs-and-wants",
+      "title": "Asking for help at a shop",
+      "purpose": "Distinguish a stated need from a preference and identify a requested item.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers in a small shop. Helpful tone, clear item vocabulary and natural polite requests.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Excuse me. I need a bottle of water."
+        },
+        {
+          "speaker": "Shopkeeper",
+          "text": "Certainly. Would you like a small bottle or a large one?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "A small one, please."
+        },
+        {
+          "speaker": "Shopkeeper",
+          "text": "Anything else?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "I'd like a packet of biscuits too."
+        },
+        {
+          "speaker": "Shopkeeper",
+          "text": "Of course. Here you are."
+        }
+      ],
+      "checks": [
+        {
+          "id": "need",
+          "prompt_ml": "ഉപഭോക്താവിന് ആദ്യം എന്താണ് വേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A bottle of water"
+            },
+            {
+              "id": "b",
+              "label": "A packet of biscuits"
+            },
+            {
+              "id": "c",
+              "label": "A cup of tea"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_stated_need"
+        },
+        {
+          "id": "size",
+          "prompt_ml": "ഉപഭോക്താവ് ഏത് വലിപ്പത്തിലുള്ള കുപ്പിയാണ് തിരഞ്ഞെടുക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Large"
+            },
+            {
+              "id": "b",
+              "label": "Small"
+            },
+            {
+              "id": "c",
+              "label": "Medium"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_size_preference"
+        },
+        {
+          "id": "extra",
+          "prompt_ml": "ഉപഭോക്താവ് മറ്റെന്താണ് വാങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A sandwich"
+            },
+            {
+              "id": "b",
+              "label": "A packet of biscuits"
+            },
+            {
+              "id": "c",
+              "label": "A bottle of juice"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_an_additional_request"
+        }
+      ],
+      "production_notes": [
+        "Keep need and I'd like audible as different request forms.",
+        "Make small distinct from large.",
+        "Avoid adding background shop noise in the first recording."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.simple-questions",
+      "lesson_id": "ml-en.stage1.simple-questions",
+      "title": "Asking about a class",
+      "purpose": "Understand simple questions about a class time, location and required materials.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult learners speaking before a class. Clear, friendly and everyday English.",
+      "turns": [
+        {
+          "speaker": "Learner A",
+          "text": "What time does the English class start?"
+        },
+        {
+          "speaker": "Learner B",
+          "text": "It starts at ten o'clock."
+        },
+        {
+          "speaker": "Learner A",
+          "text": "Where is the class?"
+        },
+        {
+          "speaker": "Learner B",
+          "text": "It's in room twelve."
+        },
+        {
+          "speaker": "Learner A",
+          "text": "Do we need a notebook?"
+        },
+        {
+          "speaker": "Learner B",
+          "text": "Yes. Please bring a notebook and a pen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "time",
+          "prompt_ml": "ഇംഗ്ലീഷ് ക്ലാസ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Nine o'clock"
+            },
+            {
+              "id": "b",
+              "label": "Ten o'clock"
+            },
+            {
+              "id": "c",
+              "label": "Eleven o'clock"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_class_time"
+        },
+        {
+          "id": "room",
+          "prompt_ml": "ക്ലാസ് ഏത് മുറിയിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Room ten"
+            },
+            {
+              "id": "b",
+              "label": "Room eleven"
+            },
+            {
+              "id": "c",
+              "label": "Room twelve"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_room_number"
+        },
+        {
+          "id": "materials",
+          "prompt_ml": "എന്തെല്ലാം കൊണ്ടുവരണം?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A notebook and a pen"
+            },
+            {
+              "id": "b",
+              "label": "A phone and a bag"
+            },
+            {
+              "id": "c",
+              "label": "A book only"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_required_class_materials"
+        }
+      ],
+      "production_notes": [
+        "Keep ten and twelve clearly distinct.",
+        "Read room twelve as a room number, not a time.",
+        "Make the two required items explicit in the final turn."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.polite-requests",
+      "lesson_id": "ml-en.stage1.polite-requests",
+      "title": "Making a polite request in class",
+      "purpose": "Understand a polite request, the item requested and the response.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult learners in a classroom. Natural polite interaction; avoid exaggerated formal delivery.",
+      "turns": [
+        {
+          "speaker": "Student A",
+          "text": "Excuse me. Could you lend me a pen, please?"
+        },
+        {
+          "speaker": "Student B",
+          "text": "Of course. Here you are."
+        },
+        {
+          "speaker": "Student A",
+          "text": "Thank you. Could I borrow your notebook too?"
+        },
+        {
+          "speaker": "Student B",
+          "text": "I'm sorry. I need it for this exercise."
+        },
+        {
+          "speaker": "Student A",
+          "text": "No problem. Thanks anyway."
+        }
+      ],
+      "checks": [
+        {
+          "id": "first-request",
+          "prompt_ml": "ആദ്യമായി എന്താണ് കടം ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A notebook"
+            },
+            {
+              "id": "b",
+              "label": "A pen"
+            },
+            {
+              "id": "c",
+              "label": "A ruler"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_polite_request"
+        },
+        {
+          "id": "second-request",
+          "prompt_ml": "പിന്നീട് എന്താണ് കടം ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A notebook"
+            },
+            {
+              "id": "b",
+              "label": "A phone"
+            },
+            {
+              "id": "c",
+              "label": "A pencil"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "follows_a_second_request"
+        },
+        {
+          "id": "response",
+          "prompt_ml": "നോട്ട്ബുക്ക് നൽകാൻ കഴിയാത്തതിന്റെ കാരണം എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "It is broken"
+            },
+            {
+              "id": "b",
+              "label": "It belongs to the teacher"
+            },
+            {
+              "id": "c",
+              "label": "The student needs it for an exercise"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "understands_a_polite_refusal_reason"
+        }
+      ],
+      "production_notes": [
+        "Keep Could you lend me and Could I borrow distinct but natural.",
+        "The refusal should sound friendly, not angry.",
+        "Preserve the reason: the notebook is needed for the exercise."
       ]
     }
   ]
