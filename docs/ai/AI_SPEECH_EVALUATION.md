@@ -70,7 +70,7 @@ The following are published self-serve/list prices and must be rechecked before 
 | Sarvam Bulbul v3 | Malayalam is included in the v3 11-language set | ₹3 / 1,000 characters (Pay as you go) | First Sarvam candidate for Malayalam; validate exact voice behaviour |
 | Sarvam Bulbul v4 Flash | Malayalam is supported by language_code ml-IN using any v4 persona, but the dedicated persona catalogue does not contain Malayalam-specific personas | ₹2 / 1,000 characters (Pay as you go) | Can be tested for Malayalam using a non-Malayalam-specific persona; verify whether one persona remains natural across Malayalam and English |
 | Google Chirp 3 HD | ml-IN male voices are listed | US$30 / 1M characters after free tier | Candidate for Malayalam voice; test code-switching and a consistent English character |
-| Google WaveNet | ml-IN male voices are listed | US$16 / 1M characters after free tier | Lower-cost comparison; compare naturalness and latency |
+| Google WaveNet | ml-IN male voices are listed | US$4 / 1M characters after free tier | Lower-cost comparison; compare naturalness and latency |
 | ElevenLabs v4 | Provider advertises 90+ languages, including Malayalam in its current language information | US$0.08 / 1,000 characters | Candidate; confirm model-specific Malayalam output and voice rights in a real test |
 | ElevenLabs v4 Turbo | Provider advertises 90+ languages | US$0.04 / 1,000 characters | Low-latency candidate; confirm Malayalam pronunciation and quality |
 
@@ -99,7 +99,7 @@ Indicative TTS-only spend from those assumptions:
 | Sarvam Bulbul v3 | ₹97.20 | ₹77.76 | ₹51.84 |
 | Sarvam Bulbul v4 Flash (Malayalam supported; persona not Malayalam-specific) | ₹64.80 | ₹51.84 | ₹34.56 |
 | Google Chirp 3 HD | US$0.972 | US$0.778 | US$0.518 |
-| Google WaveNet | US$0.518 | US$0.415 | US$0.276 |
+| Google WaveNet | US$0.130 | US$0.104 | US$0.069 |
 | ElevenLabs v4 | US$2.592 | US$2.074 | US$1.382 |
 | ElevenLabs v4 Turbo | US$1.296 | US$1.037 | US$0.691 |
 
