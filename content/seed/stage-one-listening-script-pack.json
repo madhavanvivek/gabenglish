@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-listening-pack-001",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "status": "draft",
   "items": [],
   "review_required": [
@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Twenty authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Twenty-five authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -2047,6 +2047,536 @@
         "Keep Could you lend me and Could I borrow distinct but natural.",
         "The refusal should sound friendly, not angry.",
         "Preserve the reason: the notebook is needed for the exercise."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.food-drinks",
+      "lesson_id": "ml-en.stage1.food-and-drinks",
+      "title": "Choosing breakfast",
+      "purpose": "Understand a simple food order, a preference and a drink choice.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a small breakfast cafe. Friendly, clear and natural; avoid rushing food names.",
+      "turns": [
+        {
+          "speaker": "Server",
+          "text": "Good morning. What would you like for breakfast?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "I'd like two idlis, please."
+        },
+        {
+          "speaker": "Server",
+          "text": "Would you like sambar with them?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Yes, please. And a cup of tea."
+        },
+        {
+          "speaker": "Server",
+          "text": "Certainly. Anything else?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "No, thank you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "food",
+          "prompt_ml": "ഉപഭോക്താവ് പ്രഭാതഭക്ഷണത്തിന് എന്താണ് ഓർഡർ ചെയ്യുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Two idlis"
+            },
+            {
+              "id": "b",
+              "label": "Two dosas"
+            },
+            {
+              "id": "c",
+              "label": "A sandwich"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_food_choice"
+        },
+        {
+          "id": "side",
+          "prompt_ml": "ഇഡ്ലിക്കൊപ്പം എന്താണ് വേണമെന്ന് ഉപഭോക്താവ് പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Chutney only"
+            },
+            {
+              "id": "b",
+              "label": "Sambar"
+            },
+            {
+              "id": "c",
+              "label": "Curry"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_food_preference"
+        },
+        {
+          "id": "drink",
+          "prompt_ml": "ഉപഭോക്താവ് കുടിക്കാൻ എന്താണ് ആവശ്യപ്പെടുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Coffee"
+            },
+            {
+              "id": "b",
+              "label": "Juice"
+            },
+            {
+              "id": "c",
+              "label": "Tea"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_drink_order"
+        }
+      ],
+      "production_notes": [
+        "Pronounce idlis and sambar clearly for beginner listeners.",
+        "Keep two idlis and a cup of tea distinct.",
+        "No background cafe sounds in the first clean recording."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.family-people",
+      "lesson_id": "ml-en.stage1.family-and-people",
+      "title": "Talking about family",
+      "purpose": "Identify family relationships and simple personal details.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adults chatting informally. Warm, respectful and neutral; no assumptions about family structure beyond what is stated.",
+      "turns": [
+        {
+          "speaker": "Friend A",
+          "text": "Is this your family photo?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "Yes. This is my sister, and that's my father."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Does your sister live with you?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "No. She lives in Kochi."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "What does your father do?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "He is a teacher."
+        }
+      ],
+      "checks": [
+        {
+          "id": "sister",
+          "prompt_ml": "ഫോട്ടോയിൽ ആരെയാണ് സുഹൃത്ത് ആദ്യം പരിചയപ്പെടുത്തുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "His mother"
+            },
+            {
+              "id": "b",
+              "label": "His sister"
+            },
+            {
+              "id": "c",
+              "label": "His aunt"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_family_relationship"
+        },
+        {
+          "id": "city",
+          "prompt_ml": "സഹോദരി എവിടെയാണ് താമസിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Kochi"
+            },
+            {
+              "id": "b",
+              "label": "Kannur"
+            },
+            {
+              "id": "c",
+              "label": "Kozhikode"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_family_members_location"
+        },
+        {
+          "id": "job",
+          "prompt_ml": "അച്ഛന്റെ ജോലി എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A doctor"
+            },
+            {
+              "id": "b",
+              "label": "A driver"
+            },
+            {
+              "id": "c",
+              "label": "A teacher"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_family_members_occupation"
+        }
+      ],
+      "production_notes": [
+        "Keep sister and father clearly differentiated.",
+        "Do not add unstated family relationships or names.",
+        "Speak Kochi distinctly from other Kerala place names."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.yesterday-past",
+      "lesson_id": "ml-en.stage1.yesterday-and-past",
+      "title": "Talking about yesterday",
+      "purpose": "Understand a short sequence of past activities and when they happened.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two friends talking about the previous day. Natural simple past forms, clearly articulated verbs.",
+      "turns": [
+        {
+          "speaker": "Friend A",
+          "text": "What did you do yesterday?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "I visited my cousin in the afternoon."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Did you travel by bus?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "No. I went by train."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "What did you do in the evening?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "We had dinner together and watched a film."
+        }
+      ],
+      "checks": [
+        {
+          "id": "visit",
+          "prompt_ml": "ഇന്നലെ സുഹൃത്ത് ആരെയാണ് സന്ദർശിച്ചത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A colleague"
+            },
+            {
+              "id": "b",
+              "label": "A cousin"
+            },
+            {
+              "id": "c",
+              "label": "A teacher"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_past_visit"
+        },
+        {
+          "id": "transport",
+          "prompt_ml": "സുഹൃത്ത് എങ്ങനെയാണ് യാത്ര ചെയ്തത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "By bus"
+            },
+            {
+              "id": "b",
+              "label": "By car"
+            },
+            {
+              "id": "c",
+              "label": "By train"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_past_transport"
+        },
+        {
+          "id": "evening",
+          "prompt_ml": "വൈകുന്നേരം അവർ എന്താണ് ചെയ്തത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Had dinner and watched a film"
+            },
+            {
+              "id": "b",
+              "label": "Went shopping"
+            },
+            {
+              "id": "c",
+              "label": "Played football"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "follows_a_past_event_sequence"
+        }
+      ],
+      "production_notes": [
+        "Keep visited, went, had and watched in clear past-tense forms.",
+        "Make afternoon and evening clearly distinguishable.",
+        "Do not introduce extra events not present in the dialogue."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.describing-people-things",
+      "lesson_id": "ml-en.stage1.describing-people-and-things",
+      "title": "Describing a new bag",
+      "purpose": "Understand simple descriptions of colour, size and a distinctive feature.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adults discussing an item in a shop. Clear descriptive words and natural turn-taking.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "I'm looking for my bag. Have you seen it?"
+        },
+        {
+          "speaker": "Assistant",
+          "text": "Can you describe it?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "It's a medium-sized brown bag."
+        },
+        {
+          "speaker": "Assistant",
+          "text": "Does it have a long strap?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Yes. It has a long black strap and two pockets."
+        },
+        {
+          "speaker": "Assistant",
+          "text": "I think I saw one near the front desk."
+        }
+      ],
+      "checks": [
+        {
+          "id": "colour",
+          "prompt_ml": "ബാഗിന്റെ പ്രധാന നിറം എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Black"
+            },
+            {
+              "id": "b",
+              "label": "Brown"
+            },
+            {
+              "id": "c",
+              "label": "Blue"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_colour_description"
+        },
+        {
+          "id": "size",
+          "prompt_ml": "ബാഗിന്റെ വലിപ്പം എങ്ങനെയാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Small"
+            },
+            {
+              "id": "b",
+              "label": "Large"
+            },
+            {
+              "id": "c",
+              "label": "Medium"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_size_description"
+        },
+        {
+          "id": "feature",
+          "prompt_ml": "ബാഗിന് എന്ത് പ്രത്യേകതയുണ്ട്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A long black strap and two pockets"
+            },
+            {
+              "id": "b",
+              "label": "A short red strap"
+            },
+            {
+              "id": "c",
+              "label": "Three outside pockets"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "recognises_distinctive_item_features"
+        }
+      ],
+      "production_notes": [
+        "Keep brown and black clearly distinct.",
+        "Speak medium-sized as one connected descriptive phrase.",
+        "Preserve the number of pockets as two."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.places-weather",
+      "lesson_id": "ml-en.stage1.places-and-weather",
+      "title": "Describing the weather",
+      "purpose": "Understand a place description and a simple weather update.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two friends discussing a trip. Calm everyday speech, with clear place and weather words.",
+      "turns": [
+        {
+          "speaker": "Friend A",
+          "text": "How is the weather in Wayanad today?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "It's cloudy and a little cool."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Is it raining?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "No, it isn't raining now."
+        },
+        {
+          "speaker": "Friend A",
+          "text": "Would you like to go for a walk?"
+        },
+        {
+          "speaker": "Friend B",
+          "text": "Yes. The weather is good for a short walk."
+        }
+      ],
+      "checks": [
+        {
+          "id": "place",
+          "prompt_ml": "ഏത് സ്ഥലത്തെ കാലാവസ്ഥയെക്കുറിച്ചാണ് അവർ സംസാരിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Wayanad"
+            },
+            {
+              "id": "b",
+              "label": "Kochi"
+            },
+            {
+              "id": "c",
+              "label": "Kannur"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_place_in_context"
+        },
+        {
+          "id": "weather",
+          "prompt_ml": "വയനാട്ടിലെ കാലാവസ്ഥ എങ്ങനെയാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Hot and sunny"
+            },
+            {
+              "id": "b",
+              "label": "Cloudy and a little cool"
+            },
+            {
+              "id": "c",
+              "label": "Very windy"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "understands_a_weather_description"
+        },
+        {
+          "id": "rain",
+          "prompt_ml": "ഇപ്പോൾ മഴ പെയ്യുന്നുണ്ടോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Yes, heavily"
+            },
+            {
+              "id": "b",
+              "label": "Yes, lightly"
+            },
+            {
+              "id": "c",
+              "label": "No"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_current_weather_condition"
+        }
+      ],
+      "production_notes": [
+        "Keep cloudy and cool clearly distinguishable.",
+        "The speaker says it is not raining now; do not imply the whole day is dry.",
+        "Keep Wayanad easy to recognise in both playback profiles."
       ]
     }
   ]
