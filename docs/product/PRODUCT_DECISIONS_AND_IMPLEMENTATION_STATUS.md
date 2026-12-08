@@ -645,7 +645,7 @@ Next implementation sequence:
 - Whitespace-delimited word count is an analytics estimate, not a Sarvam, Google, ElevenLabs or other provider billing unit. Provider billing must use the selected provider's documented usage receipts/units; character and byte counts are supporting comparison metrics only.
 - Added unit tests for Malayalam/English mixed text, emoji and Unicode counting, whitespace handling, per-speaker aggregation and missing duration.
 - This is a provider-neutral measurement primitive only. It is not yet wired into live STT/TTS requests, persistent usage ledgers, subscription quotas or billing. No speech provider was selected and no credentials or paid services were used.
-- Latest code commit: `c33d648b1af12f0f260b6715af964d197ef87657` on `feature/gabroo-approved-lesson-focus-data`. A CI run has not yet appeared for this commit; do not treat the new helper as CI-verified until GitHub Actions completes.
+- Initial code commit: `3c955272993513b2bb22046aeed190debf585a14` on `feature/gabroo-approved-lesson-focus-data`; its push and pull-request CI runs passed (see section 25).
 
 
 ## 25. Speech usage foundation CI verification (2026-12-08)
@@ -653,3 +653,12 @@ Next implementation sequence:
 - GitHub Actions completed successfully for speech-usage foundation commit `3c955272993513b2bb22046aeed190debf585a14`: push run #6251 (ID `48038905055`) and pull-request run #6252 (ID `48038914170`) both concluded `success`.
 - The speech-usage helper and its tests are therefore covered by the repository CI workflow on this commit. This verifies automated checks only; it does not establish provider-specific billing accuracy, live speech integration, privacy/security review, or production readiness.
 - PR #215 remains open and draft. No merge, production deployment, provider credentials, or paid speech calls were made.
+
+
+## 26. Incremental speech usage counting for long sessions (2026-12-08)
+
+- Added `SpeechUsageAccumulator` so streaming speech systems can submit transcript fragments as they arrive instead of retaining an entire hour-long conversation in a segment array.
+- The accumulator retains only numeric metrics, per-speaker word-boundary state and at most one pending UTF-16 high surrogate needed when an emoji pair is split across transport chunks. It does not retain transcript text.
+- Counts words correctly across chunk boundaries, counts Unicode code points and UTF-8 bytes consistently with one-shot measurement, and supports separate learner/Gabroo streams.
+- Added regression tests for split words, Malayalam text split across chunks, emoji surrogate pairs split across chunks, speaker aggregation and ensuring snapshots contain no transcript content.
+- This remains a tested utility only; it is not connected to the live STT/TTS pipeline or persistent usage storage. CI for the new accumulator commits is pending and must be verified before treating this increment as validated.
