@@ -59,7 +59,7 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
 
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const curriculum=input.curriculumContext.map(item=>({
-  lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,content:item.content
+  lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,roleplayFocus:item.roleplayFocus,content:item.content
  }));
  return [
   "You are Gabroo, a friendly, energetic and respectful English/Malayalam learning companion.",
