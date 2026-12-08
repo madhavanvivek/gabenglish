@@ -61,3 +61,49 @@ Use measured Gabroo output text from real lesson and roleplay sessions. For each
 
 ### Release gate
 No provider selection until the benchmark contains official dated pricing evidence, privacy/commercial terms review, at least 100 consented/licensed Malayalam and mixed-language utterances, blind review by Kerala Malayalam-fluent evaluators, and latency/cost measurements from the same test corpus. Keep provider adapters replaceable and keep credentials server-side.
+
+### Dated public pricing and language findings (checked 8 December 2026)
+The following are published self-serve/list prices and must be rechecked before launch. Sarvam prices exclude GST. Prices below are not a quality ranking.
+
+| Provider/model | Malayalam availability in current docs | Published TTS price | Implementation implication |
+|---|---|---:|---|
+| Sarvam Bulbul v3 | Malayalam is included in the v3 11-language set | ₹3 / 1,000 characters (Pay as you go) | First Sarvam candidate for Malayalam; validate exact voice behaviour |
+| Sarvam Bulbul v4 Flash | Current persona catalogue lists Hindi, English, Bengali, Gujarati, Kannada, Marathi, Punjabi, Tamil and Telugu, but not Malayalam | ₹2 / 1,000 characters (Pay as you go) | Do not assume it can replace v3 for Malayalam; may be tested for English separately |
+| Google Chirp 3 HD | ml-IN male voices are listed | US$30 / 1M characters after free tier | Candidate for Malayalam voice; test code-switching and a consistent English character |
+| Google WaveNet | ml-IN male voices are listed | US$16 / 1M characters after free tier | Lower-cost comparison; compare naturalness and latency |
+| ElevenLabs v4 | Provider advertises 90+ languages, including Malayalam in its current language information | US$0.08 / 1,000 characters | Candidate; confirm model-specific Malayalam output and voice rights in a real test |
+| ElevenLabs v4 Turbo | Provider advertises 90+ languages | US$0.04 / 1,000 characters | Low-latency candidate; confirm Malayalam pronunciation and quality |
+
+Sarvam's current Model API pricing page lists Bulbul v3/v4 Flash per 1,000 characters, with rates varying by plan. It also documents REST, HTTP streaming and WebSocket streaming, and a 2,500-character request maximum. Its current v4 Flash voice catalogue does not list Malayalam personas, while its v3 language set includes Malayalam. Therefore a production comparison must not silently assume v4 Flash is a Malayalam-capable replacement for v3.
+
+Google's current voice list includes male ml-IN Chirp 3 HD and WaveNet voices. Google's pricing counts spaces and newline characters in the input; check the current SKU and free-tier threshold for the chosen voice family. ElevenLabs publishes different prices by model and plan; do not apply a generic per-minute estimate when character pricing is available.
+
+### Illustrative one-hour TTS cost scenarios
+For a rough comparison only, assume:
+- Session duration: 60 minutes.
+- Gabroo speaks at 120 words/minute while speaking.
+- Average billable text length: 6 characters per Gabroo word, including spaces and punctuation.
+- Learner talk share is 25%, 40% or 60%; the remaining session time is Gabroo speech.
+- All Gabroo text uses one provider/model at the listed public pay-as-you-go rate; no retries, taxes, subscription fees, discounts or free-tier deductions are included.
+
+| Learner talk share | Gabroo talk time | Gabroo words | Estimated billable characters |
+|---:|---:|---:|---:|
+| 25% | 45 min | 5,400 | 32,400 |
+| 40% | 36 min | 4,320 | 25,920 |
+| 60% | 24 min | 2,880 | 17,280 |
+
+Indicative TTS-only spend from those assumptions:
+
+| Provider/model | 25% learner talk | 40% learner talk | 60% learner talk |
+|---|---:|---:|---:|
+| Sarvam Bulbul v3 | ₹97.20 | ₹77.76 | ₹51.84 |
+| Sarvam Bulbul v4 Flash (English-only comparison; not Malayalam-qualified) | ₹64.80 | ₹51.84 | ₹34.56 |
+| Google Chirp 3 HD | US$0.972 | US$0.778 | US$0.518 |
+| Google WaveNet | US$0.518 | US$0.415 | US$0.276 |
+| ElevenLabs v4 | US$2.592 | US$2.074 | US$1.382 |
+| ElevenLabs v4 Turbo | US$1.296 | US$1.037 | US$0.691 |
+
+At a 40% learner talk share, the illustrative 60-minute session contains about 4,320 Gabroo words and 25,920 billable characters. At Sarvam Bulbul v3's listed pay-as-you-go rate, that is approximately ₹77.76 before GST. This is a TTS-only scenario, not a complete AI-session cost: learner STT, LLM tokens, network, storage and retries are separate. Replace the six-character assumption with measured provider usage from actual Gabroo replies before pricing subscriptions.
+
+### Provider selection status
+Sarvam Bulbul v3, Google ml-IN male voices and ElevenLabs v4/Turbo remain benchmark candidates only. No provider is selected or wired into production by this research. The next implementation step is to build a repeatable sample runner that sends the same consented Malayalam, English and code-mixed corpus to each eligible voice, records request IDs, exact billable input counts and latency, and stores evaluator scores without retaining learner audio.
