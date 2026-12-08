@@ -1,0 +1,115 @@
+import {afterAll,beforeAll,describe,expect,it} from "vitest";
+import {Pool} from "pg";
+import {randomUUID,scryptSync} from "node:crypto";
+import {buildApp} from "./app.js";
+import {loadConfig} from "./config.js";
+import {runMigrations} from "./migrate.js";
+
+const databaseUrl=process.env.DATABASE_URL;
+const integration=databaseUrl?describe:describe.skip;
+const pool=databaseUrl?new Pool({connectionString:databaseUrl}):undefined;
+const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
+const password="ListeningReviewTest!2026";
+
+function passwordHash(value:string){
+ const salt=Buffer.from(randomUUID().replaceAll("-","").slice(0,32),"hex");
+ const derived=scryptSync(value,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
+ return "scrypt$16384$8$1$"+salt.toString("base64url")+"$"+derived.toString("base64url");
+}
+
+integration("Stage 1 listening-script editorial review integration",()=>{
+ beforeAll(async()=>{if(pool)await runMigrations(pool);});
+ afterAll(async()=>{if(pool)await pool.end();});
+
+ it("requires all three authenticated editorial roles and preserves final sign-offs",async()=>{
+  if(!pool)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const suffix=randomUUID();
+  const scriptId="integration.stage1.listening."+suffix;
+  const emails=roles.map(role=>role+"-"+suffix+"@example.test");
+  const adminIds:string[]=[];
+  try{
+   await pool.query(
+    "INSERT INTO stage_one_listening_scripts(id,lesson_id,title,source_version,content) VALUES($1,$2,$3,$4,$5::jsonb)",
+    [scriptId,"ml-en.stage1.integration","Integration listening script","integration-test",JSON.stringify({turns:[{speaker:"Gabroo",text:"Hello."}],checks:[]})]
+   );
+   for(let index=0;index<roles.length;index++){
+    const account=await pool.query<{id:string}>(
+     "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
+     [emails[index],passwordHash(password)]
+    );
+    const adminId=account.rows[0]!.id;
+    adminIds.push(adminId);
+    await pool.query(
+     "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code=$2",
+     [adminId,roles[index]]
+    );
+    await pool.query(
+     "INSERT INTO stage_one_listening_script_reviews(listening_script_id,reviewer_role) VALUES($1,$2)",
+     [scriptId,roles[index]]
+    );
+   }
+
+   const signoffResults:boolean[]=[];
+   for(let index=0;index<roles.length;index++){
+    const login=await app.inject({
+     method:"POST",url:"/api/v1/admin/auth/login",
+     payload:{email:emails[index],password}
+    });
+    expect(login.statusCode).toBe(200);
+    expect(login.json().admin.roles).toContain(roles[index]);
+    const headers={authorization:"Bearer "+login.json().access_token};
+
+    const queue=await app.inject({
+     method:"GET",
+     url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+     headers
+    });
+    expect(queue.statusCode).toBe(200);
+    expect(queue.json().items).toHaveLength(1);
+    expect(queue.json().items[0].approved).toBe(false);
+
+    const approved=await app.inject({
+     method:"POST",
+     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+     headers,
+     payload:{status:"approved"}
+    });
+    expect(approved.statusCode).toBe(200);
+    signoffResults.push(approved.json().script_approved);
+    expect(approved.json().published).toBe(false);
+
+    if(index===roles.length-1){
+     const duplicate=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+      headers,
+      payload:{status:"in_review"}
+     });
+     expect(duplicate.statusCode).toBe(409);
+     expect(duplicate.json().error.code).toBe("LISTENING_SCRIPT_REVIEW_FINAL");
+    }
+   }
+
+   expect(signoffResults).toEqual([false,false,true]);
+   const persisted=await pool.query<{reviewer_role:string;status:string;reviewer_admin_account_id:string} & Record<string,unknown>>(
+    "SELECT reviewer_role,status,reviewer_admin_account_id FROM stage_one_listening_script_reviews WHERE listening_script_id=$1 ORDER BY reviewer_role",
+    [scriptId]
+   );
+   expect(persisted.rows).toHaveLength(3);
+   expect(persisted.rows.every(row=>row.status==="approved")).toBe(true);
+   expect(persisted.rows.every(row=>adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
+   const audit=await pool.query<{count:string}>(
+    "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1 AND action='curriculum.listening_script.reviewed'",
+    [scriptId]
+   );
+   expect(Number(audit.rows[0]?.count??0)).toBe(3);
+  }finally{
+   await pool.query("DELETE FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1",[scriptId]);
+   await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",[scriptId]);
+   await pool.query("DELETE FROM stage_one_listening_scripts WHERE id=$1",[scriptId]);
+   if(adminIds.length)await pool.query("DELETE FROM admin_accounts WHERE id=ANY($1::uuid[])",[adminIds]);
+   await app.close();
+  }
+ });
+});
