@@ -1732,7 +1732,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ രണ്ട് ലളിതമായ വിശേഷണങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കൂ.",
+        "speaking_prompt": "Describe an object in your home using two simple adjectives. നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ രണ്ട് ലളിതമായ വിശേഷണങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കൂ.",
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
           "prompt": "ഒരു പഴയ പുസ്തകത്തെ കുറിച്ച് പറയുമ്പോൾ adjective എവിടെ വരും?",
@@ -1880,7 +1880,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "നിങ്ങളുടെ വീടിനടുത്തുള്ള ഒരു സ്ഥലം വിവരിക്കൂ. ഇന്നത്തെ കാലാവസ്ഥയും പറയൂ.",
+        "speaking_prompt": "Describe a place near your home and say what the weather is like today. നിങ്ങളുടെ വീടിനടുത്തുള്ള ഒരു സ്ഥലം വിവരിക്കൂ. ഇന്നത്തെ കാലാവസ്ഥയും പറയൂ.",
         "speaking_sentence_frame": "The ____ is near my ____. It is ____ today.",
         "quick_check": {
           "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
@@ -2029,7 +2029,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയൂ.",
+        "speaking_prompt": "Tell Gabroo how you feel now and mention one simple need. ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയൂ.",
         "speaking_sentence_frame": "I feel ____. I need ____.",
         "quick_check": {
           "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
@@ -2179,7 +2179,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "ഒരു സുഹൃത്തിനെ നാളെയൊരു കാര്യത്തിന് ക്ഷണിക്കൂ.",
+        "speaking_prompt": "Invite a friend to do something tomorrow. ഒരു സുഹൃത്തിനെ നാളെയൊരു കാര്യത്തിന് ക്ഷണിക്കൂ.",
         "speaking_sentence_frame": "Would you like to ____ tomorrow? We can ____.",
         "quick_check": {
           "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
@@ -2327,7 +2327,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. എന്തുകൊണ്ട് ഇഷ്ടമാണെന്ന് പറയൂ.",
+        "speaking_prompt": "Choose a food, book or place you like and explain why. നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. എന്തുകൊണ്ട് ഇഷ്ടമാണെന്ന് പറയൂ.",
         "speaking_sentence_frame": "I like ____. I think it is ____ because ____.",
         "quick_check": {
           "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
@@ -2455,7 +2455,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾ സാധാരണ യാത്ര ചെയ്യുന്ന രീതി പറയൂ. യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്നും പറയൂ.",
+        "speaking_prompt": "Tell Gabroo how you usually travel and how long the journey takes. നിങ്ങൾ സാധാരണ യാത്ര ചെയ്യുന്ന രീതി പറയൂ. യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്നും പറയൂ.",
         "speaking_sentence_frame": "I travel by ____. It takes ____ minutes.",
         "quick_check": {
           "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
@@ -2609,7 +2609,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "നിങ്ങളുടെ ജോലി അല്ലെങ്കിൽ പഠനം രണ്ട് വാക്യങ്ങളിൽ വിവരിക്കൂ.",
+        "speaking_prompt": "Describe your work or studies in two sentences. നിങ്ങളുടെ ജോലി അല്ലെങ്കിൽ പഠനം രണ്ട് വാക്യങ്ങളിൽ വിവരിക്കൂ.",
         "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____.",
         "quick_check": {
           "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
@@ -2761,7 +2761,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിച്ച്, ഒരു നിമിഷം കാത്തിരിക്കാൻ പറഞ്ഞ്, തിരിച്ചു വിളിക്കാമെന്ന് പറയൂ.",
+        "speaking_prompt": "Start a phone conversation, ask the person to wait a moment and say you will call back. ഒരു ഫോൺ സംഭാഷണം ആരംഭിച്ച്, ഒരു നിമിഷം കാത്തിരിക്കാൻ പറഞ്ഞ്, തിരിച്ചു വിളിക്കാമെന്ന് പറയൂ.",
         "speaking_sentence_frame": "Hello, this is ____. Please ____. I'll ____.",
         "quick_check": {
           "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
@@ -2915,7 +2915,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "ഒരു സുഹൃത്തിനോട് ഇന്ന് വൈകുന്നേരം കാണാൻ സമയം ഉണ്ടോ എന്ന് ചോദിക്കൂ. പറ്റില്ലെങ്കിൽ നാളെ നിർദ്ദേശിക്കൂ.",
+        "speaking_prompt": "Ask a friend if they are free to meet this evening. If not, suggest tomorrow. ഒരു സുഹൃത്തിനോട് ഇന്ന് വൈകുന്നേരം കാണാൻ സമയം ഉണ്ടോ എന്ന് ചോദിക്കൂ. പറ്റില്ലെങ്കിൽ നാളെ നിർദ്ദേശിക്കൂ.",
         "speaking_sentence_frame": "Are you free ____? If not, is ____ okay?",
         "quick_check": {
           "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
@@ -3069,7 +3069,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾക്ക് ഒരു കാര്യം കേൾക്കാൻ കഴിഞ്ഞില്ലെന്ന് കരുതി. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ.",
+        "speaking_prompt": "Imagine you did not hear something. Apologise and ask the person to repeat it. നിങ്ങൾക്ക് ഒരു കാര്യം കേൾക്കാൻ കഴിഞ്ഞില്ലെന്ന് കരുതി. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ.",
         "speaking_sentence_frame": "I'm sorry, I didn't ____. Could you ____?",
         "quick_check": {
           "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
