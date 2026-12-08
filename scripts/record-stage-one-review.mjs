@@ -26,6 +26,7 @@ if(!allowed[kind].includes(role))throw new Error(`Role ${role} is not an editori
 if(!["pending","in_review","changes_requested","approved"].includes(status))throw new Error("Unsupported review status.");
 if(status!=="pending"&&!reviewer)throw new Error("Provide --reviewer for every active review decision.");
 if(status==="changes_requested"&&!notes)throw new Error("Provide --notes when requesting changes.");
+if(status==="pending"&&notes)throw new Error("Do not attach reviewer notes when resetting a review to pending.");
 const reviewedAt=status==="pending"?null:(values.get("reviewed-at")??new Date().toISOString());
 if(reviewedAt&&(Number.isNaN(Date.parse(reviewedAt))||!/^\d{4}-\d{2}-\d{2}T/.test(reviewedAt)))throw new Error("--reviewed-at must be an ISO-8601 timestamp.");
 const registerPath="content/review/stage-one-review-register.json";
