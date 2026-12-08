@@ -4,6 +4,7 @@ export type GabrooPlaybackSegmentOutcome = "completed" | "interrupted" | "failed
 
 export type GabrooPlaybackUsage = {
   elapsedPlaybackMs: number;
+  completedPlaybackMs: number;
   completedSegmentCount: number;
   interruptedSegmentCount: number;
   failedSegmentCount: number;
@@ -13,6 +14,7 @@ export type GabrooPlaybackUsage = {
 export function emptyGabrooPlaybackUsage(): GabrooPlaybackUsage {
   return {
     elapsedPlaybackMs: 0,
+    completedPlaybackMs: 0,
     completedSegmentCount: 0,
     interruptedSegmentCount: 0,
     failedSegmentCount: 0,
@@ -34,6 +36,7 @@ export function addGabrooPlaybackSegment(
     const metrics = measureGabrooSpeechText(text);
     return {
       ...next,
+      completedPlaybackMs: next.completedPlaybackMs + safeElapsed,
       completedSegmentCount: next.completedSegmentCount + 1,
       completedText: {
         wordCount: next.completedText.wordCount + metrics.wordCount,
