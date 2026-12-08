@@ -76,7 +76,16 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.missingDomains).toContain("guided_conversation");
   });
 
-  it("does not count transcript-only text as spoken conversation evidence", () => {\n    const evidence = completeEvidence.map((item) =>\n      item.domain === "guided_conversation" ? { ...item, transcriptOnly: true } : item,\n    );\n    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });\n    expect(result.status).toBe("insufficient_evidence");\n    expect(result.domainResults.find((item) => item.domain === "guided_conversation"))\n      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });\n    expect(result.progressionDecision).toBe("not_made");\n  });\n\n  it("does not count needs-revision or rejected evidence toward completion", () => {
+  it("does not count transcript-only text as spoken conversation evidence", () => {
+    const evidence = completeEvidence.map((item) =>
+      item.domain === "guided_conversation" ? { ...item, transcriptOnly: true } : item,
+    );
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.status).toBe("insufficient_evidence");
+    expect(result.domainResults.find((item) => item.domain === "guided_conversation"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
+  });\n\n  it("does not count needs-revision or rejected evidence toward completion", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "functional_vocabulary"
         ? { ...item, reviewStatus: "needs_revision" as const }
