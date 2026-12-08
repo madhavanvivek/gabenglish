@@ -1220,3 +1220,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - CI for this exact head must be checked before treating the change as verified.
 - Prior exact-head workflow `48001506129` passed API and mobile jobs for commit `6838a1ba11bcd6039e0bdeb910501fb09bf0d9c8`.
 - No merge, curriculum import, publication, or deployment.
+
+
+### Automation continuation — 2026-12-08: listening playback controls
+
+- Added an explicit Stop control to each listening activity. It stops the current audio and resets playback to the beginning; disabled while loading or already stopped.
+- Renamed the lesson-level control to “Stop spoken examples” because it cancels Expo Speech examples, not the separate Expo AV listening recording. This removes misleading control semantics.
+- Commit: `3160a1a453541deaa5b73c2ca328e67c717bf842` on `content/stage1-enrichment-batch-10`.
+- The latest preceding contract-integrity head `97d87ebfa9a0cf811cc1f609dca4d72f45dcd53d` passed API and mobile CI in workflow `48001767123`.
+- CI for this mobile playback-control change must be checked at its exact head before marking verified.
+- No merge, import, publication, or deployment.
