@@ -646,3 +646,10 @@ Next implementation sequence:
 - Added unit tests for Malayalam/English mixed text, emoji and Unicode counting, whitespace handling, per-speaker aggregation and missing duration.
 - This is a provider-neutral measurement primitive only. It is not yet wired into live STT/TTS requests, persistent usage ledgers, subscription quotas or billing. No speech provider was selected and no credentials or paid services were used.
 - Latest code commit: `c33d648b1af12f0f260b6715af964d197ef87657` on `feature/gabroo-approved-lesson-focus-data`. A CI run has not yet appeared for this commit; do not treat the new helper as CI-verified until GitHub Actions completes.
+
+
+## 25. Speech usage foundation CI verification (2026-12-08)
+
+- GitHub Actions completed successfully for speech-usage foundation commit `3c955272993513b2bb22046aeed190debf585a14`: push run #6251 (ID `48038905055`) and pull-request run #6252 (ID `48038914170`) both concluded `success`.
+- The speech-usage helper and its tests are therefore covered by the repository CI workflow on this commit. This verifies automated checks only; it does not establish provider-specific billing accuracy, live speech integration, privacy/security review, or production readiness.
+- PR #215 remains open and draft. No merge, production deployment, provider credentials, or paid speech calls were made.
