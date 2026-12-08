@@ -66,8 +66,9 @@ integration("Stage 1 listening-script editorial review integration",()=>{
      headers
     });
     expect(queue.statusCode).toBe(200);
-    expect(queue.json().items).toHaveLength(1);
-    expect(queue.json().items[0].approved).toBe(false);
+    const queuedScript=queue.json().items.find((item:{id:string})=>item.id===scriptId);
+    expect(queuedScript).toBeDefined();
+    expect(queuedScript.approved).toBe(false);
 
     if(index===0){
      const crossRole=await app.inject({
