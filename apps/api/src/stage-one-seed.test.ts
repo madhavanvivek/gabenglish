@@ -104,6 +104,15 @@ describe("Stage 1 seed import mapping",()=>{
   const untranslated=structuredClone(raw);
   untranslated.items[0].body.teaching_points[0].prompt_ml="Please say your name.";
   expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
+  const untranslatedExplanation=structuredClone(raw);
+  untranslatedExplanation.items[0].body.explanation_ml="Please introduce yourself clearly.";
+  expect(stageOneSeedSchema.safeParse(untranslatedExplanation).success).toBe(false);
+  const untranslatedExample=structuredClone(raw);
+  untranslatedExample.items[0].body.examples[0].ml="My name is Anu.";
+  expect(stageOneSeedSchema.safeParse(untranslatedExample).success).toBe(false);
+  const nonEnglishExample=structuredClone(raw);
+  nonEnglishExample.items[0].body.examples[0].en="എന്റെ പേര് അനു ആണ്.";
+  expect(stageOneSeedSchema.safeParse(nonEnglishExample).success).toBe(false);
   const noMalayalamNote=structuredClone(raw);
   noMalayalamNote.items[0].body.teaching_points[0].note_ml="Use this sentence pattern.";
   expect(stageOneSeedSchema.safeParse(noMalayalamNote).success).toBe(false);
