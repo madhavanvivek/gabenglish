@@ -6,12 +6,13 @@ type ReviewStatus="pending"|"in_review"|"changes_requested"|"approved";
 type ReviewerRecord={status:ReviewStatus;reviewer:string|null;reviewed_at:string|null;notes:string[]};
 type RegisterItem={id:string;status:string;reviewers:Record<string,ReviewerRecord>;decision:string|null;decision_notes:string[];updated_at:string|null};
 type Register={listening_reviews:RegisterItem[];summary:{lesson_count:number;approved_lessons:number;approved_listening_scripts:number};status:string};
-type DbReview={listening_script_id:string;reviewer_role:string;status:ReviewStatus;reviewed_at:Date|string|null;notes:string|null;reviewer_email:string|null;updated_at:Date|string};
+type DbReview={listening_script_id:string;reviewer_role:string;status:ReviewStatus;reviewed_at:Date|string|null;notes:string|null;reviewer_email:string|null;updated_at:Date|string;source_version:string;content:unknown};
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
+const stableJson=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 const root=new URL("../../../",import.meta.url);
 const registerPath=fileURLToPath(new URL("content/review/stage-one-review-register.json",root));
 const sourcePath=fileURLToPath(new URL("content/seed/stage-one-listening-script-pack.json",root));
-const source=JSON.parse(await readFile(sourcePath,"utf8")) as {audio_assets:Array<{id:string}>};
+const source=JSON.parse(await readFile(sourcePath,"utf8")) as {version:string;audio_assets:Array<{id:string} & Record<string,unknown>>};
 const register=JSON.parse(await readFile(registerPath,"utf8")) as Register;
 const byId=new Map(register.listening_reviews.map(item=>[item.id,item]));
 if(source.audio_assets.length!==register.listening_reviews.length)throw new Error("Listening source and review register counts differ.");
@@ -22,15 +23,18 @@ const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connecti
 try{
  const result=await pool.query<DbReview>(
   `SELECT r.listening_script_id,r.reviewer_role,r.status,r.reviewed_at,r.notes,
-          a.email_normalized AS reviewer_email,r.updated_at
+          a.email_normalized AS reviewer_email,r.updated_at,s.source_version,s.content
    FROM stage_one_listening_script_reviews r
+   JOIN stage_one_listening_scripts s ON s.id=r.listening_script_id
    LEFT JOIN admin_accounts a ON a.id=r.reviewer_admin_account_id
    ORDER BY r.listening_script_id,r.reviewer_role`
  );
- const expected=new Set(source.audio_assets.map(item=>item.id));
+ const expected=new Map(source.audio_assets.map(item=>[item.id,item]));
  const seen=new Set<string>();
  for(const row of result.rows){
-  if(!expected.has(row.listening_script_id))throw new Error("Database contains a listening review for an unknown script: "+row.listening_script_id);
+  const sourceItem=expected.get(row.listening_script_id);
+  if(!sourceItem)throw new Error("Database contains a listening review for an unknown script: "+row.listening_script_id);
+  if(row.source_version!==source.version||stableJson(row.content)!==stableJson(sourceItem))throw new Error("Database script content is stale or differs from the source pack: "+row.listening_script_id+". Re-import and obtain fresh editorial sign-offs before syncing.");
   if(!(roles as readonly string[]).includes(row.reviewer_role))throw new Error("Database contains an unsupported listening reviewer role: "+row.reviewer_role);
   const key=row.listening_script_id+"|"+row.reviewer_role;
   if(seen.has(key))throw new Error("Duplicate database reviewer record: "+key);
