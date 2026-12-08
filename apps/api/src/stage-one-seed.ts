@@ -110,7 +110,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
    response_type:"text" as const,
    stage_one_domain:exercise.stage_one_domain,
    accepted_answers:[...new Set([...exercise.answers,...(exercise.accepted_answers??[])])],
-   correct_feedback:exercise.feedback??"ശരി! നല്ല ശ്രമം.",
+   correct_feedback:exercise.feedback?(hasEnglish(exercise.feedback)&&hasMalayalam(exercise.feedback)?exercise.feedback:hasEnglish(exercise.feedback)?exercise.feedback+" നല്ല ശ്രമം. ഈ വാക്യം മാതൃകയായി പരിശീലിക്കൂ.":exercise.feedback+" മാതൃകാ ഉത്തരം: "+exercise.answers[0]):"ശരി! നല്ല ശ്രമം.",
    incorrect_feedback:exercise.hint??"സാരമില്ല. സൂചന നോക്കി വീണ്ടും ശ്രമിക്കൂ.",
    incorrect_feedback_category:"other" as const
   })),
