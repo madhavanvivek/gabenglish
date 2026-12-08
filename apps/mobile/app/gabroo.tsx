@@ -41,7 +41,7 @@ export default function GabrooScreen(){
  const [challengeHistoryError,setChallengeHistoryError]=useState("");
  const [challengeProgressError,setChallengeProgressError]=useState("");
  const challengeProgressConversationIdRef=useRef<string|null>(null);
- const [selectedLessonTransferScenarioId,setSelectedLessonTransferScenarioId]=useState<"home"|"work_study"|"shopping"|"travel"|"restaurant">("home");
+ const [selectedLessonTransferScenarioId,setSelectedLessonTransferScenarioId]=useState<"lesson_focus"|"home"|"work_study"|"shopping"|"travel"|"restaurant">("lesson_focus");
  const [draft,setDraft]=useState(initialVocabularyChallenge||vocabularyPracticePrompt||(isLessonTransfer?getLessonTransferScenarios("ml_to_en")[0]?.prompt??"":""));
  const [mode,setMode]=useState<GabrooConversationMode>(getGabrooInitialMode({isLessonTransfer,hasLessonContext:!!currentLessonId,hasVocabularyPrompt:!!(initialVocabularyChallenge||vocabularyPracticePrompt)}));
  const [busy,setBusy]=useState(false);
