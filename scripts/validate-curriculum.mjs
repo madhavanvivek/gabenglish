@@ -459,6 +459,54 @@ try {
   errors.push("stage-one-review-register.json: unable to validate editorial review register (" + error.message + ")");
 }
 
+// Keep the recording plan complete and explicitly non-playable until human gates pass.
+const recordingManifestPath = join(root, "content", "review", "stage-one-listening-recording-manifest.json");
+try {
+  const manifest = JSON.parse(await readFile(recordingManifestPath, "utf8"));
+  if (manifest.schema_version !== "gabenglish.listening-recording-manifest.v1") {
+    errors.push("stage-one-listening-recording-manifest.json: unsupported schema_version");
+  }
+  if (manifest.status !== "planning_only") {
+    errors.push("stage-one-listening-recording-manifest.json: initial status must remain planning_only");
+  }
+  if (manifest.release_policy?.no_recording_before_script_editorial_approval !== true
+    || manifest.release_policy?.no_learner_playback_before_audio_qa_approval !== true
+    || manifest.release_policy?.no_provider_or_paid_generation_authorized !== true) {
+    errors.push("stage-one-listening-recording-manifest.json: recording and playback safety gates must remain enabled");
+  }
+  const expectedSlots = listeningAssets.flatMap(asset => ["slow_clear", "natural_paced"].map(profile => asset.id + "." + profile));
+  if (!Array.isArray(manifest.assets)) {
+    errors.push("stage-one-listening-recording-manifest.json: assets must be an array");
+  } else {
+    const ids = manifest.assets.map(asset => asset?.id).filter(id => typeof id === "string");
+    const idSet = new Set(ids);
+    if (idSet.size !== ids.length) errors.push("stage-one-listening-recording-manifest.json: duplicate recording slot ids");
+    for (const id of expectedSlots) {
+      if (!idSet.has(id)) errors.push("stage-one-listening-recording-manifest.json: missing recording slot " + id);
+    }
+    for (const id of idSet) {
+      if (!expectedSlots.includes(id)) errors.push("stage-one-listening-recording-manifest.json: unknown recording slot " + id);
+    }
+    for (const slot of manifest.assets) {
+      if (!slot || typeof slot !== "object") continue;
+      if (!["slow_clear", "natural_paced"].includes(slot.profile)) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": invalid playback profile");
+      }
+      if (slot.status !== "blocked_pending_script_approval" || slot.qa_status !== "not_started") {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
+      }
+      for (const field of ["audio_file", "checksum_sha256", "duration_ms", "recorded_by", "recorded_at", "qa_reviewer", "qa_reviewed_at"]) {
+        if (slot[field] !== null) errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": " + field + " must remain null before recording");
+      }
+    }
+  }
+  if (manifest.assets?.length !== expectedSlots.length) {
+    errors.push("stage-one-listening-recording-manifest.json: expected exactly two planned profile slots per listening script");
+  }
+} catch (error) {
+  errors.push("stage-one-listening-recording-manifest.json: unable to validate recording manifest (" + error.message + ")");
+}
+
 console.log(`Curriculum validation: ${lessons.length} lessons and ${listeningAssets.length} listening scripts across ${files.length} files`);
 console.log(`Errors: ${errors.length} · Warnings: ${warnings.length}`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
