@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-08",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 22–24. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review restaurant and hotel service expressions for local and international naturalness, article use, indirect question word order and appropriate help-request phrasing. Keep this supplement out of learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.restaurant-ordering",
+      "independent_practice": {
+        "task_type": "restaurant_order_and_bill_roleplay",
+        "prompt_ml": "ഒരു ഭക്ഷണശാലയിൽ മെനു ചോദിക്കുക. നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭക്ഷണവും പാനീയവും ഓർഡർ ചെയ്യുക. ഭക്ഷണം കഴിഞ്ഞ് ബിൽ മാന്യമായി ആവശ്യപ്പെടുക.",
+        "learner_instruction_en": "Without looking at the examples, ask for a menu, order a meal and drink, and request the bill at the end.",
+        "constraints": [
+          "Use Could we ...? or another polite form to ask for the menu.",
+          "Use I'd like ... or a natural alternative to order.",
+          "Use Could we have the bill, please? or another polite bill request."
+        ],
+        "expected_evidence": [
+          "requests_a_menu_politely",
+          "orders_food_and_drink_clearly",
+          "requests_the_bill"
+        ],
+        "feedback_policy": "Accept 'I'd like some tea', 'I'd like a cup of tea' and locally familiar menu items. In some varieties 'a tea' is used for a serving; explain countability and regional usage without treating it as universally wrong."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I like a dosa, please.",
+          "correction_en": "I'd like a dosa, please. / I'll have a dosa, please.",
+          "explanation_ml": "I like എന്നത് പൊതുവായ ഇഷ്ടം പറയുന്നു. ഇപ്പോൾ ഓർഡർ ചെയ്യുമ്പോൾ I'd like അല്ലെങ്കിൽ I'll have ഉപയോഗിക്കുന്നത് കൂടുതൽ സ്വാഭാവികമാണ്.",
+          "retry_prompt_ml": "ഒരു കാപ്പി ഓർഡർ ചെയ്യാൻ I'd like ... അല്ലെങ്കിൽ I'll have ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Could we have bill, please?",
+          "correction_en": "Could we have the bill, please? / Could we have a bill, please?",
+          "explanation_ml": "ഒരു പ്രത്യേക ഭക്ഷണശാലയിലെ ഭക്ഷണത്തിന്റെ ബിൽ ചോദിക്കുമ്പോൾ സാധാരണയായി the bill എന്നാണ് പറയുന്നത്. അതിനാൽ bill-ന് മുമ്പ് the ചേർക്കുക.",
+          "retry_prompt_ml": "ഒരു മേശയ്ക്കുള്ള ബിൽ ആവശ്യപ്പെടാൻ Could we have the ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Could we see menu?",
+          "correction_en": "Could we see the menu, please?",
+          "explanation_ml": "ആ ഭക്ഷണശാലയിലെ പ്രത്യേക മെനുവിനെക്കുറിച്ചാണ് പറയുന്നത്. അതിനാൽ menu എന്നതിന് മുമ്പ് the ഉപയോഗിക്കാം. Please ചേർത്താൽ അഭ്യർത്ഥന കൂടുതൽ വിനയമുള്ളതാകും.",
+          "retry_prompt_ml": "ഒരു കഫേയിൽ ഭക്ഷണപ്പട്ടിക കാണാൻ മാന്യമായി ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ കഫേയിൽ ഒരു ലഘുഭക്ഷണവും പാനീയവും ഓർഡർ ചെയ്യുക. അവസാനം ബിൽ ആവശ്യപ്പെടുക. മുൻപത്തെ ഉദാഹരണത്തിലെ ഭക്ഷണങ്ങൾ ആവർത്തിക്കേണ്ടതില്ല.",
+        "context": "A different café and different food/drink choices; include one optional preference such as less sugar.",
+        "success_criteria": [
+          "Requests the menu or asks about available choices politely.",
+          "Makes a clear order using a natural request form.",
+          "Requests the bill with an appropriate article and polite wording."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.hotel-check-in",
+      "independent_practice": {
+        "task_type": "hotel_checkin_and_information_request",
+        "prompt_ml": "ഹോട്ടലിൽ എത്തിയപ്പോൾ നിങ്ങളുടെ പേരിലുള്ള ബുക്കിംഗ് ഉണ്ടെന്ന് അറിയിക്കുക. ചെക്ക്-ഔട്ട് സമയം ചോദിക്കുക. മുറിയിൽ വൈ-ഫൈ ലഭ്യമാണോ എന്നും അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, check in using a reservation name and ask two practical questions about the stay.",
+        "constraints": [
+          "Use I have a reservation under ... to identify the booking name.",
+          "Use an indirect question after Could you tell me ...?",
+          "Use Is ... available? to check a facility."
+        ],
+        "expected_evidence": [
+          "identifies_a_reservation_name",
+          "forms_an_indirect_information_question",
+          "asks_about_a_hotel_facility"
+        ],
+        "feedback_policy": "Accept 'booking' as a natural alternative to 'reservation'. In an indirect question, use statement word order after the question phrase: 'Could you tell me what time check-out is?'"
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I have reservation under Arun.",
+          "correction_en": "I have a reservation under Arun. / I have a booking under Arun.",
+          "explanation_ml": "Reservation എന്നത് ഇവിടെ ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ a ചേർക്കണം: a reservation.",
+          "retry_prompt_ml": "ഒരു സാങ്കൽപ്പിക പേരിൽ നിങ്ങൾക്ക് ബുക്കിംഗ് ഉണ്ടെന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "Could you tell me what time is check-out?",
+          "correction_en": "Could you tell me what time check-out is?",
+          "explanation_ml": "Could you tell me എന്നതിന് ശേഷം വരുന്ന indirect question-ൽ സാധാരണ വാക്യക്രമമാണ് ഉപയോഗിക്കുന്നത്: subject കഴിഞ്ഞ് verb. അതിനാൽ check-out is എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "പ്രഭാതഭക്ഷണം എപ്പോൾ തുടങ്ങുമെന്ന് Could you tell me ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Is Wi-Fi available room?",
+          "correction_en": "Is Wi-Fi available in the room?",
+          "explanation_ml": "മുറിക്കുള്ളിൽ ലഭ്യമാണോ എന്ന് പറയാൻ in the room ഉപയോഗിക്കുക. Room എന്ന ഏകവചന നാമത്തിന് മുമ്പ് the ചേർക്കാം.",
+          "retry_prompt_ml": "ഹോട്ടലിൽ പാർക്കിംഗ് ലഭ്യമാണോ എന്ന് Is ... available? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ ഹോട്ടലിൽ ബുക്കിംഗ് സ്ഥിരീകരിക്കുക. തുടർന്ന് പ്രഭാതഭക്ഷണ സമയം ചോദിക്കുകയും പാർക്കിംഗ് സൗകര്യം ഉണ്ടോ എന്ന് അന്വേഷിക്കുകയും ചെയ്യുക.",
+        "context": "A different hotel and different facilities from the lesson examples.",
+        "success_criteria": [
+          "States a reservation or booking under a name.",
+          "Uses natural indirect-question word order.",
+          "Checks a facility using a complete availability question."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.report-a-problem",
+      "independent_practice": {
+        "task_type": "explain_problem_and_request_assistance",
+        "prompt_ml": "ഒരു ഉപകരണം ശരിയായി പ്രവർത്തിക്കുന്നില്ലെന്ന് അറിയിക്കുക. പ്രശ്നം എന്താണെന്ന് ലളിതമായി വിശദീകരിക്കുക. അത് പരിശോധിക്കാൻ സഹായം മാന്യമായി അഭ്യർത്ഥിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, explain one problem with an everyday item and ask someone to help check it.",
+        "constraints": [
+          "Use There is a problem with ... or a clear subject-based sentence.",
+          "Use is not/isn't + verb-ing for an action that is not working now, where suitable.",
+          "Use Could you ...? with a base verb for a polite request."
+        ],
+        "expected_evidence": [
+          "describes_a_specific_problem",
+          "uses_a_suitable_negative_progressive_form",
+          "requests_help_politely"
+        ],
+        "feedback_policy": "Accept 'Could you help me check it?' and 'Could you help me to check it?' as valid. Accept simple alternatives such as 'The screen does not work' when the meaning is clear."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "My phone not charging.",
+          "correction_en": "My phone isn't charging. / My phone is not charging.",
+          "explanation_ml": "ഇപ്പോൾ ചാർജ് ആകുന്നില്ലെന്ന് പറയുമ്പോൾ subject ആയ My phone-ന് ശേഷം is not അല്ലെങ്കിൽ isn't ചേർത്ത് verb-ing ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ഒരു ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്ന് is not ...ing ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "There is problem with the fan.",
+          "correction_en": "There is a problem with the fan.",
+          "explanation_ml": "Problem ഇവിടെ ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ അതിന് മുമ്പ് a ചേർക്കണം: a problem.",
+          "retry_prompt_ml": "ഒരു കമ്പ്യൂട്ടറിൽ പ്രശ്നമുണ്ടെന്ന് There is a problem with ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Could you checking it, please?",
+          "correction_en": "Could you check it, please?",
+          "explanation_ml": "Could എന്ന modal verb-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരേണ്ടത്. അതിനാൽ checking അല്ല, check എന്നാണ് ശരി.",
+          "retry_prompt_ml": "ഒരു ഉപകരണം പരിശോധിക്കാൻ Could you ...? ഉപയോഗിച്ച് സഹായം ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ സേവനകേന്ദ്രത്തിൽ ഒരു ഉപകരണത്തിലെ പ്രശ്നം വിശദീകരിക്കുക. അത് പരിശോധിക്കാനും ആവശ്യമെങ്കിൽ പരിഹരിക്കാനും സഹായം ചോദിക്കുക.",
+        "context": "Choose a different device and problem from the phone/fan examples.",
+        "success_criteria": [
+          "Explains what is wrong in a clear sentence.",
+          "Uses a suitable negative form to describe the problem.",
+          "Makes a polite request using could plus the base verb."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 22–24. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
