@@ -57,7 +57,7 @@ test("approval without a valid ISO timestamp is rejected",async()=>{
  assert.equal(after,before);
 });
 test("approved register cannot bypass a missing reviewer role",async()=>{
- const {result,after,beforeRegister}=await runCase({approved:true});
+ const {result,after,before,beforeRegister}=await runCase({approved:true});
  const parsed=JSON.parse(beforeRegister);
  delete parsed.listening_reviews[0].reviewers.listening_assessment_designer;
  const dir=await mkdtemp(join(tmpdir(),"gabenglish-recording-gate-invalid-"));
