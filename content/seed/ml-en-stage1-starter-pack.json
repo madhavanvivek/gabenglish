@@ -125,8 +125,8 @@
           "communicates_the_learning_activity"
         ],
         "quick_check": {
-          "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
-          "reference_answer": "My name is Meera. I am from Kerala."
+          "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്. (Translate the sentence into English.)",
+          "reference_answer": "My name is Meera. I am from Kerala. (എന്റെ പേര് മീരയാണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.)"
         },
         "teaching_points": [
           {
@@ -292,8 +292,8 @@
           "describes_one_daily_activity"
         ],
         "quick_check": {
-          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
-          "reference_answer": "I wake up at six in the morning. I'm busy today."
+          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്. (Translate the sentence into English.)",
+          "reference_answer": "I wake up at six in the morning. I'm busy today. (ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.)"
         },
         "teaching_points": [
           {
@@ -454,8 +454,8 @@
           "forms_a_past_negative_with_didnt"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.",
-          "reference_answer": "I didn't understand this word. I need help."
+          "prompt": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം. (Translate the sentence into English.)",
+          "reference_answer": "I didn't understand this word. I need help. (ഈ വാക്ക് എനിക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.)"
         },
         "teaching_points": [
           {
@@ -616,8 +616,8 @@
           "asks_a_price_question"
         ],
         "quick_check": {
-          "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?",
-          "reference_answer": "Where do you live? Are you okay?"
+          "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ? (Translate the sentence into English.)",
+          "reference_answer": "Where do you live? Are you okay? (നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?)"
         },
         "teaching_points": [
           {
@@ -775,8 +775,8 @@
           "asks_for_clarification"
         ],
         "quick_check": {
-          "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
-          "reference_answer": "Could you speak slowly, please? I need a little time."
+          "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം. (Translate the sentence into English.)",
+          "reference_answer": "Could you speak slowly, please? I need a little time. (ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.)"
         },
         "teaching_points": [
           {
@@ -944,8 +944,8 @@
           "responds_to_a_simple_follow_up"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
-          "reference_answer": "I like coffee. I would like a glass of water, please."
+          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം. (Translate the sentence into English.)",
+          "reference_answer": "I like coffee. I would like a glass of water, please. (എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.)"
         },
         "teaching_points": [
           {
@@ -1103,8 +1103,8 @@
           "responds_to_a_simple_follow_up"
         ],
         "quick_check": {
-          "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.",
-          "reference_answer": "How much is this bag? I would like to buy it."
+          "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം. (Translate the sentence into English.)",
+          "reference_answer": "How much is this bag? I would like to buy it. (ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.)"
         },
         "teaching_points": [
           {
@@ -1258,8 +1258,8 @@
           "responds_to_a_simple_follow_up"
         ],
         "quick_check": {
-          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
-          "reference_answer": "Where is the railway station? Turn right at the next road."
+          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക. (Translate the sentence into English.)",
+          "reference_answer": "Where is the railway station? Turn right at the next road. (റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.)"
         },
         "teaching_points": [
           {
@@ -1410,8 +1410,8 @@
           "responds_to_a_simple_follow_up"
         ],
         "quick_check": {
-          "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
-          "reference_answer": "There are three people in my family. This is my mother."
+          "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്. (Translate the sentence into English.)",
+          "reference_answer": "There are three people in my family. This is my mother. (എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.)"
         },
         "teaching_points": [
           {
@@ -1563,8 +1563,8 @@
           "responds_to_a_simple_follow_up"
         ],
         "quick_check": {
-          "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
-          "reference_answer": "I stayed at home yesterday. I read a book."
+          "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു. (Translate the sentence into English.)",
+          "reference_answer": "I stayed at home yesterday. I read a book. (ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.)"
         },
         "teaching_points": [
           {
@@ -1736,7 +1736,7 @@
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
           "prompt": "ഒരു പഴയ പുസ്തകത്തെ കുറിച്ച് പറയുമ്പോൾ adjective എവിടെ വരും?",
-          "reference_answer": "The book is old."
+          "reference_answer": "The book is old. (പുസ്തകം പഴയതാണ്.)"
         },
         "vocabulary": [
           {
@@ -2033,7 +2033,7 @@
         "speaking_sentence_frame": "I feel ____. I need ____.",
         "quick_check": {
           "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
-          "reference_answer": "happy."
+          "reference_answer": "happy. (സന്തോഷം.)"
         },
         "vocabulary": [
           {
@@ -2183,7 +2183,7 @@
         "speaking_sentence_frame": "Would you like to ____ tomorrow? We can ____.",
         "quick_check": {
           "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
-          "reference_answer": "go."
+          "reference_answer": "go. (go ഉപയോഗിക്കുക.)"
         },
         "vocabulary": [
           {
@@ -2613,7 +2613,7 @@
         "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____.",
         "quick_check": {
           "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
-          "reference_answer": "as a teacher."
+          "reference_answer": "as a teacher. (ഒരു അധ്യാപകനായി.)"
         },
         "teaching_points": [
           {
@@ -2765,7 +2765,7 @@
         "speaking_sentence_frame": "Hello, this is ____. Please ____. I'll ____.",
         "quick_check": {
           "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
-          "reference_answer": "I will."
+          "reference_answer": "I will. (ഞാൻ ചെയ്യും.)"
         },
         "teaching_points": [
           {
@@ -3564,8 +3564,8 @@
           "asks_about_a_hotel_facility"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് രാഹുൽ മേനോൻ എന്ന പേരിൽ ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?",
-          "reference_answer": "I have a reservation under Rahul Menon. What time is check-out?"
+          "prompt": "എനിക്ക് രാഹുൽ മേനോൻ എന്ന പേരിൽ ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്? (Translate the sentence into English.)",
+          "reference_answer": "I have a reservation under Rahul Menon. What time is check-out? (രാഹുൽ മേനോൻ എന്ന പേരിൽ എനിക്ക് ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?)"
         },
         "teaching_points": [
           {
@@ -3736,8 +3736,8 @@
           "asks_for_help_politely"
         ],
         "quick_check": {
-          "prompt": "എന്റെ ലാപ്ടോപ്പിൽ ഒരു പ്രശ്നമുണ്ട്. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?",
-          "reference_answer": "There is a problem with my laptop. Could you help me check it?"
+          "prompt": "എന്റെ ലാപ്ടോപ്പിൽ ഒരു പ്രശ്നമുണ്ട്. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ? (Translate the sentence into English.)",
+          "reference_answer": "There is a problem with my laptop. Could you help me check it? (എന്റെ ലാപ്ടോപ്പിൽ ഒരു പ്രശ്നമുണ്ട്. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?)"
         },
         "teaching_points": [
           {
@@ -3905,8 +3905,8 @@
           "asks_for_a_return_or_exchange_politely"
         ],
         "quick_check": {
-          "prompt": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി. ഇത് വളരെ വലുതാണ്. ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?",
-          "reference_answer": "I bought this shirt yesterday. It is too large. Could I exchange it for a smaller size, please?"
+          "prompt": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി. ഇത് വളരെ വലുതാണ്. ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ? (Translate the sentence into English.)",
+          "reference_answer": "I bought this shirt yesterday. It is too large. Could I exchange it for a smaller size, please? (ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി. ഇത് വളരെ വലുതാണ്. ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?)"
         },
         "teaching_points": [
           {
@@ -4072,8 +4072,8 @@
           "says_where_it_was_last_seen"
         ],
         "quick_check": {
-          "prompt": "എന്റെ വാലറ്റ് കാണാനില്ല. നിങ്ങൾ അത് കണ്ടിരുന്നോ?",
-          "reference_answer": "I can't find my wallet. Have you seen it?"
+          "prompt": "എന്റെ വാലറ്റ് കാണാനില്ല. നിങ്ങൾ അത് കണ്ടിരുന്നോ? (Translate the sentence into English.)",
+          "reference_answer": "I can't find my wallet. Have you seen it? (എന്റെ വാലറ്റ് കാണാനില്ല. നിങ്ങൾ അത് കണ്ടിരുന്നോ?)"
         },
         "teaching_points": [
           {
@@ -4241,8 +4241,8 @@
           "states_destination"
         ],
         "quick_check": {
-          "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും? എനിക്ക് ആശുപത്രിയിൽ എത്തണം.",
-          "reference_answer": "When will the next bus arrive? I need to get to the hospital."
+          "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും? എനിക്ക് ആശുപത്രിയിൽ എത്തണം. (Translate the sentence into English.)",
+          "reference_answer": "When will the next bus arrive? I need to get to the hospital. (അടുത്ത ബസ് എപ്പോൾ എത്തും? എനിക്ക് ആശുപത്രിയിൽ എത്തണം.)"
         },
         "teaching_points": [
           {
@@ -4410,8 +4410,8 @@
           "explains_order_is_still_awaited"
         ],
         "quick_check": {
-          "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും?",
-          "reference_answer": "Where is my order? When will it arrive?"
+          "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും? (Translate the sentence into English.)",
+          "reference_answer": "Where is my order? When will it arrive? (എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും?)"
         },
         "teaching_points": [
           {
@@ -4579,8 +4579,8 @@
           "checks_specific_day"
         ],
         "quick_check": {
-          "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? ഞായറാഴ്ച തുറക്കുമോ?",
-          "reference_answer": "What time do you open? Are you open on Sundays?"
+          "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? ഞായറാഴ്ച തുറക്കുമോ? (Translate the sentence into English.)",
+          "reference_answer": "What time do you open? Are you open on Sundays? (നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? ഞായറാഴ്ച തുറക്കുമോ?)"
         },
         "teaching_points": [
           {
@@ -4746,8 +4746,8 @@
           "politely_requests_to_try_on"
         ],
         "quick_check": {
-          "prompt": "ഇത് ലാർജ് സൈസിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
-          "reference_answer": "Do you have this in a large? Can I try this on?"
+          "prompt": "ഇത് ലാർജ് സൈസിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ? (Translate the sentence into English.)",
+          "reference_answer": "Do you have this in a large? Can I try this on? (ഇത് ലാർജ് സൈസിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?)"
         },
         "teaching_points": [
           {
@@ -4916,8 +4916,8 @@
           "politely_requests_receipt"
         ],
         "quick_check": {
-          "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് ഒരു രസീത് തരാമോ?",
-          "reference_answer": "Do you accept cards? Can I have a receipt, please?"
+          "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് ഒരു രസീത് തരാമോ? (Translate the sentence into English.)",
+          "reference_answer": "Do you accept cards? Can I have a receipt, please? (നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് ഒരു രസീത് തരാമോ?)"
         },
         "teaching_points": [
           {
@@ -5088,8 +5088,8 @@
           "asks_which_platform_to_use"
         ],
         "quick_check": {
-          "prompt": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് എങ്ങനെ ചോദിക്കും?",
-          "reference_answer": "Which platform does the train leave from?"
+          "prompt": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് എങ്ങനെ ചോദിക്കും? (Translate the sentence into English.)",
+          "reference_answer": "Which platform does the train leave from? (ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?)"
         },
         "teaching_points": [
           {
