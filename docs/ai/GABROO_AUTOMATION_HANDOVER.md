@@ -853,3 +853,16 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify workflow `47993528032` on exact head `9eed2c0475cea54be343248fcfd68d786b2edd46`; fix any PostgreSQL fixture/schema/audit failures. Then reconcile #188 with #187's current head without merging either PR, and continue Android device acceptance planning.
+
+
+### Automation continuation — 2026-12-08: exact-head CI repair and branch reconciliation check
+
+- PR #188 exact head `9eed2c0475cea54be343248fcfd68d786b2edd46` completed workflow `47993528032` successfully: API and mobile jobs passed, including PostgreSQL-enabled API tests and Android production-bundle export. This validates the assignment lifecycle integration coverage on that exact commit.
+- PR #187 had advanced to `bcd653916ace383bf4c763f30b754a9041ea28a9`; both push run `47993434817` and pull-request run `47993444898` failed API type-check because `learning.postgres.integration.test.ts` contained duplicate `adminAccessToken` helper declarations. Mobile jobs passed.
+- The duplicate helper was removed in commit `3e32a811e6b01d8f8b7110e2b8ebc27727e330db` (message: “Reuse existing admin token helper in assignment integration test”). Fresh push workflow `47993981694` and pull-request workflow `47993990299` were both in progress at handover refresh; do not claim green until both complete.
+- Current PR #187 head at refresh: `3e32a811e6b01d8f8b7110e2b8ebc27727e330db`; PR remains open/draft/unmerged.
+- PR #188 still points to older #187 base `720326c9ba0b878b0c0434aca57ed9163a674b03`. Comparing current branch refs reports divergence (12 commits ahead, 11 behind, common base `720326c9ba0b878b0c0434aca57ed9163a674b03`); no automatic branch update/rebase was attempted. Do not force-update, merge, or retarget PRs. Reconcile only after #187 is reviewed/merged or through a conflict-aware integration branch.
+- No production deployment, database migration, paid provider call, voice approval, or curriculum publication occurred. Curriculum remains pending educator, Kerala Malayalam editor and learning-design review; physical Android acceptance remains outstanding.
+
+### Single next implementation step
+- Verify both #187 workflows for exact head `3e32a811e6b01d8f8b7110e2b8ebc27727e330db`; if green, review the changed speaking-review and assignment lifecycle code, then prepare a separate conflict-aware #188 integration branch without merging either PR.
