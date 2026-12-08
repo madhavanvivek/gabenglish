@@ -81,7 +81,7 @@ integration("Stage 1 listening audio asset lifecycle constraints",()=>{
    const invalid=Object.fromEntries(checks.map(check=>[check,"passed"]));
    await expect(pool.query(
     "UPDATE stage_one_listening_audio_assets SET status='qa_approved',qa_status='approved',qa_reviewer_admin_account_id=$3,qa_reviewed_at=now(),qa_checks=$4::jsonb WHERE listening_script_id=$1 AND profile=$2",
-    [scriptId,"slow_clear",qaReviewerId,JSON.stringify(invalid)]
+    [scriptId,"slow_clear",uploaderId,JSON.stringify(invalid)]
    )).rejects.toThrow();
 
    const qaChecks=Object.fromEntries(checks.map(check=>[check,"passed"]));
