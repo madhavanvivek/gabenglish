@@ -659,6 +659,8 @@ Next implementation sequence:
 
 - Added `SpeechUsageAccumulator` so streaming speech systems can submit transcript fragments as they arrive instead of retaining an entire hour-long conversation in a segment array.
 - The accumulator retains only numeric metrics, per-speaker word-boundary state and at most one pending UTF-16 high surrogate needed when an emoji pair is split across transport chunks. It does not retain transcript text.
-- Counts words correctly across chunk boundaries, counts Unicode code points and UTF-8 bytes consistently with one-shot measurement, and supports separate learner/Gabroo streams.
+- Counts words correctly across chunk boundaries, counts Unicode code points and UTF-8 bytes consistently with one-shot measurement, and supports separate learner/Gabroo streams. Read-only snapshots do not flush a pending surrogate; completed sessions explicitly finalize it, so periodic usage snapshots cannot corrupt a split emoji.
 - Added regression tests for split words, Malayalam text split across chunks, emoji surrogate pairs split across chunks, speaker aggregation and ensuring snapshots contain no transcript content.
 - This remains a tested utility only; it is not connected to the live STT/TTS pipeline or persistent usage storage. CI for the new accumulator commits is pending and must be verified before treating this increment as validated.
+
+- Latest incremental implementation commits: `0c8b90e`, `1151867`, `6d74c9c` and `dda31f4`. Push and pull-request CI runs are pending for the latest code commit; do not treat the incremental implementation as validated until they complete.
