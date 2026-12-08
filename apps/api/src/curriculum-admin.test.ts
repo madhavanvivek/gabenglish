@@ -35,6 +35,31 @@ describe("educator curriculum approval gate",()=>{
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
  });
+
+ it("exposes read-only recording readiness to an audio QA reviewer without enabling playback",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const pool={query:async(sql:string)=>{
+   if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000101"}]};
+   if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:"00000000-0000-4000-8000-000000000101",email_normalized:"audio-qa@example.com",roles:["audio_qa"]}]};
+   if(sql.includes("FROM stage_one_listening_scripts s"))return {rows:[{
+    listening_script_id:"ml-en.stage1.listen.demo",lesson_id:"ml-en.stage1.demo",title:"Demo",
+    approved_editorial_roles:0,editorial_reviews:{},recording_slots:[
+     {profile:"natural_paced",status:"blocked_pending_script_approval",qa_status:"not_started",has_object:false},
+     {profile:"slow_clear",status:"blocked_pending_script_approval",qa_status:"not_started",has_object:false}
+    ]
+   }]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/recording-readiness",headers:{authorization:adminToken(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json().total).toBe(1);
+  expect(response.json().items[0].editorially_approved).toBe(false);
+  expect(response.json().items[0].recording_slots).toHaveLength(2);
+  expect(response.json().learner_playback_enabled).toBe(false);
+  await app.close();
+ });
+
 });
 
 
