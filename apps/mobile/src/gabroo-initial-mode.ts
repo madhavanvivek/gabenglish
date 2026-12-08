@@ -1,0 +1,13 @@
+export type GabrooInitialMode="role_play"|"topic_practice"|"vocabulary_building"|"gentle_correction";
+
+/** A lesson-transfer session is a role-play, even though it is attached to a lesson. */
+export function getGabrooInitialMode(input:{
+ isLessonTransfer:boolean;
+ hasLessonContext:boolean;
+ hasVocabularyPrompt:boolean;
+}):GabrooInitialMode{
+ if(input.isLessonTransfer)return "role_play";
+ if(input.hasLessonContext)return "topic_practice";
+ if(input.hasVocabularyPrompt)return "vocabulary_building";
+ return "gentle_correction";
+}
