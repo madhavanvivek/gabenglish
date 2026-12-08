@@ -586,6 +586,22 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("short beginner-friendly English");
   expect(guidance).toContain("give Malayalam clarification only when needed or requested");
  });
+ it("aligns lesson-linked role-play with one approved lesson focus without inventing curriculum",()=>{
+  const english=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1,lessonContext:[{title:"Daily routines"}]});
+  const englishGuidance=english.responseGuidance.join(" ");
+  expect(englishGuidance).toContain("lesson-aligned speaking transfer");
+  expect(englishGuidance).toContain("supplied approved learner-facing curriculum excerpt");
+  expect(englishGuidance).toContain("one concrete communication purpose");
+  expect(englishGuidance).toContain("no more than two or three useful target-language words or phrases");
+  expect(englishGuidance).toContain("explain the scene and goal briefly in natural Malayalam");
+  expect(englishGuidance).toContain("never mark lesson or exercise progress");
+  const malayalam=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage:1,lessonContext:[{title:"Everyday greetings"}]});
+  const malayalamGuidance=malayalam.responseGuidance.join(" ");
+  expect(malayalamGuidance).toContain("explain in English and invite a short Malayalam response in script");
+  expect(malayalamGuidance).toContain("Use the exact learning direction and target language");
+  const noLesson=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage:1});
+  expect(noLesson.responseGuidance.join(" ")).not.toContain("lesson-aligned speaking transfer");
+ });
  it("limits role-play correction and requires a grounded end-of-scene debrief",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"ml_to_en",stage:1});
   const guidance=policy.responseGuidance.join(" ");
