@@ -798,3 +798,15 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Single next implementation step
 - Verify both workflows `47987495028` and `47987499518` against exact PR #187 head `f7c547fc375dbf55d97be1084ab5526db7bb09f6`; fix any remaining API/PostgreSQL test failures on the same PR branch. Then resolve the contracts punctuation-evaluation failure only if it is present in the active learner speaking path's CI, before proceeding to Android device acceptance.
+
+
+### Automation continuation — 2026-12-08: CI confirmation and educator identity minimisation
+- Refreshed PR #187 exact head: `f7c547fc375dbf55d97be1084ab5526db7bb09f6`; base remains `873bb2e6209a43c6c3d627c1b343c881d7399e01`. PR is open, draft, unmerged, and GitHub now reports mergeable=true.
+- Exact-head GitHub Actions runs `47987499518` (pull_request) and `47987495028` (push) both completed successfully. API job passed curriculum validation, API typecheck/tests, contracts typecheck/tests; mobile job passed mobile typecheck/tests and Android production bundle export smoke test. This is CI validation, not physical Android device acceptance.
+- Inspected PR #188 superadmin assignment UI and API. Superadmin-only directory, assignment listing, assignment creation and revocation routes all check role on the server; assignment mutations are transactional and audited. Existing assignment list is capped at 100; directory search returns up to 25 educators and 25 learners per query.
+- Found a stale `user_id` property in `SpeakingAttemptReviewItem` on PR #188's mobile client type, despite PR #187 intentionally removing that identifier from the educator response projection. Removed it in commit `ce36ca47d463d80b632f4ed713bc3f3f72c1da84` on `feature/superadmin-educator-assignment-screen`. This is a client-contract/privacy alignment change only; no route or database behaviour changed.
+- PR #188 remains open/draft/unmerged, based on earlier #187 commit `720326c9ba0b878b0c0434aca57ed9163a674b03`; current #187 head has advanced to `f7c547fc375dbf55d97be1084ab5526db7bb09f6`. The follow-on branch needs base integration/reconciliation before it can be considered merge-ready. The exact new #188 commit `ce36ca47d463d80b632f4ed713bc3f3f72c1da84` had no workflow run visible immediately after push; recheck before claiming CI.
+- No PR was merged, no deployment or production migration was run, and curriculum remains unpublished pending qualified educator, Kerala Malayalam editor and learning-design/audio review.
+
+### Single next implementation step
+- Recheck CI for #188 commit `ce36ca47d463d80b632f4ed713bc3f3f72c1da84`; then reconcile #188 with the latest #187 base and add PostgreSQL-backed assignment create/revoke coverage (including audit persistence and duplicate-assignment idempotency) before requesting review. Keep all branches unmerged until explicitly approved.
