@@ -53,6 +53,8 @@ jobs:
         run: pnpm --filter @gabenglish/api curriculum:sync:stage1-listening-reviews
       - name: Smoke-test recording readiness gate without changing the manifest
         run: pnpm stage1:prepare-recordings
+      - name: Test Stage 1 recording readiness approval and safety cases
+        run: pnpm test:stage1-recording-gate
       - run: pnpm --filter @gabenglish/contracts typecheck
       - run: pnpm --filter @gabenglish/contracts test
   mobile:
