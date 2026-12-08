@@ -87,6 +87,18 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.progressionDecision).toBe("not_made");
   });
 
+  it("fails closed when spoken evidence has no provenance declaration", () => {
+    const evidence = completeEvidence.map((item) => {
+      if (item.domain !== "guided_conversation") return item;
+      const { transcriptOnly: _transcriptOnly, ...withoutProvenance } = item;
+      return withoutProvenance;
+    });
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.status).toBe("insufficient_evidence");
+    expect(result.domainResults.find((item) => item.domain === "guided_conversation"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+  });
+
   it("does not count needs-revision or rejected evidence toward completion", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "functional_vocabulary"
