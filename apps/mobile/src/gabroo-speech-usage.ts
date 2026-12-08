@@ -20,7 +20,7 @@ export function measureGabrooSpeechText(text: string): GabrooSpeechTextMetrics {
     unicodeCodePointCount += 1;
     utf8ByteCount += codePoint <= 0x7f ? 1 : codePoint <= 0x7ff ? 2 : codePoint <= 0xffff ? 3 : 4;
 
-    if (/\\s/u.test(character)) {
+    if (/\s/u.test(character)) {
       insideWord = false;
     } else if (!insideWord) {
       wordCount += 1;
