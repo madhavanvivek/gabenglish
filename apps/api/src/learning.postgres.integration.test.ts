@@ -12,13 +12,6 @@ const integration=describe.skipIf(!enabled);
 
 function createPool(connectionString:string){return new pg.Pool({connectionString,max:4});}
 
-function adminAccessToken(adminId:string,sessionId:string,secret:string){
- const payload=Buffer.from(JSON.stringify({
-  sub:adminId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
-  iss:"gabenglish-admin",aud:"gabenglish-console"
- })).toString("base64url");
- return payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");
-}
 function accessToken(userId:string,sessionId:string,secret:string){
  const payload=Buffer.from(JSON.stringify({
   sub:userId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
