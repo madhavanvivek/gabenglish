@@ -39,6 +39,8 @@ jobs:
         run: pnpm validate:stage1-review
       - name: Validate administration console JavaScript syntax
         run: pnpm validate:admin-console
+      - name: Smoke-test Stage 1 listening script importer without database writes
+        run: pnpm --filter @gabenglish/api curriculum:import:stage1-listening -- --dry-run
       - name: Smoke-test Stage 1 reviewer command without modifying the register
         run: pnpm stage1:record-review -- --kind lesson --id ml-en.stage1.introductions --role kerala_malayalam_editor --status in_review --reviewer "CI dry-run" --dry-run
       - run: pnpm --filter @gabenglish/api typecheck
