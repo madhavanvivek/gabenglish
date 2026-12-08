@@ -15,6 +15,44 @@ const reviewSchema=z.object({
 
 function error(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
+
+ // Read-only operational view: it reports database state without creating,
+ // approving, uploading or exposing playable audio.
+ app.get("/api/v1/admin/educator/curriculum/listening-scripts/recording-readiness",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  const readinessRoles=[...listeningReviewerRoles,"audio_qa"];
+  if(!admin.roles.includes("superadmin")&&!admin.roles.some(role=>readinessRoles.includes(role as typeof readinessRoles[number])))return error(reply,request.id,403,"LISTENING_REVIEW_ROLE_REQUIRED","A listening editorial or audio QA role is required.");
+  const result=await pool.query(
+   `SELECT s.id AS listening_script_id,s.lesson_id,s.title,
+     (SELECT count(*)::int FROM stage_one_listening_script_reviews r
+       WHERE r.listening_script_id=s.id AND r.status='approved') AS approved_editorial_roles,
+     (SELECT COALESCE(jsonb_object_agg(r.reviewer_role,r.status),'{}'::jsonb)
+       FROM stage_one_listening_script_reviews r WHERE r.listening_script_id=s.id) AS editorial_reviews,
+     (SELECT jsonb_agg(jsonb_build_object(
+       'profile',p.profile,
+       'status',COALESCE(a.status,'blocked_pending_script_approval'),
+       'qa_status',COALESCE(a.qa_status,'not_started'),
+       'has_object',a.object_key IS NOT NULL
+      ) ORDER BY p.profile)
+      FROM (VALUES ('natural_paced'::text),('slow_clear'::text)) p(profile)
+      LEFT JOIN stage_one_listening_audio_assets a
+       ON a.listening_script_id=s.id AND a.profile=p.profile) AS recording_slots
+    FROM stage_one_listening_scripts s ORDER BY s.lesson_id,s.title,s.id`
+  );
+  const items=result.rows.map((row:any)=>({
+   ...row,
+   editorially_approved:Number(row.approved_editorial_roles)===3,
+   recording_slots:row.recording_slots??[]
+  }));
+  return {
+   items,
+   total:items.length,
+   release_policy:"This report is read-only. It does not approve scripts, create recordings, upload audio or grant learner playback.",
+   learner_playback_enabled:false
+  };
+ });
+
 }
 export function validateCurriculumVersionForApproval(content:unknown){
  const parsed=learnerLessonContentSchema.safeParse(content);
