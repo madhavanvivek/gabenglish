@@ -14,6 +14,8 @@ for(const item of source.audio_assets){
  ids.add(item.id);
 }
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
+const dryRun=process.argv.includes("--dry-run");
+if(dryRun){process.stdout.write(`Validated ${source.audio_assets.length} unique Stage 1 listening scripts for import.\\n`);process.exit(0);}
 const databaseUrl=process.env.DATABASE_URL;
 if(!databaseUrl)throw new Error("DATABASE_URL is required to import Stage 1 listening scripts.");
 const pool=new pg.Pool({connectionString:databaseUrl,max:1,connectionTimeoutMillis:5000});
