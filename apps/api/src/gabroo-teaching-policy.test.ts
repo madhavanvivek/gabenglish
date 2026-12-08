@@ -593,6 +593,8 @@ describe("Gabroo teaching policy",()=>{
   expect(englishGuidance).toContain("supplied approved learner-facing curriculum excerpt");
   expect(englishGuidance).toContain("one concrete communication purpose");
   expect(englishGuidance).toContain("structured curriculum data includes roleplayFocus");
+  expect(englishGuidance).toContain("Match the language identified by roleplayFocusLanguage");
+  expect(englishGuidance).toContain("do not treat the support-language gloss as the learner target");
   expect(englishGuidance).toContain("no more than two or three useful target-language words or phrases");
   expect(englishGuidance).toContain("explain the scene and goal briefly in natural Malayalam");
   expect(englishGuidance).toContain("never mark lesson or exercise progress");
