@@ -72,7 +72,7 @@ The listening-script pack is imported separately from lesson content:
 pnpm --filter @gabenglish/api curriculum:import:stage1-listening
 ```
 
-Run database migrations first. The importer upserts the 33 source scripts and creates three independent review rows per script. Re-importing updates source content while preserving existing reviewer decisions.
+Run database migrations first. Validate the source pack without database access using `pnpm --filter @gabenglish/api curriculum:import:stage1-listening -- --dry-run`. The importer upserts the 33 source scripts and creates three independent review rows per script. Re-importing updates source content while preserving existing reviewer decisions.
 
 The administration console exposes a Listening scripts queue to accounts assigned one of these explicit roles: `kerala_malayalam_editor`, `english_language_editor`, or `listening_assessment_designer`. The API enforces the assigned role on every sign-off; a reviewer cannot submit another role's approval. Superadmins may inspect the queue but cannot sign off under a role they do not hold.
 
