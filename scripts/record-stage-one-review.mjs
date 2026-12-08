@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync} from "node:fs";
 
 const args=process.argv.slice(2);
+if(args[0]==="--")args.shift();
 const values=new Map();
 for(let index=0;index<args.length;index++){
  const key=args[index];
