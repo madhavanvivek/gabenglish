@@ -16,10 +16,11 @@ function fixture({approved=false,badTimestamp=false}={}){
  const asset=profile=>({id:scriptId+"."+profile,listening_script_id:scriptId,lesson_id:"lesson.test",profile,status:"blocked_pending_script_approval",audio_file:null,checksum_sha256:null,duration_ms:null,recorded_by:null,recorded_at:null,qa_status:"not_started",qa_reviewer:null,qa_reviewed_at:null,checks:{script_approved:"pending"},notes:[]});
  return {register:{listening_reviews:[item]},manifest:{schema_version:"gabenglish.listening-recording-manifest.v1",release_policy:{no_recording_before_script_editorial_approval:true},assets:[asset("slow_clear"),asset("natural_paced")]}};
 }
-async function runCase(options={},args=[]){
+async function runCase(options={},args=[],mutateData=()=>{}){
  const dir=await mkdtemp(join(tmpdir(),"gabenglish-recording-gate-"));
  try{
   const data=fixture(options);
+  mutateData(data);
   const registerPath=join(dir,"content/review/stage-one-review-register.json");
   const manifestPath=join(dir,"content/review/stage-one-listening-recording-manifest.json");
   await (await import("node:fs/promises")).mkdir(join(dir,"content/review"),{recursive:true});
@@ -68,4 +69,15 @@ test("approved register cannot bypass a missing reviewer role",async()=>{
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Missing required editorial reviewer/);
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test("duplicate recording slot identities are rejected",async()=>{
+ const {result}=await runCase({},[],data=>{data.manifest.assets[1].id=data.manifest.assets[0].id;});
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/missing or duplicate slot ID/);
+});
+test("recording slot IDs must match their script and profile",async()=>{
+ const {result}=await runCase({},[],data=>{data.manifest.assets[1].id=scriptId+".slow_clear";});
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/ID does not match its script and profile/);
 });
