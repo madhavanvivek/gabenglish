@@ -105,7 +105,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   ...item.body.guided_practice.map((exercise,index)=>({
    type:"exercise" as const,
    id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-"+String(index+1).padStart(2,"0"),
-   instruction:"Translate the Malayalam sentence into English.",
+   instruction:"Translate the Malayalam sentence into English. മലയാളം വാക്യം ഇംഗ്ലീഷിലേക്ക് വിവർത്തനം ചെയ്യുക.",
    prompt:exercise.prompt,
    response_type:"text" as const,
    stage_one_domain:exercise.stage_one_domain,
