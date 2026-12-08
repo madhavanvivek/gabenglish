@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-listening-pack-001",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "draft",
   "items": [],
   "review_required": [
@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Ten authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Fifteen authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -967,6 +967,556 @@
         "Keep fifteen distinct from fifty and ten past five distinct from five o'clock.",
         "In the indirect question, preserve the word order in when it will arrive.",
         "Keep the two departure times clear; do not add timetable ambience."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.delivery-status",
+      "lesson_id": "ml-en.stage1.ask-about-delivery",
+      "title": "Checking an order delivery",
+      "purpose": "Understand an order status, expected delivery time and a delayed parcel update.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers in a calm customer-service call. Clear everyday English; keep order numbers and time expressions distinct.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Hello. I'm calling about my order. It hasn't arrived yet."
+        },
+        {
+          "speaker": "Agent",
+          "text": "I'm sorry about that. May I have your order number?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Yes. It's four eight two one."
+        },
+        {
+          "speaker": "Agent",
+          "text": "Thank you. Your order is out for delivery today."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Do you know when it will arrive?"
+        },
+        {
+          "speaker": "Agent",
+          "text": "It should arrive before six this evening."
+        }
+      ],
+      "checks": [
+        {
+          "id": "issue",
+          "prompt_ml": "ഉപഭോക്താവ് എന്തിനെക്കുറിച്ചാണ് വിളിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A payment problem"
+            },
+            {
+              "id": "b",
+              "label": "A delayed order"
+            },
+            {
+              "id": "c",
+              "label": "A cancelled booking"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_delivery_enquiry"
+        },
+        {
+          "id": "number",
+          "prompt_ml": "ഓർഡർ നമ്പർ എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Four eight two one"
+            },
+            {
+              "id": "b",
+              "label": "Four two eight one"
+            },
+            {
+              "id": "c",
+              "label": "Four eight one two"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "recognises_an_order_number"
+        },
+        {
+          "id": "arrival",
+          "prompt_ml": "ഓർഡർ എപ്പോഴെത്തുമെന്നാണ് പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Before five"
+            },
+            {
+              "id": "b",
+              "label": "Before six this evening"
+            },
+            {
+              "id": "c",
+              "label": "Tomorrow morning"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "understands_an_expected_delivery_time"
+        }
+      ],
+      "production_notes": [
+        "Read the order number digit by digit with short, even pauses.",
+        "Keep hasn't arrived yet distinct from has arrived.",
+        "Make before six this evening clear in both playback profiles."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.opening-hours",
+      "lesson_id": "ml-en.stage1.ask-about-opening-hours",
+      "title": "Asking about opening hours",
+      "purpose": "Understand opening and closing times and a weekend schedule.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a public service desk. Friendly and concise; speak weekday names and times distinctly.",
+      "turns": [
+        {
+          "speaker": "Visitor",
+          "text": "Excuse me. What time does the library open?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "It opens at nine in the morning."
+        },
+        {
+          "speaker": "Visitor",
+          "text": "And what time does it close?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "It closes at six in the evening."
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Is it open on Sundays?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "No. It is closed on Sundays."
+        }
+      ],
+      "checks": [
+        {
+          "id": "opens",
+          "prompt_ml": "ലൈബ്രറി എപ്പോഴാണ് തുറക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Eight in the morning"
+            },
+            {
+              "id": "b",
+              "label": "Nine in the morning"
+            },
+            {
+              "id": "c",
+              "label": "Ten in the morning"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_an_opening_time"
+        },
+        {
+          "id": "closes",
+          "prompt_ml": "ലൈബ്രറി എപ്പോഴാണ് അടയ്ക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Five in the evening"
+            },
+            {
+              "id": "b",
+              "label": "Six in the evening"
+            },
+            {
+              "id": "c",
+              "label": "Seven in the evening"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_closing_time"
+        },
+        {
+          "id": "sunday",
+          "prompt_ml": "ഞായറാഴ്ച ലൈബ്രറി തുറന്നിരിക്കുമോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Yes, all day"
+            },
+            {
+              "id": "b",
+              "label": "Yes, in the morning"
+            },
+            {
+              "id": "c",
+              "label": "No, it is closed"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "understands_a_weekly_schedule"
+        }
+      ],
+      "production_notes": [
+        "Keep opens and closes clearly differentiated.",
+        "Read nine and six with clear vowel sounds; do not rush time expressions.",
+        "Keep Sunday clearly audible and do not add unrelated holiday information."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.clothing-size-colour",
+      "lesson_id": "ml-en.stage1.ask-about-clothing-size-colour",
+      "title": "Choosing a shirt size and colour",
+      "purpose": "Understand a clothing size, preferred colour and product availability.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers in a clothing shop. Natural conversational pace, with size and colour words clearly articulated.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Hello. Do you have this shirt in a medium?"
+        },
+        {
+          "speaker": "Assistant",
+          "text": "Let me check. Yes, we have medium."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Do you have it in blue?"
+        },
+        {
+          "speaker": "Assistant",
+          "text": "I'm afraid we only have it in white and black."
+        },
+        {
+          "speaker": "Customer",
+          "text": "I'll take the white one, please."
+        },
+        {
+          "speaker": "Assistant",
+          "text": "Certainly. I'll get it for you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "size",
+          "prompt_ml": "ഉപഭോക്താവ് ഏത് വലിപ്പമാണ് ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Small"
+            },
+            {
+              "id": "b",
+              "label": "Medium"
+            },
+            {
+              "id": "c",
+              "label": "Large"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_clothing_size"
+        },
+        {
+          "id": "unavailable-colour",
+          "prompt_ml": "ഏത് നിറമാണ് ലഭ്യമല്ലാത്തത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Blue"
+            },
+            {
+              "id": "b",
+              "label": "White"
+            },
+            {
+              "id": "c",
+              "label": "Black"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_unavailable_colour"
+        },
+        {
+          "id": "choice",
+          "prompt_ml": "ഉപഭോക്താവ് അവസാനം ഏത് നിറമാണ് തിരഞ്ഞെടുക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Black"
+            },
+            {
+              "id": "b",
+              "label": "Blue"
+            },
+            {
+              "id": "c",
+              "label": "White"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_final_product_choice"
+        }
+      ],
+      "production_notes": [
+        "Keep medium clearly distinct from small and large.",
+        "Make blue, white and black easy to discriminate in natural-paced audio.",
+        "The assistant says blue is unavailable; ensure the final choice is white."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.payment-receipt",
+      "lesson_id": "ml-en.stage1.ask-about-payment-methods-receipt",
+      "title": "Paying and asking for a receipt",
+      "purpose": "Understand accepted payment methods and a request for a receipt.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a shop counter. Friendly service tone; pronounce card and cash distinctly.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Can I pay by card?"
+        },
+        {
+          "speaker": "Cashier",
+          "text": "Yes, we accept cards and cash."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Great. I'll use my card."
+        },
+        {
+          "speaker": "Cashier",
+          "text": "Please tap it here."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Thank you. Could I have a receipt, please?"
+        },
+        {
+          "speaker": "Cashier",
+          "text": "Of course. Here you are."
+        }
+      ],
+      "checks": [
+        {
+          "id": "payment",
+          "prompt_ml": "ഉപഭോക്താവ് എങ്ങനെ പണമടയ്ക്കാനാണ് തീരുമാനിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Cash"
+            },
+            {
+              "id": "b",
+              "label": "Card"
+            },
+            {
+              "id": "c",
+              "label": "Bank transfer"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_payment_method"
+        },
+        {
+          "id": "accepted",
+          "prompt_ml": "കടയിൽ ഏതെല്ലാം പണമടയ്ക്കൽ രീതികളാണ് സ്വീകരിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Cards and cash"
+            },
+            {
+              "id": "b",
+              "label": "Cash only"
+            },
+            {
+              "id": "c",
+              "label": "Cards only"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "understands_accepted_payment_methods"
+        },
+        {
+          "id": "receipt",
+          "prompt_ml": "ഉപഭോക്താവ് അവസാനം എന്താണ് ആവശ്യപ്പെടുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A discount"
+            },
+            {
+              "id": "b",
+              "label": "A bag"
+            },
+            {
+              "id": "c",
+              "label": "A receipt"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "recognises_a_receipt_request"
+        }
+      ],
+      "production_notes": [
+        "Keep card and cash clearly distinguishable.",
+        "Speak Could I have a receipt, please? as a natural polite request.",
+        "Do not add payment terminal beeps or other effects in the first recording."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.train-ticket",
+      "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "title": "Buying a train ticket",
+      "purpose": "Understand a destination, ticket type, fare and platform information.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a railway ticket counter. Quiet indoor recording, clear station English and measured numbers.",
+      "turns": [
+        {
+          "speaker": "Passenger",
+          "text": "Hello. I'd like one ticket to Kannur, please."
+        },
+        {
+          "speaker": "Clerk",
+          "text": "One way or return?"
+        },
+        {
+          "speaker": "Passenger",
+          "text": "One way, please. How much is it?"
+        },
+        {
+          "speaker": "Clerk",
+          "text": "It is one hundred and twenty rupees."
+        },
+        {
+          "speaker": "Passenger",
+          "text": "Thank you. Which platform does the train leave from?"
+        },
+        {
+          "speaker": "Clerk",
+          "text": "Platform three. Please check the display for updates."
+        }
+      ],
+      "checks": [
+        {
+          "id": "destination",
+          "prompt_ml": "യാത്രക്കാരൻ ഏത് സ്ഥലത്തേക്കാണ് ടിക്കറ്റ് വാങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Kochi"
+            },
+            {
+              "id": "b",
+              "label": "Kannur"
+            },
+            {
+              "id": "c",
+              "label": "Kollam"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_train_destination"
+        },
+        {
+          "id": "ticket-type",
+          "prompt_ml": "യാത്രക്കാരൻ ഏത് തരത്തിലുള്ള ടിക്കറ്റാണ് ആവശ്യപ്പെടുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Return"
+            },
+            {
+              "id": "b",
+              "label": "One way"
+            },
+            {
+              "id": "c",
+              "label": "Monthly pass"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_ticket_type"
+        },
+        {
+          "id": "fare",
+          "prompt_ml": "ടിക്കറ്റിന്റെ വില എത്രയാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "One hundred and twenty rupees"
+            },
+            {
+              "id": "b",
+              "label": "One hundred and fifty rupees"
+            },
+            {
+              "id": "c",
+              "label": "Two hundred rupees"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "recognises_a_ticket_fare"
+        },
+        {
+          "id": "platform",
+          "prompt_ml": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Platform one"
+            },
+            {
+              "id": "b",
+              "label": "Platform two"
+            },
+            {
+              "id": "c",
+              "label": "Platform three"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_platform_number"
+        }
+      ],
+      "production_notes": [
+        "Read one hundred and twenty as a complete natural number phrase, then clearly in slow-clear playback.",
+        "Keep one way distinct from return.",
+        "Platform three must match both the spoken dialogue and the answer key."
       ]
     }
   ]
