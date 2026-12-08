@@ -1064,3 +1064,19 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #199 latest exact-head workflow `47996116502` completed successfully: mobile and API both passed.
 - PR #200 exact-head workflow `47996163965` remained in progress at last check: mobile was exporting the Android bundle and API was running typecheck. Do not report #200 as green until both jobs complete.
 - PR #191 current head remains CI-green but GitHub mergeability is false; resolve ancestry/conflict only on a dedicated integration branch and never force-push or merge without approval.
+
+
+### Automation continuation — 2026-12-08: enrichment validation coverage
+
+- A second structural audit fetched all 10 editorial supplements from their respective stacked branches:
+  - 32 lesson records across 10 files; 32 unique lesson IDs; no duplicate IDs.
+  - All 32 records have a distinct independent-practice task type, three common-error entries, and a spaced-review prompt with a new context and success criteria.
+  - This is structural coverage only; it does not replace English educator, fluent Kerala Malayalam editor or learning-designer review.
+- Found a validator coverage gap: `scripts/validate-curriculum.mjs` validated only `stage-one-enrichment-batch-01.json`, even though batches 02–10 were present in the stacked branch. The other supplements therefore were not being checked by CI.
+- Fixed on the PR #200 head branch `content/stage1-enrichment-batch-10`:
+  - Commit `ff430448f5e924907a44d5a4060f3f1ae15bd499`.
+  - The validator now discovers every `stage-one-enrichment-batch-NN.json` file in `content/editorial`, validates each supplement's draft/import-block/editorial-pending safeguards and required independent-practice/common-error/spaced-review fields, checks lesson IDs against the seed, and detects duplicates across batches.
+  - This is validator-only; no seed, learner projection, scoring, import, publication, production data or deployment changes.
+- PR #200 now points to the validator commit above and remains open/draft/mergeable. Previous exact-head run `47996176864` passed both API and mobile before the validator change.
+- New exact-head CI run `47997128257` is in progress. Mobile typecheck and unit tests have passed; Android bundle export is running. API dependency installation is running before the curriculum validator step. Do not call this new commit green until both jobs complete.
+- PR #191 is now reported mergeable=true (previously false). Its branch comparison against its base is still divergent (7 commits ahead, 16 behind at the time checked); inspect ancestry and the full stacked PR chain before integration. No merge, rebase, force-push or deployment was performed.
