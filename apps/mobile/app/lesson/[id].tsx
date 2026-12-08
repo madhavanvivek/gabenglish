@@ -38,18 +38,18 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   try{
    const current=soundRef.current;
    if(current){
-    if(playing){await current.pauseAsync();setPlaying(false);}
+    if(playing){await current.pauseAsync();if(mountedRef.current)setPlaying(false);}
     else{
      if(finished)await current.setPositionAsync(0);
-     setFinished(false);
+     if(mountedRef.current)setFinished(false);
      await current.playAsync();
-     setPlaying(true);
+     if(mountedRef.current)setPlaying(true);
     }
     return;
    }
    setLoading(true);
    const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
-    if(status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);}
+    if(mountedRef.current&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);}
    });
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    soundRef.current=created.sound;
