@@ -62,7 +62,7 @@ export function estimateGabrooConversationUsage(
   estimatedGabrooWords,
   estimatedGabrooTtsCharacters,
   ...(input.pricePerMillionTtsCharacters===undefined?{}:{
-   estimatedTtsCost:estimatedGabrooTtsCharacters/1_000_000*input.pricePerMillionTtsCharacters
+   estimatedTtsCost:Math.round(estimatedGabrooTtsCharacters/1_000_000*input.pricePerMillionTtsCharacters*1_000_000)/1_000_000
   })
  };
 }
