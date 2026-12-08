@@ -33,7 +33,7 @@ const seedItemSchema=z.object({
   guided_practice:z.array(seedExerciseSchema).min(1),
   speaking_prompt:z.string().min(1),
   speaking_sentence_frame:z.string().min(1),
-  speaking_completion_evidence:z.array(z.string().trim().min(1).max(120)).min(2).max(8),
+  speaking_completion_evidence:z.array(z.string().trim().min(1).max(120)).min(2).max(8).refine(values=>new Set(values).size===values.length,"speaking completion evidence tags must be unique"),
   quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
