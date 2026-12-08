@@ -715,6 +715,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(lesson.statusCode).toBe(200);
   expect(JSON.stringify(lesson.json().lesson.content)).not.toContain("Passenger: Which platform?");
+  const unauthenticated=await app.inject({method:"GET",url:transcriptUrl});
+  expect(unauthenticated.statusCode).toBe(401);
+  expect(unauthenticated.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+
   const locked=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(locked.statusCode).toBe(403);
   expect(locked.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
