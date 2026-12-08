@@ -59,3 +59,10 @@ This is playback scaffolding, not a completed listening assessment. All 33 scrip
 
 
 The detailed implementation boundary, attempt-aware transcript rules, assessment safeguards and automated acceptance tests are specified in [Stage 1 listening assessment integration contract](./STAGE_1_LISTENING_ASSESSMENT_CONTRACT.md). Follow that contract before wiring any of the 33 scripts into published lessons.
+
+
+## Validating audio release eligibility
+
+Run `pnpm validate:stage1-audio-release` before wiring any recorded asset into learner playback. The validator rejects an asset marked QA-approved unless the manifest also contains an HTTPS audio URL, a lowercase SHA-256 checksum, a positive duration, recording identity and timestamp, an independent QA reviewer and timestamp, and a passing result for every required audio QA check. It also rejects inconsistent approval status fields and keeps all non-approved assets blocked.
+
+The validator is a metadata and release-policy gate only: it does not download audio, calculate the checksum, listen to the recording, or substitute for human QA. The checksum must be calculated from the actual final audio bytes, and the independent reviewer must complete the listening checks. Automated tests run with `pnpm test:stage1-audio-release`; they use temporary fixtures and do not change production manifest data. The current 66 planned slots remain blocked and no audio has been generated or approved.
