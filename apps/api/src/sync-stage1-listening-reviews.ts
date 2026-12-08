@@ -43,7 +43,9 @@ try{
   const item=byId.get(row.listening_script_id)!;
   const review=item.reviewers[row.reviewer_role];
   if(!review)throw new Error("Register is missing reviewer role "+row.reviewer_role+" for "+row.listening_script_id);
-  if(row.status!=="pending"){
+  if(row.status==="pending"){
+   review.status="pending";review.reviewer=null;review.reviewed_at=null;review.notes=[];
+  }else{
    if(!row.reviewer_email||!row.reviewed_at)throw new Error("Active database review is missing authenticated reviewer identity or timestamp: "+key);
    review.status=row.status;
    review.reviewer=row.reviewer_email;
