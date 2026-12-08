@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-07",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 19–21. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review politeness/register distinctions, Malayalam phrasing and real-world appointment/permission contexts. Keep this supplement outside learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.permissions-and-availability",
+      "independent_practice": {
+        "task_type": "permission_and_availability_exchange",
+        "prompt_ml": "ഒരു പൊതുസ്ഥലത്ത് ഇരിക്കാൻ അനുമതി ചോദിക്കുക. ഇന്ന് വൈകുന്നേരം ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് അന്വേഷിക്കുക. ആ സമയം പറ്റില്ലെങ്കിൽ മറ്റൊരു ദിവസം നിർദ്ദേശിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask permission for something, check whether a person is available, and suggest another time if needed.",
+        "constraints": [
+          "Use May I or Can I for permission, with a base verb after the modal.",
+          "Use Are you free...? to ask about a person's availability.",
+          "Use Is ... okay for you? or another natural phrase to suggest a different time."
+        ],
+        "expected_evidence": [
+          "asks_permission_politely",
+          "checks_personal_availability",
+          "suggests_an_alternative_time"
+        ],
+        "feedback_policy": "Explain that May I can sound more formal than Can I, while both are common. Accept 'Are you available this evening?' and natural alternatives; do not mark a valid register choice as a grammar error."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "May I to sit here?",
+          "correction_en": "May I sit here? / Can I sit here?",
+          "explanation_ml": "May എന്ന modal verb-ന് ശേഷം to ഇല്ലാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരുന്നത്. അതിനാൽ May I sit here? എന്നാണ് ചോദിക്കേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു പുസ്തകം എടുക്കാൻ അനുമതി ചോദിച്ച് May I ...? ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Are you free in tomorrow?",
+          "correction_en": "Are you free tomorrow? / Are you free on Monday?",
+          "explanation_ml": "Tomorrow പോലുള്ള സമയവാക്കുകൾക്ക് മുമ്പ് സാധാരണയായി in ചേർക്കേണ്ടതില്ല. ദിവസത്തിന്റെ പേര് പറയുമ്പോൾ on Monday എന്ന് ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "നാളെ അല്ലെങ്കിൽ വെള്ളിയാഴ്ച സമയം ഉണ്ടോ എന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Is tomorrow okay to you?",
+          "correction_en": "Is tomorrow okay for you? / Does tomorrow work for you?",
+          "explanation_ml": "ഒരു സമയം മറ്റൊരാൾക്ക് അനുയോജ്യമാണോ എന്ന് ചോദിക്കുമ്പോൾ Is tomorrow okay for you? അല്ലെങ്കിൽ Does tomorrow work for you? എന്ന് പറയാം. ഇവിടെ for you ആണ് സ്വാഭാവികം.",
+          "retry_prompt_ml": "ശനിയാഴ്ച നിങ്ങൾക്ക് അനുയോജ്യമാണോ എന്ന് ചോദിച്ച് മറ്റൊരു സമയം നിർദ്ദേശിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ലൈബ്രറിയിൽ ഇരിക്കാൻ അനുമതി ചോദിക്കുക. തുടർന്ന് ഒരു സുഹൃത്തുമായി കൂടിക്കാഴ്ചയ്ക്ക് സമയം കണ്ടെത്തി, ആദ്യ സമയം പറ്റിയില്ലെങ്കിൽ മറ്റൊരു സമയം നിർദ്ദേശിക്കുക.",
+        "context": "A different public place and a different meeting day from the original lesson.",
+        "success_criteria": [
+          "Uses a modal permission question with the base verb.",
+          "Checks availability with a natural question.",
+          "Suggests an alternative time politely."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.apologies-and-clarification",
+      "independent_practice": {
+        "task_type": "repair_and_clarification_roleplay",
+        "prompt_ml": "ഒരു കൂടിക്കാഴ്ചയ്ക്ക് വൈകിയെത്തിയതിന് ക്ഷമ ചോദിക്കുക. കേട്ട നിർദ്ദേശം വ്യക്തമായില്ലെങ്കിൽ വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കുക. നിങ്ങൾ ശരിയായി മനസ്സിലാക്കിയോ എന്ന് ഉറപ്പാക്കാൻ ഒരു ചോദ്യം ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, apologise for a small delay, ask someone to repeat unclear information, and check your understanding.",
+        "constraints": [
+          "Use I'm sorry with a clear reason or situation.",
+          "Use Could you ...? with the base verb for a polite repeat request.",
+          "Use Do you mean ...? to confirm the intended meaning."
+        ],
+        "expected_evidence": [
+          "makes_a_contextual_apology",
+          "requests_repetition_politely",
+          "checks_understanding"
+        ],
+        "feedback_policy": "Accept 'Sorry I'm late' in informal contexts and 'I'm sorry I'm late' in more neutral/polite contexts. A clarification request is successful when it checks meaning, not merely repeats a memorised phrase."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am sorry for I am late.",
+          "correction_en": "I'm sorry I'm late. / I'm sorry for being late.",
+          "explanation_ml": "ക്ഷമ ചോദിക്കാൻ I'm sorry I'm late എന്ന് പറയാം. For ഉപയോഗിക്കുമ്പോൾ അതിന് ശേഷം സാധാരണയായി noun അല്ലെങ്കിൽ verb-ing രൂപം വരും: for being late.",
+          "retry_prompt_ml": "ഒരു സന്ദേശത്തിന് വൈകി മറുപടി നൽകിയതിന് ഈ രണ്ട് രൂപങ്ങളിൽ ഒന്ന് ഉപയോഗിച്ച് ക്ഷമ ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Could you to repeat that?",
+          "correction_en": "Could you repeat that, please?",
+          "explanation_ml": "Could എന്ന modal verb-ന് ശേഷം to ഇല്ലാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം. അതിനാൽ repeat എന്നാണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു പേര് വീണ്ടും പറയാൻ Could you ...? ഉപയോഗിച്ച് അഭ്യർത്ഥിക്കൂ."
+        },
+        {
+          "learner_pattern": "Do you mean this one is?",
+          "correction_en": "Do you mean this one? / Do you mean this is the one?",
+          "explanation_ml": "Do you mean എന്നതിന് ശേഷം നേരിട്ട് ഒരു വസ്തുവിനെ സ്ഥിരീകരിക്കുമ്പോൾ Do you mean this one? എന്ന് പറയാം. പൂർണ്ണവാക്യം ചേർക്കുമ്പോൾ this is the one എന്ന ക്രമം ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "നിങ്ങൾ ഉദ്ദേശിച്ചത് നീല ബാഗാണോ എന്ന് Do you mean ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു കടയിൽ കേട്ട നിർദ്ദേശം വ്യക്തമായില്ലെന്ന് കരുതി, വീണ്ടും പറയാൻ ആവശ്യപ്പെടുക. തുടർന്ന് വിൽപ്പനക്കാരൻ ഉദ്ദേശിച്ചത് ഒരു പ്രത്യേക വസ്തുവാണോ എന്ന് ഉറപ്പാക്കുക.",
+        "context": "A new service interaction; use a different object and reason for misunderstanding.",
+        "success_criteria": [
+          "Uses an appropriate apology or repair phrase where needed.",
+          "Requests repetition with a base verb after could.",
+          "Checks intended meaning with a clear clarification question."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.make-appointments",
+      "independent_practice": {
+        "task_type": "appointment_booking_and_rescheduling",
+        "prompt_ml": "ഒരു ക്ലിനിക്കിലോ സേവനകേന്ദ്രത്തിലോ കൂടിക്കാഴ്ചയ്ക്ക് സമയം ചോദിക്കുക. ഒരു സമയം ലഭ്യമാണോ എന്ന് അന്വേഷിക്കുക. ആ സമയം പറ്റിയില്ലെങ്കിൽ മറ്റൊരു സമയത്തേക്ക് മാറ്റാൻ മാന്യമായി അഭ്യർത്ഥിക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, request an appointment, ask whether a time is available, and politely reschedule if that time does not work.",
+        "constraints": [
+          "Use I'd like to ... for a polite booking request.",
+          "Use Is ... available? or another natural availability question.",
+          "Use Could I change/reschedule ...? with a base verb after could."
+        ],
+        "expected_evidence": [
+          "requests_an_appointment",
+          "checks_a_time_slot",
+          "requests_a_schedule_change_politely"
+        ],
+        "feedback_policy": "Accept 'I'd like to book an appointment' and 'I'd like to make an appointment'. Accept 'Could we move it to ...?' when asking to reschedule; explain the difference between changing a time and cancelling an appointment."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I'd like make an appointment.",
+          "correction_en": "I'd like to make an appointment.",
+          "explanation_ml": "Would like അല്ലെങ്കിൽ I'd like കഴിഞ്ഞ് മറ്റൊരു ക്രിയ വരുമ്പോൾ to + verb ഉപയോഗിക്കണം. അതിനാൽ to make എന്നാണ് ശരി.",
+          "retry_prompt_ml": "ഒരു ഡോക്ടറെ കാണാൻ സമയം നിശ്ചയിക്കണമെന്ന് I'd like to ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Is 10 a.m. available for?",
+          "correction_en": "Is 10 a.m. available? / Is 10 a.m. available for an appointment?",
+          "explanation_ml": "സമയം ലഭ്യമാണോ എന്ന് മാത്രം ചോദിക്കുമ്പോൾ Is 10 a.m. available? മതി. എന്തിനാണ് സമയം വേണ്ടത് എന്ന് വ്യക്തമാക്കണമെങ്കിൽ for an appointment എന്ന് ചേർക്കാം.",
+          "retry_prompt_ml": "വൈകുന്നേരം നാല് മണിക്ക് സമയം ലഭ്യമാണോ എന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Could I changing the time?",
+          "correction_en": "Could I change the time, please?",
+          "explanation_ml": "Could എന്ന modal verb-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരുന്നത്. അതിനാൽ changing അല്ല, change എന്നാണ് വേണ്ടത്.",
+          "retry_prompt_ml": "കൂടിക്കാഴ്ച തിങ്കളാഴ്ചയിലേക്ക് മാറ്റാൻ Could I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു സർവീസ് സെന്ററിൽ സമയം ബുക്ക് ചെയ്യുക. ലഭ്യമായ സമയം ചോദിക്കുക; പിന്നീട് നിങ്ങളുടെ സൗകര്യത്തിന് മറ്റൊരു സമയത്തേക്ക് മാറ്റാൻ അഭ്യർത്ഥിക്കുക.",
+        "context": "A different service and appointment time from the original clinic example.",
+        "success_criteria": [
+          "Makes a clear and polite booking request.",
+          "Checks a time slot naturally.",
+          "Uses could plus the base verb to request a change."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 19–21. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
