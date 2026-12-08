@@ -61,4 +61,5 @@ Use the target administrator UUID as the bound parameter. Do not place credentia
 - The assessment evaluator remains a decision aid; progression is always `not_made` until a separately authorised educator decision process is implemented.
 - The learner-facing response does not expose answer keys or internal educator notes.
 - Audio is not stored by this assessment evidence workflow; session references and response-mode metadata are stored instead.
+- Guided-conversation evidence must be explicitly marked as not transcript-only (`transcript_only=false`) before it can count toward the spoken-practice domain. Transcript-only or unknown provenance is excluded even when an educator has approved a high rubric score. This does not itself verify pronunciation or fluency; educators must use an appropriate direct observation method, and the current voice-recognition receipt is not that method.
 - Stage 1 seed curriculum remains draft until qualified educator review.
