@@ -27,7 +27,7 @@ export type SpeechUsageSummary = {
 export function measureSpeechText(text: string): SpeechTextMetrics {
   const trimmed = text.trim();
   return {
-    wordCount: trimmed.length === 0 ? 0 : trimmed.split(/\\s+/u).length,
+    wordCount: trimmed.length === 0 ? 0 : trimmed.split(/\s+/u).length,
     unicodeCodePointCount: Array.from(text).length,
     utf8ByteCount: new TextEncoder().encode(text).length,
   };
