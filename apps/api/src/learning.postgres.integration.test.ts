@@ -749,6 +749,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(unlocked.statusCode).toBe(200);
   expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
 
+  // A prior attempt does not bypass the active-subscription entitlement check.
+  await pool.query("DELETE FROM subscription_entitlements WHERE user_id=$1",[ids.user]);
+  const expiredEntitlement=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(expiredEntitlement.statusCode).toBe(403);
+  expect(expiredEntitlement.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+
   // A different authenticated learner with an active subscription cannot reuse this learner's attempt.
   const otherSuffix=randomUUID();
   await pool.query(
