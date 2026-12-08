@@ -46,7 +46,7 @@ The learner lesson schema now supports a dedicated `listening` block with:
 
 The Android-first lesson screen renders this block with play/pause controls and unloads the audio player when the activity is removed. The learner projection allowlists only the listening fields, so authoring-only transcript and answer-key fields are not sent to the learner.
 
-This is playback scaffolding, not a completed listening assessment. The five script assets above still have no recorded audio URL and are not imported into lessons. Before adding a listening activity to a published lesson, the team must record and approve the audio, attach the HTTPS asset, add the comprehension questions as server-graded exercises, and verify that the transcript remains unavailable until the first attempt. Do not use placeholder or example URLs in curriculum seed data.
+This is playback scaffolding, not a completed listening assessment. All 33 script assets still have no recorded audio URL and are not imported into lessons. Before adding a listening activity to a published lesson, the team must record and approve the audio, attach the HTTPS asset, add the comprehension questions as server-graded exercises, and verify that the transcript remains unavailable until the first attempt. Do not use placeholder or example URLs in curriculum seed data.
 
 
-The detailed implementation boundary, attempt-aware transcript rules, assessment safeguards and automated acceptance tests are specified in [Stage 1 listening assessment integration contract](./STAGE_1_LISTENING_ASSESSMENT_CONTRACT.md). Follow that contract before wiring the five scripts into published lessons.
+The detailed implementation boundary, attempt-aware transcript rules, assessment safeguards and automated acceptance tests are specified in [Stage 1 listening assessment integration contract](./STAGE_1_LISTENING_ASSESSMENT_CONTRACT.md). Follow that contract before wiring any of the 33 scripts into published lessons.
