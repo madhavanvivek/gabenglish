@@ -73,7 +73,7 @@ export default function GabrooScreen(){
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());},[active?.id]);
+ useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -82,6 +82,7 @@ export default function GabrooScreen(){
  const appIsActiveRef=useRef(true);
  const screenFocusedRef=useRef(false);
  const speechRunRef=useRef(0);
+ const playbackConversationIdRef=useRef<string|null>(null);
  const loadRequestId=useRef(0);
  const screenFocusGeneration=useRef(0);
  const speechRateRequestId=useRef(0);
@@ -298,6 +299,7 @@ export default function GabrooScreen(){
  });
  const speakMessage=async(message:GabrooConversationMessage)=>{
   if(speakingMessageId===message.id){await stopSpeech();return;}
+  const playbackConversationId=active?.id??null;
   const run=++speechRunRef.current;
   await Speech.stop();
   if(run!==speechRunRef.current)return;
@@ -322,7 +324,7 @@ export default function GabrooScreen(){
       language:voice?.language??(segment.language==="ml"?"ml-IN":"en-IN"),
       ...(voice?{voice:voice.identifier}:{})
      });
-     setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
+     if(playbackConversationId&&playbackConversationIdRef.current===playbackConversationId)setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
