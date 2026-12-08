@@ -47,16 +47,16 @@ describe("Gabroo speech usage estimates",()=>{
  });
  it("aggregates actual Gabroo response chunks without counting inter-message separators",()=>{
   expect(measureGabrooSpeechTexts(["Hello there!","ഹായ്","How can I help?"])).toEqual({
-   words:6,
-   characters:29,
-   nonWhitespaceCharacters:25
+   words:7,
+   characters:31,
+   nonWhitespaceCharacters:27
   });
  });
  it("counts repeated whitespace as separators rather than extra words",()=>{
   expect(measureGabrooSpeechText("Hello   there\n സുഹൃത്തേ")).toEqual({
    words:3,
    characters:23,
-   nonWhitespaceCharacters:19
+   nonWhitespaceCharacters:18
   });
  });
  it("omits cost when provider pricing has not been supplied",()=>{
