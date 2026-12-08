@@ -9,6 +9,7 @@ type Register={listening_reviews:RegisterItem[];summary:{lesson_count:number;app
 type DbReview={listening_script_id:string;reviewer_role:string;status:ReviewStatus;reviewed_at:Date|string|null;notes:string|null;reviewer_email:string|null;updated_at:Date|string;source_version:string;content:unknown};
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
 const stableJson=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item&&typeof item==="object"&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
+const toIso=(value:Date|string):string=>value instanceof Date?value.toISOString():new Date(value).toISOString();
 const root=new URL("../../../",import.meta.url);
 const registerPath=fileURLToPath(new URL("content/review/stage-one-review-register.json",root));
 const sourcePath=fileURLToPath(new URL("content/seed/stage-one-listening-script-pack.json",root));
@@ -46,10 +47,10 @@ try{
    if(!row.reviewer_email||!row.reviewed_at)throw new Error("Active database review is missing authenticated reviewer identity or timestamp: "+key);
    review.status=row.status;
    review.reviewer=row.reviewer_email;
-   review.reviewed_at=new Date(row.reviewed_at).toISOString();
+   review.reviewed_at=toIso(row.reviewed_at);
    review.notes=row.notes?[row.notes]:[];
   }
-  const updated=new Date(row.updated_at).toISOString();
+  const updated=toIso(row.updated_at);
   if(!item.updated_at||updated>item.updated_at)item.updated_at=updated;
  }
  const requiredCount=source.audio_assets.length*roles.length;
