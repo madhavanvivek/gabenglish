@@ -12,6 +12,13 @@ const integration=describe.skipIf(!enabled);
 
 function createPool(connectionString:string){return new pg.Pool({connectionString,max:4});}
 
+function adminAccessToken(adminId:string,sessionId:string,secret:string){
+ const payload=Buffer.from(JSON.stringify({
+  sub:adminId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
+  iss:"gabenglish-admin",aud:"gabenglish-console"
+ })).toString("base64url");
+ return payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");
+}
 function accessToken(userId:string,sessionId:string,secret:string){
  const payload=Buffer.from(JSON.stringify({
   sub:userId,sid:sessionId,exp:Math.floor(Date.now()/1000)+300,
@@ -851,6 +858,60 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(foreignSession.statusCode).toBe(409);
   expect(foreignSession.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
+ });
+ it("creates educator assignments idempotently and audits only real changes",async()=>{
+  const educator=await pool.query<{id:string}>(
+   "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
+   ["assignment-educator-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",
+   [educator.rows[0]!.id]
+  );
+  const superadmin=await pool.query<{id:string}>(
+   "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
+   ["assignment-superadmin-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",
+   [superadmin.rows[0]!.id]
+  );
+  const superadminToken=adminAccessToken(superadmin.rows[0]!.id,randomUUID(),config.AUTH_TOKEN_SECRET);
+  const superadminHeaders={authorization:"Bearer "+superadminToken};
+  const payload={educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user};
+  const first=await app.inject({method:"POST",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders,payload});
+  expect(first.statusCode).toBe(201);
+  const assignmentId=first.json().assignment.id as string;
+  const duplicate=await app.inject({method:"POST",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders,payload});
+  expect(duplicate.statusCode).toBe(200);
+  expect(duplicate.json().assignment.id).toBe(assignmentId);
+  const assignmentAudit=await pool.query<{count:string}>(
+   "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='educator_learner_assignment' AND resource_id=$1 AND action='educator.learner.assigned'",
+   [assignmentId]
+  );
+  expect(assignmentAudit.rows[0]?.count).toBe("1");
+  const listed=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders});
+  expect(listed.statusCode).toBe(200);
+  expect(listed.json().assignments).toEqual(expect.arrayContaining([
+   expect.objectContaining({id:assignmentId,educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user,learner_display_name:"Integration learner"})
+  ]));
+  const educatorToken=adminAccessToken(educator.rows[0]!.id,randomUUID(),config.AUTH_TOKEN_SECRET);
+  const forbidden=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:{authorization:"Bearer "+educatorToken}});
+  expect(forbidden.statusCode).toBe(403);
+  expect(forbidden.json().error.code).toBe("SUPERADMIN_REQUIRED");
+  const revoked=await app.inject({method:"DELETE",url:"/api/v1/admin/educator/assignments/"+assignmentId,headers:superadminHeaders});
+  expect(revoked.statusCode).toBe(200);
+  expect(revoked.json()).toMatchObject({assignment_id:assignmentId,revoked:true});
+  const afterRevoke=await app.inject({method:"GET",url:"/api/v1/admin/educator/assignments",headers:superadminHeaders});
+  expect(afterRevoke.statusCode).toBe(200);
+  expect(afterRevoke.json().assignments).not.toEqual(expect.arrayContaining([expect.objectContaining({id:assignmentId})]));
+  const revokeAudit=await pool.query<{count:string}>(
+   "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='educator_learner_assignment' AND resource_id=$1 AND action='educator.learner.assignment_revoked'",
+   [assignmentId]
+  );
+  expect(revokeAudit.rows[0]?.count).toBe("1");
+  const repeatedRevoke=await app.inject({method:"DELETE",url:"/api/v1/admin/educator/assignments/"+assignmentId,headers:superadminHeaders});
+  expect(repeatedRevoke.statusCode).toBe(404);
  });
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
