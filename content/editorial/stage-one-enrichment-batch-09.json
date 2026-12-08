@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-09",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 25–27. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review practical retail and lost-property scenarios, present-perfect question form, countability/article choices and natural transport questions. Ensure examples remain beginner-accessible and all content stays authoring-only until approved."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.return-or-exchange-item",
+      "independent_practice": {
+        "task_type": "retail_return_or_exchange_roleplay",
+        "prompt_ml": "ഒരു കടയിൽ മുമ്പ് വാങ്ങിയ ഒരു വസ്ത്രം വലുപ്പം ചേരുന്നില്ലെന്ന് വിശദീകരിക്കുക. മറ്റൊരു വലുപ്പത്തിലേക്ക് മാറ്റാമോ എന്ന് ചോദിക്കുക. പകരം പണം തിരികെ ലഭിക്കാമോ എന്നും മാന്യമായി അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, explain when you bought an item, describe the problem, and ask for an exchange or refund.",
+        "constraints": [
+          "Use a past form to say when you bought the item.",
+          "Use fit or another clear phrase to describe the problem.",
+          "Use Could I ...? to make a polite request; distinguish an exchange from a return/refund."
+        ],
+        "expected_evidence": [
+          "describes_a_past_purchase",
+          "explains_a_fit_or_quality_problem",
+          "requests_an_exchange_or_return_politely"
+        ],
+        "feedback_policy": "Accept 'Could I exchange this for a larger size?' and 'Could I get a larger size instead?' where natural. Explain that return may mean giving the item back, while refund specifically asks for money back; do not assume store policy."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I buy this shirt yesterday.",
+          "correction_en": "I bought this shirt yesterday.",
+          "explanation_ml": "Yesterday കഴിഞ്ഞുപോയ സമയമാണ്. അതിനാൽ buy എന്ന ക്രിയയുടെ past രൂപമായ bought ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "ഇന്നലെ വാങ്ങിയ മറ്റൊരു സാധനത്തെക്കുറിച്ച് bought ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "It doesn't fits me.",
+          "correction_en": "It doesn't fit me.",
+          "explanation_ml": "Doesn't വന്നാൽ അതിന് ശേഷം പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരുന്നത്. അതിനാൽ fits അല്ല, fit ആണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഒരു ഷൂസ് ചേരുന്നില്ലെന്ന് It doesn't ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Could I exchange it to a larger size?",
+          "correction_en": "Could I exchange it for a larger size?",
+          "explanation_ml": "ഒരു സാധനം മറ്റൊരു വലുപ്പത്തിലേക്കോ വസ്തുവിലേക്കോ മാറ്റുമ്പോൾ exchange it for ... എന്നാണ് സാധാരണ പറയുന്നത്. ഇവിടെ for ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഒരു ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റാൻ Could I exchange it for ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ഇലക്ട്രോണിക് സാധനം പ്രവർത്തിക്കുന്നില്ലെന്ന് കരുതി കടയിൽ പോകുക. അത് എപ്പോൾ വാങ്ങിയെന്ന് പറയുക; മാറ്റി തരാമോ അല്ലെങ്കിൽ പണം തിരികെ ലഭിക്കുമോ എന്ന് ചോദിക്കുക.",
+        "context": "A different product and problem from the clothing-size example.",
+        "success_criteria": [
+          "Uses a suitable past form for the purchase.",
+          "Explains the problem clearly.",
+          "Makes a polite exchange or refund request using the correct meaning."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-lost-item",
+      "independent_practice": {
+        "task_type": "lost_property_enquiry",
+        "prompt_ml": "നിങ്ങളുടെ ഒരു സാധനം കാണാനില്ലെന്ന് അറിയിക്കുക. മറ്റൊരാൾ അത് കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കുക. അവസാനമായി അത് എവിടെയായിരുന്നു എന്ന് വിശദീകരിക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, report a missing item, ask whether someone has seen it, and say where you last had it.",
+        "constraints": [
+          "Use can't find or another natural expression for a missing item.",
+          "Use Have you seen ...? with the past participle seen.",
+          "Use a clear place phrase for where you last had the item."
+        ],
+        "expected_evidence": [
+          "reports_a_missing_item",
+          "forms_a_present_perfect_question",
+          "describes_last_known_location"
+        ],
+        "feedback_policy": "Accept 'I have lost my ...' as a valid alternative to 'I can't find my ...'. Use 'Have you seen ...?' when asking about experience up to now; don't force present perfect if another contextually valid form is used."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I can't found my keys.",
+          "correction_en": "I can't find my keys.",
+          "explanation_ml": "Can അല്ലെങ്കിൽ can't പോലുള്ള modal verb-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് വരുന്നത്. അതിനാൽ found അല്ല, find ആണ് വേണ്ടത്.",
+          "retry_prompt_ml": "നിങ്ങളുടെ ഫോൺ കാണാനില്ലെന്ന് I can't ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Have you saw my bag?",
+          "correction_en": "Have you seen my bag?",
+          "explanation_ml": "Have you എന്നതിന് ശേഷം present perfect ചോദ്യത്തിൽ past participle രൂപമാണ് വേണ്ടത്. See-യുടെ രൂപങ്ങൾ see–saw–seen ആണ്; അതിനാൽ seen ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഒരു താക്കോൽ ആരെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് Have you seen ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "I last had it in office.",
+          "correction_en": "I last had it in the office. / I last had it at the office.",
+          "explanation_ml": "Office എന്ന പ്രത്യേക സ്ഥലത്തെക്കുറിച്ച് പറയുമ്പോൾ സാധാരണയായി in the office അല്ലെങ്കിൽ at the office ഉപയോഗിക്കാം. ഇവിടെ the ചേർക്കുക.",
+          "retry_prompt_ml": "നിങ്ങളുടെ സാധനം അവസാനമായി കാറിലോ ക്ലാസ് മുറിയിലോ ഉണ്ടായിരുന്നുവെന്ന് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ബസ് സ്റ്റോപ്പിൽ കുട മറന്നുവെന്ന് കരുതി സഹായം ചോദിക്കുക. ആരെങ്കിലും അത് കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കുകയും അവസാനമായി എവിടെയാണ് ഉപയോഗിച്ചതെന്ന് പറയുകയും ചെയ്യുക.",
+        "context": "A different lost item and location from the keys/bag examples.",
+        "success_criteria": [
+          "States clearly that an item is missing.",
+          "Uses a natural question to ask whether someone has seen it.",
+          "Gives a clear last-known location."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-bus-delay",
+      "independent_practice": {
+        "task_type": "public_transport_delay_enquiry",
+        "prompt_ml": "ബസ് വൈകുന്നുണ്ടോ എന്ന് ചോദിക്കുക. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് അന്വേഷിക്കുക. നിങ്ങൾക്ക് എത്തേണ്ട സ്ഥലം വ്യക്തമാക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask whether a bus is delayed, ask when the next one will arrive, and explain where you need to go.",
+        "constraints": [
+          "Use Is the bus delayed? or a natural equivalent.",
+          "Use direct-question word order with When will ...?",
+          "Use need to + base verb when explaining a necessary journey."
+        ],
+        "expected_evidence": [
+          "asks_about_a_delay",
+          "forms_a_future_time_question",
+          "states_a_destination_with_need_to_get_to"
+        ],
+        "feedback_policy": "Accept 'Is the bus late?' and 'When is the next bus due?' as natural alternatives. Distinguish a direct question ('When will it arrive?') from an embedded question ('Do you know when it will arrive?')."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "When the next bus will arrive?",
+          "correction_en": "When will the next bus arrive?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ will subject-ന് മുമ്പ് വരും: When will the next bus arrive? മറ്റൊരു വാക്യത്തിനുള്ളിലെ indirect question-ൽ മാത്രമാണ് സാധാരണ subject + will എന്ന ക്രമം വരുന്നത്.",
+          "retry_prompt_ml": "അടുത്ത ട്രെയിൻ എപ്പോൾ പുറപ്പെടുമെന്ന് നേരിട്ട് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Is bus delayed?",
+          "correction_en": "Is the bus delayed? / Is the bus late?",
+          "explanation_ml": "ഇവിടെ പ്രത്യേക ബസിനെക്കുറിച്ചാണ് ചോദിക്കുന്നത്. അതിനാൽ bus എന്ന ഏകവചന നാമത്തിന് മുമ്പ് the ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "നിങ്ങൾ കാത്തിരിക്കുന്ന ട്രെയിൻ വൈകുന്നുണ്ടോ എന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "I need get to the station.",
+          "correction_en": "I need to get to the station.",
+          "explanation_ml": "Need-ന് ശേഷം ഒരു പ്രവൃത്തി പറയുമ്പോൾ need to + verb ഉപയോഗിക്കണം. അതിനാൽ need get അല്ല, need to get എന്നാണ് ശരി.",
+          "retry_prompt_ml": "എനിക്ക് ആശുപത്രിയിൽ എത്തണം എന്ന് I need to get to ... ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ യാത്രയ്ക്കായി ട്രെയിൻ വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കുക. പുറപ്പെടുന്ന സമയം ചോദിക്കുകയും നിങ്ങൾക്ക് എത്തേണ്ട സ്ഥലത്തെക്കുറിച്ച് പറയുകയും ചെയ്യുക.",
+        "context": "Use a train or ferry and a destination different from the bus/railway-station examples.",
+        "success_criteria": [
+          "Asks clearly about a delay.",
+          "Uses correct direct-question word order for a future arrival/departure.",
+          "Explains the destination using need to get to or a valid alternative."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 25–27. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
