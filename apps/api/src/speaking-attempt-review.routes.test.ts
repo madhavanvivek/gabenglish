@@ -100,7 +100,8 @@ describe("educator speaking-attempt review access",()=>{
  });
  it("returns learner transcripts only to an authenticated educator reviewer",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
-  const app=await buildApp(config,async()=>true,poolWithAdminRoles(["educator"]).pool);
+  const fake=poolWithAdminRoles(["educator"]);
+  const app=await buildApp(config,async()=>true,fake.pool);
   const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/speaking-attempts",headers:{authorization:adminHeader(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(200);
   expect(response.json()).toMatchObject({
