@@ -602,6 +602,8 @@ describe("Gabroo teaching policy",()=>{
   const malayalamGuidance=malayalam.responseGuidance.join(" ");
   expect(malayalamGuidance).toContain("explain in English and invite a short Malayalam response in script");
   expect(malayalamGuidance).toContain("Use the exact learning direction and target language");
+  expect(malayalamGuidance).toContain("Match the language identified by roleplayFocusLanguage");
+  expect(malayalamGuidance).toContain("do not treat the support-language gloss as the learner target");
   const noLesson=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage:1});
   expect(noLesson.responseGuidance.join(" ")).not.toContain("lesson-aligned speaking transfer");
  });
