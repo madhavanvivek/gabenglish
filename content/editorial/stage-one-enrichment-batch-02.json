@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-02",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Editorial enrichment supplement for Stage 1 lessons 4–6. This file is not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review Kerala Malayalam phrasing, grammar explanations, register and alternative answers. These authoring-only fields must remain outside learner-facing projections until approved and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.simple-questions",
+      "independent_practice": {
+        "task_type": "question_formation_in_new_context",
+        "prompt_ml": "ഒരു പുതിയ സഹപ്രവർത്തകന്റെ താമസസ്ഥലം ചോദിക്കുക, ഒരു സുഹൃത്തിന്റെ സുഖവിവരം അന്വേഷിക്കുക, ഒരു കടയിലെ സാധനത്തിന്റെ വില ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask three short questions: one about a person's home, one about wellbeing, and one about a price.",
+        "constraints": [
+          "Use a suitable question word or auxiliary at the start.",
+          "Use do-support for a simple-present question with a main verb.",
+          "Do not reveal model questions before the first attempt."
+        ],
+        "expected_evidence": [
+          "forms_where_question_with_do",
+          "forms_yes_no_question_with_be",
+          "forms_price_question_with_how_much"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'Where are you staying?' when asking about temporary accommodation. Do not force one fixed wording when meaning and context are appropriate."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Where you live?",
+          "correction_en": "Where do you live?",
+          "explanation_ml": "ഇവിടെ 'live' പ്രധാന ക്രിയയാണ്. Simple present-ൽ ഇത്തരത്തിലുള്ള ചോദ്യത്തിൽ 'Where' കഴിഞ്ഞ് 'do' ചേർത്ത് 'Where do you live?' എന്ന് ചോദിക്കാം.",
+          "retry_prompt_ml": "'work' എന്ന വാക്ക് ഉപയോഗിച്ച് ഒരാളുടെ ജോലി സ്ഥലം ചോദിക്കുന്ന ചോദ്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "Where do you are live?",
+          "correction_en": "Where do you live? / Where are you staying?",
+          "explanation_ml": "ഒരു ചോദ്യത്തിൽ ഈ രണ്ട് ഘടനകൾ കലർത്തരുത്. 'live' ഉപയോഗിക്കുമ്പോൾ 'do' മതി; 'are' ഉപയോഗിക്കുന്ന താൽക്കാലിക താമസ ചോദ്യത്തിൽ 'staying' വേണം.",
+          "retry_prompt_ml": "സ്ഥിര താമസത്തെക്കുറിച്ചും താൽക്കാലിക താമസത്തെക്കുറിച്ചും ഓരോ ചോദ്യം വീതം പറയൂ."
+        },
+        {
+          "learner_pattern": "How much this is?",
+          "correction_en": "How much is this?",
+          "explanation_ml": "'Be' ക്രിയയുള്ള ഈ ചോദ്യത്തിൽ 'is' വിഷയമായ 'this' എന്നതിന് മുമ്പ് വരണം: 'How much is this?'",
+          "retry_prompt_ml": "ഒരു പുസ്തകത്തിന്റെ വില ചോദിക്കുന്നതിന് 'How much is …?' ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "പുതിയൊരു സാഹചര്യത്തിൽ മൂന്ന് ചോദ്യങ്ങൾ ചോദിക്കൂ: ഒരാളുടെ താമസം, ഒരു വ്യക്തിയുടെ സുഖവിവരം, ഒരു വസ്തുവിന്റെ വില.",
+        "context": "At a community event and a stationery shop; use different people and objects from the lesson.",
+        "success_criteria": [
+          "Forms a clear where-question with a suitable structure.",
+          "Forms a natural wellbeing question.",
+          "Places is before this in a price question."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.polite-requests",
+      "independent_practice": {
+        "task_type": "polite_request_roleplay",
+        "prompt_ml": "ഒരു ശബ്ദമുള്ള സ്ഥലത്ത് സംസാരിക്കുന്ന ആളോട് പതുക്കെ സംസാരിക്കാൻ പറയുക; കേൾക്കാത്ത ഒരു വാചകം വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കുക; ഒരു മിനിറ്റ് സമയം ചോദിക്കുക.",
+        "learner_instruction_en": "Without viewing a model, make three polite requests suitable for a real conversation.",
+        "constraints": [
+          "Use a polite request form such as 'Could you …, please?' or a contextually suitable alternative.",
+          "After could, use the base verb.",
+          "Do not display model answers before the first attempt."
+        ],
+        "expected_evidence": [
+          "uses_could_you_request",
+          "uses_base_verb_after_could",
+          "selects_polite_register"
+        ],
+        "feedback_policy": "Accept 'Can you …, please?' as a valid request in many everyday contexts. Explain register rather than labelling a grammatical alternative wrong."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Could you to repeat that, please?",
+          "correction_en": "Could you repeat that, please?",
+          "explanation_ml": "'Could' ഒരു modal verb ആണ്. അതിന് ശേഷം 'to' ഇല്ലാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപം വരും: 'Could you repeat …?'",
+          "retry_prompt_ml": "'help' എന്ന ക്രിയ ഉപയോഗിച്ച് 'Could you …?' എന്നൊരു അഭ്യർത്ഥന പറയൂ."
+        },
+        {
+          "learner_pattern": "Could you repeating that?",
+          "correction_en": "Could you repeat that?",
+          "explanation_ml": "'Could' കഴിഞ്ഞ് verb-ing രൂപമല്ല, അടിസ്ഥാനരൂപമാണ് ഉപയോഗിക്കുന്നത്. അതിനാൽ 'repeating' എന്നതിന് പകരം 'repeat' പറയണം.",
+          "retry_prompt_ml": "'speak' ഉപയോഗിച്ച് പതുക്കെ സംസാരിക്കാൻ ഒരു അഭ്യർത്ഥന പറയൂ."
+        },
+        {
+          "learner_pattern": "Please you speak slowly.",
+          "correction_en": "Could you speak slowly, please? / Please speak slowly.",
+          "explanation_ml": "'Please' ഉപയോഗിച്ച് നേരിട്ട് അഭ്യർത്ഥിക്കാം: 'Please speak slowly.' അല്ലെങ്കിൽ 'Could you …, please?' എന്ന ചോദ്യരൂപം ഉപയോഗിക്കാം. 'Please you speak' എന്ന ക്രമം സ്വാഭാവികമല്ല.",
+          "retry_prompt_ml": "'wait' ഉപയോഗിച്ച് ഈ രണ്ട് സ്വാഭാവിക അഭ്യർത്ഥന രൂപങ്ങളിൽ ഒന്ന് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഫോൺ സംഭാഷണത്തിൽ കേൾക്കാത്ത ഒരു കാര്യം വീണ്ടും പറയാനും കുറച്ച് സമയം കാത്തിരിക്കാനും മാന്യമായി അഭ്യർത്ഥിക്കൂ.",
+        "context": "A short phone call with a colleague; use different request verbs from the lesson examples.",
+        "success_criteria": [
+          "Uses a polite request appropriate to the relationship.",
+          "Uses a base verb after could.",
+          "Can produce a second valid request form when prompted."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.food-and-drinks",
+      "independent_practice": {
+        "task_type": "food_preference_and_order",
+        "prompt_ml": "ഒരു കഫേയിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള പാനീയം പറയുക, ഒരു പാനീയം വിനയത്തോടെ ആവശ്യപ്പെടുക, നിങ്ങൾ കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ച് പറയുക.",
+        "learner_instruction_en": "Without looking at the examples, produce three sentences about a preference, an order and a food habit.",
+        "constraints": [
+          "Use 'I like …' for a preference.",
+          "Use 'I would like …' for a polite order.",
+          "Use do not/don't plus the base verb for a regular habit you do not have."
+        ],
+        "expected_evidence": [
+          "expresses_food_preference",
+          "makes_polite_food_or_drink_request",
+          "forms_simple_present_negative"
+        ],
+        "feedback_policy": "Accept 'I'd like …' and suitable countable phrases such as 'a bottle of water'. Do not treat 'water' as countable without a measure/container."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am like tea.",
+          "correction_en": "I like tea.",
+          "explanation_ml": "'Like' ഇവിടെ ഇഷ്ടം സൂചിപ്പിക്കുന്ന പ്രധാന ക്രിയയാണ്. അതിന് മുമ്പ് 'am' ചേർക്കേണ്ടതില്ല. 'I like tea' എന്ന് പറയുക.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള മറ്റൊരു ഭക്ഷണം ഉപയോഗിച്ച് 'I like …' എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "I would like a water.",
+          "correction_en": "I would like some water. / I would like a bottle of water.",
+          "explanation_ml": "'Water' സാധാരണ uncountable noun ആണ്. അതിനാൽ പൊതുവായി 'some water' എന്നും അളവ് പറയുമ്പോൾ 'a bottle of water' എന്നും ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ഒരു കപ്പ് ചായയോ ഒരു കുപ്പി വെള്ളമോ ആവശ്യപ്പെടുന്ന വാക്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "I don't eats meat.",
+          "correction_en": "I don't eat meat.",
+          "explanation_ml": "'Don't' വന്നാൽ അതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം വേണം. അതിനാൽ 'eats' അല്ല, 'eat' ആണ് ഉപയോഗിക്കേണ്ടത്.",
+          "retry_prompt_ml": "നിങ്ങൾ പതിവായി കഴിക്കാത്ത മറ്റൊരു ഭക്ഷണത്തെക്കുറിച്ച് 'I don't eat …' എന്ന് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ ഭക്ഷണശാലാ സാഹചര്യത്തിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭക്ഷണം പറയുക, ഒരു പാനീയം ആവശ്യപ്പെടുക, നിങ്ങൾ കഴിക്കാത്ത ഒരു വിഭവത്തെക്കുറിച്ച് അറിയിക്കുക.",
+        "context": "Ordering a snack and drink at a different café; choose new foods and drinks.",
+        "success_criteria": [
+          "Uses like for a preference.",
+          "Makes a polite order with would like.",
+          "Forms a natural do-not negative with the base verb."
+        ]
+      }
+    }
+  ]
+}
