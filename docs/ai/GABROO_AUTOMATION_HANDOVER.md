@@ -1129,3 +1129,16 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 - PR #191's base branch has advanced since the PR's captured base SHA. Comparing the captured PR base SHA `44c9988d4910f0ab57fb5d3f38bbb665dced023c` to the head shows 7 commits ahead / 2 behind, with merge base `3795c49cf1413ab21bcb42655521986ef01fd525`. Comparing the current base branch tip to the head shows 7 ahead / 19 behind. This explains the larger current divergence count; it is not evidence that 19 commits were part of the original PR base snapshot.
 - PR #191 changes are limited to two small lesson-transfer prompt/test refinements, the batch-01 authoring-only enrichment file, and the validator extension. No retarget, rebase, merge, force-push or deployment was performed. Although GitHub reports mergeable=true, preserve the draft stack and resolve integration ordering deliberately.
 - No enrichment import or publication occurred; all 32 lessons remain draft and pending expert editorial review.
+
+
+### Automation continuation — 2026-12-08: listening-track preparation review
+
+- Inspected the dedicated listening pack, curriculum validator, learner lesson listening contract, learner projection schema, transcript endpoint and mobile speech helper/tests on the Stage 1 enrichment branch.
+- Confirmed the five listening scripts are stored under `audio_assets` (the pack's generic `items` array is empty by design/current format); the validator explicitly validates the dedicated `audio_assets` collection, all five assets remain `script_only`, and all five lesson links resolve. The pack still has no audio recordings or approved asset URLs.
+- Confirmed the existing lesson contract supports HTTPS-only learner audio blocks, transcript-hidden policy, listening-exercise associations and a transcript endpoint gated by an authenticated learner's persisted attempt for the same lesson/version/activity. The learner projection strips transcript and answer-key fields. These are integration foundations, not evidence that the five scripts are imported or playable.
+- Prepared a script-specific editorial review worksheet at `docs/learning/STAGE_1_LISTENING_SCRIPT_EDITORIAL_REVIEW.md` (commit `5f2201b807bdd8621bdb8e995875a1c121072c5d` on this handover branch). It records review points for all five scripts, cross-cutting release gates, and reviewer sign-off fields. It deliberately leaves Malayalam, English educator, listening-design and audio QA decisions pending; no reviewer approval is inferred.
+- Script-level preparation notes focus on forty/fourteen intelligibility, left/right and landmark interpretation, train platform/time clarity, three/four appointment-time distinction, and intelligibility/familiarity of “vegetable biryani”. No source listening script or answer key was altered.
+- No audio was generated or recorded; no voice/provider selected; no content imported or published; no merge, production data change or deployment.
+
+### Next implementation step
+- Continue the Stage 1 content-quality audit across the 32 enrichment lessons, marking language/pedagogy issues as reviewer questions rather than self-approving Malayalam. In parallel, keep listening scripts draft-only until named reviewers and recorded audio are available. Verify current PR heads/CI before any code integration.
