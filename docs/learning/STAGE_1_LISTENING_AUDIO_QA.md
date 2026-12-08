@@ -37,6 +37,15 @@ Do not convert a multiple-choice guess into proof of speaking ability. Listening
 No asset in this pack is approved for production. All 33 scripts remain draft, and all 66 recording slots remain blocked pending script approval. A script can pass structural validation while still being linguistically or pedagogically wrong. Structural validation does not replace human review, recording QA, learner-flow implementation or release approval.
 
 
+
+## Preparing recording slots safely
+
+The repository command `pnpm stage1:prepare-recordings` reconciles the source review register with the 66 planned recording slots. It validates that each script has exactly one `slow_clear` and one `natural_paced` slot, that slot IDs match their script/profile, and that all three editorial roles have reviewer identity and valid ISO-8601 approval timestamps.
+
+Run it without arguments first. This is a dry run and does not modify the manifest. Only after checking the reported counts should an authorized maintainer run `pnpm stage1:prepare-recordings -- --write` to mark fully approved scripts' two slots as `ready_to_record`. The command never creates audio, changes audio QA status, or marks QA complete.
+
+Automated behaviour tests run with `pnpm test:stage1-recording-gate`. They cover pending approvals, full approvals, invalid timestamps, missing reviewer roles, duplicate slot IDs and mismatched script/profile IDs. CI runs these tests against temporary fixtures; they do not create or approve production assets.
+
 ## Learner app integration contract
 
 The learner lesson schema now supports a dedicated `listening` block with:
