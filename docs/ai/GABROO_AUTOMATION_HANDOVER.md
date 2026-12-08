@@ -1142,3 +1142,13 @@ Last updated: 2026-12-03 (learner action/history request isolation)
 
 ### Next implementation step
 - Continue the Stage 1 content-quality audit across the 32 enrichment lessons, marking language/pedagogy issues as reviewer questions rather than self-approving Malayalam. In parallel, keep listening scripts draft-only until named reviewers and recorded audio are available. Verify current PR heads/CI before any code integration.
+
+
+### Automation continuation — 2026-12-08: Stage 1 enrichment content audit
+
+- Re-fetched all ten enrichment JSON files from `content/stage1-enrichment-batch-10` and audited their lesson-level structure together.
+- Verified 32 records, 32 unique lesson IDs, 32 distinct independent-practice task types, three common-error entries per lesson, Malayalam explanation/retry fields throughout, spaced-review context and success criteria throughout, and no exact duplicate independent-practice instructions or spaced-review contexts.
+- Conducted a focused English-pattern review of context-sensitive examples. The content correctly distinguishes several cases that must not be over-corrected: “I want help” vs “I need help”; past simple vs past continuous; “some water” vs “a bottle of water”; usual residence vs temporary stay; “in the office” vs “at the office”; and “in cash” vs “by card”. These still require an English educator's complete review.
+- Added `docs/learning/STAGE_1_ENRICHMENT_EDITORIAL_REVIEW.md` (commit `6be24a607ccb14ecf69e46db750a2c1ae995dfa7` on this handover branch) to record the structural audit, context-sensitive review cases, reviewer roles and release gates. It explicitly does not mark the content approved.
+- All 32 enrichment supplements remain draft/pending and import-blocked. No learner content, API, database, scoring, seed, or production code was changed in this content audit.
+- No expert sign-off was inferred. Kerala Malayalam idiom, complete pedagogical progression, cultural/accessibility review and all 96 Malayalam explanations remain human review requirements.
