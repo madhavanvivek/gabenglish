@@ -79,3 +79,16 @@ The administration console exposes a Listening scripts queue to accounts assigne
 Each reviewer can mark their own review in progress, request changes with notes, or approve. A script is editorially approved only after all three distinct role records are approved. This does not publish the script or unblock audio automatically. The separate recording manifest remains authoritative for recording readiness, and audio QA is performed only after real audio has been recorded.
 
 Provisioning a reviewer requires explicitly assigning the matching role in `admin_account_roles`; no existing administrator is granted these roles automatically by the migration. The reviewer account must be provisioned through the established administrator provisioning process.
+
+For an already provisioned administrator, an authorised database operator can assign one reviewer role explicitly (replace the example email and role):
+
+```sql
+INSERT INTO admin_account_roles(admin_account_id,admin_role_id)
+SELECT a.id,r.id
+FROM admin_accounts a
+JOIN admin_roles r ON r.code='kerala_malayalam_editor'
+WHERE a.email_normalized=lower('reviewer@example.com')
+ON CONFLICT DO NOTHING;
+```
+
+Use one of the three exact role codes above. Grant only the role that matches the person's editorial responsibility.
