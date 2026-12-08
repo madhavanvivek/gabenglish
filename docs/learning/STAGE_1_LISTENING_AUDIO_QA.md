@@ -66,3 +66,12 @@ The detailed implementation boundary, attempt-aware transcript rules, assessment
 Run `pnpm validate:stage1-audio-release` before wiring any recorded asset into learner playback. The validator rejects an asset marked QA-approved unless the manifest also contains an HTTPS audio URL, a lowercase SHA-256 checksum, a positive duration, recording identity and timestamp, an independent QA reviewer and timestamp, and a passing result for every required audio QA check. It also rejects inconsistent approval status fields and keeps all non-approved assets blocked.
 
 The validator is a metadata and release-policy gate only: it does not download audio, calculate the checksum, listen to the recording, or substitute for human QA. The checksum must be calculated from the actual final audio bytes, and the independent reviewer must complete the listening checks. Automated tests run with `pnpm test:stage1-audio-release`; they use temporary fixtures and do not change production manifest data. The current 66 planned slots remain blocked and no audio has been generated or approved.
+
+
+## Durable recording lifecycle foundation
+
+Migration `0040_stage_one_listening_audio_assets.sql` adds one database record per script/profile slot. It stores a provider-neutral storage backend identifier and object key rather than a vendor-specific URL, along with content type, byte size, SHA-256, duration, speaker provenance, uploader identity and independent QA sign-off. Database constraints prevent a slot from becoming recordable before all three editorial roles approve, prevent QA approval without complete recording metadata and every required check, and prevent the QA reviewer from being the uploader.
+
+The migration also prevents an approved editorial sign-off from being silently reset after a recording slot has advanced beyond its initial blocked state. An audited correction path is required before changing an already-recorded asset's script approval history.
+
+This is the persistence and integrity foundation only. No object-storage provider, upload endpoint, signed URL, recording, or learner playback has been configured. A storage adapter must be selected and tested before any real upload workflow is enabled. The database integration tests exercise approval, provenance, QA and sign-off-protection constraints using disposable test rows.
