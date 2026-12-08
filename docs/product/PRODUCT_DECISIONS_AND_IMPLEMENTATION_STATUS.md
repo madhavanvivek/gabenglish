@@ -636,3 +636,13 @@ Next implementation sequence:
 - Latest top-of-stack change: PR #215 (feature/gabroo-approved-lesson-focus-data, commit f51d272754a8985bbcf5020ea2143bf235c31c8a). GitHub Actions run #6156 (pull_request, run ID 48004646692) passed both API and mobile jobs; run #6155 (push, run ID 48004638997) also passed. The API job completed curriculum validation, typecheck, API tests and shared-contract checks. The mobile job completed typecheck, unit tests and Android production-bundle export smoke test.
 - The related PR stack #211–#215 remains open and draft. These checks validate the latest branch commit but do not constitute educator approval, Android physical-device QA, production AI/TTS readiness, merge, or deployment. No production resources or provider spend were initiated.
 - Next release-critical work: complete and record human editorial review for the Stage 1 Malayalam-to-English lessons and listening scripts; obtain and QA the approved audio assets; then run end-to-end learner-flow QA on a real Android device before requesting merge/release approval.
+
+
+## 24. Privacy-preserving speech usage measurement foundation (2026-12-08)
+
+- Added `apps/api/src/speech-usage.ts` with per-speaker transcript word estimates, Unicode code-point counts and UTF-8 byte counts, plus session-level totals and elapsed-time-normalised words per minute.
+- Metrics are calculated in memory and the helper returns counts only; it does not retain or log transcript text. Empty transcripts and invalid/non-positive session durations are handled explicitly.
+- Whitespace-delimited word count is an analytics estimate, not a Sarvam, Google, ElevenLabs or other provider billing unit. Provider billing must use the selected provider's documented usage receipts/units; character and byte counts are supporting comparison metrics only.
+- Added unit tests for Malayalam/English mixed text, emoji and Unicode counting, whitespace handling, per-speaker aggregation and missing duration.
+- This is a provider-neutral measurement primitive only. It is not yet wired into live STT/TTS requests, persistent usage ledgers, subscription quotas or billing. No speech provider was selected and no credentials or paid services were used.
+- Latest code commit: `c33d648b1af12f0f260b6715af964d197ef87657` on `feature/gabroo-approved-lesson-focus-data`. A CI run has not yet appeared for this commit; do not treat the new helper as CI-verified until GitHub Actions completes.
