@@ -294,23 +294,27 @@ function visit(id, trail = []) {
 }
 for (const id of byId.keys()) visit(id);
 
-// Validate the authoring-only enrichment supplement without importing it into learner content.
-const enrichmentPath = join(root, "content", "editorial", "stage-one-enrichment-batch-01.json");
-try {
-  const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
-  if (enrichment.status !== "draft") errors.push("stage-one-enrichment-batch-01.json: enrichment must remain draft");
-  if (enrichment.import_policy !== "do_not_import_until_editorial_approval_and_schema_integration") {
-    errors.push("stage-one-enrichment-batch-01.json: learner import must remain blocked pending editorial approval and schema integration");
-  }
-  if (enrichment.editorial?.review_status !== "pending") {
-    errors.push("stage-one-enrichment-batch-01.json: editorial review must remain pending");
-  }
-  if (!Array.isArray(enrichment.lessons) || enrichment.lessons.length === 0) {
-    errors.push("stage-one-enrichment-batch-01.json: lessons must be a non-empty array");
-  } else {
-    const enrichmentIds = new Set();
+// Validate every authoring-only enrichment supplement without importing it into learner content.
+const enrichmentFiles = (await readdir(join(root, "content", "editorial"))).filter((name) => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name)).sort();
+const enrichmentIds = new Set();
+for (const enrichmentFile of enrichmentFiles) {
+  const enrichmentPath = join(root, "content", "editorial", enrichmentFile);
+  try {
+    const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
+    const labelPrefix = `${enrichmentFile}`;
+    if (enrichment.status !== "draft") errors.push(`${labelPrefix}: enrichment must remain draft`);
+    if (enrichment.import_policy !== "do_not_import_until_editorial_approval_and_schema_integration") {
+      errors.push(`${labelPrefix}: learner import must remain blocked pending editorial approval and schema integration`);
+    }
+    if (enrichment.editorial?.review_status !== "pending") {
+      errors.push(`${labelPrefix}: editorial review must remain pending`);
+    }
+    if (!Array.isArray(enrichment.lessons) || enrichment.lessons.length === 0) {
+      errors.push(`${labelPrefix}: lessons must be a non-empty array`);
+      continue;
+    }
     for (const [index, item] of enrichment.lessons.entries()) {
-      const label = `stage-one-enrichment-batch-01.json lessons[${index}]`;
+      const label = `${labelPrefix} lessons[${index}]`;
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         errors.push(`${label}: expected an enrichment object`);
         continue;
@@ -318,7 +322,7 @@ try {
       if (typeof item.lesson_id !== "string" || !byId.has(item.lesson_id)) {
         errors.push(`${label}: lesson_id must reference a lesson in the validated seed`);
       } else if (enrichmentIds.has(item.lesson_id)) {
-        errors.push(`${label}: duplicate enrichment for ${item.lesson_id}`);
+        errors.push(`${label}: duplicate enrichment for ${item.lesson_id} across editorial batches`);
       }
       enrichmentIds.add(item.lesson_id);
       const independent = item.independent_practice;
@@ -350,11 +354,13 @@ try {
         errors.push(`${label}: spaced_review requires a Malayalam prompt, fresh context and at least two success criteria`);
       }
     }
+  } catch (error) {
+    errors.push(`${enrichmentFile}: unable to validate editorial supplement (${error.message})`);
   }
-} catch (error) {
-  errors.push(`stage-one-enrichment-batch-01.json: unable to validate editorial supplement (${error.message})`);
 }
-
+if (enrichmentFiles.length === 0) {
+  warnings.push("No Stage 1 editorial enrichment batches found; enrichment validation was skipped.");
+}
 console.log(`Curriculum validation: ${lessons.length} lessons and ${listeningAssets.length} listening scripts across ${files.length} files`);
 console.log(`Errors: ${errors.length} · Warnings: ${warnings.length}`);
 for (const warning of warnings) console.warn(`WARN  ${warning}`);
