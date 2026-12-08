@@ -22,7 +22,7 @@ describe("Gabroo conversation speech estimate", () => {
     expect(first.submittedTurnCount).toBe(1);
   });
 
-  it("combines observed learner and completed Gabroo speech and estimates an hour only after one minute", () => {
+  it("combines learner speech with completed Gabroo playback only", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 30_000, "one two three");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "four five six", 30_000, "completed");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
@@ -36,12 +36,26 @@ describe("Gabroo conversation speech estimate", () => {
     });
   });
 
-  it("withholds hourly projections for short samples and excludes interrupted Gabroo words", () => {
+  it("excludes interrupted and failed playback from both completed words and the hourly-rate denominator", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
-    const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "not fully spoken", 10_000, "interrupted");
+    let playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "not fully spoken", 10_000, "interrupted");
+    playback = addGabrooPlaybackSegment(playback, "could not be played", 5_000, "failed");
+    expect(playback.elapsedPlaybackMs).toBe(15_000);
+    expect(playback.completedPlaybackMs).toBe(0);
+    expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
+      gabrooPlaybackMs: 0,
+      observedSpeechMs: 20_000,
+      combinedWordCount: 2,
+      estimatedWordsPerHour: null,
+    });
+  });
+
+  it("withholds hourly projections for short completed-speech samples", () => {
+    const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
+    const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "three four", 10_000, "completed");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
       observedSpeechMs: 30_000,
-      combinedWordCount: 2,
+      combinedWordCount: 4,
       estimatedWordsPerHour: null,
     });
   });
