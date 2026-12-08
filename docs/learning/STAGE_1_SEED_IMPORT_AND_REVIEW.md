@@ -39,6 +39,16 @@ Teaching-point alternatives are carried into learner-facing example blocks as op
 
 The JSON register and the authenticated listening-script queue serve different purposes and must not be treated as two independent sign-off systems:
 
+To transfer genuine database-backed decisions into the source-controlled recording gate, use the read-only-by-default synchronisation command:
+
+```bash
+pnpm --filter @gabenglish/api curriculum:sync:stage1-listening-reviews
+pnpm --filter @gabenglish/api curriculum:sync:stage1-listening-reviews -- --write
+pnpm validate:stage1-review
+```
+
+The first command reads all 99 reviewer rows from PostgreSQL and prints the resulting approval count without changing files. The `--write` form updates the listening-script entries in the JSON register using the authenticated account email, database decision, timestamp and notes. Pending database rows do not erase an existing source-controlled review-register decision. The command refuses incomplete imports, missing reviewer rows, unknown scripts or roles, and active decisions without reviewer identity/timestamp. It never changes the recording manifest or marks audio as recorded/QA-approved. Run the validator after a write; only a separately reviewed manifest update can advance recording slots.
+
 - The authenticated **Listening scripts** queue is the operational source of truth for live listening-script decisions. It records the signed-in administrator account, role, decision, timestamp and audit event in PostgreSQL. Use this workflow for reviewer sign-offs when the application database is provisioned.
 - The JSON register remains a source-controlled planning/structural record used by `pnpm validate:stage1-review` to verify script coverage, reviewer-role requirements and recording-manifest gates. It is not automatically synchronised with PostgreSQL.
 - Do not record the same live sign-off separately through the CLI and the admin console. Doing so can create conflicting records. The CLI remains available for source-controlled/offline review-register maintenance; it does not authenticate reviewer identity and does not write PostgreSQL.
