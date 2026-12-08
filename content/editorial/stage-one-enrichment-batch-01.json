@@ -164,6 +164,151 @@
           "Uses didn't + base verb for a past misunderstanding."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.simple-questions",
+      "independent_practice": {
+        "task_type": "unscripted_question_generation",
+        "prompt_ml": "ഒരു പുതിയ സഹപ്രവർത്തകനെ കണ്ടുമുട്ടുമ്പോൾ അയാളുടെ ജോലി സ്ഥലം ചോദിക്കുക. സുഹൃത്തിന്റെ സുഖവിവരം ചോദിക്കുക. ഒരു കടയിൽ ഒരു സാധനത്തിന്റെ വില ചോദിക്കുക. മാതൃകാ വാക്യങ്ങൾ നോക്കാതെ ഇംഗ്ലീഷിൽ മൂന്ന് ചോദ്യങ്ങൾ പറയുക.",
+        "learner_instruction_en": "Without looking at the lesson examples, ask three questions in English: one about where someone works, one about how someone is, and one about the price of an unfamiliar item.",
+        "constraints": [
+          "Use a question form that fits each meaning.",
+          "Include the correct question word or auxiliary where needed.",
+          "Do not display a sentence frame or model answer before the first attempt."
+        ],
+        "expected_evidence": [
+          "asks_for_a_workplace_location",
+          "asks_about_wellbeing",
+          "asks_for_a_price"
+        ],
+        "feedback_policy": "Respond to the learner's intended question first. Distinguish word-order errors from valid conversational alternatives; do not require one fixed wording when the meaning is clear."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Where you work?",
+          "correction_en": "Where do you work?",
+          "explanation_ml": "സാധാരണ present simple ചോദ്യത്തിൽ Where കഴിഞ്ഞ് do ചേർത്ത് subject-നും verb-നും മുമ്പിൽ ഉപയോഗിക്കാം: Where do you work? എന്നതാണ് സ്വാഭാവിക രൂപം.",
+          "retry_prompt_ml": "നിങ്ങൾ താമസിക്കുന്ന സ്ഥലം ചോദിക്കാൻ Where do you live? എന്ന മാതൃക ഉപയോഗിച്ച് ഒരു പുതിയ ചോദ്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "How much this pen?",
+          "correction_en": "How much is this pen?",
+          "explanation_ml": "ഒരു വസ്തുവിന്റെ വില ചോദിക്കുമ്പോൾ How much is ...? എന്ന ഘടനയിൽ is ആവശ്യമാണ്. വസ്തുവിന്റെ പേര് ചേർത്ത് ചോദിക്കാം.",
+          "retry_prompt_ml": "ഒരു പഴത്തിന്റെയോ പുസ്തകത്തിന്റെയോ വില ചോദിക്കുന്ന പുതിയ ചോദ്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "Are you live near here?",
+          "correction_en": "Do you live near here?",
+          "explanation_ml": "Live ഒരു സാധാരണ ക്രിയയായതിനാൽ present simple ചോദ്യത്തിൽ do ഉപയോഗിക്കാം. Are you living near here? എന്നത് താൽക്കാലികമോ ഇപ്പോഴത്തെ സാഹചര്യത്തിലോ ഉള്ള താമസം ചോദിക്കുമ്പോൾ വേറൊരു അർത്ഥത്തിൽ ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ഒരു വ്യക്തി എവിടെയാണ് ജോലി ചെയ്യുന്നതെന്ന് ചോദിക്കാൻ Do you ...? ഉപയോഗിച്ച് വീണ്ടും ശ്രമിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ സ്ഥലത്ത് ഒരാളോട് ജോലി അല്ലെങ്കിൽ താമസസ്ഥലം ചോദിക്കുക. തുടർന്ന് സുഹൃത്തിന്റെ സുഖവിവരം ചോദിക്കുകയും ഒരു കടയിലെ സാധനത്തിന്റെ വില അറിയുകയും ചെയ്യുക. വാക്യങ്ങൾ മുൻകൂട്ടി നോക്കാതെ പറയുക.",
+        "context": "A community event followed by a small shop visit; choose a different person and item from the lesson examples.",
+        "success_criteria": [
+          "Forms a clear location question with suitable word order.",
+          "Chooses Are you...? or Do you...? according to the question meaning.",
+          "Asks a price question with a natural How much ...? structure."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.polite-requests",
+      "independent_practice": {
+        "task_type": "polite_repair_and_time_request",
+        "prompt_ml": "ഒരു സംഭാഷണത്തിൽ മറ്റെയാൾ വേഗത്തിൽ സംസാരിക്കുന്നതിനാൽ മനസ്സിലാകുന്നില്ലെന്ന് കരുതുക. പതുക്കെ സംസാരിക്കാനും ഒരു കാര്യം വീണ്ടും പറയാനും ആവശ്യപ്പെടുക. തുടർന്ന് മറുപടി ചിന്തിക്കാൻ ഒരു മിനിറ്റ് ചോദിക്കുക. മാതൃകകൾ നോക്കാതെ ഇംഗ്ലീഷിൽ പറയുക.",
+        "learner_instruction_en": "Without viewing the model sentences, make three polite requests: ask someone to slow down, ask them to repeat one point, and ask for a minute to think.",
+        "constraints": [
+          "Make each request clear and courteous.",
+          "Use a suitable request form; do not force the same opening for all three.",
+          "Do not show a full model answer before the first attempt."
+        ],
+        "expected_evidence": [
+          "requests_slower_speech",
+          "requests_repetition",
+          "requests_a_short_amount_of_time"
+        ],
+        "feedback_policy": "Accept natural alternatives such as Can you...?, Could you...?, and Please... where appropriate. Explain tone and politeness without labelling a direct but grammatical request as incorrect."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Could you to speak slowly, please?",
+          "correction_en": "Could you speak slowly, please?",
+          "explanation_ml": "Could you എന്നതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം നേരിട്ട് ഉപയോഗിക്കണം. ഇവിടെ speak ആണ് വേണ്ടത്; to speak അല്ല.",
+          "retry_prompt_ml": "Could you ഉപയോഗിച്ച് ഒരാളോട് വീണ്ടും പറയാൻ ആവശ്യപ്പെടുന്ന ഒരു പുതിയ വാക്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "Please you repeat that.",
+          "correction_en": "Could you repeat that, please? / Please repeat that.",
+          "explanation_ml": "Please ഉപയോഗിച്ച് നേരിട്ട് അഭ്യർത്ഥിക്കാം: Please repeat that. അല്ലെങ്കിൽ Could you ... please? എന്ന ചോദ്യരൂപം ഉപയോഗിക്കാം. Please you എന്ന ക്രമം സാധാരണ ഇംഗ്ലീഷിൽ സ്വാഭാവികമല്ല.",
+          "retry_prompt_ml": "ഒരു നിർദ്ദേശം കേൾക്കാനായില്ലെന്ന് കരുതി അത് വീണ്ടും പറയാൻ മാന്യമായി ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Could you give me little time?",
+          "correction_en": "Could you give me a little time? / Could you give me a minute?",
+          "explanation_ml": "കുറച്ച് സമയം എന്ന അർത്ഥത്തിൽ a little time എന്ന് പറയാം. ഒരു മിനിറ്റ് എന്നാണെങ്കിൽ give me a minute എന്നും സ്വാഭാവികമാണ്.",
+          "retry_prompt_ml": "ഒരു മറുപടി ആലോചിക്കാൻ സമയം വേണമെന്ന് പറയുന്ന മറ്റൊരു അഭ്യർത്ഥന ഉണ്ടാക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ സംഭാഷണത്തിൽ കേൾക്കാൻ കഴിയാത്ത ഒരു വാചകം വീണ്ടും പറയാൻ ആവശ്യപ്പെടുക. തുടർന്ന് സംസാരവേഗം കുറയ്ക്കാനും ഒരു നിമിഷം കാത്തിരിക്കാനും മാന്യമായി പറയുക.",
+        "context": "A phone call with a colleague; the caller gives an unfamiliar instruction and you need time to note it down.",
+        "success_criteria": [
+          "Chooses a clear and courteous request form.",
+          "Uses a correct verb form after Could you.",
+          "Uses a natural phrase for a short amount of time."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.food-and-drinks",
+      "independent_practice": {
+        "task_type": "personal_food_preferences_and_cafe_order",
+        "prompt_ml": "ഒരു കഫേയിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു പാനീയവും കഴിക്കാൻ ഇഷ്ടമുള്ള ഒരു ഭക്ഷണവും പറയുക. തുടർന്ന് വെള്ളമോ മറ്റൊരു പാനീയമോ മാന്യമായി ഓർഡർ ചെയ്യുക. നിങ്ങൾ പതിവായി കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ചും പറയുക. മാതൃകകൾ നോക്കരുത്.",
+        "learner_instruction_en": "Without looking at the examples, describe one food or drink you like, order something politely, and say one thing you do not usually eat.",
+        "constraints": [
+          "Use like for a preference and would like for a polite order where suitable.",
+          "Use a clear negative form for a usual food habit.",
+          "Do not reveal sentence frames before the learner's first attempt."
+        ],
+        "expected_evidence": [
+          "expresses_a_food_or_drink_preference",
+          "makes_a_polite_food_or_drink_order",
+          "expresses_a_usual_food_habit_negatively"
+        ],
+        "feedback_policy": "Keep preference, request and habit meanings distinct. Accept contractions and natural alternatives; do not assume a learner's dietary preference or judge it."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am like tea.",
+          "correction_en": "I like tea.",
+          "explanation_ml": "Like ഇവിടെ പ്രധാന ക്രിയയാണ്. അതിന് മുമ്പ് am ചേർക്കേണ്ടതില്ല. ഇഷ്ടം പറയാൻ I like ... ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള മറ്റൊരു പാനീയത്തെക്കുറിച്ച് I like ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I would like drink water.",
+          "correction_en": "I would like to drink water. / I would like some water.",
+          "explanation_ml": "ഒരു പ്രവൃത്തി ചെയ്യാൻ ആഗ്രഹം പറയുമ്പോൾ would like to + verb ഉപയോഗിക്കാം. ഒരു വസ്തു നേരിട്ട് ആവശ്യപ്പെടുമ്പോൾ I would like some water എന്ന് പറയാം.",
+          "retry_prompt_ml": "കഫേയിൽ ഒരു പാനീയം ഓർഡർ ചെയ്യാൻ I would like ... ഉപയോഗിച്ച് വീണ്ടും പറയൂ."
+        },
+        {
+          "learner_pattern": "I don't eats meat.",
+          "correction_en": "I don't eat meat.",
+          "explanation_ml": "I എന്ന subject-നൊപ്പം don't വന്നാൽ അതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം: eat. Eats ഉപയോഗിക്കേണ്ടത് he/she/it പോലുള്ള subject-ുകളോടാണ് affirmative വാക്യത്തിൽ.",
+          "retry_prompt_ml": "നിങ്ങൾ പതിവായി കഴിക്കാത്ത മറ്റൊരു ഭക്ഷണത്തെക്കുറിച്ച് don't + verb ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ കഫേയിൽ സുഹൃത്തിനൊപ്പം ഇരിക്കുന്നതായി കരുതുക. നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭക്ഷണം പറയുക, ഒരു പാനീയം ഓർഡർ ചെയ്യുക, പതിവായി കഴിക്കാത്ത ഒരു ഭക്ഷണം വ്യക്തമാക്കുക.",
+        "context": "A breakfast café with different menu items from the original lesson; speak without looking at the examples.",
+        "success_criteria": [
+          "Uses like to express a preference.",
+          "Uses would like or another suitable polite form to order.",
+          "Uses do not/don't plus the base verb for a usual habit."
+        ]
+      }
     }
-  ]
+  ],
+  "release_note": "Draft editorial supplement only. Lessons 1–6 now have distinct independent retrieval, lesson-specific common-error coaching and spaced-review prompts. Not imported into learner content; pending English, Kerala Malayalam and learning-design review."
 }
