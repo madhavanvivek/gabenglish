@@ -70,11 +70,21 @@ if(assets.length!==listening.audio_assets.length*2)fail(`Expected two recording 
 unique(assets.map(x=>x.id),"Listening recording manifest");
 const profiles=new Set(["slow_clear","natural_paced"]);
 const slotsByScript=new Map();
+const recordingStatuses=new Set(["blocked_pending_script_approval","ready_to_record","recorded_pending_qa","qa_changes_requested","qa_approved","blocked"]);
+const qaStatuses=new Set(["not_started","in_progress","changes_requested","approved"]);
+const listeningById=new Map(listening.audio_assets.map(script=>[script.id,script]));
 for(const asset of assets){
- if(!scriptIds.has(asset.listening_script_id))fail(`Recording slot ${asset.id} references an unknown listening script.`);
+ const script=listeningById.get(asset.listening_script_id);
+ if(!script)fail(`Recording slot ${asset.id} references an unknown listening script.`);
  if(!lessonIds.has(asset.lesson_id))fail(`Recording slot ${asset.id} references an unknown lesson.`);
+ if(script&&asset.lesson_id!==script.lesson_id)fail(`Recording slot ${asset.id} is linked to the wrong lesson for its listening script.`);
  if(!profiles.has(asset.profile))fail(`Recording slot ${asset.id} has an invalid playback profile.`);
+ if(asset.id!==`${asset.listening_script_id}.${asset.profile}`)fail(`Recording slot ${asset.id} does not match its script/profile identity.`);
+ if(!recordingStatuses.has(asset.status))fail(`Recording slot ${asset.id} has an invalid recording status: ${asset.status}`);
+ if(!qaStatuses.has(asset.qa_status))fail(`Recording slot ${asset.id} has an invalid QA status: ${asset.qa_status}`);
  const slots=slotsByScript.get(asset.listening_script_id)??new Set();slots.add(asset.profile);slotsByScript.set(asset.listening_script_id,slots);
+ if(asset.status==="qa_approved"&&asset.qa_status!=="approved")fail(`QA-approved slot ${asset.id} must have approved QA status.`);
+ if(asset.qa_status==="approved"&&asset.status!=="qa_approved")fail(`Slot ${asset.id} cannot record approved QA while its recording status is not qa_approved.`);
  if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
  if(asset.audio_file&&(!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.recorded_by?.trim()||!isIso(asset.recorded_at)))fail(`Recorded slot ${asset.id} is missing recording provenance.`);
  const review=scripts.find(x=>x.id===asset.listening_script_id);
