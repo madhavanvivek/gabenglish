@@ -147,7 +147,7 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   const params=z.object({scriptId:z.string().min(1).max(160),role:z.enum(listeningReviewerRoles)}).safeParse(request.params);
   if(!params.success)return error(reply,request.id,404,"LISTENING_SCRIPT_REVIEW_NOT_FOUND","The listening-script review was not found.");
   const {scriptId,role}=params.data;
-  if(!admin.roles.includes("superadmin")&&!admin.roles.includes(role))return error(reply,request.id,403,"LISTENING_REVIEW_ROLE_REQUIRED","Your administrator account is not assigned to this editorial role.");
+  if(!admin.roles.includes(role))return error(reply,request.id,403,"LISTENING_REVIEW_ROLE_REQUIRED","Your administrator account is not assigned to this editorial role.");
   const body=z.object({status:z.enum(["in_review","changes_requested","approved"]),notes:z.string().trim().max(2000).optional()}).strict().superRefine((value,ctx)=>{
    if(value.status==="changes_requested"&&!value.notes)ctx.addIssue({code:z.ZodIssueCode.custom,path:["notes"],message:"A reason is required when requesting changes."});
   }).safeParse(request.body);
