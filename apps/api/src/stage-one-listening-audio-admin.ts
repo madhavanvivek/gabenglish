@@ -51,4 +51,52 @@ export async function registerStageOneAudioAdminRoutes(app:FastifyInstance,pool:
    throw error;
   }
  });
+
+ app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/reopen-for-recording",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
+  if(!admin)return sendError(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return sendError(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can reopen a recording for correction.");
+  const params=paramsSchema.safeParse(request.params);
+  if(!params.success)return sendError(reply,request.id,400,"VALIDATION_ERROR","Check the listening script ID and recording profile.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const current=await client.query<{status:string;recording_revision:number}>(
+    "SELECT status,recording_revision FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2 FOR UPDATE",
+    [params.data.scriptId,params.data.profile]
+   );
+   const asset=current.rows[0];
+   if(!asset){await client.query("ROLLBACK");return sendError(reply,request.id,404,"AUDIO_ASSET_NOT_FOUND","The recording slot was not found.");}
+   if(asset.status!=="qa_changes_requested"){await client.query("ROLLBACK");return sendError(reply,request.id,409,"AUDIO_NOT_AWAITING_CORRECTION","Only a recording returned by QA can be reopened.");}
+   const archived=await client.query(
+    `INSERT INTO stage_one_listening_audio_asset_revisions(
+      listening_script_id,profile,recording_revision,status,storage_backend,object_key,content_type,size_bytes,
+      checksum_sha256,duration_ms,recorded_by,recorded_at,uploaded_by_admin_account_id,qa_status,
+      qa_reviewer_admin_account_id,qa_reviewed_at,qa_checks,qa_notes
+     )
+     SELECT listening_script_id,profile,recording_revision,status,storage_backend,object_key,content_type,size_bytes,
+      checksum_sha256,duration_ms,recorded_by,recorded_at,uploaded_by_admin_account_id,qa_status,
+      qa_reviewer_admin_account_id,qa_reviewed_at,qa_checks,qa_notes
+     FROM stage_one_listening_audio_assets
+     WHERE listening_script_id=$1 AND profile=$2 AND status='qa_changes_requested'
+     RETURNING recording_revision`,
+    [params.data.scriptId,params.data.profile]
+   );
+   if(archived.rowCount!==1){await client.query("ROLLBACK");return sendError(reply,request.id,409,"AUDIO_REVISION_ARCHIVE_FAILED","The previous recording attempt could not be archived.");}
+   const updated=await client.query(
+    `UPDATE stage_one_listening_audio_assets SET status='ready_to_record',recording_revision=recording_revision+1,
+      object_key=NULL,content_type=NULL,size_bytes=NULL,checksum_sha256=NULL,duration_ms=NULL,recorded_by=NULL,
+      recorded_at=NULL,uploaded_by_admin_account_id=NULL,qa_status='not_started',qa_reviewer_admin_account_id=NULL,
+      qa_reviewed_at=NULL,qa_checks='{}'::jsonb,qa_notes=NULL,updated_at=now()
+     WHERE listening_script_id=$1 AND profile=$2 AND status='qa_changes_requested'
+     RETURNING recording_revision`,
+    [params.data.scriptId,params.data.profile]
+   );
+   if(!updated.rows[0]){await client.query("ROLLBACK");return sendError(reply,request.id,409,"AUDIO_REVISION_REOPEN_FAILED","The recording slot could not be reopened.");}
+   await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.reopened_for_recording','listening_script_audio',$2,$3,$4::jsonb)",
+    [admin.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,previous_revision:asset.recording_revision,new_revision:updated.rows[0].recording_revision})]);
+   await client.query("COMMIT");
+   return {asset:{status:"ready_to_record",profile:params.data.profile,recording_revision:updated.rows[0].recording_revision},previous_attempt_archived:true,message:"The failed recording attempt was archived. A new create-only upload intent can now be issued for the next revision."};
+  }catch(cause){await client.query("ROLLBACK");throw cause;}finally{client.release();}
+ });
 }
