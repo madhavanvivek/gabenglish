@@ -9,6 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
+import {resolveGabrooSpeechAvailability} from "../src/gabroo-speech-availability";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -313,12 +314,21 @@ export default function GabrooScreen(){
    if(run!==speechRunRef.current)return;
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
-   if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
-    setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
-    return;
+   const availability=resolveGabrooSpeechAvailability(segments,{
+    malayalam:!!malayalamVoice,
+    english:!!englishVoice
+   });
+   if(availability.unavailableLanguages.length>0){
+    const missing=availability.unavailableLanguages;
+    setSpeechNotice(missing.includes("ml")&&missing.includes("en")
+     ?"This device has no supported Malayalam or English voice installed. Add the voices in device settings to listen to Gabroo."
+     :missing.includes("ml")
+      ?"The Malayalam voice is not installed. Gabroo will play the English parts of this reply; install a Malayalam voice to hear every part."
+      :"The English voice is not installed. Gabroo will play the Malayalam parts of this reply; install an English voice to hear every part.");
    }
+   if(availability.playableSegments.length===0)return;
    setSpeakingMessageId(message.id);
-   await playGabrooSpeechSegments(segments,{
+   await playGabrooSpeechSegments(availability.playableSegments,{
     speak:async(segment,rate)=>{
      const voice=segment.language==="ml"?malayalamVoice:englishVoice;
      const result=await speakSegment(segment.text,{
