@@ -6,8 +6,6 @@ learner lesson-content contract, add API/mobile playback and comprehension handl
 
 No asset in this pack is approved for production. All 33 scripts remain draft, and all 66 recording slots remain blocked pending script approval. A script can pass structural validation while still being linguistically or pedagogically wrong. Structural validation does not replace human review, recording QA, learner-flow implementation or release approval.
 
-
-
 ## Preparing recording slots safely
 
 The repository command `pnpm stage1:prepare-recordings` reconciles the source review register with the 66 planned recording slots. It validates that each script has exactly one `slow_clear` and one `natural_paced` slot, that slot IDs match their script/profile, and that all three editorial roles have reviewer identity and valid ISO-8601 approval timestamps.
@@ -27,9 +25,7 @@ The Android-first lesson screen renders this block with play/pause controls and 
 
 This is playback scaffolding, not a completed listening assessment. All 33 script assets still have no recorded audio URL and are not imported into lessons. Before adding a listening activity to a published lesson, the team must record and approve the audio, attach the HTTPS asset, add the comprehension questions as server-graded exercises, and verify that the transcript remains unavailable until the first attempt. Do not use placeholder or example URLs in curriculum seed data.
 
-
 The detailed implementation boundary, attempt-aware transcript rules, assessment safeguards and automated acceptance tests are specified in [Stage 1 listening assessment integration contract](./STAGE_1_LISTENING_ASSESSMENT_CONTRACT.md). Follow that contract before wiring any of the 33 scripts into published lessons.
-
 
 ## Validating audio release eligibility
 
@@ -37,26 +33,25 @@ Run `pnpm validate:stage1-audio-release` before wiring any recorded asset into l
 
 The validator is a metadata and release-policy gate only: it does not download audio, calculate the checksum, listen to the recording, or substitute for human QA. The checksum must be calculated from the actual final audio bytes, and the independent reviewer must complete the listening checks. Automated tests run with `pnpm test:stage1-audio-release`; they use temporary fixtures and do not change production manifest data. The current 66 planned slots remain blocked and no audio has been generated or approved.
 
-
 ## Durable recording lifecycle foundation
 
 Migration `0040_stage_one_listening_audio_assets.sql` adds one database record per script/profile slot. It stores a provider-neutral storage backend identifier and object key rather than a vendor-specific URL, along with content type, byte size, SHA-256, duration, speaker provenance, uploader identity and independent QA sign-off. Database constraints prevent a slot from becoming recordable before all three editorial roles approve, prevent QA approval without complete recording metadata and every required check, and prevent the QA reviewer from being the uploader.
 
 The migration also prevents an approved editorial sign-off from being silently reset after a recording slot has advanced beyond its initial blocked state. An audited correction path is required before changing an already-recorded asset's script approval history.
 
-This is the persistence and integrity foundation only. No object-storage provider, upload endpoint, signed URL, recording, or learner playback has been configured. A storage adapter must be selected and tested before any real upload workflow is enabled. The database integration tests exercise approval, provenance, QA and sign-off-protection constraints using disposable test rows.
+This is the persistence and integrity foundation only. No object-storage provider or production credentials have been selected. The database integration tests exercise approval, provenance, QA and sign-off-protection constraints using disposable test rows.
 
-
-## Provider-neutral storage adapter and upload-intent contract
+## Provider-neutral storage adapter and authenticated upload-intent route
 
 `apps/api/src/stage-one-listening-audio-storage.ts` defines the boundary expected of a future private-object-storage adapter:
-
 - Create a short-lived HTTPS `PUT` upload intent for a server-selected object key and exact audio content type.
 - Inspect the stored object after upload and return its actual byte size and SHA-256 checksum; never trust client-submitted checksum or size as proof.
 - Issue a short-lived HTTPS playback grant only after the API has independently confirmed that the database asset is `qa_approved`.
 - Keep object keys, storage credentials and provider-specific SDK details on the server.
-- Declare a stable `backendId` that exactly matches the persisted `storage_backend` identifier. The playback release gate rejects mismatches before inspecting an object or issuing a grant.
+- Declare a stable `backendId` that exactly matches the persisted `storage_backend` identifier.
 
-The provider-neutral `createStageOneRecordingUploadIntent` service now creates an upload intent only when the database slot is already `ready_to_record`. It derives the object key from the script ID and recording profile, fixes the media type to `audio/mp4`, caps the upload at 8 MiB, limits the signed upload intent to five minutes, and validates the returned HTTPS URL, method, object key, content-type header and expiry. A different persisted storage backend is rejected before the provider is called. Tests cover pending editorial status, invalid IDs, backend mismatch and unsafe provider URLs.
+The provider-neutral `createStageOneRecordingUploadIntent` service creates an upload intent only when the database slot is already `ready_to_record`. It derives the object key from the script ID and recording profile, fixes the media type to `audio/mp4`, caps the upload at 8 MiB, limits the signed upload intent to five minutes, and validates the returned HTTPS URL, method, object key, content-type header and expiry.
 
-This service is not yet exposed as an HTTP endpoint. Before exposing it, the route must require an authenticated administrator with an explicitly authorized recording role, then persist the backend/object metadata only after the upload is independently inspected. No provider adapter, credentials, upload endpoint, object upload, or learner playback is configured by this change. A storage provider must be selected and tested before any recording can be uploaded. Learner playback remains unavailable until an independently QA-approved database record exists.
+An authenticated HTTP route now exposes that service at `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/upload-intent`. Until a dedicated recording-admin role and assignment workflow exist, it is restricted to the existing `superadmin` role. The route records an audit event and returns only the short-lived upload intent; it does not write recording metadata, approve audio, or enable playback. The route returns `503 AUDIO_STORAGE_UNAVAILABLE` until a private storage adapter is explicitly injected into the API. The production server currently injects no adapter, so no live upload is enabled.
+
+The route tests cover authentication, role restriction, the unconfigured-storage response, server-derived object keys and the editorial readiness gate. The next implementation step is a provider adapter and a finalize operation that independently inspects uploaded bytes and persists verified metadata. Do not accept client-submitted size or checksum as authoritative. No provider adapter, credentials, object upload, recording, or learner playback is configured by this change. Learner playback remains unavailable until an independently QA-approved database record exists.
