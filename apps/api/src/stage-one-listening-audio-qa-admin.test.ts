@@ -17,7 +17,7 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId,p
   },
   connect:async()=>({query:async(sql:string,values:unknown[]=[] )=>{
    if(sql.startsWith("SELECT status,uploaded_by_admin_account_id"))return {rows:[{status,uploaded_by_admin_account_id:uploader}]};
-   if(sql.startsWith("SELECT EXISTS(SELECT 1 FROM admin_audit_events"))return {rows:[{previewed}]};
+   if(sql.startsWith("SELECT EXISTS(SELECT 1 FROM admin_audit_events")){expect(sql).toContain("expires_at");return {rows:[{previewed}]};}
    if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status="))return {rows:[{status:values[2],qa_status:values[3],qa_reviewer_admin_account_id:values[4],qa_checks:JSON.parse(String(values[5])),qa_notes:values[6]}],rowCount:1};
    return {rows:[],rowCount:1};
   },release:()=>{}})
@@ -118,7 +118,7 @@ describe("Stage 1 independent audio QA review route",()=>{
   expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await app.close();
  });
 
- it("requires a recent private preview before an independent QA decision",async()=>{
+ it("requires a current unexpired private preview before an independent QA decision",async()=>{
   const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",uploaderId,false));
   const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
   expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_PREVIEW_REQUIRED");await app.close();
