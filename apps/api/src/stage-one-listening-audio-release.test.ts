@@ -58,7 +58,7 @@ describe("Stage 1 approved-audio playback release gate",()=>{
   const badHash=setup({}, {checksumSha256:"b".repeat(64)});
   await expect(createStageOneApprovedPlaybackGrant({...badHash,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
    .rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
-  const badSize=setup({}, {sizeBytes:asset.size_bytes!+1});
+  const badSize=setup({}, {sizeBytes:Number(asset.size_bytes)+1});
   await expect(createStageOneApprovedPlaybackGrant({...badSize,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
    .rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
  });
