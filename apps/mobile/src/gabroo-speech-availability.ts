@@ -15,8 +15,15 @@ export function resolveGabrooSpeechAvailability(
  const unavailableLanguages:Array<"ml"|"en">=[];
  if(!availability.malayalam&&segments.some(segment=>segment.language==="ml"))unavailableLanguages.push("ml");
  if(!availability.english&&segments.some(segment=>segment.language==="en"))unavailableLanguages.push("en");
- return {
-  playableSegments:segments.filter(segment=>availability[segment.language==="ml"?"malayalam":"english"]),
-  unavailableLanguages
- };
+ const playableSegments:GabrooSpeechSegment[]=[];
+ let skippedSeparator="";
+ for(const segment of segments){
+  if(availability[segment.language==="ml"?"malayalam":"english"]){
+   playableSegments.push({...segment,text:skippedSeparator+segment.text});
+   skippedSeparator="";
+  }else{
+   skippedSeparator+=segment.text.match(/\\s+$/u)?.[0]??"";
+  }
+ }
+ return {playableSegments,unavailableLanguages};
 }
