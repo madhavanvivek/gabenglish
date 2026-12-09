@@ -95,6 +95,56 @@ integration("Stage 1 listening audio asset lifecycle constraints",()=>{
    );
    expect(released.rows[0]).toEqual({status:"qa_approved",qa_status:"approved"});
 
+   await pool.query(
+    "INSERT INTO stage_one_listening_audio_assets(listening_script_id,profile,status) VALUES($1,'natural_paced','ready_to_record')",
+    [scriptId]
+   );
+   const secondObjectKey="stage-one/"+scriptId+"/natural_paced/revision-1.m4a";
+   await pool.query(
+    `UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa',
+      storage_backend=$3,object_key=$4,content_type='audio/mp4',size_bytes=48231,checksum_sha256=$5,
+      duration_ms=4200,recorded_by='speaker-01',recorded_at=now(),uploaded_by_admin_account_id=$6
+     WHERE listening_script_id=$1 AND profile='natural_paced'`,
+    [scriptId,"natural_paced","s3_compatible",secondObjectKey,"b".repeat(64),uploaderId]
+   );
+   const failedChecks={...qaChecks,pronunciation_checked:"failed"};
+   await pool.query(
+    "UPDATE stage_one_listening_audio_assets SET status='qa_changes_requested',qa_status='changes_requested',qa_reviewer_admin_account_id=$3,qa_reviewed_at=now(),qa_checks=$4::jsonb,qa_notes=$5 WHERE listening_script_id=$1 AND profile='natural_paced'",
+    [scriptId,"natural_paced",qaReviewerId,JSON.stringify(failedChecks),"Re-record the pronunciation sample."]
+   );
+   await pool.query(
+    `INSERT INTO stage_one_listening_audio_asset_revisions(
+      listening_script_id,profile,recording_revision,status,storage_backend,object_key,content_type,size_bytes,
+      checksum_sha256,duration_ms,recorded_by,recorded_at,uploaded_by_admin_account_id,qa_status,
+      qa_reviewer_admin_account_id,qa_reviewed_at,qa_checks,qa_notes
+     )
+     SELECT listening_script_id,profile,recording_revision,status,storage_backend,object_key,content_type,size_bytes,
+      checksum_sha256,duration_ms,recorded_by,recorded_at,uploaded_by_admin_account_id,qa_status,
+      qa_reviewer_admin_account_id,qa_reviewed_at,qa_checks,qa_notes
+     FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile='natural_paced'`,
+    [scriptId]
+   );
+   await pool.query(
+    `UPDATE stage_one_listening_audio_assets SET status='ready_to_record',recording_revision=recording_revision+1,
+      object_key=NULL,content_type=NULL,size_bytes=NULL,checksum_sha256=NULL,duration_ms=NULL,recorded_by=NULL,
+      recorded_at=NULL,uploaded_by_admin_account_id=NULL,qa_status='not_started',qa_reviewer_admin_account_id=NULL,
+      qa_reviewed_at=NULL,qa_checks='{}'::jsonb,qa_notes=NULL
+     WHERE listening_script_id=$1 AND profile='natural_paced'`,
+    [scriptId]
+   );
+   const [history,activeRevision]=await Promise.all([
+    pool.query<{recording_revision:number;status:string;object_key:string;qa_status:string}>(
+     "SELECT recording_revision,status,object_key,qa_status FROM stage_one_listening_audio_asset_revisions WHERE listening_script_id=$1 AND profile='natural_paced'",
+     [scriptId]
+    ),
+    pool.query<{recording_revision:number;status:string;object_key:string|null;qa_status:string}>(
+     "SELECT recording_revision,status,object_key,qa_status FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile='natural_paced'",
+     [scriptId]
+    )
+   ]);
+   expect(history.rows[0]).toMatchObject({recording_revision:1,status:"qa_changes_requested",object_key:secondObjectKey,qa_status:"changes_requested"});
+   expect(activeRevision.rows[0]).toMatchObject({recording_revision:2,status:"ready_to_record",object_key:null,qa_status:"not_started"});
+
    await expect(pool.query(
     "UPDATE stage_one_listening_script_reviews SET status='pending',reviewer_admin_account_id=NULL,reviewed_at=NULL WHERE listening_script_id=$1 AND reviewer_role=$2",
     [scriptId,roles[0]]
