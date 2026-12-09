@@ -130,7 +130,8 @@ async function saveListeningReview(event){
  }catch(error){notice("appNotice",error.message,"error");button.disabled=false;}
 }
 
-function formPreviewReady(card){const form=card.querySelector(".audioQaReviewForm");if(form){form.dataset.previewReady="true";const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=false;}}\nasync function loadAudioQaQueue(){
+function formPreviewReady(card){const form=card.querySelector(".audioQaReviewForm");if(form){form.dataset.previewReady="true";const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=false;}}
+async function loadAudioQaQueue(){
  try{
   const data=await request("/admin/educator/curriculum/listening-scripts/audio/qa-queue");
   $("audioQaQueue").innerHTML=(data.items||[]).map(item=>{
@@ -146,7 +147,8 @@ function formPreviewReady(card){const form=card.querySelector(".audioQaReviewFor
  }catch(error){notice("appNotice",error.message,"error");}
 }
 async function saveAudioQaReview(event){
- event.preventDefault();const form=event.currentTarget,checks={};\n if(form.dataset.previewReady!=="true"){notice("appNotice","Load the private audio preview before submitting QA.","error");return;}AUDIO_QA_CHECKS.forEach(name=>checks[name]=form.elements[name].value);
+ event.preventDefault();const form=event.currentTarget,checks={};
+ if(form.dataset.previewReady!=="true"){notice("appNotice","Load the private audio preview before submitting QA.","error");return;}AUDIO_QA_CHECKS.forEach(name=>checks[name]=form.elements[name].value);
  if(AUDIO_QA_CHECKS.some(name=>!checks[name])){notice("appNotice","Complete all twelve audio QA checks before submitting.","error");return;}
  const notes=form.elements.notes.value.trim();if(Object.values(checks).some(value=>value==="failed")&&!notes){notice("appNotice","Add notes explaining the failed checks before returning this recording.","error");return;}
  const approved=Object.values(checks).every(value=>value==="passed");if(!confirm(approved?"Approve this recording after listening to it? Learner playback remains disabled.":"Return this recording for corrections? A new recording revision will be required."))return;
