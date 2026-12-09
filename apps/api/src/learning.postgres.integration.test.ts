@@ -716,6 +716,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='educator'",
    [educator.rows[0]!.id]
   );
+  const educatorSessionId=randomUUID();
+  const educatorToken=adminAccessToken(educator.rows[0]!.id,educatorSessionId,config.AUTH_TOKEN_SECRET);
+  await pool.query(
+   "INSERT INTO admin_sessions(id,admin_account_id,token_hash,expires_at,last_seen_at) VALUES($1,$2,$3,now()+interval '1 day',now())",
+   [educatorSessionId,educator.rows[0]!.id,createHash("sha256").update(educatorToken).digest("hex")]
+  );
+  const educatorHeaders={authorization:"Bearer "+educatorToken};
   const superadmin=await pool.query<{id:string}>(
    "INSERT INTO admin_accounts(email_normalized,status) VALUES($1,'active') RETURNING id",
    ["superadmin-"+suffix+"@example.test"]
@@ -794,10 +801,34 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(repeatedRevoke.statusCode).toBe(404);
 
-  await pool.query(
-   "INSERT INTO educator_learner_assignments(educator_account_id,learner_user_id,assigned_by) VALUES($1,$2,$1)",
-   [educator.rows[0]!.id,ids.user]
-  );
+  const learnerGrant=await app.inject({
+   method:"POST",url:"/api/v1/admin/educator/assignments",headers:adminHeaders,
+   payload:{educator_account_id:educator.rows[0]!.id,learner_user_id:ids.user}
+  });
+  expect(learnerGrant.statusCode).toBe(201);
+  const educatorQueueBeforeRevoke=await app.inject({
+   method:"GET",url:"/api/v1/admin/educator/speaking-attempts",headers:educatorHeaders
+  });
+  expect(educatorQueueBeforeRevoke.statusCode).toBe(200);
+  expect(educatorQueueBeforeRevoke.json().items).toContainEqual(expect.objectContaining({
+   attempt_id:saved.json().attempt.id,response_text:"My name is Sam. I live in Kozhikode."
+  }));
+  const learnerRevoke=await app.inject({
+   method:"DELETE",url:"/api/v1/admin/educator/assignments/"+learnerGrant.json().assignment.id,headers:adminHeaders
+  });
+  expect(learnerRevoke.statusCode).toBe(200);
+  const educatorQueueAfterRevoke=await app.inject({
+   method:"GET",url:"/api/v1/admin/educator/speaking-attempts",headers:educatorHeaders
+  });
+  expect(educatorQueueAfterRevoke.statusCode).toBe(200);
+  expect(educatorQueueAfterRevoke.json()).toMatchObject({items:[],total:0});
+  const educatorReviewAfterRevoke=await app.inject({
+   method:"POST",
+   url:"/api/v1/admin/educator/speaking-attempts/"+saved.json().attempt.id+"/review",
+   headers:educatorHeaders,payload:{decision:"reviewed"}
+  });
+  expect(educatorReviewAfterRevoke.statusCode).toBe(404);
+  expect(educatorReviewAfterRevoke.json().error.code).toBe("SPEAKING_ATTEMPT_NOT_FOUND");
   await pool.query(
    "UPDATE learner_lesson_speaking_attempts SET review_status='revision_requested',review_feedback=$2,reviewed_by=$3,reviewed_at=now() WHERE id=$1",
    [saved.json().attempt.id,"Try adding one detail about where you live.",educator.rows[0]!.id]
