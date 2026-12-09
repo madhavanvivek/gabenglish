@@ -316,7 +316,7 @@ export default function GabrooScreen(){
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
    const availability=resolveGabrooSpeechAvailability(segments,{
     malayalam:!!malayalamVoice,
-    english:!!englishVoice
+    english:true
    });
    if(availability.unavailableLanguages.length>0){
     const missing=availability.unavailableLanguages;
