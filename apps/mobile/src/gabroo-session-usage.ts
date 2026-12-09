@@ -15,6 +15,8 @@ export type GabrooConversationSpeechEstimate = {
   gabrooWordCount: number;
   combinedWordCount: number;
   estimatedWordsPerHour: number | null;
+  estimatedLearnerWordsPerHour: number | null;
+  estimatedGabrooWordsPerHour: number | null;
   sampleDurationMs: number;
 };
 
@@ -66,6 +68,14 @@ export function estimateGabrooConversationSpeech(
     observedSpeechMs >= 60_000
       ? Math.round((combinedWordCount * 3_600_000) / observedSpeechMs)
       : null;
+  const estimatedLearnerWordsPerHour =
+    learner.recordingDurationMs >= 60_000
+      ? Math.round((learnerWordCount * 3_600_000) / learner.recordingDurationMs)
+      : null;
+  const estimatedGabrooWordsPerHour =
+    gabrooPlaybackMs >= 60_000
+      ? Math.round((gabrooWordCount * 3_600_000) / gabrooPlaybackMs)
+      : null;
 
   return {
     learnerRecordingMs: learner.recordingDurationMs,
@@ -75,6 +85,8 @@ export function estimateGabrooConversationSpeech(
     gabrooWordCount,
     combinedWordCount,
     estimatedWordsPerHour,
+    estimatedLearnerWordsPerHour,
+    estimatedGabrooWordsPerHour,
     sampleDurationMs: observedSpeechMs,
   };
 }
