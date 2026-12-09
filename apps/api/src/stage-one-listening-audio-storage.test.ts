@@ -12,12 +12,12 @@ describe("Stage 1 listening audio storage contract",()=>{
  it("accepts only private HTTPS upload intents for the expected object and media type",()=>{
   expect(validateStageOneAudioUploadIntent({
    objectKey:expected.objectKey,url:"https://storage.example.test/upload?signature=temporary",
-   method:"PUT",headers:{"Content-Type":"audio/mp4"},expiresAt:"2026-12-08T12:10:00.000Z"
+   method:"PUT",headers:{"Content-Type":"audio/mp4","If-None-Match":"*"},expiresAt:"2026-12-08T12:10:00.000Z"
   },expected,now)).toBe(true);
  });
 
  it("rejects upload URL credential leakage, HTTP, wrong keys, methods, headers and excessive TTL",()=>{
-  const base={objectKey:expected.objectKey,url:"https://storage.example.test/upload?signature=x",method:"PUT" as const,headers:{"content-type":"audio/mp4"},expiresAt:"2026-12-08T12:10:00.000Z"};
+  const base={objectKey:expected.objectKey,url:"https://storage.example.test/upload?signature=x",method:"PUT" as const,headers:{"content-type":"audio/mp4","if-none-match":"*"},expiresAt:"2026-12-08T12:10:00.000Z"};
   expect(validateStageOneAudioUploadIntent({...base,url:"http://storage.example.test/upload"},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,url:"https://user:pass@storage.example.test/upload"},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,objectKey:"other/object"},expected,now)).toBe(false);
@@ -27,13 +27,14 @@ describe("Stage 1 listening audio storage contract",()=>{
  });
 
  it("accepts storage-inspected metadata only when it matches the exact upload contract",()=>{
-  const valid={objectKey:expected.objectKey,contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64)};
+  const valid={objectKey:expected.objectKey,contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200};
   expect(validateStageOneAudioObjectMetadata(valid,expected)).toBe(true);
   expect(validateStageOneAudioObjectMetadata({...valid,objectKey:"other"},expected)).toBe(false);
   expect(validateStageOneAudioObjectMetadata({...valid,contentType:"audio/wav"},expected)).toBe(false);
   expect(validateStageOneAudioObjectMetadata({...valid,sizeBytes:0},expected)).toBe(false);
   expect(validateStageOneAudioObjectMetadata({...valid,sizeBytes:expected.maxBytes+1},expected)).toBe(false);
   expect(validateStageOneAudioObjectMetadata({...valid,checksumSha256:"invalid"},expected)).toBe(false);
+  expect(validateStageOneAudioObjectMetadata({...valid,durationMs:0},expected)).toBe(false);
  });
 
  it("accepts short-lived HTTPS playback grants and rejects unsafe or long-lived grants",()=>{
