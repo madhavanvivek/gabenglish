@@ -65,7 +65,7 @@ export async function createStageOneApprovedPlaybackGrant(input:{
  const inspected=await input.storage.inspectObject(asset.object_key);
  const expected={
   objectKey:asset.object_key,
-  contentType:asset.content_type as StageOneAudioObjectMetadata["contentType"],
+  contentType:asset.content_type as StageOneAudioContentType,
   maxBytes:Number(asset.size_bytes)
  };
  if(!inspected||!validateStageOneAudioObjectMetadata(inspected,expected)||
