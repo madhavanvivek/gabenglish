@@ -57,7 +57,7 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
   if(!metadata||!validateStageOneAudioObjectMetadata(metadata,{objectKey:asset.object_key,contentType:asset.content_type as any,maxBytes:Number(asset.size_bytes)})||metadata.sizeBytes!==Number(asset.size_bytes)||metadata.checksumSha256!==asset.checksum_sha256)return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording failed independent integrity verification.");
   const grant=await storage.createPlaybackGrant(asset.object_key,120);
   if(!validateStageOneAudioPlaybackGrant(grant))return error(reply,request.id,502,"PLAYBACK_GRANT_INVALID","Private audio storage returned an invalid preview grant.");
-  await pool.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.qa_preview_granted','listening_script_audio',$2,$3,$4::jsonb)",[reviewer.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,expires_at:grant.expiresAt})]);
+  await pool.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.qa_preview_granted','listening_script_audio',$2,$3,$4::jsonb)",[reviewer.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,checksum_sha256:asset.checksum_sha256,expires_at:grant.expiresAt})]);
   return {url:grant.url,expires_at:grant.expiresAt,expires_in_seconds:120,learner_playback_enabled:false};
  });
  app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/qa-review",async(request,reply)=>{
@@ -71,8 +71,8 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
-   const current=await client.query<{status:string;uploaded_by_admin_account_id:string|null}>(
-    "SELECT status,uploaded_by_admin_account_id FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2 FOR UPDATE",
+   const current=await client.query<{status:string;uploaded_by_admin_account_id:string|null;checksum_sha256:string|null}>(
+    "SELECT status,uploaded_by_admin_account_id,checksum_sha256 FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2 FOR UPDATE",
     [params.data.scriptId,params.data.profile]
    );
    const asset=current.rows[0];
@@ -84,8 +84,8 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
     await client.query("ROLLBACK");return error(reply,request.id,403,"INDEPENDENT_QA_REVIEW_REQUIRED","The audio QA reviewer must be different from the recording uploader.");
    }
    const preview=await client.query<{previewed:boolean}>(
-    "SELECT EXISTS(SELECT 1 FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.listening_audio.qa_preview_granted' AND resource_id=$2 AND details_redacted->>'profile'=$3 AND created_at>now()-interval '10 minutes' AND CASE WHEN details_redacted->>'expires_at' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' THEN (details_redacted->>'expires_at')::timestamptz>now() ELSE false END) AS previewed",
-    [reviewer.id,params.data.scriptId,params.data.profile]
+    "SELECT EXISTS(SELECT 1 FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.listening_audio.qa_preview_granted' AND resource_id=$2 AND details_redacted->>'profile'=$3 AND details_redacted->>'checksum_sha256'=$4 AND created_at>now()-interval '10 minutes' AND CASE WHEN details_redacted->>'expires_at' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' THEN (details_redacted->>'expires_at')::timestamptz>now() ELSE false END) AS previewed",
+    [reviewer.id,params.data.scriptId,params.data.profile,asset.checksum_sha256]
    );
    if(!preview.rows[0]?.previewed){
     await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_PREVIEW_REQUIRED","Load the private recording preview before submitting the independent QA decision.");
