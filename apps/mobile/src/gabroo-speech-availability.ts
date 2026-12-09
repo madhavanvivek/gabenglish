@@ -19,7 +19,7 @@ export function resolveGabrooSpeechAvailability(
  let skippedSeparator="";
  for(const segment of segments){
   if(availability[segment.language==="ml"?"malayalam":"english"]){
-   playableSegments.push({...segment,text:skippedSeparator+segment.text});
+   playableSegments.push({...segment,text:(playableSegments.length?skippedSeparator:"")+segment.text});
    skippedSeparator="";
   }else{
    skippedSeparator+=segment.text.match(/\\s+$/u)?.[0]??"";
