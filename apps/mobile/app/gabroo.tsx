@@ -722,6 +722,8 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(estimate.gabrooPlaybackMs)} Gabroo device playback · {estimate.gabrooWordCount} completed Gabroo words</Text>
      <Text style={s.challengeProgressCopy}>{estimate.combinedWordCount} combined words across {formatGabrooRecordingDuration(estimate.observedSpeechMs)} measured speech time</Text>
      <Text style={s.challengeProgressCopy}>{estimate.estimatedWordsPerHour===null?"Hourly estimate appears after at least one minute of measured speech.":"Observed pace projects to approximately "+estimate.estimatedWordsPerHour.toLocaleString()+" combined words per hour of active speech."}</Text>
+     <Text style={s.challengeProgressCopy}>{estimate.estimatedLearnerWordsPerHour===null?"Learner pace estimate appears after one minute of recorded learner audio.":"Learner pace: approximately "+estimate.estimatedLearnerWordsPerHour.toLocaleString()+" words per hour of recorded audio."}</Text>
+     <Text style={s.challengeProgressCopy}>{estimate.estimatedGabrooWordsPerHour===null?"Gabroo pace estimate appears after one minute of completed device playback.":"Gabroo pace: approximately "+estimate.estimatedGabrooWordsPerHour.toLocaleString()+" words per hour of completed playback."}</Text>
      <Text style={s.challengeProgressDisclaimer}>This combines reviewed learner text with completed device playback text. It is a small-sample analytics projection, not conversation wall time, transcription-provider billing, or paid TTS usage. Interrupted and failed Gabroo segments are excluded from completed word totals.</Text>
     </View>;})():null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
