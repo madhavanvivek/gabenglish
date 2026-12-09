@@ -6,13 +6,18 @@ import type {StageOneListeningAudioStorage} from "./stage-one-listening-audio-st
 const adminId="00000000-0000-4000-8000-000000000101";
 function token(secret:string){const payload=Buffer.from(JSON.stringify({sub:adminId,sid:"00000000-0000-4000-8000-000000000102",exp:Math.floor(Date.now()/1000)+300,iss:"gabenglish-admin",aud:"gabenglish-console"})).toString("base64url");return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");}
 function poolFor(role:string,status="ready_to_record"){
- return {query:async(sql:string)=>{
-  if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
-  if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"admin@example.test",roles:[role]}]};
-  if(sql.includes("FROM stage_one_listening_audio_assets"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo",profile:"slow_clear",status,storage_backend:null,object_key:null,content_type:null,size_bytes:null,checksum_sha256:null}]};
-  if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa'"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo"}],rowCount:1};
-  return {rows:[],rowCount:0};
- }} as any;
+ return {
+  query:async(sql:string)=> {
+   if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
+   if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"admin@example.test",roles:[role]}]};
+   if(sql.includes("FROM stage_one_listening_audio_assets"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo",profile:"slow_clear",status,storage_backend:null,object_key:null,content_type:null,size_bytes:null,checksum_sha256:null}]};
+   return {rows:[],rowCount:0};
+  },
+  connect:async()=>({query:async(sql:string)=>{
+   if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa'"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo"}],rowCount:1};
+   return {rows:[],rowCount:1};
+  },release:()=>{}})
+ } as any;
 }
 const base="/api/v1/admin/educator/curriculum/listening-scripts/ml-en.stage1.listen.demo/audio/slow_clear";
 function storage(overrides:Record<string,unknown>={}):StageOneListeningAudioStorage{
