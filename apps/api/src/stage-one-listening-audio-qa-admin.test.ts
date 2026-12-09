@@ -16,6 +16,7 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId,p
    return {rows:[]};
   },
   connect:async()=>({query:async(sql:string,values:unknown[]=[] )=>{
+   if(sql.startsWith("SELECT status,storage_backend,object_key"))return {rows:[{status,storage_backend:"private-test",object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",content_type:"audio/mp4",size_bytes:12000,checksum_sha256:"a".repeat(64),recording_revision:1,uploaded_by_admin_account_id:uploader}]};
    if(sql.startsWith("SELECT status,uploaded_by_admin_account_id"))return {rows:[{status,uploaded_by_admin_account_id:uploader,checksum_sha256:"a".repeat(64),object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",recording_revision:1}]};
    if(sql.startsWith("SELECT EXISTS(SELECT 1 FROM admin_audit_events")){expect(sql).toContain("created_at>now()-interval '10 minutes'");expect(sql).toContain("expires_at");expect(sql).toContain("checksum_sha256");expect(sql).toContain("object_key");expect(sql).toContain("recording_revision");expect(sql).toContain("CASE WHEN details_redacted->>'expires_at' ~");expect(values).toHaveLength(6);return {rows:[{previewed}]};}
    if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status="))return {rows:[{status:values[2],qa_status:values[3],qa_reviewer_admin_account_id:values[4],qa_checks:JSON.parse(String(values[5])),qa_notes:values[6]}],rowCount:1};
