@@ -6,7 +6,7 @@ const adminId="00000000-0000-4000-8000-000000000201",uploaderId="00000000-0000-4
 const names=["script_approved","speaker_assignment_confirmed","wording_matches_approved_script","pronunciation_checked","intelligibility_phone_speaker","intelligibility_headphones","no_clipping_or_distortion","noise_floor_acceptable","leading_trailing_silence_checked","loudness_consistent","playback_profile_verified","transcript_timing_verified"];
 const allPassed=Object.fromEntries(names.map(name=>[name,"passed"]));
 function token(secret:string){const payload=Buffer.from(JSON.stringify({sub:adminId,sid:"00000000-0000-4000-8000-000000000203",exp:Math.floor(Date.now()/1000)+300,iss:"gabenglish-admin",aud:"gabenglish-console"})).toString("base64url");return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");}
-function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId){
+function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId,previewed=true){
  return {
   query:async(sql:string)=>{
    if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
@@ -17,6 +17,7 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId){
   },
   connect:async()=>({query:async(sql:string,values:unknown[]=[] )=>{
    if(sql.startsWith("SELECT status,uploaded_by_admin_account_id"))return {rows:[{status,uploaded_by_admin_account_id:uploader}]};
+   if(sql.startsWith("SELECT EXISTS(SELECT 1 FROM admin_audit_events"))return {rows:[{previewed}]};
    if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status="))return {rows:[{status:values[2],qa_status:values[3],qa_reviewer_admin_account_id:values[4],qa_checks:JSON.parse(String(values[5])),qa_notes:values[6]}],rowCount:1};
    return {rows:[],rowCount:1};
   },release:()=>{}})
@@ -115,6 +116,12 @@ describe("Stage 1 independent audio QA review route",()=>{
   const app=await buildApp(config,async()=>true,poolFor("audio_qa"),undefined,undefined,undefined,storage as any);
   const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/stage1.demo/audio/slow_clear/qa-playback",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await app.close();
+ });
+
+ it("requires a recent private preview before an independent QA decision",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",uploaderId,false));
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_PREVIEW_REQUIRED");await app.close();
  });
 
 });
