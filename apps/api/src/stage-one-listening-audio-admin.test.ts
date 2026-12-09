@@ -13,8 +13,11 @@ function poolFor(role:string,status="ready_to_record"){
    if(sql.includes("FROM stage_one_listening_audio_assets"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo",profile:"slow_clear",status,storage_backend:null,object_key:null,content_type:null,size_bytes:null,checksum_sha256:null,recording_revision:1}]};
    return {rows:[],rowCount:0};
   },
-  connect:async()=>({query:async(sql:string)=>{
+  connect:async()=>({query:async(sql:string,values:unknown[]=[] )=>{
    if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa'"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo"}],rowCount:1};
+   if(sql.startsWith("SELECT status,recording_revision"))return {rows:[{status:"qa_changes_requested",recording_revision:1}]};
+   if(sql.startsWith("INSERT INTO stage_one_listening_audio_asset_revisions"))return {rows:[{recording_revision:1}],rowCount:1};
+   if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='ready_to_record'"))return {rows:[{recording_revision:2}],rowCount:1};
    return {rows:[],rowCount:1};
   },release:()=>{}})
  } as any;
@@ -73,6 +76,22 @@ describe("Stage 1 listening audio admin routes",()=>{
   const app=await buildApp(config,async()=>true,pool,undefined,undefined,undefined,adapter);
   const response=await app.inject({method:"POST",url:base+"/finalize",headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{recorded_by:"speaker-01"}});
   expect(response.statusCode).toBe(422);expect(response.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await app.close();
+ });
+ it("archives the failed take and opens a new immutable recording revision",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("superadmin"));
+  const response=await app.inject({method:"POST",url:base+"/reopen-for-recording",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({asset:{status:"ready_to_record",profile:"slow_clear",recording_revision:2},previous_attempt_archived:true});
+  await app.close();
+ });
+ it("does not reopen recordings that were not returned for correction",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),pool=poolFor("superadmin");
+  const originalConnect=pool.connect;
+  pool.connect=async()=>({query:async(sql:string)=>sql.startsWith("SELECT status,recording_revision")?{rows:[{status:"qa_approved",recording_revision:1}]}:{rows:[],rowCount:1},release:()=>{}});
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"POST",url:base+"/reopen-for-recording",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_NOT_AWAITING_CORRECTION");
+  pool.connect=originalConnect;await app.close();
  });
  it("does not finalise a slot still blocked by editorial review",async()=>{
   const config=loadConfig({NODE_ENV:"test"}),adapter=storage(),app=await buildApp(config,async()=>true,poolFor("superadmin","blocked_pending_script_approval"),undefined,undefined,undefined,adapter);
