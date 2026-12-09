@@ -21,6 +21,7 @@ const asset:StageOneAudioReleaseAsset={
 function setup(overrides:Partial<StageOneAudioReleaseAsset>={},objectOverrides:Record<string,unknown>={}){
  const repository:StageOneAudioReleaseRepository={getAsset:vi.fn(async()=>({...asset,...overrides}))};
  const storage:StageOneListeningAudioStorage={
+  backendId:"s3_compatible",
   createUploadIntent:vi.fn(),
   inspectObject:vi.fn(async()=>({
    objectKey:asset.object_key!,contentType:asset.content_type!,sizeBytes:48231,
@@ -49,6 +50,17 @@ describe("Stage 1 approved-audio playback release gate",()=>{
    .rejects.toMatchObject({code:"AUDIO_NOT_QA_APPROVED"});
   expect(pending.storage.inspectObject).not.toHaveBeenCalled();
   expect(pending.storage.createPlaybackGrant).not.toHaveBeenCalled();
+ });
+ it("rejects an asset whose persisted backend differs from the active adapter",async()=>{
+  const wrongBackend=setup({storage_backend:"cloudflare_r2"});
+  await expect(createStageOneApprovedPlaybackGrant({...wrongBackend,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
+  expect(wrongBackend.storage.inspectObject).not.toHaveBeenCalled();
+  expect(wrongBackend.storage.createPlaybackGrant).not.toHaveBeenCalled();
+  const invalidAdapter=setup();
+  Object.defineProperty(invalidAdapter.storage,"backendId",{value:"Invalid Backend"});
+  await expect(createStageOneApprovedPlaybackGrant({...invalidAdapter,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
  });
  it("rejects missing objects and mismatched size or checksum",async()=>{
   const missing=setup();
