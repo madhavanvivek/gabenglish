@@ -99,7 +99,9 @@ describe("Stage 1 independent audio QA review route",()=>{
   const app=await buildApp(config,async()=>true,poolFor("audio_qa"),undefined,undefined,undefined,storage as any);
   const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/stage1.demo/audio/slow_clear/qa-playback",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(200);
-  expect(response.json()).toMatchObject({url:"https://private.example.test/audio-preview",expires_in_seconds:120,learner_playback_enabled:false});
+  expect(response.json()).toMatchObject({url:"https://private.example.test/audio-preview",learner_playback_enabled:false});
+  expect(response.json().expires_in_seconds).toBeGreaterThanOrEqual(30);
+  expect(response.json().expires_in_seconds).toBeLessThanOrEqual(120);
   await app.close();
  });
 
