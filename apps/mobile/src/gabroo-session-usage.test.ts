@@ -86,4 +86,31 @@ describe("Gabroo conversation speech estimate", () => {
     });
   });
 
+  it("enforces the one-minute projection threshold at the exact boundary", () => {
+    const justBelow = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 59_999, "one two");
+    const atBoundary = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 60_000, "one two");
+    expect(estimateGabrooConversationSpeech(justBelow, emptyGabrooPlaybackUsage()).estimatedWordsPerHour).toBeNull();
+    expect(estimateGabrooConversationSpeech(justBelow, emptyGabrooPlaybackUsage()).estimatedLearnerWordsPerHour).toBeNull();
+    expect(estimateGabrooConversationSpeech(atBoundary, emptyGabrooPlaybackUsage())).toMatchObject({
+      observedSpeechMs: 60_000,
+      estimatedWordsPerHour: 120,
+      estimatedLearnerWordsPerHour: 120,
+      estimatedGabrooWordsPerHour: null,
+    });
+  });
+
+  it("returns numeric aggregates only and never retains learner or Gabroo transcript text", () => {
+    const learnerText = "PRIVATE learner transcript";
+    const gabrooText = "PRIVATE Gabroo response";
+    const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 60_000, learnerText);
+    const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), gabrooText, 60_000, "completed");
+    const result = estimateGabrooConversationSpeech(learner, playback);
+    const serialized = JSON.stringify({ learner, playback, result });
+    expect(serialized).not.toContain(learnerText);
+    expect(serialized).not.toContain(gabrooText);
+    expect(Object.values(result).every(value => typeof value === "number" || value === null)).toBe(true);
+    expect(Object.keys(learner)).toEqual(["recordingDurationMs", "submittedTurnCount", "reviewedText"]);
+    expect(Object.keys(playback)).not.toContain("text");
+  });
+
 });
