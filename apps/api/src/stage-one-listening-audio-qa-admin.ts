@@ -40,7 +40,7 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
    );
    const asset=current.rows[0];
    if(!asset){await client.query("ROLLBACK");return error(reply,request.id,404,"AUDIO_ASSET_NOT_FOUND","The recording slot was not found.");}
-   if(!["recorded_pending_qa","qa_changes_requested"].includes(asset.status)){
+   if(asset.status!=="recorded_pending_qa"){
     await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_NOT_AWAITING_QA","Only a recorded asset awaiting QA can be reviewed.");
    }
    if(!asset.uploaded_by_admin_account_id||asset.uploaded_by_admin_account_id===reviewer.id){
