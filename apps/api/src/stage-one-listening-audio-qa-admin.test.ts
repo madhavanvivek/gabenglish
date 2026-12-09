@@ -11,7 +11,7 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId,p
   query:async(sql:string)=>{
    if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
    if(sql.includes("FROM stage_one_listening_audio_assets a JOIN stage_one_listening_scripts"))return {rows:[{script_id:"stage1.demo",lesson_id:"stage1.lesson",title:"A first conversation",profile:"slow_clear",status:"recorded_pending_qa",size_bytes:12000,content_type:"audio/mp4",duration_ms:42000,recorded_by:"Studio",recorded_at:"2026-12-09T10:00:00.000Z",uploader_email:"producer@example.test",qa_status:"not_started"}]};
-   if(sql.includes("FROM stage_one_listening_audio_assets WHERE listening_script_id"))return {rows:[{status:"recorded_pending_qa",storage_backend:"private-test",object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",content_type:"audio/mp4",size_bytes:12000,checksum_sha256:"a".repeat(64),uploaded_by_admin_account_id:uploaderId}]};
+   if(sql.includes("FROM stage_one_listening_audio_assets WHERE listening_script_id"))return {rows:[{status:"recorded_pending_qa",storage_backend:"private-test",object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",content_type:"audio/mp4",size_bytes:12000,checksum_sha256:"a".repeat(64),uploaded_by_admin_account_id:uploader}]};
    if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"qa@example.test",roles:[role]}]};
    return {rows:[]};
   },
