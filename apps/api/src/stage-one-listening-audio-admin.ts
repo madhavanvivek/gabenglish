@@ -44,9 +44,7 @@ export async function registerStageOneAudioAdminRoutes(app:FastifyInstance,pool:
   const params=paramsSchema.safeParse(request.params),body=finalizeBodySchema.safeParse(request.body);
   if(!params.success||!body.success)return sendError(reply,request.id,400,"VALIDATION_ERROR","Provide a valid script, profile and recording speaker identifier.");
   try{
-   const result=await finalizeStageOneRecordingUpload({repository,storage,listeningScriptId:params.data.scriptId,profile:params.data.profile,recordedBy:body.data.recorded_by,uploadedByAdminAccountId:admin.id});
-   await pool.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.upload_finalized','listening_script_audio',$2,$3,$4::jsonb)",
-    [admin.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,storage_backend:result.backendId,size_bytes:result.sizeBytes,checksum_sha256:result.checksumSha256,duration_ms:result.durationMs})]);
+   const result=await finalizeStageOneRecordingUpload({repository,storage,listeningScriptId:params.data.scriptId,profile:params.data.profile,recordedBy:body.data.recorded_by,uploadedByAdminAccountId:admin.id,requestId:request.id});
    return {asset:{status:"recorded_pending_qa",profile:params.data.profile,storage_backend:result.backendId,size_bytes:result.sizeBytes,checksum_sha256:result.checksumSha256,duration_ms:result.durationMs,recorded_by:body.data.recorded_by},qa_approved:false,learner_playback_enabled:false,message:"Stored audio was inspected and recording metadata saved. Independent human audio QA is still required."};
   }catch(error){
    if(error instanceof StageOneAudioReleaseError)return sendError(reply,request.id,releaseErrorStatus(error),error.code,"The recording could not be finalised. Verify the uploaded object and recording slot state.");
