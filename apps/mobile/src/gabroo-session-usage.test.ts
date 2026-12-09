@@ -71,4 +71,19 @@ describe("Gabroo conversation speech estimate", () => {
     expect(usage.recordingDurationMs).toBe(0);
     expect(usage.submittedTurnCount).toBe(1);
   });
+
+  it("projects each speaker's pace only from that speaker's own measured audio", () => {
+    const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 60_000, "one two three four");
+    let playback = emptyGabrooPlaybackUsage();
+    playback = addGabrooPlaybackSegment(playback, "five six", 60_000, "completed");
+    playback = addGabrooPlaybackSegment(playback, "not fully spoken", 30_000, "interrupted");
+    expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
+      learnerWordCount: 4,
+      gabrooWordCount: 2,
+      estimatedLearnerWordsPerHour: 240,
+      estimatedGabrooWordsPerHour: 120,
+      estimatedWordsPerHour: 180,
+    });
+  });
+
 });
