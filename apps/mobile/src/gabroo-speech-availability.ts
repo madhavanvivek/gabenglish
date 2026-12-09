@@ -22,11 +22,11 @@ export function resolveGabrooSpeechAvailability(
    const previousText=playableSegments.at(-1)?.text??"";
    let separator=playableSegments.length?skippedSeparator:"";
    let nextText=segment.text;
-   if(/\\s$/u.test(previousText)){
+   if(/\s$/u.test(previousText)){
     separator="";
-    nextText=nextText.replace(/^\\s+/u,"");
-   }else if(/\\s$/u.test(separator)){
-    nextText=nextText.replace(/^\\s+/u,"");
+    nextText=nextText.replace(/^\s+/u,"");
+   }else if(/\s$/u.test(separator)){
+    nextText=nextText.replace(/^\s+/u,"");
    }
    playableSegments.push({...segment,text:separator+nextText});
    skippedSeparator="";
