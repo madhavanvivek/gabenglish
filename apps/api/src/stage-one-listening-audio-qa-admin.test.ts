@@ -10,6 +10,7 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId){
  return {
   query:async(sql:string)=>{
    if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
+   if(sql.includes("FROM stage_one_listening_audio_assets a JOIN stage_one_listening_scripts"))return {rows:[{script_id:"stage1.demo",lesson_id:"stage1.lesson",title:"A first conversation",profile:"slow_clear",status:"recorded_pending_qa",size_bytes:12000,content_type:"audio/mp4",duration_ms:42000,recorded_by:"Studio",recorded_at:"2026-12-09T10:00:00.000Z",uploader_email:"producer@example.test",qa_status:"not_started"}]};
    if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"qa@example.test",roles:[role]}]};
    return {rows:[]};
   },
@@ -71,4 +72,18 @@ describe("Stage 1 independent audio QA review route",()=>{
   const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
   expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_NOT_AWAITING_QA");await app.close();
  });
+ it("serves a private-metadata-safe QA queue only to audio QA reviewers",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const denied=await buildApp(config,async()=>true,poolFor("educator"));
+  const forbidden=await denied.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/audio/qa-queue",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(forbidden.statusCode).toBe(403);await denied.close();
+  const app=await buildApp(config,async()=>true,poolFor("audio_qa"));
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/audio/qa-queue",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json().items[0]).toMatchObject({script_id:"stage1.demo",profile:"slow_clear",status:"recorded_pending_qa",uploader_email:"producer@example.test"});
+  expect(response.json().items[0]).not.toHaveProperty("object_key");
+  expect(response.json().items[0]).not.toHaveProperty("checksum_sha256");
+  await app.close();
+ });
+
 });
