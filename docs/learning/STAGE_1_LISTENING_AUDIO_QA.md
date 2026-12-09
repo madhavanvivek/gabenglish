@@ -1,3 +1,5 @@
+# Stage 1 Listening Audio QA and Recording Operations
+
 learner lesson-content contract, add API/mobile playback and comprehension handling, and test that learner-safe projections never reveal answer keys early.
 
 ## Release gate
@@ -45,7 +47,7 @@ The migration also prevents an approved editorial sign-off from being silently r
 This is the persistence and integrity foundation only. No object-storage provider, upload endpoint, signed URL, recording, or learner playback has been configured. A storage adapter must be selected and tested before any real upload workflow is enabled. The database integration tests exercise approval, provenance, QA and sign-off-protection constraints using disposable test rows.
 
 
-## Provider-neutral storage adapter contract
+## Provider-neutral storage adapter and upload-intent contract
 
 `apps/api/src/stage-one-listening-audio-storage.ts` defines the boundary expected of a future private-object-storage adapter:
 
@@ -53,8 +55,8 @@ This is the persistence and integrity foundation only. No object-storage provide
 - Inspect the stored object after upload and return its actual byte size and SHA-256 checksum; never trust client-submitted checksum or size as proof.
 - Issue a short-lived HTTPS playback grant only after the API has independently confirmed that the database asset is `qa_approved`.
 - Keep object keys, storage credentials and provider-specific SDK details on the server.
-- Declare a stable `backendId` that exactly matches the persisted `storage_backend` identifier. The release gate rejects mismatches before inspecting an object or issuing a grant, preventing a configured adapter from accidentally granting access to a similarly named key in a different storage account or provider.
+- Declare a stable `backendId` that exactly matches the persisted `storage_backend` identifier. The playback release gate rejects mismatches before inspecting an object or issuing a grant.
 
-The contract validators reject unsafe URLs, unexpected object keys or media types, expired/excessively long grants, oversized objects and malformed checksums. Unit tests use deterministic fake values and do not contact a storage provider.
+The provider-neutral `createStageOneRecordingUploadIntent` service now creates an upload intent only when the database slot is already `ready_to_record`. It derives the object key from the script ID and recording profile, fixes the media type to `audio/mp4`, caps the upload at 8 MiB, limits the signed upload intent to five minutes, and validates the returned HTTPS URL, method, object key, content-type header and expiry. A different persisted storage backend is rejected before the provider is called. Tests cover pending editorial status, invalid IDs, backend mismatch and unsafe provider URLs.
 
-This is an interface and validation layer only. No provider adapter, credentials, upload endpoint, object upload, or playback endpoint is configured by this change. A storage provider must be selected and configured before any recording can be uploaded. Learner playback must remain unavailable until an independently QA-approved database record exists.
+This service is not yet exposed as an HTTP endpoint. Before exposing it, the route must require an authenticated administrator with an explicitly authorized recording role, then persist the backend/object metadata only after the upload is independently inspected. No provider adapter, credentials, upload endpoint, object upload, or learner playback is configured by this change. A storage provider must be selected and tested before any recording can be uploaded. Learner playback remains unavailable until an independently QA-approved database record exists.
