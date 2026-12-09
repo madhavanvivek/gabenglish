@@ -1,0 +1,80 @@
+import type {Pool} from "pg";
+import type {
+ StageOneAudioObjectMetadata,
+ StageOneAudioPlaybackGrant,
+ StageOneListeningAudioStorage
+} from "./stage-one-listening-audio-storage.js";
+import {validateStageOneAudioObjectMetadata,validateStageOneAudioPlaybackGrant} from "./stage-one-listening-audio-storage.js";
+
+export type StageOneAudioProfile="slow_clear"|"natural_paced";
+export type StageOneAudioReleaseAsset={
+ listening_script_id:string;
+ profile:StageOneAudioProfile;
+ status:string;
+ storage_backend:string|null;
+ object_key:string|null;
+ content_type:string|null;
+ size_bytes:string|number|null;
+ checksum_sha256:string|null;
+};
+
+export interface StageOneAudioReleaseRepository {
+ getAsset(listeningScriptId:string,profile:StageOneAudioProfile):Promise<StageOneAudioReleaseAsset|undefined>;
+}
+
+export class StageOneAudioReleaseError extends Error {
+ constructor(readonly code:"ASSET_NOT_FOUND"|"AUDIO_NOT_QA_APPROVED"|"AUDIO_OBJECT_MISMATCH"|"PLAYBACK_GRANT_INVALID"){
+  super(code);
+  this.name="StageOneAudioReleaseError";
+ }
+}
+
+/** PostgreSQL read adapter. It never mutates release or QA state. */
+export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioReleaseRepository {
+ return {
+  async getAsset(listeningScriptId,profile){
+   const result=await pool.query<StageOneAudioReleaseAsset>(
+    `SELECT listening_script_id,profile,status,storage_backend,object_key,content_type,
+      size_bytes,checksum_sha256
+     FROM stage_one_listening_audio_assets
+     WHERE listening_script_id=$1 AND profile=$2`,
+    [listeningScriptId,profile]
+   );
+   return result.rows[0];
+  }
+ };
+}
+
+/**
+ * Re-checks the database release gate and the actual stored object immediately
+ * before issuing a short-lived playback grant. No caller-supplied URL is trusted.
+ */
+export async function createStageOneApprovedPlaybackGrant(input:{
+ repository:StageOneAudioReleaseRepository;
+ storage:StageOneListeningAudioStorage;
+ listeningScriptId:string;
+ profile:StageOneAudioProfile;
+ now?:number;
+}):Promise<StageOneAudioPlaybackGrant>{
+ const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
+ if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
+ if(asset.status!=="qa_approved"||!asset.storage_backend||!asset.object_key||!asset.content_type||
+  !asset.size_bytes||!asset.checksum_sha256){
+  throw new StageOneAudioReleaseError("AUDIO_NOT_QA_APPROVED");
+ }
+ const inspected=await input.storage.inspectObject(asset.object_key);
+ const expected={
+  objectKey:asset.object_key,
+  contentType:asset.content_type as StageOneAudioObjectMetadata["contentType"],
+  maxBytes:Number(asset.size_bytes)
+ };
+ if(!inspected||!validateStageOneAudioObjectMetadata(inspected,expected)||
+  inspected.sizeBytes!==Number(asset.size_bytes)||inspected.checksumSha256!==asset.checksum_sha256){
+  throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
+ }
+ const grant=await input.storage.createPlaybackGrant(asset.object_key,120);
+ if(!validateStageOneAudioPlaybackGrant(grant,input.now??Date.now())){
+  throw new StageOneAudioReleaseError("PLAYBACK_GRANT_INVALID");
+ }
+ return grant;
+}
