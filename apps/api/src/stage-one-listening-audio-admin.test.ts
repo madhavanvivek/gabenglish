@@ -22,7 +22,7 @@ function poolFor(role:string,status="ready_to_record"){
 const base="/api/v1/admin/educator/curriculum/listening-scripts/ml-en.stage1.listen.demo/audio/slow_clear";
 function storage(overrides:Record<string,unknown>={}):StageOneListeningAudioStorage{
  return {backendId:"private_test",
-  createUploadIntent:async input=>({objectKey:input.objectKey,url:"https://storage.example.test/upload/signed",method:"PUT",headers:{"content-type":input.contentType,"if-none-match":"*"},expiresAt:new Date(Date.now()+input.expiresInSeconds*1000).toISOString()}),
+  createUploadIntent:vi.fn(async input=>({objectKey:input.objectKey,url:"https://storage.example.test/upload/signed",method:"PUT" as const,headers:{"content-type":input.contentType,"if-none-match":"*"},expiresAt:new Date(Date.now()+input.expiresInSeconds*1000).toISOString()})),
   inspectObject:vi.fn(async()=>({objectKey:"stage-one/ml-en.stage1.listen.demo/slow_clear.m4a",contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200,...overrides})),
   createPlaybackGrant:async()=>({url:"https://storage.example.test/play/signed",expiresAt:new Date(Date.now()+120000).toISOString()})
  };
