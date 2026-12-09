@@ -130,7 +130,7 @@ async function saveListeningReview(event){
  }catch(error){notice("appNotice",error.message,"error");button.disabled=false;}
 }
 
-async function loadAudioQaQueue(){
+function formPreviewReady(card){const form=card.querySelector(".audioQaReviewForm");if(form){form.dataset.previewReady="true";const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=false;}}\nasync function loadAudioQaQueue(){
  try{
   const data=await request("/admin/educator/curriculum/listening-scripts/audio/qa-queue");
   $("audioQaQueue").innerHTML=(data.items||[]).map(item=>{
@@ -139,14 +139,14 @@ async function loadAudioQaQueue(){
   }).join("")||"<p class=\"muted\">No recordings are currently awaiting independent QA.</p>";
   document.querySelectorAll("[data-qa-preview]").forEach(button=>button.addEventListener("click",async()=>{
    button.disabled=true;const card=button.closest("article"),state=card.querySelector("[data-preview-state]"),audio=card.querySelector("audio");
-   try{const grant=await request("/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(button.dataset.qaPreview)+"/audio/"+encodeURIComponent(button.dataset.profile)+"/qa-playback");audio.src=grant.url;audio.style.display="block";state.textContent="Private preview link expires "+date(grant.expires_at);await audio.play().catch(()=>{});}
+   try{const grant=await request("/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(button.dataset.qaPreview)+"/audio/"+encodeURIComponent(button.dataset.profile)+"/qa-playback");audio.src=grant.url;audio.style.display="block";formPreviewReady(card);state.textContent="Private preview loaded; link expires "+date(grant.expires_at);await audio.play().catch(()=>{});}
    catch(error){state.textContent=error.message;}finally{button.disabled=false;}
   }));
   document.querySelectorAll(".audioQaReviewForm").forEach(form=>form.addEventListener("submit",saveAudioQaReview));
  }catch(error){notice("appNotice",error.message,"error");}
 }
 async function saveAudioQaReview(event){
- event.preventDefault();const form=event.currentTarget,checks={};AUDIO_QA_CHECKS.forEach(name=>checks[name]=form.elements[name].value);
+ event.preventDefault();const form=event.currentTarget,checks={};\n if(form.dataset.previewReady!=="true"){notice("appNotice","Load the private audio preview before submitting QA.","error");return;}AUDIO_QA_CHECKS.forEach(name=>checks[name]=form.elements[name].value);
  if(AUDIO_QA_CHECKS.some(name=>!checks[name])){notice("appNotice","Complete all twelve audio QA checks before submitting.","error");return;}
  const notes=form.elements.notes.value.trim();if(Object.values(checks).some(value=>value==="failed")&&!notes){notice("appNotice","Add notes explaining the failed checks before returning this recording.","error");return;}
  const approved=Object.values(checks).every(value=>value==="passed");if(!confirm(approved?"Approve this recording after listening to it? Learner playback remains disabled.":"Return this recording for corrections? A new recording revision will be required."))return;
