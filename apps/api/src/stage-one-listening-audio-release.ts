@@ -57,7 +57,7 @@ export async function createStageOneRecordingUploadIntent(input:{repository:Stag
 /** Finalises only a create-only uploaded object whose stored bytes pass independent metadata inspection. */
 export async function finalizeStageOneRecordingUpload(input:{
  repository:StageOneAudioRecordingRepository;storage:StageOneListeningAudioStorage;listeningScriptId:string;
- profile:StageOneAudioProfile;recordedBy:string;uploadedByAdminAccountId:string;
+ profile:StageOneAudioProfile;recordedBy:string;uploadedByAdminAccountId:string;requestId:string;
 }):Promise<{backendId:string;objectKey:string;sizeBytes:number;checksumSha256:string;durationMs:number}>{
  const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
  if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
