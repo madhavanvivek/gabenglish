@@ -33,6 +33,8 @@ describe("Gabroo conversation speech estimate", () => {
       gabrooWordCount: 3,
       combinedWordCount: 6,
       estimatedWordsPerHour: 360,
+      estimatedLearnerWordsPerHour: null,
+      estimatedGabrooWordsPerHour: null,
     });
   });
 
@@ -47,6 +49,8 @@ describe("Gabroo conversation speech estimate", () => {
       observedSpeechMs: 20_000,
       combinedWordCount: 2,
       estimatedWordsPerHour: null,
+      estimatedLearnerWordsPerHour: null,
+      estimatedGabrooWordsPerHour: null,
     });
   });
 
@@ -57,6 +61,8 @@ describe("Gabroo conversation speech estimate", () => {
       observedSpeechMs: 30_000,
       combinedWordCount: 4,
       estimatedWordsPerHour: null,
+      estimatedLearnerWordsPerHour: null,
+      estimatedGabrooWordsPerHour: null,
     });
   });
 
