@@ -11,12 +11,12 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId,p
   query:async(sql:string)=>{
    if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
    if(sql.includes("FROM stage_one_listening_audio_assets a JOIN stage_one_listening_scripts"))return {rows:[{script_id:"stage1.demo",lesson_id:"stage1.lesson",title:"A first conversation",profile:"slow_clear",status:"recorded_pending_qa",size_bytes:12000,content_type:"audio/mp4",duration_ms:42000,recorded_by:"Studio",recorded_at:"2026-12-09T10:00:00.000Z",uploader_email:"producer@example.test",qa_status:"not_started"}]};
-   if(sql.includes("FROM stage_one_listening_audio_assets WHERE listening_script_id"))return {rows:[{status:"recorded_pending_qa",storage_backend:"private-test",object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",content_type:"audio/mp4",size_bytes:12000,checksum_sha256:"a".repeat(64),object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",recording_revision:1,uploaded_by_admin_account_id:uploader}]};
+   if(sql.includes("FROM stage_one_listening_audio_assets WHERE listening_script_id"))return {rows:[{status:"recorded_pending_qa",storage_backend:"private-test",object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",content_type:"audio/mp4",size_bytes:12000,checksum_sha256:"a".repeat(64),recording_revision:1,uploaded_by_admin_account_id:uploader}]};
    if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"qa@example.test",roles:[role]}]};
    return {rows:[]};
   },
   connect:async()=>({query:async(sql:string,values:unknown[]=[] )=>{
-   if(sql.startsWith("SELECT status,uploaded_by_admin_account_id"))return {rows:[{status,uploaded_by_admin_account_id:uploader,checksum_sha256:"a".repeat(64)}]};
+   if(sql.startsWith("SELECT status,uploaded_by_admin_account_id"))return {rows:[{status,uploaded_by_admin_account_id:uploader,checksum_sha256:"a".repeat(64),object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",recording_revision:1}]};
    if(sql.startsWith("SELECT EXISTS(SELECT 1 FROM admin_audit_events")){expect(sql).toContain("created_at>now()-interval '10 minutes'");expect(sql).toContain("expires_at");expect(sql).toContain("checksum_sha256");expect(sql).toContain("object_key");expect(sql).toContain("recording_revision");expect(sql).toContain("CASE WHEN details_redacted->>'expires_at' ~");expect(values).toEqual([adminId,"stage1.demo","slow_clear","a".repeat(64),"stage-one/stage1.demo/slow_clear/revision-1.m4a","1"]);return {rows:[{previewed}]};}
    if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status="))return {rows:[{status:values[2],qa_status:values[3],qa_reviewer_admin_account_id:values[4],qa_checks:JSON.parse(String(values[5])),qa_notes:values[6]}],rowCount:1};
    return {rows:[],rowCount:1};
