@@ -45,6 +45,7 @@ describe("Stage 1 recording upload-intent gate",()=>{
 describe("Stage 1 recording upload finalisation",()=>{
  function finalSetup(overrides:Partial<StageOneAudioReleaseAsset>={},metadataOverrides:Record<string,unknown>={}){
   const deps=setup({status:"ready_to_record",storage_backend:null,object_key:null,...overrides},metadataOverrides);
+  deps.storage.inspectObject=vi.fn(async()=>({objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear.m4a",contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200,...metadataOverrides}));
   const saveVerifiedRecording=vi.fn(async()=>true);
   const repository:StageOneAudioRecordingRepository={...deps.repository,saveVerifiedRecording};
   return {...deps,repository,saveVerifiedRecording};
