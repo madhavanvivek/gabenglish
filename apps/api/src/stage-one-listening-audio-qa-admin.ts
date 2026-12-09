@@ -58,7 +58,7 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
   const grant=await storage.createPlaybackGrant(asset.object_key,120);
   if(!validateStageOneAudioPlaybackGrant(grant))return error(reply,request.id,502,"PLAYBACK_GRANT_INVALID","Private audio storage returned an invalid preview grant.");
   await pool.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.qa_preview_granted','listening_script_audio',$2,$3,$4::jsonb)",[reviewer.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,checksum_sha256:asset.checksum_sha256,object_key:asset.object_key,recording_revision:asset.recording_revision,expires_at:grant.expiresAt})]);
-  return {url:grant.url,expires_at:grant.expiresAt,expires_in_seconds:120,learner_playback_enabled:false};
+  return {url:grant.url,expires_at:grant.expiresAt,expires_in_seconds:Math.max(0,Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000)),learner_playback_enabled:false};
  });
  app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/qa-review",async(request,reply)=>{
   const reviewer=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
