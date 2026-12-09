@@ -365,14 +365,17 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("Preserve the learner's meaning");
   expect(guidance).toContain("Do not invent romanisation");
  });
- it("keeps the correction language aligned with the target language across modes",()=>{
-  const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
+ it("keeps correction language aligned with the target language in correction-enabled modes",()=>{
+  const modes=["gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
   for(const mode of modes){
    const english=buildGabrooTeachingPolicy({mode,supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en"});
    expect(english.responseGuidance.join(" ")).toContain("corrected natural English sentence");
    const malayalam=buildGabrooTeachingPolicy({mode,supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml"});
    expect(malayalam.responseGuidance.join(" ")).toContain("corrected Malayalam sentence in Malayalam script");
   }
+  const freeFlow=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en"});
+  expect(freeFlow.responseGuidance.join(" ")).toContain("do not proactively correct grammar, spelling or word choice");
+  expect(freeFlow.responseGuidance.join(" ")).not.toContain("corrected natural English sentence");
  });
 
 
@@ -492,7 +495,7 @@ describe("Gabroo teaching policy",()=>{
    const guidance=policy.responseGuidance.join(" ");
    expect(guidance).toContain("naturally mix Malayalam and English");
    expect(guidance).toContain("do not treat ordinary code-switching as an error");
-   expect(guidance).toContain("Correct only mistakes relevant to the target language");
+   expect(guidance).toContain("correct only mistakes relevant to the target language being practised");
   }
  });
  it("binds focused coaching to the exact exercise block in the approved lesson excerpt",()=>{
