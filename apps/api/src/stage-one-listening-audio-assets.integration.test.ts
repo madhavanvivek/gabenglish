@@ -150,6 +150,7 @@ integration("Stage 1 listening audio asset lifecycle constraints",()=>{
     [scriptId,roles[0]]
    )).rejects.toThrow(/Cannot reset editorial approval while a recording slot has advanced/);
   }finally{
+   await pool.query("DELETE FROM stage_one_listening_audio_asset_revisions WHERE listening_script_id=ANY($1::text[])",[[scriptId,blockedScriptId]]);
    await pool.query("DELETE FROM stage_one_listening_audio_assets WHERE listening_script_id=ANY($1::text[])",[[scriptId,blockedScriptId]]);
    await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=ANY($1::text[])",[[scriptId,blockedScriptId]]);
    await pool.query("DELETE FROM stage_one_listening_scripts WHERE id=ANY($1::text[])",[[scriptId,blockedScriptId]]);
