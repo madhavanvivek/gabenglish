@@ -39,6 +39,8 @@ export type StageOneAudioPlaybackGrant={
 };
 
 export interface StageOneListeningAudioStorage{
+ /** Stable identifier persisted in stage_one_listening_audio_assets.storage_backend. */
+ readonly backendId:string;
  createUploadIntent(input:StageOneAudioUploadIntentInput):Promise<StageOneAudioUploadIntent>;
  inspectObject(objectKey:string):Promise<StageOneAudioObjectMetadata|null>;
  createPlaybackGrant(objectKey:string,expiresInSeconds:number):Promise<StageOneAudioPlaybackGrant>;
