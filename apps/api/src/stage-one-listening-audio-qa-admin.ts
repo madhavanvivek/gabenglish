@@ -4,7 +4,20 @@ import {z} from "zod";
 import type {AppConfig} from "./config.js";
 import {authenticateAdmin} from "./admin.js";
 const checkNames=["script_approved","speaker_assignment_confirmed","wording_matches_approved_script","pronunciation_checked","intelligibility_phone_speaker","intelligibility_headphones","no_clipping_or_distortion","noise_floor_acceptable","leading_trailing_silence_checked","loudness_consistent","playback_profile_verified","transcript_timing_verified"] as const;
-const checkSchema=z.object(Object.fromEntries(checkNames.map(name=>[name,z.enum(["passed","failed"])])) as Record<typeof checkNames[number],z.ZodType<"passed"|"failed">).strict();
+const checkSchema=z.object({
+ script_approved:z.enum(["passed","failed"]),
+ speaker_assignment_confirmed:z.enum(["passed","failed"]),
+ wording_matches_approved_script:z.enum(["passed","failed"]),
+ pronunciation_checked:z.enum(["passed","failed"]),
+ intelligibility_phone_speaker:z.enum(["passed","failed"]),
+ intelligibility_headphones:z.enum(["passed","failed"]),
+ no_clipping_or_distortion:z.enum(["passed","failed"]),
+ noise_floor_acceptable:z.enum(["passed","failed"]),
+ leading_trailing_silence_checked:z.enum(["passed","failed"]),
+ loudness_consistent:z.enum(["passed","failed"]),
+ playback_profile_verified:z.enum(["passed","failed"]),
+ transcript_timing_verified:z.enum(["passed","failed"])
+}).strict();
 const paramsSchema=z.object({scriptId:z.string().min(2).max(160),profile:z.enum(["slow_clear","natural_paced"])}).strict();
 const bodySchema=z.object({checks:checkSchema,notes:z.string().trim().max(2000).optional()}).strict();
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
