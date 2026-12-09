@@ -67,3 +67,9 @@ The endpoint `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId
 
 The QA decision, reviewer identity, checks, notes and redacted audit event are saved in one transaction. The database's existing constraints remain authoritative: approval cannot succeed without complete recording provenance, a distinct reviewer and all twelve checks passing. A successful QA decision still does not by itself add an audio activity to a published learner lesson or enable learner playback.
 
+
+## Re-recording after QA changes
+
+Migration `0042_stage_one_audio_recording_revisions.sql` adds a monotonically increasing recording revision and an immutable history table. When QA requests changes, an authenticated superadmin can call `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/reopen-for-recording`. The endpoint archives the rejected take's storage reference, checksum, duration, speaker provenance and QA decision, then clears the active slot and advances its revision in one transaction.
+
+Every new upload uses a distinct create-only object key of the form `stage-one/{scriptId}/{profile}/revision-{n}.m4a`. This prevents a new take from overwriting the rejected audio and preserves the exact prior revision for audit. Reopening is allowed only from `qa_changes_requested`; an approved recording cannot be silently replaced. The new take must pass the same independent inspection and QA process again.
