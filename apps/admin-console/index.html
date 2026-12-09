@@ -130,7 +130,21 @@ async function saveListeningReview(event){
  }catch(error){notice("appNotice",error.message,"error");button.disabled=false;}
 }
 
-function formPreviewReady(card){const form=card.querySelector(".audioQaReviewForm");if(form){form.dataset.previewReady="true";const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=false;}}
+function clearAudioQaPreview(card,message){
+ const form=card.querySelector(".audioQaReviewForm"),audio=card.querySelector("audio"),state=card.querySelector("[data-preview-state]");
+ if(form){if(form.dataset.previewExpiryTimer)clearTimeout(Number(form.dataset.previewExpiryTimer));delete form.dataset.previewExpiryTimer;form.dataset.previewReady="false";delete form.dataset.previewExpiresAt;const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=true;}
+ if(audio){audio.pause();audio.removeAttribute("src");audio.load();audio.style.display="none";}
+ if(state&&message)state.textContent=message;
+}
+function formPreviewReady(card,expiresAt){
+ const form=card.querySelector(".audioQaReviewForm"),expiry=Date.parse(expiresAt);
+ if(!form||!Number.isFinite(expiry)||expiry<=Date.now())return false;
+ if(form.dataset.previewExpiryTimer)clearTimeout(Number(form.dataset.previewExpiryTimer));
+ form.dataset.previewReady="true";form.dataset.previewExpiresAt=String(expiry);
+ const submit=form.querySelector("button[type=submit]");if(submit)submit.disabled=false;
+ form.dataset.previewExpiryTimer=String(setTimeout(()=>clearAudioQaPreview(card,"Private preview expired. Load it again before submitting QA."),Math.max(0,expiry-Date.now())));
+ return true;
+}
 async function loadAudioQaQueue(){
  try{
   const data=await request("/admin/educator/curriculum/listening-scripts/audio/qa-queue");
@@ -140,7 +154,7 @@ async function loadAudioQaQueue(){
   }).join("")||"<p class=\"muted\">No recordings are currently awaiting independent QA.</p>";
   document.querySelectorAll("[data-qa-preview]").forEach(button=>button.addEventListener("click",async()=>{
    button.disabled=true;const card=button.closest("article"),state=card.querySelector("[data-preview-state]"),audio=card.querySelector("audio");
-   try{const grant=await request("/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(button.dataset.qaPreview)+"/audio/"+encodeURIComponent(button.dataset.profile)+"/qa-playback");audio.src=grant.url;audio.style.display="block";formPreviewReady(card);state.textContent="Private preview loaded; link expires "+date(grant.expires_at);await audio.play().catch(()=>{});}
+   try{const grant=await request("/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(button.dataset.qaPreview)+"/audio/"+encodeURIComponent(button.dataset.profile)+"/qa-playback");audio.src=grant.url;audio.style.display="block";if(!formPreviewReady(card,grant.expires_at)){clearAudioQaPreview(card,"The preview grant was already expired. Please load it again.");return;}state.textContent="Private preview loaded; link expires "+date(grant.expires_at);await audio.play().catch(()=>{});}
    catch(error){state.textContent=error.message;}finally{button.disabled=false;}
   }));
   document.querySelectorAll(".audioQaReviewForm").forEach(form=>form.addEventListener("submit",saveAudioQaReview));
@@ -148,7 +162,7 @@ async function loadAudioQaQueue(){
 }
 async function saveAudioQaReview(event){
  event.preventDefault();const form=event.currentTarget,checks={};
- if(form.dataset.previewReady!=="true"){notice("appNotice","Load the private audio preview before submitting QA.","error");return;}AUDIO_QA_CHECKS.forEach(name=>checks[name]=form.elements[name].value);
+ if(form.dataset.previewReady!=="true"||!form.dataset.previewExpiresAt||Date.now()>=Number(form.dataset.previewExpiresAt)){clearAudioQaPreview(form.closest("article"),"Private preview expired. Load it again before submitting QA.");notice("appNotice","Load a current private audio preview before submitting QA.","error");return;}AUDIO_QA_CHECKS.forEach(name=>checks[name]=form.elements[name].value);
  if(AUDIO_QA_CHECKS.some(name=>!checks[name])){notice("appNotice","Complete all twelve audio QA checks before submitting.","error");return;}
  const notes=form.elements.notes.value.trim();if(Object.values(checks).some(value=>value==="failed")&&!notes){notice("appNotice","Add notes explaining the failed checks before returning this recording.","error");return;}
  const approved=Object.values(checks).every(value=>value==="passed");if(!confirm(approved?"Approve this recording after listening to it? Learner playback remains disabled.":"Return this recording for corrections? A new recording revision will be required."))return;
