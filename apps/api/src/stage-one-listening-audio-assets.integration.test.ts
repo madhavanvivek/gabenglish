@@ -72,7 +72,7 @@ integration("Stage 1 listening audio asset lifecycle constraints",()=>{
    };
    await pool.query(
     `UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa',
-      storage_backend=$3,object_key=$4,content_type=$5,size_bytes=$6,checksum_sha256=$7,
+      storage_backend=$2,object_key=$3,content_type=$5,size_bytes=$6,checksum_sha256=$7,
       duration_ms=$8,recorded_by=$9,recorded_at=$10,uploaded_by_admin_account_id=$11
      WHERE listening_script_id=$1 AND profile=$2`,
     [scriptId,"slow_clear",audio.storage_backend,audio.object_key,audio.content_type,audio.size_bytes,
@@ -105,7 +105,7 @@ integration("Stage 1 listening audio asset lifecycle constraints",()=>{
       storage_backend=$3,object_key=$4,content_type='audio/mp4',size_bytes=48231,checksum_sha256=$5,
       duration_ms=4200,recorded_by='speaker-01',recorded_at=now(),uploaded_by_admin_account_id=$6
      WHERE listening_script_id=$1 AND profile='natural_paced'`,
-    [scriptId,"natural_paced","s3_compatible",secondObjectKey,"b".repeat(64),uploaderId]
+    [scriptId,"s3_compatible",secondObjectKey,"b".repeat(64),uploaderId]
    );
    const failedChecks={...qaChecks,pronunciation_checked:"failed"};
    await pool.query(
