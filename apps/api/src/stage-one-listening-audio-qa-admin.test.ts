@@ -11,6 +11,7 @@ function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId){
   query:async(sql:string)=>{
    if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
    if(sql.includes("FROM stage_one_listening_audio_assets a JOIN stage_one_listening_scripts"))return {rows:[{script_id:"stage1.demo",lesson_id:"stage1.lesson",title:"A first conversation",profile:"slow_clear",status:"recorded_pending_qa",size_bytes:12000,content_type:"audio/mp4",duration_ms:42000,recorded_by:"Studio",recorded_at:"2026-12-09T10:00:00.000Z",uploader_email:"producer@example.test",qa_status:"not_started"}]};
+   if(sql.includes("FROM stage_one_listening_audio_assets WHERE listening_script_id"))return {rows:[{status:"recorded_pending_qa",storage_backend:"private-test",object_key:"stage-one/stage1.demo/slow_clear/revision-1.m4a",content_type:"audio/mp4",size_bytes:12000,checksum_sha256:"a".repeat(64),uploaded_by_admin_account_id:uploaderId}]};
    if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"qa@example.test",roles:[role]}]};
    return {rows:[]};
   },
@@ -83,6 +84,21 @@ describe("Stage 1 independent audio QA review route",()=>{
   expect(response.json().items[0]).toMatchObject({script_id:"stage1.demo",profile:"slow_clear",status:"recorded_pending_qa",uploader_email:"producer@example.test"});
   expect(response.json().items[0]).not.toHaveProperty("object_key");
   expect(response.json().items[0]).not.toHaveProperty("checksum_sha256");
+  await app.close();
+ });
+
+ it("issues a short-lived integrity-checked private preview grant only to an independent QA reviewer",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const storage={
+   backendId:"private-test",
+   createUploadIntent:async()=>{throw new Error("not used");},
+   inspectObject:async(objectKey:string)=>({objectKey,contentType:"audio/mp4",sizeBytes:12000,checksumSha256:"a".repeat(64),durationMs:42000}),
+   createPlaybackGrant:async()=>({url:"https://private.example.test/audio-preview",expiresAt:new Date(Date.now()+120000).toISOString()})
+  };
+  const app=await buildApp(config,async()=>true,poolFor("audio_qa"),undefined,undefined,undefined,storage as any);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/stage1.demo/audio/slow_clear/qa-playback",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({url:"https://private.example.test/audio-preview",expires_in_seconds:120,learner_playback_enabled:false});
   await app.close();
  });
 
