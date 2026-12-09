@@ -1,36 +1,4 @@
-# Stage 1 listening script and audio QA
-
-## Current authoring pack
-
-`content/seed/stage-one-listening-script-pack.json` is a separate, draft-only production pack. The current seed pack contains 33 short listening scripts linked to existing Stage 1 lessons:
-
-Each script has dialogue turns, Malayalam comprehension prompts, answer choices, an answer key, observable evidence tags and production notes. The seed validator checks script shape, answer-key references, Malayalam prompts, unique IDs and lesson links. The review register tracks the 33 scripts separately from the 32 lesson records.
-
-**Important:** these are scripts, not recordings. They are not part of the learner lesson import and must not be exposed as playable assets or counted as completed listening curriculum. The pack remains `draft` and every asset remains `script_only`.
-
-## Learner listening sequence
-
-1. Play the natural-paced recording once without showing the transcript.
-2. Let the learner answer the Malayalam comprehension checks.
-3. Offer one replay at slow-clear speed, without changing the spoken wording.
-4. Let the learner answer again; retain first-attempt and replay results separately.
-5. Reveal the transcript only after the attempt and use it to notice one useful phrase.
-6. Hand off one short phrase to Gabroo for optional repeat-and-say practice.
-
-Do not convert a multiple-choice guess into proof of speaking ability. Listening evidence and speaking evidence remain separate.
-
-## Recording and editorial checklist
-
-- Kerala Malayalam prompts are reviewed by a fluent Kerala Malayalam educator.
-- Spoken English is natural, beginner-appropriate and consistent with the target lesson.
-- Speakers use clear, neutral delivery; do not imitate or exaggerate regional accents.
-- Record clean speech first. Background ambience is optional and must never obscure consonants, numbers, directions or time expressions.
-- Produce slow-clear and natural-paced versions from the same approved script; do not paraphrase between versions.
-- Check names, prices, numbers, times, place names and answer keys against the script.
-- Check clipping, noise, volume consistency, turn boundaries and playback on a low-end Android device with ordinary speakers and earphones.
-- Verify transcript-hidden behaviour, replay controls and transcript reveal after the first attempt.
-- Obtain English, Kerala Malayalam and listening-assessment sign-off before recording. Audio QA is a separate post-recording gate and must be performed only against an actual audio file.
-- Only after recording and approval, map the activity into the supported learner lesson-content contract, add API/mobile playback and comprehension handling, and test that learner-safe projections never reveal answer keys early.
+learner lesson-content contract, add API/mobile playback and comprehension handling, and test that learner-safe projections never reveal answer keys early.
 
 ## Release gate
 
@@ -85,6 +53,7 @@ This is the persistence and integrity foundation only. No object-storage provide
 - Inspect the stored object after upload and return its actual byte size and SHA-256 checksum; never trust client-submitted checksum or size as proof.
 - Issue a short-lived HTTPS playback grant only after the API has independently confirmed that the database asset is `qa_approved`.
 - Keep object keys, storage credentials and provider-specific SDK details on the server.
+- Declare a stable `backendId` that exactly matches the persisted `storage_backend` identifier. The release gate rejects mismatches before inspecting an object or issuing a grant, preventing a configured adapter from accidentally granting access to a similarly named key in a different storage account or provider.
 
 The contract validators reject unsafe URLs, unexpected object keys or media types, expired/excessively long grants, oversized objects and malformed checksums. Unit tests use deterministic fake values and do not contact a storage provider.
 
