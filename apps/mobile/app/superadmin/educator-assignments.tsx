@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from "react";
-import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {ActivityIndicator,Alert,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {router} from "expo-router";
 import {colors,radius,space} from "../../src/theme";
@@ -108,7 +108,7 @@ export default function EducatorAssignmentManagementScreen(){
     <Text style={s.optionText}>{item.learner_display_name||"Learner"}</Text>
     <Text style={s.muted}>{item.educator_email}</Text>
     <Text style={s.muted}>Assigned {new Date(item.assigned_at).toLocaleDateString()} by {item.assigned_by_email}</Text>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>void revoke(item)} style={s.danger}><Text style={s.dangerText}>Revoke access</Text></Pressable>
+    <Pressable accessibilityRole="button" disabled={busy} onPress={()=>Alert.alert("Revoke educator access?",`This will stop ${item.educator_email} from accessing this learner’s speaking transcripts and future review actions. Existing review records will remain.`,[{text:"Keep access",style:"cancel"},{text:"Revoke access",style:"destructive",onPress:()=>void revoke(item)}])} style={s.danger}><Text style={s.dangerText}>Revoke access</Text></Pressable>
    </View>)}
    <Pressable accessibilityRole="button" onPress={()=>router.replace("/educator" as never)} style={s.refresh}><Text style={s.link}>Back to educator review →</Text></Pressable>
    <Text style={s.disclaimer}>Revoking an assignment prevents future transcript access and review actions for that educator. Existing review records remain in the audit history.</Text>
