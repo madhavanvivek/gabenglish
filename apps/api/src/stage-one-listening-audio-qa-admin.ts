@@ -84,7 +84,7 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
     await client.query("ROLLBACK");return error(reply,request.id,403,"INDEPENDENT_QA_REVIEW_REQUIRED","The audio QA reviewer must be different from the recording uploader.");
    }
    const preview=await client.query<{previewed:boolean}>(
-    "SELECT EXISTS(SELECT 1 FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.listening_audio.qa_preview_granted' AND resource_id=$2 AND details_redacted->>'profile'=$3 AND created_at>now()-interval '10 minutes') AS previewed",
+    "SELECT EXISTS(SELECT 1 FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.listening_audio.qa_preview_granted' AND resource_id=$2 AND details_redacted->>'profile'=$3 AND created_at>now()-interval '10 minutes' AND CASE WHEN details_redacted->>'expires_at' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' THEN (details_redacted->>'expires_at')::timestamptz>now() ELSE false END) AS previewed",
     [reviewer.id,params.data.scriptId,params.data.profile]
    );
    if(!preview.rows[0]?.previewed){
