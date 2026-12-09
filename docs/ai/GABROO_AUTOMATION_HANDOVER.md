@@ -656,3 +656,27 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run and inspect push and pull-request CI for the updated PR #146 head after the validator change; fix any concrete failures. Then continue with a focused learner-to-Gabroo acceptance gate when a real Android device/emulator is available.
+
+## Automation continuation — 2026-12-09 morning
+
+### Fresh repository and review snapshot
+- Repository: `madhavanvivek/gabenglish`. The recent default-branch query reports `main` at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` (`Remove educator screen from default branch; continue on feature branch`). The first 100-branch page is not a complete branch inventory; many feature branches remain.
+- The latest open PRs relevant to the current teaching flow are #216, #215, #214 and #213. All are open, draft and unmerged. PR #216 is based on `feature/gabroo-approved-lesson-focus-data` (PR #215's branch); PR #215 is based on the approved-lesson-focus default branch. No submitted reviews, inline review threads or requested reviewers were returned for #215 or #216.
+- PR #215 current exact head: `1256aa3c0862781db23b2a7f16f3e924364c84a4`. Exact pull-request workflow run `48093966351` completed successfully. This supersedes an earlier failed run `48004471870` on the older head `fd2ee9738aa7d14ea8f47697e143b5cedc01bfc2`; do not carry that old failure forward as the status of the current head.
+- PR #216 current exact head: `396f0cca7d8d117ef37f2f29928933b5a67f86f2`. Exact pull-request workflow run `48069469178` completed successfully. API and mobile jobs both passed. API checks included curriculum/review validation, API typecheck/tests, disposable PostgreSQL migrations, Stage 1 listening import, authenticated listening-review synchronization, recording-readiness gate tests, audio-release gate tests, and contracts typecheck/tests. Mobile typecheck, unit tests and Android Expo bundle export smoke test passed. This is not physical-device acceptance.
+- PR #216 has 78 commits and 24 changed files and remains a substantial stacked draft. Keep it unmerged pending human review; do not create another stack on top without a concrete defect.
+
+### Coherent learner-to-Gabroo and listening progress
+- PR #215 now carries direction-aware structured role-play anchors derived only from the learner-safe projection of published, educator-approved lesson examples and vocabulary. The provider context identifies whether the target language is English (`ml_to_en`) or Malayalam (`en_to_ml`), preventing Gabroo from confusing the support-language gloss with the target phrase. It also includes non-persistent voice-session word/duration estimates; these are analytics estimates, not vendor billing units. No provider or paid TTS was selected or called.
+- PR #216 adds authenticated editorial review of all 33 Stage 1 listening scripts. It imports scripts into database-backed records, preserves existing decisions on refresh, scopes sign-off to assigned reviewer roles and requires three distinct editorial roles. Superadmins can inspect but cannot impersonate a reviewer role. Editorial approval remains separate from recording, audio QA and learner playback.
+- PR #216 CI also exercises PostgreSQL-backed import and review synchronization on a disposable CI database. The repository recording manifest remains a separate gate; no audio was created or approved by these checks.
+- The earlier provider test failure on the obsolete PR #215 SHA was explicitly inspected: the provider test expected a serialized `roleplayFocusLanguage` value that was missing from that old run's prompt. The current PR #215 head has a later exact-head successful workflow; only that current run is treated as validation.
+
+### Release blockers and approvals
+- No human editorial sign-offs were returned. Stage 1 lesson/listening content must remain unpublished until an English educator, fluent Kerala Malayalam editor and learning designer approve the relevant content; listening scripts additionally require listening-assessment review. Do not infer approval from CI or database import.
+- Audio remains script-only until script approval, recording and independent audio QA. No paid TTS/AI provider, voice, or provider credentials have been selected or used.
+- Physical Android device/emulator acceptance remains unverified; bundle export is only a packaging smoke test.
+- No PR merge, production deployment, curriculum publication or production data mutation was performed. Explicit user authorization remains required.
+
+### Single next implementation step
+- On the existing PR #216 stack, inspect and exercise the end-to-end reviewer lifecycle with provisioned non-production reviewer accounts for each of the three roles: verify each role sees only its own sign-off action, cannot sign as another role, approved decisions survive an importer refresh, and recording readiness remains blocked until all three distinct approvals. Add a focused regression test for any reproducible gap; do not fabricate reviewer identities or approvals.
