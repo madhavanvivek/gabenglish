@@ -37,6 +37,17 @@ describe("Stage 1 listening audio storage contract",()=>{
   expect(validateStageOneAudioObjectMetadata({...valid,durationMs:0},expected)).toBe(false);
  });
 
+ it("fails closed when storage adapters return malformed objects or headers",()=>{
+  const upload={objectKey:expected.objectKey,url:"https://storage.example.test/upload",method:"PUT" as const,headers:{"content-type":"audio/mp4","if-none-match":"*"},expiresAt:"2026-12-08T12:10:00.000Z"};
+  expect(validateStageOneAudioUploadIntent(null as never,expected,now)).toBe(false);
+  expect(validateStageOneAudioUploadIntent({...upload,headers:null as never},expected,now)).toBe(false);
+  expect(validateStageOneAudioUploadIntent({...upload,headers:{"content-type":42} as never},expected,now)).toBe(false);
+  expect(validateStageOneAudioObjectMetadata(null as never,expected)).toBe(false);
+  expect(validateStageOneAudioObjectMetadata({...{objectKey:expected.objectKey,contentType:"audio/mp4",sizeBytes:10,checksumSha256:"a".repeat(64),durationMs:100},checksumSha256:null} as never,expected)).toBe(false);
+  expect(validateStageOneAudioPlaybackGrant(null as never,now)).toBe(false);
+  expect(validateStageOneAudioPlaybackGrant({url:42,expiresAt:"2026-12-08T12:02:00.000Z"} as never,now)).toBe(false);
+ });
+
  it("accepts short-lived HTTPS playback grants and rejects unsafe or long-lived grants",()=>{
   expect(validateStageOneAudioPlaybackGrant({
    url:"https://storage.example.test/play?signature=temporary",
