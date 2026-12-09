@@ -35,20 +35,25 @@ function validExpiry(value:string,now:number,maxSeconds:number):boolean{
  const expiry=Date.parse(value);return Number.isFinite(expiry)&&expiry>now&&expiry<=now+maxSeconds*1000;
 }
 export function validateStageOneAudioUploadIntent(intent:StageOneAudioUploadIntent,expected:Pick<StageOneAudioUploadIntentInput,"objectKey"|"contentType">,now=Date.now()):boolean{
+ if(!intent||typeof intent!=="object"||!intent.headers||typeof intent.headers!=="object"||Array.isArray(intent.headers))return false;
+ const headerEntries=Object.entries(intent.headers);
+ if(headerEntries.some(([,value])=>typeof value!=="string"))return false;
  const expiry=Date.parse(intent.expiresAt),ttl=(expiry-now)/1000;
- const headers=Object.fromEntries(Object.entries(intent.headers).map(([key,value])=>[key.toLowerCase(),value]));
+ const headers=Object.fromEntries(headerEntries.map(([key,value])=>[key.toLowerCase(),value]));
  return intent.objectKey===expected.objectKey&&intent.method==="PUT"&&secureHttpsUrl(intent.url)
   &&Number.isFinite(ttl)&&ttl>=MIN_GRANT_SECONDS&&ttl<=15*60
   &&headers["content-type"]?.toLowerCase()===expected.contentType
   &&headers["if-none-match"]==="*";
 }
 export function validateStageOneAudioObjectMetadata(metadata:StageOneAudioObjectMetadata,expected:Pick<StageOneAudioUploadIntentInput,"objectKey"|"contentType"|"maxBytes">):boolean{
+ if(!metadata||typeof metadata!=="object")return false;
  return metadata.objectKey===expected.objectKey&&metadata.contentType===expected.contentType
   &&Number.isSafeInteger(metadata.sizeBytes)&&metadata.sizeBytes>0&&metadata.sizeBytes<=expected.maxBytes
-  &&/^[a-f0-9]{64}$/.test(metadata.checksumSha256)
+  &&typeof metadata.checksumSha256==="string"&&/^[a-f0-9]{64}$/.test(metadata.checksumSha256)
   &&Number.isSafeInteger(metadata.durationMs)&&metadata.durationMs>0;
 }
 export function validateStageOneAudioPlaybackGrant(grant:StageOneAudioPlaybackGrant,now=Date.now()):boolean{
+ if(!grant||typeof grant!=="object"||typeof grant.url!=="string"||typeof grant.expiresAt!=="string")return false;
  return secureHttpsUrl(grant.url)&&validExpiry(grant.expiresAt,now,MAX_PLAYBACK_GRANT_SECONDS)
   &&Date.parse(grant.expiresAt)>=now+MIN_GRANT_SECONDS*1000;
 }
