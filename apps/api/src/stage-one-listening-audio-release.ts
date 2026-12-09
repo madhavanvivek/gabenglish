@@ -1,5 +1,6 @@
 import type {Pool} from "pg";
 import type {
+ StageOneAudioContentType,
  StageOneAudioObjectMetadata,
  StageOneAudioPlaybackGrant,
  StageOneListeningAudioStorage
