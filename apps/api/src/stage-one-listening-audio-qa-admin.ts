@@ -23,6 +23,17 @@ const bodySchema=z.object({checks:checkSchema,notes:z.string().trim().max(2000).
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
 /** Final human QA decision. The reviewer must be an independently assigned audio_qa admin. */
 export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
+ app.get("/api/v1/admin/educator/curriculum/listening-scripts/audio/qa-queue",async(request,reply)=>{
+  const reviewer=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
+  if(!reviewer)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!reviewer.roles.includes("audio_qa"))return error(reply,request.id,403,"AUDIO_QA_ROLE_REQUIRED","An assigned audio QA reviewer role is required.");
+  const result=await pool.query(
+   "SELECT a.listening_script_id AS script_id,s.lesson_id,s.title,a.profile,a.status,a.size_bytes,a.content_type,a.duration_ms,a.recorded_by,a.recorded_at,u.email_normalized AS uploader_email,a.qa_status FROM stage_one_listening_audio_assets a JOIN stage_one_listening_scripts s ON s.id=a.listening_script_id LEFT JOIN admin_accounts u ON u.id=a.uploaded_by_admin_account_id WHERE a.status='recorded_pending_qa' AND a.uploaded_by_admin_account_id<>$1 ORDER BY a.recorded_at ASC,a.listening_script_id ASC,a.profile ASC LIMIT 100",
+   [reviewer.id]
+  );
+  return {items:result.rows};
+ });
+
  app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/qa-review",async(request,reply)=>{
   const reviewer=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
   if(!reviewer)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
