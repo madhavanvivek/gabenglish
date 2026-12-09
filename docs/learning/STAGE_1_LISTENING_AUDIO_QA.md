@@ -58,3 +58,12 @@ An authenticated HTTP route exposes this at `POST /api/v1/admin/educator/curricu
 After the upload, the same role can call `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/finalize` with the recording speaker identifier (`recorded_by`). The API derives the expected object key, inspects the private stored object, rejects missing, oversized or malformed metadata, and persists the adapter-reported content type, byte size, SHA-256 and probed duration. The database update is conditional on the slot still being `ready_to_record`, preventing concurrent finalisation from silently overwriting a prior result. Recording provenance, the uploading admin and the audit event are committed in one database transaction, so a successful finalisation cannot be left without its audit record.
 
 Successful finalisation changes the slot only to `recorded_pending_qa`. It never marks QA complete or enables learner playback. A separate human QA reviewer must inspect the actual recording and approve all required checks; the QA reviewer cannot be the uploader. No provider adapter, credentials, production upload, recording or learner playback is configured by this change. Learner playback remains unavailable until an independently QA-approved database record exists.
+
+## Independent audio QA sign-off
+
+Migration `0041_stage_one_audio_qa_role.sql` registers the dedicated `audio_qa` administrator role. It does not create reviewer accounts or assign the role to anyone; an authorised administrator must provision reviewer access separately.
+
+The endpoint `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/qa-review` accepts a complete result for all twelve required audio checks. Only an authenticated admin with the `audio_qa` role can submit a review. The reviewer must be different from the uploader. If every check passes, the database moves the slot to `qa_approved`; if any check fails, a non-empty correction note is mandatory and the slot moves to `qa_changes_requested`.
+
+The QA decision, reviewer identity, checks, notes and redacted audit event are saved in one transaction. The database's existing constraints remain authoritative: approval cannot succeed without complete recording provenance, a distinct reviewer and all twelve checks passing. A successful QA decision still does not by itself add an audio activity to a published learner lesson or enable learner playback.
+
