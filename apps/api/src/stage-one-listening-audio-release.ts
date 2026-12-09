@@ -2,9 +2,14 @@ import type {Pool} from "pg";
 import type {
  StageOneAudioContentType,
  StageOneAudioPlaybackGrant,
+ StageOneAudioUploadIntent,
  StageOneListeningAudioStorage
 } from "./stage-one-listening-audio-storage.js";
-import {validateStageOneAudioObjectMetadata,validateStageOneAudioPlaybackGrant} from "./stage-one-listening-audio-storage.js";
+import {
+ validateStageOneAudioObjectMetadata,
+ validateStageOneAudioPlaybackGrant,
+ validateStageOneAudioUploadIntent
+} from "./stage-one-listening-audio-storage.js";
 
 export type StageOneAudioProfile="slow_clear"|"natural_paced";
 export type StageOneAudioReleaseAsset={
@@ -23,7 +28,7 @@ export interface StageOneAudioReleaseRepository {
 }
 
 export class StageOneAudioReleaseError extends Error {
- constructor(readonly code:"ASSET_NOT_FOUND"|"AUDIO_NOT_QA_APPROVED"|"AUDIO_OBJECT_MISMATCH"|"PLAYBACK_GRANT_INVALID"){
+ constructor(readonly code:"ASSET_NOT_FOUND"|"ASSET_NOT_RECORDABLE"|"STORAGE_BACKEND_MISMATCH"|"UPLOAD_INTENT_INVALID"|"AUDIO_NOT_QA_APPROVED"|"AUDIO_OBJECT_MISMATCH"|"PLAYBACK_GRANT_INVALID"){
   super(code);
   this.name="StageOneAudioReleaseError";
  }
@@ -45,6 +50,45 @@ export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioRel
  };
 }
 
+const STAGE_ONE_AUDIO_UPLOAD_MAX_BYTES=8*1024*1024;
+const STAGE_ONE_AUDIO_UPLOAD_TTL_SECONDS=5*60;
+
+/**
+ * Creates an admin-side upload intent only for a DB slot already cleared by
+ * all three script editors. The key is server-derived; clients never choose it.
+ * The calling HTTP route must enforce an authenticated audio-recording admin role.
+ */
+export async function createStageOneRecordingUploadIntent(input:{
+ repository:StageOneAudioReleaseRepository;
+ storage:StageOneListeningAudioStorage;
+ listeningScriptId:string;
+ profile:StageOneAudioProfile;
+ now?:number;
+}):Promise<{backendId:string;intent:StageOneAudioUploadIntent}>{
+ const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
+ if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
+ if(asset.status!=="ready_to_record")throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
+ if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)){
+  throw new StageOneAudioReleaseError("STORAGE_BACKEND_MISMATCH");
+ }
+ if(asset.storage_backend&&asset.storage_backend!==input.storage.backendId){
+  throw new StageOneAudioReleaseError("STORAGE_BACKEND_MISMATCH");
+ }
+ if(!/^[a-z0-9][a-z0-9._-]{1,159}$/.test(input.listeningScriptId)){
+  throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
+ }
+ const objectKey=`stage-one/${input.listeningScriptId}/${input.profile}.m4a`;
+ const contentType:StageOneAudioContentType="audio/mp4";
+ const intent=await input.storage.createUploadIntent({
+  objectKey,contentType,maxBytes:STAGE_ONE_AUDIO_UPLOAD_MAX_BYTES,
+  expiresInSeconds:STAGE_ONE_AUDIO_UPLOAD_TTL_SECONDS
+ });
+ if(!validateStageOneAudioUploadIntent(intent,{objectKey,contentType},input.now??Date.now())){
+  throw new StageOneAudioReleaseError("UPLOAD_INTENT_INVALID");
+ }
+ return {backendId:input.storage.backendId,intent};
+}
+
 /**
  * Re-checks the database release gate and the actual stored object immediately
  * before issuing a short-lived playback grant. No caller-supplied URL is trusted.
@@ -62,7 +106,6 @@ export async function createStageOneApprovedPlaybackGrant(input:{
   !asset.size_bytes||!asset.checksum_sha256){
   throw new StageOneAudioReleaseError("AUDIO_NOT_QA_APPROVED");
  }
- // Never let an adapter for one bucket/account issue a grant for another backend's object key.
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||
   asset.storage_backend!==input.storage.backendId){
   throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
