@@ -49,8 +49,8 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
    await client.query("BEGIN");
    // Hold a shared row lock while the object is inspected and the grant is audited.
    // A concurrent correction/re-recording cannot swap the asset revision mid-preview.
-   const result=await client.query<{status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;recording_revision:number;uploaded_by_admin_account_id:string|null}>(
-    "SELECT status,storage_backend,object_key,content_type,size_bytes,checksum_sha256,recording_revision,uploaded_by_admin_account_id FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2 FOR SHARE",
+   const result=await client.query<{status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;duration_ms:number|null;recording_revision:number;uploaded_by_admin_account_id:string|null}>(
+    "SELECT status,storage_backend,object_key,content_type,size_bytes,checksum_sha256,duration_ms,recording_revision,uploaded_by_admin_account_id FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2 FOR SHARE",
     [params.data.scriptId,params.data.profile]
    );
    const asset=result.rows[0];
@@ -59,7 +59,7 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
    if(!asset.uploaded_by_admin_account_id||asset.uploaded_by_admin_account_id===reviewer.id){await client.query("ROLLBACK");return error(reply,request.id,403,"INDEPENDENT_QA_REVIEW_REQUIRED","The recording uploader cannot preview as its independent QA reviewer.");}
    if(asset.storage_backend!==storage.backendId||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording metadata is incomplete.");}
    const metadata=await storage.inspectObject(asset.object_key);
-   if(!metadata||!validateStageOneAudioObjectMetadata(metadata,{objectKey:asset.object_key,contentType:asset.content_type as any,maxBytes:Number(asset.size_bytes)})||metadata.sizeBytes!==Number(asset.size_bytes)||metadata.checksumSha256!==asset.checksum_sha256){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording failed independent integrity verification.");}
+   if(!metadata||!validateStageOneAudioObjectMetadata(metadata,{objectKey:asset.object_key,contentType:asset.content_type as any,maxBytes:Number(asset.size_bytes)})||metadata.sizeBytes!==Number(asset.size_bytes)||metadata.checksumSha256!==asset.checksum_sha256||metadata.durationMs!==Number(asset.duration_ms)){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording failed independent integrity verification.");}
    const grant=await storage.createPlaybackGrant(asset.object_key,120);
    if(!validateStageOneAudioPlaybackGrant(grant)){await client.query("ROLLBACK");return error(reply,request.id,502,"PLAYBACK_GRANT_INVALID","Private audio storage returned an invalid preview grant.");}
    await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.qa_preview_granted','listening_script_audio',$2,$3,$4::jsonb)",[reviewer.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,checksum_sha256:asset.checksum_sha256,object_key:asset.object_key,recording_revision:asset.recording_revision,expires_at:grant.expiresAt})]);
