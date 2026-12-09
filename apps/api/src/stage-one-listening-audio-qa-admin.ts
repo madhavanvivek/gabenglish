@@ -3,6 +3,8 @@ import type {Pool} from "pg";
 import {z} from "zod";
 import type {AppConfig} from "./config.js";
 import {authenticateAdmin} from "./admin.js";
+import type {StageOneListeningAudioStorage} from "./stage-one-listening-audio-storage.js";
+import {validateStageOneAudioObjectMetadata,validateStageOneAudioPlaybackGrant} from "./stage-one-listening-audio-storage.js";
 const checkNames=["script_approved","speaker_assignment_confirmed","wording_matches_approved_script","pronunciation_checked","intelligibility_phone_speaker","intelligibility_headphones","no_clipping_or_distortion","noise_floor_acceptable","leading_trailing_silence_checked","loudness_consistent","playback_profile_verified","transcript_timing_verified"] as const;
 const checkSchema=z.object({
  script_approved:z.enum(["passed","failed"]),
@@ -22,7 +24,7 @@ const paramsSchema=z.object({scriptId:z.string().min(2).max(160),profile:z.enum(
 const bodySchema=z.object({checks:checkSchema,notes:z.string().trim().max(2000).optional()}).strict();
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
 /** Final human QA decision. The reviewer must be an independently assigned audio_qa admin. */
-export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
+export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,pool:Pool,config:AppConfig,storage?:StageOneListeningAudioStorage){
  app.get("/api/v1/admin/educator/curriculum/listening-scripts/audio/qa-queue",async(request,reply)=>{
   const reviewer=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
   if(!reviewer)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
@@ -34,6 +36,30 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
   return {items:result.rows};
  });
 
+
+ app.get("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/qa-playback",async(request,reply)=>{
+  const reviewer=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
+  if(!reviewer)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!reviewer.roles.includes("audio_qa"))return error(reply,request.id,403,"AUDIO_QA_ROLE_REQUIRED","An assigned audio QA reviewer role is required.");
+  if(!storage)return error(reply,request.id,503,"AUDIO_STORAGE_UNAVAILABLE","Private audio storage is not configured.");
+  const params=paramsSchema.safeParse(request.params);
+  if(!params.success)return error(reply,request.id,400,"VALIDATION_ERROR","Provide a valid script and recording profile.");
+  const result=await pool.query<{status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;uploaded_by_admin_account_id:string|null}>(
+   "SELECT status,storage_backend,object_key,content_type,size_bytes,checksum_sha256,uploaded_by_admin_account_id FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2",
+   [params.data.scriptId,params.data.profile]
+  );
+  const asset=result.rows[0];
+  if(!asset)return error(reply,request.id,404,"AUDIO_ASSET_NOT_FOUND","The recording slot was not found.");
+  if(asset.status!=="recorded_pending_qa")return error(reply,request.id,409,"AUDIO_NOT_AWAITING_QA","Only recordings awaiting independent QA can be previewed.");
+  if(!asset.uploaded_by_admin_account_id||asset.uploaded_by_admin_account_id===reviewer.id)return error(reply,request.id,403,"INDEPENDENT_QA_REVIEW_REQUIRED","The recording uploader cannot preview as its independent QA reviewer.");
+  if(asset.storage_backend!==storage.backendId||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256)return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording metadata is incomplete.");
+  const metadata=await storage.inspectObject(asset.object_key);
+  if(!metadata||!validateStageOneAudioObjectMetadata(metadata,{objectKey:asset.object_key,contentType:asset.content_type as any,maxBytes:Number(asset.size_bytes)})||metadata.sizeBytes!==Number(asset.size_bytes)||metadata.checksumSha256!==asset.checksum_sha256)return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording failed independent integrity verification.");
+  const grant=await storage.createPlaybackGrant(asset.object_key,120);
+  if(!validateStageOneAudioPlaybackGrant(grant))return error(reply,request.id,502,"PLAYBACK_GRANT_INVALID","Private audio storage returned an invalid preview grant.");
+  await pool.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.qa_preview_granted','listening_script_audio',$2,$3,$4::jsonb)",[reviewer.id,params.data.scriptId,request.id,JSON.stringify({profile:params.data.profile,expires_at:grant.expiresAt})]);
+  return {url:grant.url,expires_at:grant.expiresAt,expires_in_seconds:120,learner_playback_enabled:false};
+ });
  app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/qa-review",async(request,reply)=>{
   const reviewer=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
   if(!reviewer)return error(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
