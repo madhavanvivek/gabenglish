@@ -63,15 +63,15 @@ describe("Stage 1 recording upload finalisation",()=>{
    expect(deps.saveVerifiedRecording).not.toHaveBeenCalled();
   }
   const missing=finalSetup();missing.storage.inspectObject=vi.fn(async()=>null);
-  await expect(finalizeStageOneRecordingUpload({repository:missing.repository,storage:missing.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin"})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
+  await expect(finalizeStageOneRecordingUpload({repository:missing.repository,storage:missing.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
   expect(missing.saveVerifiedRecording).not.toHaveBeenCalled();
  });
  it("rejects slots that are not ready and handles concurrent finalisation safely",async()=>{
   const blocked=finalSetup({status:"blocked_pending_script_approval"});
-  await expect(finalizeStageOneRecordingUpload({repository:blocked.repository,storage:blocked.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin"})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
+  await expect(finalizeStageOneRecordingUpload({repository:blocked.repository,storage:blocked.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
   expect(blocked.storage.inspectObject).not.toHaveBeenCalled();
   const raced=finalSetup();raced.saveVerifiedRecording.mockResolvedValue(false);
-  await expect(finalizeStageOneRecordingUpload({repository:raced.repository,storage:raced.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin"})).rejects.toMatchObject({code:"UPLOAD_FINALIZATION_CONFLICT"});
+  await expect(finalizeStageOneRecordingUpload({repository:raced.repository,storage:raced.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"UPLOAD_FINALIZATION_CONFLICT"});
  });
 });
 describe("Stage 1 approved-audio playback release gate",()=>{
