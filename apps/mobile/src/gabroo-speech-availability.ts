@@ -22,7 +22,7 @@ export function resolveGabrooSpeechAvailability(
    playableSegments.push({...segment,text:(playableSegments.length?skippedSeparator:"")+segment.text});
    skippedSeparator="";
   }else{
-   skippedSeparator+=segment.text.match(/\\s+$/u)?.[0]??"";
+   skippedSeparator+=segment.text.match(/\s+$/u)?.[0]??"";
   }
  }
  return {playableSegments,unavailableLanguages};
