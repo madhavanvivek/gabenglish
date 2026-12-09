@@ -1,7 +1,6 @@
 import type {Pool} from "pg";
 import type {
  StageOneAudioContentType,
- StageOneAudioObjectMetadata,
  StageOneAudioPlaybackGrant,
  StageOneListeningAudioStorage
 } from "./stage-one-listening-audio-storage.js";
@@ -62,6 +61,11 @@ export async function createStageOneApprovedPlaybackGrant(input:{
  if(asset.status!=="qa_approved"||!asset.storage_backend||!asset.object_key||!asset.content_type||
   !asset.size_bytes||!asset.checksum_sha256){
   throw new StageOneAudioReleaseError("AUDIO_NOT_QA_APPROVED");
+ }
+ // Never let an adapter for one bucket/account issue a grant for another backend's object key.
+ if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||
+  asset.storage_backend!==input.storage.backendId){
+  throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
  }
  const inspected=await input.storage.inspectObject(asset.object_key);
  const expected={
