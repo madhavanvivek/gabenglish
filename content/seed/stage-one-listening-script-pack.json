@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-listening-pack-001",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "draft",
   "items": [],
   "review_required": [
@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Scripts and answer keys are authoring material only. No audio files are attached; assets must remain unavailable to learners until recorded, checked, imported through the approved lesson-content schema and educator-approved.",
+  "release_note": "Ten authoring-only Stage 1 listening scripts are present. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -437,6 +437,536 @@
       "production_notes": [
         "Speak I'd like as a natural contraction, but keep the phrase intelligible.",
         "Do not introduce unfamiliar menu vocabulary beyond the target lesson."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.hotel-checkin",
+      "lesson_id": "ml-en.stage1.hotel-check-in",
+      "title": "Checking in at a hotel",
+      "purpose": "Understand a reservation name, room readiness and a simple luggage request.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a hotel reception. Calm, helpful and natural service English. Speak names and times clearly without exaggerated accents.",
+      "turns": [
+        {
+          "speaker": "Guest",
+          "text": "Good evening. I have a reservation under the name Nair."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Welcome. May I see your ID, please?"
+        },
+        {
+          "speaker": "Guest",
+          "text": "Of course. Is my room ready?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Yes, your room is ready. It is on the second floor."
+        },
+        {
+          "speaker": "Guest",
+          "text": "Thank you. Could you help me with my bags?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Certainly. I'll ask someone to help you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "booking-name",
+          "prompt_ml": "ബുക്കിംഗ് ഏത് പേരിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Menon"
+            },
+            {
+              "id": "b",
+              "label": "Nair"
+            },
+            {
+              "id": "c",
+              "label": "Thomas"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_reservation_name"
+        },
+        {
+          "id": "room-status",
+          "prompt_ml": "മുറി തയ്യാറാണോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Yes, it is ready"
+            },
+            {
+              "id": "b",
+              "label": "No, it is being cleaned"
+            },
+            {
+              "id": "c",
+              "label": "It is not available"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "understands_room_readiness"
+        },
+        {
+          "id": "floor",
+          "prompt_ml": "മുറി ഏത് നിലയിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "First floor"
+            },
+            {
+              "id": "b",
+              "label": "Third floor"
+            },
+            {
+              "id": "c",
+              "label": "Second floor"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "recognises_a_floor_number"
+        }
+      ],
+      "production_notes": [
+        "Keep the phrase under the name clear as one booking expression.",
+        "Make second floor distinct from first and third in both playback profiles.",
+        "Retain natural pauses around the ID request and luggage offer."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.report-problem",
+      "lesson_id": "ml-en.stage1.report-a-problem",
+      "title": "Reporting a room problem",
+      "purpose": "Identify a practical problem and understand the response and proposed help.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers in a quiet hotel setting. Friendly, neutral delivery; the problem should sound clear but not dramatic.",
+      "turns": [
+        {
+          "speaker": "Guest",
+          "text": "Excuse me. There is a problem with the air conditioner."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "I'm sorry to hear that. Is it making a noise?"
+        },
+        {
+          "speaker": "Guest",
+          "text": "No. It isn't working at all."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "I understand. Could you wait in your room for a few minutes?"
+        },
+        {
+          "speaker": "Guest",
+          "text": "Yes, that's fine."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Thank you. I'll send someone to check it."
+        }
+      ],
+      "checks": [
+        {
+          "id": "problem",
+          "prompt_ml": "എന്താണ് പ്രവർത്തിക്കാത്തത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The television"
+            },
+            {
+              "id": "b",
+              "label": "The air conditioner"
+            },
+            {
+              "id": "c",
+              "label": "The lift"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_reported_problem"
+        },
+        {
+          "id": "condition",
+          "prompt_ml": "എയർ കണ്ടീഷണറിന് എന്താണ് പ്രശ്നം?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "It is making a noise"
+            },
+            {
+              "id": "b",
+              "label": "It is too cold"
+            },
+            {
+              "id": "c",
+              "label": "It is not working"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "understands_a_problem_detail"
+        },
+        {
+          "id": "next-step",
+          "prompt_ml": "റിസപ്ഷനിസ്റ്റ് എന്ത് ചെയ്യാമെന്നാണ് പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Send someone to check it"
+            },
+            {
+              "id": "b",
+              "label": "Move the guest to another hotel"
+            },
+            {
+              "id": "c",
+              "label": "Bring a new television"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_proposed_solution"
+        }
+      ],
+      "production_notes": [
+        "Emphasise the contrast between making a noise and not working at all without overacting.",
+        "Keep I'll send someone connected and natural.",
+        "Avoid adding sound effects that could obscure the target phrases."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.return-exchange",
+      "lesson_id": "ml-en.stage1.return-or-exchange-item",
+      "title": "Exchanging a shirt",
+      "purpose": "Understand a clothing issue and distinguish an exchange from a refund.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers in a shop. Everyday Indian English with polite, conversational turn-taking.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Hello. I'd like to exchange this shirt, please."
+        },
+        {
+          "speaker": "Assistant",
+          "text": "Certainly. Is there a problem with it?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "No, the size is too small."
+        },
+        {
+          "speaker": "Assistant",
+          "text": "Would you like a larger size?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Yes, please. Do you have a large?"
+        },
+        {
+          "speaker": "Assistant",
+          "text": "I'll check for you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "request",
+          "prompt_ml": "ഉപഭോക്താവിന് എന്താണ് വേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A refund"
+            },
+            {
+              "id": "b",
+              "label": "An exchange"
+            },
+            {
+              "id": "c",
+              "label": "A different colour only"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_an_exchange_request"
+        },
+        {
+          "id": "reason",
+          "prompt_ml": "ഷർട്ട് മാറ്റാൻ കാരണം എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The colour is wrong"
+            },
+            {
+              "id": "b",
+              "label": "It is damaged"
+            },
+            {
+              "id": "c",
+              "label": "The size is too small"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "understands_an_item_issue"
+        },
+        {
+          "id": "size",
+          "prompt_ml": "ഉപഭോക്താവ് ഏത് വലിപ്പമാണ് ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Small"
+            },
+            {
+              "id": "b",
+              "label": "Medium"
+            },
+            {
+              "id": "c",
+              "label": "Large"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "recognises_a_requested_size"
+        }
+      ],
+      "production_notes": [
+        "Make exchange and change clearly intelligible but do not over-stress them.",
+        "Keep large distinct from small in both playback profiles.",
+        "Do not add a refund outcome; the dialogue is about exchanging a size."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.lost-item",
+      "lesson_id": "ml-en.stage1.ask-about-lost-item",
+      "title": "Asking about a lost bag",
+      "purpose": "Understand a lost-property report and identify the item's description and location.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a transport information desk. Helpful and calm, with clear descriptive details.",
+      "turns": [
+        {
+          "speaker": "Passenger",
+          "text": "Excuse me. I think I left my bag on the bus."
+        },
+        {
+          "speaker": "Staff",
+          "text": "I'm sorry to hear that. What does it look like?"
+        },
+        {
+          "speaker": "Passenger",
+          "text": "It's a small blue bag with a black handle."
+        },
+        {
+          "speaker": "Staff",
+          "text": "Which bus did you take?"
+        },
+        {
+          "speaker": "Passenger",
+          "text": "The bus from the railway station."
+        },
+        {
+          "speaker": "Staff",
+          "text": "Please check with the lost-property office near the main entrance."
+        }
+      ],
+      "checks": [
+        {
+          "id": "item",
+          "prompt_ml": "യാത്രക്കാരന് എന്താണ് നഷ്ടമായത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A phone"
+            },
+            {
+              "id": "b",
+              "label": "A bag"
+            },
+            {
+              "id": "c",
+              "label": "An umbrella"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_lost_item"
+        },
+        {
+          "id": "description",
+          "prompt_ml": "ബാഗിന്റെ നിറം എന്താണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Black"
+            },
+            {
+              "id": "b",
+              "label": "Brown"
+            },
+            {
+              "id": "c",
+              "label": "Blue"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "recognises_an_item_description"
+        },
+        {
+          "id": "location",
+          "prompt_ml": "എവിടെയാണ് അന്വേഷിക്കാൻ ജീവനക്കാരൻ പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The ticket counter"
+            },
+            {
+              "id": "b",
+              "label": "The lost-property office"
+            },
+            {
+              "id": "c",
+              "label": "The bus stop"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_lost_property_location"
+        }
+      ],
+      "production_notes": [
+        "Keep the colour and handle description distinct and easy to remember.",
+        "Read lost-property as a connected phrase at natural speed, then clearly in slow-clear.",
+        "Do not add bus engine noise or station announcements in the first recording."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.bus-delay",
+      "lesson_id": "ml-en.stage1.ask-about-bus-delay",
+      "title": "Checking a delayed bus",
+      "purpose": "Understand a delay, an estimated arrival time and an alternative service.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a bus station. Neutral, clear public-service conversation; avoid announcement-style projection.",
+      "turns": [
+        {
+          "speaker": "Passenger",
+          "text": "Excuse me. Is the bus to Kozhikode delayed?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Yes. It is about fifteen minutes late."
+        },
+        {
+          "speaker": "Passenger",
+          "text": "Do you know when it will arrive?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "It should arrive at ten past five."
+        },
+        {
+          "speaker": "Passenger",
+          "text": "Is there another bus before then?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Yes. There is one at five o'clock from platform two."
+        }
+      ],
+      "checks": [
+        {
+          "id": "route",
+          "prompt_ml": "ഏത് സ്ഥലത്തേക്കുള്ള ബസാണ് വൈകുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Kannur"
+            },
+            {
+              "id": "b",
+              "label": "Kozhikode"
+            },
+            {
+              "id": "c",
+              "label": "Thrissur"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_delayed_route"
+        },
+        {
+          "id": "delay",
+          "prompt_ml": "ബസ് എത്ര മിനിറ്റ് വൈകിയാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Ten minutes"
+            },
+            {
+              "id": "b",
+              "label": "Fifteen minutes"
+            },
+            {
+              "id": "c",
+              "label": "Twenty minutes"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "recognises_a_delay_duration"
+        },
+        {
+          "id": "alternative",
+          "prompt_ml": "മറ്റൊരു ബസ് എത്ര മണിക്കാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Five o'clock"
+            },
+            {
+              "id": "b",
+              "label": "Ten past five"
+            },
+            {
+              "id": "c",
+              "label": "Half past five"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_alternative_departure"
+        }
+      ],
+      "production_notes": [
+        "Keep fifteen distinct from fifty and ten past five distinct from five o'clock.",
+        "In the indirect question, preserve the word order in when it will arrive.",
+        "Keep the two departure times clear; do not add timetable ambience."
       ]
     }
   ]
