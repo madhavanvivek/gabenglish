@@ -61,6 +61,11 @@ describe("Stage 1 independent audio QA review route",()=>{
   expect(response.json()).toMatchObject({asset:{status:"qa_changes_requested",qa_status:"changes_requested",qa_notes:"Please re-record the pronunciation."},learner_playback_enabled:false});
   await app.close();
  });
+ it("requires a new recording revision after QA requests corrections",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","qa_changes_requested"));
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_NOT_AWAITING_QA");await app.close();
+ });
  it("does not allow QA review after the asset has already been approved",async()=>{
   const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","qa_approved"));
   const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
