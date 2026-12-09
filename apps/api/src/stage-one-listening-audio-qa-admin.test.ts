@@ -102,4 +102,19 @@ describe("Stage 1 independent audio QA review route",()=>{
   await app.close();
  });
 
+ it("prevents the recording uploader from obtaining an independent QA preview",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const storage={backendId:"private-test",createUploadIntent:async()=>{throw new Error("not used");},inspectObject:async()=>({objectKey:"stage-one/stage1.demo/slow_clear/revision-1.m4a",contentType:"audio/mp4",sizeBytes:12000,checksumSha256:"a".repeat(64),durationMs:42000}),createPlaybackGrant:async()=>({url:"https://private.example.test/audio-preview",expiresAt:new Date(Date.now()+120000).toISOString()})};
+  const app=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",adminId),undefined,undefined,undefined,storage as any);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/stage1.demo/audio/slow_clear/qa-playback",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(403);expect(response.json().error.code).toBe("INDEPENDENT_QA_REVIEW_REQUIRED");await app.close();
+ });
+ it("refuses preview when the stored audio checksum no longer matches the verified recording",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const storage={backendId:"private-test",createUploadIntent:async()=>{throw new Error("not used");},inspectObject:async()=>({objectKey:"stage-one/stage1.demo/slow_clear/revision-1.m4a",contentType:"audio/mp4",sizeBytes:12000,checksumSha256:"b".repeat(64),durationMs:42000}),createPlaybackGrant:async()=>({url:"https://private.example.test/audio-preview",expiresAt:new Date(Date.now()+120000).toISOString()})};
+  const app=await buildApp(config,async()=>true,poolFor("audio_qa"),undefined,undefined,undefined,storage as any);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/stage1.demo/audio/slow_clear/qa-playback",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await app.close();
+ });
+
 });
