@@ -36,6 +36,24 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.primaryGoal).toBe("communicate");
   expect(policy.responseGuidance.some(x=>x.includes("natural conversation"))).toBe(true);
  });
+ it("does not inject proactive correction instructions into Free Flow mode",()=>{
+  for(const learningDirection of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:learningDirection==="ml_to_en"?"ml":"en",learningDirection,profileCorrectionPreference:"detailed"});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(policy.correction).toBe("none");
+   expect(guidance).toContain("do not proactively correct grammar, spelling or word choice");
+   expect(guidance).toContain("clarify only when the learner's meaning is genuinely unclear or they explicitly ask");
+   expect(guidance).not.toContain("When correcting learner-written English");
+   expect(guidance).not.toContain("When correcting learner-written Malayalam");
+   expect(guidance).not.toContain("correct only mistakes relevant to the target language");
+  }
+ });
+ it("retains correction guidance in correction-enabled modes",()=>{
+  const english=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en"});
+  const malayalam=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"en",learningDirection:"en_to_ml"});
+  expect(english.responseGuidance.join(" ")).toContain("When correcting learner-written English");
+  expect(malayalam.responseGuidance.join(" ")).toContain("When correcting learner-written Malayalam");
+ });
  it("enforces respectful neutral address by default",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml"});
   expect(policy.addressPolicy).toContain("Never use 'eda', 'edi'");
