@@ -1,0 +1,69 @@
+import {createHmac} from "node:crypto";
+import {describe,it,expect} from "vitest";
+import {buildApp} from "./app.js";
+import {loadConfig} from "./config.js";
+const adminId="00000000-0000-4000-8000-000000000201",uploaderId="00000000-0000-4000-8000-000000000202";
+const names=["script_approved","speaker_assignment_confirmed","wording_matches_approved_script","pronunciation_checked","intelligibility_phone_speaker","intelligibility_headphones","no_clipping_or_distortion","noise_floor_acceptable","leading_trailing_silence_checked","loudness_consistent","playback_profile_verified","transcript_timing_verified"];
+const allPassed=Object.fromEntries(names.map(name=>[name,"passed"]));
+function token(secret:string){const payload=Buffer.from(JSON.stringify({sub:adminId,sid:"00000000-0000-4000-8000-000000000203",exp:Math.floor(Date.now()/1000)+300,iss:"gabenglish-admin",aud:"gabenglish-console"})).toString("base64url");return "Bearer "+payload+"."+createHmac("sha256",secret).update(payload).digest("base64url");}
+function poolFor(role:string,status="recorded_pending_qa",uploader= uploaderId){
+ return {
+  query:async(sql:string)=>{
+   if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
+   if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"qa@example.test",roles:[role]}]};
+   return {rows:[]};
+  },
+  connect:async()=>({query:async(sql:string,values:unknown[]=[] )=>{
+   if(sql.startsWith("SELECT status,uploaded_by_admin_account_id"))return {rows:[{status,uploaded_by_admin_account_id:uploader}]};
+   if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status="))return {rows:[{status:values[2],qa_status:values[3],qa_reviewer_admin_account_id:values[4],qa_checks:JSON.parse(String(values[5])),qa_notes:values[6]}],rowCount:1};
+   return {rows:[],rowCount:1};
+  },release:()=>{}})
+ } as any;
+}
+const path="/api/v1/admin/educator/curriculum/listening-scripts/ml-en.stage1.listen.demo/audio/slow_clear/qa-review";
+describe("Stage 1 independent audio QA review route",()=>{
+ it("requires an authenticated admin with the dedicated audio_qa role",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("educator"));
+  const response=await app.inject({method:"POST",url:path,payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(401);await app.close();
+ });
+ it("rejects administrators without the audio_qa role",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("superadmin"));
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(403);expect(response.json().error.code).toBe("AUDIO_QA_ROLE_REQUIRED");await app.close();
+ });
+ it("requires a complete QA checklist and notes for failed checks",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa"));
+  const incomplete={...allPassed};delete (incomplete as Record<string,string>).pronunciation_checked;
+  const invalid=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:incomplete}});
+  expect(invalid.statusCode).toBe(400);
+  const failed={...allPassed,pronunciation_checked:"failed"};
+  const missingNotes=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:failed}});
+  expect(missingNotes.statusCode).toBe(400);expect(missingNotes.json().error.code).toBe("QA_NOTES_REQUIRED");await app.close();
+ });
+ it("prevents the recording uploader from approving their own audio",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",adminId));
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(403);expect(response.json().error.code).toBe("INDEPENDENT_QA_REVIEW_REQUIRED");await app.close();
+ });
+ it("records independent approval only when every required QA check passes",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa"));
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({asset:{status:"qa_approved",qa_status:"approved",qa_reviewer_admin_account_id:adminId},learner_playback_enabled:false});
+  await app.close();
+ });
+ it("returns failed QA recordings for correction without enabling playback",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa"));
+  const checks={...allPassed,pronunciation_checked:"failed"};
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks,notes:"Please re-record the pronunciation."}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({asset:{status:"qa_changes_requested",qa_status:"changes_requested",qa_notes:"Please re-record the pronunciation."},learner_playback_enabled:false});
+  await app.close();
+ });
+ it("does not allow QA review after the asset has already been approved",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("audio_qa","qa_approved"));
+  const response=await app.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
+  expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_NOT_AWAITING_QA");await app.close();
+ });
+});
