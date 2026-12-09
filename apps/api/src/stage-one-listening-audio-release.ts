@@ -2,7 +2,7 @@ import type {Pool} from "pg";
 import type {StageOneAudioContentType,StageOneAudioPlaybackGrant,StageOneAudioUploadIntent,StageOneListeningAudioStorage} from "./stage-one-listening-audio-storage.js";
 import {validateStageOneAudioObjectMetadata,validateStageOneAudioPlaybackGrant,validateStageOneAudioUploadIntent} from "./stage-one-listening-audio-storage.js";
 export type StageOneAudioProfile="slow_clear"|"natural_paced";
-export type StageOneAudioReleaseAsset={listening_script_id:string;profile:StageOneAudioProfile;status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;};
+export type StageOneAudioReleaseAsset={listening_script_id:string;profile:StageOneAudioProfile;status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;recording_revision:number;};
 export interface StageOneAudioReleaseRepository{getAsset(listeningScriptId:string,profile:StageOneAudioProfile):Promise<StageOneAudioReleaseAsset|undefined>;}
 export interface StageOneAudioRecordingRepository extends StageOneAudioReleaseRepository{
  saveVerifiedRecording(input:{listeningScriptId:string;profile:StageOneAudioProfile;backendId:string;objectKey:string;contentType:StageOneAudioContentType;sizeBytes:number;checksumSha256:string;durationMs:number;recordedBy:string;uploadedByAdminAccountId:string;requestId:string}):Promise<boolean>;
@@ -15,7 +15,7 @@ export class StageOneAudioReleaseError extends Error{
 export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioRecordingRepository{
  return {
   async getAsset(listeningScriptId,profile){
-   const result=await pool.query<StageOneAudioReleaseAsset>(`SELECT listening_script_id,profile,status,storage_backend,object_key,content_type,size_bytes,checksum_sha256
+   const result=await pool.query<StageOneAudioReleaseAsset>(`SELECT listening_script_id,profile,status,storage_backend,object_key,content_type,size_bytes,checksum_sha256,recording_revision
     FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2`,[listeningScriptId,profile]);
    return result.rows[0];
   },
@@ -41,7 +41,7 @@ export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioRec
  };
 }
 const STAGE_ONE_AUDIO_UPLOAD_MAX_BYTES=8*1024*1024,STAGE_ONE_AUDIO_UPLOAD_TTL_SECONDS=5*60;
-function objectKeyFor(id:string,profile:StageOneAudioProfile){return `stage-one/${id}/${profile}.m4a`;}
+function objectKeyFor(id:string,profile:StageOneAudioProfile,revision:number){return `stage-one/${id}/${profile}/revision-${revision}.m4a`;}
 export async function createStageOneRecordingUploadIntent(input:{repository:StageOneAudioReleaseRepository;storage:StageOneListeningAudioStorage;listeningScriptId:string;profile:StageOneAudioProfile;now?:number}):Promise<{backendId:string;intent:StageOneAudioUploadIntent}>{
  const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
  if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
@@ -49,7 +49,7 @@ export async function createStageOneRecordingUploadIntent(input:{repository:Stag
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||(asset.storage_backend&&asset.storage_backend!==input.storage.backendId))
   throw new StageOneAudioReleaseError("STORAGE_BACKEND_MISMATCH");
  if(!/^[a-z0-9][a-z0-9._-]{1,159}$/.test(input.listeningScriptId))throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
- const objectKey=objectKeyFor(input.listeningScriptId,input.profile),contentType:StageOneAudioContentType="audio/mp4";
+ const objectKey=objectKeyFor(input.listeningScriptId,input.profile,asset.recording_revision),contentType:StageOneAudioContentType="audio/mp4";
  const intent=await input.storage.createUploadIntent({objectKey,contentType,maxBytes:STAGE_ONE_AUDIO_UPLOAD_MAX_BYTES,expiresInSeconds:STAGE_ONE_AUDIO_UPLOAD_TTL_SECONDS,writeOnce:true});
  if(!validateStageOneAudioUploadIntent(intent,{objectKey,contentType},input.now??Date.now()))throw new StageOneAudioReleaseError("UPLOAD_INTENT_INVALID");
  return {backendId:input.storage.backendId,intent};
@@ -65,7 +65,7 @@ export async function finalizeStageOneRecordingUpload(input:{
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||(asset.storage_backend&&asset.storage_backend!==input.storage.backendId))
   throw new StageOneAudioReleaseError("STORAGE_BACKEND_MISMATCH");
  if(!/^[a-z0-9][a-z0-9._-]{1,159}$/.test(input.listeningScriptId))throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
- const objectKey=objectKeyFor(input.listeningScriptId,input.profile),contentType:StageOneAudioContentType="audio/mp4";
+ const objectKey=objectKeyFor(input.listeningScriptId,input.profile,asset.recording_revision),contentType:StageOneAudioContentType="audio/mp4";
  const metadata=await input.storage.inspectObject(objectKey);
  if(!metadata||!validateStageOneAudioObjectMetadata(metadata,{objectKey,contentType,maxBytes:STAGE_ONE_AUDIO_UPLOAD_MAX_BYTES}))
   throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
