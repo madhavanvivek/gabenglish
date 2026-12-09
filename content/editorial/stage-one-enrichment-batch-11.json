@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-11",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 33–35. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review polite appointment language, direction-giving prepositions and everyday routine expressions for naturalness, beginner level and Kerala Malayalam clarity. Keep all lessons outside learner-facing projections until independently reviewed and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.make-an-appointment",
+      "independent_practice": {
+        "task_type": "service_appointment_booking",
+        "prompt_ml": "ഒരു ക്ലിനിക്കിലോ സർവീസ് സെന്ററിലോ അപ്പോയിന്റ്മെന്റ് ചോദിക്കുക. നിങ്ങൾക്ക് അനുയോജ്യമായ ദിവസം അല്ലെങ്കിൽ സമയം പറയുക. ആ സമയത്ത് ഒഴിവുണ്ടോ എന്ന് അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, request an appointment, suggest a day or time, and check whether that slot is available.",
+        "constraints": [
+          "Use I'd like to make an appointment or Could I book an appointment?",
+          "Use on with a day and at with a clock time.",
+          "Use Is ... available? or Do you have any appointments ...? to check availability."
+        ],
+        "expected_evidence": [
+          "requests_an_appointment_politely",
+          "suggests_a_day_or_time",
+          "checks_slot_availability"
+        ],
+        "feedback_policy": "Accept 'I'd like to book a time' and 'Do you have anything available on Friday?' as natural alternatives. Distinguish on Friday from at 3 p.m.; avoid implying that a requested slot is confirmed until the other person confirms it."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I want appointment on Friday.",
+          "correction_en": "I'd like an appointment on Friday, please.",
+          "explanation_ml": "Appointment ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ an ചേർക്കണം. I'd like ഉപയോഗിക്കുന്നത് അഭ്യർത്ഥന കൂടുതൽ വിനയമുള്ളതാക്കും.",
+          "retry_prompt_ml": "തിങ്കളാഴ്ച ഒരു അപ്പോയിന്റ്മെന്റ് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Can I get appointment at Friday?",
+          "correction_en": "Can I get an appointment on Friday?",
+          "explanation_ml": "ദിവസങ്ങൾക്ക് മുമ്പ് on ഉപയോഗിക്കുന്നു. Appointment-ന് മുമ്പ് an വേണം. അതിനാൽ on Friday, an appointment എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "ബുധനാഴ്ച ഒരു സമയം ലഭ്യമാണോ എന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Is 3 pm available in Friday?",
+          "correction_en": "Is 3 p.m. available on Friday?",
+          "explanation_ml": "കൃത്യമായ സമയത്തിന് at ഉപയോഗിക്കാം; ദിവസത്തിന് on ഉപയോഗിക്കാം. ഇവിടെ Friday-യ്ക്ക് മുമ്പ് on വേണം.",
+          "retry_prompt_ml": "വ്യാഴാഴ്ച രാവിലെ 10 മണിക്ക് ഒഴിവുണ്ടോ എന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു വാഹന സർവീസ് സെന്ററിൽ അടുത്ത ആഴ്ച അപ്പോയിന്റ്മെന്റ് ചോദിക്കുക. നിങ്ങൾക്ക് സൗകര്യമുള്ള ദിവസം, സമയം എന്നിവ പറയുകയും ആ സമയം ലഭ്യമാണോ എന്ന് അന്വേഷിക്കുകയും ചെയ്യുക.",
+        "context": "Use a vehicle service context rather than a clinic; do not assume a slot is confirmed.",
+        "success_criteria": [
+          "Makes a polite appointment request.",
+          "Uses on for a day and at for a clock time.",
+          "Checks availability without treating the slot as already booked."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-for-and-follow-directions",
+      "independent_practice": {
+        "task_type": "ask_for_directions_and_understand_route",
+        "prompt_ml": "ഒരു സ്ഥലത്തേക്കുള്ള വഴി ചോദിക്കുക. നേരെ പോകണോ, എവിടെയെങ്കിലും തിരിയണോ എന്ന് അന്വേഷിക്കുക. ലക്ഷ്യസ്ഥലം എത്ര ദൂരെയാണെന്നും ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask how to reach a place, check where to turn, and ask how far away it is.",
+        "constraints": [
+          "Use How do I get to ...? or Could you tell me the way to ...?",
+          "Use turn left/right at ... and go straight ahead for simple directions.",
+          "Use How far is ...? to ask about distance."
+        ],
+        "expected_evidence": [
+          "asks_how_to_reach_a_place",
+          "asks_or_understands_a_turning_instruction",
+          "asks_about_distance"
+        ],
+        "feedback_policy": "Accept 'How can I get to ...?' and 'Could you show me how to get to ...?' as natural. Explain that 'turn left at the bank' identifies the landmark, while 'turn left on this road' identifies the road."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "How I can reach the bus stand?",
+          "correction_en": "How can I get to the bus stand?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പിൽ വരണം. അതിനാൽ How I can എന്നതിന് പകരം How can I എന്നാണ് ഉപയോഗിക്കുന്നത്.",
+          "retry_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലേക്ക് എങ്ങനെ പോകാമെന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Go straight and turn to left.",
+          "correction_en": "Go straight and turn left.",
+          "explanation_ml": "ദിശ പറയുമ്പോൾ സാധാരണയായി turn left അല്ലെങ്കിൽ turn right എന്നാണ് പറയുന്നത്. Turn-ന് ശേഷം to ചേർക്കേണ്ടതില്ല.",
+          "retry_prompt_ml": "അടുത്ത കവലയിൽ വലത്തോട്ട് തിരിയാൻ നിർദ്ദേശം നൽകൂ."
+        },
+        {
+          "learner_pattern": "How much far is the bank?",
+          "correction_en": "How far is the bank?",
+          "explanation_ml": "ദൂരം ചോദിക്കാൻ How far ആണ് ഉപയോഗിക്കുന്നത്. How much far എന്ന് പറയേണ്ടതില്ല.",
+          "retry_prompt_ml": "ബസ് സ്റ്റോപ്പ് എത്ര ദൂരെയാണെന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ലൈബ്രറിയിലേക്ക് പോകാനുള്ള വഴി ചോദിക്കുക. സമീപത്തെ ഒരു അടയാളം ഉപയോഗിച്ച് തിരിയേണ്ട സ്ഥലം മനസ്സിലാക്കുകയും ദൂരം ചോദിക്കുകയും ചെയ്യുക.",
+        "context": "Choose a different destination and landmark from the bus-stand example.",
+        "success_criteria": [
+          "Forms a natural route question.",
+          "Uses left/right/straight instructions correctly.",
+          "Asks about distance with How far."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.describe-a-daily-routine",
+      "independent_practice": {
+        "task_type": "daily_routine_description_and_follow_up",
+        "prompt_ml": "നിങ്ങളുടെ ഒരു സാധാരണ ദിവസത്തെക്കുറിച്ച് പറയുക. രാവിലെ ചെയ്യുന്ന രണ്ട് കാര്യങ്ങളും വൈകുന്നേരം ചെയ്യുന്ന ഒരു കാര്യവും വിശദീകരിക്കുക. മറ്റൊരാളുടെ ദിനചര്യയെക്കുറിച്ച് ഒരു ചോദ്യം ചോദിക്കുക.",
+        "learner_instruction_en": "Describe a normal day using three routine activities, then ask another person one question about their routine.",
+        "constraints": [
+          "Use the simple present for habits and routines.",
+          "Use frequency words such as usually, sometimes or never in a natural position.",
+          "Use What time do you ...? or another simple present question for a routine."
+        ],
+        "expected_evidence": [
+          "describes_recurring_daily_activities",
+          "uses_a_frequency_adverb_naturally",
+          "asks_a_present_simple_routine_question"
+        ],
+        "feedback_policy": "Accept contractions and natural time phrases. Usually and sometimes commonly appear before the main verb but after be; do not mark valid alternatives wrong when emphasis changes word order."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am go to work every day.",
+          "correction_en": "I go to work every day.",
+          "explanation_ml": "ദിനചര്യ പറയാൻ simple present ഉപയോഗിക്കാം. സാധാരണ ക്രിയയായ go-യ്ക്ക് മുമ്പ് am ചേർക്കേണ്ടതില്ല.",
+          "retry_prompt_ml": "നിങ്ങൾ എല്ലാ ദിവസവും പഠിക്കുന്നുവെന്ന് simple present ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I go usually to bed at ten.",
+          "correction_en": "I usually go to bed at ten.",
+          "explanation_ml": "Usually പോലുള്ള frequency adverb സാധാരണയായി പ്രധാന ക്രിയയ്ക്ക് മുമ്പാണ് വരുന്നത്. അതിനാൽ I usually go എന്നാണ് കൂടുതൽ സ്വാഭാവികം.",
+          "retry_prompt_ml": "നിങ്ങൾ ചിലപ്പോൾ രാവിലെ നടക്കാറുണ്ടെന്ന് sometimes ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "What time you wake up?",
+          "correction_en": "What time do you wake up?",
+          "explanation_ml": "Simple present-ൽ wake up എന്ന ക്രിയയുള്ള ചോദ്യത്തിൽ you-ന് മുമ്പ് do വേണം.",
+          "retry_prompt_ml": "മറ്റൊരാൾ എത്ര മണിക്ക് ജോലി തുടങ്ങുന്നു എന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു വിദ്യാർത്ഥിയുടെ സാധാരണ ദിവസത്തെക്കുറിച്ച് പറയുക. പഠനം, ഭക്ഷണം, വിശ്രമം എന്നിവയിൽ നിന്നുള്ള മൂന്ന് പ്രവൃത്തികൾ ഉൾപ്പെടുത്തുക; തുടർന്ന് സുഹൃത്തിനോട് ദിനചര്യയെക്കുറിച്ച് ചോദിക്കുക.",
+        "context": "Use a student routine rather than the learner's own workday.",
+        "success_criteria": [
+          "Uses simple present for repeated activities.",
+          "Places a frequency adverb naturally.",
+          "Forms a complete do-support question."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 33–35. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
