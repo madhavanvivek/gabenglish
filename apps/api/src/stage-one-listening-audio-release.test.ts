@@ -1,6 +1,7 @@
 import {describe,expect,it,vi} from "vitest";
 import {
  createStageOneApprovedPlaybackGrant,
+ createStageOneRecordingUploadIntent,
  StageOneAudioReleaseError,
  type StageOneAudioReleaseAsset,
  type StageOneAudioReleaseRepository
@@ -22,7 +23,10 @@ function setup(overrides:Partial<StageOneAudioReleaseAsset>={},objectOverrides:R
  const repository:StageOneAudioReleaseRepository={getAsset:vi.fn(async()=>({...asset,...overrides}))};
  const storage:StageOneListeningAudioStorage={
   backendId:"s3_compatible",
-  createUploadIntent:vi.fn(),
+  createUploadIntent:vi.fn(async(input)=>({
+   objectKey:input.objectKey,url:"https://private.example.test/upload?sig=temp",method:"PUT" as const,
+   headers:{"content-type":input.contentType},expiresAt:"2026-12-09T04:05:00.000Z"
+  })),
   inspectObject:vi.fn(async()=>({
    objectKey:asset.object_key!,contentType:asset.content_type!,sizeBytes:48231,
    checksumSha256:asset.checksum_sha256!,...objectOverrides
@@ -31,6 +35,48 @@ function setup(overrides:Partial<StageOneAudioReleaseAsset>={},objectOverrides:R
  };
  return {repository,storage};
 }
+
+describe("Stage 1 recording upload-intent gate",()=>{
+ it("creates a short-lived upload intent only for a recordable slot using a server-derived key",async()=>{
+  const deps=setup({status:"ready_to_record",storage_backend:null});
+  const result=await createStageOneRecordingUploadIntent({...deps,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now});
+  expect(result.backendId).toBe("s3_compatible");
+  expect(result.intent).toMatchObject({
+   objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear.m4a",method:"PUT",
+   headers:{"content-type":"audio/mp4"}
+  });
+  expect(deps.storage.createUploadIntent).toHaveBeenCalledWith({
+   objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear.m4a",contentType:"audio/mp4",
+   maxBytes:8*1024*1024,expiresInSeconds:300
+  });
+ });
+ it("blocks pending editorial slots and backend mismatches before contacting storage",async()=>{
+  const pending=setup({status:"blocked_pending_script_approval"});
+  await expect(createStageOneRecordingUploadIntent({...pending,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
+  expect(pending.storage.createUploadIntent).not.toHaveBeenCalled();
+  const mismatch=setup({status:"ready_to_record",storage_backend:"cloudflare_r2"});
+  await expect(createStageOneRecordingUploadIntent({...mismatch,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"STORAGE_BACKEND_MISMATCH"});
+  expect(mismatch.storage.createUploadIntent).not.toHaveBeenCalled();
+ });
+ it("rejects malformed backend identifiers, unsafe script IDs and unsafe provider upload intents",async()=>{
+  const badBackend=setup({status:"ready_to_record",storage_backend:null});
+  Object.defineProperty(badBackend.storage,"backendId",{value:"Invalid Backend"});
+  await expect(createStageOneRecordingUploadIntent({...badBackend,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"STORAGE_BACKEND_MISMATCH"});
+  const badId=setup({status:"ready_to_record",storage_backend:null});
+  await expect(createStageOneRecordingUploadIntent({...badId,listeningScriptId:"../unsafe",profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
+  const badIntent=setup({status:"ready_to_record",storage_backend:null});
+  badIntent.storage.createUploadIntent=vi.fn(async(input)=>({
+   objectKey:input.objectKey,url:"http://untrusted.example.test/upload",method:"PUT" as const,
+   headers:{"content-type":input.contentType},expiresAt:"2026-12-09T04:05:00.000Z"
+  }));
+  await expect(createStageOneRecordingUploadIntent({...badIntent,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now}))
+   .rejects.toMatchObject({code:"UPLOAD_INTENT_INVALID"});
+ });
+});
 
 describe("Stage 1 approved-audio playback release gate",()=>{
  it("issues a short-lived grant only after DB approval and object metadata match",async()=>{
