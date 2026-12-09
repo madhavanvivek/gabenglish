@@ -41,17 +41,20 @@ The migration also prevents an approved editorial sign-off from being silently r
 
 This is the persistence and integrity foundation only. No object-storage provider or production credentials have been selected. The database integration tests exercise approval, provenance, QA and sign-off-protection constraints using disposable test rows.
 
-## Provider-neutral storage adapter and authenticated upload-intent route
+## Provider-neutral upload and verified finalisation
 
 `apps/api/src/stage-one-listening-audio-storage.ts` defines the boundary expected of a future private-object-storage adapter:
 - Create a short-lived HTTPS `PUT` upload intent for a server-selected object key and exact audio content type.
-- Inspect the stored object after upload and return its actual byte size and SHA-256 checksum; never trust client-submitted checksum or size as proof.
+- The signed upload must be create-only (`If-None-Match: *`) so a still-valid URL cannot overwrite the bytes after finalisation.
+- Inspect the stored object and return its actual byte size, SHA-256 checksum and independently probed duration in milliseconds; never trust client-submitted metadata.
 - Issue a short-lived HTTPS playback grant only after the API has independently confirmed that the database asset is `qa_approved`.
 - Keep object keys, storage credentials and provider-specific SDK details on the server.
 - Declare a stable `backendId` that exactly matches the persisted `storage_backend` identifier.
 
-The provider-neutral `createStageOneRecordingUploadIntent` service creates an upload intent only when the database slot is already `ready_to_record`. It derives the object key from the script ID and recording profile, fixes the media type to `audio/mp4`, caps the upload at 8 MiB, limits the signed upload intent to five minutes, and validates the returned HTTPS URL, method, object key, content-type header and expiry.
+The provider-neutral `createStageOneRecordingUploadIntent` service creates an upload intent only when the database slot is already `ready_to_record`. It derives the object key from the script ID and recording profile, fixes the media type to `audio/mp4`, caps the upload at 8 MiB, limits the signed upload intent to five minutes, and validates the returned HTTPS URL, method, object key, content-type header, create-only condition and expiry.
 
-An authenticated HTTP route now exposes that service at `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/upload-intent`. Until a dedicated recording-admin role and assignment workflow exist, it is restricted to the existing `superadmin` role. The route records an audit event and returns only the short-lived upload intent; it does not write recording metadata, approve audio, or enable playback. The route returns `503 AUDIO_STORAGE_UNAVAILABLE` until a private storage adapter is explicitly injected into the API. The production server currently injects no adapter, so no live upload is enabled.
+An authenticated HTTP route exposes this at `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/upload-intent`. Until a dedicated recording-admin role and assignment workflow exist, it is restricted to the existing `superadmin` role. The production server injects no storage adapter, so this route remains unavailable with `503 AUDIO_STORAGE_UNAVAILABLE`.
 
-The route tests cover authentication, role restriction, the unconfigured-storage response, server-derived object keys and the editorial readiness gate. The next implementation step is a provider adapter and a finalize operation that independently inspects uploaded bytes and persists verified metadata. Do not accept client-submitted size or checksum as authoritative. No provider adapter, credentials, object upload, recording, or learner playback is configured by this change. Learner playback remains unavailable until an independently QA-approved database record exists.
+After the upload, the same role can call `POST /api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/finalize` with the recording speaker identifier (`recorded_by`). The API derives the expected object key, inspects the private stored object, rejects missing, oversized or malformed metadata, and persists the adapter-reported content type, byte size, SHA-256 and probed duration. The database update is conditional on the slot still being `ready_to_record`, preventing concurrent finalisation from silently overwriting a prior result. Recording provenance and the uploading admin are saved, and an audit event records the finalisation metadata.
+
+Successful finalisation changes the slot only to `recorded_pending_qa`. It never marks QA complete or enables learner playback. A separate human QA reviewer must inspect the actual recording and approve all required checks; the QA reviewer cannot be the uploader. No provider adapter, credentials, production upload, recording or learner playback is configured by this change. Learner playback remains unavailable until an independently QA-approved database record exists.
