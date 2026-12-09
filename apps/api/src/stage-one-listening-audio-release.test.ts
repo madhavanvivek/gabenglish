@@ -51,7 +51,7 @@ describe("Stage 1 recording upload finalisation",()=>{
  }
  it("persists only metadata independently inspected from stored bytes",async()=>{
   const deps=finalSetup();
-  const result=await finalizeStageOneRecordingUpload({repository:deps.repository,storage:deps.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"00000000-0000-4000-8000-000000000101"});
+  const result=await finalizeStageOneRecordingUpload({repository:deps.repository,storage:deps.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"00000000-0000-4000-8000-000000000101",requestId:"request-01"});
   expect(deps.storage.inspectObject).toHaveBeenCalledWith("stage-one/ml-en.stage1.listen.shop/slow_clear.m4a");
   expect(deps.saveVerifiedRecording).toHaveBeenCalledWith(expect.objectContaining({backendId:"s3_compatible",objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear.m4a",contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200,recordedBy:"speaker-01"}));
   expect(result.durationMs).toBe(4200);
@@ -59,7 +59,7 @@ describe("Stage 1 recording upload finalisation",()=>{
  it("rejects absent, oversized, malformed or duration-less stored audio without persisting",async()=>{
   for(const override of [{sizeBytes:8*1024*1024+1},{checksumSha256:"NOT-A-SHA"},{durationMs:0}]){
    const deps=finalSetup({},override);
-   await expect(finalizeStageOneRecordingUpload({repository:deps.repository,storage:deps.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin"})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
+   await expect(finalizeStageOneRecordingUpload({repository:deps.repository,storage:deps.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
    expect(deps.saveVerifiedRecording).not.toHaveBeenCalled();
   }
   const missing=finalSetup();missing.storage.inspectObject=vi.fn(async()=>null);
