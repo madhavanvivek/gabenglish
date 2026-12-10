@@ -40,7 +40,7 @@ export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<ty
  const seen=new Set<string>();
  const focus:string[]=[];
  for(const candidate of candidates){
-  const phrase=candidate.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240);
+  const phrase=Array.from(candidate.normalize("NFKC").trim().replace(/\s+/gu," ")).slice(0,240).join("");
   const key=phrase.toLocaleLowerCase("en");
   if(!phrase||seen.has(key))continue;
   seen.add(key);
