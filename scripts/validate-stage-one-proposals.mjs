@@ -9,6 +9,26 @@ const register=await readJson("content/review/stage-one-review-register.json");
 const proposals=await readFile(join(root,"content/editorial/stage-one-new-lesson-proposals-33-35.md"),"utf8");
 const scripts=await readJson("content/seed/stage-one-listening-script-pack.json");
 
+
+const authoringPack=await readJson("content/editorial/stage-one-lessons-33-35-authoring-pack.json");
+if(authoringPack.status!=="draft" || authoringPack.import_policy!=="do_not_import_until_editorial_approval_and_schema_integration") errors.push("Authoring pack must remain draft-only and blocked from import.");
+if(authoringPack.lessons.length!==3 || authoringPack.listening_scripts.length!==3) errors.push("Authoring pack must contain exactly three lessons and three paired listening scripts.");
+const authoringIds=new Set(authoringPack.lessons.map(item=>item.id));
+const scriptIds=new Set(authoringPack.listening_scripts.map(item=>item.lesson_id));
+for(const lesson of authoringPack.lessons){
+ if(!expected.some(item=>item.id===lesson.id)) errors.push("Unexpected lesson in authoring pack: "+lesson.id);
+ if(lesson.status!=="draft" || lesson.editorial?.review_status!=="pending") errors.push(lesson.id+" must remain draft with pending editorial review.");
+ for(const field of ["title","summary","prerequisites","learning_objectives","body"]) if(!lesson[field]) errors.push(lesson.id+" is missing required lesson field "+field+".");
+ for(const field of ["teaching_goal","explanation_en","explanation_ml","examples","guided_practice","speaking_prompt","speaking_sentence_frame","speaking_completion_evidence","quick_check","teaching_points","vocabulary"]) if(!lesson.body?.[field]) errors.push(lesson.id+" is missing body field "+field+".");
+ if(!scriptIds.has(lesson.id)) errors.push(lesson.id+" has no paired listening script.");
+}
+for(const script of authoringPack.listening_scripts){
+ if(!authoringIds.has(script.lesson_id)) errors.push(script.id+" references a lesson outside the authoring pack.");
+ if(script.audio_status!=="script_only") errors.push(script.id+" must remain script_only.");
+ if(!Array.isArray(script.turns)||script.turns.length<4) errors.push(script.id+" needs at least four dialogue turns.");
+ if(!Array.isArray(script.checks)||script.checks.length<2) errors.push(script.id+" needs at least two comprehension checks.");
+}
+
 const expected=[
  {id:"ml-en.stage1.ask-about-a-course",prerequisites:["ml-en.stage1.work-and-study","ml-en.stage1.simple-questions","ml-en.stage1.polite-requests"]},
  {id:"ml-en.stage1.ask-about-an-event",prerequisites:["ml-en.stage1.simple-questions","ml-en.stage1.asking-directions","ml-en.stage1.plans-and-invitations"]},
