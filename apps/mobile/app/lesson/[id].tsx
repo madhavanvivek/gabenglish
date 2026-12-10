@@ -44,9 +44,8 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     if(playing){await current.pauseAsync();if(mountedRef.current)setPlaying(false);}
     else{
      if(finished)await current.setPositionAsync(0);
-     if(mountedRef.current)setFinished(false);
+     if(mountedRef.current){setFinished(false);setPlaying(true);}
      await current.playAsync();
-     if(mountedRef.current)setPlaying(true);
     }
     return;
    }
