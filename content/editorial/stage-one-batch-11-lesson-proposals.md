@@ -23,7 +23,7 @@ This document translates the three unseeded enrichment entries into implementati
 - **Proposed ID:** `ml-en.stage1.ask-about-an-event`
 - **Working title:** Ask about an event
 - **Functional outcome:** A learner can find an event's venue and start time and check ticket, entry-fee, or registration requirements.
-- **Prerequisites to consider:** `ml-en.stage1.plans-and-invitations`, `ml-en.stage1.simple-questions`, `ml-en.stage1.permissions-and-availability`.
+- **Prerequisites to consider:** `ml-en.stage1.simple-questions`, `ml-en.stage1.asking-directions`, `ml-en.stage1.plans-and-invitations`.
 - **Why:** The lesson combines question forms with practical event planning and availability language.
 - **Listening-script proposal:** Two people discuss a local public or community event. State one venue, one start time, and whether a ticket or advance registration is required. Make ticketing and registration facts explicit and internally consistent.
 - **Listening checks:** (1) What is the event? (2) Where will it take place? (3) What time does it start? (4) Is a ticket or registration required?
