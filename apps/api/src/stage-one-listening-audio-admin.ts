@@ -19,6 +19,15 @@ function releaseErrorStatus(error:StageOneAudioReleaseError){
 /** Recording routes are superadmin-only until an audited recording-admin role exists. */
 export async function registerStageOneAudioAdminRoutes(app:FastifyInstance,pool:Pool,config:AppConfig,storage?:StageOneListeningAudioStorage){
  const repository=createStageOneAudioReleaseRepository(pool);
+ app.get("/api/v1/admin/educator/curriculum/listening-scripts/audio/recording-queue",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
+  if(!admin)return sendError(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
+  if(!admin.roles.includes("superadmin"))return sendError(reply,request.id,403,"SUPERADMIN_REQUIRED","Only a superadmin can access the Stage 1 recording queue.");
+  const result=await pool.query(
+   "SELECT a.listening_script_id AS script_id,s.lesson_id,s.title,a.profile,a.status,a.recording_revision FROM stage_one_listening_audio_assets a JOIN stage_one_listening_scripts s ON s.id=a.listening_script_id WHERE a.status='ready_to_record' ORDER BY s.lesson_id,a.listening_script_id,a.profile LIMIT 100"
+  );
+  return {items:result.rows};
+ });
  app.post("/api/v1/admin/educator/curriculum/listening-scripts/:scriptId/audio/:profile/upload-intent",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,config.AUTH_TOKEN_SECRET);
   if(!admin)return sendError(reply,request.id,401,"ADMIN_UNAUTHENTICATED","Please sign in again.");
