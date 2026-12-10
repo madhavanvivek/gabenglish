@@ -681,3 +681,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify push and pull-request CI against the final updated PR #215 head (including the Unicode-boundary regression); inspect and fix any concrete failures. Then continue the learner-to-Gabroo vertical slice with a reproducible Android acceptance pass when a device/emulator and non-production test account are available.
+
+
+## Automation continuation — 2026-12-10 night (CI verification and storage readiness)
+
+### Exact-head CI verification for Unicode-safe Gabroo focus
+- Current branch `feature/gabroo-approved-lesson-focus-data` is at `05ce061f082a02fc4c10859c7e97a3388bdc8dc6`; PR #215 remains open and draft, base `feature/gabroo-stage1-lesson-focus-default`, GitHub reports mergeable=true. No submitted reviews were present.
+- Exact-head push workflow `48522835197` completed successfully on `05ce061f082a02fc4c10859c7e97a3388bdc8dc6`. Both API and mobile jobs passed. API included curriculum validation, Stage 1 editorial/audio gate validation, reviewer-command smoke test, API typecheck/tests, contracts typecheck/tests. Mobile included typecheck, unit tests and Android Expo bundle export.
+- The two preceding commit workflows also completed successfully: `48522820365` for `255bce045ab614cea9890ae478088d8172361530`, and `48522827058` for `a65811f12ace5314145ee0b51d471b4b63e49ce3`. The final handover-only commit is covered by exact-head run `48522835197`.
+- No PR merge or deployment performed. This CI is not physical Android device acceptance.
+
+### R2 audio storage readiness — user action still required
+- A private development bucket is intended for future audio asset testing, but no Cloudflare account activation, bucket creation, credential generation or upload was performed by automation.
+- User must review Cloudflare R2 checkout/allowances and create the private `gabenglish-audio-dev` bucket manually before any audio-storage integration. Pricing and allowance details must be checked in the live dashboard at the time of activation; no spend is authorized by this handover.
+
+### Single next implementation step
+- Continue the learner-to-Gabroo vertical slice by inspecting and testing the existing approved-lesson context handoff end-to-end (API-to-conversation request), specifically ensuring only the active learner's direction and approved lesson-safe fields reach model context. Add a focused regression test only for a concrete gap; keep provider calls mocked/provider-independent and do not expose answer keys or draft curriculum.
