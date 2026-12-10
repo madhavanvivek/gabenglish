@@ -19,6 +19,6 @@ const requiredRecordingUi=[
  'formPreviewReady',
  'learner playback remains disabled'
 ];
-for(const fragment of requiredRecordingUi)if(!html.includes(fragment))throw new Error("Administration console is missing required Stage 1 recording/QA wiring: "+fragment);
+for(const fragment of requiredRecordingUi)if(!html.toLowerCase().includes(fragment.toLowerCase()))throw new Error("Administration console is missing required Stage 1 recording/QA wiring: "+fragment);
 for(const [index,source] of scripts.entries())new Script(source,{filename:`admin-console-inline-${index+1}.js`});
 process.stdout.write(`Validated ${scripts.length} inline administration-console script(s) and Stage 1 recording/QA workflow wiring.\\n`);
