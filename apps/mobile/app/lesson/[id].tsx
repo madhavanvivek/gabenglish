@@ -51,14 +51,20 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     return;
    }
    setLoading(true);
-   const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
+   const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:false,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
     if(mountedRef.current&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
    });
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
+   // Attach the sound before starting playback so even very short clips cannot
+   // finish before the completion callback is connected to the active sound.
    soundRef.current=created.sound;
    setFinished(false);
    setPlaying(true);
+   await created.sound.playAsync();
   }catch{
+   const failedSound=soundRef.current;
+   soundRef.current=null;
+   if(failedSound)await failedSound.unloadAsync().catch(()=>undefined);
    if(mountedRef.current){setPlaybackError("Audio could not be played. Check your connection and try again.");setPlaying(false);}
   }finally{if(mountedRef.current)setLoading(false);}
  }
