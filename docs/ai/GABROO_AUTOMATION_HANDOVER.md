@@ -706,3 +706,31 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify API and mobile CI against the exact final PR #216 head after this handover update. If green, next strengthen the importer integration test to execute an actual refresh after three approved sign-offs and prove unchanged source preserves all three while changed source resets all three; do not create reviewer approvals outside disposable test fixtures.
+
+
+## Automation continuation — 2026-12-10 afternoon
+
+### Fresh repository / PR / CI inspection
+- Repository: `madhavanvivek/gabenglish`; default branch `main`. Branch search returned a paginated first page; it is not a complete branch inventory. The continuity handover remains on `feature/stage1-listening-script-review`, not on `main`.
+- PR #216, `feature/stage1-listening-script-review` → `feature/gabroo-approved-lesson-focus-data`, remains open, draft and unmerged. Before this iteration its exact head was `762ef25354af731d2d891c22d65625f5c831f511`; no submitted review records were returned. Exact-head push run `48472940590` and pull-request run `48472946783` both completed successfully with API and mobile jobs passing.
+- Related PR #215 (approved-lesson speaking focus) remains open/draft/unmerged. Its prior PR description reports successful validation on `3cd29bbffcf73211882189fc892875942e85913c`; re-check its live head before relying on that historical result.
+- New implementation commits on PR #216:
+  - `94fc2758a4c826cb29ff95657a08bed69f95c61d`: extract reusable transactional importer `apps/api/src/stage-one-listening-import.ts`.
+  - `7a099b7ab95a974fe6e7134dca1445e39ff574da`: route the CLI importer through the shared transactional implementation.
+  - `dec8af825189b873cde85d7f639aa87f8293d154`: extend PostgreSQL integration coverage to run the actual importer after three authenticated role sign-offs, prove unchanged source preserves all three approvals, and prove changed script content resets all three approvals and reviewer metadata.
+- Current PR #216 head after these commits: `dec8af825189b873cde85d7f639aa87f8293d154`. At handover update time, push workflow `48474108257` was queued and no pull-request workflow had yet appeared for this exact SHA. Do not claim the new implementation is CI-verified until both jobs complete on this exact head. GitHub temporarily reported mergeable=false while checks were being created; do not attempt merge.
+
+### Implementation and safety details
+- The importer policy is now exercised through the same function used by the CLI and the PostgreSQL integration test, rather than duplicating its SQL logic in the test.
+- The integration fixture creates only disposable, uniquely named reviewer accounts and script records, uses three distinct roles, and cleans up sessions, role grants, audit rows, reviews and script rows.
+- The test keeps the source version constant for the changed-content case so it specifically proves content-based invalidation. The existing pure policy tests continue to cover source-version invalidation and JSON key-order stability.
+- No real reviewer approvals were created. No curriculum was published, no audio recorded or approved, and no learner data was changed.
+
+### Release blockers / approvals
+- Human review remains outstanding for the beginner lessons and listening scripts, including Kerala Malayalam naturalness and listening assessment. Database/test approvals are not educator approvals.
+- Physical Android device/emulator acceptance remains outstanding; Android bundle export is not device acceptance.
+- No AI provider or voice selected, no paid API/service calls, no merge, production migration, production deployment or curriculum publication.
+- PR #216 remains draft and unmerged; explicit user authorization remains required for merge/deployment/provider/voice decisions.
+
+### Single next implementation step
+- Verify API and mobile push and pull-request workflows against exact head `dec8af825189b873cde85d7f639aa87f8293d154`; inspect job logs and fix any concrete failure. If green, continue with the first provisioned non-production reviewer-account lifecycle check and Android device acceptance when hardware is available.
