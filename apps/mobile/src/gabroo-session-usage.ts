@@ -56,7 +56,8 @@ export function estimateGabrooConversationSpeech(
   learner: GabrooLearnerSpeechUsage,
   playback: GabrooPlaybackUsage,
 ): GabrooConversationSpeechEstimate {
-  const observedSpeechMs = learner.recordingDurationMs + playback.elapsedPlaybackMs;
+  // Interrupted and failed segments contribute neither full text nor duration to the rate estimate.
+  const observedSpeechMs = learner.recordingDurationMs + playback.completedPlaybackMs;
   const learnerWordCount = learner.reviewedText.wordCount;
   const gabrooWordCount = playback.completedText.wordCount;
   const combinedWordCount = learnerWordCount + gabrooWordCount;
