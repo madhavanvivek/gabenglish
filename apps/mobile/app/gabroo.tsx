@@ -606,14 +606,14 @@ export default function GabrooScreen(){
     void Speech.stop();
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
-    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
+    const transcriptionUploadControllerRef.current!==null=transcriptionUploadControllerRef.current!==null;
     const transcriptionCaptureActive=transcriptionRecordingRef.current!==null||transcriptionUriRef.current!==null||transcriptionOperationRef.current;
-    if(transcriptionUploadActive||transcriptionCaptureActive)setSpeechNotice("Voice input was interrupted because the app moved to the background. Any temporary recording or unfinished transcript has been discarded; please record again when you return.");
+    if(transcriptionUploadControllerRef.current!==null||transcriptionCaptureActive)setSpeechNotice("Voice input was interrupted because the app moved to the background. Any temporary recording or unfinished transcript has been discarded; please record again when you return.");
     transcriptionUploadControllerRef.current?.abort();
-    if(!transcriptionUploadActive)setTranscriptionBusy(false);
+    if(!transcriptionUploadControllerRef.current!==null)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
+    if(!transcriptionUploadControllerRef.current!==null&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
+    else if(!transcriptionUploadControllerRef.current!==null&&transcriptionUriRef.current){
      const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
      void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
      setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
