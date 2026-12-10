@@ -40,7 +40,7 @@ describe("Gabroo conversation speech estimate", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "not fully spoken", 10_000, "interrupted");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
-      observedSpeechMs: 20_000,
+      observedAudioMs: 20_000,
       combinedWordCount: 2,
       estimatedWordsPerHour: null,
     });
@@ -53,7 +53,7 @@ describe("Gabroo conversation speech estimate", () => {
     expect(playback.completedPlaybackMs).toBe(0);
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
       gabrooPlaybackMs: 0,
-      observedSpeechMs: 60_000,
+      observedAudioMs: 60_000,
       combinedWordCount: 4,
       estimatedWordsPerHour: 240,
     });
