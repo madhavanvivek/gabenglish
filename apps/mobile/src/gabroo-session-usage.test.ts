@@ -40,9 +40,21 @@ describe("Gabroo conversation speech estimate", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "not fully spoken", 10_000, "interrupted");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
-      observedSpeechMs: 30_000,
+      observedSpeechMs: 20_000,
       combinedWordCount: 2,
       estimatedWordsPerHour: null,
+    });
+  });
+
+  it("does not include interrupted playback duration in the words-per-hour sample", () => {
+    const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 60_000, "one two three four");
+    const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "partial response", 45_000, "interrupted");
+    expect(playback.elapsedPlaybackMs).toBe(45_000);
+    expect(playback.completedPlaybackMs).toBe(0);
+    expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
+      observedSpeechMs: 60_000,
+      combinedWordCount: 4,
+      estimatedWordsPerHour: 240,
     });
   });
 
