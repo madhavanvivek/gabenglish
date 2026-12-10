@@ -403,7 +403,7 @@ for (let batchNumber = 2; batchNumber <= 11; batchNumber++) {
         errors.push(label + ": expected an enrichment object");
         continue;
       }
-      if (typeof item.lesson_id !== "string" || !/^ml-en\\.stage1\\.[a-z0-9-]+$/.test(item.lesson_id)) {
+      if (typeof item.lesson_id !== "string" || !/^ml-en\.stage1\.[a-z0-9-]+$/.test(item.lesson_id)) {
         errors.push(label + ": lesson_id must be a Stage 1 machine-readable identifier");
       } else {
         if (batchIds.has(item.lesson_id)) errors.push(label + ": duplicate lesson_id within the same batch");
