@@ -306,6 +306,7 @@ function visit(id, trail = []) {
 for (const id of byId.keys()) visit(id);
 
 // Validate the authoring-only enrichment supplement without importing it into learner content.
+const enrichmentIdsByBatch = new Map();
 const enrichmentPath = join(root, "content", "editorial", "stage-one-enrichment-batch-01.json");
 try {
   const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
@@ -361,6 +362,9 @@ try {
         errors.push(`${label}: spaced_review requires a Malayalam prompt, fresh context and at least two success criteria`);
       }
     }
+    for (const id of enrichmentIds) {
+      enrichmentIdsByBatch.set(id, ["stage-one-enrichment-batch-01.json"]);
+    }
   }
 } catch (error) {
   errors.push(`stage-one-enrichment-batch-01.json: unable to validate editorial supplement (${error.message})`);
@@ -369,7 +373,6 @@ try {
 // Validate every authoring-only Stage 1 enrichment batch, not just batch 01.
 // Duplicate lesson IDs across batches are reported as warnings until editorial
 // reconciliation is complete; no source batch is silently preferred or discarded.
-const enrichmentIdsByBatch = new Map();
 for (let batchNumber = 2; batchNumber <= 11; batchNumber++) {
   const filename = "stage-one-enrichment-batch-" + String(batchNumber).padStart(2, "0") + ".json";
   const path = join(root, "content", "editorial", filename);
@@ -444,13 +447,11 @@ for (let batchNumber = 2; batchNumber <= 11; batchNumber++) {
         errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two success criteria");
       }
     }
-    enrichmentIdsByBatch.set("__batch__" + filename, [...batchIds]);
   } catch (error) {
     errors.push(filename + ": unable to validate editorial supplement (" + error.message + ")");
   }
 }
 for (const [id, sources] of enrichmentIdsByBatch) {
-  if (id.startsWith("__batch__")) continue;
   if (sources.length > 1) {
     warnings.push(id + ": appears in multiple editorial batches (" + sources.join(", ") + "); reconcile before schema integration");
   }
