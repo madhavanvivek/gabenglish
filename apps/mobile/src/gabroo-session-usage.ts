@@ -10,7 +10,7 @@ export type GabrooLearnerSpeechUsage = {
 export type GabrooConversationSpeechEstimate = {
   learnerRecordingMs: number;
   gabrooPlaybackMs: number;
-  observedSpeechMs: number;
+  observedAudioMs: number;
   learnerWordCount: number;
   gabrooWordCount: number;
   combinedWordCount: number;
@@ -49,14 +49,14 @@ export function addGabrooLearnerSpeechTurn(
 
 /**
  * Combines measured learner recording and Gabroo device playback. The hourly
- * projection is withheld until at least one minute of measured speech exists.
- * It is an analytics estimate, not a provider invoice or wall-clock session time.
+ * projection is withheld until at least one minute of recorded audio exists.
+ * It is an analytics estimate, not a provider invoice or wall-clock session time. Learner recording duration can include pauses, and reviewed text can differ from the original transcript.
  */
 export function estimateGabrooConversationSpeech(
   learner: GabrooLearnerSpeechUsage,
   playback: GabrooPlaybackUsage,
 ): GabrooConversationSpeechEstimate {
-  // Interrupted and failed segments contribute neither full text nor duration to the rate estimate.
+  // Interrupted and failed segments contribute neither full text nor duration to the recorded-audio rate estimate.
   const observedSpeechMs = learner.recordingDurationMs + playback.completedPlaybackMs;
   const learnerWordCount = learner.reviewedText.wordCount;
   const gabrooWordCount = playback.completedText.wordCount;
