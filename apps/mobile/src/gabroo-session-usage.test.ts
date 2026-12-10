@@ -52,6 +52,7 @@ describe("Gabroo conversation speech estimate", () => {
     expect(playback.elapsedPlaybackMs).toBe(45_000);
     expect(playback.completedPlaybackMs).toBe(0);
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
+      gabrooPlaybackMs: 0,
       observedSpeechMs: 60_000,
       combinedWordCount: 4,
       estimatedWordsPerHour: 240,
