@@ -66,6 +66,37 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     );
    }
 
+   // Superadmins may inspect the editorial queue but cannot impersonate an assigned reviewer.
+   const superadminEmail="superadmin-"+suffix+"@example.test";
+   const superadminAccount=await pool.query<{id:string}>(
+    "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
+    [superadminEmail,passwordHash(password)]
+   );
+   const superadminId=superadminAccount.rows[0]!.id;
+   adminIds.push(superadminId);
+   await pool.query(
+    "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",
+    [superadminId]
+   );
+   const superadminLogin=await app.inject({
+    method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}
+   });
+   expect(superadminLogin.statusCode).toBe(200);
+   const superadminHeaders={authorization:"Bearer "+superadminLogin.json().access_token};
+   const superadminQueue=await app.inject({
+    method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",headers:superadminHeaders
+   });
+   expect(superadminQueue.statusCode).toBe(200);
+   expect(superadminQueue.json().items.some((item:{id:string})=>item.id===scriptId)).toBe(true);
+   const superadminSignoff=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/kerala_malayalam_editor",
+    headers:superadminHeaders,
+    payload:{status:"approved"}
+   });
+   expect(superadminSignoff.statusCode).toBe(403);
+   expect(superadminSignoff.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+
    const signoffResults:boolean[]=[];
    for(let index=0;index<roles.length;index++){
     const login=await app.inject({
