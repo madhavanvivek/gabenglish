@@ -23,6 +23,7 @@ A repository audit of the 11 enrichment files found:
 - **38 authored enrichment entries**
 - **35 unique lesson IDs**
 - **Three repeated IDs**, all confined to batches 01 and 02
+- **Three proposed lesson IDs** in batch 11 are not yet present in the 32-lesson Stage 1 seed
 - **All 11 batches remain draft**, with editorial review marked pending
 
 | Batch | Entries | Editorial status |
@@ -41,7 +42,9 @@ A repository audit of the 11 enrichment files found:
 
 ## Automated verification
 
-The duplicate tracker was corrected to include batch 01 before scanning batches 02–11. CI now confirms the three expected cross-batch warnings, with **zero curriculum validation errors**. The validator also checks task-type identifiers, non-empty constraints, unique evidence tags, unique learner-error patterns, and non-empty spaced-review success criteria consistently across the enrichment batches.
+The duplicate tracker was corrected to include batch 01 before scanning batches 02–11. CI confirms the three expected cross-batch warnings, with **zero curriculum validation errors**. A second audit found that batch 11 contains three IDs that do not exist in the current 32-lesson Stage 1 seed. These are treated as new lesson proposals—not as valid enrichments of existing lessons—and are now explicitly warned about by the validator. They require seed lesson authoring and review-register coverage before integration.
+
+The validator also checks task-type identifiers, non-empty constraints, unique evidence tags, unique learner-error patterns, and non-empty spaced-review success criteria consistently across the enrichment batches.
 
 The CI run is a structural validation only. It does not constitute Malayalam editorial approval, English-language sign-off, learning-design approval, or authorization to import the draft content.
 
@@ -53,6 +56,16 @@ The CI run is a structural validation only. It does not constitute Malayalam edi
 4. The reviewers agree on one canonical enrichment per lesson ID. Preserve both original batch files as an audit trail; record the selected source and any merged changes in the canonical revision.
 5. Update the editorial review register and run `pnpm validate:curriculum`.
 6. Do not import these drafts into the learner curriculum until the required editorial approvals and schema integration are complete.
+
+## Batch 11: new lesson proposals
+
+These entries are not yet backed by lesson records in `content/seed/ml-en-stage1-starter-pack.json`:
+
+- `ml-en.stage1.ask-about-a-course`
+- `ml-en.stage1.ask-about-an-event`
+- `ml-en.stage1.explain-a-simple-process`
+
+They should remain authoring proposals. Before they can become learner-facing lessons, create and review the base lesson records, add appropriate prerequisites and listening-script coverage, and extend the editorial review register. Do not silently add them to the existing seed or treat the enrichment file as the lesson itself.
 
 ## Current decision
 
