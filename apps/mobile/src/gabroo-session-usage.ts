@@ -69,7 +69,7 @@ export function estimateGabrooConversationSpeech(
   return {
     learnerRecordingMs: learner.recordingDurationMs,
     gabrooPlaybackMs: playback.completedPlaybackMs,
-    observedSpeechMs,
+    observedAudioMs,
     learnerWordCount,
     gabrooWordCount,
     combinedWordCount,
