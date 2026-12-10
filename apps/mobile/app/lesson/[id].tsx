@@ -51,7 +51,12 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    }
    setLoading(true);
    const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:false,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
-    if(mountedRef.current&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
+    if(!mountedRef.current)return;
+    if(!status.isLoaded){
+     if(status.error){setPlaybackError("Audio playback stopped unexpectedly. Please try again.");setPlaying(false);setLoading(false);}
+     return;
+    }
+    if(status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
    });
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    // Attach the sound before starting playback so even very short clips cannot
