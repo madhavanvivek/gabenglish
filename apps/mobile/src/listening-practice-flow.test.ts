@@ -20,4 +20,7 @@ describe("listening comprehension gate",()=>{
  it("requires an explicit completed-playback boolean",()=>{
   expect(canAttemptListeningComprehension({playbackCompleted:1 as unknown as boolean,priorAttempts:0})).toBe(false);
  });
+ it.each([null,undefined,{}])("fails closed for a missing progress record: %s",(progress)=>{
+  expect(canAttemptListeningComprehension(progress as never)).toBe(false);
+ });
 });
