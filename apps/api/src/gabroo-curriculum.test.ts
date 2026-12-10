@@ -71,6 +71,13 @@ describe("Gabroo approved curriculum context",()=>{
   const projected=buildGabrooCurriculumContext([row()], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
  });
+ it("truncates focus phrases without splitting Unicode surrogate pairs",()=>{
+  const phrase="a".repeat(239)+"😀"+"tail";
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"examples",items:[{target:phrase}]}]}})], "ml_to_en");
+  const focus=projected[0]?.roleplayFocus[0]??"";
+  expect(Array.from(focus)).toHaveLength(240);
+  expect(focus.endsWith("😀")).toBe(true);
+ });
  it("returns an empty focus when content has no examples or vocabulary",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"text",heading:"Intro",body:"Read the lesson."}]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);
