@@ -75,6 +75,7 @@ export default function GabrooScreen(){
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
+ const [transcriptionElapsedMs,setTranscriptionElapsedMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
  useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
@@ -361,13 +362,14 @@ export default function GabrooScreen(){
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
+   setTranscriptionElapsedMs(0);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
   }
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
-  transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
+  transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);setTranscriptionElapsedMs(0);
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
@@ -378,6 +380,7 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
+    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionElapsedMs(Math.min(GABROO_LOCAL_CAPTURE_MAX_MS,Math.max(0,status.durationMillis??0)));
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopTranscriptionCapture();
@@ -400,6 +403,7 @@ export default function GabrooScreen(){
    const finalStatus=await recording.getStatusAsync();
    await recording.stopAndUnloadAsync();
    setTranscriptionDurationMs(Math.max(0,finalStatus.durationMillis??0));
+   setTranscriptionElapsedMs(Math.min(GABROO_LOCAL_CAPTURE_MAX_MS,Math.max(0,finalStatus.durationMillis??0)));
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
@@ -686,7 +690,7 @@ export default function GabrooScreen(){
        <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
        <Text style={s.consentText}>I consent to send this recording to the speech-recognition provider for transcription, with the transcript shown to me before it is shared with Gabroo.</Text>
       </Pressable>
-      {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
+      {transcriptionRecording?<Text style={s.permissionGranted}>Recording · {formatGabrooRecordingDuration(transcriptionElapsedMs)} / 15s. It stops automatically at 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
       {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
