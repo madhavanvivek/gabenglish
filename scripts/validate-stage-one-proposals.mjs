@@ -23,7 +23,7 @@ if(authoringPack.status!=="draft" || authoringPack.import_policy!=="do_not_impor
 if(authoringPack.lessons.length!==3 || authoringPack.listening_scripts.length!==3) errors.push("Authoring pack must contain exactly three lessons and three paired listening scripts.");
 const authoringIds=new Set(authoringPack.lessons.map(item=>item.id));
 const scriptIds=new Set(authoringPack.listening_scripts.map(item=>item.lesson_id));
-const hasMalayalam=value=>typeof value==="string" && /[\\u0D00-\\u0D7F]/u.test(value);
+const hasMalayalam=value=>typeof value==="string" && /[ഀ-ൿ]/u.test(value);
 const uniqueIds=(items,label)=>{
  const ids=items.map(item=>item.id);
  if(new Set(ids).size!==ids.length) errors.push(label+" contains duplicate IDs.");
