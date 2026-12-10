@@ -8,6 +8,7 @@ const batch=await readJson("content/editorial/stage-one-enrichment-batch-11.json
 const register=await readJson("content/review/stage-one-review-register.json");
 const proposals=await readFile(join(root,"content/editorial/stage-one-new-lesson-proposals-33-35.md"),"utf8");
 const supplementalProposals=await readFile(join(root,"content/editorial/stage-one-batch-11-lesson-proposals.md"),"utf8");
+const recordingBrief=await readFile(join(root,"content/editorial/stage-one-lessons-33-35-recording-preparation.md"),"utf8");
 const scripts=await readJson("content/seed/stage-one-listening-script-pack.json");
 
 const expected=[
@@ -53,6 +54,15 @@ for(const lesson of authoringPack.lessons){
  }
  if(!scriptIds.has(lesson.id)) errors.push(lesson.id+" has no paired listening script.");
 }
+const scriptWordCount=script=>script.turns.reduce((total,turn)=>total+turn.text.trim().split(/\\s+/).filter(Boolean).length,0);
+let totalDraftWords=0;
+for(const lesson of authoringPack.lessons){
+ const script=authoringPack.listening_scripts.find(item=>item.lesson_id===lesson.id);
+ if(!script)continue;
+ const words=scriptWordCount(script);totalDraftWords+=words;
+ if(!recordingBrief.includes("| "+lesson.title+" | "+words+" |")) errors.push("Recording brief word count is stale for "+lesson.id+".");
+}
+if(!recordingBrief.includes("| **Total** | **"+totalDraftWords+"** |")) errors.push("Recording brief total word count is stale.");
 for(const script of authoringPack.listening_scripts){
  if(!authoringIds.has(script.lesson_id)) errors.push(script.id+" references a lesson outside the authoring pack.");
  if(script.audio_status!=="script_only") errors.push(script.id+" must remain script_only.");
