@@ -20,6 +20,7 @@
     "stage1:prepare-recordings": "node scripts/prepare-stage-one-recordings.mjs",
     "test:stage1-recording-gate": "node --test scripts/prepare-stage-one-recordings.test.mjs",
     "validate:stage1-audio-release": "node scripts/validate-stage-one-listening-audio-release.mjs",
-    "test:stage1-audio-release": "node --test scripts/validate-stage-one-listening-audio-release.test.mjs"
+    "test:stage1-audio-release": "node --test scripts/validate-stage-one-listening-audio-release.test.mjs",
+    "validate:stage1-proposals": "node scripts/validate-stage-one-proposals.mjs"
   }
 }
