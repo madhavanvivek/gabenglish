@@ -680,3 +680,29 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - On the existing PR #216 stack, inspect and exercise the end-to-end reviewer lifecycle with provisioned non-production reviewer accounts for each of the three roles: verify each role sees only its own sign-off action, cannot sign as another role, approved decisions survive an importer refresh, and recording readiness remains blocked until all three distinct approvals. Add a focused regression test for any reproducible gap; do not fabricate reviewer identities or approvals.
+
+
+## Automation continuation — 2026-12-10 morning
+
+### Repository / PR / review / CI snapshot
+- Repository: `madhavanvivek/gabenglish`; default branch observed at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The branch listing endpoint returned a large first page; this is not an exhaustive branch inventory.
+- Active listening review PR: [#216](https://github.com/madhavanvivek/gabenglish/pull/216), branch `feature/stage1-listening-script-review`, base `feature/gabroo-approved-lesson-focus-data`. At inspection its head was `d0a0d149305d5efaa8fa1eb4875c3d508a6978da`, open, draft, unmerged and mergeable. No submitted reviews, inline review comments or requested reviewers were returned.
+- Exact-head pull-request workflow `48365434667` for `d0a0d149305d5efaa8fa1eb4875c3d508a6978da` completed successfully. API and mobile jobs passed. API included curriculum validation, admin-console syntax check, importer dry-run, API typecheck/tests, disposable PostgreSQL migration/import/review synchronization, recording-readiness and audio-release tests, and contracts checks. Mobile typecheck, unit tests and Android Expo bundle export passed. This is CI/package evidence, not physical-device acceptance or human editorial approval.
+- PR #215 remains open/draft/unmerged at branch head `c19aa693a662595579c67b2be4c2f5af3b4fd85f`; its PR description records successful exact-head validation at `3cd29bbffcf73211882189fc892875942e85913c`. Re-check its current exact-head CI before relying on that older SHA. PR #216's successful run is the current listening-review baseline.
+
+### Code change: make review-reset semantics directly testable
+- Inspection confirmed the importer preserves sign-offs for unchanged content and clears sign-offs when the source version or script JSON changes. The comparison logic had been embedded in the CLI, leaving its most important review-preservation policy without focused unit tests.
+- Added `apps/api/src/listening-script-import-policy.ts` with a pure, deterministic JSON canonicalizer and `shouldResetListeningScriptReviews` policy.
+- Added `apps/api/src/listening-script-import-policy.test.ts` covering unchanged content, JSON key-order differences, source-version changes, actual script-content changes, and first import with no prior sign-offs.
+- Updated `apps/api/src/import-stage1-listening.ts` to call the tested policy; transactional upsert and reset behaviour are unchanged.
+- Commits on the existing PR #216 branch: `b53b91a1ba50e521acd61a38281f924ac3202dbc` (policy), `b6ced2edad5477de44a317f716dca22b182f0fb6` (tests), `57fa5b5e6af96b4f5dcac6f817c3e5b9670ff73c` (importer integration).
+- These three commits are not yet CI-validated in this checkpoint. The successful run above validates the previous PR head only. Wait for and inspect CI on the final handover-updated head before marking the change verified.
+
+### Release blockers / approvals
+- No reviewer accounts or human sign-offs were provisioned or fabricated in this run. The integration test uses temporary test accounts only in CI and removes its records after the test.
+- Stage 1 lessons/listening scripts remain unpublished pending qualified English educator, fluent Kerala Malayalam editor and learning-design review; listening scripts also require listening-assessment sign-off.
+- Audio remains script-only until approved scripts are recorded and independently QA-reviewed. No provider, voice or paid service was selected or used.
+- Physical Android device/emulator acceptance remains outstanding. No merge, production deployment, production data mutation or curriculum publication occurred.
+
+### Single next implementation step
+- Verify API and mobile CI against the exact final PR #216 head after this handover update. If green, next strengthen the importer integration test to execute an actual refresh after three approved sign-offs and prove unchanged source preserves all three while changed source resets all three; do not create reviewer approvals outside disposable test fixtures.
