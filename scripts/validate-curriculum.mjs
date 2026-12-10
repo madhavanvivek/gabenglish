@@ -419,6 +419,9 @@ for (let batchNumber = 2; batchNumber <= 11; batchNumber++) {
       } else {
         if (batchIds.has(item.lesson_id)) errors.push(label + ": duplicate lesson_id within the same batch");
         batchIds.add(item.lesson_id);
+        if (!byId.has(item.lesson_id)) {
+          warnings.push(filename + ": " + item.lesson_id + " is not in the current Stage 1 seed; treat it as a new lesson proposal and add/review the seed lesson before enrichment integration");
+        }
         const locations = enrichmentIdsByBatch.get(item.lesson_id) ?? [];
         locations.push(filename);
         enrichmentIdsByBatch.set(item.lesson_id, locations);
