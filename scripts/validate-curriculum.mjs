@@ -335,31 +335,39 @@ try {
       enrichmentIds.add(item.lesson_id);
       const independent = item.independent_practice;
       if (!independent || typeof independent !== "object"
+        || typeof independent.task_type !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(independent.task_type)
         || !containsMalayalamScript(independent.prompt_ml)
         || typeof independent.learner_instruction_en !== "string" || !independent.learner_instruction_en.trim()
         || !Array.isArray(independent.constraints) || independent.constraints.length < 2
+        || independent.constraints.some(value => typeof value !== "string" || !value.trim())
         || !Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
+        || independent.expected_evidence.some(value => typeof value !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(value))
+        || new Set(independent.expected_evidence).size !== independent.expected_evidence.length
         || typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
-        errors.push(`${label}: independent_practice requires Malayalam prompt, English instruction, constraints, evidence and feedback policy`);
+        errors.push(`${label}: independent_practice requires task type, Malayalam prompt, English instruction, non-empty constraints, unique evidence tags and feedback policy`);
       }
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
         errors.push(`${label}: common_errors must contain 2–4 lesson-specific entries`);
       } else {
+        const learnerPatterns = new Set();
         for (const [errorIndex, error] of item.common_errors.entries()) {
           const errorLabel = `${label} common_errors[${errorIndex}]`;
           if (typeof error?.learner_pattern !== "string" || !error.learner_pattern.trim()
+            || learnerPatterns.has(error.learner_pattern.trim().toLowerCase())
             || typeof error?.correction_en !== "string" || !error.correction_en.trim()
             || !containsMalayalamScript(error?.explanation_ml)
             || !containsMalayalamScript(error?.retry_prompt_ml)) {
-            errors.push(`${errorLabel}: learner pattern, English correction, Malayalam explanation and Malayalam retry prompt are required`);
+            errors.push(`${errorLabel}: learner pattern must be unique and include an English correction, Malayalam explanation and Malayalam retry prompt`);
           }
+          if (typeof error?.learner_pattern === "string") learnerPatterns.add(error.learner_pattern.trim().toLowerCase());
         }
       }
       const review = item.spaced_review;
       if (!review || !containsMalayalamScript(review.prompt_ml)
         || typeof review.context !== "string" || !review.context.trim()
-        || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2) {
-        errors.push(`${label}: spaced_review requires a Malayalam prompt, fresh context and at least two success criteria`);
+        || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2
+        || review.success_criteria.some(value => typeof value !== "string" || !value.trim())) {
+        errors.push(`${label}: spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria`);
       }
     }
     for (const id of enrichmentIds) {
@@ -417,26 +425,31 @@ for (let batchNumber = 2; batchNumber <= 11; batchNumber++) {
       }
       const independent = item.independent_practice;
       if (!independent || typeof independent !== "object"
+        || typeof independent.task_type !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(independent.task_type)
         || !containsMalayalamScript(independent.prompt_ml)
         || typeof independent.learner_instruction_en !== "string" || !independent.learner_instruction_en.trim()
         || !Array.isArray(independent.constraints) || independent.constraints.length < 2
         || independent.constraints.some(value => typeof value !== "string" || !value.trim())
         || !Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
         || independent.expected_evidence.some(value => typeof value !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(value))
+        || new Set(independent.expected_evidence).size !== independent.expected_evidence.length
         || typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
         errors.push(label + ": independent_practice requires a Malayalam prompt, English instruction, constraints, evidence tags and feedback policy");
       }
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
         errors.push(label + ": common_errors must contain 2–4 lesson-specific entries");
       } else {
+        const learnerPatterns = new Set();
         for (const [errorIndex, error] of item.common_errors.entries()) {
           const errorLabel = label + " common_errors[" + errorIndex + "]";
           if (typeof error?.learner_pattern !== "string" || !error.learner_pattern.trim()
+            || learnerPatterns.has(error.learner_pattern.trim().toLowerCase())
             || typeof error?.correction_en !== "string" || !error.correction_en.trim()
             || !containsMalayalamScript(error?.explanation_ml)
             || !containsMalayalamScript(error?.retry_prompt_ml)) {
-            errors.push(errorLabel + ": learner pattern, English correction, Malayalam explanation and Malayalam retry prompt are required");
+            errors.push(errorLabel + ": learner pattern must be unique and include an English correction, Malayalam explanation and Malayalam retry prompt");
           }
+          if (typeof error?.learner_pattern === "string") learnerPatterns.add(error.learner_pattern.trim().toLowerCase());
         }
       }
       const review = item.spaced_review;
