@@ -734,3 +734,34 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify API and mobile push and pull-request workflows against exact head `dec8af825189b873cde85d7f639aa87f8293d154`; inspect job logs and fix any concrete failure. If green, continue with the first provisioned non-production reviewer-account lifecycle check and Android device acceptance when hardware is available.
+
+
+## Automation continuation — 2026-12-10 evening
+
+### Repository / PR / exact-head CI
+- Active repository: `madhavanvivek/gabenglish`. Continue on the existing Stage 1 stack; do not start a replacement project.
+- PR #216, `feature/stage1-listening-script-review` → `feature/gabroo-approved-lesson-focus-data`, remains open, draft and unmerged. Current implementation head for this checkpoint: `c9f7bdcb5c34ce5752647c9ef574a0a5e0f3c152`.
+- Exact-head push workflow `48474411552` completed successfully. API and mobile jobs both passed.
+- Exact-head pull-request workflow `48474417313` completed successfully. API and mobile jobs both passed.
+- API CI includes typecheck/tests and the disposable PostgreSQL integration suites after applying migrations. Mobile CI includes typecheck, unit tests and Android Expo production bundle export. The bundle export is not physical-device acceptance.
+- PR #216 remains draft/unmerged; no merge or deployment was performed.
+
+### New end-to-end private audio lifecycle regression
+- Added `apps/api/src/stage-one-listening-audio-lifecycle.integration.test.ts` (commit `c9f7bdcb5c34ce5752647c9ef574a0a5e0f3c152`).
+- The PostgreSQL-backed test provisions disposable superadmin and independent audio_qa accounts, inserts a script with all three editorial sign-offs, and creates a recordable audio slot.
+- It exercises the real HTTP routes for upload-intent creation, recording finalisation using storage-inspected metadata, private QA preview, and all-twelve-check independent QA approval.
+- A deterministic in-memory private storage adapter simulates the signed upload and stored object. No external storage provider, credential, network upload or paid service is used.
+- It verifies that the approved-playback grant service rejects the asset before QA, that QA preview/decision responses do not enable learner playback, and that a playback grant can be issued only after the database records independent QA approval.
+- It checks uploader/reviewer identity separation, persisted checksum/provenance, and audit events for upload intent, finalisation, QA preview and approval. Test accounts, sessions, audit rows and audio/script fixtures are cleaned up.
+- Exact-head push and pull-request CI both passed with this integration test included.
+
+### Current implementation boundary and blockers
+- The storage interface and lifecycle are provider-neutral. Production `buildApp` still injects no storage adapter, so recording routes remain safely unavailable (503) until an explicitly selected and configured private provider is implemented.
+- Do not select a storage vendor, create credentials or incur paid service usage without user authorization. Next storage implementation should follow an explicit provider choice and security review.
+- No actual Stage 1 audio was recorded, no human QA approval was made, and no learner playback was enabled by this test.
+- All 33 listening scripts and 66 recording slots remain subject to their existing editorial/recording/QA gates. CI fixtures are not human editorial sign-offs.
+- Physical Android device/emulator acceptance remains outstanding.
+- No merge, production migration/import, production deployment, curriculum publication, provider selection or paid service call occurred.
+
+### Next implementation step
+- Continue the recording/QA administration experience against the now-tested lifecycle: inspect the admin-console UI and API wiring for recording upload, independent QA preview and decision handling; add focused UI/API contract tests without selecting a production storage provider. Once the user selects a private storage provider, implement its server-side adapter and run the same lifecycle suite against it.
