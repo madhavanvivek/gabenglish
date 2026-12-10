@@ -1,0 +1,216 @@
+import {afterAll,beforeAll,describe,expect,it} from "vitest";
+import {Pool} from "pg";
+import {randomUUID,scryptSync} from "node:crypto";
+import {buildApp} from "./app.js";
+import {loadConfig} from "./config.js";
+import {runMigrations} from "./migrate.js";
+import {importStageOneListeningScripts} from "./stage-one-listening-import.js";
+
+const databaseUrl=process.env.DATABASE_URL;
+const integration=databaseUrl?describe:describe.skip;
+const pool=databaseUrl?new Pool({connectionString:databaseUrl}):undefined;
+const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
+const password="ListeningReviewTest!2026";
+
+function passwordHash(value:string){
+ const salt=Buffer.from(randomUUID().replaceAll("-","").slice(0,32),"hex");
+ const derived=scryptSync(value,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
+ return "scrypt$16384$8$1$"+salt.toString("base64url")+"$"+derived.toString("base64url");
+}
+
+integration("Stage 1 listening-script editorial review integration",()=>{
+ beforeAll(async()=>{if(pool)await runMigrations(pool);});
+ afterAll(async()=>{if(pool)await pool.end();});
+
+ it("requires all three authenticated editorial roles and preserves or resets sign-offs on real importer refreshes",async()=>{
+  if(!pool)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const importerClient=await pool.connect();
+  const suffix=randomUUID();
+  const scriptId="integration.stage1.listening."+suffix;
+  const emails=roles.map(role=>role+"-"+suffix+"@example.test");
+  const adminIds:string[]=[];
+  const sourceScript={
+   id:scriptId,
+   lesson_id:"ml-en.stage1.integration",
+   title:"Integration listening script",
+   turns:[{speaker:"Gabroo",text:"Hello."}],
+   checks:[]
+  };
+  const importSource=async(script:typeof sourceScript)=>{
+   await importerClient.query("BEGIN");
+   try{
+    const count=await importStageOneListeningScripts(importerClient,{
+     version:"integration-test",
+     audio_assets:[script]
+    });
+    expect(count).toBe(1);
+    await importerClient.query("COMMIT");
+   }catch(error){
+    await importerClient.query("ROLLBACK");
+    throw error;
+   }
+  };
+  try{
+   await importSource(sourceScript);
+   for(let index=0;index<roles.length;index++){
+    const account=await pool.query<{id:string}>(
+     "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
+     [emails[index],passwordHash(password)]
+    );
+    const adminId=account.rows[0]!.id;
+    adminIds.push(adminId);
+    await pool.query(
+     "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code=$2",
+     [adminId,roles[index]]
+    );
+   }
+
+   // Superadmins may inspect the editorial queue but cannot impersonate an assigned reviewer.
+   const superadminEmail="superadmin-"+suffix+"@example.test";
+   const superadminAccount=await pool.query<{id:string}>(
+    "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
+    [superadminEmail,passwordHash(password)]
+   );
+   const superadminId=superadminAccount.rows[0]!.id;
+   adminIds.push(superadminId);
+   await pool.query(
+    "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",
+    [superadminId]
+   );
+   const superadminLogin=await app.inject({
+    method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}
+   });
+   expect(superadminLogin.statusCode).toBe(200);
+   const superadminHeaders={authorization:"Bearer "+superadminLogin.json().access_token};
+   const superadminQueue=await app.inject({
+    method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",headers:superadminHeaders
+   });
+   expect(superadminQueue.statusCode).toBe(200);
+   expect(superadminQueue.json().items.some((item:{id:string})=>item.id===scriptId)).toBe(true);
+   const superadminSignoff=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/kerala_malayalam_editor",
+    headers:superadminHeaders,
+    payload:{status:"approved"}
+   });
+   expect(superadminSignoff.statusCode).toBe(403);
+   expect(superadminSignoff.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+
+   const signoffResults:boolean[]=[];
+   for(let index=0;index<roles.length;index++){
+    const login=await app.inject({
+     method:"POST",url:"/api/v1/admin/auth/login",
+     payload:{email:emails[index],password}
+    });
+    expect(login.statusCode).toBe(200);
+    expect(login.json().admin.roles).toContain(roles[index]);
+    const headers={authorization:"Bearer "+login.json().access_token};
+
+    const queue=await app.inject({
+     method:"GET",
+     url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+     headers
+    });
+    expect(queue.statusCode).toBe(200);
+    const queuedScript=queue.json().items.find((item:{id:string})=>item.id===scriptId);
+    expect(queuedScript).toBeDefined();
+    expect(queuedScript.approved).toBe(false);
+
+    if(index===0){
+     const crossRole=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/english_language_editor",
+      headers,
+      payload:{status:"approved"}
+     });
+     expect(crossRole.statusCode).toBe(403);
+     expect(crossRole.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+
+     const missingChangeNote=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+      headers,
+      payload:{status:"changes_requested"}
+     });
+     expect(missingChangeNote.statusCode).toBe(400);
+     expect(missingChangeNote.json().error.code).toBe("VALIDATION_ERROR");
+
+     const started=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+      headers,
+      payload:{status:"in_review"}
+     });
+     expect(started.statusCode).toBe(200);
+     expect(started.json().script_approved).toBe(false);
+    }
+
+    const approved=await app.inject({
+     method:"POST",
+     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+     headers,
+     payload:{status:"approved"}
+    });
+    expect(approved.statusCode).toBe(200);
+    signoffResults.push(approved.json().script_approved);
+    expect(approved.json().published).toBe(false);
+
+    if(index===roles.length-1){
+     const duplicate=await app.inject({
+      method:"POST",
+      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+      headers,
+      payload:{status:"in_review"}
+     });
+     expect(duplicate.statusCode).toBe(409);
+     expect(duplicate.json().error.code).toBe("LISTENING_SCRIPT_REVIEW_FINAL");
+    }
+   }
+
+   expect(signoffResults).toEqual([false,false,true]);
+   const persisted=await pool.query<{reviewer_role:string;status:string;reviewer_admin_account_id:string} & Record<string,unknown>>(
+    "SELECT reviewer_role,status,reviewer_admin_account_id FROM stage_one_listening_script_reviews WHERE listening_script_id=$1 ORDER BY reviewer_role",
+    [scriptId]
+   );
+   expect(persisted.rows).toHaveLength(3);
+   expect(persisted.rows.every(row=>row.status==="approved")).toBe(true);
+   expect(persisted.rows.every(row=>adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
+
+   // Run the production importer against the same source after all three roles approved.
+   await importSource(sourceScript);
+   const preserved=await pool.query<{status:string;reviewer_admin_account_id:string}>(
+    "SELECT status,reviewer_admin_account_id FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
+    [scriptId]
+   );
+   expect(preserved.rows).toHaveLength(3);
+   expect(preserved.rows.every(row=>row.status==="approved"&&adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
+
+   // A real content change at the same source version invalidates every sign-off.
+   await importSource({...sourceScript,turns:[{speaker:"Gabroo",text:"Hello again."}]});
+   const reset=await pool.query<{status:string;reviewer_admin_account_id:string|null;reviewed_at:Date|null}>(
+    "SELECT status,reviewer_admin_account_id,reviewed_at FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
+    [scriptId]
+   );
+   expect(reset.rows).toHaveLength(3);
+   expect(reset.rows.every(row=>row.status==="pending"&&row.reviewer_admin_account_id===null&&row.reviewed_at===null)).toBe(true);
+
+   const audit=await pool.query<{count:string}>(
+    "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1 AND action='curriculum.listening_script.reviewed'",
+    [scriptId]
+   );
+   expect(Number(audit.rows[0]?.count??0)).toBe(4);
+  }finally{
+   await pool.query("DELETE FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1",[scriptId]);
+   await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",[scriptId]);
+   await pool.query("DELETE FROM stage_one_listening_scripts WHERE id=$1",[scriptId]);
+   if(adminIds.length){
+    await pool.query("DELETE FROM admin_sessions WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
+    await pool.query("DELETE FROM admin_account_roles WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
+    await pool.query("DELETE FROM admin_accounts WHERE id=ANY($1::uuid[])",[adminIds]);
+   }
+   importerClient.release();
+   await app.close();
+  }
+ });
+});

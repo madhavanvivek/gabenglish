@@ -1,0 +1,910 @@
+{
+  "schema_version": "gabenglish.stage1.authoring-lessons.v1",
+  "content_id": "ml-en-stage1-lessons-33-35-authoring",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "status": "draft",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "kerala_malayalam_editor",
+      "english_language_editor",
+      "learning_designer"
+    ],
+    "note": "All Malayalam wording, English naturalness, answer acceptance and stage fit require independent human review. This pack is not part of learner seed or listening import."
+  },
+  "lessons": [
+    {
+      "id": "ml-en.stage1.ask-about-a-course",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about a course",
+      "summary": "Ask for basic information about a course and how to join.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "question_formation",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "courses",
+        "education",
+        "enquiries",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Express interest in a course.",
+        "Ask when a course starts and how often classes take place.",
+        "Ask how to enrol or register.",
+        "Use a direct question and a polite embedded question."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.work-and-study",
+        "ml-en.stage1.simple-questions",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask a course provider for essential information and understand the reply.",
+        "explanation_en": "Start with a short statement of interest. For a direct question, use the question word followed by do/does or can and the subject: When does the course start? How can I register? In a polite embedded question, keep statement word order after the opening phrase: Could you tell me when it starts? Do not say: Could you tell me when does it start?",
+        "explanation_ml": "ഒരു കോഴ്സിനെക്കുറിച്ച് അന്വേഷിക്കുമ്പോൾ ആദ്യം താൽപര്യം അറിയിക്കാം. നേരിട്ടുള്ള ചോദ്യത്തിൽ When does the course start? എന്നതുപോലെ does subject-ന് മുമ്പിൽ വരും; does വന്നാൽ start എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. How can I register? എന്നതിലും can ആണ് subject-ന് മുമ്പിൽ വരുന്നത്. വിനയത്തോടെ ചോദിക്കുമ്പോൾ Could you tell me when it starts? എന്ന് പറയാം. ഇവിടെ when-ന് ശേഷം നേരിട്ടുള്ള ചോദ്യത്തിന്റെ ക്രമമല്ല, സാധാരണ വാക്യത്തിന്റെ ക്രമമാണ്.",
+        "examples": [
+          {
+            "en": "I'm interested in the course.",
+            "ml": "എനിക്ക് ഈ കോഴ്സിൽ താൽപര്യമുണ്ട്."
+          },
+          {
+            "en": "When does the course start?",
+            "ml": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?"
+          },
+          {
+            "en": "How many days a week are the classes?",
+            "ml": "ആഴ്ചയിൽ എത്ര ദിവസമാണ് ക്ലാസുകൾ?"
+          },
+          {
+            "en": "Could you tell me when it starts?",
+            "ml": "അത് എപ്പോഴാണ് തുടങ്ങുന്നതെന്ന് പറഞ്ഞുതരാമോ?"
+          },
+          {
+            "en": "How can I register?",
+            "ml": "എനിക്ക് എങ്ങനെ രജിസ്റ്റർ ചെയ്യാം?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഈ ഇംഗ്ലീഷ് കോഴ്സിൽ താൽപര്യമുണ്ട്.",
+            "answers": [
+              "I'm interested in this English course."
+            ],
+            "accepted_answers": [
+              "I'm interested in this English course.",
+              "I am interested in this English course."
+            ],
+            "hint": "I'm interested in ... എന്ന് തുടങ്ങുക.",
+            "feedback": "I'm interested in this English course.",
+            "stage_one_domain": "functional_communication"
+          },
+          {
+            "prompt": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+            "answers": [
+              "When does the course start?"
+            ],
+            "accepted_answers": [
+              "When does the course start?",
+              "When will the course start?"
+            ],
+            "hint": "Simple present ചോദ്യത്തിൽ does ഉപയോഗിക്കുക.",
+            "feedback": "When does the course start?",
+            "stage_one_domain": "question_formation"
+          },
+          {
+            "prompt": "എനിക്ക് എങ്ങനെ രജിസ്റ്റർ ചെയ്യാമെന്ന് പറഞ്ഞുതരാമോ?",
+            "answers": [
+              "Could you tell me how I can register?"
+            ],
+            "accepted_answers": [
+              "Could you tell me how I can register?",
+              "Could you tell me how to register?",
+              "Could you tell me how I can enrol?",
+              "Could you tell me how I can enroll?"
+            ],
+            "hint": "Could you tell me ... എന്നതിന് ശേഷം സാധാരണ വാക്യക്രമം ഉപയോഗിക്കുക.",
+            "feedback": "Could you tell me how I can register?",
+            "stage_one_domain": "polite_questions"
+          }
+        ],
+        "speaking_prompt": "You are enquiring at a training centre about an English course. Tell Gabroo you are interested, ask when it starts, how often classes meet and how to register.",
+        "speaking_sentence_frame": "I'm interested in ___. When does the course start? How many days a week are the classes? Could you tell me how I can register?",
+        "speaking_completion_evidence": [
+          "expresses_interest_in_a_course",
+          "asks_course_start_time",
+          "asks_weekly_schedule",
+          "asks_how_to_register"
+        ],
+        "quick_check": {
+          "prompt": "Choose the natural polite question.",
+          "reference_answer": "Could you tell me when the course starts?",
+          "accepted_answers": [
+            "Could you tell me when the course starts?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഈ കോഴ്സിൽ താൽപര്യമുണ്ട്.",
+            "target_en": "I'm interested in this course.",
+            "accepted_alternatives": [
+              "I am interested in this course."
+            ],
+            "note_ml": "Interested in എന്ന പ്രയോഗം ഓർക്കുക."
+          },
+          {
+            "prompt_ml": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+            "target_en": "When does the course start?",
+            "accepted_alternatives": [
+              "When will the course start?"
+            ],
+            "note_ml": "Does വന്നാൽ start എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "അത് എപ്പോഴാണ് തുടങ്ങുന്നതെന്ന് പറഞ്ഞുതരാമോ?",
+            "target_en": "Could you tell me when it starts?",
+            "accepted_alternatives": [
+              "Can you tell me when it starts?"
+            ],
+            "note_ml": "Polite embedded question-ൽ when-ന് ശേഷം it starts എന്ന സാധാരണ വാക്യക്രമമാണ്."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "course",
+            "ml": "കോഴ്സ്",
+            "example": "I'm interested in the course.",
+            "example_ml": "എനിക്ക് ഈ കോഴ്സിൽ താൽപര്യമുണ്ട്."
+          },
+          {
+            "en": "schedule",
+            "ml": "സമയക്രമം",
+            "example": "What is the class schedule?",
+            "example_ml": "ക്ലാസിന്റെ സമയക്രമം എന്താണ്?"
+          },
+          {
+            "en": "register",
+            "ml": "രജിസ്റ്റർ ചെയ്യുക",
+            "example": "How can I register?",
+            "example_ml": "എനിക്ക് എങ്ങനെ രജിസ്റ്റർ ചെയ്യാം?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "I'm interested in this course.",
+        "I am interested in this course.",
+        "When will the course start?",
+        "Could you tell me how to register?",
+        "Could you tell me how I can enrol?"
+      ],
+      "editorial": {
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Drafted from Batch 11 proposal and enrichment. Verify all Malayalam prompts and English alternatives."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-an-event",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about an event",
+      "summary": "Ask where an event is, when it starts and what is needed to attend.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "listening",
+        "question_formation",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "events",
+        "venues",
+        "time",
+        "admission"
+      ],
+      "learning_objectives": [
+        "Ask where an event is taking place.",
+        "Ask what time it starts.",
+        "Check whether a ticket, entry fee or registration is required."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.simple-questions",
+        "ml-en.stage1.asking-directions",
+        "ml-en.stage1.plans-and-invitations"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Ask an organiser for practical information about an event.",
+        "explanation_en": "Use Where is the event taking place? or Where will it be held? to ask about the venue. Use What time does it start? to ask about the start time. A ticket, an entry fee and registration are different: a ticket is proof of admission, an entry fee is money paid to enter, and registration means giving your details in advance. A free event may still require registration.",
+        "explanation_ml": "ഒരു പരിപാടിയെക്കുറിച്ച് ചോദിക്കുമ്പോൾ വേദി അറിയാൻ Where is the event taking place? അല്ലെങ്കിൽ Where will it be held? എന്ന് ചോദിക്കാം. ആരംഭസമയം അറിയാൻ What time does it start? ഉപയോഗിക്കുക. Ticket പ്രവേശനത്തിനുള്ള ടിക്കറ്റാണ്; entry fee പ്രവേശിക്കാൻ നൽകേണ്ട തുകയാണ്; registration മുൻകൂട്ടി വിവരങ്ങൾ നൽകി പേര് ചേർക്കുന്നതാണ്. സൗജന്യ പരിപാടിക്കുപോലും രജിസ്ട്രേഷൻ ആവശ്യമായേക്കാം.",
+        "examples": [
+          {
+            "en": "Where is the event taking place?",
+            "ml": "പരിപാടി എവിടെയാണ് നടക്കുന്നത്?"
+          },
+          {
+            "en": "Where will it be held?",
+            "ml": "അത് എവിടെയാണ് നടത്തുന്നത്?"
+          },
+          {
+            "en": "What time does it start?",
+            "ml": "അത് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?"
+          },
+          {
+            "en": "Do I need a ticket?",
+            "ml": "എനിക്ക് ടിക്കറ്റ് വേണമോ?"
+          },
+          {
+            "en": "Is there an entry fee?",
+            "ml": "പ്രവേശന ഫീസ് ഉണ്ടോ?"
+          },
+          {
+            "en": "Do I need to register?",
+            "ml": "എനിക്ക് രജിസ്റ്റർ ചെയ്യണോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "പരിപാടി എവിടെയാണ് നടക്കുന്നത്?",
+            "answers": [
+              "Where is the event taking place?"
+            ],
+            "accepted_answers": [
+              "Where is the event taking place?",
+              "Where will the event be held?",
+              "Where is the event happening?"
+            ],
+            "hint": "Where is ... taking place? എന്ന് തുടങ്ങാം.",
+            "feedback": "Where is the event taking place?",
+            "stage_one_domain": "question_formation"
+          },
+          {
+            "prompt": "പരിപാടി എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?",
+            "answers": [
+              "What time does the event start?"
+            ],
+            "accepted_answers": [
+              "What time does the event start?",
+              "When does the event start?"
+            ],
+            "hint": "What time does ... start? ഉപയോഗിക്കുക.",
+            "feedback": "What time does the event start?",
+            "stage_one_domain": "question_formation"
+          },
+          {
+            "prompt": "പ്രവേശനത്തിന് ടിക്കറ്റ് വേണമോ?",
+            "answers": [
+              "Do I need a ticket for entry?"
+            ],
+            "accepted_answers": [
+              "Do I need a ticket for entry?",
+              "Do I need a ticket?",
+              "Is a ticket required for entry?"
+            ],
+            "hint": "Do I need ...? എന്ന് ചോദിക്കാം.",
+            "feedback": "Do I need a ticket for entry?",
+            "stage_one_domain": "functional_communication"
+          }
+        ],
+        "speaking_prompt": "You want to attend a local cultural programme. Ask Gabroo where it will be held, what time it starts and whether you need a ticket or registration.",
+        "speaking_sentence_frame": "Where is the event taking place? What time does it start? Do I need a ticket? Do I need to register?",
+        "speaking_completion_evidence": [
+          "asks_event_venue",
+          "asks_event_start_time",
+          "checks_ticket_or_entry_fee",
+          "checks_registration_requirement"
+        ],
+        "quick_check": {
+          "prompt": "An event is free, but visitors must give their names before attending. What is required?",
+          "reference_answer": "Registration is required, but there is no entry fee.",
+          "accepted_answers": [
+            "Registration is required, but there is no entry fee.",
+            "You need to register, but entry is free."
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "പരിപാടി എവിടെയാണ് നടക്കുന്നത്?",
+            "target_en": "Where is the event taking place?",
+            "accepted_alternatives": [
+              "Where will the event be held?",
+              "Where is it happening?"
+            ],
+            "note_ml": "സ്ഥലം ചോദിക്കാൻ ഈ രണ്ടു രൂപങ്ങളും ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "പരിപാടി എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?",
+            "target_en": "What time does the event start?",
+            "accepted_alternatives": [
+              "When does the event start?"
+            ],
+            "note_ml": "സമയം ചോദിക്കാൻ What time അല്ലെങ്കിൽ When ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് രജിസ്റ്റർ ചെയ്യണോ?",
+            "target_en": "Do I need to register?",
+            "accepted_alternatives": [
+              "Is registration required?"
+            ],
+            "note_ml": "Ticket, entry fee, registration എന്നിവയുടെ അർത്ഥം വേർതിരിച്ചറിയുക."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "venue",
+            "ml": "വേദി",
+            "example": "What is the venue?",
+            "example_ml": "വേദി ഏതാണ്?"
+          },
+          {
+            "en": "entry fee",
+            "ml": "പ്രവേശന ഫീസ്",
+            "example": "Is there an entry fee?",
+            "example_ml": "പ്രവേശന ഫീസ് ഉണ്ടോ?"
+          },
+          {
+            "en": "register",
+            "ml": "രജിസ്റ്റർ ചെയ്യുക",
+            "example": "Do I need to register?",
+            "example_ml": "എനിക്ക് രജിസ്റ്റർ ചെയ്യണോ?"
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "Where will the event be held?",
+        "Where is it happening?",
+        "When does the event start?",
+        "Is registration required?"
+      ],
+      "editorial": {
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Drafted from Batch 11 proposal and enrichment. Verify Malayalam wording and distinction among ticket, fee and registration."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.explain-a-simple-process",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Explain a simple process",
+      "summary": "Explain a familiar task in a clear sequence of steps.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sequencing",
+        "imperatives",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "processes",
+        "instructions",
+        "sequence-words",
+        "everyday-technology"
+      ],
+      "learning_objectives": [
+        "Explain three steps in a logical order.",
+        "Use First, Then or Next, and Finally.",
+        "Give simple instructions with the base verb.",
+        "Add a short reason or caution when appropriate."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.daily-routine",
+        "ml-en.stage1.work-and-study",
+        "ml-en.stage1.opinions-and-reasons"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Explain a familiar, safe task so another person can follow the steps.",
+        "explanation_en": "Use sequence words to guide the listener: First for the opening step, Then or Next for the middle step, and Finally for the last step. Instructions often use the base verb: Open the app. Enter your details. Press the button. You can also say You need to press the button. Add because when you give a reason, and use Be careful when you give a caution.",
+        "explanation_ml": "ഒരു പ്രവൃത്തി ഘട്ടംഘട്ടമായി വിശദീകരിക്കുമ്പോൾ ക്രമം കാണിക്കുന്ന വാക്കുകൾ ഉപയോഗിക്കുക: ആദ്യ ഘട്ടത്തിന് First, അടുത്ത ഘട്ടത്തിന് Then അല്ലെങ്കിൽ Next, അവസാന ഘട്ടത്തിന് Finally. നിർദ്ദേശം നൽകുമ്പോൾ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം: Open the app. Enter your details. Press the button. You need to press the button എന്നും സ്വാഭാവികമായി പറയാം. കാരണം പറയാൻ because ഉപയോഗിക്കാം; മുന്നറിയിപ്പ് നൽകാൻ Be careful എന്ന് തുടങ്ങാം.",
+        "examples": [
+          {
+            "en": "First, open the app.",
+            "ml": "ആദ്യം, ആപ്പ് തുറക്കുക."
+          },
+          {
+            "en": "Next, enter your details.",
+            "ml": "അടുത്തതായി, നിങ്ങളുടെ വിവരങ്ങൾ നൽകുക."
+          },
+          {
+            "en": "Then, press the button.",
+            "ml": "പിന്നീട്, ബട്ടൺ അമർത്തുക."
+          },
+          {
+            "en": "Finally, save the file.",
+            "ml": "അവസാനമായി, ഫയൽ സേവ് ചെയ്യുക."
+          },
+          {
+            "en": "Be careful because the file may be deleted.",
+            "ml": "ശ്രദ്ധിക്കുക, കാരണം ഫയൽ ഇല്ലാതാകാം."
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ആദ്യം, ആപ്പ് തുറക്കുക.",
+            "answers": [
+              "First, open the app."
+            ],
+            "accepted_answers": [
+              "First, open the app.",
+              "First, you open the app."
+            ],
+            "hint": "First എന്നതിന് ശേഷം open എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക.",
+            "feedback": "First, open the app.",
+            "stage_one_domain": "sequencing"
+          },
+          {
+            "prompt": "അടുത്തതായി, നിങ്ങളുടെ വിവരങ്ങൾ നൽകുക.",
+            "answers": [
+              "Next, enter your details."
+            ],
+            "accepted_answers": [
+              "Next, enter your details.",
+              "Then, enter your details."
+            ],
+            "hint": "Next അല്ലെങ്കിൽ Then ഉപയോഗിച്ച് ഘട്ടം തുടങ്ങാം.",
+            "feedback": "Next, enter your details.",
+            "stage_one_domain": "sequencing"
+          },
+          {
+            "prompt": "അവസാനമായി, ഫയൽ സേവ് ചെയ്യുക.",
+            "answers": [
+              "Finally, save the file."
+            ],
+            "accepted_answers": [
+              "Finally, save the file.",
+              "Finally, you save the file."
+            ],
+            "hint": "Finally ഉപയോഗിച്ച് അവസാന ഘട്ടം പറയുക.",
+            "feedback": "Finally, save the file.",
+            "stage_one_domain": "imperatives"
+          }
+        ],
+        "speaking_prompt": "Explain to Gabroo how to save a file in a familiar app. Give three steps in order and include one useful caution.",
+        "speaking_sentence_frame": "First, ___. Next, ___. Finally, ___. Be careful because ___.",
+        "speaking_completion_evidence": [
+          "orders_three_steps_logically",
+          "uses_sequence_words",
+          "uses_clear_instruction_forms",
+          "adds_relevant_caution_or_reason"
+        ],
+        "quick_check": {
+          "prompt": "Complete the instruction: Finally, ___ the file.",
+          "reference_answer": "Finally, save the file.",
+          "accepted_answers": [
+            "Finally, save the file."
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ആദ്യം, ആപ്പ് തുറക്കുക.",
+            "target_en": "First, open the app.",
+            "accepted_alternatives": [
+              "First, you open the app."
+            ],
+            "note_ml": "നിർദ്ദേശത്തിൽ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "അടുത്തതായി, വിവരങ്ങൾ നൽകുക.",
+            "target_en": "Next, enter the details.",
+            "accepted_alternatives": [
+              "Then, enter the details."
+            ],
+            "note_ml": "Next, Then എന്നീ വാക്കുകൾ ഘട്ടങ്ങളുടെ ക്രമം കാണിക്കുന്നു."
+          },
+          {
+            "prompt_ml": "അവസാനമായി, ഫയൽ സേവ് ചെയ്യുക.",
+            "target_en": "Finally, save the file.",
+            "accepted_alternatives": [
+              "Finally, you save the file."
+            ],
+            "note_ml": "അവസാന ഘട്ടത്തിന് Finally ഉപയോഗിക്കുക."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "first",
+            "ml": "ആദ്യം",
+            "example": "First, open the app.",
+            "example_ml": "ആദ്യം, ആപ്പ് തുറക്കുക."
+          },
+          {
+            "en": "next",
+            "ml": "അടുത്തതായി",
+            "example": "Next, enter your details.",
+            "example_ml": "അടുത്തതായി, വിവരങ്ങൾ നൽകുക."
+          },
+          {
+            "en": "finally",
+            "ml": "അവസാനമായി",
+            "example": "Finally, save the file.",
+            "example_ml": "അവസാനമായി, ഫയൽ സേവ് ചെയ്യുക."
+          }
+        ]
+      },
+      "accepted_alternatives": [
+        "First, you open the app.",
+        "Then, enter your details.",
+        "Finally, you save the file.",
+        "You need to press the button."
+      ],
+      "editorial": {
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Drafted from Batch 11 proposal and enrichment. Verify Malayalam imperatives, safety and acceptable variants."
+      },
+      "status": "draft"
+    }
+  ],
+  "listening_scripts": [
+    {
+      "id": "ml-en.stage1.listen.ask-about-a-course",
+      "lesson_id": "ml-en.stage1.ask-about-a-course",
+      "title": "Enquiring about an English course",
+      "purpose": "Identify a course start date, weekly schedule and registration method.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers: learner and course coordinator. Use clear, friendly Indian English at a beginner-friendly pace. Keep the coordinator helpful and matter-of-fact; do not exaggerate any regional accent. Preserve the contrast between the direct question and the polite embedded question.",
+      "turns": [
+        {
+          "speaker": "Learner",
+          "text": "Hello. I'm interested in your English course."
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "Of course. What would you like to know?"
+        },
+        {
+          "speaker": "Learner",
+          "text": "When does the course start?"
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "It starts next Monday. Classes are three days a week."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Could you tell me how I can register?"
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "You can register at the front desk or on our website."
+        }
+      ],
+      "checks": [
+        {
+          "id": "start",
+          "prompt_ml": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Next Monday"
+            },
+            {
+              "id": "b",
+              "label": "Tomorrow"
+            },
+            {
+              "id": "c",
+              "label": "Next Friday"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_course_start_day"
+        },
+        {
+          "id": "schedule",
+          "prompt_ml": "ആഴ്ചയിൽ എത്ര ദിവസമാണ് ക്ലാസ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Two days"
+            },
+            {
+              "id": "b",
+              "label": "Three days"
+            },
+            {
+              "id": "c",
+              "label": "Five days"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_weekly_class_frequency"
+        },
+        {
+          "id": "registration",
+          "prompt_ml": "എവിടെയാണ് രജിസ്റ്റർ ചെയ്യാൻ കഴിയുക?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Only by phone"
+            },
+            {
+              "id": "b",
+              "label": "At the front desk or on the website"
+            },
+            {
+              "id": "c",
+              "label": "At the library"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_registration_methods"
+        }
+      ],
+      "production_notes": [
+        "Record slow-clear and natural-paced versions with identical wording.",
+        "Keep next Monday and three days a week distinct; do not add a calendar date that is not in the script.",
+        "Pronounce register clearly; keep enrol/register as written and do not substitute new wording between versions.",
+        "Leave a short natural pause before the embedded polite question and before the registration answer."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.ask-about-an-event",
+      "lesson_id": "ml-en.stage1.ask-about-an-event",
+      "title": "Asking about a cultural programme",
+      "purpose": "Identify an event venue, start time and registration requirement.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers: caller and event organiser. Use clear, friendly Indian English. Make venue, start time, entry fee and registration details easy to distinguish without sounding like an announcement.",
+      "turns": [
+        {
+          "speaker": "Caller",
+          "text": "Hello. I'm calling about the cultural programme."
+        },
+        {
+          "speaker": "Organiser",
+          "text": "Yes. What would you like to know?"
+        },
+        {
+          "speaker": "Caller",
+          "text": "Where will it be held?"
+        },
+        {
+          "speaker": "Organiser",
+          "text": "It will be held at the town hall, near the public library."
+        },
+        {
+          "speaker": "Caller",
+          "text": "What time does it start? Do I need a ticket?"
+        },
+        {
+          "speaker": "Organiser",
+          "text": "It starts at six in the evening. There is no entry fee, but please register at the desk."
+        }
+      ],
+      "checks": [
+        {
+          "id": "venue",
+          "prompt_ml": "പരിപാടി എവിടെയാണ് നടക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At the town hall"
+            },
+            {
+              "id": "b",
+              "label": "At the organiser's office"
+            },
+            {
+              "id": "c",
+              "label": "At the public library"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_event_venue"
+        },
+        {
+          "id": "time",
+          "prompt_ml": "പരിപാടി എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Five in the evening"
+            },
+            {
+              "id": "b",
+              "label": "Six in the evening"
+            },
+            {
+              "id": "c",
+              "label": "Seven in the evening"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_event_start_time"
+        },
+        {
+          "id": "entry",
+          "prompt_ml": "പ്രവേശന ഫീസ് ഉണ്ടോ? രജിസ്റ്റർ ചെയ്യണോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "There is an entry fee and no registration"
+            },
+            {
+              "id": "b",
+              "label": "There is no entry fee, but registration is required"
+            },
+            {
+              "id": "c",
+              "label": "A ticket must be bought online"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "distinguishes_fee_from_registration"
+        }
+      ],
+      "production_notes": [
+        "Record slow-clear and natural-paced versions with identical wording.",
+        "Keep town hall distinct from public library; the library is only a nearby landmark.",
+        "Emphasise the contrast in meaning, not volume: there is no entry fee, but registration is required.",
+        "Read six in the evening naturally and consistently in both versions."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.explain-a-simple-process",
+      "lesson_id": "ml-en.stage1.explain-a-simple-process",
+      "title": "Explaining how to save a file",
+      "purpose": "Follow the order of three simple instructions and identify the final action.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers: guide and listener. Use a calm instructional tone with clear step boundaries. Keep First, Next and Finally distinct. Do not add technical jargon or background app sounds.",
+      "turns": [
+        {
+          "speaker": "Guide",
+          "text": "First, open the app and find your document."
+        },
+        {
+          "speaker": "Listener",
+          "text": "Okay. What should I do next?"
+        },
+        {
+          "speaker": "Guide",
+          "text": "Next, tap the menu and choose Save."
+        },
+        {
+          "speaker": "Listener",
+          "text": "And what do I do after that?"
+        },
+        {
+          "speaker": "Guide",
+          "text": "Finally, check that the file is saved. Be careful not to close the app before it finishes."
+        }
+      ],
+      "checks": [
+        {
+          "id": "first",
+          "prompt_ml": "ആദ്യം എന്താണ് ചെയ്യേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Open the app and find the document"
+            },
+            {
+              "id": "b",
+              "label": "Close the app"
+            },
+            {
+              "id": "c",
+              "label": "Delete the document"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_first_process_step"
+        },
+        {
+          "id": "next",
+          "prompt_ml": "അടുത്തതായി എന്താണ് തിരഞ്ഞെടുക്കേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Share"
+            },
+            {
+              "id": "b",
+              "label": "Save"
+            },
+            {
+              "id": "c",
+              "label": "Print"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_middle_process_step"
+        },
+        {
+          "id": "final",
+          "prompt_ml": "അവസാനം എന്താണ് പരിശോധിക്കേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "That the file is saved"
+            },
+            {
+              "id": "b",
+              "label": "That the app is deleted"
+            },
+            {
+              "id": "c",
+              "label": "That the phone is switched off"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_final_process_step"
+        }
+      ],
+      "production_notes": [
+        "Record slow-clear and natural-paced versions with identical wording.",
+        "Pause briefly after First, Next and Finally so the learner can follow the sequence.",
+        "Keep tap the menu and choose Save as two clear actions.",
+        "Deliver the caution as part of the same explanation; do not add a new safety instruction."
+      ]
+    }
+  ],
+  "release_note": "Three complete draft learner-schema lesson records and three paired listening scripts. Authoring-only; pending independent educator review and schema integration. Not imported into learner seed, listening pack, review register or recording manifest."
+}

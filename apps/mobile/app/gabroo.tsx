@@ -9,6 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
+import {resolveGabrooSpeechAvailability} from "../src/gabroo-speech-availability";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -18,6 +19,7 @@ import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {getGabrooInitialMode} from "../src/gabroo-initial-mode";
+import {appendUniqueMessagesById} from "../src/gabroo-message-merge";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -74,8 +76,9 @@ export default function GabrooScreen(){
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
+ const [transcriptionElapsedMs,setTranscriptionElapsedMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
+ useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setTranscriptionElapsedMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
@@ -271,7 +274,7 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId,messageRequest.voiceReceiptId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>appendUniqueMessagesById(current,result.messages));updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){try{await clearPendingGabrooMessage(storageKey,messageRequest.requestId);pendingMessageRequestRef.current=null;}catch{setDraft(text);setError("Gabroo replied, but the secure recovery copy could not be cleared. Your message has been restored in the composer. Keep it unchanged and retry only if needed; the same request ID prevents a duplicate turn.");}}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -313,12 +316,21 @@ export default function GabrooScreen(){
    if(run!==speechRunRef.current)return;
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
-   if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
-    setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
-    return;
+   const availability=resolveGabrooSpeechAvailability(segments,{
+    malayalam:!!malayalamVoice,
+    english:true
+   });
+   if(availability.unavailableLanguages.length>0){
+    const missing=availability.unavailableLanguages;
+    setSpeechNotice(missing.includes("ml")&&missing.includes("en")
+     ?"This device has no supported Malayalam or English voice installed. Add the voices in device settings to listen to Gabroo."
+     :missing.includes("ml")
+      ?"The Malayalam voice is not installed. Gabroo will play the English parts of this reply; install a Malayalam voice to hear every part."
+      :"The English voice is not installed. Gabroo will play the Malayalam parts of this reply; install an English voice to hear every part.");
    }
+   if(availability.playableSegments.length===0)return;
    setSpeakingMessageId(message.id);
-   await playGabrooSpeechSegments(segments,{
+   await playGabrooSpeechSegments(availability.playableSegments,{
     speak:async(segment,rate)=>{
      const voice=segment.language==="ml"?malayalamVoice:englishVoice;
      const result=await speakSegment(segment.text,{
@@ -351,13 +363,14 @@ export default function GabrooScreen(){
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
+   setTranscriptionElapsedMs(0);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
   }
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   if(!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
-  transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
+  transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);setTranscriptionElapsedMs(0);
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
@@ -368,6 +381,7 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
+    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setTranscriptionElapsedMs(Math.min(GABROO_LOCAL_CAPTURE_MAX_MS,Math.max(0,status.durationMillis??0)));
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopTranscriptionCapture();
@@ -390,6 +404,7 @@ export default function GabrooScreen(){
    const finalStatus=await recording.getStatusAsync();
    await recording.stopAndUnloadAsync();
    setTranscriptionDurationMs(Math.max(0,finalStatus.durationMillis??0));
+   setTranscriptionElapsedMs(Math.min(GABROO_LOCAL_CAPTURE_MAX_MS,Math.max(0,finalStatus.durationMillis??0)));
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
@@ -463,14 +478,15 @@ export default function GabrooScreen(){
   try{
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
-   setMessages(current=>[...current,...result.messages]);
+   setMessages(current=>appendUniqueMessagesById(current,result.messages));
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
     try{
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
      pendingMessageRequestRef.current=null;
     }catch{
-     setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
+     setDraft(confirmed.text);
+     setError("Gabroo replied, but the secure recovery copy could not be cleared. Your reviewed message has been restored in the composer. Keep it unchanged and retry to safely recover the same turn.");
     }
    }
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
@@ -592,12 +608,13 @@ export default function GabrooScreen(){
     void Speech.stop();
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
-    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
+    const transcriptionCaptureActive=transcriptionRecordingRef.current!==null||transcriptionUriRef.current!==null||transcriptionOperationRef.current;
+    if((transcriptionUploadControllerRef.current!==null)||transcriptionCaptureActive)setSpeechNotice("Voice input was interrupted because the app moved to the background. Any temporary recording or unfinished transcript has been discarded; please record again when you return.");
     transcriptionUploadControllerRef.current?.abort();
-    if(!transcriptionUploadActive)setTranscriptionBusy(false);
+    if((transcriptionUploadControllerRef.current===null))setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
+    if((transcriptionUploadControllerRef.current===null)&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
+    else if((transcriptionUploadControllerRef.current===null)&&transcriptionUriRef.current){
      const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
      void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
      setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
@@ -676,17 +693,19 @@ export default function GabrooScreen(){
        <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
        <Text style={s.consentText}>I consent to send this recording to the speech-recognition provider for transcription, with the transcript shown to me before it is shared with Gabroo.</Text>
       </Pressable>
-      {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
+      {transcriptionRecording?<Text style={s.permissionGranted}>Recording · {formatGabrooRecordingDuration(transcriptionElapsedMs)} / 15s. It stops automatically at 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
       {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>Review your words</Text>
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
-       <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
+       {!transcript.text.trim()?<Text accessibilityRole="alert" style={s.permissionDenied}>No words were detected in this recording. You can try recording again, or type the words you intended to say below.</Text>:null}
+       <TextInput accessibilityLabel="Recognised transcript. Edit before sending to Gabroo." accessibilityHint="Only the text you confirm will be sent to Gabroo." value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
        <Text style={s.captureConsentCopy}>Session estimate: {formatGabrooRecordingDuration(transcriptionDurationMs)} audio · {measureGabrooSpeechText(reviewedTranscript).wordCount} reviewed words · {measureGabrooSpeechText(reviewedTranscript).utf8ByteCount} UTF-8 bytes. Word counts are approximate and are not provider billing units.</Text>
-       <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
-       <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
+       <Pressable accessibilityRole="button" accessibilityLabel="Confirm reviewed words and send to Gabroo" disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
+       <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setSpeechNotice("Transcript discarded. You can record again when ready.");}} style={s.permissionReset}><Text style={s.permissionResetText}>Record again</Text></Pressable>
+       <Pressable accessibilityRole="button" disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);setSpeechNotice("Transcript discarded and voice transcription consent cleared.");}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript and clear consent</Text></Pressable>
       </View>:null}
      </View>:null}
      {voicePermissionStatus==="granted"?<View style={s.captureConsentPanel}>

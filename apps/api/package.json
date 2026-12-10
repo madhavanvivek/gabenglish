@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "db:migrate": "tsx src/migrate.ts",
-    "curriculum:import:stage1": "tsx src/import-stage1-seed.ts"
+    "curriculum:import:stage1": "tsx src/import-stage1-seed.ts",
+    "curriculum:import:stage1-listening": "tsx src/import-stage1-listening.ts",
+    "curriculum:sync:stage1-listening-reviews": "tsx src/sync-stage1-listening-reviews.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.1",

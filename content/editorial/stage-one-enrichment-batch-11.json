@@ -1,0 +1,171 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-11",
+  "version": "0.1.1",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for Stage 1 lessons 33–35. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Revised after a curriculum overlap audit. Review course-enquiry language, event information questions and simple sequencing expressions for naturalness, beginner level and Kerala Malayalam clarity. These topics are distinct from the existing appointment, directions and daily-routine lessons. Keep outside learner-facing projections until independently reviewed and schema-integrated."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.ask-about-a-course",
+      "independent_practice": {
+        "task_type": "course_enquiry_and_enrolment",
+        "prompt_ml": "ഒരു ഇംഗ്ലീഷ് ക്ലാസിനെക്കുറിച്ച് അന്വേഷിക്കുക. ക്ലാസ് എപ്പോൾ തുടങ്ങും, ആഴ്ചയിൽ എത്ര ദിവസം ഉണ്ടാകും, എങ്ങനെ ചേരാം എന്നിവ ചോദിക്കുക.",
+        "learner_instruction_en": "Ask about an English course, including its start date, weekly schedule and how to join.",
+        "constraints": [
+          "Use I'm interested in ... or I'd like to know about ... to introduce the enquiry.",
+          "Use When does the course start? for a direct question.",
+          "Use How can I enrol/register? to ask about joining."
+        ],
+        "expected_evidence": [
+          "expresses_interest_in_a_course",
+          "asks_when_the_course_starts",
+          "asks_how_to_enrol"
+        ],
+        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Distinguish 'When does it start?' from embedded 'Could you tell me when it starts?'; do not insist on one regional spelling of enrol/enroll."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am interested to join the course.",
+          "correction_en": "I'm interested in joining the course. / I'd like to join the course.",
+          "explanation_ml": "Interested എന്നതിന് ശേഷം ഒരു പ്രവൃത്തി പറയുമ്പോൾ സാധാരണയായി in + verb-ing ഉപയോഗിക്കുന്നു. അതിനാൽ interested in joining എന്നാണ് സ്വാഭാവികം.",
+          "retry_prompt_ml": "ഒരു കമ്പ്യൂട്ടർ ക്ലാസിൽ ചേരാൻ താൽപര്യമുണ്ടെന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "When the course starts?",
+          "correction_en": "When does the course start?",
+          "explanation_ml": "Simple present-ൽ starts എന്ന ക്രിയയുള്ള നേരിട്ടുള്ള ചോദ്യത്തിൽ does subject-ന് മുമ്പ് വരണം. Does വന്നാൽ start എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ക്ലാസ് എപ്പോൾ അവസാനിക്കുമെന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "How I can register?",
+          "correction_en": "How can I register?",
+          "explanation_ml": "Can ഉള്ള നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പിൽ വരും. അതിനാൽ How can I എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "ഈ ക്ലാസിൽ എങ്ങനെ ചേരാമെന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു കമ്പ്യൂട്ടർ പരിശീലന ക്ലാസിനെക്കുറിച്ച് അന്വേഷിക്കുക. ആരംഭദിവസം, ആഴ്ചയിലെ ക്ലാസ് ദിവസങ്ങൾ, രജിസ്റ്റർ ചെയ്യാനുള്ള മാർഗം എന്നിവ ചോദിക്കുക.",
+        "context": "Use a computer course rather than an English course.",
+        "success_criteria": [
+          "Introduces the course enquiry clearly.",
+          "Forms a direct question with does and the base verb.",
+          "Asks how to register or sign up."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-an-event",
+      "independent_practice": {
+        "task_type": "event_information_enquiry",
+        "prompt_ml": "ഒരു പൊതുപരിപാടിയെക്കുറിച്ച് വിവരങ്ങൾ ചോദിക്കുക. പരിപാടി എവിടെയാണ് നടക്കുന്നത്, എപ്പോൾ തുടങ്ങും, പ്രവേശനത്തിന് ടിക്കറ്റ് വേണമോ എന്നിവ അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Ask for information about a public event: its location, start time and whether a ticket is needed.",
+        "constraints": [
+          "Use Where is the event taking place? or Where will it be held?",
+          "Use What time does it start? for the start time.",
+          "Use Do I need a ticket? or Is there an entry fee? to ask about admission."
+        ],
+        "expected_evidence": [
+          "asks_where_an_event_is_held",
+          "asks_the_start_time",
+          "checks_ticket_or_entry_requirements"
+        ],
+        "feedback_policy": "Accept 'Where is it happening?' in informal conversation. Distinguish a ticket from an entry fee; some events may be free but still require registration."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Where the event will happen?",
+          "correction_en": "Where will the event take place?",
+          "explanation_ml": "Will ഉപയോഗിച്ചുള്ള നേരിട്ടുള്ള ചോദ്യത്തിൽ will subject-ന് മുമ്പിൽ വരും. അതിനാൽ Where will the event ...? എന്നാണ് ചോദിക്കേണ്ടത്.",
+          "retry_prompt_ml": "പരിപാടി എവിടെ നടക്കുമെന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "What time the programme starts?",
+          "correction_en": "What time does the programme start?",
+          "explanation_ml": "Simple present ചോദ്യത്തിൽ does subject-ന് മുമ്പിൽ വരണം. Does വന്നതിനാൽ starts എന്നതിന് പകരം start ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "സിനിമ എത്ര മണിക്ക് തുടങ്ങുമെന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Do I need ticket for entry?",
+          "correction_en": "Do I need a ticket for entry?",
+          "explanation_ml": "Ticket ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ a ticket എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "പ്രവേശനത്തിന് ഒരു ടിക്കറ്റ് ആവശ്യമുണ്ടോ എന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു സ്കൂൾ കലാപരിപാടിയെക്കുറിച്ച് ചോദിക്കുക. വേദി, ആരംഭസമയം, പ്രവേശനത്തിന് രജിസ്ട്രേഷൻ വേണമോ എന്നിവ അന്വേഷിക്കുക.",
+        "context": "Use a school cultural programme rather than a public event.",
+        "success_criteria": [
+          "Asks clearly about the event location.",
+          "Forms a natural start-time question.",
+          "Checks whether a ticket or registration is needed."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.explain-a-simple-process",
+      "independent_practice": {
+        "task_type": "simple_process_explanation",
+        "prompt_ml": "ഒരു ലളിതമായ പ്രവൃത്തി എങ്ങനെ ചെയ്യാമെന്ന് മൂന്ന് ഘട്ടങ്ങളായി വിശദീകരിക്കുക. ആദ്യം, തുടർന്ന്, അവസാനം എന്നീ ബന്ധിപ്പിക്കുന്ന വാക്കുകൾ ഉപയോഗിക്കുക.",
+        "learner_instruction_en": "Explain how to do a simple everyday task in three steps, using sequence words to guide the listener.",
+        "constraints": [
+          "Use First, Then/Next and Finally to order the steps.",
+          "Use the imperative/base verb for simple instructions.",
+          "Use one short reason or caution with because or be careful when appropriate."
+        ],
+        "expected_evidence": [
+          "orders_three_steps_clearly",
+          "uses_imperative_instructions",
+          "adds_a_relevant_reason_or_caution"
+        ],
+        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Keep the process safe and familiar, such as making tea or saving a file."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "First you are open the app.",
+          "correction_en": "First, open the app. / First, you open the app.",
+          "explanation_ml": "നിർദ്ദേശം നൽകുമ്പോൾ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം. അതിനാൽ are open വേണ്ട; open എന്ന് പറയുക.",
+          "retry_prompt_ml": "ഒരു ഫോൺ ആപ്പ് തുറക്കാനുള്ള ആദ്യ ഘട്ടം പറയൂ."
+        },
+        {
+          "learner_pattern": "After that, you pressing the button.",
+          "correction_en": "After that, press the button.",
+          "explanation_ml": "നിർദ്ദേശത്തിൽ press എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. You ഉപയോഗിക്കുന്ന വാക്യമാണെങ്കിൽ you press എന്ന് പറയാം; you pressing എന്നത് ഇവിടെ ശരിയല്ല.",
+          "retry_prompt_ml": "അടുത്ത ഘട്ടത്തിൽ ബട്ടൺ അമർത്താൻ നിർദ്ദേശം നൽകൂ."
+        },
+        {
+          "learner_pattern": "Finally save the file because finish.",
+          "correction_en": "Finally, save the file. / Finally, save the file because you're finished.",
+          "explanation_ml": "Because-ന് ശേഷം പൂർണ്ണമായ ആശയം നൽകുന്ന subject-ഉം verb-ഉം വേണം. അല്ലെങ്കിൽ ലളിതമായി Finally, save the file എന്ന് പറയാം.",
+          "retry_prompt_ml": "അവസാന ഘട്ടത്തിൽ ഫയൽ സേവ് ചെയ്യാൻ പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ പഠന ആപ്പ് ഉപയോഗിക്കാൻ മൂന്ന് ലളിതമായ ഘട്ടങ്ങൾ വിശദീകരിക്കുക. First, Next, Finally എന്നിവ ഉപയോഗിക്കുക.",
+        "context": "Explain a simple app task rather than making tea or saving a file.",
+        "success_criteria": [
+          "Uses sequence words in a logical order.",
+          "Uses clear base-form instructions.",
+          "Keeps each step short and understandable."
+        ]
+      }
+    }
+  ],
+  "release_note": "Revised draft authoring-only enrichment for Stage 1 lessons 33–35. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}

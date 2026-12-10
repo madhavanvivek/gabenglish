@@ -37,7 +37,24 @@ Teaching-point alternatives are carried into learner-facing example blocks as op
 
 `content/review/stage-one-review-register.json` tracks the human sign-offs for all 32 lessons and 33 listening scripts. Lesson sign-offs require a Kerala Malayalam editor, English-language editor and learning designer. Listening-script sign-offs require a Kerala Malayalam editor, English-language editor and listening-assessment designer. The `audio_qa` role is a post-recording check, not a prerequisite for script approval; requiring it before recording would create a circular gate. Reviewer identity and ISO-8601 timestamps are required for approvals.
 
-The register is a review-planning and audit artifact; it is not currently the same workflow as the database-backed Curriculum review tab in the admin console. That tab reviews imported draft lesson versions. Listening-script sign-offs must be completed against the review register, and recording slots must be updated only with real recording provenance and completed QA evidence. `pnpm validate:stage1-review` checks source-to-register coverage, sign-off rules, script-to-lesson mapping, recording slot identities, and recording/QA status consistency. Structural validation never substitutes for human editorial approval.
+The JSON register and the authenticated listening-script queue serve different purposes and must not be treated as two independent sign-off systems:
+
+To transfer genuine database-backed decisions into the source-controlled recording gate, use the read-only-by-default synchronisation command:
+
+```bash
+pnpm --filter @gabenglish/api curriculum:sync:stage1-listening-reviews
+pnpm --filter @gabenglish/api curriculum:sync:stage1-listening-reviews -- --write
+pnpm validate:stage1-review
+```
+
+The first command reads all 99 reviewer rows from PostgreSQL and prints the resulting approval count without changing files. The `--write` form updates the listening-script entries in the JSON register using the authenticated account email, database decision, timestamp and notes. Database pending rows explicitly clear any previous source-register sign-off, so a reset or revoked approval cannot survive synchronisation. The command refuses incomplete imports, missing reviewer rows, unknown scripts or roles, and active decisions without reviewer identity/timestamp. It never changes the recording manifest or marks audio as recorded/QA-approved. Run the validator after a write; only a separately reviewed manifest update can advance recording slots.
+
+- The authenticated **Listening scripts** queue is the operational source of truth for live listening-script decisions. It records the signed-in administrator account, role, decision, timestamp and audit event in PostgreSQL. Use this workflow for reviewer sign-offs when the application database is provisioned.
+- The JSON register remains a source-controlled planning/structural record used by `pnpm validate:stage1-review` to verify script coverage, reviewer-role requirements and recording-manifest gates. It is not automatically synchronised with PostgreSQL.
+- Do not record the same live sign-off separately through the CLI and the admin console. Doing so can create conflicting records. The CLI remains available for source-controlled/offline review-register maintenance; it does not authenticate reviewer identity and does not write PostgreSQL.
+- The admin console's separate **Curriculum review** tab continues to review imported lesson versions; it is not the listening-script queue.
+
+Recording slots must be updated only with real recording provenance and completed post-recording QA evidence. The validator checks source-to-register coverage, sign-off rules, script-to-lesson mapping, recording slot identities, and recording/QA status consistency. Structural validation never substitutes for human editorial approval.
 
 ### Recording editorial sign-offs
 
@@ -63,3 +80,32 @@ pnpm validate:curriculum
 ```
 
 Malayalam, English register, pedagogy and audio QA still require qualified educator review before any publication decision.
+
+## Authenticated listening-script review workflow
+
+The listening-script pack is imported separately from lesson content:
+
+```bash
+pnpm --filter @gabenglish/api curriculum:import:stage1-listening
+```
+
+Run database migrations first. Validate the source pack without database access using `pnpm --filter @gabenglish/api curriculum:import:stage1-listening -- --dry-run`. The importer upserts the 33 source scripts and creates three independent review rows per script. Re-importing identical content preserves reviewer decisions. If a script's source version or content changes, the importer resets all three sign-offs for that script to pending so an approval can never carry over to revised wording.
+
+The administration console exposes a Listening scripts queue to accounts assigned one of these explicit roles: `kerala_malayalam_editor`, `english_language_editor`, or `listening_assessment_designer`. The API enforces the assigned role on every sign-off; a reviewer cannot submit another role's approval. Superadmins may inspect the queue but cannot sign off under a role they do not hold.
+
+Each reviewer can mark their own review in progress, request changes with notes, or approve. A script is editorially approved only after all three distinct role records are approved. This does not publish the script or unblock audio automatically. The separate recording manifest remains authoritative for recording readiness, and audio QA is performed only after real audio has been recorded.
+
+Provisioning a reviewer requires explicitly assigning the matching role in `admin_account_roles`; no existing administrator is granted these roles automatically by the migration. The reviewer account must be provisioned through the established administrator provisioning process.
+
+For an already provisioned administrator, an authorised database operator can assign one reviewer role explicitly (replace the example email and role):
+
+```sql
+INSERT INTO admin_account_roles(admin_account_id,admin_role_id)
+SELECT a.id,r.id
+FROM admin_accounts a
+JOIN admin_roles r ON r.code='kerala_malayalam_editor'
+WHERE a.email_normalized=lower('reviewer@example.com')
+ON CONFLICT DO NOTHING;
+```
+
+Use one of the three exact role codes above. Grant only the role that matches the person's editorial responsibility.

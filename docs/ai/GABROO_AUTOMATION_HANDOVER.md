@@ -656,3 +656,142 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run and inspect push and pull-request CI for the updated PR #146 head after the validator change; fix any concrete failures. Then continue with a focused learner-to-Gabroo acceptance gate when a real Android device/emulator is available.
+
+## Automation continuation — 2026-12-09 morning
+
+### Fresh repository and review snapshot
+- Repository: `madhavanvivek/gabenglish`. The recent default-branch query reports `main` at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` (`Remove educator screen from default branch; continue on feature branch`). The first 100-branch page is not a complete branch inventory; many feature branches remain.
+- The latest open PRs relevant to the current teaching flow are #216, #215, #214 and #213. All are open, draft and unmerged. PR #216 is based on `feature/gabroo-approved-lesson-focus-data` (PR #215's branch); PR #215 is based on the approved-lesson-focus default branch. No submitted reviews, inline review threads or requested reviewers were returned for #215 or #216.
+- PR #215 current exact head: `1256aa3c0862781db23b2a7f16f3e924364c84a4`. Exact pull-request workflow run `48093966351` completed successfully. This supersedes an earlier failed run `48004471870` on the older head `fd2ee9738aa7d14ea8f47697e143b5cedc01bfc2`; do not carry that old failure forward as the status of the current head.
+- PR #216 current exact head: `396f0cca7d8d117ef37f2f29928933b5a67f86f2`. Exact pull-request workflow run `48069469178` completed successfully. API and mobile jobs both passed. API checks included curriculum/review validation, API typecheck/tests, disposable PostgreSQL migrations, Stage 1 listening import, authenticated listening-review synchronization, recording-readiness gate tests, audio-release gate tests, and contracts typecheck/tests. Mobile typecheck, unit tests and Android Expo bundle export smoke test passed. This is not physical-device acceptance.
+- PR #216 has 78 commits and 24 changed files and remains a substantial stacked draft. Keep it unmerged pending human review; do not create another stack on top without a concrete defect.
+
+### Coherent learner-to-Gabroo and listening progress
+- PR #215 now carries direction-aware structured role-play anchors derived only from the learner-safe projection of published, educator-approved lesson examples and vocabulary. The provider context identifies whether the target language is English (`ml_to_en`) or Malayalam (`en_to_ml`), preventing Gabroo from confusing the support-language gloss with the target phrase. It also includes non-persistent voice-session word/duration estimates; these are analytics estimates, not vendor billing units. No provider or paid TTS was selected or called.
+- PR #216 adds authenticated editorial review of all 33 Stage 1 listening scripts. It imports scripts into database-backed records, preserves existing decisions on refresh, scopes sign-off to assigned reviewer roles and requires three distinct editorial roles. Superadmins can inspect but cannot impersonate a reviewer role. Editorial approval remains separate from recording, audio QA and learner playback.
+- PR #216 CI also exercises PostgreSQL-backed import and review synchronization on a disposable CI database. The repository recording manifest remains a separate gate; no audio was created or approved by these checks.
+- The earlier provider test failure on the obsolete PR #215 SHA was explicitly inspected: the provider test expected a serialized `roleplayFocusLanguage` value that was missing from that old run's prompt. The current PR #215 head has a later exact-head successful workflow; only that current run is treated as validation.
+
+### Release blockers and approvals
+- No human editorial sign-offs were returned. Stage 1 lesson/listening content must remain unpublished until an English educator, fluent Kerala Malayalam editor and learning designer approve the relevant content; listening scripts additionally require listening-assessment review. Do not infer approval from CI or database import.
+- Audio remains script-only until script approval, recording and independent audio QA. No paid TTS/AI provider, voice, or provider credentials have been selected or used.
+- Physical Android device/emulator acceptance remains unverified; bundle export is only a packaging smoke test.
+- No PR merge, production deployment, curriculum publication or production data mutation was performed. Explicit user authorization remains required.
+
+### Single next implementation step
+- On the existing PR #216 stack, inspect and exercise the end-to-end reviewer lifecycle with provisioned non-production reviewer accounts for each of the three roles: verify each role sees only its own sign-off action, cannot sign as another role, approved decisions survive an importer refresh, and recording readiness remains blocked until all three distinct approvals. Add a focused regression test for any reproducible gap; do not fabricate reviewer identities or approvals.
+
+
+## Automation continuation — 2026-12-10 morning
+
+### Repository / PR / review / CI snapshot
+- Repository: `madhavanvivek/gabenglish`; default branch observed at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The branch listing endpoint returned a large first page; this is not an exhaustive branch inventory.
+- Active listening review PR: [#216](https://github.com/madhavanvivek/gabenglish/pull/216), branch `feature/stage1-listening-script-review`, base `feature/gabroo-approved-lesson-focus-data`. At inspection its head was `d0a0d149305d5efaa8fa1eb4875c3d508a6978da`, open, draft, unmerged and mergeable. No submitted reviews, inline review comments or requested reviewers were returned.
+- Exact-head pull-request workflow `48365434667` for `d0a0d149305d5efaa8fa1eb4875c3d508a6978da` completed successfully. API and mobile jobs passed. API included curriculum validation, admin-console syntax check, importer dry-run, API typecheck/tests, disposable PostgreSQL migration/import/review synchronization, recording-readiness and audio-release tests, and contracts checks. Mobile typecheck, unit tests and Android Expo bundle export passed. This is CI/package evidence, not physical-device acceptance or human editorial approval.
+- PR #215 remains open/draft/unmerged at branch head `c19aa693a662595579c67b2be4c2f5af3b4fd85f`; its PR description records successful exact-head validation at `3cd29bbffcf73211882189fc892875942e85913c`. Re-check its current exact-head CI before relying on that older SHA. PR #216's successful run is the current listening-review baseline.
+
+### Code change: make review-reset semantics directly testable
+- Inspection confirmed the importer preserves sign-offs for unchanged content and clears sign-offs when the source version or script JSON changes. The comparison logic had been embedded in the CLI, leaving its most important review-preservation policy without focused unit tests.
+- Added `apps/api/src/listening-script-import-policy.ts` with a pure, deterministic JSON canonicalizer and `shouldResetListeningScriptReviews` policy.
+- Added `apps/api/src/listening-script-import-policy.test.ts` covering unchanged content, JSON key-order differences, source-version changes, actual script-content changes, and first import with no prior sign-offs.
+- Updated `apps/api/src/import-stage1-listening.ts` to call the tested policy; transactional upsert and reset behaviour are unchanged.
+- Commits on the existing PR #216 branch: `b53b91a1ba50e521acd61a38281f924ac3202dbc` (policy), `b6ced2edad5477de44a317f716dca22b182f0fb6` (tests), `57fa5b5e6af96b4f5dcac6f817c3e5b9670ff73c` (importer integration).
+- These three commits are not yet CI-validated in this checkpoint. The successful run above validates the previous PR head only. Wait for and inspect CI on the final handover-updated head before marking the change verified.
+
+### Release blockers / approvals
+- No reviewer accounts or human sign-offs were provisioned or fabricated in this run. The integration test uses temporary test accounts only in CI and removes its records after the test.
+- Stage 1 lessons/listening scripts remain unpublished pending qualified English educator, fluent Kerala Malayalam editor and learning-design review; listening scripts also require listening-assessment sign-off.
+- Audio remains script-only until approved scripts are recorded and independently QA-reviewed. No provider, voice or paid service was selected or used.
+- Physical Android device/emulator acceptance remains outstanding. No merge, production deployment, production data mutation or curriculum publication occurred.
+
+### Single next implementation step
+- Verify API and mobile CI against the exact final PR #216 head after this handover update. If green, next strengthen the importer integration test to execute an actual refresh after three approved sign-offs and prove unchanged source preserves all three while changed source resets all three; do not create reviewer approvals outside disposable test fixtures.
+
+
+## Automation continuation — 2026-12-10 afternoon
+
+### Fresh repository / PR / CI inspection
+- Repository: `madhavanvivek/gabenglish`; default branch `main`. Branch search returned a paginated first page; it is not a complete branch inventory. The continuity handover remains on `feature/stage1-listening-script-review`, not on `main`.
+- PR #216, `feature/stage1-listening-script-review` → `feature/gabroo-approved-lesson-focus-data`, remains open, draft and unmerged. Before this iteration its exact head was `762ef25354af731d2d891c22d65625f5c831f511`; no submitted review records were returned. Exact-head push run `48472940590` and pull-request run `48472946783` both completed successfully with API and mobile jobs passing.
+- Related PR #215 (approved-lesson speaking focus) remains open/draft/unmerged. Its prior PR description reports successful validation on `3cd29bbffcf73211882189fc892875942e85913c`; re-check its live head before relying on that historical result.
+- New implementation commits on PR #216:
+  - `94fc2758a4c826cb29ff95657a08bed69f95c61d`: extract reusable transactional importer `apps/api/src/stage-one-listening-import.ts`.
+  - `7a099b7ab95a974fe6e7134dca1445e39ff574da`: route the CLI importer through the shared transactional implementation.
+  - `dec8af825189b873cde85d7f639aa87f8293d154`: extend PostgreSQL integration coverage to run the actual importer after three authenticated role sign-offs, prove unchanged source preserves all three approvals, and prove changed script content resets all three approvals and reviewer metadata.
+- Current PR #216 head after these commits: `dec8af825189b873cde85d7f639aa87f8293d154`. At handover update time, push workflow `48474108257` was queued and no pull-request workflow had yet appeared for this exact SHA. Do not claim the new implementation is CI-verified until both jobs complete on this exact head. GitHub temporarily reported mergeable=false while checks were being created; do not attempt merge.
+
+### Implementation and safety details
+- The importer policy is now exercised through the same function used by the CLI and the PostgreSQL integration test, rather than duplicating its SQL logic in the test.
+- The integration fixture creates only disposable, uniquely named reviewer accounts and script records, uses three distinct roles, and cleans up sessions, role grants, audit rows, reviews and script rows.
+- The test keeps the source version constant for the changed-content case so it specifically proves content-based invalidation. The existing pure policy tests continue to cover source-version invalidation and JSON key-order stability.
+- No real reviewer approvals were created. No curriculum was published, no audio recorded or approved, and no learner data was changed.
+
+### Release blockers / approvals
+- Human review remains outstanding for the beginner lessons and listening scripts, including Kerala Malayalam naturalness and listening assessment. Database/test approvals are not educator approvals.
+- Physical Android device/emulator acceptance remains outstanding; Android bundle export is not device acceptance.
+- No AI provider or voice selected, no paid API/service calls, no merge, production migration, production deployment or curriculum publication.
+- PR #216 remains draft and unmerged; explicit user authorization remains required for merge/deployment/provider/voice decisions.
+
+### Single next implementation step
+- Verify API and mobile push and pull-request workflows against exact head `dec8af825189b873cde85d7f639aa87f8293d154`; inspect job logs and fix any concrete failure. If green, continue with the first provisioned non-production reviewer-account lifecycle check and Android device acceptance when hardware is available.
+
+
+## Automation continuation — 2026-12-10 evening
+
+### Repository / PR / exact-head CI
+- Active repository: `madhavanvivek/gabenglish`. Continue on the existing Stage 1 stack; do not start a replacement project.
+- PR #216, `feature/stage1-listening-script-review` → `feature/gabroo-approved-lesson-focus-data`, remains open, draft and unmerged. Current implementation head for this checkpoint: `c9f7bdcb5c34ce5752647c9ef574a0a5e0f3c152`.
+- Exact-head push workflow `48474411552` completed successfully. API and mobile jobs both passed.
+- Exact-head pull-request workflow `48474417313` completed successfully. API and mobile jobs both passed.
+- API CI includes typecheck/tests and the disposable PostgreSQL integration suites after applying migrations. Mobile CI includes typecheck, unit tests and Android Expo production bundle export. The bundle export is not physical-device acceptance.
+- PR #216 remains draft/unmerged; no merge or deployment was performed.
+
+### New end-to-end private audio lifecycle regression
+- Added `apps/api/src/stage-one-listening-audio-lifecycle.integration.test.ts` (commit `c9f7bdcb5c34ce5752647c9ef574a0a5e0f3c152`).
+- The PostgreSQL-backed test provisions disposable superadmin and independent audio_qa accounts, inserts a script with all three editorial sign-offs, and creates a recordable audio slot.
+- It exercises the real HTTP routes for upload-intent creation, recording finalisation using storage-inspected metadata, private QA preview, and all-twelve-check independent QA approval.
+- A deterministic in-memory private storage adapter simulates the signed upload and stored object. No external storage provider, credential, network upload or paid service is used.
+- It verifies that the approved-playback grant service rejects the asset before QA, that QA preview/decision responses do not enable learner playback, and that a playback grant can be issued only after the database records independent QA approval.
+- It checks uploader/reviewer identity separation, persisted checksum/provenance, and audit events for upload intent, finalisation, QA preview and approval. Test accounts, sessions, audit rows and audio/script fixtures are cleaned up.
+- Exact-head push and pull-request CI both passed with this integration test included.
+
+### Current implementation boundary and blockers
+- The storage interface and lifecycle are provider-neutral. Production `buildApp` still injects no storage adapter, so recording routes remain safely unavailable (503) until an explicitly selected and configured private provider is implemented.
+- Do not select a storage vendor, create credentials or incur paid service usage without user authorization. Next storage implementation should follow an explicit provider choice and security review.
+- No actual Stage 1 audio was recorded, no human QA approval was made, and no learner playback was enabled by this test.
+- All 33 listening scripts and 66 recording slots remain subject to their existing editorial/recording/QA gates. CI fixtures are not human editorial sign-offs.
+- Physical Android device/emulator acceptance remains outstanding.
+- No merge, production migration/import, production deployment, curriculum publication, provider selection or paid service call occurred.
+
+### Next implementation step
+- Continue the recording/QA administration experience against the now-tested lifecycle: inspect the admin-console UI and API wiring for recording upload, independent QA preview and decision handling; add focused UI/API contract tests without selecting a production storage provider. Once the user selects a private storage provider, implement its server-side adapter and run the same lifecycle suite against it.
+
+
+## Automation continuation — 2026-12-10 late evening
+
+### Latest Stage 1 recording desk implementation
+- PR #216 remains open, draft and unmerged on `feature/stage1-listening-script-review`; no merge or deployment was attempted.
+- Added authenticated `GET /api/v1/admin/educator/curriculum/listening-scripts/audio/recording-queue`, restricted to superadmin. It returns only slots in `ready_to_record` and omits private object keys and storage metadata.
+- Added API tests for the recording queue's role restriction and safe response projection.
+- Added a superadmin-only Recording tab to `apps/admin-console/index.html`. It lists approved recording slots, accepts M4A files up to 8 MiB and a speaker identifier, requests the server-generated short-lived upload intent, uploads using the exact signed method/headers, then calls finalisation. It does not store signed URLs or provider credentials in the console.
+- The existing independent Audio QA tab remains separate: QA reviewers must load the short-lived private preview, complete all twelve checks, and submit a distinct QA decision. The UI expires the preview state and requires a fresh preview before submission. QA approval still does not publish audio or enable learner playback.
+- Extended `scripts/validate-admin-console.mjs` to syntax-check the inline console script and assert recording queue, signed upload, finalisation, preview-expiry and QA-review wiring.
+- Related commits: `34e74f8aaba274a5e7f387bbc07445185bb49f45` (recording queue route), `081a5ddf9898f2631bb2cbcee15cbeb6b7486017` (route tests), `db52083725399fe47c0b58ddd90c6d7a13b3be8b` (recording desk UI), `c630e26d2ff8c042893ce8f7db59c593e0a382e3` / `37212a476d348d8c8e45c406b043e4e819128dfd` / `f75e8ed3c9356821f7bd2ee6e4b4d589748cf41e` (console validation assertions and correction).
+- CI exposed a pre-existing mobile transcription interruption-handler declaration defect while these changes were being verified. The faulty self-reference/order was corrected in the existing branch; the latest exact-head workflows validate the corrected mobile TypeScript.
+
+### Exact-head verification
+- Latest inspected branch head: `9c9e5e4fb0a3c544e6d7023d7f9e6de1cc1ee82b`.
+- Push workflow `48475114975`: completed successfully; API and mobile jobs passed.
+- Pull-request workflow `48475122135`: completed successfully; API and mobile jobs passed.
+- API checks include the PostgreSQL-backed upload → finalisation → independent preview → twelve-check QA → approved playback-grant lifecycle test, recording-queue route tests, and admin-console syntax/wiring validation.
+- Mobile checks include TypeScript, unit tests and Android Expo production bundle export. The export is not physical-device acceptance.
+
+### Provider and release boundary
+- The admin recording desk and API contract are ready for a compatible private-storage adapter, but production still injects no adapter. Recording upload/finalisation therefore remains unavailable in production until a provider is selected and securely configured.
+- Do not choose a storage vendor, create production credentials, enable CORS policies, or incur paid service usage without the user's explicit provider decision and security review.
+- The E2E storage adapter is in-memory test infrastructure only. No real audio was recorded or uploaded, no human QA decision was made, and no learner playback was enabled.
+- Stage 1's 33 listening scripts and 66 recording slots remain gated by actual editorial approval, recording and independent QA. Physical Android device/emulator acceptance remains outstanding.
+- No production import/migration, curriculum publication, PR merge or deployment occurred.
+
+### Next implementation step
+- Obtain the user's explicit choice of private object-storage provider. Then implement its server-side adapter (create-only signed uploads, private object inspection/checksum/duration probing, short-lived playback grants, and CORS policy), run the existing PostgreSQL E2E lifecycle suite against that adapter, and keep learner playback blocked until real independent QA evidence exists.

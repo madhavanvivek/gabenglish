@@ -87,7 +87,7 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
    }
    if(!admin)throw new Error("ADMIN_ACCOUNT_UNAVAILABLE");
    const roles=await client.query<{code:string}>("SELECT r.code FROM admin_account_roles ar JOIN admin_roles r ON r.id=ar.admin_role_id WHERE ar.admin_account_id=$1",[admin.id]);
-   if(!roles.rows.some(row=>row.code==="superadmin"||row.code==="educator")){
+   if(!roles.rows.some(row=>["superadmin","educator","kerala_malayalam_editor","english_language_editor","listening_assessment_designer","audio_qa"].includes(row.code))){
     await client.query("COMMIT");
     return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"This account is not authorised for administrative access.",request_id:request.id}});
    }
