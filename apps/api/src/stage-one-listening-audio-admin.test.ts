@@ -10,6 +10,7 @@ function poolFor(role:string,status="ready_to_record"){
   query:async(sql:string)=> {
    if(sql.startsWith("UPDATE admin_sessions"))return {rows:[{admin_account_id:adminId}]};
    if(sql.includes("FROM admin_accounts a LEFT JOIN admin_account_roles"))return {rows:[{id:adminId,email_normalized:"admin@example.test",roles:[role]}]};
+   if(sql.includes("JOIN stage_one_listening_scripts"))return {rows:[{script_id:"ml-en.stage1.listen.demo",lesson_id:"ml-en.stage1.lesson-one",title:"A first conversation",profile:"slow_clear",status:"ready_to_record",recording_revision:1}]};
    if(sql.includes("FROM stage_one_listening_audio_assets"))return {rows:[{listening_script_id:"ml-en.stage1.listen.demo",profile:"slow_clear",status,storage_backend:null,object_key:null,content_type:null,size_bytes:null,checksum_sha256:null,recording_revision:1}]};
    return {rows:[],rowCount:0};
   },
@@ -44,6 +45,19 @@ describe("Stage 1 listening audio admin routes",()=>{
   const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("superadmin"));
   const response=await app.inject({method:"POST",url:base+"/upload-intent",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(503);expect(response.json().error.code).toBe("AUDIO_STORAGE_UNAVAILABLE");await app.close();
+ });
+ it("restricts the recording queue to superadmin",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("educator"));
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/audio/recording-queue",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(403);expect(response.json().error.code).toBe("SUPERADMIN_REQUIRED");await app.close();
+ });
+ it("lists only recordable approved slots without exposing private object keys",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("superadmin"));
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/audio/recording-queue",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json().items[0]).toMatchObject({script_id:"ml-en.stage1.listen.demo",profile:"slow_clear",status:"ready_to_record",recording_revision:1});
+  expect(response.json().items[0]).not.toHaveProperty("object_key");
+  await app.close();
  });
  it("creates a server-keyed create-only upload intent only for a recordable slot",async()=>{
   const config=loadConfig({NODE_ENV:"test"}),app=await buildApp(config,async()=>true,poolFor("superadmin"),undefined,undefined,undefined,storage());
