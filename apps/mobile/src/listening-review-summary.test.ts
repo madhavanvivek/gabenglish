@@ -17,4 +17,12 @@ describe("getListeningReviewSummary",()=>{
    recommendation:"Your latest answer needs another try. Replay slowly, focus on key words, and answer again before moving on."
   });
  });
+ it("ignores malformed persisted attempt records",()=>{
+  expect(getListeningReviewSummary([{is_correct:true},null,{is_correct:"yes" as unknown as boolean},{is_correct:false}])).toMatchObject({
+   attemptCount:2,correctCount:1,accuracyPercent:50
+  });
+ });
+ it("returns null when every persisted attempt record is malformed",()=>{
+  expect(getListeningReviewSummary([null,{is_correct:1} as unknown as {is_correct:boolean}])).toBeNull();
+ });
 });
