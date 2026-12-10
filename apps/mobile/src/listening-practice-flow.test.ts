@@ -14,4 +14,10 @@ describe("listening comprehension gate",()=>{
  it("allows additional retries after an earlier attempt",()=>{
   expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:3})).toBe(true);
  });
+ it.each([-1,Number.NaN,Number.POSITIVE_INFINITY,1.5])("does not unlock for an invalid saved-attempt count: %s",(priorAttempts)=>{
+  expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts})).toBe(false);
+ });
+ it("requires an explicit completed-playback boolean",()=>{
+  expect(canAttemptListeningComprehension({playbackCompleted:1 as unknown as boolean,priorAttempts:0})).toBe(false);
+ });
 });
