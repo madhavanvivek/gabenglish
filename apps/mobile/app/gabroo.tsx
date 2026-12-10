@@ -606,9 +606,9 @@ export default function GabrooScreen(){
     void Speech.stop();
     setSpeakingMessageId(null);
     transcriptionRequestId.current+=1;
+    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
     const transcriptionCaptureActive=transcriptionRecordingRef.current!==null||transcriptionUriRef.current!==null||transcriptionOperationRef.current;
     if(transcriptionUploadActive||transcriptionCaptureActive)setSpeechNotice("Voice input was interrupted because the app moved to the background. Any temporary recording or unfinished transcript has been discarded; please record again when you return.");
-    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
