@@ -4,6 +4,7 @@ import {randomUUID,scryptSync} from "node:crypto";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
 import {runMigrations} from "./migrate.js";
+import {importStageOneListeningScripts} from "./stage-one-listening-import.js";
 
 const databaseUrl=process.env.DATABASE_URL;
 const integration=databaseUrl?describe:describe.skip;
@@ -21,18 +22,37 @@ integration("Stage 1 listening-script editorial review integration",()=>{
  beforeAll(async()=>{if(pool)await runMigrations(pool);});
  afterAll(async()=>{if(pool)await pool.end();});
 
- it("requires all three authenticated editorial roles and preserves final sign-offs",async()=>{
+ it("requires all three authenticated editorial roles and preserves or resets sign-offs on real importer refreshes",async()=>{
   if(!pool)return;
   const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const importerClient=await pool.connect();
   const suffix=randomUUID();
   const scriptId="integration.stage1.listening."+suffix;
   const emails=roles.map(role=>role+"-"+suffix+"@example.test");
   const adminIds:string[]=[];
+  const sourceScript={
+   id:scriptId,
+   lesson_id:"ml-en.stage1.integration",
+   title:"Integration listening script",
+   turns:[{speaker:"Gabroo",text:"Hello."}],
+   checks:[]
+  };
+  const importSource=async(script:typeof sourceScript)=>{
+   await importerClient.query("BEGIN");
+   try{
+    const count=await importStageOneListeningScripts(importerClient,{
+     version:"integration-test",
+     audio_assets:[script]
+    });
+    expect(count).toBe(1);
+    await importerClient.query("COMMIT");
+   }catch(error){
+    await importerClient.query("ROLLBACK");
+    throw error;
+   }
+  };
   try{
-   await pool.query(
-    "INSERT INTO stage_one_listening_scripts(id,lesson_id,title,source_version,content) VALUES($1,$2,$3,$4,$5::jsonb)",
-    [scriptId,"ml-en.stage1.integration","Integration listening script","integration-test",JSON.stringify({turns:[{speaker:"Gabroo",text:"Hello."}],checks:[]})]
-   );
+   await importSource(sourceScript);
    for(let index=0;index<roles.length;index++){
     const account=await pool.query<{id:string}>(
      "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
@@ -43,10 +63,6 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     await pool.query(
      "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code=$2",
      [adminId,roles[index]]
-    );
-    await pool.query(
-     "INSERT INTO stage_one_listening_script_reviews(listening_script_id,reviewer_role) VALUES($1,$2)",
-     [scriptId,roles[index]]
     );
    }
 
@@ -129,6 +145,25 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(persisted.rows).toHaveLength(3);
    expect(persisted.rows.every(row=>row.status==="approved")).toBe(true);
    expect(persisted.rows.every(row=>adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
+
+   // Run the production importer against the same source after all three roles approved.
+   await importSource(sourceScript);
+   const preserved=await pool.query<{status:string;reviewer_admin_account_id:string}>(
+    "SELECT status,reviewer_admin_account_id FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
+    [scriptId]
+   );
+   expect(preserved.rows).toHaveLength(3);
+   expect(preserved.rows.every(row=>row.status==="approved"&&adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
+
+   // A real content change at the same source version invalidates every sign-off.
+   await importSource({...sourceScript,turns:[{speaker:"Gabroo",text:"Hello again."}]});
+   const reset=await pool.query<{status:string;reviewer_admin_account_id:string|null;reviewed_at:Date|null}>(
+    "SELECT status,reviewer_admin_account_id,reviewed_at FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
+    [scriptId]
+   );
+   expect(reset.rows).toHaveLength(3);
+   expect(reset.rows.every(row=>row.status==="pending"&&row.reviewer_admin_account_id===null&&row.reviewed_at===null)).toBe(true);
+
    const audit=await pool.query<{count:string}>(
     "SELECT count(*)::text AS count FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1 AND action='curriculum.listening_script.reviewed'",
     [scriptId]
@@ -143,6 +178,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     await pool.query("DELETE FROM admin_account_roles WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
     await pool.query("DELETE FROM admin_accounts WHERE id=ANY($1::uuid[])",[adminIds]);
    }
+   importerClient.release();
    await app.close();
   }
  });
