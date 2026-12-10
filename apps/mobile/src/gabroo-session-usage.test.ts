@@ -22,13 +22,13 @@ describe("Gabroo conversation speech estimate", () => {
     expect(first.submittedTurnCount).toBe(1);
   });
 
-  it("combines observed learner and completed Gabroo speech and estimates an hour only after one minute", () => {
+  it("combines learner recording and completed Gabroo playback and estimates a pace only after one minute", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 30_000, "one two three");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "four five six", 30_000, "completed");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
       learnerRecordingMs: 30_000,
       gabrooPlaybackMs: 30_000,
-      observedSpeechMs: 60_000,
+      observedAudioMs: 60_000,
       learnerWordCount: 3,
       gabrooWordCount: 3,
       combinedWordCount: 6,
@@ -36,7 +36,7 @@ describe("Gabroo conversation speech estimate", () => {
     });
   });
 
-  it("withholds hourly projections for short samples and excludes interrupted Gabroo words", () => {
+  it("withholds hourly projections for short recordings and excludes interrupted Gabroo words", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "not fully spoken", 10_000, "interrupted");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
