@@ -57,13 +57,13 @@ export function estimateGabrooConversationSpeech(
   playback: GabrooPlaybackUsage,
 ): GabrooConversationSpeechEstimate {
   // Interrupted and failed segments contribute neither full text nor duration to the recorded-audio rate estimate.
-  const observedSpeechMs = learner.recordingDurationMs + playback.completedPlaybackMs;
+  const observedAudioMs = learner.recordingDurationMs + playback.completedPlaybackMs;
   const learnerWordCount = learner.reviewedText.wordCount;
   const gabrooWordCount = playback.completedText.wordCount;
   const combinedWordCount = learnerWordCount + gabrooWordCount;
   const estimatedWordsPerHour =
-    observedSpeechMs >= 60_000
-      ? Math.round((combinedWordCount * 3_600_000) / observedSpeechMs)
+    observedAudioMs >= 60_000
+      ? Math.round((combinedWordCount * 3_600_000) / observedAudioMs)
       : null;
 
   return {
@@ -74,6 +74,6 @@ export function estimateGabrooConversationSpeech(
     gabrooWordCount,
     combinedWordCount,
     estimatedWordsPerHour,
-    sampleDurationMs: observedSpeechMs,
+    sampleDurationMs: observedAudioMs,
   };
 }
