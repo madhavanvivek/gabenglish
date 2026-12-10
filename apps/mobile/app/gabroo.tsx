@@ -739,8 +739,8 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressTitle}>VOICE USAGE · THIS CONVERSATION</Text>
      <Text style={s.challengeProgressCopy}>{learnerSpeechUsage.submittedTurnCount} learner voice turn(s) · {formatGabrooRecordingDuration(estimate.learnerRecordingMs)} learner audio · {estimate.learnerWordCount} reviewed learner words</Text>
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(estimate.gabrooPlaybackMs)} Gabroo device playback · {estimate.gabrooWordCount} completed Gabroo words</Text>
-     <Text style={s.challengeProgressCopy}>{estimate.combinedWordCount} combined words across {formatGabrooRecordingDuration(estimate.observedSpeechMs)} measured speech time</Text>
-     <Text style={s.challengeProgressCopy}>{estimate.estimatedWordsPerHour===null?"Hourly estimate appears after at least one minute of measured speech.":"Observed pace projects to approximately "+estimate.estimatedWordsPerHour.toLocaleString()+" combined words per hour of active speech."}</Text>
+     <Text style={s.challengeProgressCopy}>{estimate.combinedWordCount} combined words across {formatGabrooRecordingDuration(estimate.observedAudioMs)} recorded audio</Text>
+     <Text style={s.challengeProgressCopy}>{estimate.estimatedWordsPerHour===null?"Hourly estimate appears after at least one minute of recorded audio.":"Observed pace projects to approximately "+estimate.estimatedWordsPerHour.toLocaleString()+" combined words per hour of recorded audio time. Pauses may be included; this is not a provider billing estimate."}</Text>
      <Text style={s.challengeProgressDisclaimer}>This combines reviewed learner text with completed device playback text. It is a small-sample analytics projection, not conversation wall time, transcription-provider billing, or paid TTS usage. Interrupted and failed Gabroo segments are excluded from completed word totals.</Text>
     </View>;})():null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
