@@ -656,3 +656,28 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run and inspect push and pull-request CI for the updated PR #146 head after the validator change; fix any concrete failures. Then continue with a focused learner-to-Gabroo acceptance gate when a real Android device/emulator is available.
+
+
+## Automation continuation — 2026-12-10 afternoon
+
+### Fresh repository state and exact-head verification
+- Repository: `madhavanvivek/gabenglish`; default branch is `main`. The active Gabroo speaking-focus branch is `feature/gabroo-approved-lesson-focus-data`, which is the head branch of open draft PR #215; its base is `feature/gabroo-stage1-lesson-focus-default`. PR #215 was open, draft and mergeable at inspection; no submitted reviews were present.
+- Exact branch head at inspection: `c19aa693a662595579c67b2be4c2f5af3b4fd85f` (parent `5651e36856867f4d6307c94d7d56beeaae83696f`). Exact-head workflow run `48355316500` (PR event) completed successfully. This supersedes earlier reports that still named `5651e368` as the current head.
+- PR #216 remains open/draft on `feature/stage1-listening-script-review`, based on PR #215. PR #215 and #216 have no submitted review records at this check. The #216 branch has recent successful workflow runs, but its migration/importer still needs provisioned-PostgreSQL integration validation; no claim of database end-to-end validation is made.
+- Branch enumeration is incomplete: the first branch search returned 100 entries and a continuation cursor. Open PR search returned the recent active stack, not a full branch-to-PR audit. Do not describe the stack as fully enumerated.
+
+### Focused learner-to-Gabroo correctness fix
+- Inspection of `apps/api/src/gabroo-curriculum.ts` found role-play focus phrases normalized then truncated with JavaScript UTF-16 `slice(0, 240)`. If a Malayalam/English phrase contains a supplementary Unicode character at the boundary (for example emoji), truncation can leave an unpaired surrogate in the model context.
+- Changed truncation to operate on Unicode code points with `Array.from(...).slice(0, 240).join("")`, preserving the existing normalization, deduplication, deterministic ordering and three-anchor cap.
+- Added a regression test using 239 ASCII code points followed by an emoji and trailing text; it asserts exactly 240 code points remain and the emoji is intact.
+- Code and test updates are being committed directly to the existing PR #215 branch to avoid an unnecessary stacked PR. No curriculum content, learner state, transcript persistence, answer keys, provider selection or voice configuration changed.
+- The regression test has been added to the repository; it has not been run locally in this automation environment. Exact-head GitHub Actions must pass before this change is considered validated.
+
+### Guardrails, blockers and approvals
+- PR #215 and #216 remain draft/unmerged; no production deployment or merge was performed.
+- Stage 1 Malayalam beginner content and listening scripts remain blocked on human English educator, fluent Kerala Malayalam editor and learning-design review. Audio recording and QA are separate gates.
+- No paid services/API calls, provider selection, provider credentials or voice approval occurred. Keep provider-independent architecture.
+- Android device/emulator acceptance remains outstanding; CI bundle export is not device acceptance. Preserve learner ownership and answer-key secrecy.
+
+### Single next implementation step
+- Verify push and pull-request CI against the final updated PR #215 head (including the Unicode-boundary regression); inspect and fix any concrete failures. Then continue the learner-to-Gabroo vertical slice with a reproducible Android acceptance pass when a device/emulator and non-production test account are available.
