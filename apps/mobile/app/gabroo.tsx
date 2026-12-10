@@ -273,7 +273,7 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>{const existing=new Set(current.map(message=>message.id));return [...current,...result.messages.filter(message=>!existing.has(message.id))];});updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){try{await clearPendingGabrooMessage(storageKey,messageRequest.requestId);pendingMessageRequestRef.current=null;}catch{setDraft(text);setError("Gabroo replied, but the secure recovery copy could not be cleared. Your message has been restored in the composer. Keep it unchanged and retry only if needed; the same request ID prevents a duplicate turn.");}}}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId,messageRequest.voiceReceiptId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>{const existing=new Set(current.map(message=>message.id));return [...current,...result.messages.filter(message=>!existing.has(message.id))];});updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){try{await clearPendingGabrooMessage(storageKey,messageRequest.requestId);pendingMessageRequestRef.current=null;}catch{setDraft(text);setError("Gabroo replied, but the secure recovery copy could not be cleared. Your message has been restored in the composer. Keep it unchanged and retry only if needed; the same request ID prevents a duplicate turn.");}}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -484,7 +484,8 @@ export default function GabrooScreen(){
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
      pendingMessageRequestRef.current=null;
     }catch{
-     setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
+     setDraft(confirmed.text);
+     setError("Gabroo replied, but the secure recovery copy could not be cleared. Your reviewed message has been restored in the composer. Keep it unchanged and retry to safely recover the same turn.");
     }
    }
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
