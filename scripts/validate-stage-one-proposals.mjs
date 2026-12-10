@@ -23,6 +23,13 @@ if(authoringPack.status!=="draft" || authoringPack.import_policy!=="do_not_impor
 if(authoringPack.lessons.length!==3 || authoringPack.listening_scripts.length!==3) errors.push("Authoring pack must contain exactly three lessons and three paired listening scripts.");
 const authoringIds=new Set(authoringPack.lessons.map(item=>item.id));
 const scriptIds=new Set(authoringPack.listening_scripts.map(item=>item.lesson_id));
+const hasMalayalam=value=>typeof value==="string" && /[\\u0D00-\\u0D7F]/u.test(value);
+const uniqueIds=(items,label)=>{
+ const ids=items.map(item=>item.id);
+ if(new Set(ids).size!==ids.length) errors.push(label+" contains duplicate IDs.");
+};
+uniqueIds(authoringPack.lessons,"Authoring lessons");
+uniqueIds(authoringPack.listening_scripts,"Authoring listening scripts");
 for(const lesson of authoringPack.lessons){
  if(!expected.some(item=>item.id===lesson.id)) errors.push("Unexpected lesson in authoring pack: "+lesson.id);
  if(lesson.status!=="draft" || lesson.editorial?.review_status!=="pending") errors.push(lesson.id+" must remain draft with pending editorial review.");
@@ -31,6 +38,19 @@ for(const lesson of authoringPack.lessons){
  if(!Array.isArray(lesson.learning_objectives)||lesson.learning_objectives.length<2) errors.push(lesson.id+" needs at least two observable learning objectives.");
  for(const field of ["title","summary","prerequisites","learning_objectives","body"]) if(!lesson[field]) errors.push(lesson.id+" is missing required lesson field "+field+".");
  for(const field of ["teaching_goal","explanation_en","explanation_ml","examples","guided_practice","speaking_prompt","speaking_sentence_frame","speaking_completion_evidence","quick_check","teaching_points","vocabulary"]) if(!lesson.body?.[field]) errors.push(lesson.id+" is missing body field "+field+".");
+ if(!hasMalayalam(lesson.body?.explanation_ml)) errors.push(lesson.id+" explanation_ml must contain Malayalam-script text.");
+ for(const [index,example] of (lesson.body?.examples??[]).entries()){
+  if(!example.en?.trim() || !hasMalayalam(example.ml)) errors.push(lesson.id+" example "+index+" must include English and Malayalam text.");
+ }
+ for(const [index,practice] of (lesson.body?.guided_practice??[]).entries()){
+  if(!hasMalayalam(practice.prompt) || !Array.isArray(practice.accepted_answers) || practice.accepted_answers.length===0) errors.push(lesson.id+" guided practice "+index+" needs a Malayalam prompt and accepted English answers.");
+ }
+ for(const [index,point] of (lesson.body?.teaching_points??[]).entries()){
+  if(!hasMalayalam(point.prompt_ml) || !point.target_en?.trim() || !hasMalayalam(point.note_ml)) errors.push(lesson.id+" teaching point "+index+" must contain Malayalam prompt/note and English target.");
+ }
+ for(const [index,word] of (lesson.body?.vocabulary??[]).entries()){
+  if(!word.en?.trim() || !hasMalayalam(word.ml) || !word.example?.trim() || !hasMalayalam(word.example_ml)) errors.push(lesson.id+" vocabulary entry "+index+" must include bilingual term and example.");
+ }
  if(!scriptIds.has(lesson.id)) errors.push(lesson.id+" has no paired listening script.");
 }
 for(const script of authoringPack.listening_scripts){
@@ -41,6 +61,14 @@ for(const script of authoringPack.listening_scripts){
  if(!Array.isArray(script.turns) || script.turns.some(turn=>!turn.speaker?.trim() || !turn.text?.trim())) errors.push(script.id+" contains an incomplete dialogue turn.");
  if(!Array.isArray(script.checks) || script.checks.some(check=>!check.prompt_ml?.trim() || !check.evidence_tag?.trim() || !Array.isArray(check.choices) || check.choices.length<2 || !check.choices.some(choice=>choice.id===check.correct_option_id))) errors.push(script.id+" contains an incomplete or invalid comprehension check.");
  if(script.transcript_policy!=="hide_until_first_attempt") errors.push(script.id+" must keep the transcript hidden until the first attempt.");
+ uniqueIds(script.turns??[],"Dialogue turns for "+script.id);
+ uniqueIds(script.checks??[],"Comprehension checks for "+script.id);
+ for(const [index,check] of (script.checks??[]).entries()){
+  const choiceIds=(check.choices??[]).map(choice=>choice.id);
+  if(new Set(choiceIds).size!==choiceIds.length) errors.push(script.id+" check "+index+" contains duplicate choice IDs.");
+  if(!hasMalayalam(check.prompt_ml)) errors.push(script.id+" check "+index+" prompt must contain Malayalam-script text.");
+  if(!check.choices?.some(choice=>choice.id===check.correct_option_id)) errors.push(script.id+" check "+index+" correct option does not exist.");
+ }
 }
 
 const seedIds=new Set(seed.items.map(item=>item.id));
