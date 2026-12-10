@@ -16,6 +16,35 @@ Three lesson IDs appear in both batch 01 and batch 02:
 | `ml-en.stage1.polite-requests` | Three practical requests: slow down, repeat a point, and allow a minute to think. Emphasises accepting natural request alternatives and avoiding over-correction. | Requests to slow down, repeat, and wait; adds explicit base-verb practice after *could* and register guidance. | Combine the clearer base-verb teaching from batch 02 with batch 01's broader acceptance of natural alternatives and time-request correction. |
 | `ml-en.stage1.food-and-drinks` | Preference, polite order, and food habit; distinguishes preference/request/habit and avoids judging dietary choices. | Preference, order, and negative habit; adds countability guidance for *water* and a more explicit *don't + base verb* correction. | Preserve batch 01's learner-sensitive feedback policy and add batch 02's countability and negative-verb explanations after English-editor review. |
 
+## Enrichment inventory snapshot
+
+A repository audit of the 11 enrichment files found:
+
+- **38 authored enrichment entries**
+- **35 unique lesson IDs**
+- **Three repeated IDs**, all confined to batches 01 and 02
+- **All 11 batches remain draft**, with editorial review marked pending
+
+| Batch | Entries | Editorial status |
+|---|---:|---|
+| 01 | 6 | Draft / pending |
+| 02 | 3 | Draft / pending |
+| 03 | 3 | Draft / pending |
+| 04 | 3 | Draft / pending |
+| 05 | 3 | Draft / pending |
+| 06 | 3 | Draft / pending |
+| 07 | 3 | Draft / pending |
+| 08 | 3 | Draft / pending |
+| 09 | 3 | Draft / pending |
+| 10 | 5 | Draft / pending |
+| 11 | 3 | Draft / pending |
+
+## Automated verification
+
+The duplicate tracker was corrected to include batch 01 before scanning batches 02–11. CI now confirms the three expected cross-batch warnings, with **zero curriculum validation errors**. The validator also checks task-type identifiers, non-empty constraints, unique evidence tags, unique learner-error patterns, and non-empty spaced-review success criteria consistently across the enrichment batches.
+
+The CI run is a structural validation only. It does not constitute Malayalam editorial approval, English-language sign-off, learning-design approval, or authorization to import the draft content.
+
 ## Safe reconciliation procedure
 
 1. A Kerala Malayalam editor checks that each Malayalam prompt and explanation is natural, unambiguous, and appropriate for a beginner.
