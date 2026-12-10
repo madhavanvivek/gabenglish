@@ -7,7 +7,15 @@ const seed=await readJson("content/seed/ml-en-stage1-starter-pack.json");
 const batch=await readJson("content/editorial/stage-one-enrichment-batch-11.json");
 const register=await readJson("content/review/stage-one-review-register.json");
 const proposals=await readFile(join(root,"content/editorial/stage-one-new-lesson-proposals-33-35.md"),"utf8");
+const supplementalProposals=await readFile(join(root,"content/editorial/stage-one-batch-11-lesson-proposals.md"),"utf8");
 const scripts=await readJson("content/seed/stage-one-listening-script-pack.json");
+
+const expected=[
+ {id:"ml-en.stage1.ask-about-a-course",prerequisites:["ml-en.stage1.work-and-study","ml-en.stage1.simple-questions","ml-en.stage1.polite-requests"]},
+ {id:"ml-en.stage1.ask-about-an-event",prerequisites:["ml-en.stage1.simple-questions","ml-en.stage1.asking-directions","ml-en.stage1.plans-and-invitations"]},
+ {id:"ml-en.stage1.explain-a-simple-process",prerequisites:["ml-en.stage1.daily-routine","ml-en.stage1.work-and-study","ml-en.stage1.opinions-and-reasons"]}
+];
+const errors=[];
 
 
 const authoringPack=await readJson("content/editorial/stage-one-lessons-33-35-authoring-pack.json");
@@ -29,12 +37,6 @@ for(const script of authoringPack.listening_scripts){
  if(!Array.isArray(script.checks)||script.checks.length<2) errors.push(script.id+" needs at least two comprehension checks.");
 }
 
-const expected=[
- {id:"ml-en.stage1.ask-about-a-course",prerequisites:["ml-en.stage1.work-and-study","ml-en.stage1.simple-questions","ml-en.stage1.polite-requests"]},
- {id:"ml-en.stage1.ask-about-an-event",prerequisites:["ml-en.stage1.simple-questions","ml-en.stage1.asking-directions","ml-en.stage1.plans-and-invitations"]},
- {id:"ml-en.stage1.explain-a-simple-process",prerequisites:["ml-en.stage1.daily-routine","ml-en.stage1.work-and-study","ml-en.stage1.opinions-and-reasons"]}
-];
-const errors=[];
 const seedIds=new Set(seed.items.map(item=>item.id));
 const batchById=new Map(batch.lessons.map(item=>[item.lesson_id,item]));
 const scriptLessonIds=new Set(scripts.audio_assets.map(item=>item.lesson_id));
@@ -45,6 +47,10 @@ for(const proposal of expected){
  const enrichment=batchById.get(proposal.id);
  if(!enrichment) errors.push(proposal.id+" is missing from enrichment batch 11.");
  if(!proposals.includes(proposal.id)) errors.push(proposal.id+" is missing from the lesson proposal document.");
+ for(const prerequisite of proposal.prerequisites){
+  if(!proposals.includes("`"+prerequisite+"`")) errors.push(proposal.id+" prerequisite "+prerequisite+" is missing from the canonical proposal document.");
+  if(!supplementalProposals.includes("`"+prerequisite+"`")) errors.push(proposal.id+" prerequisite "+prerequisite+" is missing from the supplemental proposal document.");
+ }
  if(enrichment){
   for(const prerequisite of proposal.prerequisites){
    if(!seedIds.has(prerequisite)) errors.push(proposal.id+" has unknown prerequisite "+prerequisite+".");
