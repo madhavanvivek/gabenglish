@@ -765,3 +765,33 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next implementation step
 - Continue the recording/QA administration experience against the now-tested lifecycle: inspect the admin-console UI and API wiring for recording upload, independent QA preview and decision handling; add focused UI/API contract tests without selecting a production storage provider. Once the user selects a private storage provider, implement its server-side adapter and run the same lifecycle suite against it.
+
+
+## Automation continuation — 2026-12-10 late evening
+
+### Latest Stage 1 recording desk implementation
+- PR #216 remains open, draft and unmerged on `feature/stage1-listening-script-review`; no merge or deployment was attempted.
+- Added authenticated `GET /api/v1/admin/educator/curriculum/listening-scripts/audio/recording-queue`, restricted to superadmin. It returns only slots in `ready_to_record` and omits private object keys and storage metadata.
+- Added API tests for the recording queue's role restriction and safe response projection.
+- Added a superadmin-only Recording tab to `apps/admin-console/index.html`. It lists approved recording slots, accepts M4A files up to 8 MiB and a speaker identifier, requests the server-generated short-lived upload intent, uploads using the exact signed method/headers, then calls finalisation. It does not store signed URLs or provider credentials in the console.
+- The existing independent Audio QA tab remains separate: QA reviewers must load the short-lived private preview, complete all twelve checks, and submit a distinct QA decision. The UI expires the preview state and requires a fresh preview before submission. QA approval still does not publish audio or enable learner playback.
+- Extended `scripts/validate-admin-console.mjs` to syntax-check the inline console script and assert recording queue, signed upload, finalisation, preview-expiry and QA-review wiring.
+- Related commits: `34e74f8aaba274a5e7f387bbc07445185bb49f45` (recording queue route), `081a5ddf9898f2631bb2cbcee15cbeb6b7486017` (route tests), `db52083725399fe47c0b58ddd90c6d7a13b3be8b` (recording desk UI), `c630e26d2ff8c042893ce8f7db59c593e0a382e3` / `37212a476d348d8c8e45c406b043e4e819128dfd` / `f75e8ed3c9356821f7bd2ee6e4b4d589748cf41e` (console validation assertions and correction).
+- CI exposed a pre-existing mobile transcription interruption-handler declaration defect while these changes were being verified. The faulty self-reference/order was corrected in the existing branch; the latest exact-head workflows validate the corrected mobile TypeScript.
+
+### Exact-head verification
+- Latest inspected branch head: `9c9e5e4fb0a3c544e6d7023d7f9e6de1cc1ee82b`.
+- Push workflow `48475114975`: completed successfully; API and mobile jobs passed.
+- Pull-request workflow `48475122135`: completed successfully; API and mobile jobs passed.
+- API checks include the PostgreSQL-backed upload → finalisation → independent preview → twelve-check QA → approved playback-grant lifecycle test, recording-queue route tests, and admin-console syntax/wiring validation.
+- Mobile checks include TypeScript, unit tests and Android Expo production bundle export. The export is not physical-device acceptance.
+
+### Provider and release boundary
+- The admin recording desk and API contract are ready for a compatible private-storage adapter, but production still injects no adapter. Recording upload/finalisation therefore remains unavailable in production until a provider is selected and securely configured.
+- Do not choose a storage vendor, create production credentials, enable CORS policies, or incur paid service usage without the user's explicit provider decision and security review.
+- The E2E storage adapter is in-memory test infrastructure only. No real audio was recorded or uploaded, no human QA decision was made, and no learner playback was enabled.
+- Stage 1's 33 listening scripts and 66 recording slots remain gated by actual editorial approval, recording and independent QA. Physical Android device/emulator acceptance remains outstanding.
+- No production import/migration, curriculum publication, PR merge or deployment occurred.
+
+### Next implementation step
+- Obtain the user's explicit choice of private object-storage provider. Then implement its server-side adapter (create-only signed uploads, private object inspection/checksum/duration probing, short-lived playback grants, and CORS policy), run the existing PostgreSQL E2E lifecycle suite against that adapter, and keep learner playback blocked until real independent QA evidence exists.
