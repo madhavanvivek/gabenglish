@@ -6,14 +6,18 @@ export type ListeningReviewSummary={
  recommendation:string;
 };
 
-/** Summarise persisted listening-comprehension attempts without changing scheduler grades or scoring. */
+/** Summarise valid persisted listening attempts without changing scheduler grades or scoring. */
 export function getListeningReviewSummary(attempts:ListeningReviewAttempt[]):ListeningReviewSummary|null{
- if(attempts.length===0)return null;
- const correctCount=attempts.filter(attempt=>attempt.is_correct).length;
- const accuracyPercent=Math.round((correctCount/attempts.length)*100);
- const latest=attempts[0]!;
+ if(!Array.isArray(attempts))return null;
+ const validAttempts=attempts.filter((attempt):attempt is ListeningReviewAttempt=>
+  attempt!==null&&typeof attempt==="object"&&typeof attempt.is_correct==="boolean"
+ );
+ if(validAttempts.length===0)return null;
+ const correctCount=validAttempts.filter(attempt=>attempt.is_correct).length;
+ const accuracyPercent=Math.round((correctCount/validAttempts.length)*100);
+ const latest=validAttempts[0]!;
  return {
-  attemptCount:attempts.length,
+  attemptCount:validAttempts.length,
   correctCount,
   accuracyPercent,
   recommendation:latest.is_correct
