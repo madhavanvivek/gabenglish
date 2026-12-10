@@ -54,7 +54,7 @@ for(const lesson of authoringPack.lessons){
  }
  if(!scriptIds.has(lesson.id)) errors.push(lesson.id+" has no paired listening script.");
 }
-const scriptWordCount=script=>script.turns.reduce((total,turn)=>total+turn.text.trim().split(/\\s+/).filter(Boolean).length,0);
+const scriptWordCount=script=>script.turns.reduce((total,turn)=>total+turn.text.trim().split(/\s+/).filter(Boolean).length,0);
 let totalDraftWords=0;
 for(const lesson of authoringPack.lessons){
  const script=authoringPack.listening_scripts.find(item=>item.lesson_id===lesson.id);
