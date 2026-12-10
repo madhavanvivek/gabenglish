@@ -26,6 +26,9 @@ const scriptIds=new Set(authoringPack.listening_scripts.map(item=>item.lesson_id
 for(const lesson of authoringPack.lessons){
  if(!expected.some(item=>item.id===lesson.id)) errors.push("Unexpected lesson in authoring pack: "+lesson.id);
  if(lesson.status!=="draft" || lesson.editorial?.review_status!=="pending") errors.push(lesson.id+" must remain draft with pending editorial review.");
+ const expectedLesson=expected.find(item=>item.id===lesson.id);
+ if(expectedLesson && JSON.stringify(lesson.prerequisites)!==JSON.stringify(expectedLesson.prerequisites)) errors.push(lesson.id+" prerequisites do not match the reviewed proposal specification.");
+ if(!Array.isArray(lesson.learning_objectives)||lesson.learning_objectives.length<2) errors.push(lesson.id+" needs at least two observable learning objectives.");
  for(const field of ["title","summary","prerequisites","learning_objectives","body"]) if(!lesson[field]) errors.push(lesson.id+" is missing required lesson field "+field+".");
  for(const field of ["teaching_goal","explanation_en","explanation_ml","examples","guided_practice","speaking_prompt","speaking_sentence_frame","speaking_completion_evidence","quick_check","teaching_points","vocabulary"]) if(!lesson.body?.[field]) errors.push(lesson.id+" is missing body field "+field+".");
  if(!scriptIds.has(lesson.id)) errors.push(lesson.id+" has no paired listening script.");
@@ -35,6 +38,9 @@ for(const script of authoringPack.listening_scripts){
  if(script.audio_status!=="script_only") errors.push(script.id+" must remain script_only.");
  if(!Array.isArray(script.turns)||script.turns.length<4) errors.push(script.id+" needs at least four dialogue turns.");
  if(!Array.isArray(script.checks)||script.checks.length<2) errors.push(script.id+" needs at least two comprehension checks.");
+ if(!Array.isArray(script.turns) || script.turns.some(turn=>!turn.speaker?.trim() || !turn.text?.trim())) errors.push(script.id+" contains an incomplete dialogue turn.");
+ if(!Array.isArray(script.checks) || script.checks.some(check=>!check.prompt_ml?.trim() || !check.evidence_tag?.trim() || !Array.isArray(check.choices) || check.choices.length<2 || !check.choices.some(choice=>choice.id===check.correct_option_id))) errors.push(script.id+" contains an incomplete or invalid comprehension check.");
+ if(script.transcript_policy!=="hide_until_first_attempt") errors.push(script.id+" must keep the transcript hidden until the first attempt.");
 }
 
 const seedIds=new Set(seed.items.map(item=>item.id));
