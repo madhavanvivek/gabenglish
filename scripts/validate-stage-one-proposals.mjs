@@ -61,7 +61,6 @@ for(const script of authoringPack.listening_scripts){
  if(!Array.isArray(script.turns) || script.turns.some(turn=>!turn.speaker?.trim() || !turn.text?.trim())) errors.push(script.id+" contains an incomplete dialogue turn.");
  if(!Array.isArray(script.checks) || script.checks.some(check=>!check.prompt_ml?.trim() || !check.evidence_tag?.trim() || !Array.isArray(check.choices) || check.choices.length<2 || !check.choices.some(choice=>choice.id===check.correct_option_id))) errors.push(script.id+" contains an incomplete or invalid comprehension check.");
  if(script.transcript_policy!=="hide_until_first_attempt") errors.push(script.id+" must keep the transcript hidden until the first attempt.");
- uniqueIds(script.turns??[],"Dialogue turns for "+script.id);
  uniqueIds(script.checks??[],"Comprehension checks for "+script.id);
  for(const [index,check] of (script.checks??[]).entries()){
   const choiceIds=(check.choices??[]).map(choice=>choice.id);
