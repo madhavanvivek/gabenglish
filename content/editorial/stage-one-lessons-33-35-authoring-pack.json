@@ -599,7 +599,7 @@
         "natural_paced"
       ],
       "transcript_policy": "hide_until_first_attempt",
-      "speaker_notes": "Two adult speakers. Friendly training-centre enquiry. Speak dates and days clearly; avoid adding an unprovided exact calendar date.",
+      "speaker_notes": "Two adult speakers: learner and course coordinator. Use clear, friendly Indian English at a beginner-friendly pace. Keep the coordinator helpful and matter-of-fact; do not exaggerate any regional accent. Preserve the contrast between the direct question and the polite embedded question.",
       "turns": [
         {
           "speaker": "Learner",
@@ -689,9 +689,10 @@
         }
       ],
       "production_notes": [
-        "Record slow-clear and natural-paced versions without changing wording.",
-        "Check Monday is clearly intelligible.",
-        "No background music until clean speech passes independent audio QA."
+        "Record slow-clear and natural-paced versions with identical wording.",
+        "Keep next Monday and three days a week distinct; do not add a calendar date that is not in the script.",
+        "Pronounce register clearly; keep enrol/register as written and do not substitute new wording between versions.",
+        "Leave a short natural pause before the embedded polite question and before the registration answer."
       ]
     },
     {
@@ -705,7 +706,7 @@
         "natural_paced"
       ],
       "transcript_policy": "hide_until_first_attempt",
-      "speaker_notes": "Two adult speakers. Natural local event enquiry; pronounce venue name distinctly.",
+      "speaker_notes": "Two adult speakers: caller and event organiser. Use clear, friendly Indian English. Make venue, start time, entry fee and registration details easy to distinguish without sounding like an announcement.",
       "turns": [
         {
           "speaker": "Caller",
@@ -795,9 +796,10 @@
         }
       ],
       "production_notes": [
-        "Record both playback profiles with consistent wording.",
-        "Keep town hall distinct from public library in pronunciation.",
-        "No ambience or music before intelligibility QA."
+        "Record slow-clear and natural-paced versions with identical wording.",
+        "Keep town hall distinct from public library; the library is only a nearby landmark.",
+        "Emphasise the contrast in meaning, not volume: there is no entry fee, but registration is required.",
+        "Read six in the evening naturally and consistently in both versions."
       ]
     },
     {
@@ -811,7 +813,7 @@
         "natural_paced"
       ],
       "transcript_policy": "hide_until_first_attempt",
-      "speaker_notes": "One adult speaker explaining a familiar app task to another adult. Calm, clear instructional delivery.",
+      "speaker_notes": "Two adult speakers: guide and listener. Use a calm instructional tone with clear step boundaries. Keep First, Next and Finally distinct. Do not add technical jargon or background app sounds.",
       "turns": [
         {
           "speaker": "Guide",
@@ -897,9 +899,10 @@
         }
       ],
       "production_notes": [
-        "Keep First, Next and Finally distinct but naturally paced.",
-        "Do not add sound effects or background music before intelligibility QA.",
-        "Verify the warning is spoken clearly and not rushed."
+        "Record slow-clear and natural-paced versions with identical wording.",
+        "Pause briefly after First, Next and Finally so the learner can follow the sequence.",
+        "Keep tap the menu and choose Save as two clear actions.",
+        "Deliver the caution as part of the same explanation; do not add a new safety instruction."
       ]
     }
   ],
