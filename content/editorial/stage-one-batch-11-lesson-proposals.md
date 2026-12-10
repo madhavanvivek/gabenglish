@@ -4,7 +4,7 @@
 **Source:** `content/editorial/stage-one-enrichment-batch-11.json`  
 **Current Stage 1 seed:** 32 lessons. These three IDs are not present in the seed.
 
-This document translates the three unseeded enrichment entries into implementation-ready proposals. It does not create seed lessons, alter the curriculum prerequisite graph, create listening scripts, or register approvals.
+This document translates the three unseeded enrichment entries into implementation-ready proposals. A separate draft authoring pack now contains complete lesson and paired listening-script drafts outside the learner seed and learner listening pack. Neither this document nor that authoring pack changes the production curriculum, review register, or approval status.
 
 ## 1. Ask about a course
 
@@ -35,7 +35,7 @@ This document translates the three unseeded enrichment entries into implementati
 - **Proposed ID:** `ml-en.stage1.explain-a-simple-process`
 - **Working title:** Explain a simple process
 - **Functional outcome:** A learner can give a short, ordered set of everyday instructions using sequence markers and clear verbs.
-- **Prerequisites to consider:** `ml-en.stage1.daily-routine`, `ml-en.stage1.asking-directions`, `ml-en.stage1.needs-and-wants`.
+- **Prerequisites to consider:** `ml-en.stage1.daily-routine`, `ml-en.stage1.work-and-study`, `ml-en.stage1.opinions-and-reasons`.
 - **Why:** The lesson reuses familiar verbs and sequencing, while extending learners from describing routines to guiding another person.
 - **Listening-script proposal:** One speaker explains a safe, familiar three-step task (for example, saving a document or preparing a simple drink). The other speaker asks one clarification question. Avoid electrical, medical, chemical, or other potentially hazardous instructions.
 - **Listening checks:** (1) What is the task? (2) What is the first step? (3) What happens next? (4) What is the final step?
@@ -56,4 +56,4 @@ Before adding any proposal to the seed:
 
 ## 5. Current disposition
 
-No new lesson has been added to the 32-item seed. No prerequisite edges have been committed. No listening script or reviewer sign-off has been fabricated. This proposal is ready for human editorial review before implementation.
+No new lesson has been added to the 32-item seed, and no prerequisite edges have been committed. Three draft lesson records and three paired script drafts now exist in `content/editorial/stage-one-lessons-33-35-authoring-pack.json`; they remain outside the learner seed and learner listening pack. The scripts are text-only (`script_only`), not recorded or approved audio. No reviewer sign-off has been fabricated. Human editorial review remains required before any integration.
