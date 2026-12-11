@@ -37,6 +37,8 @@ jobs:
         run: pnpm validate:curriculum
       - name: Validate Stage 1 editorial review register and audio recording gates
         run: pnpm validate:stage1-review
+      - name: Test strict editorial review timestamp validation
+        run: pnpm test:review-validation
       - name: Smoke-test Stage 1 reviewer command without modifying the register
         run: pnpm stage1:record-review -- --kind lesson --id ml-en.stage1.introductions --role kerala_malayalam_editor --status in_review --reviewer "CI dry-run" --dry-run
       - run: pnpm --filter @gabenglish/api typecheck
