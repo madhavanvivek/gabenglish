@@ -10,8 +10,9 @@ export function projectListeningReviewerNotes(input:{
 }):RegisterReviewerNote[]{
  if(input.status==="pending"||!input.notes)return [];
  if(!input.reviewer||!input.reviewedAt)throw new Error("An active reviewer note requires authenticated reviewer identity and review timestamp.");
- const reviewedAt=input.reviewedAt instanceof Date?input.reviewedAt.toISOString():new Date(input.reviewedAt).toISOString();
- if(!Number.isFinite(Date.parse(reviewedAt)))throw new Error("Reviewer note timestamp is invalid.");
+ const timestamp=input.reviewedAt instanceof Date?input.reviewedAt.getTime():Date.parse(input.reviewedAt);
+ if(!Number.isFinite(timestamp))throw new Error("Reviewer note timestamp is invalid.");
+ const reviewedAt=new Date(timestamp).toISOString();
  return [{text:input.notes,reviewer:input.reviewer,reviewed_at:reviewedAt}];
 }
 
