@@ -47,6 +47,7 @@ export async function createStageOneRecordingUploadIntent(input:{repository:Stag
  const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
  if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
  if(asset.status!=="ready_to_record"||asset.object_key)throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
+ if(!Number.isSafeInteger(asset.recording_revision)||asset.recording_revision<1)throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||(asset.storage_backend&&asset.storage_backend!==input.storage.backendId))
   throw new StageOneAudioReleaseError("STORAGE_BACKEND_MISMATCH");
  if(!/^[a-z0-9][a-z0-9._-]{1,159}$/.test(input.listeningScriptId))throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
@@ -63,6 +64,7 @@ export async function finalizeStageOneRecordingUpload(input:{
  const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
  if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
  if(asset.status!=="ready_to_record"||asset.object_key)throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
+ if(!Number.isSafeInteger(asset.recording_revision)||asset.recording_revision<1)throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||(asset.storage_backend&&asset.storage_backend!==input.storage.backendId))
   throw new StageOneAudioReleaseError("STORAGE_BACKEND_MISMATCH");
  if(!/^[a-z0-9][a-z0-9._-]{1,159}$/.test(input.listeningScriptId))throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
