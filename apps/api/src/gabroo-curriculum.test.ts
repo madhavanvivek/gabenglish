@@ -71,6 +71,18 @@ describe("Gabroo approved curriculum context",()=>{
   const projected=buildGabrooCurriculumContext([row()], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
  });
+ it("normalizes compatibility characters and whitespace before deduplicating speaking anchors",()=>{
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[
+   {type:"examples",items:[
+    {target:"  Ｉ   am ready.  "},
+    {target:"I am ready."},
+    {target:"I am calm."}
+   ]},
+   {type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"}]}
+  ]}})],"ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual(["I am ready.","I am calm."]);
+ });
+ 
  it("truncates focus phrases without splitting Unicode surrogate pairs",()=>{
   const phrase="a".repeat(239)+"😀"+"tail";
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"examples",items:[{target:phrase}]}]}})], "ml_to_en");
