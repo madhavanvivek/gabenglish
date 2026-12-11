@@ -44,7 +44,7 @@ if(notes)review.notes=[...(review.notes??[]),{text:notes,reviewer,reviewed_at:re
 const allApproved=allowed[kind].every(requiredRole=>item.reviewers?.[requiredRole]?.status==="approved");
 const hasChanges=allowed[kind].some(requiredRole=>item.reviewers?.[requiredRole]?.status==="changes_requested");
 const hasInReview=allowed[kind].some(requiredRole=>item.reviewers?.[requiredRole]?.status==="in_review");
-item.status=allApproved?"approved":hasChanges?"changes_requested":hasInReview?"in_review":"pending_review";
+item.status=allApproved?"approved":item.status==="blocked"?"blocked":hasChanges?"changes_requested":hasInReview?"in_review":"pending_review";
 item.decision=allApproved?"approved":hasChanges?"changes_requested":null;
 item.updated_at=new Date().toISOString();
 if(notes)item.decision_notes=[...(item.decision_notes??[]),{text:notes,role,reviewer,reviewed_at:reviewedAt}];
