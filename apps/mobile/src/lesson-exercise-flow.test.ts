@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getLessonExerciseSequence} from "./lesson-exercise-flow.js";
+import {getLessonExerciseSequence,getSafeExerciseAttempts} from "./lesson-exercise-flow.js";
 
 describe("lesson exercise sequence",()=>{
  it("starts with the first exercise",()=>{
@@ -57,4 +57,23 @@ describe("lesson exercise sequence",()=>{
   expect(getLessonExerciseSequence(["one","two"],null as unknown as Record<string,Array<{is_correct:boolean}>>,null as unknown as Record<string,{correct:boolean}>)).toEqual({completedIds:[],activeId:"one"});
  });
 
+});
+
+
+describe("safe exercise attempt history",()=>{
+ it("filters malformed records before they reach lesson history UI",()=>{
+  const value=[
+   {response:"I am ready.",is_correct:true,feedback:"Good",attempted_at:"2026-12-01T10:00:00Z"},
+   null,
+   {response:42,is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
+   {response:"hello",is_correct:"true",feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
+   {response:"hello",is_correct:false,feedback:null,attempted_at:"not-a-date"},
+   {response:"hello",is_correct:false,feedback:7,attempted_at:"2026-12-01T10:00:00Z"}
+  ];
+  expect(getSafeExerciseAttempts(value)).toEqual([value[0]]);
+ });
+ it("returns an empty list for absent or malformed history containers",()=>{
+  expect(getSafeExerciseAttempts(null)).toEqual([]);
+  expect(getSafeExerciseAttempts({response:"not-an-array"})).toEqual([]);
+ });
 });
