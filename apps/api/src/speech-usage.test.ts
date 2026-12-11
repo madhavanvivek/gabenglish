@@ -95,7 +95,12 @@ describe("speech usage metrics", () => {
     expect(summary.learnerWordsPerMinute).toBe(Number.MAX_SAFE_INTEGER);
   });
 
-  it("preserves one-decimal precision in speaking-rate estimates", () => {\n    const summary = summarizeSpeechUsage([{ direction: "learner", text: "hello" }], 7);\n    expect(summary.learnerWordsPerMinute).toBe(8.6);\n  });\n\n  it("counts an unmatched trailing high surrogate as the replacement character", () => {
+  it("preserves one-decimal precision in speaking-rate estimates", () => {
+    const summary = summarizeSpeechUsage([{ direction: "learner", text: "hello" }], 7);
+    expect(summary.learnerWordsPerMinute).toBe(8.6);
+  });
+
+  it("counts an unmatched trailing high surrogate as the replacement character", () => {
     const accumulator = new SpeechUsageAccumulator();
     accumulator.addText("learner", "Hi \uD83D");
     expect(accumulator.snapshot(60).learner).toMatchObject({
