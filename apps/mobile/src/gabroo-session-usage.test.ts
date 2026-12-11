@@ -172,4 +172,22 @@ describe("Gabroo conversation speech estimate", () => {
     });
   });
 
+  it("keeps extreme hourly projections within the safe integer range", () => {
+    const learner = {
+      ...emptyGabrooLearnerSpeechUsage(),
+      recordingDurationMs: 60_000,
+      submittedTurnCount: Number.MAX_SAFE_INTEGER,
+      reviewedText: {
+        wordCount: Number.MAX_SAFE_INTEGER,
+        unicodeCodePointCount: Number.MAX_SAFE_INTEGER,
+        utf8ByteCount: Number.MAX_SAFE_INTEGER,
+      },
+    };
+    const estimate = estimateGabrooConversationSpeech(learner, emptyGabrooPlaybackUsage());
+    expect(estimate.estimatedWordsPerHour).toBe(Number.MAX_SAFE_INTEGER);
+    expect(estimate.estimatedLearnerWordsPerHour).toBe(Number.MAX_SAFE_INTEGER);
+    expect(Number.isSafeInteger(estimate.estimatedWordsPerHour)).toBe(true);
+    expect(Number.isSafeInteger(estimate.estimatedLearnerWordsPerHour)).toBe(true);
+  });
+
 });
