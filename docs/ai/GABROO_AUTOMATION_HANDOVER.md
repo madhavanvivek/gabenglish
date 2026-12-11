@@ -722,3 +722,28 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Poll push workflow `48713722144` and PR workflow `48713725245`, then verify CI for the final handover commit's exact branch SHA. Fix any concrete API/mobile failure. After that, continue the learner-to-Gabroo vertical slice with a reproducible non-production Android acceptance pass when a device/emulator is available; do not add another disconnected governance change.
+
+
+## Automation continuation — 2026-12-11 late morning (provider-boundary answer-key minimization)
+
+### Fresh repository snapshot
+- PR #215 remains open, draft and unmerged on `feature/gabroo-approved-lesson-focus-data`, based on `feature/gabroo-stage1-lesson-focus-default`. Before this change its exact head was `b2a10408f167ac943ea170f0d5fead45b272ad0d`; the earlier exact-head push workflow `48713764229` and pull-request workflow `48713774935` completed successfully.
+- PR #217 is a separate open draft on `feature/gabroo-speech-usage-counter-guards`, based on PR #215. Its inspected head was `e9601da53b1cbb921538635aeea9f6f660d7d4d4`; the latest push workflow `48721524698` was still running (mobile typecheck/unit tests passed; Android bundle export and API job were in progress). The PR workflow `48720437645` completed successfully on the then-current commit. This is not a pass for any subsequent base or head changes.
+- Branch enumeration remains incomplete; no claim of a repository-wide branch audit is made.
+
+### Focused learner-to-Gabroo privacy hardening
+- Inspection found that `buildGabrooCurriculumContext` already uses `projectLearnerLessonContent`, whose Zod projection strips authoring-only fields. However, the final provider serializer previously trusted the typed `item.content` object and serialized it wholesale. A future caller bypassing the builder could therefore pass runtime-only fields such as `answer_key`, `accepted_answers` or `educator_notes` through the provider boundary.
+- Updated `apps/api/src/gabroo-provider.ts` to re-run `projectLearnerLessonContent` immediately before serialization. A malformed content payload now fails closed for that excerpt; unknown authoring-only keys are stripped. Existing active-direction and target-language checks remain in place.
+- Added a provider-level regression test that supplies a structurally valid learner exercise mixed with hidden answer/educator fields at both content and block level. It asserts the learner prompt remains available while all hidden fields are absent from the serialized provider system context.
+- Implementation commit: `48ce868f45153730bf5b5fb6ffec7ad7b6c00d1b`.
+- Regression test commit / code-test head: `179673301787e747b131fceca750859dc92c9635`.
+- These commits are on the existing PR #215 branch; no new PR was created. GitHub Actions for this new exact head must be checked before calling the change validated. No local test execution is claimed.
+
+### Guardrails and release blockers
+- No curriculum text, answer keys, learner records, transcripts, progress, scoring, consent, or publication state changed. The test uses synthetic content only.
+- PR #215 and #217 remain draft/unmerged. No production deployment, migration, paid API/service call, provider selection, credential setup or voice approval occurred.
+- Beginner Stage 1 content still requires independent English educator, fluent Kerala Malayalam editor and learning-design review. Audio recording and QA remain separate gates.
+- Android device/emulator acceptance remains outstanding; an Expo bundle export is not device acceptance. Cloudflare R2 remains inactive pending explicit user review/approval.
+
+### Single next implementation step
+- Verify API and mobile CI for the final updated PR #215 head, including the new provider-boundary answer-key regression. Inspect and fix any concrete failure. Then continue the same learner-to-Gabroo vertical slice with device acceptance when a real non-production Android device/emulator and test account are available.
