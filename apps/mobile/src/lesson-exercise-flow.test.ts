@@ -68,7 +68,8 @@ describe("lesson exercise sequence",()=>{
 describe("safe exercise attempt history",()=>{
  it("filters malformed records before they reach lesson history UI",()=>{
   const value=[
-   {response:"I am ready.",is_correct:true,feedback:"Good",attempted_at:"2026-12-01T10:00:00Z"},
+   {response:"I am ready.",is_correct:true,feedback:"Good",feedback_category:"grammar",attempted_at:"2026-12-01T10:00:00Z"},
+   {response:"I am ready.",is_correct:true,feedback:"Good",feedback_category:"unknown",attempted_at:"2026-12-01T10:00:00Z"},
    null,
    {response:42,is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
    {response:"hello",is_correct:"true",feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
