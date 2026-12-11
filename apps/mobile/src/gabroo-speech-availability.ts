@@ -52,7 +52,7 @@ export function resolveGabrooSpeechAvailability(
 
     const trailingWhitespace = segment.text.match(/\s+$/u)?.[0] ?? "";
     const trailingPunctuation =
-      segment.text.match(/[^\p{L}\p{N}\s]+(?=\s*$)/u)?.[0] ?? "";
+      segment.text.match(/[\p{P}\p{S}]+(?=\s*$)/u)?.[0] ?? "";
 
     if (trailingPunctuation && playableSegments.length > 0) {
       const previous = playableSegments[playableSegments.length - 1];
