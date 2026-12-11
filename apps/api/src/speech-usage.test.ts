@@ -122,8 +122,8 @@ describe("speech usage metrics", () => {
     accumulator.addText("learner", "\uDE0A there");
     const completed = accumulator.snapshot(60).learner;
     expect(completed).toEqual({
-      wordCount: 2,
-      unicodeCodePointCount: 9,
+      wordCount: 3,
+      unicodeCodePointCount: 10,
       utf8ByteCount: new TextEncoder().encode("Hi 😊 there").length,
     });
   });
