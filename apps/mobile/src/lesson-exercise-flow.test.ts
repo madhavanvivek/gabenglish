@@ -51,4 +51,10 @@ describe("lesson exercise sequence",()=>{
   expect(getLessonExerciseSequence(["one","two"],mixed,{})).toEqual({completedIds:["one"],activeId:"two"});
  });
 
+ it("keeps progression stable when progress maps are missing at runtime",()=>{
+  expect(getLessonExerciseSequence(["one","two"],null as unknown as Record<string,Array<{is_correct:boolean}>>,{})).toEqual({completedIds:[],activeId:"one"});
+  expect(getLessonExerciseSequence(["one","two"],{},undefined as unknown as Record<string,{correct:boolean}>)).toEqual({completedIds:[],activeId:"one"});
+  expect(getLessonExerciseSequence(["one","two"],null as unknown as Record<string,Array<{is_correct:boolean}>>,null as unknown as Record<string,{correct:boolean}>)).toEqual({completedIds:[],activeId:"one"});
+ });
+
 });
