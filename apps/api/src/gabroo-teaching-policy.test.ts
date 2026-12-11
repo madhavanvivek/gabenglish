@@ -607,6 +607,15 @@ describe("Gabroo teaching policy",()=>{
   const noLesson=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage:1});
   expect(noLesson.responseGuidance.join(" ")).not.toContain("lesson-aligned speaking transfer");
  });
+ it("keeps role-play attempt-first and avoids unnecessary corrections in both learning directions",()=>{
+  for(const direction of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:direction==="ml_to_en"?"ml":"en",learningDirection:direction,targetLanguage:direction==="ml_to_en"?"en":"ml",stage:1});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("Do not provide the complete target-language line before the learner has attempted it");
+   expect(guidance).toContain("If the learner communicates the intended meaning clearly and naturally");
+   expect(guidance).toContain("without manufacturing a correction");
+  }
+ });
  it("limits role-play correction and requires a grounded end-of-scene debrief",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"ml_to_en",stage:1});
   const guidance=policy.responseGuidance.join(" ");
