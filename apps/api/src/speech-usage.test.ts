@@ -108,6 +108,41 @@ describe("speech usage metrics", () => {
     });
   });
 
+  it("keeps a split surrogate pending across snapshots without double counting", () => {
+    const accumulator = new SpeechUsageAccumulator();
+    accumulator.addText("learner", "Hi \uD83D");
+
+    const beforePair = accumulator.snapshot(60).learner;
+    expect(beforePair).toEqual({
+      wordCount: 1,
+      unicodeCodePointCount: 3,
+      utf8ByteCount: 3,
+    });
+
+    accumulator.addText("learner", "\uDE0A there");
+    const completed = accumulator.snapshot(60).learner;
+    expect(completed).toEqual({
+      wordCount: 2,
+      unicodeCodePointCount: 9,
+      utf8ByteCount: new TextEncoder().encode("Hi 😊 there").length,
+    });
+  });
+
+  it("flushes an unmatched surrogate at an utterance boundary before the next utterance", () => {
+    const accumulator = new SpeechUsageAccumulator();
+    const high = String.fromCharCode(0xd83d);
+    const low = String.fromCharCode(0xde0a);
+    accumulator.addText("learner", high);
+    accumulator.endUtterance("learner");
+    accumulator.addText("learner", low);
+
+    expect(accumulator.finish(60).learner).toEqual({
+      wordCount: 2,
+      unicodeCodePointCount: 2,
+      utf8ByteCount: 6,
+    });
+  });
+
   it("preserves one-decimal precision in speaking-rate estimates", () => {
     const summary = summarizeSpeechUsage([{ direction: "learner", text: "hello" }], 7);
     expect(summary.learnerWordsPerMinute).toBe(8.6);
