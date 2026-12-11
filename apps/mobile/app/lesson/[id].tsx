@@ -9,7 +9,7 @@ import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
-import {getLessonExerciseSequence} from "../../src/lesson-exercise-flow";
+import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
 import {canAttemptListeningComprehension} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
@@ -92,16 +92,17 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
    const linkedListeningExercise=block.type==="listening"?content.blocks.find(candidate=>candidate.type==="exercise"&&candidate.listening_activity_id===block.id):undefined;
+   const attempts=block.type==="exercise"?getSafeExerciseAttempts(history?.[block.id]):[];
    if(block.type==="exercise"&&completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
-    const latestAttempt=history[block.id]?.[0];
+    const latestAttempt=attempts[0];
     const feedback=results[block.id]?.feedback??latestAttempt?.feedback;
     return <View key={"block-"+index} style={s.contentBlock}>
      <Text style={s.completedExercise}>✓ {block.prompt} — Completed</Text>
      {latestAttempt?<Text style={s.detail}>Your latest answer: {latestAttempt.response}</Text>:null}
      {feedback?<Text style={s.detail}>{feedback}</Text>:null}
-     {(history[block.id]??[]).length>0?<View style={s.attemptHistory}>
+     {attempts.length>0?<View style={s.attemptHistory}>
       <Text style={s.attemptHeading}>RECENT ATTEMPTS · {(history[block.id]??[]).length} saved</Text>
-      {(history[block.id]??[]).slice(0,3).map((attempt,attemptIndex)=><View key={attempt.attempted_at+"-"+attemptIndex} style={s.attemptRow}>
+      {attempts.slice(0,3).map((attempt,attemptIndex)=><View key={attempt.attempted_at+"-"+attemptIndex} style={s.attemptRow}>
        <Text style={[s.attemptResult,attempt.is_correct&&s.attemptCorrect]}>{attempt.is_correct?"✓ Correct":"↻ Needs practice"}</Text>
        <Text style={s.attemptResponse}>{attempt.response}</Text>
        {attempt.feedback?<Text style={s.detail}>{attempt.feedback}</Text>:null}
@@ -112,7 +113,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
      <Text style={s.detail}>Gabroo can use your latest checked attempt to help you reinforce what you learned.</Text><Pressable accessibilityRole="button" onPress={()=>onReviewExercise(block.id)} style={s.saveWord}><Text style={s.saveWordText}>Practise this exercise again →</Text></Pressable>
     </View>;
    }
-   if(block.type==="exercise"&&block.listening_activity_id&&!canAttemptListeningComprehension({playbackCompleted:completedListeningIds.includes(block.listening_activity_id),priorAttempts:history[block.id]?.length??0}))return <View key={"listening-gate-"+block.id} style={s.contentBlock}><Text style={s.blockHeading}>Listen before you answer</Text><Text style={s.blockBody}>Play the listening activity above until it finishes once. Then this comprehension question will unlock. You can replay the audio as often as you need.</Text></View>;
+   if(block.type==="exercise"&&block.listening_activity_id&&!canAttemptListeningComprehension({playbackCompleted:completedListeningIds.includes(block.listening_activity_id),priorAttempts:attempts.length}))return <View key={"listening-gate-"+block.id} style={s.contentBlock}><Text style={s.blockHeading}>Listen before you answer</Text><Text style={s.blockBody}>Play the listening activity above until it finishes once. Then this comprehension question will unlock. You can replay the audio as often as you need.</Text></View>;
    if(block.type==="exercise"&&block.id!==(reviewingExerciseId??activeExerciseId))return null;
    return <View key={"block-"+index} style={s.contentBlock}>
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text>{block.heading==="Speak with Gabroo"?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer"}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link>:null}</>:null}
