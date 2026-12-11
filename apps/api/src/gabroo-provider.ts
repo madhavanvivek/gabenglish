@@ -4,6 +4,23 @@ import type {GabrooConversationProvider} from "./gabroo-conversations.js";
 
 type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
 const MAX_PROVIDER_RESPONSE_BYTES=256_000;
+const MAX_PROVIDER_HISTORY_MESSAGES=20;
+const MAX_PROVIDER_HISTORY_MESSAGE_CHARS=6_000;
+const MAX_PROVIDER_HISTORY_TOTAL_CHARS=24_000;
+
+/** Bound provider context while preserving the newest learner/assistant turns. */
+function selectProviderHistory(history:GabrooMessage[]):GabrooMessage[]{
+ const selected:GabrooMessage[]=[];
+ let remaining=MAX_PROVIDER_HISTORY_TOTAL_CHARS;
+ for(const message of history.slice(-MAX_PROVIDER_HISTORY_MESSAGES).reverse()){
+  if(remaining<=0)break;
+  const content=message.content.slice(-Math.min(MAX_PROVIDER_HISTORY_MESSAGE_CHARS,remaining));
+  if(!content)continue;
+  selected.push({role:message.role,content});
+  remaining-=content.length;
+ }
+ return selected.reverse();
+}
 
 async function readProviderJson(response:Response,signal:AbortSignal):Promise<unknown>{
  const contentType=response.headers.get("content-type");
@@ -102,7 +119,7 @@ export function createGabrooChatCompletionsProvider(config:AppConfig,fetchImpl:F
   async reply(input){
    const messages=[
     {role:"system",content:buildSystemMessage(input)},
-    ...input.history.slice(-20).map(message=>({role:message.role,content:message.content.slice(0,12000)}))
+    ...selectProviderHistory(input.history)
    ];
    let response:Response;
    const headers={"authorization":"Bearer "+apiKey,"content-type":"application/json","accept":"application/json"};
