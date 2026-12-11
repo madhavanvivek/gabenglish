@@ -159,7 +159,7 @@ describe("Gabroo chat-completions provider",()=>{
   await provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history,signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]});
   expect(body.messages).toHaveLength(21);
   expect(body.messages[1].content).toBe("turn-5");
-  expect(body.messages[20].content).toHaveLength(12000);
+  expect(body.messages[20].content).toHaveLength(6000);
  });
  it("requests and extracts structured feedback only for eligible sentence-context vocabulary",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
