@@ -31,6 +31,7 @@ describe("Gabroo approved curriculum context",()=>{
   expect(projected[0]?.roleplayFocusLanguage).toBe("ml");
   expect(projected[0]?.roleplayFocus).toEqual(["എനിക്ക് വെള്ളം വേണം.","വെള്ളം"]);
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
+  expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
  });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
   expect(buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",prompt:"Missing required fields"}]}})],"ml_to_en")).toEqual([]);
