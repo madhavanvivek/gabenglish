@@ -9,7 +9,7 @@
   ],
   "direction": "ml_to_en",
   "stage": 1,
-  "purpose": "Editorial enrichment supplement for the first eleven Malayalam-to-English Stage 1 lessons. This file is not part of the learner import seed.",
+  "purpose": "Editorial enrichment supplement for the first sixteen Malayalam-to-English Stage 1 lessons. This file is not part of the learner import seed.",
   "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
   "status": "draft",
   "editorial": {
@@ -546,6 +546,246 @@
           "Uses adjective before a noun.",
           "Uses be + adjective for a state or quality.",
           "Produces two or three understandable descriptions."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.places-and-weather",
+      "independent_practice": {
+        "task_type": "place_and_weather_description",
+        "prompt_ml": "നിങ്ങളുടെ വീടിനടുത്തുള്ള രണ്ട് സ്ഥലങ്ങൾ വിവരിക്കുക. അവ എവിടെയാണെന്ന് പറയുകയും ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു വാക്യം പറയുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without viewing the examples, describe two nearby places and say what the weather is like today.",
+        "constraints": [
+          "Use near, opposite, across from or another suitable place expression accurately.",
+          "Use a complete sentence with is for a place or weather description.",
+          "Do not show a sentence frame before the first attempt."
+        ],
+        "expected_evidence": [
+          "describes_relative_location",
+          "uses_place_preposition_or_phrase",
+          "describes_current_weather"
+        ],
+        "feedback_policy": "Accept opposite and across from where the geography fits. Distinguish It is hot from The weather is hot without labelling either natural form wrong."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "The shop near my house.",
+          "correction_en": "The shop is near my house.",
+          "explanation_ml": "സ്ഥലത്തിന്റെ ബന്ധം പറയുമ്പോൾ The shop എന്ന subject-നും near എന്ന ഭാഗത്തിനും ഇടയിൽ is വേണം.",
+          "retry_prompt_ml": "നിങ്ങളുടെ വീടിനടുത്തുള്ള മറ്റൊരു സ്ഥലത്തെ The ... is near ... എന്ന രൂപത്തിൽ വിവരിക്കൂ."
+        },
+        {
+          "learner_pattern": "The bus stop is opposite to the school.",
+          "correction_en": "The bus stop is opposite the school. / The bus stop is across from the school.",
+          "explanation_ml": "Opposite എന്നതിന് ശേഷം സാധാരണയായി to ചേർക്കാതെ സ്ഥലം പറയാം. Across from എന്നതും എതിർവശം സൂചിപ്പിക്കുന്നു.",
+          "retry_prompt_ml": "ഒരു കട സ്കൂളിന്റെ എതിർവശത്താണെന്ന് opposite ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Today is raining.",
+          "correction_en": "It is raining today. / It's raining today.",
+          "explanation_ml": "കാലാവസ്ഥയിലെ മഴ പോലുള്ള പ്രവർത്തനം പറയുമ്പോൾ ഇംഗ്ലീഷിൽ dummy subject ആയ It ഉപയോഗിക്കുന്നു: It is raining.",
+          "retry_prompt_ml": "ഇന്ന് കാറ്റുള്ളതോ തണുപ്പുള്ളതോ ആണെന്ന് It is ... today ഉപയോഗിച്ച് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, ഒരു പുതിയ സ്ഥലത്തെക്കുറിച്ച് രണ്ട് വാക്യങ്ങളും അവിടുത്തെ ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു വാക്യവും പറയൂ. പഴയ ഉദാഹരണങ്ങൾ ആവർത്തിക്കേണ്ടതില്ല.",
+        "context": "Describe a different neighbourhood and a different weather condition; use fresh place names.",
+        "success_criteria": [
+          "Uses a complete sentence to locate a place.",
+          "Uses a suitable preposition or location phrase.",
+          "Uses It is for a weather condition or weather action."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "independent_practice": {
+        "task_type": "state_need_and_polite_help",
+        "prompt_ml": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയുക. തുടർന്ന് നിങ്ങൾക്ക് ആവശ്യമായ ഒരു കാര്യം പറയുകയും സഹായം മാന്യമായി ചോദിക്കുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without looking at the examples, describe how you feel, state one need, and make a polite request for help.",
+        "constraints": [
+          "Use I feel or I am for a current state.",
+          "Use I need for a genuine requirement.",
+          "Make a clear request with Can you or Could you; do not reveal a model answer first."
+        ],
+        "expected_evidence": [
+          "describes_current_feeling",
+          "expresses_a_need",
+          "makes_a_polite_help_request"
+        ],
+        "feedback_policy": "Accept I feel tired and I am tired where both express the intended state. Do not infer a learner's health or emotional condition from a practice response; treat it as language practice."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I am feel tired.",
+          "correction_en": "I feel tired. / I am tired.",
+          "explanation_ml": "Feel ഇവിടെ പ്രധാന ക്രിയയാണ്; അതിന് മുമ്പ് am ചേർക്കേണ്ടതില്ല. അല്ലെങ്കിൽ I am tired എന്ന രൂപത്തിൽ adjective നേരിട്ട് ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് സുഖമാണെന്നോ ക്ഷീണമാണെന്നോ I feel ... അല്ലെങ്കിൽ I am ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I need to some water.",
+          "correction_en": "I need some water.",
+          "explanation_ml": "ഒരു വസ്തു ആവശ്യപ്പെടുമ്പോൾ need-ന് ശേഷം നേരിട്ട് ആ വസ്തു പറയാം. ഒരു പ്രവർത്തി ചെയ്യേണ്ടതാണെങ്കിൽ മാത്രമാണ് need to + verb ഉപയോഗിക്കുന്നത്.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ആവശ്യമുള്ള ഒരു വസ്തു I need ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Could you to help me?",
+          "correction_en": "Could you help me?",
+          "explanation_ml": "Could you എന്നതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം നേരിട്ട് വരും. അതിനാൽ help-ന് മുമ്പ് to ചേർക്കേണ്ടതില്ല.",
+          "retry_prompt_ml": "Could you ഉപയോഗിച്ച് ഒരാളോട് ഒരു കാര്യം തുറന്ന് തരാൻ അല്ലെങ്കിൽ വീണ്ടും പറയാൻ മാന്യമായി ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, ഒരു യാത്രയിലോ ക്ലാസ് മുറിയിലോ സഹായം ആവശ്യമായ സാഹചര്യം കരുതി, നിങ്ങളുടെ അവസ്ഥയും ആവശ്യവും സഹായ അഭ്യർത്ഥനയും മൂന്ന് വാക്യങ്ങളിൽ പറയൂ.",
+        "context": "Use a new everyday setting and a different need; learners may invent a fictional situation.",
+        "success_criteria": [
+          "Uses I feel or I am appropriately for a state.",
+          "Expresses a need without adding an unnecessary to.",
+          "Forms a polite request with a base verb."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "independent_practice": {
+        "task_type": "future_plan_and_invitation",
+        "prompt_ml": "നാളെ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന ഒരു കാര്യം പറയുക. തുടർന്ന് ഒരു സുഹൃത്തിനെ ഒരുമിച്ച് ഒരു പ്രവർത്തനത്തിന് ക്ഷണിക്കുകയും ഒരു നിർദ്ദേശം നൽകുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without viewing the examples, say one plan for tomorrow, invite a friend to join you, and make one suggestion.",
+        "constraints": [
+          "Use will or going to with a suitable verb form.",
+          "Use Let's followed by a base verb for a suggestion.",
+          "Use Would you like to followed by a base verb for an invitation."
+        ],
+        "expected_evidence": [
+          "expresses_a_future_plan",
+          "forms_lets_suggestion",
+          "forms_polite_invitation"
+        ],
+        "feedback_policy": "Accept will and going to when they fit the intended meaning. Explain that Let's introduces a shared suggestion, while Would you like to invites the other person; do not collapse the distinction."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I will calling you tomorrow.",
+          "correction_en": "I will call you tomorrow.",
+          "explanation_ml": "Will-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം വരണം. അതിനാൽ calling അല്ല, call ആണ് ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "നാളെ ചെയ്യാൻ പോകുന്ന മറ്റൊരു കാര്യം I will + അടിസ്ഥാന ക്രിയ ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Let's to have lunch.",
+          "correction_en": "Let's have lunch.",
+          "explanation_ml": "Let's എന്നതിന് ശേഷം to ചേർക്കാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഒരു സുഹൃത്തിനൊപ്പം ചായ കുടിക്കാൻ Let's + ക്രിയ ഉപയോഗിച്ച് നിർദ്ദേശം നൽകൂ."
+        },
+        {
+          "learner_pattern": "Would you like join us?",
+          "correction_en": "Would you like to join us?",
+          "explanation_ml": "Would you like എന്നതിന് ശേഷം മറ്റൊരു ക്രിയ വരുമ്പോൾ to + അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം: to join.",
+          "retry_prompt_ml": "നാളെ ഒരു പരിപാടിയിൽ പങ്കെടുക്കാൻ ഒരാളെ Would you like to ...? ഉപയോഗിച്ച് ക്ഷണിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, അടുത്ത വാരാന്ത്യത്തിനുള്ള ഒരു പദ്ധതി പറയുകയും ഒരാളെ ക്ഷണിക്കുകയും ഒരുമിച്ച് ചെയ്യാൻ ഒരു കാര്യം നിർദ്ദേശിക്കുകയും ചെയ്യൂ.",
+        "context": "A new weekend plan, not the lunch or tea examples; invite a different person to a different activity.",
+        "success_criteria": [
+          "Uses a suitable future form for a plan.",
+          "Uses Let's plus a base verb for a suggestion.",
+          "Uses Would you like to plus a base verb for an invitation."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "independent_practice": {
+        "task_type": "opinion_reason_and_preference",
+        "prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണം, സ്ഥലം, പാട്ട് അല്ലെങ്കിൽ പുസ്തകം തിരഞ്ഞെടുക്കുക. അതിനെക്കുറിച്ച് അഭിപ്രായം പറയുകയും എന്തുകൊണ്ട് ഇഷ്ടമാണെന്ന് because ഉപയോഗിച്ച് വിശദീകരിക്കുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without looking at the examples, give an opinion about something you like and explain your reason using because.",
+        "constraints": [
+          "State a clear opinion with I think or I like.",
+          "Connect the opinion to a reason using because.",
+          "Keep the reason as a complete clause; do not display a model answer before the attempt."
+        ],
+        "expected_evidence": [
+          "expresses_a_clear_opinion",
+          "uses_because_to_give_reason",
+          "forms_a_complete_reason_clause"
+        ],
+        "feedback_policy": "Accept because it is and because it's. A reason may be personal and simple; assess the language structure, not whether the opinion is objectively true."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I think this place beautiful.",
+          "correction_en": "I think this place is beautiful.",
+          "explanation_ml": "I think എന്നതിന് ശേഷം വരുന്ന ആശയത്തിൽ subject-നും adjective-നും ഇടയിൽ is വേണം: this place is beautiful.",
+          "retry_prompt_ml": "ഒരു ഭക്ഷണത്തെക്കുറിച്ച് I think ... is delicious എന്ന രീതിയിൽ അഭിപ്രായം പറയൂ."
+        },
+        {
+          "learner_pattern": "I like this song because beautiful.",
+          "correction_en": "I like this song because it is beautiful.",
+          "explanation_ml": "Because-ന് ശേഷം കാരണം വ്യക്തമാക്കുന്ന ഒരു clause ഉപയോഗിക്കുക. ഇവിടെ it is എന്ന subject-ഉം verb-ഉം വേണം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് because it is ... ഉപയോഗിച്ച് കാരണം പറയൂ."
+        },
+        {
+          "learner_pattern": "Because it is interesting, so I like it.",
+          "correction_en": "Because it is interesting, I like it. / It is interesting, so I like it.",
+          "explanation_ml": "Because ഉപയോഗിച്ച് കാരണം തുടങ്ങുമ്പോൾ അതേ ഘടനയിൽ so കൂടി ചേർക്കേണ്ടതില്ല. കാരണം പറയാൻ because-ഉം ഫലമോ നിഗമനമോ പറയാൻ so-ഉം വേർതിരിച്ച് ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ഒരു സിനിമ ഇഷ്ടമാണെന്ന് because ഉപയോഗിച്ച് ഒരു ലളിതമായ വാക്യത്തിൽ വിശദീകരിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, നിങ്ങൾ അടുത്തിടെ കണ്ട ഒരു സിനിമയെയോ സന്ദർശിച്ച സ്ഥലത്തെയോ കുറിച്ച് അഭിപ്രായം പറയൂ. എന്തുകൊണ്ട് അങ്ങനെ കരുതുന്നു എന്നും because ഉപയോഗിച്ച് വിശദീകരിക്കൂ.",
+        "context": "Use a new film, place or activity; encourage an original reason rather than memorised adjectives.",
+        "success_criteria": [
+          "Uses I think or I like to introduce an opinion.",
+          "Follows because with a complete reason clause.",
+          "Avoids combining because and so redundantly in the same clause."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "independent_practice": {
+        "task_type": "journey_and_travel_question",
+        "prompt_ml": "നിങ്ങൾ സാധാരണ ജോലിക്കോ പഠനത്തിനോ പോകുന്ന യാത്രാമാർഗം പറയുക. ഒരു യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്ന് ചോദിക്കുകയും ബസ് സ്റ്റോപ്പ് എവിടെയാണെന്ന് ചോദിക്കുകയും ചെയ്യുക.",
+        "learner_instruction_en": "Without looking at the examples, describe how you usually travel and ask two practical questions about a journey.",
+        "constraints": [
+          "Use by plus a transport noun for a travel method.",
+          "Ask about duration with How long does it take...? or a suitable future form.",
+          "Ask for a location with Where is...? or a polite embedded question."
+        ],
+        "expected_evidence": [
+          "describes_transport_method",
+          "asks_about_journey_duration",
+          "asks_for_transport_location"
+        ],
+        "feedback_policy": "Accept I go by train and I travel by train. Distinguish the present general question How long does it take? from the future question How long will it take? according to context."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I go to work with bus.",
+          "correction_en": "I go to work by bus.",
+          "explanation_ml": "യാത്രാമാർഗം പറയാൻ സാധാരണയായി by bus, by train, by car എന്നിങ്ങനെ by ഉപയോഗിക്കുന്നു. With bus എന്നത് ഇവിടെ സ്വാഭാവികമല്ല.",
+          "retry_prompt_ml": "നിങ്ങൾ ഉപയോഗിക്കുന്ന മറ്റൊരു യാത്രാമാർഗം by ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "How much time it takes?",
+          "correction_en": "How long does it take? / How much time does it take?",
+          "explanation_ml": "ചോദ്യത്തിൽ സഹായക്രിയയായ does subject-ന് മുമ്പ് വരണം. യാത്രാസമയം ചോദിക്കാൻ How long does it take? എന്നത് വളരെ സ്വാഭാവികമാണ്.",
+          "retry_prompt_ml": "വീട്ടിൽ നിന്ന് സ്കൂളിലെത്താൻ എത്ര സമയം എടുക്കുമെന്ന് How long does it take ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Where the bus stop is?",
+          "correction_en": "Where is the bus stop? / Could you tell me where the bus stop is?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ Where is the bus stop? എന്ന ക്രമമാണ്. Could you tell me എന്നതിന് ശേഷം വരുന്ന embedded question-ൽ subject-ന് ശേഷം is വരും.",
+          "retry_prompt_ml": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണെന്ന് നേരിട്ടോ മാന്യമായോ ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, വിമാനത്താവളത്തിലേക്കോ റെയിൽവേ സ്റ്റേഷനിലേക്കോ പോകുന്ന യാത്രയെക്കുറിച്ച് മൂന്ന് വാക്യങ്ങൾ പറയൂ. യാത്രാമാർഗവും സമയവും സ്ഥലവും ചോദിക്കുക.",
+        "context": "A new journey destination and transport mode; do not reuse the bus stop and train examples.",
+        "success_criteria": [
+          "Uses by plus a transport mode naturally.",
+          "Forms a correct duration question.",
+          "Uses correct word order in a location question."
         ]
       }
     }
