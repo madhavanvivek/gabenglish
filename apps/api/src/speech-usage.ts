@@ -43,7 +43,7 @@ function utf8ByteLength(codePoint: number): number {
 function wordsPerMinute(wordCount: number, durationSeconds: number): number | null {
   if (durationSeconds <= 0) return null;
   const rate = Math.round((wordCount / durationSeconds) * 600) / 10;
-  return Number.isFinite(rate) ? safeCounter(rate) : Number.MAX_SAFE_INTEGER;
+  return Number.isFinite(rate) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, rate)) : Number.MAX_SAFE_INTEGER;
 }
 
 function addMetrics(target: SpeechTextMetrics, next: SpeechTextMetrics): void {
