@@ -242,9 +242,10 @@ export default function LessonScreen(){
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <Link href="/learn" style={s.back}>‹ Your learning path</Link>
   <View style={s.header}><BrandMark size={42}/><Eyebrow>GABENGLISH LESSON</Eyebrow></View>
-  {prerequisiteBlocked&&!data?<SurfaceCard soft><Eyebrow>ONE STEP AT A TIME</Eyebrow><Text style={s.title}>This lesson is not unlocked yet</Text><Text style={s.body}>You need to finish the earlier lesson or lessons in your learning path before starting here. Complete the previous step first, then come back — your progress will unlock this lesson automatically.</Text><Link href="/learn" style={s.saveWordText}>Go to my learning path →</Link></SurfaceCard>:null}
-  {error&&!data&&!prerequisiteBlocked?<SurfaceCard><Text style={s.error}>{error}</Text></SurfaceCard>:null}
-  {data?<>
+  {prerequisiteBlocked&&data?.lesson.id!==id?<SurfaceCard soft><Eyebrow>ONE STEP AT A TIME</Eyebrow><Text style={s.title}>This lesson is not unlocked yet</Text><Text style={s.body}>You need to finish the earlier lesson or lessons in your learning path before starting here. Complete the previous step first, then come back — your progress will unlock this lesson automatically.</Text><Link href="/learn" style={s.saveWordText}>Go to my learning path →</Link></SurfaceCard>:null}
+  {error&&data?.lesson.id!==id&&!prerequisiteBlocked?<SurfaceCard><Text style={s.error}>{error}</Text></SurfaceCard>:null}
+  {data?.lesson.id!==id&&!error&&!prerequisiteBlocked?<SurfaceCard><Text style={s.detail}>Loading lesson…</Text></SurfaceCard>:null}
+  {data?.lesson.id===id?<>
    <SurfaceCard soft><Eyebrow>{data.lesson.learning_direction==="ml_to_en"?"ENGLISH THROUGH MALAYALAM":"MALAYALAM THROUGH ENGLISH"}</Eyebrow><Text style={s.title}>{data.lesson.title}</Text><Text style={s.meta}>Lesson version {data.lesson.version} · Target language: {data.lesson.target_language.toUpperCase()}</Text>
    {data.lesson.register?<Text style={s.detail}>Register: {data.lesson.register}</Text>:null}
    {data.lesson.dialect_scope?<Text style={s.detail}>Language context: {data.lesson.dialect_scope}</Text>:null}
