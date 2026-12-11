@@ -46,18 +46,18 @@ function validateReviewItems(items,requiredRoles,label){
    const review=item.reviewers?.[role];
    if(!review){fail(`${label} ${item.id} is missing required reviewer role ${role}.`);continue;}
    if(!reviewStatuses.has(review.status))fail(`${label} ${item.id} has invalid ${role} status.`);
-   if(["in_review","changes_requested","approved"].includes(review.status)&&(!review.reviewer?.trim()||!isIso(review.reviewed_at)))fail(`${label} ${item.id} has an active review without reviewer identity and ISO-8601 timestamp for ${role}.`);
+   if(["in_review","changes_requested","approved"].includes(review.status)&&(typeof review.reviewer!=="string"||!review.reviewer.trim()||!isIso(review.reviewed_at)))fail(`${label} ${item.id} has an active review without reviewer identity and ISO-8601 timestamp for ${role}.`);
    if(review.status==="pending"&&(review.reviewer!==null||review.reviewed_at!==null))fail(`${label} ${item.id} has reviewer metadata on a pending ${role} review.`);
-   if(review.status==="changes_requested"&&!(review.notes??[]).some(note=>typeof note.text==="string"&&note.text.trim()))fail(`${label} ${item.id} requests changes without reviewer notes for ${role}.`);
+   if(review.status==="changes_requested"&&Array.isArray(review.notes)&&!review.notes.some(note=>typeof note?.text==="string"&&note.text.trim()))fail(`${label} ${item.id} requests changes without reviewer notes for ${role}.`);
    if(!Array.isArray(review.notes))fail(`${label} ${item.id} has an invalid notes collection for ${role}.`);
    else for(const note of review.notes){
-    if(typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!isIso(note.reviewed_at))fail(`${label} ${item.id} has an incomplete or invalid reviewer note for ${role}.`);
+    if(!note||typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!isIso(note.reviewed_at))fail(`${label} ${item.id} has an incomplete or invalid reviewer note for ${role}.`);
    }
   }
   if(item.updated_at!==null&&item.updated_at!==undefined&&!isIso(item.updated_at))fail(`${label} ${item.id} has an invalid updated_at timestamp.`);
   if(!Array.isArray(item.decision_notes))fail(`${label} ${item.id} has an invalid decision_notes collection.`);
   else for(const note of item.decision_notes){
-   if(typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!requiredRoles.includes(note.role)||!isIso(note.reviewed_at))fail(`${label} ${item.id} has an incomplete or invalid decision note.`);
+   if(!note||typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!requiredRoles.includes(note.role)||!isIso(note.reviewed_at))fail(`${label} ${item.id} has an incomplete or invalid decision note.`);
   }
   const statuses=requiredRoles.map(role=>item.reviewers?.[role]?.status);
   const allApproved=statuses.every(status=>status==="approved");
