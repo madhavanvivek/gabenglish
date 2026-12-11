@@ -11,3 +11,8 @@ export function getGabrooInitialMode(input:{
  if(input.hasVocabularyPrompt)return "vocabulary_building";
  return "gentle_correction";
 }
+
+/** Ignore stale lesson-transfer route hints when no valid lesson is attached. */
+export function isGabrooLessonTransferSession(input:{practiceMode:string|undefined;hasLessonContext:boolean}):boolean{
+ return input.practiceMode==="lesson_transfer"&&input.hasLessonContext;
+}
