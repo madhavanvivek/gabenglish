@@ -34,7 +34,7 @@ export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioRec
      input.checksumSha256,input.durationMs,input.recordedBy,input.uploadedByAdminAccountId,input.recordingRevision]);
     if(result.rowCount!==1){await client.query("ROLLBACK");return false;}
     await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.upload_finalized','listening_script_audio',$2,$3,$4::jsonb)",
-     [input.uploadedByAdminAccountId,input.listeningScriptId,input.requestId,JSON.stringify({profile:input.profile,storage_backend:input.backendId,size_bytes:input.sizeBytes,checksum_sha256:input.checksumSha256,duration_ms:input.durationMs})]);
+     [input.uploadedByAdminAccountId,input.listeningScriptId,input.requestId,JSON.stringify({profile:input.profile,recording_revision:input.recordingRevision,storage_backend:input.backendId,size_bytes:input.sizeBytes,checksum_sha256:input.checksumSha256,duration_ms:input.durationMs})]);
     await client.query("COMMIT");
     return true;
    }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
