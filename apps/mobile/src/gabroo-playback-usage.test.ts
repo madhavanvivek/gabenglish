@@ -23,4 +23,38 @@ describe("Gabroo playback usage", () => {
     expect(result.failedSegmentCount).toBe(1);
     expect(result.completedText.wordCount).toBe(0);
   });
+  it("repairs malformed playback counters before adding a completed segment", () => {
+    const corrupted = {
+      elapsedPlaybackMs: Number.NaN, completedPlaybackMs: -10,
+      completedSegmentCount: Number.POSITIVE_INFINITY, interruptedSegmentCount: -2,
+      failedSegmentCount: Number.NaN,
+      completedText: { wordCount: -1, unicodeCodePointCount: Number.NaN, utf8ByteCount: Number.MAX_VALUE },
+    };
+    expect(addGabrooPlaybackSegment(corrupted, "hello world", 1_500, "completed")).toEqual({
+      elapsedPlaybackMs: 1_500, completedPlaybackMs: 1_500, completedSegmentCount: 1,
+      interruptedSegmentCount: 0, failedSegmentCount: 0,
+      completedText: { wordCount: 2, unicodeCodePointCount: 11, utf8ByteCount: Number.MAX_SAFE_INTEGER },
+    });
+  });
+
+  it("saturates elapsed time and segment counts at safe integer limits", () => {
+    const oversized = {
+      elapsedPlaybackMs: Number.MAX_SAFE_INTEGER, completedPlaybackMs: Number.MAX_SAFE_INTEGER,
+      completedSegmentCount: Number.MAX_SAFE_INTEGER, interruptedSegmentCount: Number.MAX_SAFE_INTEGER,
+      failedSegmentCount: Number.MAX_SAFE_INTEGER,
+      completedText: { wordCount: Number.MAX_SAFE_INTEGER, unicodeCodePointCount: Number.MAX_SAFE_INTEGER, utf8ByteCount: Number.MAX_SAFE_INTEGER },
+    };
+    const result = addGabrooPlaybackSegment(oversized, "hello", 10, "interrupted");
+    expect(result.elapsedPlaybackMs).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.interruptedSegmentCount).toBe(Number.MAX_SAFE_INTEGER);
+    expect(result.completedText.utf8ByteCount).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it("never retains speech text while recording failed outcomes", () => {
+    const privateText = "PRIVATE spoken words";
+    const result = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), privateText, 500, "failed");
+    expect(JSON.stringify(result)).not.toContain(privateText);
+    expect(result.completedText.wordCount).toBe(0);
+  });
+
 });
