@@ -747,3 +747,22 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify API and mobile CI for the final updated PR #215 head, including the new provider-boundary answer-key regression. Inspect and fix any concrete failure. Then continue the same learner-to-Gabroo vertical slice with device acceptance when a real non-production Android device/emulator and test account are available.
+
+
+## Automation continuation — 2026-12-11 (bounded provider conversation context)
+
+### Verified prior checkpoint
+- PR #215 remains open, draft and unmerged. Exact prior head `830c6a15b7e9e67a4dc1636b04e46c06386d24f7` passed push workflow `48721682308` and pull-request workflow `48721688091`; both concluded success.
+- The preceding provider-boundary re-projection and answer-key minimization regression are covered by those passing workflows.
+
+### New implementation
+- Inspection found the provider accepted up to 20 history messages, but each message could contribute up to 12,000 characters. A long conversation could therefore serialize as much as 240,000 history characters before the system prompt, creating avoidable context growth and cost/latency risk.
+- Added bounded history selection in `apps/api/src/gabroo-provider.ts`: at most 20 recent messages, at most 6,000 characters per message, and at most 24,000 characters total. Selection walks backward from the newest message, retains the tail of each selected message, then restores chronological order. This prioritizes the current learner turn and recent context while preserving the existing message role and content contract.
+- Added a provider regression test with 25 long synthetic turns. It checks the total and per-message limits and confirms the latest turn remains represented.
+- Provider implementation commit: `89f798989938872b682dda6bf5b794330a1b60d9`.
+- Regression test commit: `beb791461a6d46fed13c496eda484f364024929d`.
+- No provider, credentials, curriculum, learner data, voice settings, billing, database schema, or production deployment changed.
+
+### Validation and next step
+- This new exact head still requires both push and pull-request CI. Do not treat the change as validated until the API and mobile jobs complete successfully.
+- Next: verify exact-head workflows; fix concrete failures only. Continue with the learner-to-Gabroo integration and Android acceptance path; no production merge/deploy without explicit approval.
