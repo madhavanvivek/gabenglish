@@ -1,5 +1,5 @@
+import {isGabrooLessonTransferSession,getGabrooInitialMode } from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
-import {getGabrooInitialMode} from "./gabroo-initial-mode.js";
 
 describe("getGabrooInitialMode",()=>{
  it("prioritises role-play for lesson transfer sessions",()=>{
@@ -18,3 +18,12 @@ describe("getGabrooInitialMode",()=>{
   expect(getGabrooInitialMode({isLessonTransfer:false,hasLessonContext:false,hasVocabularyPrompt:false})).toBe("gentle_correction");
  });
 });
+describe("isGabrooLessonTransferSession",()=>{
+ it("requires a valid attached lesson before treating a route as lesson transfer",()=>{
+  expect(isGabrooLessonTransferSession({practiceMode:"lesson_transfer",hasLessonContext:true})).toBe(true);
+  expect(isGabrooLessonTransferSession({practiceMode:"lesson_transfer",hasLessonContext:false})).toBe(false);
+  expect(isGabrooLessonTransferSession({practiceMode:"revision",hasLessonContext:true})).toBe(false);
+  expect(isGabrooLessonTransferSession({practiceMode:undefined,hasLessonContext:true})).toBe(false);
+ });
+});
+
