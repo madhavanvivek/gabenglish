@@ -65,7 +65,7 @@ describe("Gabroo chat-completions provider",()=>{
    lessonContext:{available:true,lessonTitles:["Using am"],currentExerciseId:"exercise-42"},
    responseGuidance:[...policy.responseGuidance,"Find the exercise block with that exact ID inside the approved learner-facing curriculum excerpt for the current lesson. Use only that block’s learner-facing instruction and prompt; never infer an answer from another exercise."]
   };
-  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am happy."],content:{schema_version:1 as const,blocks:[{type:"exercise" as const,id:"exercise-42",instruction:"Complete the sentence",prompt:"I ___ happy.",response_type:"text" as const}]}};
+  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am happy."}]},{type:"exercise" as const,id:"exercise-42",instruction:"Complete the sentence",prompt:"I ___ happy.",response_type:"text" as const}]}};
   await provider.reply({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Help me with this."}],signal:new AbortController().signal,teachingPolicy:focusedPolicy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
   expect(system).toContain('"currentExerciseId":"exercise-42"');
@@ -84,7 +84,7 @@ describe("Gabroo chat-completions provider",()=>{
    body=JSON.parse(String(init?.body));
    return new Response(JSON.stringify({choices:[{message:{content:"നമുക്ക് പരിശീലിക്കാം."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready.","I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."}]}]}};
+  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready.","I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."},{target:"I am happy."}]}]}};
   await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Let's practise."}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
   expect(system).toContain("quietly choose at most one target-language phrase");
@@ -104,7 +104,7 @@ describe("Gabroo chat-completions provider",()=>{
   const common={supportLanguage:"en" as const,learningDirection:"en_to_ml" as const,targetLanguage:"ml" as const,history:[{role:"user" as const,content:"Hello"}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[malayalamLesson]};
   await provider.reply({...common,mode:"role_play"});
   await provider.reply({...common,mode:"gentle_correction"});
-  await provider.reply({...common,mode:"role_play",curriculumContext:[{...malayalamLesson,roleplayFocus:[]}]});
+  await provider.reply({...common,mode:"role_play",curriculumContext:[{...malayalamLesson,content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"A simple greeting lesson."}]}}]});
   expect(prompts[0]).toContain("quietly choose at most one target-language phrase");
   expect(prompts[0]).toContain("Do not show or dictate the phrase before the learner attempts");
   expect(prompts[0]).toContain('"roleplayFocus":["എനിക്ക് സുഖമാണ്."]');
@@ -118,7 +118,7 @@ describe("Gabroo chat-completions provider",()=>{
    body=JSON.parse(String(init?.body));
    return new Response(JSON.stringify({choices:[{message:{content:"Let us practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const matching={lessonId:"lesson-ml-en",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready."],content:{schema_version:1 as const,blocks:[{type:"text" as const,heading:"Using am",body:"Use am with I."}]}};
+  const matching={lessonId:"lesson-ml-en",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready."],content:{schema_version:1 as const,blocks:[{type:"text" as const,heading:"Using am",body:"Use am with I."},{type:"examples" as const,items:[{target:"I am ready."}]}]}};
   const wrongDirection={...matching,lessonId:"lesson-en-ml",title:"Malayalam lesson",learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:["ഞാൻ തയ്യാറാണ്."]};
   const wrongFocusLanguage={...matching,lessonId:"lesson-wrong-focus",title:"Mismatched focus language",roleplayFocusLanguage:"ml" as const,roleplayFocus:["ഞാൻ തയ്യാറാണ്."]};
   await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[matching,wrongDirection,wrongFocusLanguage]});
