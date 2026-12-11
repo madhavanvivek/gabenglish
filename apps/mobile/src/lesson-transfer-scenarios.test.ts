@@ -55,7 +55,7 @@ describe("getLessonTransferScenarios",()=>{
  });
  it("keeps role-play feedback gentle and retry-oriented in both directions",()=>{
   const ml=getLessonTransferScenarios("ml_to_en");
-  expect(ml.every(item=>item.prompt.includes("പ്രധാനപ്പെട്ട ഒരു തിരുത്തൽ മാത്രം"))).toBe(true);
+  expect(ml.every(item=>item.prompt.includes("ഏറ്റവും പ്രധാനപ്പെട്ട ഒരു കാര്യം മാത്രം സൗമ്യമായി പറയൂ"))).toBe(true);
   expect(ml.every(item=>item.prompt.includes("വീണ്ടും ശ്രമിക്കാൻ ക്ഷണിക്കൂ"))).toBe(true);
   const en=getLessonTransferScenarios("en_to_ml");
   expect(en.every(item=>item.prompt.includes("only one important correction gently"))).toBe(true);
