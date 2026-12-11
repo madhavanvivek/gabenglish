@@ -2,7 +2,7 @@ import type {Pool} from "pg";
 import type {StageOneAudioContentType,StageOneAudioPlaybackGrant,StageOneAudioUploadIntent,StageOneListeningAudioStorage} from "./stage-one-listening-audio-storage.js";
 import {validateStageOneAudioObjectMetadata,validateStageOneAudioPlaybackGrant,validateStageOneAudioUploadIntent} from "./stage-one-listening-audio-storage.js";
 export type StageOneAudioProfile="slow_clear"|"natural_paced";
-export type StageOneAudioReleaseAsset={listening_script_id:string;profile:StageOneAudioProfile;status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;recording_revision:number;};
+export type StageOneAudioReleaseAsset={listening_script_id:string;profile:StageOneAudioProfile;status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;duration_ms:number|null;recording_revision:number;};
 export interface StageOneAudioReleaseRepository{getAsset(listeningScriptId:string,profile:StageOneAudioProfile):Promise<StageOneAudioReleaseAsset|undefined>;}
 export interface StageOneAudioRecordingRepository extends StageOneAudioReleaseRepository{
  saveVerifiedRecording(input:{listeningScriptId:string;profile:StageOneAudioProfile;backendId:string;objectKey:string;contentType:StageOneAudioContentType;sizeBytes:number;checksumSha256:string;durationMs:number;recordedBy:string;uploadedByAdminAccountId:string;requestId:string}):Promise<boolean>;
@@ -15,7 +15,7 @@ export class StageOneAudioReleaseError extends Error{
 export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioRecordingRepository{
  return {
   async getAsset(listeningScriptId,profile){
-   const result=await pool.query<StageOneAudioReleaseAsset>(`SELECT listening_script_id,profile,status,storage_backend,object_key,content_type,size_bytes,checksum_sha256,recording_revision
+   const result=await pool.query<StageOneAudioReleaseAsset>(`SELECT listening_script_id,profile,status,storage_backend,object_key,content_type,size_bytes,checksum_sha256,duration_ms,recording_revision
     FROM stage_one_listening_audio_assets WHERE listening_script_id=$1 AND profile=$2`,[listeningScriptId,profile]);
    return result.rows[0];
   },
@@ -82,13 +82,13 @@ export async function finalizeStageOneRecordingUpload(input:{
 export async function createStageOneApprovedPlaybackGrant(input:{repository:StageOneAudioReleaseRepository;storage:StageOneListeningAudioStorage;listeningScriptId:string;profile:StageOneAudioProfile;now?:number}):Promise<StageOneAudioPlaybackGrant>{
  const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
  if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
- if(asset.status!=="qa_approved"||!asset.storage_backend||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256)
+ if(asset.status!=="qa_approved"||!asset.storage_backend||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256||!Number.isSafeInteger(asset.duration_ms)||Number(asset.duration_ms)<=0)
   throw new StageOneAudioReleaseError("AUDIO_NOT_QA_APPROVED");
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||asset.storage_backend!==input.storage.backendId)
   throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
  const inspected=await input.storage.inspectObject(asset.object_key);
  const expected={objectKey:asset.object_key,contentType:asset.content_type as StageOneAudioContentType,maxBytes:Number(asset.size_bytes)};
- if(!inspected||!validateStageOneAudioObjectMetadata(inspected,expected)||inspected.sizeBytes!==Number(asset.size_bytes)||inspected.checksumSha256!==asset.checksum_sha256)
+ if(!inspected||!validateStageOneAudioObjectMetadata(inspected,expected)||inspected.sizeBytes!==Number(asset.size_bytes)||inspected.checksumSha256!==asset.checksum_sha256||inspected.durationMs!==Number(asset.duration_ms))
   throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
  const grant=await input.storage.createPlaybackGrant(asset.object_key,120);
  if(!validateStageOneAudioPlaybackGrant(grant,input.now??Date.now()))throw new StageOneAudioReleaseError("PLAYBACK_GRANT_INVALID");
