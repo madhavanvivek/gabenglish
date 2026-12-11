@@ -1,10 +1,12 @@
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
+import {readFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
 import {Pool} from "pg";
 import {randomUUID,scryptSync} from "node:crypto";
 import {buildApp} from "./app.js";
 import {loadConfig} from "./config.js";
 import {runMigrations} from "./migrate.js";
-import {importStageOneListeningScripts} from "./stage-one-listening-import.js";
+import {importStageOneListeningScripts,type StageOneListeningSource} from "./stage-one-listening-import.js";
 
 const databaseUrl=process.env.DATABASE_URL;
 const integration=databaseUrl?describe:describe.skip;
@@ -30,6 +32,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
   const scriptId="integration.stage1.listening."+suffix;
   const emails=roles.map(role=>role+"-"+suffix+"@example.test");
   const adminIds:string[]=[];
+  const productionScriptIds:string[]=[];
   const sourceScript={
    id:scriptId,
    lesson_id:"ml-en.stage1.integration",
@@ -37,12 +40,12 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    turns:[{speaker:"Gabroo",text:"Hello."}],
    checks:[]
   };
-  const importSource=async(script:typeof sourceScript)=>{
+  const importSource=async(source:StageOneListeningSource)=>{
    await importerClient.query("BEGIN");
    try{
     const count=await importStageOneListeningScripts(importerClient,{
-     version:"integration-test",
-     audio_assets:[script]
+     version:source.version,
+     audio_assets:source.audio_assets
     });
     expect(count).toBe(1);
     await importerClient.query("COMMIT");
@@ -52,7 +55,12 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    }
   };
   try{
-   await importSource(sourceScript);
+   const productionSourcePath=fileURLToPath(new URL("../../../content/seed/stage-one-listening-script-pack.json",import.meta.url));
+   const productionSource=JSON.parse(await readFile(productionSourcePath,"utf8")) as StageOneListeningSource;
+   expect(productionSource.audio_assets).toHaveLength(33);
+   productionScriptIds.push(...productionSource.audio_assets.map(item=>item.id));
+   await importSource(productionSource);
+   await importSource({version:"integration-test",audio_assets:[sourceScript]});
    for(let index=0;index<roles.length;index++){
     const account=await pool.query<{id:string}>(
      "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
@@ -103,6 +111,11 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    });
    expect(superadminQueue.statusCode).toBe(200);
    expect(superadminQueue.json().items.some((item:{id:string})=>item.id===scriptId)).toBe(true);
+   const productionQueueItems=superadminQueue.json().items.filter((item:{id:string})=>productionScriptIds.includes(item.id));
+   expect(productionQueueItems).toHaveLength(33);
+   expect(productionQueueItems.every((item:{approved:boolean;reviews:Array<{status:string}>})=>
+    item.approved===false&&item.reviews.length===3&&item.reviews.every(review=>review.status==="pending")
+   )).toBe(true);
    const superadminSignoff=await app.inject({
     method:"POST",
     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/kerala_malayalam_editor",
@@ -236,6 +249,10 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    await pool.query("DELETE FROM admin_audit_events WHERE resource_type='listening_script' AND resource_id=$1",[scriptId]);
    await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",[scriptId]);
    await pool.query("DELETE FROM stage_one_listening_scripts WHERE id=$1",[scriptId]);
+   if(productionScriptIds.length){
+    await pool.query("DELETE FROM stage_one_listening_script_reviews WHERE listening_script_id=ANY($1::text[])",[productionScriptIds]);
+    await pool.query("DELETE FROM stage_one_listening_scripts WHERE id=ANY($1::text[])",[productionScriptIds]);
+   }
    if(adminIds.length){
     await pool.query("DELETE FROM admin_sessions WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
     await pool.query("DELETE FROM admin_account_roles WHERE admin_account_id=ANY($1::uuid[])",[adminIds]);
