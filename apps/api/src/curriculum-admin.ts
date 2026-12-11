@@ -155,6 +155,8 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
+   // Serialize sign-offs for one script so simultaneous final approvals observe each other.
+   await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[scriptId]);
    const current=await client.query<{status:string}>(
     "SELECT status FROM stage_one_listening_script_reviews WHERE listening_script_id=$1 AND reviewer_role=$2 FOR UPDATE",
     [scriptId,role]
