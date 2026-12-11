@@ -78,6 +78,27 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code='superadmin'",
     [superadminId]
    );
+   // An authenticated administrator without an editorial role cannot inspect the review queue.
+   const unassignedEmail="unassigned-"+suffix+"@example.test";
+   const unassignedAccount=await pool.query<{id:string}>(
+    "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
+    [unassignedEmail,passwordHash(password)]
+   );
+   const unassignedId=unassignedAccount.rows[0]!.id;
+   adminIds.push(unassignedId);
+   const unassignedLogin=await app.inject({
+    method:"POST",url:"/api/v1/admin/auth/login",payload:{email:unassignedEmail,password}
+   });
+   expect(unassignedLogin.statusCode).toBe(200);
+   expect(unassignedLogin.json().admin.roles).toEqual([]);
+   const unassignedQueue=await app.inject({
+    method:"GET",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+    headers:{authorization:"Bearer "+unassignedLogin.json().access_token}
+   });
+   expect(unassignedQueue.statusCode).toBe(403);
+   expect(unassignedQueue.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+
    const superadminLogin=await app.inject({
     method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}
    });
