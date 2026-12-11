@@ -1,4 +1,5 @@
 import type {AppConfig} from "./config.js";
+import {projectLearnerLessonContent} from "@gabenglish/contracts";
 import type {GabrooConversationProvider} from "./gabroo-conversations.js";
 
 type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
@@ -59,11 +60,17 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
 
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
- const curriculum=input.curriculumContext.filter(item=>
-  item.learningDirection===input.learningDirection&&item.roleplayFocusLanguage===expectedFocusLanguage
- ).map(item=>({
-  lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:item.roleplayFocus,content:item.content
- }));
+ const curriculum=input.curriculumContext.flatMap(item=>{
+  if(item.learningDirection!==input.learningDirection||item.roleplayFocusLanguage!==expectedFocusLanguage)return [];
+  // Re-parse at the final provider boundary so runtime-only authoring fields
+  // cannot leak through even if a future caller bypasses the curriculum builder.
+  const content=projectLearnerLessonContent(item.content);
+  if(!content)return [];
+  return [{
+   lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:item.roleplayFocus,content
+  }];
+ });
  return [
   "You are Gabroo, a friendly, energetic and respectful English/Malayalam learning companion.",
   input.learningDirection==="ml_to_en"
