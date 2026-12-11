@@ -41,7 +41,7 @@ export function validateStageOneAudioUploadIntent(intent:StageOneAudioUploadInte
  const expiry=Date.parse(intent.expiresAt),ttl=(expiry-now)/1000;
  const headers=Object.fromEntries(headerEntries.map(([key,value])=>[key.toLowerCase(),value]));
  return intent.objectKey===expected.objectKey&&intent.method==="PUT"&&secureHttpsUrl(intent.url)
-  &&Number.isFinite(ttl)&&ttl>=MIN_GRANT_SECONDS&&ttl<=15*60
+  &&Number.isFinite(ttl)&&ttl>=MIN_GRANT_SECONDS&&ttl<=5*60
   &&headers["content-type"]?.toLowerCase()===expected.contentType
   &&headers["if-none-match"]==="*";
 }
