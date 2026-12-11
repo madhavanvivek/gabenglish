@@ -75,7 +75,7 @@ export default function GabrooScreen(){
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current&&transcriptionConversationIdRef.current!==nextConversationId){transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();void discardTranscriptionAudio();setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
+ useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop();setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current&&transcriptionConversationIdRef.current!==nextConversationId){transcriptionConversationIdRef.current=null;transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();if(!transcriptionOperationRef.current)void discardTranscriptionAudio();setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionConversationIdRef=useRef<string|null>(null);
@@ -359,7 +359,8 @@ export default function GabrooScreen(){
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
-  transcriptionConversationIdRef.current=active.id;
+  const captureConversationId=active.id;
+  transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
@@ -369,6 +370,13 @@ export default function GabrooScreen(){
    }
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
    transcriptionRecordingRef.current=created.recording;
+   if(transcriptionConversationIdRef.current!==captureConversationId||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    transcriptionRecordingRef.current=null;
+    await created.recording.stopAndUnloadAsync().catch(()=>undefined);
+    const abandonedUri=created.recording.getURI();
+    if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
+    return;
+   }
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
@@ -385,25 +393,27 @@ export default function GabrooScreen(){
  const stopTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   const recording=transcriptionRecordingRef.current;
-  if(!recording||transcriptionOperationRef.current)return;
+  const captureConversationId=transcriptionConversationIdRef.current;
+  if(!recording||!captureConversationId||captureConversationId!==active?.id||transcriptionOperationRef.current)return;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);
   const uri=recording.getURI();
   recording.setOnRecordingStatusUpdate(null);
   try{
    const finalStatus=await recording.getStatusAsync();
    await recording.stopAndUnloadAsync();
-   setTranscriptionDurationMs(Math.max(0,finalStatus.durationMillis??0));
    transcriptionRecordingRef.current=null;
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+   if(captureConversationId!==transcriptionConversationIdRef.current||captureConversationId!==active?.id||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    if(captureConversationId===transcriptionConversationIdRef.current)transcriptionConversationIdRef.current=null;
     if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
      setTranscriptionRecording(false);
-     setSpeechNotice("Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.");
+     setSpeechNotice(captureConversationId!==active?.id?"Voice recording was discarded because you switched conversations. Record again in this conversation.":"Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.");
     }
     return;
    }
+   setTranscriptionDurationMs(Math.max(0,finalStatus.durationMillis??0));
    transcriptionUriRef.current=savedUri;
    setTranscriptionRecording(false);
    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
