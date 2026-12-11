@@ -55,6 +55,7 @@ function validateReviewItems(items,requiredRoles,label){
     if(!note||typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!isIso(note.reviewed_at))fail(`${label} ${item.id} has an incomplete or invalid reviewer note for ${role}.`);
    }
   }
+  const statuses=requiredRoles.map(role=>item.reviewers?.[role]?.status);
   if(item.decision!==null&&item.decision!=="approved"&&item.decision!=="changes_requested")fail(`${label} ${item.id} has an unsupported editorial decision: ${item.decision}.`);
   if(item.decision==="changes_requested"&&!statuses.includes("changes_requested"))fail(`${label} ${item.id} records a changes-requested decision without a reviewer requesting changes.`);
   if(item.status==="changes_requested"&&item.decision!=="changes_requested")fail(`${label} ${item.id} has changes_requested status without a matching editorial decision.`);
@@ -63,7 +64,6 @@ function validateReviewItems(items,requiredRoles,label){
   else for(const note of item.decision_notes){
    if(!note||typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!requiredRoles.includes(note.role)||!isIso(note.reviewed_at))fail(`${label} ${item.id} has an incomplete or invalid decision note.`);
   }
-  const statuses=requiredRoles.map(role=>item.reviewers?.[role]?.status);
   const allApproved=statuses.every(status=>status==="approved");
   const expectedStatus=allApproved?"approved":statuses.includes("changes_requested")?"changes_requested":statuses.includes("in_review")?"in_review":"pending_review";
   if(item.status!=="blocked"&&item.status!==expectedStatus)fail(`${label} ${item.id} status ${item.status} does not match reviewer state ${expectedStatus}.`);
