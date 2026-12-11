@@ -5,7 +5,7 @@ export type StageOneAudioProfile="slow_clear"|"natural_paced";
 export type StageOneAudioReleaseAsset={listening_script_id:string;profile:StageOneAudioProfile;status:string;storage_backend:string|null;object_key:string|null;content_type:string|null;size_bytes:string|number|null;checksum_sha256:string|null;duration_ms:number|null;recording_revision:number;};
 export interface StageOneAudioReleaseRepository{getAsset(listeningScriptId:string,profile:StageOneAudioProfile):Promise<StageOneAudioReleaseAsset|undefined>;}
 export interface StageOneAudioRecordingRepository extends StageOneAudioReleaseRepository{
- saveVerifiedRecording(input:{listeningScriptId:string;profile:StageOneAudioProfile;backendId:string;objectKey:string;contentType:StageOneAudioContentType;sizeBytes:number;checksumSha256:string;durationMs:number;recordedBy:string;uploadedByAdminAccountId:string;requestId:string}):Promise<boolean>;
+ saveVerifiedRecording(input:{listeningScriptId:string;profile:StageOneAudioProfile;recordingRevision:number;backendId:string;objectKey:string;contentType:StageOneAudioContentType;sizeBytes:number;checksumSha256:string;durationMs:number;recordedBy:string;uploadedByAdminAccountId:string;requestId:string}):Promise<boolean>;
 }
 export class StageOneAudioReleaseError extends Error{
  constructor(readonly code:"ASSET_NOT_FOUND"|"ASSET_NOT_RECORDABLE"|"STORAGE_BACKEND_MISMATCH"|"UPLOAD_INTENT_INVALID"|"AUDIO_NOT_QA_APPROVED"|"AUDIO_OBJECT_MISMATCH"|"PLAYBACK_GRANT_INVALID"|"UPLOAD_FINALIZATION_CONFLICT"){
@@ -28,9 +28,10 @@ export function createStageOneAudioReleaseRepository(pool:Pool):StageOneAudioRec
      recorded_by=$9,recorded_at=now(),uploaded_by_admin_account_id=$10,updated_at=now()
      WHERE listening_script_id=$1 AND profile=$2 AND status='ready_to_record'
        AND (storage_backend IS NULL OR storage_backend=$3) AND object_key IS NULL
+       AND recording_revision=$11
      RETURNING listening_script_id`,
     [input.listeningScriptId,input.profile,input.backendId,input.objectKey,input.contentType,input.sizeBytes,
-     input.checksumSha256,input.durationMs,input.recordedBy,input.uploadedByAdminAccountId]);
+     input.checksumSha256,input.durationMs,input.recordedBy,input.uploadedByAdminAccountId,input.recordingRevision]);
     if(result.rowCount!==1){await client.query("ROLLBACK");return false;}
     await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'curriculum.listening_audio.upload_finalized','listening_script_audio',$2,$3,$4::jsonb)",
      [input.uploadedByAdminAccountId,input.listeningScriptId,input.requestId,JSON.stringify({profile:input.profile,storage_backend:input.backendId,size_bytes:input.sizeBytes,checksum_sha256:input.checksumSha256,duration_ms:input.durationMs})]);
@@ -73,7 +74,7 @@ export async function finalizeStageOneRecordingUpload(input:{
  if(!recordedBy||recordedBy.length>160)throw new StageOneAudioReleaseError("ASSET_NOT_RECORDABLE");
  const saved=await input.repository.saveVerifiedRecording({
   listeningScriptId:input.listeningScriptId,profile:input.profile,backendId:input.storage.backendId,
-  objectKey,contentType,sizeBytes:metadata.sizeBytes,checksumSha256:metadata.checksumSha256,
+  objectKey,contentType,recordingRevision:asset.recording_revision,sizeBytes:metadata.sizeBytes,checksumSha256:metadata.checksumSha256,
   durationMs:metadata.durationMs,recordedBy,uploadedByAdminAccountId:input.uploadedByAdminAccountId,requestId:input.requestId
  });
  if(!saved)throw new StageOneAudioReleaseError("UPLOAD_FINALIZATION_CONFLICT");
