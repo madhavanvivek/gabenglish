@@ -57,7 +57,7 @@ describe("Stage 1 recording upload finalisation",()=>{
   const deps=finalSetup();
   const result=await finalizeStageOneRecordingUpload({repository:deps.repository,storage:deps.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"00000000-0000-4000-8000-000000000101",requestId:"request-01"});
   expect(deps.storage.inspectObject).toHaveBeenCalledWith("stage-one/ml-en.stage1.listen.shop/slow_clear/revision-1.m4a");
-  expect(deps.saveVerifiedRecording).toHaveBeenCalledWith(expect.objectContaining({backendId:"s3_compatible",objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear/revision-1.m4a",contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200,recordedBy:"speaker-01"}));
+  expect(deps.saveVerifiedRecording).toHaveBeenCalledWith(expect.objectContaining({backendId:"s3_compatible",objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear/revision-1.m4a",contentType:"audio/mp4",recordingRevision:1,sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200,recordedBy:"speaker-01"}));
   expect(result.durationMs).toBe(4200);
  });
  it("rejects absent, oversized, malformed or duration-less stored audio without persisting",async()=>{
