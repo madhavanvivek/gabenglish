@@ -305,31 +305,40 @@ function visit(id, trail = []) {
 }
 for (const id of byId.keys()) visit(id);
 
-// Validate the authoring-only enrichment supplement without importing it into learner content.
-const enrichmentPath = join(root, "content", "editorial", "stage-one-enrichment-batch-01.json");
-try {
-  const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
-  if (enrichment.status !== "draft") errors.push("stage-one-enrichment-batch-01.json: enrichment must remain draft");
-  if (enrichment.import_policy !== "do_not_import_until_editorial_approval_and_schema_integration") {
-    errors.push("stage-one-enrichment-batch-01.json: learner import must remain blocked pending editorial approval and schema integration");
-  }
-  if (enrichment.editorial?.review_status !== "pending") {
-    errors.push("stage-one-enrichment-batch-01.json: editorial review must remain pending");
-  }
-  if (!Array.isArray(enrichment.lessons) || enrichment.lessons.length === 0) {
-    errors.push("stage-one-enrichment-batch-01.json: lessons must be a non-empty array");
-  } else {
+// Validate every authoring-only enrichment batch without importing it into learner content.
+const enrichmentFiles = files
+  .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
+  .sort();
+if (enrichmentFiles.length === 0) {
+  errors.push("No Stage 1 editorial enrichment batches were found.");
+}
+for (const enrichmentFile of enrichmentFiles) {
+  const enrichmentPath = join(seedDirectory, "..", "editorial", enrichmentFile);
+  try {
+    const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
+    const prefix = enrichmentFile + ":";
+    if (enrichment.status !== "draft") errors.push(prefix + " enrichment must remain draft");
+    if (enrichment.import_policy !== "do_not_import_until_editorial_approval_and_schema_integration") {
+      errors.push(prefix + " learner import must remain blocked pending editorial approval and schema integration");
+    }
+    if (enrichment.editorial?.review_status !== "pending") {
+      errors.push(prefix + " editorial review must remain pending");
+    }
+    if (!Array.isArray(enrichment.lessons) || enrichment.lessons.length === 0) {
+      errors.push(prefix + " lessons must be a non-empty array");
+      continue;
+    }
     const enrichmentIds = new Set();
     for (const [index, item] of enrichment.lessons.entries()) {
-      const label = `stage-one-enrichment-batch-01.json lessons[${index}]`;
+      const label = enrichmentFile + " lessons[" + index + "]";
       if (!item || typeof item !== "object" || Array.isArray(item)) {
-        errors.push(`${label}: expected an enrichment object`);
+        errors.push(label + ": expected an enrichment object");
         continue;
       }
       if (typeof item.lesson_id !== "string" || !byId.has(item.lesson_id)) {
-        errors.push(`${label}: lesson_id must reference a lesson in the validated seed`);
+        errors.push(label + ": lesson_id must reference a lesson in the validated seed");
       } else if (enrichmentIds.has(item.lesson_id)) {
-        errors.push(`${label}: duplicate enrichment for ${item.lesson_id}`);
+        errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
       }
       enrichmentIds.add(item.lesson_id);
       const independent = item.independent_practice;
@@ -339,18 +348,18 @@ try {
         || !Array.isArray(independent.constraints) || independent.constraints.length < 2
         || !Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
         || typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
-        errors.push(`${label}: independent_practice requires Malayalam prompt, English instruction, constraints, evidence and feedback policy`);
+        errors.push(label + ": independent_practice requires Malayalam prompt, English instruction, constraints, evidence and feedback policy");
       }
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
-        errors.push(`${label}: common_errors must contain 2–4 lesson-specific entries`);
+        errors.push(label + ": common_errors must contain 2–4 lesson-specific entries");
       } else {
         for (const [errorIndex, error] of item.common_errors.entries()) {
-          const errorLabel = `${label} common_errors[${errorIndex}]`;
+          const errorLabel = label + " common_errors[" + errorIndex + "]";
           if (typeof error?.learner_pattern !== "string" || !error.learner_pattern.trim()
             || typeof error?.correction_en !== "string" || !error.correction_en.trim()
             || !containsMalayalamScript(error?.explanation_ml)
             || !containsMalayalamScript(error?.retry_prompt_ml)) {
-            errors.push(`${errorLabel}: learner pattern, English correction, Malayalam explanation and Malayalam retry prompt are required`);
+            errors.push(errorLabel + ": learner pattern, English correction, Malayalam explanation and Malayalam retry prompt are required");
           }
         }
       }
@@ -358,12 +367,12 @@ try {
       if (!review || !containsMalayalamScript(review.prompt_ml)
         || typeof review.context !== "string" || !review.context.trim()
         || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2) {
-        errors.push(`${label}: spaced_review requires a Malayalam prompt, fresh context and at least two success criteria`);
+        errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two success criteria");
       }
     }
+  } catch (error) {
+    errors.push(enrichmentFile + ": unable to validate editorial supplement (" + error.message + ")");
   }
-} catch (error) {
-  errors.push(`stage-one-enrichment-batch-01.json: unable to validate editorial supplement (${error.message})`);
 }
 
 // Validate the editorial review register as a coverage and approval-integrity record.
