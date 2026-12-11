@@ -143,6 +143,32 @@ describe("speech usage metrics", () => {
     });
   });
 
+  it("keeps pending surrogate pairs isolated between learner and Gabroo streams", () => {
+    const accumulator = new SpeechUsageAccumulator();
+    const high = String.fromCharCode(0xd83d);
+    const low = String.fromCharCode(0xde0a);
+
+    accumulator.addText("learner", high);
+    accumulator.addText("gabroo", low);
+
+    const summary = accumulator.finish(60);
+    expect(summary.learner).toEqual({
+      wordCount: 1,
+      unicodeCodePointCount: 1,
+      utf8ByteCount: 3,
+    });
+    expect(summary.gabroo).toEqual({
+      wordCount: 1,
+      unicodeCodePointCount: 1,
+      utf8ByteCount: 3,
+    });
+    expect(summary.total).toEqual({
+      wordCount: 2,
+      unicodeCodePointCount: 2,
+      utf8ByteCount: 6,
+    });
+  });
+
   it("preserves one-decimal precision in speaking-rate estimates", () => {
     const summary = summarizeSpeechUsage([{ direction: "learner", text: "hello" }], 7);
     expect(summary.learnerWordsPerMinute).toBe(8.6);
