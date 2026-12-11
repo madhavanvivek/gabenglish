@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync} from "node:fs";
+import {isIsoTimestamp} from "./iso-timestamp.mjs";
 
 const args=process.argv.slice(2);
 if(args[0]==="--")args.shift();
