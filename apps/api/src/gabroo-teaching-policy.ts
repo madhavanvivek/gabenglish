@@ -4,7 +4,7 @@ export type GabrooExerciseFeedbackCategory="grammar"|"vocabulary"|"spelling"|"me
 
 /** Treat malformed persisted counters as absent instead of leaking NaN or Infinity into teaching context. */
 function nonNegativeInteger(value:number|undefined):number {
- return typeof value==="number"&&Number.isFinite(value)?Math.max(0,Math.floor(value)):0;
+ return typeof value==="number"&&Number.isFinite(value)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(value))):0;
 }
 
 export type GabrooTeachingPolicy={
