@@ -57,4 +57,24 @@ describe("Gabroo playback usage", () => {
     expect(result.completedText.wordCount).toBe(0);
   });
 
+  it.each(["interrupted", "failed"] as const)("normalizes malformed prior counters for a %s segment", outcome => {
+    const corrupted = {
+      elapsedPlaybackMs: Number.NaN,
+      completedPlaybackMs: -5,
+      completedSegmentCount: Number.POSITIVE_INFINITY,
+      interruptedSegmentCount: -2,
+      failedSegmentCount: Number.NaN,
+      completedText: { wordCount: -1, unicodeCodePointCount: Number.NaN, utf8ByteCount: -10 },
+    };
+    const result = addGabrooPlaybackSegment(corrupted, "not completed", 250, outcome);
+    expect(result).toMatchObject({
+      elapsedPlaybackMs: 250,
+      completedPlaybackMs: 0,
+      completedSegmentCount: 0,
+      interruptedSegmentCount: outcome === "interrupted" ? 1 : 0,
+      failedSegmentCount: outcome === "failed" ? 1 : 0,
+      completedText: { wordCount: 0, unicodeCodePointCount: 0, utf8ByteCount: 0 },
+    });
+  });
+
 });
