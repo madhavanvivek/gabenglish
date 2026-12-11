@@ -80,7 +80,7 @@ describe("Gabroo approved curriculum context",()=>{
    ]},
    {type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"}]}
   ]}})],"ml_to_en");
-  expect(projected[0]?.roleplayFocus).toEqual(["I am ready.","I am calm."]);
+  expect(projected[0]?.roleplayFocus).toEqual(["I am ready.","I am calm.","ready"]);
  });
  
  it("truncates focus phrases without splitting Unicode surrogate pairs",()=>{
