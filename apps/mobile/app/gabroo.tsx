@@ -17,7 +17,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {getGabrooInitialMode} from "../src/gabroo-initial-mode";
+import {getGabrooInitialMode,isGabrooLessonTransferSession} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -28,8 +28,8 @@ const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"f
 export default function GabrooScreen(){
  const {lessonId,exerciseId,practiceMode,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
  const isRevisionSession=practiceMode==="revision";
- const isLessonTransfer=practiceMode==="lesson_transfer";
  const currentLessonId=typeof lessonId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lessonId)?lessonId:undefined;
+ const isLessonTransfer=isGabrooLessonTransferSession({practiceMode,hasLessonContext:!!currentLessonId});
  const currentExerciseId=currentLessonId&&typeof exerciseId==="string"&&/^[a-z0-9_-]{1,64}$/i.test(exerciseId)?exerciseId:undefined;
  const vocabularyPracticePrompt=createVocabularyPracticePrompt({direction:vocabularyDirection==="en_to_ml"?"en_to_ml":"ml_to_en",term:typeof vocabularyTerm==="string"?vocabularyTerm:undefined,meaning:typeof vocabularyMeaning==="string"?vocabularyMeaning:undefined,example:typeof vocabularyExample==="string"?vocabularyExample:undefined,latestRating:vocabularyRating==="again"||vocabularyRating==="hard"||vocabularyRating==="good"||vocabularyRating==="easy"?vocabularyRating:null,recallSignal:vocabularySignal==="insufficient_history"||vocabularySignal==="needs_revisit"||vocabularySignal==="early_practice"||vocabularySignal==="effortful_recall"||vocabularySignal==="recalled_after_interval"?vocabularySignal:undefined,recurringFocus:typeof vocabularyFocus==="string"?vocabularyFocus.split(","):[]});
  const initialVocabularyChallenge=typeof vocabularyChallengePrompt==="string"?vocabularyChallengePrompt.slice(0,6000):"";
