@@ -221,7 +221,8 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    const privateScript=reviewerPrivacyQueue.json().items.find((item:{id:string})=>item.id===scriptId);
    expect(privateScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0]).reviewer_email).toBe(emails[0]);
    expect(privateScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0]).notes).toBe("Malayalam wording reviewed for clarity.");
-   expect(privateScript.reviews.filter((review:{reviewer_role:string})=>review.reviewer_role!==roles[0]).every((review:{reviewer_email:string|null;notes:string|null})=>review.reviewer_email===null&&review.notes===null)).toBe(true);
+   expect(privateScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0]).reviewed_at).toBeTruthy();
+   expect(privateScript.reviews.filter((review:{reviewer_role:string})=>review.reviewer_role!==roles[0]).every((review:{reviewed_at:string|null;reviewer_email:string|null;notes:string|null})=>review.reviewed_at===null&&review.reviewer_email===null&&review.notes===null)).toBe(true);
    const superadminPrivacyQueue=await app.inject({
     method:"GET",
     url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
@@ -230,6 +231,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    const superadminPrivateScript=superadminPrivacyQueue.json().items.find((item:{id:string})=>item.id===scriptId);
    expect(superadminPrivateScript.reviews.map((review:{reviewer_email:string|null})=>review.reviewer_email).sort()).toEqual([...emails].sort());
    expect(superadminPrivateScript.reviews.map((review:{notes:string|null})=>review.notes).sort()).toEqual(["Assessment evidence reviewed.","English phrasing reviewed.","Malayalam wording reviewed for clarity."].sort());
+   expect(superadminPrivateScript.reviews.every((review:{reviewed_at:string|null})=>Boolean(review.reviewed_at))).toBe(true);
 
    const duplicate=await app.inject({
     method:"POST",
