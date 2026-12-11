@@ -57,6 +57,11 @@ describe("lesson exercise sequence",()=>{
   expect(getLessonExerciseSequence(["one","two"],null as unknown as Record<string,Array<{is_correct:boolean}>>,null as unknown as Record<string,{correct:boolean}>)).toEqual({completedIds:[],activeId:"one"});
  });
 
+ it("does not unlock from a partial record that contains only a correct flag",()=>{
+  const incomplete={one:[{is_correct:true}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
+  expect(getLessonExerciseSequence(["one","two"],incomplete,{})).toEqual({completedIds:[],activeId:"one"});
+ });
+
 });
 
 
