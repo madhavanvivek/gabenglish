@@ -21,6 +21,13 @@ describe("Stage 1 recording upload-intent gate",()=>{
   expect(result.intent).toMatchObject({objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear/revision-1.m4a",method:"PUT",headers:{"content-type":"audio/mp4","if-none-match":"*"}});
   expect(deps.storage.createUploadIntent).toHaveBeenCalledWith({objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear/revision-1.m4a",contentType:"audio/mp4",maxBytes:8*1024*1024,expiresInSeconds:300,writeOnce:true});
  });
+ it("rejects invalid recording revisions before creating an upload intent",async()=>{
+  for(const revision of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1,Number.NaN]){
+   const deps=setup({status:"ready_to_record",storage_backend:null,object_key:null,recording_revision:revision});
+   await expect(createStageOneRecordingUploadIntent({...deps,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
+   expect(deps.storage.createUploadIntent).not.toHaveBeenCalled();
+  }
+ });
  it("blocks pending editorial slots and backend mismatches before contacting storage",async()=>{
   const pending=setup({status:"blocked_pending_script_approval"});
   await expect(createStageOneRecordingUploadIntent({...pending,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
