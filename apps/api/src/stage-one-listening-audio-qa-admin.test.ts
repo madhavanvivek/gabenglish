@@ -129,13 +129,13 @@ describe("Stage 1 independent audio QA review route",()=>{
   expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await app.close();
  });
 
- it("blocks QA preview and approval when the stored recording revision is invalid",async()=>{
+ it.each([0,-1,1.5,Number.MAX_SAFE_INTEGER+1,Number.NaN])("blocks QA preview and approval when recording revision %s is invalid",async(revision)=>{
   const config=loadConfig({NODE_ENV:"test"});
   const storage={backendId:"private-test",createUploadIntent:async()=>{throw new Error("not used");},inspectObject:async(objectKey:string)=>({objectKey,contentType:"audio/mp4",sizeBytes:12000,checksumSha256:"a".repeat(64),durationMs:42000}),createPlaybackGrant:async()=>({url:"https://private.example.test/audio-preview",expiresAt:new Date(Date.now()+120000).toISOString()})};
-  const previewApp=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",uploaderId,true,0),undefined,undefined,undefined,storage as any);
+  const previewApp=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",uploaderId,true,revision),undefined,undefined,undefined,storage as any);
   const preview=await previewApp.inject({method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/stage1.demo/audio/slow_clear/qa-playback",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
   expect(preview.statusCode).toBe(409);expect(preview.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await previewApp.close();
-  const reviewApp=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",uploaderId,true,0));
+  const reviewApp=await buildApp(config,async()=>true,poolFor("audio_qa","recorded_pending_qa",uploaderId,true,revision));
   const review=await reviewApp.inject({method:"POST",url:path,headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{checks:allPassed}});
   expect(review.statusCode).toBe(409);expect(review.json().error.code).toBe("AUDIO_OBJECT_MISMATCH");await reviewApp.close();
  });
