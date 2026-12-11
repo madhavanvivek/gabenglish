@@ -9,7 +9,7 @@
   ],
   "direction": "ml_to_en",
   "stage": 1,
-  "purpose": "Editorial enrichment supplement for the first three Stage 1 lessons. This file is not part of the learner import seed.",
+  "purpose": "Editorial enrichment supplement for the first twelve Malayalam-to-English Stage 1 lessons. This file is not part of the learner import seed.",
   "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
   "status": "draft",
   "editorial": {
@@ -306,6 +306,246 @@
           "Uses like to express a preference.",
           "Uses would like or another suitable polite form to order.",
           "Uses do not/don't plus the base verb for a usual habit."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.shopping-and-prices",
+      "independent_practice": {
+        "task_type": "unscripted_shop_transaction",
+        "prompt_ml": "ഒരു കടയിൽ ഒരു വസ്തു വാങ്ങുന്നതായി കരുതുക. അതിന്റെ വില ചോദിക്കുക, നിങ്ങൾക്ക് അത് വാങ്ങണമെന്ന് പറയുക, മറ്റൊരു വലുപ്പം ലഭ്യമാണോ എന്നും ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, role-play a short shop interaction: ask the price, say what you would like to buy, and ask whether another size is available.",
+        "constraints": [
+          "Ask a complete price question.",
+          "Use want to buy or would like to buy with the correct verb form.",
+          "Ask for a smaller or larger size without showing a model answer first."
+        ],
+        "expected_evidence": [
+          "asks_price_with_natural_question_order",
+          "uses_to_buy_after_want_or_would_like",
+          "asks_for_an_alternative_size"
+        ],
+        "feedback_policy": "Accept How much is this? and How much does this cost? Distinguish a grammatical direct request from a more polite option; do not require one memorised sentence."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "How much this shirt?",
+          "correction_en": "How much is this shirt? / How much does this shirt cost?",
+          "explanation_ml": "വില ചോദിക്കുമ്പോൾ How much is + വസ്തു എന്നോ How much does + വസ്തു + cost എന്നോ ഉപയോഗിക്കാം. സാധാരണ present simple ചോദ്യത്തിൽ സഹായക്രിയയോ be-verb-ഓ വേണം.",
+          "retry_prompt_ml": "ഒരു ബാഗിന്റെ വില ചോദിക്കുന്ന പൂർണ്ണമായ ഇംഗ്ലീഷ് ചോദ്യം പറയൂ."
+        },
+        {
+          "learner_pattern": "I want buy this shirt.",
+          "correction_en": "I want to buy this shirt. / I would like to buy this shirt.",
+          "explanation_ml": "Want എന്നതിന് ശേഷം മറ്റൊരു ക്രിയ വരുമ്പോൾ സാധാരണയായി to ചേർക്കണം: want to buy. Would like എന്നതിനും ശേഷം to buy ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "നിങ്ങൾ വാങ്ങാൻ ആഗ്രഹിക്കുന്ന മറ്റൊരു വസ്തു ഉപയോഗിച്ച് I want to buy ... എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "Do you have more small size?",
+          "correction_en": "Do you have a smaller size?",
+          "explanation_ml": "രണ്ട് വലുപ്പങ്ങൾ താരതമ്യം ചെയ്യുമ്പോൾ small-ന്റെ comparative രൂപമായ smaller ഉപയോഗിക്കാം. ഒരു വലുപ്പം ചോദിക്കുമ്പോൾ a smaller size എന്ന് പറയാം.",
+          "retry_prompt_ml": "വലിയ വലുപ്പം ചോദിക്കാൻ Do you have a larger size? എന്ന രീതിയിൽ പുതിയ ചോദ്യം പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, ഒരു കടയിൽ ഷൂസ് വാങ്ങുന്നതായി കരുതി വില ചോദിക്കുകയും മറ്റൊരു വലുപ്പം ലഭ്യമാണോ എന്നും ചോദിക്കുകയും ചെയ്യൂ. മാതൃകകൾ നോക്കരുത്.",
+        "context": "A different shop and product from the original lesson; the learner must ask for the price and compare sizes.",
+        "success_criteria": [
+          "Forms a complete and natural price question.",
+          "Uses want to buy or would like to buy correctly.",
+          "Uses a comparative adjective to request another size."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.asking-directions",
+      "independent_practice": {
+        "task_type": "direction_request_and_route",
+        "prompt_ml": "ഒരു പുതിയ സ്ഥലത്ത് റെയിൽവേ സ്റ്റേഷനിലേക്കുള്ള വഴി ചോദിക്കുക. നേരെ പോകാനും ഒരു കവലയിൽ വലത്തോട്ട് തിരിയാനും പറയുന്ന നിർദ്ദേശം മനസ്സിലാക്കി ആവർത്തിക്കുക.",
+        "learner_instruction_en": "Ask for directions to a railway station, then explain a simple route using straight ahead and a turn.",
+        "constraints": [
+          "Ask where the destination is using a complete question.",
+          "Use a clear imperative for one direction.",
+          "Use left or right with turn; do not show a route sentence frame before the first attempt."
+        ],
+        "expected_evidence": [
+          "asks_for_destination_location",
+          "uses_imperative_direction",
+          "uses_turn_with_left_or_right"
+        ],
+        "feedback_policy": "Accept Go straight and Go straight ahead. Explain the difference between asking where a place is and giving someone a direction; do not overcorrect harmless route variations."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Where the railway station?",
+          "correction_en": "Where is the railway station?",
+          "explanation_ml": "ഒരു സ്ഥലത്തിന്റെ സ്ഥാനം ചോദിക്കുമ്പോൾ Where is + സ്ഥലം എന്ന ക്രമം ഉപയോഗിക്കുക. ഇവിടെ Where-ന് ശേഷം is വേണം.",
+          "retry_prompt_ml": "ബാങ്ക് എവിടെയാണെന്ന് Where is ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Go to straight.",
+          "correction_en": "Go straight. / Go straight ahead.",
+          "explanation_ml": "ദിശ പറയുമ്പോൾ straight എന്നത് ഇവിടെ adverb ആയി ഉപയോഗിക്കുന്നു. അതിന് മുമ്പ് to ചേർക്കേണ്ടതില്ല.",
+          "retry_prompt_ml": "നേരെ പോകാൻ ഒരാളോട് പറയുന്ന ലളിതമായ നിർദ്ദേശം വീണ്ടും പറയൂ."
+        },
+        {
+          "learner_pattern": "Turn to left at the signal.",
+          "correction_en": "Turn left at the signal.",
+          "explanation_ml": "ദിശ നിർദ്ദേശിക്കുമ്പോൾ Turn left അല്ലെങ്കിൽ Turn right എന്ന് നേരിട്ട് പറയാം. Turn-ന് ശേഷം ഇവിടെ to ആവശ്യമില്ല.",
+          "retry_prompt_ml": "അടുത്ത കവലയിൽ വലത്തോട്ട് തിരിയാൻ ഇംഗ്ലീഷിൽ നിർദ്ദേശം നൽകൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, ബസ് സ്റ്റോപ്പിൽ നിന്ന് ഒരു ആശുപത്രിയിലേക്കുള്ള വഴി ചോദിക്കുന്നതായി കരുതി രണ്ട് ചോദ്യങ്ങളും രണ്ട് ദിശാനിർദ്ദേശങ്ങളും പറയൂ.",
+        "context": "A new route from a bus stop to a hospital; use landmarks not present in the original examples.",
+        "success_criteria": [
+          "Asks for a destination with Where is ...?",
+          "Gives a clear straight-ahead instruction.",
+          "Uses turn left or turn right naturally."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.family-and-people",
+      "independent_practice": {
+        "task_type": "family_description",
+        "prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിലെ അംഗങ്ങളുടെ എണ്ണം പറയുക. തുടർന്ന് രണ്ട് കുടുംബാംഗങ്ങളെ പരിചയപ്പെടുത്തി അവരുടെ ജോലി അല്ലെങ്കിൽ പഠനം ലളിതമായി വിവരിക്കുക.",
+        "learner_instruction_en": "Without viewing the examples, describe how many people are in your family and introduce two family members with one simple detail about each.",
+        "constraints": [
+          "Use There are with a plural number of people.",
+          "Use This is to introduce a person.",
+          "Use the correct present-simple verb form for he, she or a person's name."
+        ],
+        "expected_evidence": [
+          "uses_there_are_for_plural_count",
+          "introduces_a_family_member",
+          "uses_third_person_singular_verb"
+        ],
+        "feedback_policy": "Accept family and family members where natural. Do not require learners to disclose personal family information; they may invent a fictional family for practice."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "There is four people in my family.",
+          "correction_en": "There are four people in my family.",
+          "explanation_ml": "Four people എന്നത് ബഹുവചനമാണ്. അതിനാൽ There is എന്നതിനു പകരം There are ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു സാങ്കൽപ്പിക കുടുംബത്തിലെ അംഗങ്ങളുടെ എണ്ണം There are ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "My father work in a bank.",
+          "correction_en": "My father works in a bank.",
+          "explanation_ml": "My father എന്നത് he എന്നതിന് തുല്യമായ ഏകവചന subject ആണ്. Simple present-ൽ work എന്ന ക്രിയയ്ക്ക് -s ചേർത്ത് works ആക്കണം.",
+          "retry_prompt_ml": "ഒരു സാങ്കൽപ്പിക സഹോദരിയോ സുഹൃത്തോ ചെയ്യുന്ന ജോലി She works ... അല്ലെങ്കിൽ He works ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "This my sister.",
+          "correction_en": "This is my sister.",
+          "explanation_ml": "ഒരാളെ പരിചയപ്പെടുത്തുമ്പോൾ This is + വ്യക്തി എന്ന ഘടന ഉപയോഗിക്കുക. This-ന് ശേഷം ഇവിടെ is വേണം.",
+          "retry_prompt_ml": "ഒരു കുടുംബാംഗത്തെ This is my ... എന്ന് ഉപയോഗിച്ച് പരിചയപ്പെടുത്തൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ചോ സാങ്കൽപ്പിക കുടുംബത്തെക്കുറിച്ചോ മൂന്ന് വാക്യങ്ങൾ പറയൂ. അംഗങ്ങളുടെ എണ്ണം, ഒരാളുടെ പേര് അല്ലെങ്കിൽ ബന്ധം, അവരുടെ ജോലി അല്ലെങ്കിൽ ഇഷ്ടം എന്നിവ ഉൾപ്പെടുത്തൂ.",
+        "context": "Introduce a fictional or real family to a new classmate; no need to share private details.",
+        "success_criteria": [
+          "Uses There are with a plural count.",
+          "Introduces a person with This is ...",
+          "Uses a suitable third-person verb form."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.yesterday-and-past",
+      "independent_practice": {
+        "task_type": "past_event_sequence",
+        "prompt_ml": "ഇന്നലെ ചെയ്ത മൂന്ന് കാര്യങ്ങൾ ക്രമത്തിൽ പറയുക. ഒരു സാധാരണ ക്രിയയുടെ past രൂപവും ഒരു irregular past രൂപവും ഉൾപ്പെടുത്തുക.",
+        "learner_instruction_en": "Without looking at the lesson, tell a short three-sentence story about yesterday. Include one regular past-tense verb and one irregular past-tense verb.",
+        "constraints": [
+          "Keep the events in the past.",
+          "Use a past form such as watched, cooked, went or bought.",
+          "Do not use did before a past-tense verb in an affirmative sentence."
+        ],
+        "expected_evidence": [
+          "uses_regular_simple_past",
+          "uses_irregular_simple_past",
+          "keeps_yesterday_events_in_past"
+        ],
+        "feedback_policy": "Accept film and movie where both fit. Correct the verb form without treating a different but meaningful event sequence as an error."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I go to the market yesterday.",
+          "correction_en": "I went to the market yesterday.",
+          "explanation_ml": "Yesterday കഴിഞ്ഞ കാലത്തെ സൂചിപ്പിക്കുന്നു. Go എന്ന ക്രിയയുടെ past രൂപം went ആണ്.",
+          "retry_prompt_ml": "ഇന്നലെ പോയ മറ്റൊരു സ്ഥലത്തെക്കുറിച്ച് I went to ... എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "I did not went to work.",
+          "correction_en": "I did not go to work. / I didn't go to work.",
+          "explanation_ml": "Did not അല്ലെങ്കിൽ didn't വന്നാൽ അതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം. അതിനാൽ went അല്ല, go ആണ് വേണ്ടത്.",
+          "retry_prompt_ml": "ഇന്നലെ ചെയ്യാതിരുന്ന ഒരു കാര്യത്തെക്കുറിച്ച് didn't + അടിസ്ഥാന ക്രിയ ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I buyed some fruit.",
+          "correction_en": "I bought some fruit.",
+          "explanation_ml": "Buy ഒരു irregular verb ആണ്. അതിന്റെ past രൂപം buyed അല്ല, bought ആണ്.",
+          "retry_prompt_ml": "ഇന്നലെ വാങ്ങിയ മറ്റൊരു വസ്തുവിനെക്കുറിച്ച് I bought ... എന്ന് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, കഴിഞ്ഞ വാരാന്ത്യത്തിൽ ചെയ്ത കാര്യങ്ങളെക്കുറിച്ച് മൂന്ന് വാക്യങ്ങൾ പറയൂ. മാതൃകകൾ നോക്കാതെ കുറഞ്ഞത് ഒരു irregular past രൂപം ഉപയോഗിക്കൂ.",
+        "context": "A different weekend and activities from the lesson examples; encourage a short sequence rather than isolated memorised sentences.",
+        "success_criteria": [
+          "Uses simple past for completed events.",
+          "Uses at least one regular past form correctly.",
+          "Uses at least one irregular past form correctly."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.describing-people-and-things",
+      "independent_practice": {
+        "task_type": "adjective_description",
+        "prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെയോ സാങ്കൽപ്പിക വ്യക്തിയെയോ കുറിച്ച് രണ്ട് വാക്യങ്ങൾ പറയുക. ഒരു വിശേഷണം നാമത്തിന് മുമ്പിലും മറ്റൊന്ന് is-ന് ശേഷവും ഉപയോഗിക്കുക.",
+        "learner_instruction_en": "Describe one familiar object or an imaginary person in two sentences. Use one adjective before a noun and one adjective after be.",
+        "constraints": [
+          "Use adjective + noun in one sentence.",
+          "Use is + adjective in another sentence.",
+          "Choose descriptions that are clear and respectful."
+        ],
+        "expected_evidence": [
+          "places_adjective_before_noun",
+          "uses_be_plus_adjective",
+          "communicates_two_clear_descriptions"
+        ],
+        "feedback_policy": "Accept natural adjective choices and contractions. Focus on adjective placement and the linking verb, not on personal opinions about the described person."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "This is a bag small.",
+          "correction_en": "This is a small bag.",
+          "explanation_ml": "ഒരു നാമത്തെ വിവരിക്കുന്ന adjective സാധാരണയായി ആ നാമത്തിന് മുമ്പിലാണ് വരുന്നത്: a small bag.",
+          "retry_prompt_ml": "ഒരു വലിയ മുറിയെ This is a ... room എന്ന് ഉപയോഗിച്ച് വിവരിക്കൂ."
+        },
+        {
+          "learner_pattern": "My room clean.",
+          "correction_en": "My room is clean.",
+          "explanation_ml": "Room-ന്റെ അവസ്ഥ പറയാൻ subject-നും adjective-നും ഇടയിൽ is വേണം: My room is clean.",
+          "retry_prompt_ml": "നിങ്ങളുടെ മേശയുടെ അവസ്ഥ is + adjective ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "She have a new phone.",
+          "correction_en": "She has a new phone.",
+          "explanation_ml": "She എന്ന ഏകവചന subject-നൊപ്പം simple present-ൽ have-ന്റെ രൂപം has ആണ്. I, you, we, they എന്നിവയോടൊപ്പം have ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "He അല്ലെങ്കിൽ She ഉപയോഗിച്ച് മറ്റൊരു വസ്തു ഉണ്ടെന്ന് പറയൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ആഴ്ചയ്ക്ക് ശേഷം, നിങ്ങൾ ഉപയോഗിക്കുന്ന ഒരു ഉപകരണത്തെയോ മുറിയെയോ മൂന്ന് വാക്യങ്ങളിൽ വിവരിക്കൂ. നാമത്തിന് മുമ്പുള്ള adjective-ഉം is-ന് ശേഷമുള്ള adjective-ഉം ഉൾപ്പെടുത്തൂ.",
+        "context": "Describe a different everyday object or room; do not reuse the original bag and room examples.",
+        "success_criteria": [
+          "Uses adjective before a noun.",
+          "Uses be + adjective for a state or quality.",
+          "Produces two or three understandable descriptions."
         ]
       }
     }
