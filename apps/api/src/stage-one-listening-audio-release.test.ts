@@ -106,6 +106,14 @@ describe("Stage 1 approved-audio playback release gate",()=>{
   await expect(createStageOneApprovedPlaybackGrant({...pending,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"AUDIO_NOT_QA_APPROVED"});
   expect(pending.storage.inspectObject).not.toHaveBeenCalled();expect(pending.storage.createPlaybackGrant).not.toHaveBeenCalled();
  });
+ it("blocks approved playback when the persisted recording revision is invalid",async()=>{
+  for(const revision of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1,Number.NaN]){
+   const deps=setup({recording_revision:revision});
+   await expect(createStageOneApprovedPlaybackGrant({...deps,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"AUDIO_NOT_QA_APPROVED"});
+   expect(deps.storage.inspectObject).not.toHaveBeenCalled();
+   expect(deps.storage.createPlaybackGrant).not.toHaveBeenCalled();
+  }
+ });
  it("rejects backend mismatch and missing or altered objects",async()=>{
   const wrong=setup({storage_backend:"cloudflare_r2"});
   await expect(createStageOneApprovedPlaybackGrant({...wrong,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
