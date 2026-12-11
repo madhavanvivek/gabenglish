@@ -697,3 +697,28 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Continue the learner-to-Gabroo vertical slice by inspecting and testing the existing approved-lesson context handoff end-to-end (API-to-conversation request), specifically ensuring only the active learner's direction and approved lesson-safe fields reach model context. Add a focused regression test only for a concrete gap; keep provider calls mocked/provider-independent and do not expose answer keys or draft curriculum.
+
+
+## Automation continuation — 2026-12-11 morning (provider-boundary direction guard)
+
+### Fresh repository and review snapshot
+- Repository: `madhavanvivek/gabenglish`; active learner-to-Gabroo branch is `feature/gabroo-approved-lesson-focus-data`, head at this implementation checkpoint `2da94c14c5309f728b99315b7a2872abb4b31dac`. This is the head branch of open draft PR #215; its base is `feature/gabroo-stage1-lesson-focus-default`. PR #215 had no submitted reviews or inline review threads at inspection.
+- PR #216 remains open/draft on `feature/stage1-listening-script-review`, with recorded head `81c3e627244d142462347239b8d83e2bca827052` and base ref `feature/gabroo-approved-lesson-focus-data` at a different recorded base SHA. Treat it as a stale/divergent stacked branch; do not merge, rebase or overwrite it automatically. No review submissions or inline threads were returned.
+- The preceding listening-gate branch exact head `a8e400e370dcc975e4fecda3216993e72d7b22de` has push workflow `48484141439` completed successfully: API and mobile jobs both passed, including typechecks, tests, curriculum/editorial/audio validators and Android Expo bundle export. This validates that exact SHA only; it is not a physical-device test.
+- Branch enumeration and the full historical PR stack remain incomplete; do not claim a complete repository-wide branch audit.
+
+### Focused API-to-provider vertical-slice hardening
+- The existing API route builds curriculum context through `buildGabrooCurriculumContext`, which filters to published, educator-approved lessons in the conversation's saved learning direction and projects learner-facing content. The provider boundary previously serialized every supplied context item without independently checking that its direction and role-play target language matched the active request.
+- Hardened `apps/api/src/gabroo-provider.ts`: immediately before serializing model context, retain only excerpts whose `learningDirection` equals the active conversation direction and whose `roleplayFocusLanguage` equals the corresponding target language (`en` for `ml_to_en`, `ml` for `en_to_ml`). This is defense in depth against a future caller accidentally passing cross-direction lesson context; it does not select a provider or make a provider call.
+- Added a provider-level regression test with one matching lesson, one reverse-direction lesson, and one mismatched focus-language lesson. The test asserts only the matching excerpt reaches the serialized system context.
+- Implementation commit: `4ede3cbd93e04c8f11278de6fb8b8b290cee75ec`; regression test commit and pre-handover code/test head: `2da94c14c5309f728b99315b7a2872abb4b31dac`.
+- Push workflow `48713722144` and pull-request workflow `48713725245` were created for that exact head. At the time of this handover update, push API/mobile jobs were in progress and PR API was in progress with mobile queued. No CI pass is claimed yet; poll both runs and verify the final branch head after this documentation commit.
+
+### Guardrails, blockers and approvals
+- No curriculum text or answer keys were changed. No learner records, transcripts, consent state or progress were changed. The change filters provider context only; learner ownership and existing answer-key projection remain in place.
+- PR #215 and #216 remain draft/unmerged. No deployment, migration, curriculum publication, paid service/API call, provider selection, credential setup, or voice approval occurred.
+- Beginner curriculum still requires independent English educator, fluent Kerala Malayalam editor and learning-design review. Audio recording and independent audio QA remain separate release gates.
+- Android device/emulator acceptance remains outstanding; CI's Expo bundle export is not device acceptance. Cloudflare R2 bucket/credentials remain inactive and require explicit user action/approval.
+
+### Single next implementation step
+- Poll push workflow `48713722144` and PR workflow `48713725245`, then verify CI for the final handover commit's exact branch SHA. Fix any concrete API/mobile failure. After that, continue the learner-to-Gabroo vertical slice with a reproducible non-production Android acceptance pass when a device/emulator is available; do not add another disconnected governance change.
