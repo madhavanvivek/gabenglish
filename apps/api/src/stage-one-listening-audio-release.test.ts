@@ -25,7 +25,7 @@ describe("Stage 1 recording upload-intent gate",()=>{
   const pending=setup({status:"blocked_pending_script_approval"});
   await expect(createStageOneRecordingUploadIntent({...pending,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
   expect(pending.storage.createUploadIntent).not.toHaveBeenCalled();
-  const mismatch=setup({status:"ready_to_record",storage_backend:"cloudflare_r2"});
+  const mismatch=setup({status:"ready_to_record",storage_backend:"cloudflare_r2",object_key:null});
   await expect(createStageOneRecordingUploadIntent({...mismatch,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"STORAGE_BACKEND_MISMATCH"});
   expect(mismatch.storage.createUploadIntent).not.toHaveBeenCalled();
   const occupied=setup({status:"ready_to_record",storage_backend:"s3_compatible",object_key:"stage-one/existing-object.m4a"});
