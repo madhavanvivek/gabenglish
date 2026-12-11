@@ -5,7 +5,7 @@ import {isIsoTimestamp} from "./iso-timestamp.mjs";
 test("accepts valid ISO timestamps with UTC and numeric offsets", () => {
   assert.equal(isIsoTimestamp("2026-12-11T12:30:45Z"), true);
   assert.equal(isIsoTimestamp("2024-02-29T23:59:59.123+05:30"), true);
-  assert.equal(isIsoTimestamp("2000-01-01T00:00:00-04:00"), true);
+  assert.equal(isIsoTimestamp("2000-01-01T00:00:00-04:00"), true);\n  assert.equal(isIsoTimestamp("2026-12-11T23:59:59+23:59"), true);
   assert.equal(isIsoTimestamp("2026-12-11T12:00:00+14:00"), true);
   assert.equal(isIsoTimestamp("2026-12-11T12:00:00-14:00"), true);
 });
