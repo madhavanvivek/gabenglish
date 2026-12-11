@@ -16,6 +16,6 @@ export function getLessonExerciseSequence(
  history:ExerciseCompletionHistory,
  localResults:LocalExerciseResults
 ):{completedIds:string[];activeId:string|null}{
- const completedIds=exerciseIds.filter(id=>hasVerifiedCorrectAttempt(history[id])||hasVerifiedLocalSuccess(localResults[id]));
+ const completedIds=exerciseIds.filter(id=>hasVerifiedCorrectAttempt(history?.[id])||hasVerifiedLocalSuccess(localResults?.[id]));
  return {completedIds,activeId:exerciseIds.find(id=>!completedIds.includes(id))??null};
 }
