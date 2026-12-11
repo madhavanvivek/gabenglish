@@ -1,10 +1,11 @@
 import {readFile,rename,unlink,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import pg from "pg";
+import {projectListeningReviewerNotes,type RegisterDecisionNote,type RegisterReviewerNote,type ListeningReviewStatus} from "./listening-script-review-sync.js";
 
-type ReviewStatus="pending"|"in_review"|"changes_requested"|"approved";
-type ReviewerRecord={status:ReviewStatus;reviewer:string|null;reviewed_at:string|null;notes:string[]};
-type RegisterItem={id:string;status:string;reviewers:Record<string,ReviewerRecord>;decision:string|null;decision_notes:string[];updated_at:string|null};
+type ReviewStatus=ListeningReviewStatus;
+type ReviewerRecord={status:ReviewStatus;reviewer:string|null;reviewed_at:string|null;notes:RegisterReviewerNote[]};
+type RegisterItem={id:string;status:string;reviewers:Record<string,ReviewerRecord>;decision:string|null;decision_notes:RegisterDecisionNote[];updated_at:string|null};
 type Register={listening_reviews:RegisterItem[];summary:{lesson_count:number;approved_lessons:number;approved_listening_scripts:number};status:string};
 type DbReview={listening_script_id:string;reviewer_role:string;status:ReviewStatus;reviewed_at:Date|string|null;notes:string|null;reviewer_email:string|null;updated_at:Date|string;source_version:string;content:unknown};
 const roles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"] as const;
@@ -70,7 +71,7 @@ try{
   const inReview=approvals.some(review=>review?.status==="in_review");
   item.status=allApproved?"approved":hasChanges?"changes_requested":inReview?"in_review":"pending_review";
   item.decision=allApproved?"approved":null;
-  item.decision_notes=allApproved?[]:approvals.flatMap(review=>review?.notes??[]);
+  item.decision_notes=allApproved?[]:roles.flatMap(role=>(item.reviewers[role]?.notes??[]).map(note=>({...note,role})));
   if(allApproved)approvedCount++;
  }
  register.summary.approved_listening_scripts=approvedCount;
