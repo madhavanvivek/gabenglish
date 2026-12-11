@@ -180,8 +180,17 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     payload:{status:"approved"}
    })));
    expect(concurrentApprovals.map(response=>response.statusCode)).toEqual([200,200]);
-   expect(concurrentApprovals.every(response=>response.json().script_approved===true)).toBe(true);
+   expect(concurrentApprovals.map(response=>response.json().script_approved).sort()).toEqual([false,true]);
    expect(concurrentApprovals.every(response=>response.json().published===false)).toBe(true);
+   const completedQueue=await app.inject({
+    method:"GET",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+    headers:reviewerHeaders[0]!
+   });
+   const completedScript=completedQueue.json().items.find((item:{id:string})=>item.id===scriptId);
+   expect(completedScript.approved).toBe(true);
+   expect(completedScript.reviews).toHaveLength(3);
+   expect(completedScript.reviews.every((review:{status:string})=>review.status==="approved")).toBe(true);
 
    const duplicate=await app.inject({
     method:"POST",
