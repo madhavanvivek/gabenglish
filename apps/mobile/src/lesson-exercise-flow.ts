@@ -10,6 +10,20 @@ function hasVerifiedLocalSuccess(value:unknown):boolean{
  return typeof value==="object"&&value!==null&&"correct" in value&&value.correct===true;
 }
 
+export type SafeExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;attempted_at:string};
+
+export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
+ if(!Array.isArray(value))return [];
+ return value.filter((attempt):attempt is SafeExerciseAttempt=>{
+  if(typeof attempt!=="object"||attempt===null)return false;
+  const item=attempt as Record<string,unknown>;
+  return typeof item.response==="string"&&
+   typeof item.is_correct==="boolean"&&
+   (typeof item.feedback==="string"||item.feedback===null)&&
+   typeof item.attempted_at==="string"&&Number.isFinite(Date.parse(item.attempted_at));
+ });
+}
+
 /** Keep the learner on the first exercise without a correct server or current-session result. */
 export function getLessonExerciseSequence(
  exerciseIds:string[],
