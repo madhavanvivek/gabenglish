@@ -38,6 +38,8 @@ export function validateStageOneAudioUploadIntent(intent:StageOneAudioUploadInte
  if(!intent||typeof intent!=="object"||!intent.headers||typeof intent.headers!=="object"||Array.isArray(intent.headers))return false;
  const headerEntries=Object.entries(intent.headers);
  if(headerEntries.some(([,value])=>typeof value!=="string"))return false;
+ const normalizedHeaderNames=headerEntries.map(([key])=>key.toLowerCase());
+ if(new Set(normalizedHeaderNames).size!==normalizedHeaderNames.length)return false;
  const expiry=Date.parse(intent.expiresAt),ttl=(expiry-now)/1000;
  const headers=Object.fromEntries(headerEntries.map(([key,value])=>[key.toLowerCase(),value]));
  return intent.objectKey===expected.objectKey&&intent.method==="PUT"&&secureHttpsUrl(intent.url)
