@@ -153,9 +153,9 @@ export function summarizeSpeechUsage(
   const accumulator = new SpeechUsageAccumulator();
   for (const segment of segments) {
     accumulator.addText(segment.direction, segment.text);
-    // Separate utterances even when the same speaker speaks consecutively.
+    // Keep utterance boundaries for word counts without inflating character/byte totals.
     // Streaming integrations should call addText for chunks within one utterance.
-    accumulator.addText(segment.direction, " ");
+    accumulator.endUtterance(segment.direction);
   }
   return accumulator.finish(durationSeconds);
 }
