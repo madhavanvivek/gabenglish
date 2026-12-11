@@ -185,7 +185,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     method:"POST",
     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[0],
     headers:reviewerHeaders[0]!,
-    payload:{status:"approved"}
+    payload:{status:"approved",notes:"Malayalam wording reviewed for clarity."}
    });
    expect(firstApproval.statusCode).toBe(200);
    expect(firstApproval.json().script_approved).toBe(false);
@@ -197,7 +197,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     method:"POST",
     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
     headers:reviewerHeaders[index]!,
-    payload:{status:"approved"}
+    payload:{status:"approved",notes:index===1?"English phrasing reviewed.":"Assessment evidence reviewed."}
    })));
    expect(concurrentApprovals.map(response=>response.statusCode)).toEqual([200,200]);
    expect(concurrentApprovals.map(response=>response.json().script_approved).sort()).toEqual([false,true]);
@@ -220,7 +220,8 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    });
    const privateScript=reviewerPrivacyQueue.json().items.find((item:{id:string})=>item.id===scriptId);
    expect(privateScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0]).reviewer_email).toBe(emails[0]);
-   expect(privateScript.reviews.filter((review:{reviewer_role:string})=>review.reviewer_role!==roles[0]).every((review:{reviewer_email:string|null})=>review.reviewer_email===null)).toBe(true);
+   expect(privateScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0]).notes).toBe("Malayalam wording reviewed for clarity.");
+   expect(privateScript.reviews.filter((review:{reviewer_role:string})=>review.reviewer_role!==roles[0]).every((review:{reviewer_email:string|null;notes:string|null})=>review.reviewer_email===null&&review.notes===null)).toBe(true);
    const superadminPrivacyQueue=await app.inject({
     method:"GET",
     url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
@@ -228,6 +229,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    });
    const superadminPrivateScript=superadminPrivacyQueue.json().items.find((item:{id:string})=>item.id===scriptId);
    expect(superadminPrivateScript.reviews.map((review:{reviewer_email:string|null})=>review.reviewer_email).sort()).toEqual([...emails].sort());
+   expect(superadminPrivateScript.reviews.map((review:{notes:string|null})=>review.notes).sort()).toEqual(["Assessment evidence reviewed.","English phrasing reviewed.","Malayalam wording reviewed for clarity."].sort());
 
    const duplicate=await app.inject({
     method:"POST",
