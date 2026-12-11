@@ -387,7 +387,7 @@ describe("Gabroo chat-completions provider",()=>{
    body=JSON.parse(String(init?.body));
    return new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const content="x😀"+"a".repeat(6000);
+  const content="x😀"+"a".repeat(5999);
   await provider.reply({
    mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
    history:[{role:"user",content}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]
@@ -398,7 +398,9 @@ describe("Gabroo chat-completions provider",()=>{
   const first=sent[0]?.content.charCodeAt(0)??0;
   expect(first<0xdc00||first>0xdfff).toBe(true);
   expect(sent[0]?.content).not.toContain("�");
-  expect(sent[0]?.content.endsWith("a".repeat(6000))).toBe(false);
+  // The 6,000-code-unit tail would begin on the emoji's low surrogate.
+  // The safe tail drops the complete pair and keeps the following text intact.
+  expect(sent[0]?.content).toBe("a".repeat(5999));
  });
  it("rejects empty or malformed model replies",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
