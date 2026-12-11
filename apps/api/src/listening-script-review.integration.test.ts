@@ -89,15 +89,9 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    const unassignedLogin=await app.inject({
     method:"POST",url:"/api/v1/admin/auth/login",payload:{email:unassignedEmail,password}
    });
-   expect(unassignedLogin.statusCode).toBe(200);
-   expect(unassignedLogin.json().admin.roles).toEqual([]);
-   const unassignedQueue=await app.inject({
-    method:"GET",
-    url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
-    headers:{authorization:"Bearer "+unassignedLogin.json().access_token}
-   });
-   expect(unassignedQueue.statusCode).toBe(403);
-   expect(unassignedQueue.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+   // Accounts without an explicitly provisioned admin role are rejected at sign-in.
+   expect(unassignedLogin.statusCode).toBe(403);
+   expect(unassignedLogin.json().error.code).toBe("SUPERADMIN_REQUIRED");
 
    const superadminLogin=await app.inject({
     method:"POST",url:"/api/v1/admin/auth/login",payload:{email:superadminEmail,password}
