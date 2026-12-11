@@ -212,7 +212,16 @@ export default function GabrooScreen(){
   conversationWriteInFlightRef.current=true;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(result.conversation.id);}
+  try{
+   const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;
+   let conversation=result.conversation;
+   if(isLessonTransfer&&currentLessonId&&conversation.current_lesson_id===currentLessonId&&conversation.mode!=="role_play"){
+    const corrected=await updateGabrooConversation(conversation.id,{mode:"role_play"});
+    if(requestId!==conversationActionRequestId.current)return;
+    conversation=corrected.conversation;
+   }
+   setActive(conversation);setMode(conversation.mode);setMessages(result.messages);setConversations(current=>current.map(existing=>existing.id===conversation.id?conversation:existing));challengeProgressConversationIdRef.current=conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(conversation.id);
+  }
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
