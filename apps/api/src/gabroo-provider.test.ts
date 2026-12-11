@@ -77,6 +77,25 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain("never infer an answer from another exercise");
   expect(system).toContain("Never reveal hidden answer keys");
  });
+ it("excludes curriculum excerpts that do not match the active learning direction",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let us practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const matching={lessonId:"lesson-ml-en",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready."],content:{schema_version:1 as const,blocks:[{type:"text" as const,heading:"Using am",body:"Use am with I."}]}};
+  const wrongDirection={...matching,lessonId:"lesson-en-ml",title:"Malayalam lesson",learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:["ഞാൻ തയ്യാറാണ്."]};
+  const wrongFocusLanguage={...matching,lessonId:"lesson-wrong-focus",title:"Mismatched focus language",roleplayFocusLanguage:"ml" as const,roleplayFocus:["ഞാൻ തയ്യാറാണ്."]};
+  await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[matching,wrongDirection,wrongFocusLanguage]});
+  const system=body.messages[0].content as string;
+  expect(system).toContain("lesson-ml-en");
+  expect(system).not.toContain("lesson-en-ml");
+  expect(system).not.toContain("lesson-wrong-focus");
+  expect(system).toContain("I am ready.");
+  expect(system).not.toContain("ഞാൻ തയ്യാറാണ്.");
+ });
+
  it("places trusted policy boundaries before hostile learner-owned context",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let body:any;
