@@ -57,7 +57,7 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
    if(!asset){await client.query("ROLLBACK");return error(reply,request.id,404,"AUDIO_ASSET_NOT_FOUND","The recording slot was not found.");}
    if(asset.status!=="recorded_pending_qa"){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_NOT_AWAITING_QA","Only recordings awaiting independent QA can be previewed.");}
    if(!asset.uploaded_by_admin_account_id||asset.uploaded_by_admin_account_id===reviewer.id){await client.query("ROLLBACK");return error(reply,request.id,403,"INDEPENDENT_QA_REVIEW_REQUIRED","The recording uploader cannot preview as its independent QA reviewer.");}
-   if(asset.storage_backend!==storage.backendId||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording metadata is incomplete.");}
+   if(!Number.isSafeInteger(asset.recording_revision)||asset.recording_revision<1||asset.storage_backend!==storage.backendId||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording metadata is incomplete.");}
    const metadata=await storage.inspectObject(asset.object_key);
    if(!metadata||!validateStageOneAudioObjectMetadata(metadata,{objectKey:asset.object_key,contentType:asset.content_type as any,maxBytes:Number(asset.size_bytes)})||metadata.sizeBytes!==Number(asset.size_bytes)||metadata.checksumSha256!==asset.checksum_sha256||metadata.durationMs!==Number(asset.duration_ms)){await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The stored recording failed independent integrity verification.");}
    const grant=await storage.createPlaybackGrant(asset.object_key,120);
@@ -89,6 +89,9 @@ export async function registerStageOneAudioQaAdminRoutes(app:FastifyInstance,poo
    }
    if(!asset.uploaded_by_admin_account_id||asset.uploaded_by_admin_account_id===reviewer.id){
     await client.query("ROLLBACK");return error(reply,request.id,403,"INDEPENDENT_QA_REVIEW_REQUIRED","The audio QA reviewer must be different from the recording uploader.");
+   }
+   if(!Number.isSafeInteger(asset.recording_revision)||asset.recording_revision<1){
+    await client.query("ROLLBACK");return error(reply,request.id,409,"AUDIO_OBJECT_MISMATCH","The recording revision is invalid; QA cannot approve this asset.");
    }
    const preview=await client.query<{previewed:boolean}>(
     "SELECT EXISTS(SELECT 1 FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.listening_audio.qa_preview_granted' AND resource_id=$2 AND details_redacted->>'profile'=$3 AND details_redacted->>'checksum_sha256'=$4 AND details_redacted->>'object_key'=$5 AND details_redacted->>'recording_revision'=$6 AND created_at>now()-interval '10 minutes' AND CASE WHEN details_redacted->>'expires_at' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T' THEN (details_redacted->>'expires_at')::timestamptz>now() ELSE false END) AS previewed",
