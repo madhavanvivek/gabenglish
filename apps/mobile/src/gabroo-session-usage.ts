@@ -30,6 +30,16 @@ function safeAdd(left: number, right: number): number {
   return Math.min(Number.MAX_SAFE_INTEGER, safeCounter(left) + safeCounter(right));
 }
 
+function estimateWordsPerHour(wordCount: number, durationMs: number): number | null {
+  const words = safeCounter(wordCount);
+  const duration = safeCounter(durationMs);
+  if (duration < 60_000) return null;
+  const estimate = (words * 3_600_000) / duration;
+  return Number.isFinite(estimate)
+    ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(estimate)))
+    : Number.MAX_SAFE_INTEGER;
+}
+
 function safeTextMetrics(metrics: GabrooSpeechTextMetrics): GabrooSpeechTextMetrics {
   return {
     wordCount: safeCounter(metrics.wordCount),
@@ -85,18 +95,9 @@ export function estimateGabrooConversationSpeech(
   const measuredAudioPlaybackMs = safeAdd(learnerRecordingMs, gabrooPlaybackMs);
   const combinedWordCount = safeAdd(learnerWordCount, gabrooWordCount);
 
-  const estimatedWordsPerHour =
-    measuredAudioPlaybackMs >= 60_000
-      ? Math.round((combinedWordCount * 3_600_000) / measuredAudioPlaybackMs)
-      : null;
-  const estimatedLearnerWordsPerHour =
-    learnerRecordingMs >= 60_000
-      ? Math.round((learnerWordCount * 3_600_000) / learnerRecordingMs)
-      : null;
-  const estimatedGabrooWordsPerHour =
-    gabrooPlaybackMs >= 60_000
-      ? Math.round((gabrooWordCount * 3_600_000) / gabrooPlaybackMs)
-      : null;
+  const estimatedWordsPerHour = estimateWordsPerHour(combinedWordCount, measuredAudioPlaybackMs);
+  const estimatedLearnerWordsPerHour = estimateWordsPerHour(learnerWordCount, learnerRecordingMs);
+  const estimatedGabrooWordsPerHour = estimateWordsPerHour(gabrooWordCount, gabrooPlaybackMs);
 
   return {
     learnerRecordingMs,
