@@ -306,7 +306,8 @@ function visit(id, trail = []) {
 for (const id of byId.keys()) visit(id);
 
 // Validate every authoring-only enrichment batch without importing it into learner content.
-const enrichmentFiles = files
+const enrichmentDirectory = join(root, "content", "editorial");
+const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
 if (enrichmentFiles.length === 0) {
