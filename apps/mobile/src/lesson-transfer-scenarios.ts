@@ -5,8 +5,8 @@ export type LessonTransferScenario={id:"lesson_focus"|"home"|"work_study"|"shopp
 /** Keep scenarios concrete and beginner-safe; Gabroo should wait for the learner's attempt. */
 function withGentleFeedbackGuidance(scenarios:LessonTransferScenario[],direction:GabenglishLearningDirection):LessonTransferScenario[]{
  const guidance=direction==="ml_to_en"
-  ? "എന്റെ മറുപടിക്ക് ശേഷം ആദ്യം ഞാൻ ഉദ്ദേശിച്ചത് മനസ്സിലായെന്ന് ഉറപ്പാക്കൂ. പ്രധാനപ്പെട്ട ഒരു തിരുത്തൽ മാത്രം സൗമ്യമായി നൽകൂ, സ്വാഭാവികമായ ഒരു മാതൃക കാണിച്ച് വീണ്ടും ശ്രമിക്കാൻ ക്ഷണിക്കൂ. ഒരേസമയം പല തെറ്റുകളും ചൂണ്ടിക്കാണിക്കരുത്; ശ്രമത്തെ മാന്യമായി പ്രോത്സാഹിപ്പിക്കൂ."
-  : "After my reply, first acknowledge the meaning I intended. Give only one important correction gently, show a natural model, and invite me to try again. Do not list several mistakes at once; encourage the attempt respectfully.";
+  ? "ഞാൻ ശ്രമിക്കുന്നതിന് മുമ്പ് പൂർണ്ണമായ ഉത്തരം പറഞ്ഞുകൊടുക്കരുത്. എന്റെ മറുപടിക്ക് ശേഷം ആദ്യം ഞാൻ ഉദ്ദേശിച്ചത് മനസ്സിലായെന്ന് ഉറപ്പാക്കൂ. അർത്ഥം വ്യക്തവും സ്വാഭാവികവുമാണെങ്കിൽ തിരുത്തൽ നിർബന്ധിക്കരുത്. തിരുത്തൽ ആവശ്യമെങ്കിൽ ഏറ്റവും പ്രധാനപ്പെട്ട ഒരു കാര്യം മാത്രം സൗമ്യമായി പറയൂ, സ്വാഭാവികമായ ഒരു മാതൃക കാണിച്ച് അതേ ആശയം വീണ്ടും പറയാൻ ക്ഷണിക്കൂ. ഒരേസമയം പല തെറ്റുകളും ചൂണ്ടിക്കാണിക്കരുത്; ശ്രമത്തെ മാന്യമായി പ്രോത്സാഹിപ്പിക്കൂ."
+  : "Do not give me the full answer before I attempt it. After my reply, first acknowledge the meaning I intended. If my meaning is clear and natural, do not force a correction. If a correction is useful, explain only the single most important point gently, show a natural model, and invite me to express the same idea again. Do not list several mistakes at once; encourage the attempt respectfully.";
  return scenarios.map(scenario=>({...scenario,prompt:`${scenario.prompt} ${guidance}`}));
 }
 
