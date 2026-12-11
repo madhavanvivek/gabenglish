@@ -26,10 +26,30 @@ const emptyMetrics = (): SpeechTextMetrics => ({
   utf8ByteCount: 0,
 });
 
+function safeCounter(value: number): number {
+  return Number.isFinite(value)
+    ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value)))
+    : 0;
+}
+
+function safeAdd(left: number, right: number): number {
+  return Math.min(Number.MAX_SAFE_INTEGER, safeCounter(left) + safeCounter(right));
+}
+
+function utf8ByteLength(codePoint: number): number {
+  return codePoint <= 0x7f ? 1 : codePoint <= 0x7ff ? 2 : codePoint <= 0xffff ? 3 : 4;
+}
+
+function wordsPerMinute(wordCount: number, durationSeconds: number): number | null {
+  if (durationSeconds <= 0) return null;
+  const rate = Math.round((wordCount / durationSeconds) * 600) / 10;
+  return Number.isFinite(rate) ? safeCounter(rate) : Number.MAX_SAFE_INTEGER;
+}
+
 function addMetrics(target: SpeechTextMetrics, next: SpeechTextMetrics): void {
-  target.wordCount += next.wordCount;
-  target.unicodeCodePointCount += next.unicodeCodePointCount;
-  target.utf8ByteCount += next.utf8ByteCount;
+  target.wordCount = safeAdd(target.wordCount, next.wordCount);
+  target.unicodeCodePointCount = safeAdd(target.unicodeCodePointCount, next.unicodeCodePointCount);
+  target.utf8ByteCount = safeAdd(target.utf8ByteCount, next.utf8ByteCount);
 }
 
 /**
@@ -67,14 +87,15 @@ export class SpeechUsageAccumulator {
 
   private consume(direction: SpeechDirection, text: string): void {
     const metrics = this.metrics[direction];
-    for (const codePoint of Array.from(text)) {
-      metrics.unicodeCodePointCount += 1;
-      metrics.utf8ByteCount += new TextEncoder().encode(codePoint).length;
+    for (const character of text) {
+      const codePoint = character.codePointAt(0) ?? 0;
+      metrics.unicodeCodePointCount = safeAdd(metrics.unicodeCodePointCount, 1);
+      metrics.utf8ByteCount = safeAdd(metrics.utf8ByteCount, utf8ByteLength(codePoint));
 
-      if (/\s/u.test(codePoint)) {
+      if (/\s/u.test(character)) {
         this.insideWord[direction] = false;
       } else if (!this.insideWord[direction]) {
-        metrics.wordCount += 1;
+        metrics.wordCount = safeAdd(metrics.wordCount, 1);
         this.insideWord[direction] = true;
       }
     }
@@ -106,8 +127,8 @@ export class SpeechUsageAccumulator {
       gabroo,
       total,
       durationSeconds: validDuration,
-      learnerWordsPerMinute: validDuration > 0 ? Math.round((learner.wordCount / validDuration) * 600) / 10 : null,
-      gabrooWordsPerMinute: validDuration > 0 ? Math.round((gabroo.wordCount / validDuration) * 600) / 10 : null,
+      learnerWordsPerMinute: wordsPerMinute(learner.wordCount, validDuration),
+      gabrooWordsPerMinute: wordsPerMinute(gabroo.wordCount, validDuration),
     };
   }
 }
