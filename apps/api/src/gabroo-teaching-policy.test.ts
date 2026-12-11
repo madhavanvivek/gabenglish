@@ -638,4 +638,19 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("based on what the learner actually says");
   expect(guidance).toContain("one success, at most one useful improvement");
  });
+ it("treats malformed persisted correctness flags as unknown rather than success or failure",()=>{
+  const malformed=["true",1,0,{},null] as unknown[];
+  for(const value of malformed){
+   const policy=buildGabrooTeachingPolicy({
+    mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+    exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:value as boolean},
+    revisionAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:value as boolean}
+   });
+   expect(policy.exercisePracticeContext.lastAttemptCorrect).toBeNull();
+   expect(policy.revisionPracticeContext.lastAttemptCorrect).toBeNull();
+   expect(policy.exercisePracticeContext.hintLevel).toBe(1);
+   expect(policy.responseGuidance.join(" ")).not.toContain("latest focused revision check was correct");
+  }
+ });
+
 });
