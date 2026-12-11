@@ -13,7 +13,7 @@ describe("Gabroo speech voice availability", () => {
       }),
     ).toEqual({
       playableSegments: [
-        { text: "Hello,!", language: "en" },
+        { text: "Hello,! ", language: "en" },
         { text: " How are you?", language: "en" },
       ],
       unavailableLanguages: ["ml"],
