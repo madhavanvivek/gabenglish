@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {projectListeningReviewerNotes} from "./listening-script-review-sync.js";
+import {projectListeningDecisionNotes,projectListeningReviewerNotes} from "./listening-script-review-sync.js";
 
 describe("authenticated listening reviewer note projection",()=>{
  it("preserves reviewer identity and timestamp in the source-register note shape",()=>{
@@ -33,6 +33,18 @@ describe("authenticated listening reviewer note projection",()=>{
    reviewer:"editor@example.test",
    reviewed_at:"2026-12-11T11:45:00.000Z"
   }]);
+ });
+
+ it("keeps approved reviewer notes in the final decision record",()=>{
+  const note={text:"Approved after checking the Malayalam phrasing.",reviewer:"editor@example.test",reviewed_at:"2026-12-11T11:45:00.000Z"};
+  expect(projectListeningDecisionNotes({
+   kerala_malayalam_editor:{notes:[note]},
+   english_language_editor:{notes:[]},
+   listening_assessment_designer:{notes:[{...note,reviewer:"assessment@example.test"}]}
+  },["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"])).toEqual([
+   {...note,role:"kerala_malayalam_editor"},
+   {...note,reviewer:"assessment@example.test",role:"listening_assessment_designer"}
+  ]);
  });
 
 });
