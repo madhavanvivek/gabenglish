@@ -56,7 +56,7 @@ try{
    review.status=row.status;
    review.reviewer=row.reviewer_email;
    review.reviewed_at=toIso(row.reviewed_at);
-   review.notes=row.notes?[row.notes]:[];
+   review.notes=projectListeningReviewerNotes({status:row.status,notes:row.notes,reviewer:row.reviewer_email,reviewedAt:row.reviewed_at});
   }
   const updated=toIso(row.updated_at);
   if(!item.updated_at||updated>item.updated_at)item.updated_at=updated;
