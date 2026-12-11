@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,getGabrooInitialMode } from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode } from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 describe("getGabrooInitialMode",()=>{
@@ -27,3 +27,16 @@ describe("isGabrooLessonTransferSession",()=>{
  });
 });
 
+
+describe("isGabrooModeAllowed",()=>{
+ it("allows only role-play for lesson-transfer sessions",()=>{
+  expect(isGabrooModeAllowed("role_play",true)).toBe(true);
+  expect(isGabrooModeAllowed("gentle_correction",true)).toBe(false);
+  expect(isGabrooModeAllowed("free_flow",true)).toBe(false);
+ });
+ it("preserves all conversation modes outside lesson transfer",()=>{
+  for(const mode of ["role_play","gentle_correction","free_flow","topic_practice","vocabulary_building","confidence_practice","detailed_correction"]){
+   expect(isGabrooModeAllowed(mode,false)).toBe(true);
+  }
+ });
+});
