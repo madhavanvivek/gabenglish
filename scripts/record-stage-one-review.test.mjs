@@ -25,14 +25,14 @@ test("review recorder rejects impossible calendar timestamps and invalid timezon
   }
 });
 
-test("review recorder accepts a valid explicit-offset timestamp in dry-run mode without changing the register or approving the lesson",()=>{
+test("a single reviewer approval remains pending and dry-run never changes the register",()=>{
   const registerPath=resolve("content/review/stage-one-review-register.json");
   const before=readFileSync(registerPath,"utf8");
   const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
     "--kind","lesson",
     "--id","ml-en.stage1.introductions",
     "--role","english_language_editor",
-    "--status","in_review",
+    "--status","approved",
     "--reviewer","Test reviewer",
     "--reviewed-at","2026-12-11T12:00:00+14:00",
     "--dry-run"
@@ -40,10 +40,10 @@ test("review recorder accepts a valid explicit-offset timestamp in dry-run mode 
   assert.equal(result.status,0,result.stderr);
   const register=JSON.parse(result.stdout);
   const lesson=register.lesson_reviews.find(item=>item.id==="ml-en.stage1.introductions");
-  assert.equal(lesson.reviewers.english_language_editor.status,"in_review");
+  assert.equal(lesson.reviewers.english_language_editor.status,"approved");
   assert.equal(lesson.reviewers.english_language_editor.reviewer,"Test reviewer");
   assert.equal(lesson.reviewers.english_language_editor.reviewed_at,"2026-12-11T12:00:00+14:00");
-  assert.equal(lesson.status,"in_review");
+  assert.equal(lesson.status,"pending_review");
   assert.equal(lesson.decision,null);
   assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write to the review register");
 });
