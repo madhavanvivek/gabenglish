@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --fileParallelism=false",
     "db:migrate": "tsx src/migrate.ts",
     "curriculum:import:stage1": "tsx src/import-stage1-seed.ts",
     "curriculum:import:stage1-listening": "tsx src/import-stage1-listening.ts",
