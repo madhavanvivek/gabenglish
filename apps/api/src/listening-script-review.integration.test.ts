@@ -144,9 +144,10 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     expect(queue.statusCode).toBe(200);
     const roleQueueItems=queue.json().items.filter((item:{id:string})=>productionScriptIds.includes(item.id));
     expect(roleQueueItems).toHaveLength(33);
-    expect(roleQueueItems.every((item:{approved:boolean;reviews:Array<{reviewer_role:string;status:string}>})=>
+    expect(roleQueueItems.every((item:{approved:boolean;reviews:Array<{reviewer_role:string;status:string;reviewer_email:string|null}>})=>
      item.approved===false&&item.reviews.length===3&&
-     item.reviews.find(review=>review.reviewer_role===roles[index])?.status==="pending"
+     item.reviews.find(review=>review.reviewer_role===roles[index])?.status==="pending"&&
+     item.reviews.every(review=>review.reviewer_role===roles[index]||review.reviewer_email===null)
     )).toBe(true);
     const queuedScript=queue.json().items.find((item:{id:string})=>item.id===scriptId);
     expect(queuedScript).toBeDefined();
