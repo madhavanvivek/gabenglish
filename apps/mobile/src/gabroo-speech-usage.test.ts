@@ -29,4 +29,13 @@ describe("Gabroo speech usage", () => {
     expect(formatGabrooRecordingDuration(65_900)).toBe("1m 05s");
     expect(formatGabrooRecordingDuration(Number.NaN)).toBe("0s");
   });
+
+  it("matches platform UTF-8 encoding for combining marks, emoji sequences and unpaired surrogates", () => {
+    const samples = ["e\u0301", "👩🏽‍💻", "😊", "\uD800", "\uDC00", "A\uD800B", "\uD83D\uDE00"];
+    for (const sample of samples) {
+      const metrics = measureGabrooSpeechText(sample);
+      expect(metrics.unicodeCodePointCount).toBe(Array.from(sample).length);
+      expect(metrics.utf8ByteCount).toBe(new TextEncoder().encode(sample).length);
+    }
+  });
 });
