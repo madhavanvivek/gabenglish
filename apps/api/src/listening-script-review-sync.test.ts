@@ -47,4 +47,16 @@ describe("authenticated listening reviewer note projection",()=>{
   ]);
  });
 
+ it("rejects malformed timestamps with a stable validation error",()=>{
+  expect(()=>projectListeningReviewerNotes({
+   status:"approved",notes:"Looks good.",reviewer:"editor@example.test",reviewedAt:"not-a-timestamp"
+  })).toThrow("Reviewer note timestamp is invalid.");
+ });
+ it("does not mutate reviewer notes while projecting final decision notes",()=>{
+  const note={text:"Reviewed.",reviewer:"editor@example.test",reviewed_at:"2026-12-11T11:45:00.000Z"};
+  const reviewers={kerala_malayalam_editor:{notes:[note]}};
+  expect(projectListeningDecisionNotes(reviewers,["kerala_malayalam_editor"])).toEqual([{...note,role:"kerala_malayalam_editor"}]);
+  expect(reviewers.kerala_malayalam_editor.notes[0]).toEqual(note);
+ });
+
 });
