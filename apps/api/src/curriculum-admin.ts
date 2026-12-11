@@ -126,7 +126,8 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   ]);
   const ids=scripts.rows.map((item:any)=>item.id);
   const reviews=ids.length?await pool.query(
-   `SELECT r.listening_script_id,r.reviewer_role,r.status,r.reviewed_at,r.notes,
+   `SELECT r.listening_script_id,r.reviewer_role,r.status,r.reviewed_at,
+      CASE WHEN r.reviewer_role=ANY($2::text[]) THEN r.notes ELSE NULL END AS notes,
       CASE WHEN r.reviewer_role=ANY($2::text[]) THEN a.email_normalized ELSE NULL END AS reviewer_email
     FROM stage_one_listening_script_reviews r
     LEFT JOIN admin_accounts a ON a.id=r.reviewer_admin_account_id
