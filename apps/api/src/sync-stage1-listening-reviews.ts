@@ -1,7 +1,7 @@
 import {readFile,rename,unlink,writeFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
 import pg from "pg";
-import {projectListeningReviewerNotes,type RegisterDecisionNote,type RegisterReviewerNote,type ListeningReviewStatus} from "./listening-script-review-sync.js";
+import {projectListeningDecisionNotes,projectListeningReviewerNotes,type RegisterDecisionNote,type RegisterReviewerNote,type ListeningReviewStatus} from "./listening-script-review-sync.js";
 
 type ReviewStatus=ListeningReviewStatus;
 type ReviewerRecord={status:ReviewStatus;reviewer:string|null;reviewed_at:string|null;notes:RegisterReviewerNote[]};
@@ -71,7 +71,7 @@ try{
   const inReview=approvals.some(review=>review?.status==="in_review");
   item.status=allApproved?"approved":hasChanges?"changes_requested":inReview?"in_review":"pending_review";
   item.decision=allApproved?"approved":null;
-  item.decision_notes=roles.flatMap(role=>(item.reviewers[role]?.notes??[]).map(note=>({...note,role})));
+  item.decision_notes=projectListeningDecisionNotes(item.reviewers,roles);
   if(allApproved)approvedCount++;
  }
  register.summary.approved_listening_scripts=approvedCount;
