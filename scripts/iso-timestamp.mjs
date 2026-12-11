@@ -11,7 +11,7 @@ export function isIsoTimestamp(value) {
   const minute = Number(match[5]);
   const second = Number(match[6]);
   const offsetHour = match[9] === undefined ? 0 : Number(match[9]);
-  const offsetMinute = match[9] === undefined ? 0 : Number(match[9]);
+  const offsetMinute = match[10] === undefined ? 0 : Number(match[10]);
 
   if (month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) return false;
   if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) return false;
