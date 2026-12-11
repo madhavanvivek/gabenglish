@@ -65,3 +65,34 @@ test("review validator rejects changes-requested item status without matching de
     assert.match(result.stderr,/changes_requested status without a matching editorial decision/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+function editFirstRecordingSlot(directory,edit){
+  const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+  const manifest=JSON.parse(readFileSync(path,"utf8"));
+  edit(manifest.assets[0]);
+  writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+}
+
+test("review validator keeps recording blocked until every listening reviewer approves the script",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{slot.status="ready_to_record";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must remain blocked until its script is approved/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects an audio QA approval without real recording and reviewer evidence",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="qa_approved";
+      slot.qa_status="approved";
+      for(const key of Object.keys(slot.checks))slot.checks[key]="passed";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing real recording or QA evidence/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
