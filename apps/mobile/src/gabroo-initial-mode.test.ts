@@ -5,6 +5,9 @@ describe("getGabrooInitialMode",()=>{
  it("prioritises role-play for lesson transfer sessions",()=>{
   expect(getGabrooInitialMode({isLessonTransfer:true,hasLessonContext:true,hasVocabularyPrompt:false})).toBe("role_play");
  });
+ it("keeps lesson transfer in role-play mode even when another prompt is also present",()=>{
+  expect(getGabrooInitialMode({isLessonTransfer:true,hasLessonContext:true,hasVocabularyPrompt:true})).toBe("role_play");
+ });
  it("uses topic practice for ordinary lesson support",()=>{
   expect(getGabrooInitialMode({isLessonTransfer:false,hasLessonContext:true,hasVocabularyPrompt:false})).toBe("topic_practice");
  });
