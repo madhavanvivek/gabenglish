@@ -6,19 +6,19 @@ describe("lesson exercise sequence",()=>{
   expect(getLessonExerciseSequence(["one","two"],{},{})).toEqual({completedIds:[],activeId:"one"});
  });
  it("does not unlock the next exercise after an incorrect attempt",()=>{
-  expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:false}]},{})).toEqual({completedIds:[],activeId:"one"});
+  expect(getLessonExerciseSequence(["one","two"],{one:[{response:"Try again",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"}]},{})).toEqual({completedIds:[],activeId:"one"});
  });
  it("unlocks the next exercise after a correct server attempt",()=>{
-  expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:false},{is_correct:true}]},{})).toEqual({completedIds:["one"],activeId:"two"});
+  expect(getLessonExerciseSequence(["one","two"],{one:[{response:"Try again",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},{response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"}]},{})).toEqual({completedIds:["one"],activeId:"two"});
  });
  it("advances immediately after a correct current-session result",()=>{
   expect(getLessonExerciseSequence(["one","two"],{}, {one:{correct:true}})).toEqual({completedIds:["one"],activeId:"two"});
  });
  it("keeps a previously completed exercise complete when a later revision attempt is incorrect",()=>{
-  expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:true},{is_correct:false}]},{one:{correct:false}})).toEqual({completedIds:["one"],activeId:"two"});
+  expect(getLessonExerciseSequence(["one","two"],{one:[{response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},{response:"Try again",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"}]},{one:{correct:false}})).toEqual({completedIds:["one"],activeId:"two"});
  });
  it("returns no active exercise when all exercises are complete",()=>{
-  expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:true}]},{two:{correct:true}})).toEqual({completedIds:["one","two"],activeId:null});
+  expect(getLessonExerciseSequence(["one","two"],{one:[{response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"}]},{two:{correct:true}})).toEqual({completedIds:["one","two"],activeId:null});
  });
  it("does not treat malformed truthy completion flags as correct attempts",()=>{
   const malformed={one:[{is_correct:"true"}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
@@ -32,7 +32,7 @@ describe("lesson exercise sequence",()=>{
  it("ignores malformed attempt-history containers and null entries",()=>{
   const malformed={
    one:null,
-   two:{is_correct:true},
+   two:{response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
    three:[null,{is_correct:"true"},{is_correct:1}],
   } as unknown as Record<string,Array<{is_correct:boolean}>>;
   expect(getLessonExerciseSequence(["one","two","three","four"],malformed,{})).toEqual({completedIds:[],activeId:"one"});
@@ -47,7 +47,7 @@ describe("lesson exercise sequence",()=>{
   expect(getLessonExerciseSequence(["one","two","three","four","five"],{},malformed)).toEqual({completedIds:[],activeId:"one"});
  });
  it("still recognizes a verified attempt alongside malformed historical entries",()=>{
-  const mixed={one:[null,{is_correct:false},{is_correct:true}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
+  const mixed={one:[null,{response:"Try again",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},{response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
   expect(getLessonExerciseSequence(["one","two"],mixed,{})).toEqual({completedIds:["one"],activeId:"two"});
  });
 
