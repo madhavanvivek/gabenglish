@@ -47,7 +47,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
      version:source.version,
      audio_assets:source.audio_assets
     });
-    expect(count).toBe(1);
+    expect(count).toBe(source.audio_assets.length);
     await importerClient.query("COMMIT");
    }catch(error){
     await importerClient.query("ROLLBACK");
