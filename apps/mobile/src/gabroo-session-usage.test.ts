@@ -112,5 +112,39 @@ describe("Gabroo conversation speech estimate", () => {
     expect(Object.keys(learner)).toEqual(["recordingDurationMs", "submittedTurnCount", "reviewedText"]);
     expect(Object.keys(playback)).not.toContain("text");
   });
+  it("repairs malformed prior counters before adding a new accepted turn", () => {
+    const corrupted = {
+      recordingDurationMs: Number.NaN,
+      submittedTurnCount: Number.POSITIVE_INFINITY,
+      reviewedText: { wordCount: -4, unicodeCodePointCount: Number.NaN, utf8ByteCount: Number.MAX_VALUE },
+    };
+    expect(addGabrooLearnerSpeechTurn(corrupted, 12_500, "hello world")).toEqual({
+      recordingDurationMs: 12_500, submittedTurnCount: 1,
+      reviewedText: { wordCount: 2, unicodeCodePointCount: 11, utf8ByteCount: 11 },
+    });
+  });
+
+  it("keeps accumulated counters within the safe integer range", () => {
+    const oversized = {
+      recordingDurationMs: Number.MAX_SAFE_INTEGER, submittedTurnCount: Number.MAX_SAFE_INTEGER,
+      reviewedText: { wordCount: Number.MAX_SAFE_INTEGER, unicodeCodePointCount: Number.MAX_SAFE_INTEGER, utf8ByteCount: Number.MAX_SAFE_INTEGER },
+    };
+    const next = addGabrooLearnerSpeechTurn(oversized, 1, "hello");
+    expect(Number.isSafeInteger(next.recordingDurationMs)).toBe(true);
+    expect(Number.isSafeInteger(next.submittedTurnCount)).toBe(true);
+    expect(next.recordingDurationMs).toBe(Number.MAX_SAFE_INTEGER);
+    expect(next.submittedTurnCount).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it("normalizes malformed estimate inputs instead of returning NaN or Infinity", () => {
+    const learner = { recordingDurationMs: Number.NaN, submittedTurnCount: -1, reviewedText: { wordCount: Number.POSITIVE_INFINITY, unicodeCodePointCount: 0, utf8ByteCount: 0 } };
+    const playback = { ...emptyGabrooPlaybackUsage(), completedPlaybackMs: Number.NaN, completedText: { wordCount: -10, unicodeCodePointCount: 0, utf8ByteCount: 0 } };
+    expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
+      learnerRecordingMs: 0, gabrooPlaybackMs: 0, observedSpeechMs: 0, learnerWordCount: 0,
+      gabrooWordCount: 0, combinedWordCount: 0, estimatedWordsPerHour: null,
+      estimatedLearnerWordsPerHour: null, estimatedGabrooWordsPerHour: null, sampleDurationMs: 0,
+    });
+  });
+
 
 });
