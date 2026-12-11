@@ -15,6 +15,7 @@
     "test": "pnpm -r test",
     "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "validate:stage1-review": "node scripts/validate-stage-one-review.mjs",
+    "test:review-validation": "node --test scripts/iso-timestamp.test.mjs",
     "stage1:record-review": "node scripts/record-stage-one-review.mjs"
   }
 }
