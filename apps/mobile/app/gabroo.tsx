@@ -281,8 +281,15 @@ export default function GabrooScreen(){
  };
  const stopSpeech=async()=>{
   const run=++speechRunRef.current;
-  await Speech.stop();
-  if(run===speechRunRef.current)setSpeakingMessageId(null);
+  try{
+   await Speech.stop();
+   if(run===speechRunRef.current)setSpeakingMessageId(null);
+  }catch{
+   if(run===speechRunRef.current){
+    setSpeakingMessageId(null);
+    setSpeechNotice("Your device could not stop speech playback. The current segment may finish.");
+   }
+  }
  };
  const speakSegment=(text:string,options:{rate:number;language:string;voice?:string})=>new Promise<{outcome:GabrooPlaybackSegmentOutcome;elapsedMs:number;errorMessage?:string}>(resolve=>{
   let startedAt=Date.now();
@@ -304,10 +311,10 @@ export default function GabrooScreen(){
   if(speakingMessageId===message.id){await stopSpeech();return;}
   const playbackConversationId=active?.id??null;
   const run=++speechRunRef.current;
-  await Speech.stop();
-  if(run!==speechRunRef.current)return;
-  setSpeakingMessageId(null);setSpeechNotice("");
   try{
+   await Speech.stop();
+   if(run!==speechRunRef.current)return;
+   setSpeakingMessageId(null);setSpeechNotice("");
    const segments=splitGabrooSpeechText(message.content);
    if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
