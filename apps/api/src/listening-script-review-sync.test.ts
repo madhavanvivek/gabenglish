@@ -22,4 +22,17 @@ describe("authenticated listening reviewer note projection",()=>{
    status:"changes_requested",notes:"Please revise.",reviewer:null,reviewedAt:null
   })).toThrow(/authenticated reviewer identity and review timestamp/);
  });
+ it("retains reviewer notes when a sign-off is approved",()=>{
+  expect(projectListeningReviewerNotes({
+   status:"approved",
+   notes:"The revised dialogue is clear and natural.",
+   reviewer:"editor@example.test",
+   reviewedAt:"2026-12-11T11:45:00.000Z"
+  })).toEqual([{
+   text:"The revised dialogue is clear and natural.",
+   reviewer:"editor@example.test",
+   reviewed_at:"2026-12-11T11:45:00.000Z"
+  }]);
+ });
+
 });
