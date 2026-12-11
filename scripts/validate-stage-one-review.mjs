@@ -46,12 +46,16 @@ function validateReviewItems(items,requiredRoles,label){
    const review=item.reviewers?.[role];
    if(!review){fail(`${label} ${item.id} is missing required reviewer role ${role}.`);continue;}
    if(!reviewStatuses.has(review.status))fail(`${label} ${item.id} has invalid ${role} status.`);
-   if(review.status==="approved"&&(!review.reviewer?.trim()||!isIso(review.reviewed_at)))fail(`${label} ${item.id} has an approval without reviewer identity and ISO-8601 timestamp for ${role}.`);
+   if(["in_review","changes_requested","approved"].includes(review.status)&&(!review.reviewer?.trim()||!isIso(review.reviewed_at)))fail(`${label} ${item.id} has an active review without reviewer identity and ISO-8601 timestamp for ${role}.`);
    if(review.status==="pending"&&(review.reviewer!==null||review.reviewed_at!==null))fail(`${label} ${item.id} has reviewer metadata on a pending ${role} review.`);
+   if(review.status==="changes_requested"&&!(review.notes??[]).some(note=>typeof note.text==="string"&&note.text.trim()))fail(`${label} ${item.id} requests changes without reviewer notes for ${role}.`);
   }
-  const allApproved=requiredRoles.every(role=>item.reviewers?.[role]?.status==="approved");
-  if(item.status==="approved"&&(!allApproved||item.decision!=="approved"))fail(`${label} ${item.id} is approved without all required sign-offs and an approved decision.`);
+  const statuses=requiredRoles.map(role=>item.reviewers?.[role]?.status);
+  const allApproved=statuses.every(status=>status==="approved");
+  const expectedStatus=allApproved?"approved":statuses.includes("changes_requested")?"changes_requested":statuses.includes("in_review")?"in_review":"pending_review";
+  if(item.status!==expectedStatus)fail(`${label} ${item.id} status ${item.status} does not match reviewer state ${expectedStatus}.`);
   if(item.decision==="approved"&&!allApproved)fail(`${label} ${item.id} records approval before all required roles are approved.`);
+  if(allApproved&&item.decision!=="approved")fail(`${label} ${item.id} has all reviewer sign-offs but no approved decision.`);
  }
 }
 validateReviewItems(lessons,requiredLessonRoles,"Lesson");
