@@ -52,6 +52,12 @@ describe("Gabroo approved curriculum context",()=>{
   expect(buildGabrooCurriculumContext(rows,"ml_to_en",99)).toHaveLength(6);
   expect(buildGabrooCurriculumContext(rows,"ml_to_en",0)).toEqual([]);
  });
+ it("uses a safe default for non-integer context limits and clamps negative limits to zero",()=>{
+  const rows=Array.from({length:8},(_,index)=>row({lesson_id:`bounded-${index}`,slug:`bounded-${index}`}));
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",1.5)).toHaveLength(3);
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",Number.NaN)).toHaveLength(3);
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",-1)).toEqual([]);
+ });
  it("does not retrieve content when no approved version exists",()=>{
   expect(buildGabrooCurriculumContext([row({version_status:"retired"})],"ml_to_en")).toEqual([]);
  });
