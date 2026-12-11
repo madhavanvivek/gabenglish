@@ -25,6 +25,8 @@ describe("Stage 1 listening audio storage contract",()=>{
   expect(validateStageOneAudioUploadIntent({...base,headers:{"content-type":"audio/wav"}},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,headers:{"content-type":"audio/mp4","Content-Type":"audio/wav","if-none-match":"*"}},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,expiresAt:"2026-12-08T12:06:00.000Z"},expected,now)).toBe(false);
+  expect(validateStageOneAudioUploadIntent({...base,expiresAt:"not-a-date"},expected,now)).toBe(false);
+  expect(validateStageOneAudioUploadIntent({...base,expiresAt:"2026-12-08T12:00:10.000Z"},expected,now)).toBe(false);
  });
 
  it("accepts storage-inspected metadata only when it matches the exact upload contract",()=>{
@@ -36,6 +38,9 @@ describe("Stage 1 listening audio storage contract",()=>{
   expect(validateStageOneAudioObjectMetadata({...valid,sizeBytes:expected.maxBytes+1},expected)).toBe(false);
   expect(validateStageOneAudioObjectMetadata({...valid,checksumSha256:"invalid"},expected)).toBe(false);
   expect(validateStageOneAudioObjectMetadata({...valid,durationMs:0},expected)).toBe(false);
+  expect(validateStageOneAudioObjectMetadata({...valid,durationMs:1.5},expected)).toBe(false);
+  expect(validateStageOneAudioObjectMetadata({...valid,durationMs:Number.MAX_SAFE_INTEGER+1},expected)).toBe(false);
+  expect(validateStageOneAudioObjectMetadata({...valid,sizeBytes:1.5},expected)).toBe(false);
  });
 
  it("fails closed when storage adapters return malformed objects or headers",()=>{
