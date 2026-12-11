@@ -77,6 +77,14 @@ describe("Stage 1 recording upload finalisation",()=>{
   await expect(finalizeStageOneRecordingUpload({repository:missing.repository,storage:missing.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
   expect(missing.saveVerifiedRecording).not.toHaveBeenCalled();
  });
+ it("rejects invalid recording revisions before inspecting or persisting an upload",async()=>{
+  for(const revision of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1,Number.NaN]){
+   const deps=finalSetup({recording_revision:revision});
+   await expect(finalizeStageOneRecordingUpload({repository:deps.repository,storage:deps.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
+   expect(deps.storage.inspectObject).not.toHaveBeenCalled();
+   expect(deps.saveVerifiedRecording).not.toHaveBeenCalled();
+  }
+ });
  it("rejects slots that are not ready and handles concurrent finalisation safely",async()=>{
   const blocked=finalSetup({status:"blocked_pending_script_approval"});
   await expect(finalizeStageOneRecordingUpload({repository:blocked.repository,storage:blocked.storage,listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
