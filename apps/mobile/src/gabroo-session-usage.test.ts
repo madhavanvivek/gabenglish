@@ -28,7 +28,7 @@ describe("Gabroo conversation speech estimate", () => {
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
       learnerRecordingMs: 30_000,
       gabrooPlaybackMs: 30_000,
-      observedSpeechMs: 60_000,
+      measuredAudioPlaybackMs: 60_000,
       learnerWordCount: 3,
       gabrooWordCount: 3,
       combinedWordCount: 6,
@@ -54,7 +54,7 @@ describe("Gabroo conversation speech estimate", () => {
     });
   });
 
-  it("withholds hourly projections for short completed-speech samples", () => {
+  it("withholds hourly projections for short recorded-audio samples", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "three four", 10_000, "completed");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
