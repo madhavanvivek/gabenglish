@@ -122,6 +122,14 @@ describe("Gabroo teaching policy",()=>{
    expect(malayalam.addressPolicy).toContain("Never use 'eda', 'edi'");
   }
  });
+ it("derives target language from learning direction when a stale target override conflicts",()=>{
+  const english=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"ml"});
+  expect(english.targetLanguage).toBe("en");
+  expect(english.responseGuidance.join(" ")).toContain("learner is learning English");
+  const malayalam=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"en"});
+  expect(malayalam.targetLanguage).toBe("ml");
+  expect(malayalam.responseGuidance.join(" ")).toContain("learner is learning Malayalam");
+ });
  it("keeps Malayalam script and register guidance available when learning direction is Malayalam",()=>{
   for(const stage of [1,2,3,4,5] as const){
    const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage});
