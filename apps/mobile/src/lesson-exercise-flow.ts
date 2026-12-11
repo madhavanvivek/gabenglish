@@ -10,7 +10,7 @@ function hasVerifiedLocalSuccess(value:unknown):boolean{
  return typeof value==="object"&&value!==null&&"correct" in value&&value.correct===true;
 }
 
-export type SafeExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;attempted_at:string};
+export type SafeExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
 
 export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
  if(!Array.isArray(value))return [];
@@ -20,7 +20,8 @@ export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
   return typeof item.response==="string"&&
    typeof item.is_correct==="boolean"&&
    (typeof item.feedback==="string"||item.feedback===null)&&
-   typeof item.attempted_at==="string"&&Number.isFinite(Date.parse(item.attempted_at));
+   typeof item.attempted_at==="string"&&Number.isFinite(Date.parse(item.attempted_at))&&
+   (item.feedback_category===undefined||["grammar","vocabulary","spelling","meaning","word_order","other"].includes(String(item.feedback_category)));
  });
 }
 
