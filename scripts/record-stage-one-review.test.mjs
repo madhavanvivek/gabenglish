@@ -54,3 +54,46 @@ test("review recorder requires notes for a changes-requested decision",()=>{
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/Provide --notes when requesting changes/);
 });
+
+test("review recorder rejects reviewer metadata when resetting to pending",()=>{
+  for(const extra of [
+    ["--reviewer","Test reviewer"],
+    ["--reviewed-at","2026-12-11T12:00:00Z"]
+  ]){
+    const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+      "--kind","lesson",
+      "--id","ml-en.stage1.introductions",
+      "--role","english_language_editor",
+      "--status","pending",
+      ...extra,
+      "--dry-run"
+    ],{encoding:"utf8"});
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Do not provide --reviewer or --reviewed-at/);
+  }
+});
+
+test("review recorder rejects active decisions without a reviewer identity",()=>{
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","lesson",
+    "--id","ml-en.stage1.introductions",
+    "--role","english_language_editor",
+    "--status","approved",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Provide --reviewer/);
+});
+
+test("review recorder rejects unknown reviewer roles without modifying the register",()=>{
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","lesson",
+    "--id","ml-en.stage1.introductions",
+    "--role","audio_qa",
+    "--status","approved",
+    "--reviewer","Test reviewer",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/not an editorial sign-off role/);
+});
