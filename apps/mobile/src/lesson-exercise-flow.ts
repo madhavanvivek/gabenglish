@@ -2,8 +2,7 @@ export type ExerciseCompletionHistory=Record<string,Array<{is_correct:boolean}>>
 export type LocalExerciseResults=Record<string,{correct:boolean}>;
 
 function hasVerifiedCorrectAttempt(value:unknown):boolean{
- if(!Array.isArray(value))return false;
- return value.some(attempt=>typeof attempt==="object"&&attempt!==null&&"is_correct" in attempt&&attempt.is_correct===true);
+ return getSafeExerciseAttempts(value).some(attempt=>attempt.is_correct===true);
 }
 
 function hasVerifiedLocalSuccess(value:unknown):boolean{
