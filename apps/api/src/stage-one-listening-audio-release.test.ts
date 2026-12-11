@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {createStageOneApprovedPlaybackGrant,createStageOneRecordingUploadIntent,finalizeStageOneRecordingUpload,StageOneAudioReleaseError,type StageOneAudioReleaseAsset,type StageOneAudioReleaseRepository,type StageOneAudioRecordingRepository} from "./stage-one-listening-audio-release.js";
+import {createStageOneApprovedPlaybackGrant,createStageOneAudioReleaseRepository,createStageOneRecordingUploadIntent,finalizeStageOneRecordingUpload,StageOneAudioReleaseError,type StageOneAudioReleaseAsset,type StageOneAudioReleaseRepository,type StageOneAudioRecordingRepository} from "./stage-one-listening-audio-release.js";
 import type {StageOneListeningAudioStorage} from "./stage-one-listening-audio-storage.js";
 const now=Date.parse("2026-12-09T04:00:00.000Z");
 const asset:StageOneAudioReleaseAsset={listening_script_id:"ml-en.stage1.listen.shop",profile:"slow_clear",status:"qa_approved",storage_backend:"s3_compatible",object_key:"stage-one/shop/slow_clear.m4a",content_type:"audio/mp4",size_bytes:48231,checksum_sha256:"a".repeat(64),duration_ms:4200,recording_revision:1};
@@ -109,5 +109,33 @@ describe("Stage 1 approved-audio playback release gate",()=>{
   await expect(createStageOneApprovedPlaybackGrant({...unsafe,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toBeInstanceOf(StageOneAudioReleaseError);
   const long=setup();long.storage.createPlaybackGrant=vi.fn(async()=>({url:"https://private.example.test/play",expiresAt:"2026-12-09T04:20:00.000Z"}));
   await expect(createStageOneApprovedPlaybackGrant({...long,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"PLAYBACK_GRANT_INVALID"});
+ });
+});
+
+describe("Stage 1 recording revision persistence guard",()=>{
+ it("updates only the exact recording revision and rolls back a stale finalizer",async()=>{
+  for(const rowCount of [1,0]){
+   const calls:Array<{sql:string;values:unknown[]}>=[];
+   const client={query:vi.fn(async(sql:string,values:unknown[]=[] )=>{
+    calls.push({sql,values});
+    if(sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa'"))return {rows:rowCount===1?[{listening_script_id:asset.listening_script_id}]:[],rowCount};
+    return {rows:[],rowCount:1};
+   }),release:vi.fn()};
+   const pool={connect:vi.fn(async()=>client)} as never;
+   const repository=createStageOneAudioReleaseRepository(pool as any);
+   const saved=await repository.saveVerifiedRecording({
+    listeningScriptId:asset.listening_script_id,profile:"slow_clear",recordingRevision:7,
+    backendId:"s3_compatible",objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear/revision-7.m4a",
+    contentType:"audio/mp4",sizeBytes:48231,checksumSha256:"a".repeat(64),durationMs:4200,
+    recordedBy:"speaker-01",uploadedByAdminAccountId:"admin",requestId:"request-01"
+   });
+   const update=calls.find(call=>call.sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='recorded_pending_qa'"));
+   expect(update?.sql).toContain("AND recording_revision=$11");
+   expect(update?.values[10]).toBe(7);
+   expect(saved).toBe(rowCount===1);
+   expect(calls.some(call=>call.sql==="COMMIT")).toBe(rowCount===1);
+   expect(calls.some(call=>call.sql==="ROLLBACK")).toBe(rowCount===0);
+   expect(client.release).toHaveBeenCalledOnce();
+  }
  });
 });
