@@ -77,6 +77,10 @@ export async function registerStageOneAudioAdminRoutes(app:FastifyInstance,pool:
    const asset=current.rows[0];
    if(!asset){await client.query("ROLLBACK");return sendError(reply,request.id,404,"AUDIO_ASSET_NOT_FOUND","The recording slot was not found.");}
    if(asset.status!=="qa_changes_requested"){await client.query("ROLLBACK");return sendError(reply,request.id,409,"AUDIO_NOT_AWAITING_CORRECTION","Only a recording returned by QA can be reopened.");}
+   if(!Number.isSafeInteger(asset.recording_revision)||asset.recording_revision<1||asset.recording_revision>=2147483647){
+    await client.query("ROLLBACK");
+    return sendError(reply,request.id,409,"AUDIO_REVISION_LIMIT_REACHED","This recording has reached the maximum supported revision. Contact support before attempting another recording.");
+   }
    const archived=await client.query(
     `INSERT INTO stage_one_listening_audio_asset_revisions(
       listening_script_id,profile,recording_revision,status,storage_backend,object_key,content_type,size_bytes,
