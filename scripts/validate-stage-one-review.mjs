@@ -1,5 +1,6 @@
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
+import {isIsoTimestamp} from "./iso-timestamp.mjs";
 
 const root=process.cwd();
 const readJson=path=>JSON.parse(readFileSync(resolve(root,path),"utf8"));
