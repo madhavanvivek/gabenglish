@@ -11,6 +11,24 @@ export type GabrooPlaybackUsage = {
   completedText: GabrooSpeechTextMetrics;
 };
 
+function safeCounter(value: number): number {
+  return Number.isFinite(value)
+    ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value)))
+    : 0;
+}
+
+function safeAdd(left: number, right: number): number {
+  return Math.min(Number.MAX_SAFE_INTEGER, safeCounter(left) + safeCounter(right));
+}
+
+function safeMetrics(metrics: GabrooSpeechTextMetrics): GabrooSpeechTextMetrics {
+  return {
+    wordCount: safeCounter(metrics.wordCount),
+    unicodeCodePointCount: safeCounter(metrics.unicodeCodePointCount),
+    utf8ByteCount: safeCounter(metrics.utf8ByteCount),
+  };
+}
+
 export function emptyGabrooPlaybackUsage(): GabrooPlaybackUsage {
   return {
     elapsedPlaybackMs: 0,
@@ -18,7 +36,11 @@ export function emptyGabrooPlaybackUsage(): GabrooPlaybackUsage {
     completedSegmentCount: 0,
     interruptedSegmentCount: 0,
     failedSegmentCount: 0,
-    completedText: { wordCount: 0, unicodeCodePointCount: 0, utf8ByteCount: 0 },
+    completedText: {
+      wordCount: 0,
+      unicodeCodePointCount: 0,
+      utf8ByteCount: 0,
+    },
   };
 }
 
@@ -29,24 +51,41 @@ export function addGabrooPlaybackSegment(
   elapsedMs: number,
   outcome: GabrooPlaybackSegmentOutcome,
 ): GabrooPlaybackUsage {
-  const safeElapsed = Number.isFinite(elapsedMs) ? Math.max(0, Math.floor(elapsedMs)) : 0;
-  const next = { ...current, elapsedPlaybackMs: current.elapsedPlaybackMs + safeElapsed };
+  const safeElapsed = safeCounter(elapsedMs);
+  const previousText = safeMetrics(current.completedText);
+  const next = {
+    elapsedPlaybackMs: safeAdd(current.elapsedPlaybackMs, safeElapsed),
+    completedPlaybackMs: safeCounter(current.completedPlaybackMs),
+    completedSegmentCount: safeCounter(current.completedSegmentCount),
+    interruptedSegmentCount: safeCounter(current.interruptedSegmentCount),
+    failedSegmentCount: safeCounter(current.failedSegmentCount),
+    completedText: previousText,
+  };
 
   if (outcome === "completed") {
     const metrics = measureGabrooSpeechText(text);
     return {
       ...next,
-      completedPlaybackMs: next.completedPlaybackMs + safeElapsed,
-      completedSegmentCount: next.completedSegmentCount + 1,
+      completedPlaybackMs: safeAdd(next.completedPlaybackMs, safeElapsed),
+      completedSegmentCount: safeAdd(next.completedSegmentCount, 1),
       completedText: {
-        wordCount: next.completedText.wordCount + metrics.wordCount,
-        unicodeCodePointCount: next.completedText.unicodeCodePointCount + metrics.unicodeCodePointCount,
-        utf8ByteCount: next.completedText.utf8ByteCount + metrics.utf8ByteCount,
+        wordCount: safeAdd(previousText.wordCount, metrics.wordCount),
+        unicodeCodePointCount: safeAdd(
+          previousText.unicodeCodePointCount,
+          metrics.unicodeCodePointCount,
+        ),
+        utf8ByteCount: safeAdd(previousText.utf8ByteCount, metrics.utf8ByteCount),
       },
     };
   }
 
   return outcome === "interrupted"
-    ? { ...next, interruptedSegmentCount: next.interruptedSegmentCount + 1 }
-    : { ...next, failedSegmentCount: next.failedSegmentCount + 1 };
+    ? {
+        ...next,
+        interruptedSegmentCount: safeAdd(next.interruptedSegmentCount, 1),
+      }
+    : {
+        ...next,
+        failedSegmentCount: safeAdd(next.failedSegmentCount, 1),
+      };
 }
