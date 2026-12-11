@@ -112,7 +112,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(superadminSignoff.statusCode).toBe(403);
    expect(superadminSignoff.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
 
-   const signoffResults:boolean[]=[];
+   const reviewerHeaders:Array<{authorization:string}>=[];
    for(let index=0;index<roles.length;index++){
     const login=await app.inject({
      method:"POST",url:"/api/v1/admin/auth/login",
@@ -121,6 +121,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     expect(login.statusCode).toBe(200);
     expect(login.json().admin.roles).toContain(roles[index]);
     const headers={authorization:"Bearer "+login.json().access_token};
+    reviewerHeaders.push(headers);
 
     const queue=await app.inject({
      method:"GET",
@@ -131,59 +132,66 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     const queuedScript=queue.json().items.find((item:{id:string})=>item.id===scriptId);
     expect(queuedScript).toBeDefined();
     expect(queuedScript.approved).toBe(false);
-
-    if(index===0){
-     const crossRole=await app.inject({
-      method:"POST",
-      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/english_language_editor",
-      headers,
-      payload:{status:"approved"}
-     });
-     expect(crossRole.statusCode).toBe(403);
-     expect(crossRole.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
-
-     const missingChangeNote=await app.inject({
-      method:"POST",
-      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
-      headers,
-      payload:{status:"changes_requested"}
-     });
-     expect(missingChangeNote.statusCode).toBe(400);
-     expect(missingChangeNote.json().error.code).toBe("VALIDATION_ERROR");
-
-     const started=await app.inject({
-      method:"POST",
-      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
-      headers,
-      payload:{status:"in_review"}
-     });
-     expect(started.statusCode).toBe(200);
-     expect(started.json().script_approved).toBe(false);
-    }
-
-    const approved=await app.inject({
-     method:"POST",
-     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
-     headers,
-     payload:{status:"approved"}
-    });
-    expect(approved.statusCode).toBe(200);
-    signoffResults.push(approved.json().script_approved);
-    expect(approved.json().published).toBe(false);
-
-    if(index===roles.length-1){
-     const duplicate=await app.inject({
-      method:"POST",
-      url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
-      headers,
-      payload:{status:"in_review"}
-     });
-     expect(duplicate.statusCode).toBe(409);
-     expect(duplicate.json().error.code).toBe("LISTENING_SCRIPT_REVIEW_FINAL");
-    }
    }
 
-   expect(signoffResults).toEqual([false,false,true]);
+   const crossRole=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/english_language_editor",
+    headers:reviewerHeaders[0]!,
+    payload:{status:"approved"}
+   });
+   expect(crossRole.statusCode).toBe(403);
+   expect(crossRole.json().error.code).toBe("LISTENING_REVIEW_ROLE_REQUIRED");
+
+   const missingChangeNote=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[0],
+    headers:reviewerHeaders[0]!,
+    payload:{status:"changes_requested"}
+   });
+   expect(missingChangeNote.statusCode).toBe(400);
+   expect(missingChangeNote.json().error.code).toBe("VALIDATION_ERROR");
+
+   const started=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[0],
+    headers:reviewerHeaders[0]!,
+    payload:{status:"in_review"}
+   });
+   expect(started.statusCode).toBe(200);
+   expect(started.json().script_approved).toBe(false);
+
+   const firstApproval=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[0],
+    headers:reviewerHeaders[0]!,
+    payload:{status:"approved"}
+   });
+   expect(firstApproval.statusCode).toBe(200);
+   expect(firstApproval.json().script_approved).toBe(false);
+   expect(firstApproval.json().published).toBe(false);
+
+   // The final two distinct editorial roles approve concurrently. Both responses
+   // must observe the committed aggregate after per-script transaction locking.
+   const concurrentApprovals=await Promise.all([1,2].map(index=>app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[index],
+    headers:reviewerHeaders[index]!,
+    payload:{status:"approved"}
+   })));
+   expect(concurrentApprovals.map(response=>response.statusCode)).toEqual([200,200]);
+   expect(concurrentApprovals.every(response=>response.json().script_approved===true)).toBe(true);
+   expect(concurrentApprovals.every(response=>response.json().published===false)).toBe(true);
+
+   const duplicate=await app.inject({
+    method:"POST",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[2],
+    headers:reviewerHeaders[2]!,
+    payload:{status:"in_review"}
+   });
+   expect(duplicate.statusCode).toBe(409);
+   expect(duplicate.json().error.code).toBe("LISTENING_SCRIPT_REVIEW_FINAL");
+
    const persisted=await pool.query<{reviewer_role:string;status:string;reviewer_admin_account_id:string} & Record<string,unknown>>(
     "SELECT reviewer_role,status,reviewer_admin_account_id FROM stage_one_listening_script_reviews WHERE listening_script_id=$1 ORDER BY reviewer_role",
     [scriptId]
