@@ -10,7 +10,7 @@ export type GabrooLearnerSpeechUsage = {
 export type GabrooConversationSpeechEstimate = {
   learnerRecordingMs: number;
   gabrooPlaybackMs: number;
-  observedSpeechMs: number;
+  measuredAudioPlaybackMs: number;
   learnerWordCount: number;
   gabrooWordCount: number;
   combinedWordCount: number;
@@ -53,7 +53,7 @@ export function addGabrooLearnerSpeechTurn(
  * Combines learner recording and completed Gabroo playback only. Interrupted or
  * failed playback duration is visible separately but excluded from the rate
  * denominator because its full text is not included in the completed word count.
- * The hourly projection is withheld until one minute of measured speech exists.
+ * The hourly projection is withheld until one minute of recorded learner audio plus completed Gabroo playback exists.
  */
 export function estimateGabrooConversationSpeech(
   learner: GabrooLearnerSpeechUsage,
