@@ -60,13 +60,13 @@ export function estimateGabrooConversationSpeech(
   playback: GabrooPlaybackUsage,
 ): GabrooConversationSpeechEstimate {
   const gabrooPlaybackMs = playback.completedPlaybackMs;
-  const observedSpeechMs = learner.recordingDurationMs + gabrooPlaybackMs;
+  const measuredAudioPlaybackMs = learner.recordingDurationMs + gabrooPlaybackMs;
   const learnerWordCount = learner.reviewedText.wordCount;
   const gabrooWordCount = playback.completedText.wordCount;
   const combinedWordCount = learnerWordCount + gabrooWordCount;
   const estimatedWordsPerHour =
-    observedSpeechMs >= 60_000
-      ? Math.round((combinedWordCount * 3_600_000) / observedSpeechMs)
+    measuredAudioPlaybackMs >= 60_000
+      ? Math.round((combinedWordCount * 3_600_000) / measuredAudioPlaybackMs)
       : null;
   const estimatedLearnerWordsPerHour =
     learner.recordingDurationMs >= 60_000
@@ -80,13 +80,13 @@ export function estimateGabrooConversationSpeech(
   return {
     learnerRecordingMs: learner.recordingDurationMs,
     gabrooPlaybackMs,
-    observedSpeechMs,
+    measuredAudioPlaybackMs,
     learnerWordCount,
     gabrooWordCount,
     combinedWordCount,
     estimatedWordsPerHour,
     estimatedLearnerWordsPerHour,
     estimatedGabrooWordsPerHour,
-    sampleDurationMs: observedSpeechMs,
+    sampleDurationMs: measuredAudioPlaybackMs,
   };
 }
