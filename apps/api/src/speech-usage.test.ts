@@ -95,6 +95,19 @@ describe("speech usage metrics", () => {
     expect(summary.learnerWordsPerMinute).toBe(Number.MAX_SAFE_INTEGER);
   });
 
+  it("does not add synthetic spaces to character or UTF-8 byte totals between utterances", () => {
+    const summary = summarizeSpeechUsage([
+      { direction: "learner", text: "Hi" },
+      { direction: "learner", text: "😊" },
+    ], 60);
+
+    expect(summary.learner).toEqual({
+      wordCount: 2,
+      unicodeCodePointCount: 3,
+      utf8ByteCount: 6,
+    });
+  });
+
   it("preserves one-decimal precision in speaking-rate estimates", () => {
     const summary = summarizeSpeechUsage([{ direction: "learner", text: "hello" }], 7);
     expect(summary.learnerWordsPerMinute).toBe(8.6);
