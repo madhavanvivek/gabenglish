@@ -93,11 +93,11 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const currentExerciseId=input.currentExerciseId?.trim().slice(0,64)||null;
  const attemptCount=nonNegativeInteger(input.exerciseAttemptContext?.attemptCount);
  const incorrectAttemptCount=Math.min(attemptCount,nonNegativeInteger(input.exerciseAttemptContext?.incorrectAttemptCount));
- const lastAttemptCorrect=input.exerciseAttemptContext?.lastAttemptCorrect??null;
+ const lastAttemptCorrect=typeof input.exerciseAttemptContext?.lastAttemptCorrect==="boolean"?input.exerciseAttemptContext.lastAttemptCorrect:null;
  const hintLevel=(lastAttemptCorrect===true?0:incorrectAttemptCount===0?0:incorrectAttemptCount===1?1:2) as 0|1|2;
  const revisionAttemptCount=nonNegativeInteger(input.revisionAttemptContext?.attemptCount);
  const revisionIncorrectAttemptCount=Math.min(revisionAttemptCount,nonNegativeInteger(input.revisionAttemptContext?.incorrectAttemptCount));
- const revisionLastAttemptCorrect=input.revisionAttemptContext?.lastAttemptCorrect??null;
+ const revisionLastAttemptCorrect=typeof input.revisionAttemptContext?.lastAttemptCorrect==="boolean"?input.revisionAttemptContext.lastAttemptCorrect:null;
  const exerciseAttemptAt=input.exerciseAttemptContext?.lastAttemptAt?Date.parse(input.exerciseAttemptContext.lastAttemptAt):Number.NaN;
  const revisionAttemptAt=input.revisionAttemptContext?.lastAttemptAt?Date.parse(input.revisionAttemptContext.lastAttemptAt):Number.NaN;
  const revisionIsLatestPracticeAttempt=Number.isFinite(exerciseAttemptAt)&&Number.isFinite(revisionAttemptAt)
