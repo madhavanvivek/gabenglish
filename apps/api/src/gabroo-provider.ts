@@ -1,5 +1,6 @@
 import type {AppConfig} from "./config.js";
 import {projectLearnerLessonContent} from "@gabenglish/contracts";
+import {buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
 import type {GabrooConversationProvider,GabrooMessage} from "./gabroo-conversations.js";
 
 type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
@@ -96,7 +97,7 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
   if(!content)return [];
   return [{
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
-   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:item.roleplayFocus,content
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content),content
   }];
  });
  const roleplayFocusGuidance=input.mode==="role_play"&&curriculum.some(item=>item.roleplayFocus.length>0)
