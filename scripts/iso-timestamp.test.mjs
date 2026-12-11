@@ -20,6 +20,8 @@ test("rejects invalid clock and timezone components", () => {
   assert.equal(isIsoTimestamp("2026-12-11T12:60:00Z"), false);
   assert.equal(isIsoTimestamp("2026-12-11T12:00:60Z"), false);
   assert.equal(isIsoTimestamp("2026-12-11T12:00:00+01:60"), false);
+  assert.equal(isIsoTimestamp("2026-12-11T12:00:00+14:01"), false);
+  assert.equal(isIsoTimestamp("2026-12-11T12:00:00+15:00"), false);
   assert.equal(isIsoTimestamp("2026-12-11T12:00:00"), false);
   assert.equal(isIsoTimestamp("not-a-date"), false);
   assert.equal(isIsoTimestamp(null), false);
