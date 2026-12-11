@@ -71,7 +71,7 @@ try{
   const inReview=approvals.some(review=>review?.status==="in_review");
   item.status=allApproved?"approved":hasChanges?"changes_requested":inReview?"in_review":"pending_review";
   item.decision=allApproved?"approved":null;
-  item.decision_notes=allApproved?[]:roles.flatMap(role=>(item.reviewers[role]?.notes??[]).map(note=>({...note,role})));
+  item.decision_notes=roles.flatMap(role=>(item.reviewers[role]?.notes??[]).map(note=>({...note,role})));
   if(allApproved)approvedCount++;
  }
  register.summary.approved_listening_scripts=approvedCount;
