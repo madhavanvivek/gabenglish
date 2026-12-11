@@ -96,6 +96,35 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).not.toContain("ഞാൻ തയ്യാറാണ്.");
  });
 
+ it("re-projects curriculum at the provider boundary and excludes hidden authoring fields",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const learnerBlock={
+   type:"exercise",id:"exercise-safe",instruction:"Complete the sentence",prompt:"I ___ ready.",
+   response_type:"text",answer_key:"am",accepted_answers:["am"],educator_notes:"Private scoring guidance",
+   hidden_feedback:"Reveal the answer after one attempt."
+  };
+  const context=[{
+   lessonId:"lesson-safe",slug:"using-am",title:"Using am",version:1,stage:1,
+   learningDirection:"ml_to_en",roleplayFocusLanguage:"en",roleplayFocus:["I am ready."],
+   content:{schema_version:1,private_answer_key:"do-not-send",educator_notes:"do-not-send",blocks:[learnerBlock]}
+  }] as any;
+  await provider.reply({
+   mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
+   history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:context
+  });
+  const system=body.messages[0].content as string;
+  expect(system).toContain('"prompt":"I ___ ready."');
+  expect(system).not.toContain("private_answer_key");
+  expect(system).not.toContain("educator_notes");
+  expect(system).not.toContain("answer_key");
+  expect(system).not.toContain("accepted_answers");
+  expect(system).not.toContain("hidden_feedback");
+ });
  it("places trusted policy boundaries before hostile learner-owned context",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let body:any;
