@@ -1,6 +1,6 @@
 import type {AppConfig} from "./config.js";
 import {projectLearnerLessonContent} from "@gabenglish/contracts";
-import type {GabrooConversationProvider} from "./gabroo-conversations.js";
+import type {GabrooConversationProvider,GabrooMessage} from "./gabroo-conversations.js";
 
 type FetchLike=(input:string|URL,init?:RequestInit)=>Promise<Response>;
 const MAX_PROVIDER_RESPONSE_BYTES=256_000;
