@@ -43,7 +43,7 @@ test("review recorder accepts a valid explicit-offset timestamp in dry-run mode 
   assert.equal(lesson.reviewers.english_language_editor.status,"in_review");
   assert.equal(lesson.reviewers.english_language_editor.reviewer,"Test reviewer");
   assert.equal(lesson.reviewers.english_language_editor.reviewed_at,"2026-12-11T12:00:00+14:00");
-  assert.equal(lesson.status,"pending_review");
+  assert.equal(lesson.status,"in_review");
   assert.equal(lesson.decision,null);
   assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write to the review register");
 });
