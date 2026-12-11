@@ -103,3 +103,37 @@ test("review recorder rejects unknown reviewer roles without modifying the regis
   assert.notEqual(result.status,0);
   assert.match(result.stderr,/not an editorial sign-off role/);
 });
+
+test("changes-requested decisions preserve reviewer and item-level audit notes in dry-run output",()=>{
+  const registerPath=resolve("content/review/stage-one-review-register.json");
+  const before=readFileSync(registerPath,"utf8");
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","lesson",
+    "--id","ml-en.stage1.introductions",
+    "--role","english_language_editor",
+    "--status","changes_requested",
+    "--reviewer","Test reviewer",
+    "--notes","Clarify the distinction between am and is.",
+    "--reviewed-at","2026-12-11T12:00:00Z",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);
+  const register=JSON.parse(result.stdout);
+  const lesson=register.lesson_reviews.find(item=>item.id==="ml-en.stage1.introductions");
+  const review=lesson.reviewers.english_language_editor;
+  assert.equal(review.status,"changes_requested");
+  assert.deepEqual(review.notes.at(-1),{
+    text:"Clarify the distinction between am and is.",
+    reviewer:"Test reviewer",
+    reviewed_at:"2026-12-11T12:00:00Z"
+  });
+  assert.deepEqual(lesson.decision_notes.at(-1),{
+    text:"Clarify the distinction between am and is.",
+    role:"english_language_editor",
+    reviewer:"Test reviewer",
+    reviewed_at:"2026-12-11T12:00:00Z"
+  });
+  assert.equal(lesson.status,"changes_requested");
+  assert.equal(lesson.decision,"changes_requested");
+  assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write reviewer notes");
+});
