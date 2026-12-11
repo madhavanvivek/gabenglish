@@ -92,6 +92,25 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain("Do not show or dictate the phrase before the learner attempts");
   expect(system).toContain('"roleplayFocus":["I am ready.","I am happy."]');
  });
+ it("keeps role-play focus guidance scoped to role-play with a matching target-language focus",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const prompts:string[]=[];
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   const body=JSON.parse(String(init?.body));
+   prompts.push(body.messages[0].content as string);
+   return new Response(JSON.stringify({choices:[{message:{content:"Let us practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const malayalamLesson={lessonId:"lesson-ml",slug:"greetings",title:"Greetings",version:1,stage:1 as const,learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:["എനിക്ക് സുഖമാണ്."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"എനിക്ക് സുഖമാണ്."}]}]}};
+  const common={supportLanguage:"en" as const,learningDirection:"en_to_ml" as const,targetLanguage:"ml" as const,history:[{role:"user" as const,content:"Hello"}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[malayalamLesson]};
+  await provider.reply({...common,mode:"role_play"});
+  await provider.reply({...common,mode:"gentle_correction"});
+  await provider.reply({...common,mode:"role_play",curriculumContext:[{...malayalamLesson,roleplayFocus:[]}]});
+  expect(prompts[0]).toContain("quietly choose at most one target-language phrase");
+  expect(prompts[0]).toContain("Do not show or dictate the phrase before the learner attempts");
+  expect(prompts[0]).toContain('"roleplayFocus":["എനിക്ക് സുഖമാണ്."]');
+  expect(prompts[1]).not.toContain("quietly choose at most one target-language phrase");
+  expect(prompts[2]).not.toContain("quietly choose at most one target-language phrase");
+ });
  it("excludes curriculum excerpts that do not match the active learning direction",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let body:any;
