@@ -32,6 +32,7 @@ if(!["pending","in_review","changes_requested","approved"].includes(status))thro
 if(status!=="pending"&&!reviewer)throw new Error("Provide --reviewer for every active review decision.");
 if(status==="changes_requested"&&!notes)throw new Error("Provide --notes when requesting changes.");
 if(status==="pending"&&notes)throw new Error("Do not attach reviewer notes when resetting a review to pending.");
+if(status==="pending"&&(reviewer||values.has("reviewed-at")))throw new Error("Do not provide --reviewer or --reviewed-at when resetting a review to pending.");
 const reviewedAt=status==="pending"?null:(values.get("reviewed-at")??new Date().toISOString());
 if(reviewedAt&&!isIsoTimestamp(reviewedAt))throw new Error("--reviewed-at must be a real ISO-8601 calendar timestamp with an explicit timezone.");
 const registerPath="content/review/stage-one-review-register.json";
