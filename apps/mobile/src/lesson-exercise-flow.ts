@@ -1,4 +1,4 @@
-export type ExerciseCompletionHistory=Record<string,Array<{is_correct:boolean}>>;
+export type ExerciseCompletionHistory=Record<string,unknown>;
 export type LocalExerciseResults=Record<string,{correct:boolean}>;
 
 function hasVerifiedCorrectAttempt(value:unknown):boolean{
