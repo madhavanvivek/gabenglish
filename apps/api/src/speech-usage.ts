@@ -101,15 +101,20 @@ export class SpeechUsageAccumulator {
     }
   }
 
-  /** Finalize a completed stream, counting any unmatched trailing surrogate as U+FFFD. */
-  finish(durationSeconds: number): SpeechUsageSummary {
-    for (const direction of ["learner", "gabroo"] as const) {
-      const pending = this.pendingHighSurrogate[direction];
-      if (pending) {
-        this.consume(direction, pending);
-        this.pendingHighSurrogate[direction] = "";
-      }
+  /** End one complete utterance without adding synthetic characters to its metrics. */
+  endUtterance(direction: SpeechDirection): void {
+    const pending = this.pendingHighSurrogate[direction];
+    if (pending) {
+      this.consume(direction, pending);
+      this.pendingHighSurrogate[direction] = "";
     }
+    this.insideWord[direction] = false;
+  }
+
+  /** Finalize both completed streams, counting unmatched trailing surrogates as U+FFFD. */
+  finish(durationSeconds: number): SpeechUsageSummary {
+    this.endUtterance("learner");
+    this.endUtterance("gabroo");
     return this.snapshot(durationSeconds);
   }
 
