@@ -653,4 +653,19 @@ describe("Gabroo teaching policy",()=>{
   }
  });
 
+ it("caps oversized finite persisted counters at the safe-integer boundary",()=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:Number.MAX_VALUE,incorrectAttemptCount:Number.MAX_VALUE},
+   revisionAttemptContext:{attemptCount:Number.MAX_VALUE,incorrectAttemptCount:Number.MAX_VALUE},
+   vocabularyReviewContext:{activeItems:Number.MAX_VALUE,dueItems:Number.MAX_VALUE,reviewedLast7Days:Number.MAX_VALUE,againLast7Days:Number.MAX_VALUE,dueWords:[]}
+  });
+  expect(policy.exercisePracticeContext.attemptCount).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.exercisePracticeContext.incorrectAttemptCount).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.revisionPracticeContext.attemptCount).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.vocabularyReviewContext.activeItems).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.vocabularyReviewContext.dueItems).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.vocabularyReviewContext.againLast7Days).toBe(Number.MAX_SAFE_INTEGER);
+ });
+
 });
