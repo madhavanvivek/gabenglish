@@ -23,6 +23,7 @@ describe("Stage 1 listening audio storage contract",()=>{
   expect(validateStageOneAudioUploadIntent({...base,objectKey:"other/object"},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,method:"GET" as "PUT"},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,headers:{"content-type":"audio/wav"}},expected,now)).toBe(false);
+  expect(validateStageOneAudioUploadIntent({...base,headers:{"content-type":"audio/mp4","Content-Type":"audio/wav","if-none-match":"*"}},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,expiresAt:"2026-12-08T12:06:00.000Z"},expected,now)).toBe(false);
  });
 
