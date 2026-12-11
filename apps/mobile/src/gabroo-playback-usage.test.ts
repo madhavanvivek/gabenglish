@@ -23,4 +23,31 @@ describe("Gabroo playback usage", () => {
     expect(result.failedSegmentCount).toBe(1);
     expect(result.completedText.wordCount).toBe(0);
   });
+
+  it("saturates counters instead of overflowing or propagating invalid telemetry", () => {
+    const maximum = Number.MAX_SAFE_INTEGER;
+    const current = {
+      elapsedPlaybackMs: maximum - 5,
+      completedPlaybackMs: maximum - 5,
+      completedSegmentCount: maximum,
+      interruptedSegmentCount: Number.NaN,
+      failedSegmentCount: -1,
+      completedText: {
+        wordCount: maximum,
+        unicodeCodePointCount: maximum - 1,
+        utf8ByteCount: maximum - 2,
+      },
+    };
+    const result = addGabrooPlaybackSegment(current, "Hello 😊", 100, "completed");
+    expect(result.elapsedPlaybackMs).toBe(maximum);
+    expect(result.completedPlaybackMs).toBe(maximum);
+    expect(result.completedSegmentCount).toBe(maximum);
+    expect(result.interruptedSegmentCount).toBe(0);
+    expect(result.failedSegmentCount).toBe(0);
+    expect(result.completedText).toEqual({
+      wordCount: maximum,
+      unicodeCodePointCount: maximum,
+      utf8ByteCount: maximum,
+    });
+  });
 });
