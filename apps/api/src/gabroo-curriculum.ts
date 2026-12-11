@@ -40,7 +40,10 @@ export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<ty
  const seen=new Set<string>();
  const focus:string[]=[];
  for(const candidate of candidates){
-  const phrase=Array.from(candidate.normalize("NFKC").trim().replace(/\s+/gu," ")).slice(0,240).join("");
+  const normalized=candidate.normalize("NFKC").trim().replace(/\s+/gu," ");
+  // Limit Unicode code points, not UTF-16 code units, so emoji and other
+  // supplementary characters are never cut in half at the provider boundary.
+  const phrase=Array.from(normalized).slice(0,240).join("");
   const key=phrase.toLocaleLowerCase("en");
   if(!phrase||seen.has(key))continue;
   seen.add(key);
