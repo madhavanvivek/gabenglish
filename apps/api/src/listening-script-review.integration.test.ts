@@ -223,7 +223,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(persisted.rows.every(row=>adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
 
    // Run the production importer against the same source after all three roles approved.
-   await importSource(sourceScript);
+   await importSource({version:"integration-test",audio_assets:[sourceScript]});
    const preserved=await pool.query<{status:string;reviewer_admin_account_id:string}>(
     "SELECT status,reviewer_admin_account_id FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
     [scriptId]
@@ -232,7 +232,7 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(preserved.rows.every(row=>row.status==="approved"&&adminIds.includes(row.reviewer_admin_account_id))).toBe(true);
 
    // A real content change at the same source version invalidates every sign-off.
-   await importSource({...sourceScript,turns:[{speaker:"Gabroo",text:"Hello again."}]});
+   await importSource({version:"integration-test",audio_assets:[{...sourceScript,turns:[{speaker:"Gabroo",text:"Hello again."}]}]});
    const reset=await pool.query<{status:string;reviewer_admin_account_id:string|null;reviewed_at:Date|null}>(
     "SELECT status,reviewer_admin_account_id,reviewed_at FROM stage_one_listening_script_reviews WHERE listening_script_id=$1",
     [scriptId]
