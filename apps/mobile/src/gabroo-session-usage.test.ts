@@ -46,7 +46,7 @@ describe("Gabroo conversation speech estimate", () => {
     expect(playback.completedPlaybackMs).toBe(0);
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
       gabrooPlaybackMs: 0,
-      observedSpeechMs: 20_000,
+      measuredAudioPlaybackMs: 20_000,
       combinedWordCount: 2,
       estimatedWordsPerHour: null,
       estimatedLearnerWordsPerHour: null,
@@ -58,7 +58,7 @@ describe("Gabroo conversation speech estimate", () => {
     const learner = addGabrooLearnerSpeechTurn(emptyGabrooLearnerSpeechUsage(), 20_000, "one two");
     const playback = addGabrooPlaybackSegment(emptyGabrooPlaybackUsage(), "three four", 10_000, "completed");
     expect(estimateGabrooConversationSpeech(learner, playback)).toMatchObject({
-      observedSpeechMs: 30_000,
+      measuredAudioPlaybackMs: 30_000,
       combinedWordCount: 4,
       estimatedWordsPerHour: null,
       estimatedLearnerWordsPerHour: null,
@@ -92,7 +92,7 @@ describe("Gabroo conversation speech estimate", () => {
     expect(estimateGabrooConversationSpeech(justBelow, emptyGabrooPlaybackUsage()).estimatedWordsPerHour).toBeNull();
     expect(estimateGabrooConversationSpeech(justBelow, emptyGabrooPlaybackUsage()).estimatedLearnerWordsPerHour).toBeNull();
     expect(estimateGabrooConversationSpeech(atBoundary, emptyGabrooPlaybackUsage())).toMatchObject({
-      observedSpeechMs: 60_000,
+      measuredAudioPlaybackMs: 60_000,
       estimatedWordsPerHour: 120,
       estimatedLearnerWordsPerHour: 120,
       estimatedGabrooWordsPerHour: null,
