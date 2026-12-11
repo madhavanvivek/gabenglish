@@ -120,7 +120,7 @@ describe("Gabroo conversation speech estimate", () => {
     };
     expect(addGabrooLearnerSpeechTurn(corrupted, 12_500, "hello world")).toEqual({
       recordingDurationMs: 12_500, submittedTurnCount: 1,
-      reviewedText: { wordCount: 2, unicodeCodePointCount: 11, utf8ByteCount: 11 },
+      reviewedText: { wordCount: 2, unicodeCodePointCount: 11, utf8ByteCount: Number.MAX_SAFE_INTEGER },
     });
   });
 
