@@ -127,4 +127,31 @@ describe("speech usage metrics", () => {
       utf8ByteCount: 6,
     });
   });
+
+  it("matches platform UTF-8 encoding for combining marks, emoji sequences and malformed surrogates", () => {
+    const high = String.fromCharCode(0xd800);
+    const low = String.fromCharCode(0xdc00);
+    const pair = String.fromCharCode(0xd83d, 0xde0a);
+    const samples = ["e\u0301", "👩🏽‍💻", "😊", high, low, `A${high}B`, pair];
+    for (const sample of samples) {
+      const metrics = measureSpeechText(sample);
+      expect(metrics.unicodeCodePointCount).toBe(Array.from(sample).length);
+      expect(metrics.utf8ByteCount).toBe(new TextEncoder().encode(sample).length);
+    }
+  });
+
+  it("matches platform encoding when malformed and valid surrogate pairs cross chunks", () => {
+    const high = String.fromCharCode(0xd800);
+    const low = String.fromCharCode(0xdc00);
+    const pair = String.fromCharCode(0xd83d, 0xde0a);
+    const samples = [pair, `${high}A`, `A${high}`, `${low}B`];
+    for (const sample of samples) {
+      const accumulator = new SpeechUsageAccumulator();
+      accumulator.addText("learner", sample.slice(0, 1));
+      accumulator.addText("learner", sample.slice(1));
+      const metrics = accumulator.finish(60).learner;
+      expect(metrics.unicodeCodePointCount).toBe(Array.from(sample).length);
+      expect(metrics.utf8ByteCount).toBe(new TextEncoder().encode(sample).length);
+    }
+  });
 });
