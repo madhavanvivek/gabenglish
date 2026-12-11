@@ -14,3 +14,10 @@ export function projectListeningReviewerNotes(input:{
  if(!Number.isFinite(Date.parse(reviewedAt)))throw new Error("Reviewer note timestamp is invalid.");
  return [{text:input.notes,reviewer:input.reviewer,reviewed_at:reviewedAt}];
 }
+
+export function projectListeningDecisionNotes(
+ reviewers:Record<string,{notes:RegisterReviewerNote[]}|undefined>,
+ roles:readonly string[]
+):RegisterDecisionNote[]{
+ return roles.flatMap(role=>(reviewers[role]?.notes??[]).map(note=>({...note,role})));
+}
