@@ -90,6 +90,8 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain("quietly choose at most one target-language phrase");
   expect(system).toContain("fresh everyday scene");
   expect(system).toContain("Do not show or dictate the phrase before the learner attempts");
+  expect(system).toContain("ask one short question and wait");
+  expect(system).toContain("If no suitable phrase fits naturally, practise the lesson communication goal without forcing the phrase");
   expect(system).toContain('"roleplayFocus":["I am ready.","I am happy."]');
  });
  it("keeps role-play focus guidance scoped to role-play with a matching target-language focus",async()=>{
