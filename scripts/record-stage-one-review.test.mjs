@@ -23,3 +23,34 @@ test("review recorder rejects impossible calendar timestamps and invalid timezon
     assert.match(result.stderr,/real ISO-8601 calendar timestamp/);
   }
 });
+
+test("review recorder accepts a valid explicit-offset timestamp in dry-run mode",()=>{
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","lesson",
+    "--id","ml-en.stage1.introductions",
+    "--role","english_language_editor",
+    "--status","in_review",
+    "--reviewer","Test reviewer",
+    "--reviewed-at","2026-12-11T12:00:00+14:00",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);
+  const register=JSON.parse(result.stdout);
+  const lesson=register.lesson_reviews.find(item=>item.id==="ml-en.stage1.introductions");
+  assert.equal(lesson.reviewers.english_language_editor.status,"in_review");
+  assert.equal(lesson.reviewers.english_language_editor.reviewer,"Test reviewer");
+  assert.equal(lesson.reviewers.english_language_editor.reviewed_at,"2026-12-11T12:00:00+14:00");
+});
+
+test("review recorder requires notes for a changes-requested decision",()=>{
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","lesson",
+    "--id","ml-en.stage1.introductions",
+    "--role","english_language_editor",
+    "--status","changes_requested",
+    "--reviewer","Test reviewer",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Provide --notes when requesting changes/);
+});
