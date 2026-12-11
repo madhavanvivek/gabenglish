@@ -85,7 +85,7 @@ export async function finalizeStageOneRecordingUpload(input:{
 export async function createStageOneApprovedPlaybackGrant(input:{repository:StageOneAudioReleaseRepository;storage:StageOneListeningAudioStorage;listeningScriptId:string;profile:StageOneAudioProfile;now?:number}):Promise<StageOneAudioPlaybackGrant>{
  const asset=await input.repository.getAsset(input.listeningScriptId,input.profile);
  if(!asset)throw new StageOneAudioReleaseError("ASSET_NOT_FOUND");
- if(asset.status!=="qa_approved"||!asset.storage_backend||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256||!Number.isSafeInteger(asset.duration_ms)||Number(asset.duration_ms)<=0)
+ if(asset.status!=="qa_approved"||!Number.isSafeInteger(asset.recording_revision)||asset.recording_revision<1||!asset.storage_backend||!asset.object_key||!asset.content_type||!asset.size_bytes||!asset.checksum_sha256||!Number.isSafeInteger(asset.duration_ms)||Number(asset.duration_ms)<=0)
   throw new StageOneAudioReleaseError("AUDIO_NOT_QA_APPROVED");
  if(!/^[a-z][a-z0-9_-]{1,47}$/.test(input.storage.backendId)||asset.storage_backend!==input.storage.backendId)
   throw new StageOneAudioReleaseError("AUDIO_OBJECT_MISMATCH");
