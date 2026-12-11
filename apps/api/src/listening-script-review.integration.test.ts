@@ -212,6 +212,23 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(completedScript.reviews).toHaveLength(3);
    expect(completedScript.reviews.every((review:{status:string})=>review.status==="approved")).toBe(true);
 
+   // A reviewer sees their own reviewer's identity only; superadmins can inspect all.
+   const reviewerPrivacyQueue=await app.inject({
+    method:"GET",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+    headers:reviewerHeaders[0]!
+   });
+   const privateScript=reviewerPrivacyQueue.json().items.find((item:{id:string})=>item.id===scriptId);
+   expect(privateScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0]).reviewer_email).toBe(emails[0]);
+   expect(privateScript.reviews.filter((review:{reviewer_role:string})=>review.reviewer_role!==roles[0]).every((review:{reviewer_email:string|null})=>review.reviewer_email===null)).toBe(true);
+   const superadminPrivacyQueue=await app.inject({
+    method:"GET",
+    url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+    headers:superadminHeaders
+   });
+   const superadminPrivateScript=superadminPrivacyQueue.json().items.find((item:{id:string})=>item.id===scriptId);
+   expect(superadminPrivateScript.reviews.map((review:{reviewer_email:string|null})=>review.reviewer_email).sort()).toEqual([...emails].sort());
+
    const duplicate=await app.inject({
     method:"POST",
     url:"/api/v1/admin/educator/curriculum/listening-scripts/"+encodeURIComponent(scriptId)+"/reviews/"+roles[2],
