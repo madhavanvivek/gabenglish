@@ -12,7 +12,7 @@ describe("Stage 1 listening audio storage contract",()=>{
  it("accepts only private HTTPS upload intents for the expected object and media type",()=>{
   expect(validateStageOneAudioUploadIntent({
    objectKey:expected.objectKey,url:"https://storage.example.test/upload?signature=temporary",
-   method:"PUT",headers:{"Content-Type":"audio/mp4","If-None-Match":"*"},expiresAt:"2026-12-08T12:10:00.000Z"
+   method:"PUT",headers:{"Content-Type":"audio/mp4","If-None-Match":"*"},expiresAt:"2026-12-08T12:05:00.000Z"
   },expected,now)).toBe(true);
  });
 
@@ -23,7 +23,7 @@ describe("Stage 1 listening audio storage contract",()=>{
   expect(validateStageOneAudioUploadIntent({...base,objectKey:"other/object"},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,method:"GET" as "PUT"},expected,now)).toBe(false);
   expect(validateStageOneAudioUploadIntent({...base,headers:{"content-type":"audio/wav"}},expected,now)).toBe(false);
-  expect(validateStageOneAudioUploadIntent({...base,expiresAt:"2026-12-08T13:00:00.000Z"},expected,now)).toBe(false);
+  expect(validateStageOneAudioUploadIntent({...base,expiresAt:"2026-12-08T12:06:00.000Z"},expected,now)).toBe(false);
  });
 
  it("accepts storage-inspected metadata only when it matches the exact upload contract",()=>{
