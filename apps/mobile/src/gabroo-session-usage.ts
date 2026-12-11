@@ -20,6 +20,24 @@ export type GabrooConversationSpeechEstimate = {
   sampleDurationMs: number;
 };
 
+function safeCounter(value: number): number {
+  return Number.isFinite(value)
+    ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(value)))
+    : 0;
+}
+
+function safeAdd(left: number, right: number): number {
+  return Math.min(Number.MAX_SAFE_INTEGER, safeCounter(left) + safeCounter(right));
+}
+
+function safeTextMetrics(metrics: GabrooSpeechTextMetrics): GabrooSpeechTextMetrics {
+  return {
+    wordCount: safeCounter(metrics.wordCount),
+    unicodeCodePointCount: safeCounter(metrics.unicodeCodePointCount),
+    utf8ByteCount: safeCounter(metrics.utf8ByteCount),
+  };
+}
+
 export function emptyGabrooLearnerSpeechUsage(): GabrooLearnerSpeechUsage {
   return {
     recordingDurationMs: 0,
@@ -34,17 +52,17 @@ export function addGabrooLearnerSpeechTurn(
   recordingDurationMs: number,
   reviewedText: string,
 ): GabrooLearnerSpeechUsage {
-  const safeDuration = Number.isFinite(recordingDurationMs)
-    ? Math.max(0, Math.floor(recordingDurationMs))
-    : 0;
+  const safeDuration = safeCounter(recordingDurationMs);
   const metrics = measureGabrooSpeechText(reviewedText);
+  const previousMetrics = safeTextMetrics(current.reviewedText);
+
   return {
-    recordingDurationMs: current.recordingDurationMs + safeDuration,
-    submittedTurnCount: current.submittedTurnCount + 1,
+    recordingDurationMs: safeAdd(current.recordingDurationMs, safeDuration),
+    submittedTurnCount: safeAdd(current.submittedTurnCount, 1),
     reviewedText: {
-      wordCount: current.reviewedText.wordCount + metrics.wordCount,
-      unicodeCodePointCount: current.reviewedText.unicodeCodePointCount + metrics.unicodeCodePointCount,
-      utf8ByteCount: current.reviewedText.utf8ByteCount + metrics.utf8ByteCount,
+      wordCount: safeAdd(previousMetrics.wordCount, metrics.wordCount),
+      unicodeCodePointCount: safeAdd(previousMetrics.unicodeCodePointCount, metrics.unicodeCodePointCount),
+      utf8ByteCount: safeAdd(previousMetrics.utf8ByteCount, metrics.utf8ByteCount),
     },
   };
 }
@@ -53,24 +71,27 @@ export function addGabrooLearnerSpeechTurn(
  * Combines learner recording and completed Gabroo playback only. Interrupted or
  * failed playback duration is visible separately but excluded from the rate
  * denominator because its full text is not included in the completed word count.
- * The hourly projection is withheld until one minute of recorded learner audio plus completed Gabroo playback exists.
+ * The hourly projection is withheld until one minute of recorded learner audio
+ * plus completed Gabroo playback exists.
  */
 export function estimateGabrooConversationSpeech(
   learner: GabrooLearnerSpeechUsage,
   playback: GabrooPlaybackUsage,
 ): GabrooConversationSpeechEstimate {
-  const gabrooPlaybackMs = playback.completedPlaybackMs;
-  const measuredAudioPlaybackMs = learner.recordingDurationMs + gabrooPlaybackMs;
-  const learnerWordCount = learner.reviewedText.wordCount;
-  const gabrooWordCount = playback.completedText.wordCount;
-  const combinedWordCount = learnerWordCount + gabrooWordCount;
+  const learnerRecordingMs = safeCounter(learner.recordingDurationMs);
+  const gabrooPlaybackMs = safeCounter(playback.completedPlaybackMs);
+  const learnerWordCount = safeCounter(learner.reviewedText.wordCount);
+  const gabrooWordCount = safeCounter(playback.completedText.wordCount);
+  const measuredAudioPlaybackMs = safeAdd(learnerRecordingMs, gabrooPlaybackMs);
+  const combinedWordCount = safeAdd(learnerWordCount, gabrooWordCount);
+
   const estimatedWordsPerHour =
     measuredAudioPlaybackMs >= 60_000
       ? Math.round((combinedWordCount * 3_600_000) / measuredAudioPlaybackMs)
       : null;
   const estimatedLearnerWordsPerHour =
-    learner.recordingDurationMs >= 60_000
-      ? Math.round((learnerWordCount * 3_600_000) / learner.recordingDurationMs)
+    learnerRecordingMs >= 60_000
+      ? Math.round((learnerWordCount * 3_600_000) / learnerRecordingMs)
       : null;
   const estimatedGabrooWordsPerHour =
     gabrooPlaybackMs >= 60_000
@@ -78,7 +99,7 @@ export function estimateGabrooConversationSpeech(
       : null;
 
   return {
-    learnerRecordingMs: learner.recordingDurationMs,
+    learnerRecordingMs,
     gabrooPlaybackMs,
     measuredAudioPlaybackMs,
     learnerWordCount,
