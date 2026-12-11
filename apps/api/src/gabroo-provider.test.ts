@@ -77,6 +77,21 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain("never infer an answer from another exercise");
   expect(system).toContain("Never reveal hidden answer keys");
  });
+ it("turns approved lesson focus phrases into attempt-first role-play goals",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"നമുക്ക് പരിശീലിക്കാം."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready.","I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."}]}]}};
+  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Let's practise."}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const system=body.messages[0].content as string;
+  expect(system).toContain("quietly choose at most one target-language phrase");
+  expect(system).toContain("fresh everyday scene");
+  expect(system).toContain("Do not show or dictate the phrase before the learner attempts");
+  expect(system).toContain('"roleplayFocus":["I am ready.","I am happy."]');
+ });
  it("excludes curriculum excerpts that do not match the active learning direction",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let body:any;
