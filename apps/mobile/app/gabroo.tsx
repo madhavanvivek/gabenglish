@@ -227,6 +227,7 @@ export default function GabrooScreen(){
  const refreshChallengeHistory=async()=>{try{const result=await getLearnerVocabularyChallengeHistory();setChallengeHistory(result.sessions);setChallengeHistoryError("");}catch(reason){setChallengeHistoryError(reason instanceof Error?reason.message:"Could not refresh previous challenges.");}};
  const start=async(nextMode:GabrooConversationMode=mode)=>{
   if(conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
+  if(!isGabrooModeAllowed(nextMode,isLessonTransfer)){setError("Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.");return;}
   conversationWriteInFlightRef.current=true;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
@@ -239,6 +240,7 @@ export default function GabrooScreen(){
  };
  const changeMode=async(next:GabrooConversationMode)=>{
   if(!active||conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
+  if(!isGabrooModeAllowed(next,isLessonTransfer)){setError("Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.");return;}
   conversationWriteInFlightRef.current=true;
   setMode(next);
   const conversationId=active.id;
@@ -729,7 +731,7 @@ export default function GabrooScreen(){
       {voicePermissionStatus!=="not_requested"?<Pressable disabled={recordingActive||recordingBusy} onPress={resetVoiceConsent} style={s.permissionReset}><Text style={s.permissionResetText}>Clear in-app consent</Text></Pressable>:null}
      </View>
     </View>
-    <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
+    <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(playbackUsage.elapsedPlaybackMs)} playback elapsed · {playbackUsage.completedText.wordCount} completed words · {playbackUsage.completedSegmentCount} completed segments</Text>
