@@ -766,3 +766,26 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Validation and next step
 - This new exact head still requires both push and pull-request CI. Do not treat the change as validated until the API and mobile jobs complete successfully.
 - Next: verify exact-head workflows; fix concrete failures only. Continue with the learner-to-Gabroo integration and Android acceptance path; no production merge/deploy without explicit approval.
+
+
+## Automation continuation — 2026-12-11 night (approved-context integration checkpoint)
+
+### Fresh repository and exact-head inspection
+- Active Gabroo lesson-focus branch: `feature/gabroo-approved-lesson-focus-data`, exact head `729c221afbe7580f5bbc70993879fab1649a6571`; open draft PR #215 targets `feature/gabroo-stage1-lesson-focus-default`. GitHub reports mergeable=true. PR #215 has no submitted reviews.
+- Exact-head push workflow `48791367304` and pull-request workflow `48791376415` both completed successfully on `729c221afbe7580f5bbc70993879fab1649a6571`. The latest verified code includes provider-boundary direction/language filtering, re-projection through the learner-safe lesson schema, bounded recent history (20 messages / 6,000 chars per message / 24,000 chars total), Unicode-safe history-tail handling and regression tests.
+- PR #216 remains open/draft on `feature/stage1-listening-script-review`, base PR #215's branch; GitHub reported mergeable=false at inspection. Do not rebase, retarget or merge automatically. PR #215/#216 have no submitted review records.
+- Additional open draft PRs include #217 (voice usage telemetry guards), #218 (playback telemetry counters) and #221 (ISO timestamp offset validation). #217 and #221 were reported non-mergeable at inspection; #218 mergeable. Keep their work isolated and inspect exact branch heads before relying on any CI. Branch search returned 100 entries and a continuation cursor; repository-wide branch enumeration is incomplete.
+
+### Existing learner-to-Gabroo integration coverage confirmed
+- The previously requested API-to-provider vertical-slice test already exists in `apps/api/src/learning.postgres.integration.test.ts` on the active branch. It creates a focused conversation with a published, educator-approved lesson and exercise, sends a learner message through the authenticated conversation route, captures the provider input and asserts the matching lesson context is present.
+- That test also checks adversarial lesson title/body text remains data rather than teaching instructions, verifies the structured policy retains its instruction-boundary and answer-key protections, and asserts exercise feedback context starts with zero attempts and no hint escalation. It also confirms answer-key/accepted-answer/educator-only fields are absent from the learner-safe curriculum projection.
+- Because this end-to-end slice is already covered and the route also scopes lesson retrieval by the conversation's saved learning direction and current published version, no duplicate test or speculative production-code change was added in this run. Avoid duplicating this coverage; the next code change should be driven by a concrete uncovered scenario, preferably current-lesson prioritization with multiple eligible lessons or a non-production Android journey defect.
+
+### Validation and release gates
+- Exact-head API/mobile CI is green for the current branch SHA via runs `48791367304` and `48791376415`. This is CI evidence, not physical Android device acceptance.
+- No curriculum, learner record, transcript, consent, progress or answer-key content was modified. No provider call, paid service, credential creation, voice selection, migration, merge or production deployment occurred.
+- Stage 1 beginner content still requires an English educator, fluent Kerala Malayalam editor and learning-design review. Listening scripts require their separate editorial sign-offs; recording and audio QA are separate gates.
+- Cloudflare R2 setup reminder was already delivered in the preceding scheduled run. Do not repeat it. The private `gabenglish-audio-dev` bucket remains a user-managed setup step; automation did not activate R2, create a bucket or credentials, or incur charges.
+
+### Single next implementation step
+- Add one focused PostgreSQL regression test proving that when multiple published, educator-approved lessons are eligible, the conversation's explicitly selected current lesson remains in the first provider curriculum slot and other learners/directions cannot influence its context. Reuse the existing integration fixture, keep provider calls mocked, and run exact-head API/mobile CI. If this scenario is already covered after re-inspection, proceed to non-production Android acceptance instead of duplicating tests.
