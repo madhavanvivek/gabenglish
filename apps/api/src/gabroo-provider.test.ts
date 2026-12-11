@@ -359,6 +359,27 @@ describe("Gabroo chat-completions provider",()=>{
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(stream,{status:200,headers:{"content-type":"application/json"}}))!;
   await expect(provider.reply({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]})).rejects.toThrow("could not be read");
  });
+ it("keeps the newest conversation turns when constructing provider history",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Ready."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const history=Array.from({length:25},(_,index)=>({
+   role:(index%2===0?"user":"assistant") as "user"|"assistant",
+   content:"turn-"+index+" "+"word ".repeat(1400)
+  }));
+  await provider.reply({
+   mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
+   history,signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[]
+  });
+  const sent=body.messages.slice(1) as Array<{role:string;content:string}>;
+  expect(sent.length).toBeLessThanOrEqual(20);
+  expect(sent.reduce((total,message)=>total+message.content.length,0)).toBeLessThanOrEqual(24000);
+  expect(sent.every(message=>message.content.length<=6000)).toBe(true);
+  expect(sent[sent.length-1]?.content).toContain("word");
+ });
  it("rejects empty or malformed model replies",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"  "}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
