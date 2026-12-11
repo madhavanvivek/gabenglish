@@ -3,8 +3,11 @@ import {readFileSync,writeFileSync} from "node:fs";
 const args=process.argv.slice(2);
 if(args[0]==="--")args.shift();
 const values=new Map();
+const allowedFlags=new Set(["--kind","--id","--role","--status","--reviewer","--notes","--reviewed-at","--dry-run"]);
 for(let index=0;index<args.length;index++){
  const key=args[index];
+ if(!allowedFlags.has(key)&&key!=="--help")throw new Error(`Unknown option: ${key}`);
+ if(values.has(key.slice(2)))throw new Error(`Duplicate option: ${key}`);
  if(key==="--help"){console.log("Usage: pnpm stage1:record-review -- --kind lesson|listening_script --id ID --role ROLE --status in_review|changes_requested|approved|pending --reviewer NAME [--notes TEXT] [--reviewed-at ISO_TIMESTAMP] [--dry-run]");process.exit(0);}
  if(key==="--dry-run"){values.set("dry-run","true");continue;}
  if(!key.startsWith("--")||!args[index+1]||args[index+1].startsWith("--"))throw new Error(`Expected a value after ${key}.`);
