@@ -16,3 +16,8 @@ export function getGabrooInitialMode(input:{
 export function isGabrooLessonTransferSession(input:{practiceMode:string|undefined;hasLessonContext:boolean}):boolean{
  return input.practiceMode==="lesson_transfer"&&input.hasLessonContext;
 }
+
+/** Keep lesson-transfer sessions in role-play so the learner gets the promised one-turn-at-a-time scene. */
+export function isGabrooModeAllowed(mode:string,isLessonTransfer:boolean):boolean{
+ return !isLessonTransfer||mode==="role_play";
+}
