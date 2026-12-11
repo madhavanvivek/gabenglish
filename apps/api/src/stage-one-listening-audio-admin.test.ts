@@ -107,6 +107,20 @@ describe("Stage 1 listening audio admin routes",()=>{
   expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_NOT_AWAITING_CORRECTION");
   pool.connect=originalConnect;await app.close();
  });
+ it("refuses to increment a recording revision beyond the PostgreSQL integer limit",async()=>{
+  const config=loadConfig({NODE_ENV:"test"}),pool=poolFor("superadmin"),calls:string[]=[];
+  pool.connect=async()=>({query:async(sql:string)=>{
+   calls.push(sql);
+   if(sql.startsWith("SELECT status,recording_revision"))return {rows:[{status:"qa_changes_requested",recording_revision:2147483647}]};
+   return {rows:[],rowCount:1};
+  },release:()=>{}});
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"POST",url:base+"/reopen-for-recording",headers:{authorization:token(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(409);expect(response.json().error.code).toBe("AUDIO_REVISION_LIMIT_REACHED");
+  expect(calls.some(sql=>sql.startsWith("INSERT INTO stage_one_listening_audio_asset_revisions"))).toBe(false);
+  expect(calls.some(sql=>sql.startsWith("UPDATE stage_one_listening_audio_assets SET status='ready_to_record'"))).toBe(false);
+  await app.close();
+ });
  it("does not finalise a slot still blocked by editorial review",async()=>{
   const config=loadConfig({NODE_ENV:"test"}),adapter=storage(),app=await buildApp(config,async()=>true,poolFor("superadmin","blocked_pending_script_approval"),undefined,undefined,undefined,adapter);
   const response=await app.inject({method:"POST",url:base+"/finalize",headers:{authorization:token(config.AUTH_TOKEN_SECRET)},payload:{recorded_by:"speaker-01"}});
