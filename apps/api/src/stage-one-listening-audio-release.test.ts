@@ -15,7 +15,7 @@ function setup(overrides:Partial<StageOneAudioReleaseAsset>={},objectOverrides:R
 }
 describe("Stage 1 recording upload-intent gate",()=>{
  it("creates a short-lived create-only upload intent with a server-derived key",async()=>{
-  const deps=setup({status:"ready_to_record",storage_backend:null});
+  const deps=setup({status:"ready_to_record",storage_backend:null,object_key:null});
   const result=await createStageOneRecordingUploadIntent({...deps,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now});
   expect(result.backendId).toBe("s3_compatible");
   expect(result.intent).toMatchObject({objectKey:"stage-one/ml-en.stage1.listen.shop/slow_clear/revision-1.m4a",method:"PUT",headers:{"content-type":"audio/mp4","if-none-match":"*"}});
@@ -33,14 +33,14 @@ describe("Stage 1 recording upload-intent gate",()=>{
   expect(occupied.storage.createUploadIntent).not.toHaveBeenCalled();
  });
  it("rejects malformed backend identifiers, unsafe script IDs and unsafe provider upload intents",async()=>{
-  const badBackend=setup({status:"ready_to_record",storage_backend:null});Object.defineProperty(badBackend.storage,"backendId",{value:"Invalid Backend"});
+  const badBackend=setup({status:"ready_to_record",storage_backend:null,object_key:null});Object.defineProperty(badBackend.storage,"backendId",{value:"Invalid Backend"});
   await expect(createStageOneRecordingUploadIntent({...badBackend,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"STORAGE_BACKEND_MISMATCH"});
-  const badId=setup({status:"ready_to_record",storage_backend:null});
+  const badId=setup({status:"ready_to_record",storage_backend:null,object_key:null});
   await expect(createStageOneRecordingUploadIntent({...badId,listeningScriptId:"../unsafe",profile:"slow_clear",now})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
-  const badIntent=setup({status:"ready_to_record",storage_backend:null});
+  const badIntent=setup({status:"ready_to_record",storage_backend:null,object_key:null});
   badIntent.storage.createUploadIntent=vi.fn(async(input)=>({objectKey:input.objectKey,url:"http://untrusted.example.test/upload",method:"PUT" as const,headers:{"content-type":input.contentType,"if-none-match":"*"},expiresAt:"2026-12-09T04:05:00.000Z"}));
   await expect(createStageOneRecordingUploadIntent({...badIntent,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"UPLOAD_INTENT_INVALID"});
-  const overwriteable=setup({status:"ready_to_record",storage_backend:null});
+  const overwriteable=setup({status:"ready_to_record",storage_backend:null,object_key:null});
   overwriteable.storage.createUploadIntent=vi.fn(async(input)=>({objectKey:input.objectKey,url:"https://storage.example.test/upload",method:"PUT" as const,headers:{"content-type":input.contentType},expiresAt:"2026-12-09T04:05:00.000Z"}));
   await expect(createStageOneRecordingUploadIntent({...overwriteable,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"UPLOAD_INTENT_INVALID"});
  });
