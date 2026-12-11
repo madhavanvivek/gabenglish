@@ -20,4 +20,13 @@ describe("lesson exercise sequence",()=>{
  it("returns no active exercise when all exercises are complete",()=>{
   expect(getLessonExerciseSequence(["one","two"],{one:[{is_correct:true}]},{two:{correct:true}})).toEqual({completedIds:["one","two"],activeId:null});
  });
+ it("does not treat malformed truthy completion flags as correct attempts",()=>{
+  const malformed={one:[{is_correct:"true"}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
+  expect(getLessonExerciseSequence(["one","two"],malformed,{})).toEqual({completedIds:[],activeId:"one"});
+ });
+ it("requires a literal true flag even when the server returns a non-boolean value",()=>{
+  const malformed={one:[{is_correct:1}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
+  expect(getLessonExerciseSequence(["one","two"],malformed,{})).toEqual({completedIds:[],activeId:"one"});
+ });
+
 });
