@@ -9,7 +9,7 @@
   ],
   "direction": "ml_to_en",
   "stage": 1,
-  "purpose": "Editorial enrichment supplement for the first twelve Malayalam-to-English Stage 1 lessons. This file is not part of the learner import seed.",
+  "purpose": "Editorial enrichment supplement for the first eleven Malayalam-to-English Stage 1 lessons. This file is not part of the learner import seed.",
   "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
   "status": "draft",
   "editorial": {
