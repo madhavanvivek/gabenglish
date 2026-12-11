@@ -44,6 +44,15 @@ describe("getLessonTransferScenarios",()=>{
   expect(scenarios.find(item=>item.id==="restaurant")?.prompt).toContain("ordering food");
   expect(scenarios.every(item=>item.prompt.includes("one question at a time"))).toBe(true);
  });
+
+ it("does not reveal the answer before an attempt and avoids unnecessary corrections",()=>{
+  const ml=getLessonTransferScenarios("ml_to_en");
+  expect(ml.every(item=>item.prompt.includes("ഞാൻ ശ്രമിക്കുന്നതിന് മുമ്പ് പൂർണ്ണമായ ഉത്തരം പറഞ്ഞുകൊടുക്കരുത്"))).toBe(true);
+  expect(ml.every(item=>item.prompt.includes("തിരുത്തൽ നിർബന്ധിക്കരുത്"))).toBe(true);
+  const en=getLessonTransferScenarios("en_to_ml");
+  expect(en.every(item=>item.prompt.includes("Do not give me the full answer before I attempt it"))).toBe(true);
+  expect(en.every(item=>item.prompt.includes("do not force a correction"))).toBe(true);
+ });
  it("keeps role-play feedback gentle and retry-oriented in both directions",()=>{
   const ml=getLessonTransferScenarios("ml_to_en");
   expect(ml.every(item=>item.prompt.includes("പ്രധാനപ്പെട്ട ഒരു തിരുത്തൽ മാത്രം"))).toBe(true);
