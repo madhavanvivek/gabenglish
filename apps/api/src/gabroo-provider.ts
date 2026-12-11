@@ -8,13 +8,24 @@ const MAX_PROVIDER_HISTORY_MESSAGES=20;
 const MAX_PROVIDER_HISTORY_MESSAGE_CHARS=6_000;
 const MAX_PROVIDER_HISTORY_TOTAL_CHARS=24_000;
 
+/** Take a bounded tail without starting on the low half of a UTF-16 surrogate pair. */
+function boundedTextTail(content:string,maxChars:number):string{
+ let start=Math.max(0,content.length-maxChars);
+ const first=content.charCodeAt(start);
+ if(start>0&&first>=0xdc00&&first<=0xdfff){
+  const previous=content.charCodeAt(start-1);
+  if(previous>=0xd800&&previous<=0xdbff)start++;
+ }
+ return content.slice(start);
+}
+
 /** Bound provider context while preserving the newest learner/assistant turns. */
 function selectProviderHistory(history:GabrooMessage[]):GabrooMessage[]{
  const selected:GabrooMessage[]=[];
  let remaining=MAX_PROVIDER_HISTORY_TOTAL_CHARS;
  for(const message of history.slice(-MAX_PROVIDER_HISTORY_MESSAGES).reverse()){
   if(remaining<=0)break;
-  const content=message.content.slice(-Math.min(MAX_PROVIDER_HISTORY_MESSAGE_CHARS,remaining));
+  const content=boundedTextTail(message.content,Math.min(MAX_PROVIDER_HISTORY_MESSAGE_CHARS,remaining));
   if(!content)continue;
   selected.push({role:message.role,content});
   remaining-=content.length;
