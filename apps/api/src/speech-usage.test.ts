@@ -73,4 +73,40 @@ describe("speech usage metrics", () => {
     expect(summary.learnerWordsPerMinute).toBeNull();
     expect(summary.gabrooWordsPerMinute).toBeNull();
   });
+
+  it("saturates long-session counters and speaking rates at safe integer limits", () => {
+    const accumulator = new SpeechUsageAccumulator();
+    const internals = accumulator as unknown as {
+      metrics: Record<"learner" | "gabroo", { wordCount: number; unicodeCodePointCount: number; utf8ByteCount: number }>;
+    };
+    internals.metrics.learner = {
+      wordCount: Number.MAX_SAFE_INTEGER,
+      unicodeCodePointCount: Number.MAX_SAFE_INTEGER - 1,
+      utf8ByteCount: Number.MAX_SAFE_INTEGER - 2,
+    };
+    accumulator.addText("learner", "next 😊");
+    const summary = accumulator.snapshot(Number.MIN_VALUE);
+    expect(summary.learner).toEqual({
+      wordCount: Number.MAX_SAFE_INTEGER,
+      unicodeCodePointCount: Number.MAX_SAFE_INTEGER,
+      utf8ByteCount: Number.MAX_SAFE_INTEGER,
+    });
+    expect(summary.total).toEqual(summary.learner);
+    expect(summary.learnerWordsPerMinute).toBe(Number.MAX_SAFE_INTEGER);
+  });
+
+  it("counts an unmatched trailing high surrogate as the replacement character", () => {
+    const accumulator = new SpeechUsageAccumulator();
+    accumulator.addText("learner", "Hi \uD83D");
+    expect(accumulator.snapshot(60).learner).toMatchObject({
+      wordCount: 1,
+      unicodeCodePointCount: 3,
+      utf8ByteCount: 3,
+    });
+    expect(accumulator.finish(60).learner).toEqual({
+      wordCount: 2,
+      unicodeCodePointCount: 4,
+      utf8ByteCount: 5,
+    });
+  });
 });
