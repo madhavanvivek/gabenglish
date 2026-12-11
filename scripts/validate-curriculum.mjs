@@ -307,6 +307,7 @@ for (const id of byId.keys()) visit(id);
 
 // Validate every authoring-only enrichment batch without importing it into learner content.
 const enrichmentDirectory = join(root, "content", "editorial");
+const enrichedLessonIds = new Set();
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -338,7 +339,10 @@ for (const enrichmentFile of enrichmentFiles) {
       }
       if (typeof item.lesson_id !== "string" || !byId.has(item.lesson_id)) {
         errors.push(label + ": lesson_id must reference a lesson in the validated seed");
-      } else if (enrichmentIds.has(item.lesson_id)) {
+      } else {
+        enrichedLessonIds.add(item.lesson_id);
+      }
+      if (typeof item.lesson_id === "string" && byId.has(item.lesson_id) && enrichmentIds.has(item.lesson_id)) {
         errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
       }
       enrichmentIds.add(item.lesson_id);
@@ -375,6 +379,13 @@ for (const enrichmentFile of enrichmentFiles) {
     errors.push(enrichmentFile + ": unable to validate editorial supplement (" + error.message + ")");
   }
 }
+
+for (const lesson of stageOneLessons) {
+  if (!enrichedLessonIds.has(lesson.id)) {
+    errors.push("Stage 1 editorial enrichment is missing lesson " + lesson.id);
+  }
+}
+console.log(`Stage 1 editorial enrichment coverage: ${enrichedLessonIds.size}/${stageOneLessons.length} lessons across ${enrichmentFiles.length} batches`);
 
 // Validate the editorial review register as a coverage and approval-integrity record.
 // This does not require draft content to be approved; it prevents missing review rows
