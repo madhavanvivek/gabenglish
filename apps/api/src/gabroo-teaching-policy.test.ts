@@ -130,6 +130,13 @@ describe("Gabroo teaching policy",()=>{
   expect(malayalam.targetLanguage).toBe("ml");
   expect(malayalam.responseGuidance.join(" ")).toContain("learner is learning Malayalam");
  });
+ it("keeps target-language direction authoritative across every teaching mode",()=>{
+  const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
+  for(const mode of modes){
+   expect(buildGabrooTeachingPolicy({mode,supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"ml"}).targetLanguage).toBe("en");
+   expect(buildGabrooTeachingPolicy({mode,supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"en"}).targetLanguage).toBe("ml");
+  }
+ });
  it("keeps Malayalam script and register guidance available when learning direction is Malayalam",()=>{
   for(const stage of [1,2,3,4,5] as const){
    const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage});
