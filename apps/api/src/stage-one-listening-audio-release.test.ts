@@ -2,7 +2,7 @@ import {describe,expect,it,vi} from "vitest";
 import {createStageOneApprovedPlaybackGrant,createStageOneRecordingUploadIntent,finalizeStageOneRecordingUpload,StageOneAudioReleaseError,type StageOneAudioReleaseAsset,type StageOneAudioReleaseRepository,type StageOneAudioRecordingRepository} from "./stage-one-listening-audio-release.js";
 import type {StageOneListeningAudioStorage} from "./stage-one-listening-audio-storage.js";
 const now=Date.parse("2026-12-09T04:00:00.000Z");
-const asset:StageOneAudioReleaseAsset={listening_script_id:"ml-en.stage1.listen.shop",profile:"slow_clear",status:"qa_approved",storage_backend:"s3_compatible",object_key:"stage-one/shop/slow_clear.m4a",content_type:"audio/mp4",size_bytes:48231,checksum_sha256:"a".repeat(64),recording_revision:1};
+const asset:StageOneAudioReleaseAsset={listening_script_id:"ml-en.stage1.listen.shop",profile:"slow_clear",status:"qa_approved",storage_backend:"s3_compatible",object_key:"stage-one/shop/slow_clear.m4a",content_type:"audio/mp4",size_bytes:48231,checksum_sha256:"a".repeat(64),duration_ms:4200,recording_revision:1};
 function setup(overrides:Partial<StageOneAudioReleaseAsset>={},objectOverrides:Record<string,unknown>={}){
  const repository:StageOneAudioReleaseRepository={getAsset:vi.fn(async()=>({...asset,...overrides}))};
  const storage:StageOneListeningAudioStorage={
@@ -101,6 +101,8 @@ describe("Stage 1 approved-audio playback release gate",()=>{
   await expect(createStageOneApprovedPlaybackGrant({...badHash,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
   const badSize=setup({}, {sizeBytes:Number(asset.size_bytes)+1});
   await expect(createStageOneApprovedPlaybackGrant({...badSize,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
+  const badDuration=setup({}, {durationMs:4300});
+  await expect(createStageOneApprovedPlaybackGrant({...badDuration,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"AUDIO_OBJECT_MISMATCH"});
  });
  it("rejects unsafe or overlong playback grants returned by storage",async()=>{
   const unsafe=setup();unsafe.storage.createPlaybackGrant=vi.fn(async()=>({url:"http://private.example.test/play",expiresAt:"2026-12-09T04:02:00.000Z"}));
