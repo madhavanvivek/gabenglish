@@ -28,6 +28,9 @@ describe("Stage 1 recording upload-intent gate",()=>{
   const mismatch=setup({status:"ready_to_record",storage_backend:"cloudflare_r2"});
   await expect(createStageOneRecordingUploadIntent({...mismatch,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"STORAGE_BACKEND_MISMATCH"});
   expect(mismatch.storage.createUploadIntent).not.toHaveBeenCalled();
+  const occupied=setup({status:"ready_to_record",storage_backend:"s3_compatible",object_key:"stage-one/existing-object.m4a"});
+  await expect(createStageOneRecordingUploadIntent({...occupied,listeningScriptId:asset.listening_script_id,profile:"slow_clear",now})).rejects.toMatchObject({code:"ASSET_NOT_RECORDABLE"});
+  expect(occupied.storage.createUploadIntent).not.toHaveBeenCalled();
  });
  it("rejects malformed backend identifiers, unsafe script IDs and unsafe provider upload intents",async()=>{
   const badBackend=setup({status:"ready_to_record",storage_backend:null});Object.defineProperty(badBackend.storage,"backendId",{value:"Invalid Backend"});
