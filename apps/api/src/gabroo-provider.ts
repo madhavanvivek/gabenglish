@@ -58,7 +58,10 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
 }
 
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
- const curriculum=input.curriculumContext.map(item=>({
+ const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
+ const curriculum=input.curriculumContext.filter(item=>
+  item.learningDirection===input.learningDirection&&item.roleplayFocusLanguage===expectedFocusLanguage
+ ).map(item=>({
   lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:item.roleplayFocus,content:item.content
  }));
  return [
