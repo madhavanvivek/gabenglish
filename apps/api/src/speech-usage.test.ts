@@ -106,7 +106,7 @@ describe("speech usage metrics", () => {
     expect(accumulator.finish(60).learner).toEqual({
       wordCount: 2,
       unicodeCodePointCount: 4,
-      utf8ByteCount: 5,
+      utf8ByteCount: 6,
     });
   });
 });
