@@ -37,6 +37,8 @@ jobs:
         run: pnpm validate:curriculum
       - name: Validate Stage 1 editorial review register and audio recording gates
         run: pnpm validate:stage1-review
+      - name: Test strict editorial review timestamp validation
+        run: pnpm test:review-validation
       - name: Validate Stage 1 new lesson proposals remain draft-only
         run: pnpm validate:stage1-proposals
       - name: Validate administration console JavaScript syntax
