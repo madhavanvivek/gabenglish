@@ -308,7 +308,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    lesson_progress_updated:false
   });
   expect(outcomes.json().coaching_feedback).toEqual([{
-   feedback_id:expect.any(String),vocabulary_item_id:retentionByTerm.get("pustakam"),
+   feedback_id:expect.any(String),vocabulary_item_id:retentionByTerm.get("pustakam"),target_term:"book",
    learner_message_sequence:expect.any(Number),
    assistant_message_sequence:expect.any(Number),
    meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
