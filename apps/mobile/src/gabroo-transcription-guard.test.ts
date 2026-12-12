@@ -5,22 +5,22 @@ const current={requestId:8,currentRequestId:8,captureConversationId:"conversatio
 
 describe("Gabroo transcription response ownership",()=>{
  it("accepts a current result for the active conversation",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(current.requestId,current.currentRequestId,current.captureConversationId,current.currentConversationId,current.screenFocused,current.appActive)).toBe(true);
+  expect(shouldAcceptGabrooTranscriptionResult(current.requestId,current.currentRequestId,current.captureConversationId,current.currentConversationId,current.screenFocused,current.appActive,true)).toBe(true);
  });
  it("rejects a superseded recognition request",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(7,8,current.captureConversationId,current.currentConversationId,true,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(7,8,current.captureConversationId,current.currentConversationId,true,true,true)).toBe(false);
  });
  it("rejects a response after the learner switches conversations",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-b",true,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-b",true,true,true)).toBe(false);
  });
  it("rejects a response after its conversation is no longer selected",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a",null,true,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a",null,true,true,true)).toBe(false);
  });
  it("rejects a response after the screen loses focus",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",false,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",false,true,true)).toBe(false);
  });
  it("rejects a response when the app is backgrounded",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,false)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,false,true)).toBe(false);
  });
 });
 
@@ -37,5 +37,11 @@ describe("Gabroo transcription background cleanup",()=>{
  });
  it("does nothing when no upload, operation, or audio is active",()=>{
   expect(getGabrooTranscriptionBackgroundAction(false,false,false,false)).toBe("none");
+ });
+});
+
+describe("Gabroo transcription consent ownership",()=>{
+ it("rejects a recognition response after consent is withdrawn even if its request token still matches",()=>{
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,true,false)).toBe(false);
  });
 });
