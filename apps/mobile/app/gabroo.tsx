@@ -703,7 +703,11 @@ export default function GabrooScreen(){
   setVoicePermissionBusy(false);
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
-  void discardTranscriptionAudio();
+  // If native recorder startup/stop owns the operation lock, invalidate its
+  // conversation token and let that operation perform cleanup. Concurrent
+  // discard would race stopAndUnloadAsync on the same native recorder.
+  if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
+  else void discardTranscriptionAudio();
   setTranscriptionConsent(false);
   setVoiceConsent(false);
   setVoiceCaptureConsent(false);
