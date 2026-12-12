@@ -71,6 +71,7 @@ export default function GabrooScreen(){
  const [recordingActive,setRecordingActive]=useState(false);
  const [recordingBusy,setRecordingBusy]=useState(false);
  const [transcriptionConsent,setTranscriptionConsent]=useState(false);
+ const transcriptionConsentRef=useRef(false);
  const [transcriptionRecording,setTranscriptionRecording]=useState(false);
  const [transcriptionBusy,setTranscriptionBusy]=useState(false);
  const [transcript,setTranscript]=useState<GabrooTranscript|null>(null);
@@ -495,7 +496,7 @@ export default function GabrooScreen(){
     transcriptionConversationIdRef.current,
     screenFocusedRef.current,
     appIsActiveRef.current,
-    transcriptionConsent
+    transcriptionConsentRef.current
    ))return;
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
@@ -549,7 +550,7 @@ export default function GabrooScreen(){
     }
    }
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
-   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
+   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);transcriptionConsentRef.current=false;setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
   }catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
@@ -705,6 +706,7 @@ export default function GabrooScreen(){
    // and deletes any locally retained recording or unconfirmed transcript.
    transcriptionRequestId.current+=1;
    transcriptionUploadControllerRef.current?.abort();
+   transcriptionConsentRef.current=false;
    setTranscriptionConsent(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);
    // Do not race a native start/stop operation on the same recorder.
@@ -714,6 +716,7 @@ export default function GabrooScreen(){
    setSpeechNotice("Transcription consent withdrawn. The temporary recording and unconfirmed transcript were discarded.");
    return;
   }
+  transcriptionConsentRef.current=true;
   setTranscriptionConsent(true);
   setSpeechNotice("");
  };
@@ -806,7 +809,7 @@ export default function GabrooScreen(){
        <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
        <Text style={s.captureConsentCopy}>Session estimate: {formatGabrooRecordingDuration(transcriptionDurationMs)} audio · {measureGabrooSpeechText(reviewedTranscript).wordCount} reviewed words · {measureGabrooSpeechText(reviewedTranscript).utf8ByteCount} UTF-8 bytes. Word counts are approximate and are not provider billing units.</Text>
        <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
-       <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
+       <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);transcriptionConsentRef.current=false;setTranscriptionConsent(false);setTranscriptionDurationMs(0);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
       </View>:null}
      </View>:null}
      {voicePermissionStatus==="granted"?<View style={s.captureConsentPanel}>
