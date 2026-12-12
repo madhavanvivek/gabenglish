@@ -1051,3 +1051,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify both exact-head workflows for 0df7dd6e34da441c5e7767a5cb7d99857c072dd8. If green, continue the source-level learner UX review and retain real-device Android playback acceptance as an explicit release gate. Do not merge or deploy.
+
+
+## Automation continuation — 2026-12-12 (guard speed controls during native transitions)
+
+- Reviewed a remaining listening-control race: a learner could change Natural/Slow pace while audio was loading or pausing. During load, the selected speed could change after the native create call had already captured the previous value; during pause, a native rate change could overlap pause.
+- Added the pure policy shouldDisableListeningControls(loading, pausing) and regression tests for loading, pausing and idle states.
+- Both speed controls now use that shared busy-state policy for disabled and accessibility state. Play/Pause continues to use the same loading/pausing gate.
+- Code/test head: 02b39d1526e83abfbd5f9093daddebf34f25c3fb.
+- Exact-head push workflow 48976387807 and PR workflow 48976393571 both completed successfully; API and mobile jobs passed, including mobile typecheck, unit tests and Android bundle export smoke test.
+- Intermediate commits 83cb3d0 and 0d11715 produced mobile typecheck failures because playbackRequestIdRef was referenced before its declaration landed in the branch sequence. Inspected the logs and verified the current code head contains the ref declaration; both exact-head workflows above passed. The earlier failures are not being hidden or counted as green.
+- Current branch head before this handover note: 02b39d1526e83abfbd5f9093daddebf34f25c3fb. PR #215 remains open/draft/unmerged. No deployment.
+- Physical Android acceptance remains outstanding. CI export is not native-device playback or Malayalam-font acceptance.
+- No curriculum, learner data, answer keys, transcript, credentials, provider/voice choice, paid call, migration or production configuration changed.
+
+### Single next step
+- Continue reviewing the lesson's native audio control transitions and exercise UX on this same PR branch; obtain Android device/emulator acceptance for Malayalam rendering, playback, interruption and resume before release. Do not merge or deploy.
