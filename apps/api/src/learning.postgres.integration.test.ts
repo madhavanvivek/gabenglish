@@ -411,9 +411,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(retryRows.rows).toHaveLength(1);
   expect(retryRows.rows[0].original_feedback_id).toBe(originalFeedback.rows[0]!.id);
   expect(retryRows.rows[0].retry_feedback_id).toBeTruthy();
-  const secondConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction"}});
-  expect(secondConversation.statusCode).toBe(201);
-  const secondConversationId=secondConversation.json().conversation.id as string;
+  const crossSessionConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction"}});
+  expect(crossSessionConversation.statusCode).toBe(201);
+  const secondConversationId=crossSessionConversation.json().conversation.id as string;
   const secondFirstTurn=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations/"+secondConversationId+"/messages",headers,
    payload:{message:"I read a book with my brother.",request_id:randomUUID()}
