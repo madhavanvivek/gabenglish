@@ -29,7 +29,7 @@ export type GabrooCurriculumCandidate={
 };
 
 /** Select a tiny, deterministic role-play focus from approved learner-facing examples and vocabulary. */
-export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>):string[]{
+export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>,learningDirection:GabrooLearningDirection):string[]{
  const candidates:string[]=[];
  for(const block of content.blocks){
   if(block.type==="examples")candidates.push(...block.items.map(item=>item.target));
@@ -41,6 +41,12 @@ export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<ty
  const focus:string[]=[];
  for(const candidate of candidates){
   const normalized=candidate.normalize("NFKC").trim().replace(/\s+/gu," ");
+  const hasLatin=/\p{Script=Latin}/u.test(normalized);
+  const hasMalayalam=/\p{Script=Malayalam}/u.test(normalized);
+  // Focus anchors must be written in the learner's target script. Mixed-script
+  // and support-language entries remain useful lesson content, but are not
+  // safe target-language prompts for this role-play direction.
+  if(learningDirection==="ml_to_en"?!hasLatin||hasMalayalam:!hasMalayalam||hasLatin)continue;
   // Limit Unicode code points, not UTF-16 code units, so emoji and other
   // supplementary characters are never cut in half at the provider boundary.
   const phrase=Array.from(normalized).slice(0,240).join("");
@@ -86,7 +92,7 @@ export function buildGabrooCurriculumContext(
    learningDirection,
    content,
    roleplayFocusLanguage:learningDirection==="ml_to_en"?"en":"ml",
-   roleplayFocus:buildGabrooLessonRoleplayFocus(content)
+   roleplayFocus:buildGabrooLessonRoleplayFocus(content,learningDirection)
   });
   seen.add(row.lesson_id);
   if(selected.length>=limit)break;
