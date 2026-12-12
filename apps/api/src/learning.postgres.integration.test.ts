@@ -292,6 +292,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    payload:{message:"Can we practise?",request_id:randomUUID()}
   });
   expect(sent.statusCode).toBe(200);
+  const savedMessages=sent.json().messages as Array<{id:string;role:"user"|"assistant"}>;
+  const savedLearnerMessage=savedMessages.find(message=>message.role==="user")!;
+  const savedAssistantMessage=savedMessages.find(message=>message.role==="assistant")!;
+  await pool.query(
+   "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,'appropriate','needs_work','appropriate','Try the present-tense form.')",
+   [retentionByTerm.get("pustakam"),ids.user,conversationId,savedLearnerMessage.id,savedAssistantMessage.id]
+  );
+  const outcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(outcomes.statusCode).toBe(200);
+  expect(outcomes.json().practice_outcomes).toMatchObject({
+   learner_attempts:1,assistant_responses:1,model_feedback_entries:1,
+   model_feedback_needing_improvement:1,model_feedback_all_appropriate:0,
+   model_feedback_unclear:0,retry_attempts:null,successful_retries:null,
+   lesson_progress_updated:false
+  });
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
   // A lesson-linked conversation receives only its explicitly selected lesson,
