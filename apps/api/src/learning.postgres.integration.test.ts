@@ -267,6 +267,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-revision',$5,false,'Try another example.',now()-interval '2 minutes')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE REVISION ANSWER"]
   );
+  // These attempts differ by 100 microseconds but collapse to the same JS Date millisecond.
+  // The later revision result must win when Gabroo decides whether to offer error-specific coaching.
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,true,'Original checker success',date_trunc('milliseconds',now())-interval '1 second'+interval '0.0004 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE LATEST ORIGINAL SUCCESS"]
+  );
+  await pool.query(
+   "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Revision still needs practice',date_trunc('milliseconds',now())-interval '1 second'+interval '0.0005 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE LATEST REVISION FAILURE"]
+  );
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','stale-grammar',$5,false,'Old published version attempt')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion2,"PRIVATE STALE VERSION ANSWER"]
@@ -291,6 +301,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(context.teachingPolicy.recentExerciseFocus).toEqual([
    {category:"grammar",affectedExercises:2}
   ]);
+  expect(context.teachingPolicy.exerciseFeedbackCategory).toBe("grammar");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("latest focused revision check was incorrect");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).not.toContain("most recent lesson-checker attempt was correct");
   expect(context.teachingPolicy.vocabularyRetentionContext).toMatchObject({
    needsRevisit:1,effortfulRecall:1,recalledAfterInterval:1
   });
