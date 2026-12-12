@@ -811,3 +811,28 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify push and pull-request CI on the final handover-updated branch SHA; inspect and fix any concrete failure. Then resume the learner-to-Gabroo vertical slice with a real non-production Android device/emulator acceptance run when available, rather than duplicating already-covered API behavior.
+
+
+## Automation continuation — 2026-12-12 (cross-stream attempt ordering)
+
+### Fresh repository inspection
+- Repository: `madhavanvivek/gabenglish`; default branch `main` was at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` at inspection. The active Gabroo lesson-focus branch is `feature/gabroo-approved-lesson-focus-data`, head PR #215; PR #215 targets `feature/gabroo-stage1-lesson-focus-default`.
+- Before this iteration the active branch was `157b5ddcc8c7e11fd44d24e6c2390a6ecab776d1`. Its exact-head push run `48930885773` and pull-request run `48930887993` both completed successfully, with API and mobile jobs green. PR #215 was open/draft/mergeable at the initial check and had no submitted reviews.
+- Other inspected open drafts: #216 listening-script review (mergeable=false), #217 voice-usage telemetry (false), #218 playback telemetry (true), #221 ISO timestamp validation (false). These remain separate stacks; no branch retargeting, merging or deployment was performed. Branch search returned 100 names and a continuation cursor, so repository-wide branch enumeration is incomplete.
+
+### Reproducible coaching-order defect and correction
+- Re-inspection of `apps/api/src/gabroo-conversations.ts` and `apps/api/src/gabroo-teaching-policy.ts` found that original lesson attempts and focused revision attempts were compared using JavaScript `Date.parse`. PostgreSQL timestamps can differ at microsecond precision while both values collapse to the same JavaScript millisecond. In that case the original lesson attempt incorrectly won the tie, even if a later revision attempt was the most recent learner action. This could make Gabroo praise an old correct lesson attempt instead of responding to a newer incorrect revision.
+- The conversation route now selects the latest original/revision attempt together in PostgreSQL, ordering by the full `timestamptz` value, with deterministic source priority for exact timestamp ties. The selected source and correctness are passed explicitly into `buildGabrooTeachingPolicy`, so policy guidance and incorrect-feedback category use the same database-ordered result rather than independently re-comparing truncated timestamps.
+- Added a policy unit regression for timestamps `.123400Z` and `.123500Z`, which share a JavaScript millisecond but differ at database precision. It asserts the database-selected revision failure controls the coaching guidance and preserves the relevant feedback category.
+- Extended the isolated PostgreSQL learner-to-Gabroo integration scenario with a correct original attempt and an incorrect revision attempt 100 microseconds later. It asserts Gabroo selects the revision failure, offers revision-specific feedback, and does not claim the lesson-checker attempt was most recent. Learner answer text remains private; the test uses synthetic private marker strings and does not add answer text to provider context.
+- Code/test commits on this existing PR #215 branch: `fa2ad2649e30241537d05fff20269f7348df2057` (database precision selection), `e423ac470847b726361653695f1b76729a4ea8cc` (policy accepts database-ordered result), `29c3e518c5dba057bad758e789c8eaf444a1be9a` (conversation route handoff), `7e0d2d73988235d91b7b571fecdc7ce2ee019ec8` (policy regression), `92278cc1c3fb0de5baace77626bd74a50027abb1` (PostgreSQL integration regression), `0c420338baf485311f56aedd150084285c3f1a8e` and `2e2aa79df7ebb9456806ba0ce6c947929deacf97` (scope/handoff corrections), and `5bb274d9729e32495a1f5a915d27aa330a0eb881` (outer-scope result state).
+
+### Validation status and release blockers
+- Final code/test head at handover preparation: `5bb274d9729e32495a1f5a915d27aa330a0eb881`. Push workflow `48974135190` was queued/in progress when checked; API and mobile jobs had started, but no final result was available. No pull-request-event run had yet appeared for this SHA. Do not claim the new change validated until exact-head API and mobile CI complete. Prior successful CI on `157b5dd` does not validate these new changes.
+- Local test execution is unavailable in this run; GitHub Actions is the validation gate. Inspect failed job logs and fix concrete issues before proceeding.
+- PR #215 remains open/draft; no submitted reviews. GitHub reported mergeable=false while new commits/CI were in flight. Do not merge or deploy without explicit authorization.
+- Stage 1 beginner curriculum remains unpublished pending English educator, fluent Kerala Malayalam editor and learning-design review. Listening scripts require separate editorial sign-offs and audio QA. Android physical-device/emulator acceptance remains outstanding; CI bundle export is not device acceptance.
+- No paid API/service calls, AI provider selection, voice approval, credential generation, R2 activation/bucket creation, curriculum publication, migration, merge or production deployment occurred. The Cloudflare R2 setup reminder has already been delivered; do not repeat it.
+
+### Single next implementation step
+- Verify API and mobile CI against exact code head `5bb274d9729e32495a1f5a915d27aa330a0eb881`; inspect and repair any concrete failure. Once green, resume non-production Android acceptance with the learner-to-Gabroo flow, especially correct/incorrect revision feedback and answer-key secrecy.
