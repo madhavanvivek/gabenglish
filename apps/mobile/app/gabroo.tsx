@@ -13,7 +13,7 @@ import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription
 import {shouldDiscardGabrooTranscriptionCapture} from "../src/gabroo-transcription-guard";
 import {shouldStartGabrooTranscription} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,shouldRecordGabrooPlaybackOutcome,shouldStartGabrooPlayback,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
+import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,shouldContinueGabrooPlayback,shouldRecordGabrooPlaybackOutcome,shouldStartGabrooPlayback,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
@@ -335,12 +335,12 @@ export default function GabrooScreen(){
   const run=++speechRunRef.current;
   try{
    await Speech.stop();
-   if(run!==speechRunRef.current)return;
+   if(!shouldContinueGabrooPlayback(run,speechRunRef.current,playbackConversationId,playbackConversationIdRef.current,screenFocusedRef.current,appIsActiveRef.current))return;
    setSpeakingMessageId(null);setSpeechNotice("");
    const segments=splitGabrooSpeechText(message.content);
    if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
-   if(run!==speechRunRef.current)return;
+   if(!shouldContinueGabrooPlayback(run,speechRunRef.current,playbackConversationId,playbackConversationIdRef.current,screenFocusedRef.current,appIsActiveRef.current))return;
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
@@ -350,6 +350,7 @@ export default function GabrooScreen(){
    setSpeakingMessageId(message.id);
    await playGabrooSpeechSegments(segments,{
     speak:async(segment,rate)=>{
+     if(!shouldContinueGabrooPlayback(run,speechRunRef.current,playbackConversationId,playbackConversationIdRef.current,screenFocusedRef.current,appIsActiveRef.current))return;
      const voice=segment.language==="ml"?malayalamVoice:englishVoice;
      const result=await speakSegment(segment.text,{
       rate,
