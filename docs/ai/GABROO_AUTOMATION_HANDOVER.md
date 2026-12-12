@@ -1176,3 +1176,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head push and PR CI for `a969fd5875be730e32f5052fbf81401654003aeb`, fix any failures, then continue the learner-to-Gabroo vertical slice with the real-device interruption/resume acceptance checklist. Keep educator review, merge and production deployment as explicit gates.
+
+
+### CI status refresh — 2026-12-12
+
+- Exact code-head workflows are now visible: push `48991950384` and pull-request `48991954633` for `a969fd5875be730e32f5052fbf81401654003aeb`.
+- At the latest poll, API and mobile jobs were still in progress in both workflows. No pass/fail result is claimed yet.
+- PR #215 remains open and draft, unmerged. Latest PR head observed: `a969fd5875be730e32f5052fbf81401654003aeb`.
