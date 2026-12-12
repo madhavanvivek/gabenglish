@@ -48,6 +48,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     if(mountedRef.current&&soundRef.current===sound)setPlaying(false);
    }).catch(()=>{
     if(mountedRef.current&&soundRef.current===sound){
+     playbackRequestIdRef.current+=1;
      soundRef.current=null;
      void sound.unloadAsync().catch(()=>undefined);
      setPlaying(false);
