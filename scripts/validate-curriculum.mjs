@@ -308,6 +308,7 @@ for (const id of byId.keys()) visit(id);
 // Validate every authoring-only enrichment batch without importing it into learner content.
 const enrichmentDirectory = join(root, "content", "editorial");
 const enrichedLessonIds = new Set();
+const enrichmentFingerprintsByLessonId = new Map();
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -340,6 +341,17 @@ for (const enrichmentFile of enrichmentFiles) {
       if (typeof item.lesson_id !== "string" || !byId.has(item.lesson_id)) {
         errors.push(label + ": lesson_id must reference a lesson in the validated seed");
       } else {
+        // Multiple batches may intentionally refine the same lesson. Reject only
+        // byte-for-byte equivalent structured entries, not distinct supplements.
+        const fingerprint = JSON.stringify(item);
+        const fingerprints = enrichmentFingerprintsByLessonId.get(item.lesson_id) ?? new Map();
+        const previousSource = fingerprints.get(fingerprint);
+        if (previousSource) {
+          errors.push(label + ": identical duplicate enrichment for " + item.lesson_id + " also appears in " + previousSource);
+        } else {
+          fingerprints.set(fingerprint, enrichmentFile);
+          enrichmentFingerprintsByLessonId.set(item.lesson_id, fingerprints);
+        }
         enrichedLessonIds.add(item.lesson_id);
       }
       if (typeof item.lesson_id === "string" && byId.has(item.lesson_id) && enrichmentIds.has(item.lesson_id)) {
