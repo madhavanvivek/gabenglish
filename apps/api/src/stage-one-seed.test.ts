@@ -141,7 +141,7 @@ describe("Stage 1 seed import mapping",()=>{
   nonEnglishExplanation.items[0].body.explanation_en="സ്വദേശം പറയാൻ from ഉപയോഗിക്കാം.";
   expect(stageOneSeedSchema.safeParse(nonEnglishExplanation).success).toBe(false);
   const nonMalayalamSpeakingPrompt=structuredClone(raw);
-  nonMalayalamSpeakingPrompt.items[0].body.speaking_prompt="Tell Gabroo your name.";
+  nonMalayalamSpeakingPrompt.items[0].body.speaking_prompt="123 !!!";
   expect(stageOneSeedSchema.safeParse(nonMalayalamSpeakingPrompt).success).toBe(false);
   const nonEnglishSpeakingFrame=structuredClone(raw);
   nonEnglishSpeakingFrame.items[0].body.speaking_sentence_frame="നിങ്ങളുടെ പേര് പറയൂ.";
