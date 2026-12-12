@@ -964,3 +964,24 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify both exact-head workflows `48975142441` and `48975146996`. Fix any concrete CI failure before continuing. If both pass, proceed to Android device/emulator acceptance; do not claim packaging CI as device acceptance.
+
+
+## Automation continuation — 2026-12-12 (serialize lifecycle pause requests)
+
+### CI verification of previous fix
+- Both exact-head workflows for code/test SHA `d9b4bf51fb16b9b78bf570a8f601e8a3e17cbd04` completed successfully: push `48975142441` and pull request `48975146996`.
+- API and mobile jobs passed, including Android bundle export. This is packaging validation, not physical device acceptance.
+
+### Additional lifecycle edge case
+- Reviewed iOS lifecycle transitions: the app can emit `inactive` followed by `background` while the first native pause request is still pending. The previous handler could issue overlapping `pauseAsync()` calls.
+- Added `shouldBeginListeningPause(appState, pauseInFlight)` and made the AppState handler preserve the interruption flag while declining duplicate pause requests. Added regression tests for inactive/background, already-in-flight, and active cases.
+- Commits: `1436424c03499d117672c850a5ce3b40ca75524b` (policy), `413cf5fe21c86443f66da75d45f1da9ee60c7af3` (tests), and code/test head `241d1ab3e40a0de8807f722131cb90df13f13df3` (player integration).
+
+### Validation and release status
+- Push workflow `48975323401` has been queued for exact code/test head `241d1ab3e40a0de8807f722131cb90df13f13df3`; its result is pending. No green status is claimed for this new head yet.
+- PR #215 remains open and draft. No merge or deployment.
+- Real Android device/emulator acceptance remains outstanding; CI cannot validate native pause timing or Malayalam rendering on a physical display.
+- No lesson content, learner records, answer keys, transcript, provider selection, credentials, paid calls, migration or production configuration was changed.
+
+### Single next step
+- Check exact-head push and PR workflows for `241d1ab3e40a0de8807f722131cb90df13f13df3`; address any CI failure. Then resume Android acceptance when a device/emulator session is available.
