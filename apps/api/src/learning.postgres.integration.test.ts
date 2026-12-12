@@ -321,13 +321,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   // Reverse the microsecond ordering: the original lesson checker is now newer
   // than the revision checker, although both timestamps still share one JS millisecond.
+  const orderingBase=await pool.query<{attempted_at:string}>(
+   "SELECT to_char(date_trunc('milliseconds',clock_timestamp())-interval '0.5 seconds','YYYY-MM-DD\\"T\\"HH24:MI:SS.USOF') AS attempted_at"
+  );
+  const sharedAttemptTimestamp=orderingBase.rows[0]!.attempted_at;
   await pool.query(
-   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,true,'Latest lesson checker success',date_trunc('milliseconds',now())-interval '0.5 seconds'+interval '0.0005 seconds')",
-   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE NEWEST ORIGINAL SUCCESS"]
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,true,'Latest lesson checker success',$7::timestamptz+interval '0.0005 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE NEWEST ORIGINAL SUCCESS",null,sharedAttemptTimestamp]
   );
   await pool.query(
-   "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Older revision failure',date_trunc('milliseconds',now())-interval '0.5 seconds'+interval '0.0004 seconds')",
-   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE OLDER REVISION FAILURE"]
+   "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Older revision failure',$7::timestamptz+interval '0.0004 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE OLDER REVISION FAILURE",null,sharedAttemptTimestamp]
   );
   const secondConversation=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations",headers,
