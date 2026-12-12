@@ -1122,3 +1122,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head push and PR CI for 93501b3827d4a927a5a175d629f056999ad645c0; then continue lesson learner-flow review. Keep educator review, Android device acceptance, merge and deployment as explicit gates.
+
+
+## Automation continuation — 2026-12-12 (lesson speech cleanup verification)
+
+- Verified exact-head CI for the lesson-navigation speech cleanup commit `b5c6d21ef63b27b54c31fba40ed90484dcd86a3e`: push workflow `48977495643` and PR workflow `48977500546` both completed successfully. Both API and mobile jobs passed.
+- The cleanup effect now depends on the lesson ID, so leaving or switching a lesson invokes speech cancellation. The existing lesson-speech tests cover cancellation of a pending phrase when the lesson screen exits.
+- Rechecked Gabroo message recovery: the client persists a pending message and stable request ID before sending; after an interrupted screen lifecycle it preserves the pending item for safe retry. No issue requiring a code change was identified in this review.
+- PR #215 remains open, draft, unmerged and not deployed. Latest observed PR head at this check is `b5c6d21ef63b27b54c31fba40ed90484dcd86a3e`.
+- Physical Android device/emulator acceptance remains outstanding. CI Android bundle export is packaging validation only, not device playback or Malayalam glyph acceptance.
+- No curriculum, learner data, answer keys, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Continue source-level review of Gabroo voice-session interruption and recording cleanup, then verify exact-head CI for any resulting fix. Retain educator review, physical Android acceptance, merge and deployment as explicit release gates.
