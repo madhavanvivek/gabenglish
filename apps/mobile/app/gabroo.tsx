@@ -573,7 +573,7 @@ export default function GabrooScreen(){
    if(recording){
     try{await recording.stopAndUnloadAsync();const uri=recording.getURI();if(uri)await FileSystem.deleteAsync(uri,{idempotent:true});}catch{}
    }
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+   if(consentGeneration===voiceCaptureConsentGenerationRef.current&&voiceCaptureConsent&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not start the microphone test.");
    }
