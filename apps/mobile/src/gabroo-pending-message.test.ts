@@ -35,6 +35,11 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
+ it("persists the selected coaching note through pending-message recovery",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"I feel happiness when I help my family.",requestId,retryOfFeedbackId:"323e4567-e89b-42d3-a456-426614174000"};
+  await savePendingGabrooMessage(key,message);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
  it("keeps multi-byte emoji and Malayalam chunks within the UTF-8 byte budget",async()=>{
   const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"😀മലയാളം".repeat(900),requestId};
   await savePendingGabrooMessage(key,message);
