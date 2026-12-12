@@ -19,6 +19,6 @@ export function isCurrentListeningPlayback(requestId:number,currentRequestId:num
 }
 
 /** Prevent native controls from overlapping audio load or pause operations. */
-export function shouldDisableListeningControls(loading:boolean,pausing:boolean):boolean{
- return loading||pausing;
+export function shouldDisableListeningControls(loading:boolean,pausing:boolean,changingSpeed:boolean=false):boolean{
+ return loading||pausing||changingSpeed;
 }
