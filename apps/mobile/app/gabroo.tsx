@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
-import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionRequestAudio} from "../src/gabroo-transcription-guard";
+import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionRequestAudio,shouldDiscardGabrooTranscriptionUploadAudio} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
@@ -512,12 +512,20 @@ export default function GabrooScreen(){
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current||!transcriptionConsentRef.current){
+    if(shouldDiscardGabrooTranscriptionUploadAudio(
+     requestId,
+     transcriptionRequestId.current,
+     captureConversationId,
+     transcriptionConversationIdRef.current,
+     screenFocusedRef.current,
+     appIsActiveRef.current,
+     transcriptionConsentRef.current
+    )){
      setTranscript(null);
      setReviewedTranscript("");
      setVoiceReceiptId(null);
-     // Only the request that still owns this conversation may delete its audio.
-     if(ownsGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current))await discardTranscriptionAudio();
+     // The upload has settled; discard only now, after its file read has stopped.
+     await discardTranscriptionAudio();
     }
     if(screenFocusedRef.current)setTranscriptionBusy(false);
    }
