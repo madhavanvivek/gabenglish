@@ -1003,3 +1003,24 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify the exact-head workflows `48975481378` and `48975488669`, and inspect any failures. Then resume non-production Android device/emulator acceptance of start, background interruption, foreground return and manual resume. Keep merge/deploy and editorial release gates unchanged.
+
+
+## Automation continuation — 2026-12-12 (serialize manual pause with app interruption)
+
+### CI verification
+- Both exact-head workflows for `f226f58ba04178807b56de780e8e1779dd162f4f` completed successfully: push `48975442822` and PR `48975447511`.
+- Both exact-head workflows for `a7da6ffb6ebeb1e87fa0d71cea718f7d486b311c` completed successfully: push `48975481378` and PR `48975488669`. API and mobile jobs passed.
+
+### Additional pause serialization fix
+- Re-reviewed the learner's manual Pause action alongside iOS AppState events. A manual `pauseAsync()` was not marked in-flight, so a background transition arriving during that request could still trigger a second native pause.
+- Manual pause now shares the existing in-flight flag and promise with lifecycle pause handling. This serializes user-requested and automatic pauses, and ensures an interruption observed during manual pause remains recorded so foreground return does not auto-resume.
+- Code/test head: `273babb0638cf08ce978353234742e396b55e491`.
+- Exact-head push workflow `48975754028` is queued; no result yet. Check PR workflow and both exact-head results before treating this change as validated.
+
+### Release status
+- PR #215 remains open and draft; no merge or deployment.
+- Real Android device/emulator acceptance remains outstanding, including manual pause racing with app backgrounding. CI Android export is packaging validation only.
+- No curriculum, learner records, answer keys, transcript, provider credentials, paid calls, voice/provider selection, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head CI for `273babb0638cf08ce978353234742e396b55e491`. Then resume the non-production Android acceptance checklist; do not merge, deploy or publish curriculum without explicit approval and educator review.
