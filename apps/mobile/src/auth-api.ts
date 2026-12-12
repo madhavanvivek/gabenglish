@@ -139,10 +139,10 @@ export type GabrooPracticeOutcomes={
  practice_outcomes:{
   learner_attempts:number;assistant_responses:number;model_feedback_entries:number;
   model_feedback_needing_improvement:number;model_feedback_all_appropriate:number;model_feedback_unclear:number;
-  retry_attempts:null;successful_retries:null;evidence_basis:string;lesson_progress_updated:false;
+  retry_attempts:number;successful_retries:number;evidence_basis:string;lesson_progress_updated:false;
  };
  coaching_feedback:Array<{
-  vocabulary_item_id:string;learner_message_sequence:number;assistant_message_sequence:number;
+  feedback_id:string;vocabulary_item_id:string;learner_message_sequence:number;assistant_message_sequence:number;
   meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";
   context_naturalness:"appropriate"|"needs_work"|"unclear";feedback:string;
  }>;
@@ -443,8 +443,8 @@ export async function getGabrooPracticeOutcomes(id:string){
 export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string;current_lesson_id?:string;current_exercise_id?:string}={}){
  return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
 }
-export async function sendGabrooMessage(id:string,message:string,requestId:string,voiceReceiptId?:string){
- return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId,...(voiceReceiptId?{voice_receipt_id:voiceReceiptId}:{})},20_000) as {messages:GabrooConversationMessage[]};
+export async function sendGabrooMessage(id:string,message:string,requestId:string,voiceReceiptId?:string,retryOfFeedbackId?:string){
+ return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+"/messages","POST",{message,request_id:requestId,...(voiceReceiptId?{voice_receipt_id:voiceReceiptId}:{}),...(retryOfFeedbackId?{retry_of_feedback_id:retryOfFeedbackId}:{})},20_000) as {messages:GabrooConversationMessage[]};
 }
 export async function deleteGabrooConversation(id:string){
  await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id),"DELETE");
