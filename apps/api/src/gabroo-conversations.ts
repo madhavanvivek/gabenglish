@@ -119,6 +119,24 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    [parsed.data,learner.id]
   );
   const row=counts.rows[0]!;
+  const crossSessionRetryHistory=await pool.query<{
+   vocabulary_item_id:string;target_term:string;retry_attempts:number;successful_retries:number;
+   conversation_count:number;last_retry_at:string;
+  }>(
+   `SELECT item.id AS vocabulary_item_id,item.target_term,
+      COUNT(r.id)::int AS retry_attempts,
+      COUNT(r.id) FILTER(WHERE retry.meaning_fit='appropriate' AND retry.grammar='appropriate' AND retry.context_naturalness='appropriate')::int AS successful_retries,
+      COUNT(DISTINCT r.conversation_id)::int AS conversation_count,
+      MAX(r.created_at) AS last_retry_at
+    FROM learner_vocabulary_retry_links r
+    JOIN learner_vocabulary_items item ON item.id=r.vocabulary_item_id AND item.user_id=r.user_id
+    LEFT JOIN learner_vocabulary_feedback retry ON retry.id=r.retry_feedback_id AND retry.vocabulary_item_id=r.vocabulary_item_id
+    WHERE r.user_id=$1
+    GROUP BY item.id,item.target_term
+    ORDER BY MAX(r.created_at) DESC,item.target_term
+    LIMIT 20`,
+   [learner.id]
+  );
   const coaching=await pool.query<{
    feedback_id:string;vocabulary_item_id:string;target_term:string;learner_message_sequence:number;assistant_message_sequence:number;
    meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";
@@ -148,7 +166,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     modelFeedbackUnclear:row.model_feedback_unclear,
     retryAttempts:row.retry_attempts,successfulRetries:row.successful_retries
    }),
-   coaching_feedback:coaching.rows
+   coaching_feedback:coaching.rows,
+   cross_session_retry_history:crossSessionRetryHistory.rows
   };
  });
  app.patch("/api/v1/gabroo/conversations/:id",async(request,reply)=>{
