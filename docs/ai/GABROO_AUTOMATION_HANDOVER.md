@@ -985,3 +985,21 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Check exact-head push and PR workflows for `241d1ab3e40a0de8807f722131cb90df13f13df3`; address any CI failure. Then resume Android acceptance when a device/emulator session is available.
+
+
+## Automation continuation — 2026-12-12 (reconcile interruption during playback start and resume)
+
+### CI verification and concurrent branch update
+- Rechecked exact code/test head `241d1ab3e40a0de8807f722131cb90df13f13df3`: push `48975323401` and PR `48975328021` both completed successfully; API and mobile jobs passed.
+- A follow-on commit `f226f58ba04178807b56de780e8e1779dd162f4f` added a pause-promise reference and a post-start lifecycle check to close the race where the app backgrounds while native `playAsync()` is still settling. This commit's push `48975442822` and PR `48975447511` were still running during this handover update.
+- Reviewed that follow-on implementation and found the same race could also occur when resuming an already-loaded sound after a manual pause. Added the matching post-resume lifecycle reconciliation: wait for an in-flight interruption pause, pause again if the app is no longer active or the interruption flag was set, and leave playback stopped.
+- Latest code/test commit: `a7da6ffb6ebeb1e87fa0d71cea718f7d486b311c`.
+- Latest exact-head validation started: push `48975481378` and PR `48975488669`; both were still running/queued at handover time. Do not claim the latest head is green until these exact-head runs complete.
+
+### Scope and release gates
+- All changes are confined to listening audio lifecycle handling in the mobile lesson screen and the existing lifecycle policy/tests. No lesson curriculum, learner data, answer keys, transcript, credentials, provider choice, paid service, migration or production configuration was changed.
+- PR #215 remains open and draft. No merge or deployment.
+- Physical Android acceptance remains outstanding; CI bundle export is not device acceptance.
+
+### Single next step
+- Verify the exact-head workflows `48975481378` and `48975488669`, and inspect any failures. Then resume non-production Android device/emulator acceptance of start, background interruption, foreground return and manual resume. Keep merge/deploy and editorial release gates unchanged.
