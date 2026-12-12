@@ -304,11 +304,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(outcomes.json().practice_outcomes).toMatchObject({
    learner_attempts:1,assistant_responses:1,model_feedback_entries:1,
    model_feedback_needing_improvement:1,model_feedback_all_appropriate:0,
-   model_feedback_unclear:0,retry_attempts:null,successful_retries:null,
+   model_feedback_unclear:0,retry_attempts:0,successful_retries:0,
    lesson_progress_updated:false
   });
   expect(outcomes.json().coaching_feedback).toEqual([{
-   vocabulary_item_id:retentionByTerm.get("pustakam"),
+   feedback_id:expect.any(String),vocabulary_item_id:retentionByTerm.get("pustakam"),
    learner_message_sequence:expect.any(Number),
    assistant_message_sequence:expect.any(Number),
    meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
