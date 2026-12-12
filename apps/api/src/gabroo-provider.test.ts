@@ -84,7 +84,7 @@ describe("Gabroo chat-completions provider",()=>{
    body=JSON.parse(String(init?.body));
    return new Response(JSON.stringify({choices:[{message:{content:"നമുക്ക് പരിശീലിക്കാം."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready.","I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."},{target:"I am happy."}]}]}};
+  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready.","I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."},{target:"എനിക്ക് വെള്ളം വേണം."},{target:"Hello നമസ്കാരം"},{target:"I am happy."}]}]}};
   await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Let's practise."}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
   expect(system).toContain("quietly choose at most one target-language phrase");
@@ -102,7 +102,7 @@ describe("Gabroo chat-completions provider",()=>{
    prompts.push(body.messages[0].content as string);
    return new Response(JSON.stringify({choices:[{message:{content:"Let us practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const malayalamLesson={lessonId:"lesson-ml",slug:"greetings",title:"Greetings",version:1,stage:1 as const,learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:["എനിക്ക് സുഖമാണ്."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"എനിക്ക് സുഖമാണ്."}]}]}};
+  const malayalamLesson={lessonId:"lesson-ml",slug:"greetings",title:"Greetings",version:1,stage:1 as const,learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:["എനിക്ക് സുഖമാണ്."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"എനിക്ക് സുഖമാണ്."},{target:"I am happy."},{target:"നമസ്കാരം hello"}]}]}};
   const common={supportLanguage:"en" as const,learningDirection:"en_to_ml" as const,targetLanguage:"ml" as const,history:[{role:"user" as const,content:"Hello"}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[malayalamLesson]};
   await provider.reply({...common,mode:"role_play"});
   await provider.reply({...common,mode:"gentle_correction"});
