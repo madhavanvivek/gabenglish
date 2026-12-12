@@ -505,7 +505,7 @@ export default function GabrooScreen(){
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    // A superseded request must never discard audio owned by a newer conversation.
-   if(requestId===transcriptionRequestId.current&&transcriptionConversationIdRef.current===captureConversationId){
+   if(requestId===transcriptionRequestId.current&&ownsGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)){
     await discardTranscriptionAudio();
     setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
    }
@@ -517,7 +517,7 @@ export default function GabrooScreen(){
      setReviewedTranscript("");
      setVoiceReceiptId(null);
      // Only the request that still owns this conversation may delete its audio.
-     if(transcriptionConversationIdRef.current===captureConversationId)await discardTranscriptionAudio();
+     if(ownsGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current))await discardTranscriptionAudio();
     }
     if(screenFocusedRef.current)setTranscriptionBusy(false);
    }
