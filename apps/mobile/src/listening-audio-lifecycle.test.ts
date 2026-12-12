@@ -60,7 +60,10 @@ describe("listening control busy state",()=>{
  it("disables controls while the native player changes speed",()=>{
   expect(shouldDisableListeningControls(false,false,true)).toBe(true);
  });
+ it("disables controls while playback is starting or resuming",()=>{
+  expect(shouldDisableListeningControls(false,false,false,true)).toBe(true);
+ });
  it("keeps controls available when no native operation is pending",()=>{
-  expect(shouldDisableListeningControls(false,false,false)).toBe(false);
+  expect(shouldDisableListeningControls(false,false,false,false)).toBe(false);
  });
 });
