@@ -321,7 +321,7 @@ export default function LessonScreen(){
  const exerciseSubmissionInFlight=useRef<string|null>(null);
  const currentLessonId=useRef(id);
  currentLessonId.current=id;
- useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[]);
+ useEffect(()=>()=>{void cancelLessonSpeech(Speech);},[id]);
  const [busyExercise,setBusyExercise]=useState<string|null>(null);
  const [reviewingExerciseId,setReviewingExerciseId]=useState<string|null>(null);
  const [savedVocabulary,setSavedVocabulary]=useState<Record<string,boolean>>({});
