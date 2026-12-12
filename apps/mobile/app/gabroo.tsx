@@ -459,6 +459,9 @@ export default function GabrooScreen(){
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
+   // Consent may be withdrawn while local file deletion is pending. Do not let
+   // this stale completion replace the withdrawal notice or revive stale UI.
+   if(requestId!==transcriptionRequestId.current||!transcriptionConsent)return;
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    await discardTranscriptionAudio();
