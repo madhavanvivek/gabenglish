@@ -294,10 +294,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(sent.statusCode).toBe(200);
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
-  // The learner's explicitly selected current lesson must stay first even when
-  // another approved lesson also matches the message or course ordering.
-  expect(context.curriculumContext[0]?.lessonId).toBe(ids.focusLesson);
-  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(true);
+  // A lesson-linked conversation receives only its explicitly selected lesson,
+  // even when another approved lesson also matches the message or course ordering.
+  expect(context.curriculumContext.map(item=>item.lessonId)).toEqual([ids.focusLesson]);
+  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(false);
   expect(context.teachingPolicy.recentExerciseFocus).toEqual([
    {category:"grammar",affectedExercises:2}
   ]);
