@@ -388,6 +388,9 @@ export default function GabrooScreen(){
    await recording.stopAndUnloadAsync().catch(()=>undefined);
   }
   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+  // Discard may be triggered by consent reset or app backgrounding outside
+  // the normal stop path. Always restore playback mode after native teardown.
+  await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
@@ -413,6 +416,7 @@ export default function GabrooScreen(){
     await created.recording.stopAndUnloadAsync().catch(()=>undefined);
     const abandonedUri=created.recording.getURI();
     if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
    created.recording.setProgressUpdateInterval(250);
