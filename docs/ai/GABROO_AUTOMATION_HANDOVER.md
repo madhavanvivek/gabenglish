@@ -865,3 +865,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 - Inspect push run `48974207384` and PR run `48974212444` against exact head `c2bb3a5662761d9958c4c82624da1a5dac57b4e0`; repair any concrete API integration/typecheck failure and record the final results. If both pass, proceed to non-production Android acceptance of the learner-to-Gabroo flow when a real device/emulator is available.
 
+## Automation continuation — 2026-12-12 (shared timestamp fixture correction)
+
+- The reverse-order regression initially failed because its two SQL inserts independently evaluated `clock_timestamp()`; the second statement's wall-clock delay made the intended 100-microsecond comparison unreliable. The failed assertion stopped test cleanup, causing three later PostgreSQL tests in that same integration file to cascade-fail on leftover fixture state. This was a test-fixture defect, not evidence of a production timestamp-ordering regression.
+- Corrected the fixture to capture one PostgreSQL timestamp as a microsecond-preserving formatted text value, then derive both attempt timestamps from that exact shared base (+500 microseconds for the original lesson checker, +400 microseconds for the revision attempt). This guarantees the original attempt is newer while both remain in the same JavaScript millisecond. Both synthetic answer strings remain excluded from provider context.
+- Correction commit: `d22b4d2786b234d457eea4d183dbe6e17e5f9a70` (`test(gabroo): use shared precise timestamp parameter`).
+- Exact-head push run `48974359579` and pull-request run `48974362840` were queued/in progress at this update. The earlier `c2bb3a5662761d9958c4c82624da1a5dac57b4e0` workflows failed the integration test due to the independent timestamp bases; its mobile jobs passed. Do not claim the corrected regression passes until both new exact-head runs complete successfully.
+- Current branch remains `feature/gabroo-approved-lesson-focus-data`, PR #215 remains open/draft/unmerged, and no review submissions were present. The handover remains on this active PR branch, not `main`.
+- No provider, voice, paid service/API usage, curriculum publication, merge or production deployment was authorized or performed.
+
+### Single next implementation step
+- Verify API and mobile jobs in push run `48974359579` and pull-request run `48974362840` against exact test head `d22b4d2786b234d457eea4d183dbe6e17e5f9a70`. Fix any concrete remaining failure; if both pass, continue with non-production Android acceptance when a real device/emulator is available.
+
