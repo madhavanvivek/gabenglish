@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionCapture,shouldStartGabrooTranscription} from "./gabroo-transcription-guard.js";
+import {shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionCapture,type GabrooTranscriptionStartConditions,shouldStartGabrooTranscription} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
@@ -35,8 +35,6 @@ describe("Gabroo transcription cleanup ownership",()=>{
   expect(shouldDiscardGabrooTranscriptionCapture("conversation-a",null)).toBe(false);
  });
 });
-
-import {shouldStartGabrooTranscription,type GabrooTranscriptionStartConditions} from "./gabroo-transcription-guard.js";
 
 const transcriptionReady:GabrooTranscriptionStartConditions={
  conversationSelected:true,
