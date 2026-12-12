@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
+import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionRequestAudio} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
@@ -54,5 +54,18 @@ describe("Gabroo transcription capture ownership",()=>{
   expect(ownsGabrooTranscriptionCapture("conversation-a","conversation-b")).toBe(false);
   expect(ownsGabrooTranscriptionCapture("conversation-a",null)).toBe(false);
   expect(ownsGabrooTranscriptionCapture("","")).toBe(false);
+ });
+});
+
+describe("Gabroo failed-request audio cleanup",()=>{
+ it("allows the current failed request to discard its own capture",()=>{
+  expect(shouldDiscardGabrooTranscriptionRequestAudio(8,8,"conversation-a","conversation-a")).toBe(true);
+ });
+ it("does not let a superseded request discard audio in the same conversation",()=>{
+  expect(shouldDiscardGabrooTranscriptionRequestAudio(7,8,"conversation-a","conversation-a")).toBe(false);
+ });
+ it("does not let a current request discard audio after a conversation switch",()=>{
+  expect(shouldDiscardGabrooTranscriptionRequestAudio(8,8,"conversation-a","conversation-b")).toBe(false);
+  expect(shouldDiscardGabrooTranscriptionRequestAudio(8,8,"conversation-a",null)).toBe(false);
  });
 });
