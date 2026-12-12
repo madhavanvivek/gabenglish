@@ -9,6 +9,9 @@ export function isIsoTimestamp(value){
  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
  if(month<1||month>12||day<1||day>days[month-1])return false;
  if(hour>23||minute>59||second>59)return false;
- if(match[8]!=="Z"&&(Number(match[10])>23||Number(match[11])>59))return false;
+ if(match[8]!=="Z"){
+  const offsetHour=Number(match[10]),offsetMinute=Number(match[11]);
+  if(offsetHour>14||offsetMinute>59||(offsetHour===14&&offsetMinute!==0))return false;
+ }
  return Number.isFinite(Date.parse(value));
 }
