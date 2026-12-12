@@ -1037,3 +1037,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Obtain a non-production Android device/emulator session and execute the documented lesson acceptance checklist: Malayalam rendering; listening start, manual pause, app inactive/background, foreground return and manual resume; completion callback; incorrect exercise and Gabroo coaching; answer-key secrecy; exercise-history retry and sequential progression. Keep educator review, merge and deployment as explicit release gates.
+
+
+## Automation continuation — 2026-12-12 (listening pause pending-state feedback)
+
+- Reviewed the listening player's manual and AppState-triggered pause paths. The Play/Pause control previously looked enabled while pauseAsync() was still pending, although the handler correctly ignored additional taps. This gave learners no visible indication that the pause was being processed.
+- Added a pausing UI state in apps/mobile/app/lesson/[id].tsx. Both manual and lifecycle pauses set it; their shared completion path clears it only while the component remains mounted.
+- The playback control now exposes an accessible “Pausing listening audio” label, displays “Pausing audio…”, and is disabled during the pause operation. The existing in-flight ref/promise continues to serialize native pause requests.
+- Code commit: 0df7dd6e34da441c5e7767a5cb7d99857c072dd8.
+- Exact-head push workflow 48975991117 and PR workflow 48975996600 were still running at handover time. Mobile typecheck and unit tests had progressed without reported failures; Android bundle export and API checks were still running. Do not claim this commit green until both workflows complete.
+- PR #215 remains open and draft; no merge or deployment. Physical Android acceptance remains outstanding.
+- No curriculum, learner records, answer keys, transcript, provider credentials, paid service, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify both exact-head workflows for 0df7dd6e34da441c5e7767a5cb7d99857c072dd8. If green, continue the source-level learner UX review and retain real-device Android playback acceptance as an explicit release gate. Do not merge or deploy.
