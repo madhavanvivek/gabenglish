@@ -183,14 +183,14 @@ export default function GabrooScreen(){
    const transcriptionRecording=transcriptionRecordingRef.current;
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive)transcriptionUriRef.current=null;
-   if(transcriptionRecording&&!transcriptionOperationRef.current){
-    transcriptionRecording.setOnRecordingStatusUpdate(null);
-    const uri=transcriptionRecording.getURI()??transcriptionUri;
-    void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
-     if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
-   }else if(transcriptionUri&&!transcriptionOperationRef.current){
-    void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
+   if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecording||transcriptionUri)){
+    // Keep the transcription recorder lock until native unload, file deletion and audio reset finish.
+    // Returning to Gabroo during this cleanup must not start another native recorder.
+    transcriptionOperationRef.current=true;
+    void discardTranscriptionAudio().finally(async()=>{
+     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+     transcriptionOperationRef.current=false;
+    });
    }
    const recording=recordingRef.current;
    if(recording&&!recordingOperationRef.current){
@@ -684,10 +684,13 @@ export default function GabrooScreen(){
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
-     const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
-     void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current)){
+     // Background cleanup owns the recorder until the native resource and audio mode are released.
+     transcriptionOperationRef.current=true;
+     void discardTranscriptionAudio().finally(async()=>{
+      await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+      transcriptionOperationRef.current=false;
+     });
      setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
     }
    }
