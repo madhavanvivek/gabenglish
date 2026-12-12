@@ -299,9 +299,9 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       LIMIT 1`,
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
-    const latestPracticeAttemptSource=latestPracticeAttempt.rows[0]
-     ?(latestPracticeAttempt.rows[0].source_priority===1?"revision" as const:"lesson" as const):undefined;
-    const latestPracticeAttemptCorrect=latestPracticeAttempt.rows[0]?.is_correct
+    latestPracticeAttemptSource=latestPracticeAttempt.rows[0]
+     ?(latestPracticeAttempt.rows[0].source_priority===1?"revision":"lesson"):undefined;
+    latestPracticeAttemptCorrect=latestPracticeAttempt.rows[0]?.is_correct
      ??(revisionAttemptContext.attemptCount>0?revisionAttemptContext.lastAttemptCorrect:exerciseAttemptContext.lastAttemptCorrect);
     if(latestPracticeAttemptCorrect===false){
      const authoredFocus=await client.query<{feedback_category:string|null}>(
