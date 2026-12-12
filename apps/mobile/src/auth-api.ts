@@ -142,7 +142,7 @@ export type GabrooPracticeOutcomes={
   retry_attempts:number;successful_retries:number;evidence_basis:string;lesson_progress_updated:false;
  };
  coaching_feedback:Array<{
-  feedback_id:string;vocabulary_item_id:string;learner_message_sequence:number;assistant_message_sequence:number;
+  feedback_id:string;vocabulary_item_id:string;target_term:string;learner_message_sequence:number;assistant_message_sequence:number;
   meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";
   context_naturalness:"appropriate"|"needs_work"|"unclear";feedback:string;
  }>;
