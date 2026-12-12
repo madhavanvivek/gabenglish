@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
+import {shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionCapture,shouldStartGabrooTranscription,type GabrooTranscriptionStartConditions} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
