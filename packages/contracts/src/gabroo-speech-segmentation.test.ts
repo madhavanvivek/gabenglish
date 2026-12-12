@@ -41,3 +41,17 @@ describe("Gabroo extended Latin speech segmentation",()=>{
   ]);
  });
 });
+
+ it("preserves emoji, dashes and whitespace across mixed-language speech",()=>{
+  expect(splitGabrooSpeechText("കഫേ — Łódź 😊 is ready!")).toEqual([
+   {text:"കഫേ — ",language:"ml"},
+   {text:"Łódź 😊 is ready!",language:"en"}
+  ]);
+ });
+ it("keeps a numeric room reference with the English run after Malayalam",()=>{
+  expect(splitGabrooSpeechText("റൂം 204 is ready")).toEqual([
+   {text:"റൂം ",language:"ml"},
+   {text:"204 is ready",language:"en"}
+  ]);
+ });
+});
