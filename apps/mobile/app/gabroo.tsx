@@ -10,6 +10,7 @@ import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
 import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
+import {shouldDiscardGabrooTranscriptionCapture} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
@@ -478,16 +479,16 @@ export default function GabrooScreen(){
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    // A cancelled request must never discard audio belonging to a newer conversation.
-   if(transcriptionConversationIdRef.current===captureConversationId){
+   if(shouldDiscardGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)){
     await discardTranscriptionAudio();
    }
-   if(requestId===transcriptionRequestId.current&&transcriptionConversationIdRef.current===captureConversationId){
+   if(requestId===transcriptionRequestId.current&&shouldDiscardGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)){
     setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
    }
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(transcriptionConversationIdRef.current===captureConversationId&&
+    if(shouldDiscardGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)&&
       (requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current)){
      setTranscript(null);
      setReviewedTranscript("");
