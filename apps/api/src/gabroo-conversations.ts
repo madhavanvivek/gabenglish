@@ -113,6 +113,24 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    [parsed.data]
   );
   const row=counts.rows[0]!;
+  const coaching=await pool.query<{
+   vocabulary_item_id:string;learner_message_sequence:number;assistant_message_sequence:number;
+   meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";
+   context_naturalness:"appropriate"|"needs_work"|"unclear";feedback:string;
+  }>(
+   `SELECT f.vocabulary_item_id,
+      learner.sequence_number AS learner_message_sequence,
+      assistant.sequence_number AS assistant_message_sequence,
+      f.meaning_fit,f.grammar,f.context_naturalness,f.feedback
+    FROM learner_vocabulary_feedback f
+    JOIN gabroo_conversation_messages learner ON learner.id=f.learner_message_id
+      AND learner.conversation_id=f.conversation_id AND learner.role='user'
+    JOIN gabroo_conversation_messages assistant ON assistant.id=f.assistant_message_id
+      AND assistant.conversation_id=f.conversation_id AND assistant.role='assistant'
+    WHERE f.conversation_id=$1 AND f.user_id=$2
+    ORDER BY learner.sequence_number, f.vocabulary_item_id`,
+   [parsed.data,learner.id]
+  );
   return {
    conversation_id:parsed.data,
    practice_outcomes:buildGabrooPracticeOutcomeSummary({
@@ -121,7 +139,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     modelFeedbackNeedingImprovement:row.model_feedback_needing_improvement,
     modelFeedbackAllAppropriate:row.model_feedback_all_appropriate,
     modelFeedbackUnclear:row.model_feedback_unclear
-   })
+   }),
+   coaching_feedback:coaching.rows
   };
  });
  app.patch("/api/v1/gabroo/conversations/:id",async(request,reply)=>{
