@@ -22,3 +22,22 @@ describe("Gabroo Malayalam-English speech segmentation",()=>{
   expect(splitGabrooSpeechText("Room 204, please.")).toEqual([{text:"Room 204, please.",language:"en"}]);
  });
 });
+
+describe("Gabroo extended Latin speech segmentation",()=>{
+ it("keeps extended Latin letters in the English voice run",()=>{
+  expect(splitGabrooSpeechText("Łódź, déjà vu — señorita!")).toEqual([
+   {text:"Łódź, déjà vu — señorita!",language:"en"}
+  ]);
+ });
+ it("keeps decomposed Latin accents attached to the English run",()=>{
+  expect(splitGabrooSpeechText("Cafe\u0301 is ready")).toEqual([
+   {text:"Cafe\u0301 is ready",language:"en"}
+  ]);
+ });
+ it("switches cleanly between Malayalam and extended Latin words",()=>{
+  expect(splitGabrooSpeechText("കഫേ Łódź is ready")).toEqual([
+   {text:"കഫേ ",language:"ml"},
+   {text:"Łódź is ready",language:"en"}
+  ]);
+ });
+});
