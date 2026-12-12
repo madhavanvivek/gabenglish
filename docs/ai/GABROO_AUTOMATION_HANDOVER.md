@@ -1024,3 +1024,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head CI for `273babb0638cf08ce978353234742e396b55e491`. Then resume the non-production Android acceptance checklist; do not merge, deploy or publish curriculum without explicit approval and educator review.
+
+
+## Automation continuation — 2026-12-12 (manual pause serialization CI verification)
+
+- Exact code/test head `273babb0638cf08ce978353234742e396b55e491` passed both CI workflows: push `48975754028` and pull request `48975758846`. API and mobile jobs completed successfully.
+- Branch head after this handover documentation update is expected to be recorded by the subsequent commit; code/test SHA remains `273babb0638cf08ce978353234742e396b55e491`.
+- PR #215 remains open and draft. No merge or deployment.
+- Device/emulator acceptance remains unperformed; CI Android bundle export is not evidence of real-device playback, background audio behaviour, or Malayalam glyph rendering.
+- Code review also confirmed exercise-history restoration keeps completion gated while any history request fails, exposes a retry action, and uses request IDs to ignore stale results after lesson navigation. No change was needed in that flow during this pass.
+- No learner data, curriculum, answer keys, credentials, provider selection, paid service, migration or production configuration changed.
+
+### Single next step
+- Obtain a non-production Android device/emulator session and execute the documented lesson acceptance checklist: Malayalam rendering; listening start, manual pause, app inactive/background, foreground return and manual resume; completion callback; incorrect exercise and Gabroo coaching; answer-key secrecy; exercise-history retry and sequential progression. Keep educator review, merge and deployment as explicit release gates.
