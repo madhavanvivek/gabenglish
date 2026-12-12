@@ -28,3 +28,11 @@ export function getGabrooTranscriptionBackgroundAction(
  if(hasRecording||hasTemporaryUri)return "discard-audio";
  return "none";
 }
+
+/** True only while a capture still belongs to the conversation that created it. */
+export function ownsGabrooTranscriptionCapture(
+ captureConversationId:string,
+ currentConversationId:string|null
+):boolean {
+ return captureConversationId.length>0&&captureConversationId===currentConversationId;
+}
