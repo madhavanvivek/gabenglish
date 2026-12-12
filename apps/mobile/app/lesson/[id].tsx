@@ -43,7 +43,12 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    void sound.pauseAsync().then(()=>{
     if(mountedRef.current&&soundRef.current===sound)setPlaying(false);
    }).catch(()=>{
-    if(mountedRef.current&&soundRef.current===sound){setPlaying(false);setPlaybackError("Audio was interrupted. Return to the lesson and press play to continue.");}
+    if(mountedRef.current&&soundRef.current===sound){
+     soundRef.current=null;
+     void sound.unloadAsync().catch(()=>undefined);
+     setPlaying(false);
+     setPlaybackError("Audio was interrupted and stopped safely. Press play to start it again.");
+    }
    }).finally(()=>{pauseInFlightRef.current=false;});
   });
   return()=>{
@@ -92,6 +97,9 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     setPlaying(false);
    }else setPlaying(true);
   }catch{
+   const failedSound=soundRef.current;
+   soundRef.current=null;
+   if(failedSound)void failedSound.unloadAsync().catch(()=>undefined);
    if(mountedRef.current){setPlaybackError("Audio could not be played. Check your connection and try again.");setPlaying(false);}
   }finally{if(mountedRef.current)setLoading(false);}
  }
