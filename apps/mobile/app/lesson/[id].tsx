@@ -85,17 +85,19 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    }
    interruptedRef.current=false;
    setLoading(true);
-   const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
+   // Create in a paused state so a slow native load cannot start audio after the app backgrounds.
+   const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:false,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
     if(mountedRef.current&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
    });
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    soundRef.current=created.sound;
    setFinished(false);
    if(interruptedRef.current||AppState.currentState!=="active"){
-    pauseInFlightRef.current=true;
-    try{await created.sound.pauseAsync();}finally{pauseInFlightRef.current=false;}
     setPlaying(false);
-   }else setPlaying(true);
+   }else{
+    await created.sound.playAsync();
+    if(mountedRef.current&&soundRef.current===created.sound)setPlaying(true);
+   }
   }catch{
    const failedSound=soundRef.current;
    soundRef.current=null;
