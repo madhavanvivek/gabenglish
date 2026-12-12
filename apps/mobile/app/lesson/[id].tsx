@@ -14,7 +14,7 @@ import {canAttemptListeningComprehension} from "../../src/listening-practice-flo
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
-import {shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
+import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
 
 const milestones=[25,50,75,100];
 
