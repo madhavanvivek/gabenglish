@@ -102,3 +102,19 @@ export function shouldStartGabrooPlayback(
 ):boolean {
  return conversationSelected&&screenFocused&&appActive;
 }
+
+/** Recheck ownership after asynchronous setup and before each speech segment. */
+export function shouldContinueGabrooPlayback(
+ runId:number,
+ currentRunId:number,
+ playbackConversationId:string|null,
+ currentConversationId:string|null,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean {
+ return runId===currentRunId
+  && playbackConversationId!==null
+  && playbackConversationId===currentConversationId
+  && screenFocused
+  && appActive;
+}
