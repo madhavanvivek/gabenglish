@@ -87,10 +87,10 @@ describe("Gabroo chat-completions provider",()=>{
   const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am ready.","I am happy."],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."},{target:"I am happy."}]}]}};
   await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Let's practise."}],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
-  expect(system).toContain("quietly choose at most one target-language phrase");
+  expect(system).toContain("quietly choose at most one English phrase or pattern");
   expect(system).toContain("fresh everyday scene");
-  expect(system).toContain("Do not show or dictate the phrase before the learner attempts");
-  expect(system).toContain("ask one short question and wait");
+  expect(system).toContain("Do not show, translate, or dictate the focus phrase before the learner attempts");
+  expect(system).toContain("ask one short, simple spoken-English question");
   expect(system).toContain("If no suitable phrase fits naturally, practise the lesson communication goal without forcing the phrase");
   expect(system).toContain('"roleplayFocus":["I am ready.","I am happy."]');
  });
@@ -107,8 +107,8 @@ describe("Gabroo chat-completions provider",()=>{
   await provider.reply({...common,mode:"role_play"});
   await provider.reply({...common,mode:"gentle_correction"});
   await provider.reply({...common,mode:"role_play",curriculumContext:[{...malayalamLesson,content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"A simple greeting lesson."}]}}]});
-  expect(prompts[0]).toContain("quietly choose at most one target-language phrase");
-  expect(prompts[0]).toContain("Do not show or dictate the phrase before the learner attempts");
+  expect(prompts[0]).toContain("quietly choose at most one Malayalam phrase or pattern");
+  expect(prompts[0]).toContain("Do not show, translate, or dictate the focus phrase before the learner attempts");
   expect(prompts[0]).toContain('"roleplayFocus":["എനിക്ക് സുഖമാണ്."]');
   expect(prompts[1]).not.toContain("quietly choose at most one target-language phrase");
   expect(prompts[2]).not.toContain("quietly choose at most one target-language phrase");
