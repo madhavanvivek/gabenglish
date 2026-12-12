@@ -70,4 +70,7 @@ describe("Gabroo transcription capture prerequisites",()=>{
  it("prevents re-entry while screen-exit cleanup still owns the native recorder lock",()=>{
   expect(shouldStartGabrooTranscription({...transcriptionReady,recordingOperationInFlight:true})).toBe(false);
  });
+ it("prevents re-entry while an interrupted capture start is unloading its recorder",()=>{
+  expect(shouldStartGabrooTranscription({...transcriptionReady,recordingOperationInFlight:true})).toBe(false);
+ });
 });
