@@ -1082,3 +1082,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head push and PR CI for 4e2156c6e1744f004bcefc53517458a8b3fb3b7c, then continue source-level learner UX review and retain the Android device acceptance checklist as a release gate. Do not merge, deploy or publish curriculum without explicit authorization and educator review.
+
+
+## Automation continuation — 2026-12-12 (serialize playback startup and resume)
+
+- Source review found a double-start race: while a native play/resume promise was pending, the UI still represented playback as paused, so a rapid second tap could issue another play request.
+- Added an explicit starting state/ref/promise for both initial playback and replay/resume. The play/pause and speed controls now share the busy-state policy and are disabled while startup is pending.
+- AppState interruption handling now waits for an in-flight start/resume operation before issuing its pause. If the app becomes inactive during startup, the start path checks the interruption and avoids a competing pause when the lifecycle pause already owns the operation; it also performs a guarded pause if the state changed before the lifecycle callback acquired it.
+- Added regression coverage for the startup busy state.
+- Code/test head: ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2. Exact-head push workflow 48976895113 and PR workflow 48976899698 are queued at handover time; preceding component commits also have queued/in-progress workflows. Do not treat this change as validated until exact-head push and PR workflows complete successfully.
+- PR #215 remains open/draft/unmerged. No deployment. Physical Android device/emulator acceptance remains outstanding; CI Android bundle export is not device acceptance.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head CI for ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2; if green, continue source-level learner UX review and retain the device acceptance checklist as a release gate. Do not merge, deploy or publish curriculum without explicit authorization and educator review.
