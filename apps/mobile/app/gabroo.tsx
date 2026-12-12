@@ -557,7 +557,7 @@ export default function GabrooScreen(){
    recordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
-    if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
+    if(status.isRecording&&shouldStopGabrooLocalCapture(status.durationMillis,status.isRecording)){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopAndDiscardLocalCapture();
     }
