@@ -648,7 +648,10 @@ export default function GabrooScreen(){
    transcriptionUploadControllerRef.current?.abort();
    setTranscriptionConsent(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);
-   void discardTranscriptionAudio();
+   // Do not race a native start/stop operation on the same recorder.
+   // Invalidate its conversation token and let its own cleanup delete the file.
+   if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
+   else void discardTranscriptionAudio();
    setSpeechNotice("Transcription consent withdrawn. The temporary recording and unconfirmed transcript were discarded.");
    return;
   }
