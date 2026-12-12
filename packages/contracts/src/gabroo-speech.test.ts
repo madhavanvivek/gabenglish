@@ -3,6 +3,7 @@ import {
  GABROO_SPEECH_RATE_DEFAULT,
  GABROO_SPEECH_RATE_MAX,
  GABROO_SPEECH_RATE_MIN,
+ splitGabrooSpeechText,
  applyGabrooSpeechRate,
  gabrooSpeechRateSchema,
  type GabrooAudioPlayback
@@ -37,4 +38,14 @@ describe("Gabroo speech playback contract",()=>{
   const player:GabrooAudioPlayback={setPlaybackRate:async()=>{throw new Error("audio unavailable");}};
   await expect(applyGabrooSpeechRate(player,1.2)).rejects.toThrow("audio unavailable");
  });
+ it("keeps accented Latin words in the English voice segment",()=>{
+  expect(splitGabrooSpeechText("കഫേ café is ready")).toEqual([
+   {text:"കഫേ ",language:"ml"},
+   {text:"café is ready",language:"en"}
+  ]);
+  expect(splitGabrooSpeechText("Café, please.")).toEqual([
+   {text:"Café, please.",language:"en"}
+  ]);
+ });
+
 });
