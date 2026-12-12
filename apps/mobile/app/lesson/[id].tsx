@@ -23,6 +23,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const mountedRef=useRef(true);
  const interruptedRef=useRef(AppState.currentState!=="active");
  const pauseInFlightRef=useRef(false);
+ const pausePromiseRef=useRef<Promise<unknown>|null>(null);
  const [playing,setPlaying]=useState(false);
  const [finished,setFinished]=useState(false);
  const [speed,setSpeed]=useState<"natural"|"slow">("natural");
@@ -41,7 +42,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    const sound=soundRef.current;
    if(!sound)return;
    pauseInFlightRef.current=true;
-   void sound.pauseAsync().then(()=>{
+   const pauseOperation=sound.pauseAsync().then(()=>{
     if(mountedRef.current&&soundRef.current===sound)setPlaying(false);
    }).catch(()=>{
     if(mountedRef.current&&soundRef.current===sound){
@@ -50,7 +51,12 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
      setPlaying(false);
      setPlaybackError("Audio was interrupted and stopped safely. Press play to start it again.");
     }
-   }).finally(()=>{pauseInFlightRef.current=false;});
+   }).finally(()=>{
+    pauseInFlightRef.current=false;
+    if(pausePromiseRef.current===pauseOperation)pausePromiseRef.current=null;
+   });
+   pausePromiseRef.current=pauseOperation;
+   void pauseOperation;
   });
   return()=>{
    subscription.remove();
@@ -97,7 +103,14 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     setPlaying(false);
    }else{
     await created.sound.playAsync();
-    if(mountedRef.current&&soundRef.current===created.sound)setPlaying(true);
+    if(!mountedRef.current||soundRef.current!==created.sound)return;
+    // Re-check after the native play promise settles; backgrounding can race with startup.
+    if(!shouldStartListeningAudio(AppState.currentState,interruptedRef.current)){
+     const pendingPause=pausePromiseRef.current;
+     if(pendingPause)await pendingPause.catch(()=>undefined);
+     if(mountedRef.current&&soundRef.current===created.sound)await created.sound.pauseAsync();
+     if(mountedRef.current&&soundRef.current===created.sound)setPlaying(false);
+    }else setPlaying(true);
    }
   }catch{
    const failedSound=soundRef.current;
