@@ -5,3 +5,8 @@ export function canAttemptListeningComprehension(progress:ListeningComprehension
  return progress.playbackCompleted===true||
   (Number.isSafeInteger(progress.priorAttempts)&&progress.priorAttempts>0);
 }
+
+/** Avoid duplicate transcript requests from rapid taps before React commits the loading state. */
+export function canRequestListeningTranscript(unlocked:boolean,hasTranscript:boolean,requestInFlight:boolean):boolean{
+ return unlocked&&!hasTranscript&&!requestInFlight;
+}
