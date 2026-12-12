@@ -44,6 +44,7 @@ export default function GabrooScreen(){
  const [active,setActive]=useState<GabrooConversation|null>(null);
  const [practiceOutcomes,setPracticeOutcomes]=useState<Awaited<ReturnType<typeof getGabrooPracticeOutcomes>>|null>(null);
  const [practiceOutcomesError,setPracticeOutcomesError]=useState("");
+ const practiceOutcomesRequestId=useRef(0);
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
  const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
  const [challengeHistory,setChallengeHistory]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeHistory>>["sessions"]>([]);
@@ -216,17 +217,20 @@ export default function GabrooScreen(){
  const companionCopy=getGabrooCompanionCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const refreshPracticeOutcomes=async(conversationId:string)=>{
+  const requestId=++practiceOutcomesRequestId.current;
   try{
    const result=await getGabrooPracticeOutcomes(conversationId);
-   if(active?.id===conversationId){setPracticeOutcomes(result);setPracticeOutcomesError("");}
+   if(requestId===practiceOutcomesRequestId.current){setPracticeOutcomes(result);setPracticeOutcomesError("");}
   }catch(reason){
-   if(active?.id===conversationId)setPracticeOutcomesError(reason instanceof Error?reason.message:"Practice feedback could not be refreshed.");
+   if(requestId===practiceOutcomesRequestId.current)setPracticeOutcomesError(reason instanceof Error?reason.message:"Practice feedback could not be refreshed.");
   }
  };
  useEffect(()=>{
   const conversationId=active?.id;
+  practiceOutcomesRequestId.current+=1;
   setPracticeOutcomes(null);setPracticeOutcomesError("");
   if(conversationId)void refreshPracticeOutcomes(conversationId);
+  return ()=>{practiceOutcomesRequestId.current+=1;};
  },[active?.id]);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
