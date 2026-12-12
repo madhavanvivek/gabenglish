@@ -401,6 +401,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    payload:{message:"I read a book every evening with my little sister.",request_id:randomUUID(),retry_of_feedback_id:originalFeedback.rows[0]!.id}
   });
   expect(retryMessage.statusCode).toBe(200);
+  const retryGuidance=providerInputs[providerInputs.length-1]!.teachingPolicy.responseGuidance.join(" ");
+  expect(retryGuidance).toContain("explicitly selected a previous vocabulary coaching note");
+  expect(retryGuidance).toContain("Try the present-tense form.");
   const retryOutcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
   expect(retryOutcomes.statusCode).toBe(200);
   expect(retryOutcomes.json().practice_outcomes).toMatchObject({retry_attempts:1,successful_retries:1,lesson_progress_updated:false});
