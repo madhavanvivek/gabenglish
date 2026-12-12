@@ -1148,3 +1148,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify both exact-head workflows for `4e8d4a1`; then continue voice-session cancellation/recovery review and the Malayalam-to-English lesson library work, preserving educator review and device acceptance as release gates.
+
+
+## Automation continuation — 2026-12-12 (permission prompt cancellation)
+
+- Follow-up source review found a second consent race: the native microphone permission prompt could be outstanding when the learner cleared in-app consent. The permission result was guarded by screen focus but not by consent-generation ownership, so a late OS result could restore a granted UI state after consent had been cleared.
+- Fixed in `apps/mobile/app/gabroo.tsx` with a dedicated permission-request generation ref. Clearing consent now invalidates the pending permission result and clears the busy state; the request's success, error and finally paths update state only while their generation remains current.
+- This complements the preceding fix: consent reset invalidates transcription request generation and aborts the active provider upload before local audio is discarded.
+- Latest code commit: `d9eb1b130e7055ba829226472dc06cea2cb66d44`. Exact-head CI must be checked before considering either consent fix validated. Earlier workflows for the preceding code commit `4e8d4a1c8020822af1c1e9c2bd6f14c6d147ba0a` were still in progress at the time of this handover update (push `48977876495`, PR `48977880612`).
+- PR #215 remains open, draft and unmerged; no deployment. No curriculum, learner data, answer keys, provider credentials, paid calls, provider/voice choice, migrations or production configuration changed.
+- Physical Android acceptance remains outstanding; CI Android bundle export is packaging validation only.
+
+### Single next step
+- Verify exact-head CI for `d9eb1b1`, then continue source-level voice consent/recovery review and Malayalam-to-English lesson library work. Preserve educator review, physical Android acceptance, merge and deployment as release gates.
