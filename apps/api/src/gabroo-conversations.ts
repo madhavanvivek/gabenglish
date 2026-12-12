@@ -19,7 +19,7 @@ export type GabrooConversationProvider={
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
 const createSchema=z.object({title:z.string().trim().min(1).max(120).optional(),mode:z.enum(modes).default("gentle_correction"),support_language:z.enum(["ml","en"]).optional(),current_lesson_id:z.string().uuid().optional(),current_exercise_id:z.string().regex(/^[a-z0-9_-]{1,64}$/i).optional()}).strict();
-const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid(),voice_receipt_id:z.string().uuid().optional()}).strict();
+const sendSchema=z.object({message:z.string().trim().min(1).max(12000),request_id:z.string().uuid(),voice_receipt_id:z.string().uuid().optional(),retry_of_feedback_id:z.string().uuid().optional()}).strict();
 const idSchema=z.string().uuid();
 function error(reply:any,requestId:string,status:number,code:string,message:string){return reply.code(status).send({error:{code,message,request_id:requestId}});}
 async function learnerFor(request:any,reply:any,pool:Pool,config:AppConfig){
@@ -168,7 +168,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   const owned=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to chat with Gabroo.");
   if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. No message was saved.");
-  const requestHash=createHash("sha256").update(parsedBody.data.message).update(parsedBody.data.voice_receipt_id?"|voice-receipt:"+parsedBody.data.voice_receipt_id:"").digest("hex");
+  const requestHash=createHash("sha256").update(parsedBody.data.message).update(parsedBody.data.voice_receipt_id?"|voice-receipt:"+parsedBody.data.voice_receipt_id:"").update(parsedBody.data.retry_of_feedback_id?"|retry-of-feedback:"+parsedBody.data.retry_of_feedback_id:"").digest("hex");
   const client:PoolClient=await pool.connect();
   let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}|undefined;
   let history:GabrooMessage[]=[];
@@ -445,6 +445,19 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   }
   const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
   const sentenceAttemptMatches=usageMatches.filter(match=>match.usageKind==="sentence_attempt").slice(0,5);
+  let retryTarget:{feedbackId:string;vocabularyItemId:string}|undefined;
+  if(parsedBody.data.retry_of_feedback_id){
+   const eligibleIds=sentenceAttemptMatches.map(match=>match.vocabularyItemId);
+   const original=await pool.query<{id:string;vocabulary_item_id:string}>(
+    "SELECT id,vocabulary_item_id FROM learner_vocabulary_feedback WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND (meaning_fit='needs_work' OR grammar='needs_work' OR context_naturalness='needs_work') AND vocabulary_item_id=ANY($4::uuid[])",
+    [parsedBody.data.retry_of_feedback_id,learner.id,parsedId.data,eligibleIds]
+   );
+   if(!original.rows[0]){
+    await pool.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]).catch(()=>undefined);
+    return error(reply,request.id,400,"RETRY_TARGET_INVALID","Choose a coaching note that needs improvement and include that vocabulary item in your retry sentence.");
+   }
+   retryTarget={feedbackId:original.rows[0].id,vocabularyItemId:original.rows[0].vocabulary_item_id};
+  }
   const controller=new AbortController();
   let timeout:ReturnType<typeof setTimeout>|undefined;
   let response:{content:string;vocabularyEvaluations?:unknown};
@@ -542,11 +555,19 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     );
    }
    const validatedFeedback=validateVocabularyFeedback(response.vocabularyEvaluations,sentenceAttemptMatches.map(match=>match.vocabularyItemId));
+   const savedFeedbackIds=new Map<string,string>();
    if(userMessage&&assistantMessage){
     for(const feedback of validatedFeedback){
-     await writeClient.query(
-      "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(vocabulary_item_id,learner_message_id) DO NOTHING",
+     const saved=await writeClient.query<{id:string}>(
+      "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(vocabulary_item_id,learner_message_id) DO NOTHING RETURNING id",
       [feedback.vocabulary_item_id,learner.id,parsedId.data,userMessage.id,assistantMessage.id,feedback.meaning_fit,feedback.grammar,feedback.context_naturalness,feedback.feedback]
+     );
+     if(saved.rows[0])savedFeedbackIds.set(feedback.vocabulary_item_id,saved.rows[0].id);
+    }
+    if(retryTarget){
+     await writeClient.query(
+      "INSERT INTO learner_vocabulary_retry_links(original_feedback_id,vocabulary_item_id,user_id,conversation_id,retry_learner_message_id,retry_assistant_message_id,retry_feedback_id) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(original_feedback_id,retry_learner_message_id) DO NOTHING",
+      [retryTarget.feedbackId,retryTarget.vocabularyItemId,learner.id,parsedId.data,userMessage.id,assistantMessage.id,savedFeedbackIds.get(retryTarget.vocabularyItemId)??null]
      );
     }
    }
