@@ -126,6 +126,27 @@ describe("Stage 1 seed import mapping",()=>{
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
  });
+ it("rejects non-bilingual examples, explanations, and speaking prompts",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const untranslatedExample=structuredClone(raw);
+  untranslatedExample.items[0].body.examples[0].ml="My name is Anu.";
+  expect(stageOneSeedSchema.safeParse(untranslatedExample).success).toBe(false);
+  const nonEnglishExample=structuredClone(raw);
+  nonEnglishExample.items[0].body.examples[0].en="എന്റെ പേര് അനു ആണ്.";
+  expect(stageOneSeedSchema.safeParse(nonEnglishExample).success).toBe(false);
+  const untranslatedExplanation=structuredClone(raw);
+  untranslatedExplanation.items[0].body.explanation_ml="Use from to describe your origin.";
+  expect(stageOneSeedSchema.safeParse(untranslatedExplanation).success).toBe(false);
+  const nonEnglishExplanation=structuredClone(raw);
+  nonEnglishExplanation.items[0].body.explanation_en="സ്വദേശം പറയാൻ from ഉപയോഗിക്കാം.";
+  expect(stageOneSeedSchema.safeParse(nonEnglishExplanation).success).toBe(false);
+  const nonMalayalamSpeakingPrompt=structuredClone(raw);
+  nonMalayalamSpeakingPrompt.items[0].body.speaking_prompt="Tell Gabroo your name.";
+  expect(stageOneSeedSchema.safeParse(nonMalayalamSpeakingPrompt).success).toBe(false);
+  const nonEnglishSpeakingFrame=structuredClone(raw);
+  nonEnglishSpeakingFrame.items[0].body.speaking_sentence_frame="നിങ്ങളുടെ പേര് പറയൂ.";
+  expect(stageOneSeedSchema.safeParse(nonEnglishSpeakingFrame).success).toBe(false);
+ });
  it("rejects incomplete editorial records and invalid evidence domains",()=>{
   const invalid={schema_version:"1.0",locale:"ml-IN",language_pair:["ml","en"],content_id:"x",version:"0.1.0",correction_policy:{},items:[{id:"lesson",version:"0.1.0",type:"lesson",title:"Lesson",summary:"Summary",locale:"ml-IN",language_pair:["ml","en"],stage:1,difficulty:"beginner",learning_objectives:["Speak"],prerequisites:[],body:{explanation_ml:"മലയാളം",explanation_en:"English",examples:[{en:"Hello",ml:"നമസ്കാരം"}],guided_practice:[{prompt:"വാ",answers:["Come."],stage_one_domain:"listening_comprehension"}],speaking_prompt:"Speak",speaking_sentence_frame:"I am ...",quick_check:{prompt:"ചോദ്യം",reference_answer:"Answer"}},editorial:{review_status:"pending",reviewer_roles:["educator"]},status:"draft"}]};
   expect(stageOneSeedSchema.safeParse(invalid).success).toBe(false);
