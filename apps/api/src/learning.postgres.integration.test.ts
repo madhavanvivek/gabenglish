@@ -390,6 +390,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const secondPayload=JSON.stringify(providerInputs[1]);
   expect(secondPayload).not.toContain("PRIVATE NEWEST ORIGINAL SUCCESS");
   expect(secondPayload).not.toContain("PRIVATE OLDER REVISION FAILURE");
+  const rejectedRetry=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
+   payload:{message:"I am practising English with my family today.",request_id:randomUUID(),retry_of_feedback_id:originalFeedback.rows[0]!.id}
+  });
+  expect(rejectedRetry.statusCode).toBe(400);
+  expect(rejectedRetry.json().error.code).toBe("RETRY_TARGET_INVALID");
   const retryMessage=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
    payload:{message:"I read a book every evening with my little sister.",request_id:randomUUID(),retry_of_feedback_id:originalFeedback.rows[0]!.id}
