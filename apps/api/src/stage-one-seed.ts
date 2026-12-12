@@ -2,8 +2,8 @@ import {z} from "zod";
 
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
 const seedExerciseSchema=z.object({
- prompt:z.string().trim().min(1),
- answers:z.array(z.string().trim().min(1)).min(1),
+ prompt:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script learner prompt"),
+ answers:z.array(z.string().trim().min(1)).min(1).refine(values=>values.some(value=>/[A-Za-z]/u.test(value)),"must include an English reference answer"),
  accepted_answers:z.array(z.string().trim().min(1)).optional(),
  hint:z.string().optional(),
  feedback:z.string().optional(),
@@ -55,6 +55,7 @@ export const stageOneSeedSchema=z.object({
   }else indexById.set(item.id,index);
  });
  const edges=new Map<string,string[]>();
+ const practicePrompts=new Map<string,{lessonId:string;lessonIndex:number;exerciseIndex:number}>();
  seed.items.forEach((item,index)=>{
   const seen=new Set<string>();
   for(const prerequisite of item.prerequisites){
@@ -73,6 +74,17 @@ export const stageOneSeedSchema=z.object({
    }
   }
   edges.set(item.id,item.prerequisites.filter(id=>indexById.has(id)&&id!==item.id));
+  item.body.guided_practice.forEach((exercise,exerciseIndex)=>{
+   const normalized=exercise.prompt.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim();
+   const previous=practicePrompts.get(normalized);
+   if(previous){
+    ctx.addIssue({
+     code:z.ZodIssueCode.custom,
+     path:["items",index,"body","guided_practice",exerciseIndex,"prompt"],
+     message:`duplicate Malayalam practice prompt also used in ${previous.lessonId}`
+    });
+   }else practicePrompts.set(normalized,{lessonId:item.id,lessonIndex:index,exerciseIndex});
+  });
  });
  const state=new Map<string,0|1|2>();
  const visit=(id:string)=>{
