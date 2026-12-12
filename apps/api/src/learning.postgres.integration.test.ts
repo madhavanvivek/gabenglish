@@ -523,7 +523,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
-  expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
+  // The separate adaptive-focus lesson is still published and unfinished.
+  expect(completedRecommendation.json()).toMatchObject({
+   availability:"available",
+   recommendation:{kind:"next",lesson:{id:ids.focusLesson,progress_percent:0}}
+  });
 
   const practiceFocus=await app.inject({method:"GET",url:"/api/v1/progress/practice-focus",headers});
   expect(practiceFocus.statusCode).toBe(200);
