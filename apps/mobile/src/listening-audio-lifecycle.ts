@@ -17,3 +17,8 @@ export function shouldBeginListeningPause(appState:string,pauseInFlight:boolean)
 export function isCurrentListeningPlayback(requestId:number,currentRequestId:number,mounted:boolean):boolean{
  return mounted&&requestId===currentRequestId;
 }
+
+/** Prevent native controls from overlapping audio load or pause operations. */
+export function shouldDisableListeningControls(loading:boolean,pausing:boolean):boolean{
+ return loading||pausing;
+}
