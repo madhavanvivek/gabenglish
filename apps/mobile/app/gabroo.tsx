@@ -23,7 +23,7 @@ import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt"
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {getGabrooInitialMode,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
-import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
+import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getGabrooPracticeOutcomes,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
 function createGabrooMessageRequestId(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});}
 const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"free_flow",label:"Free flow"},{value:"gentle_correction",label:"Gentle correction"},{value:"detailed_correction",label:"Detailed correction"},{value:"topic_practice",label:"Topic practice"},{value:"role_play",label:"Role-play"},{value:"vocabulary_building",label:"Vocabulary"},{value:"confidence_practice",label:"Confidence"}];
@@ -42,6 +42,8 @@ export default function GabrooScreen(){
  const [recognitionStatus,setRecognitionStatus]=useState<GabrooRecognitionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
  const [active,setActive]=useState<GabrooConversation|null>(null);
+ const [practiceOutcomes,setPracticeOutcomes]=useState<Awaited<ReturnType<typeof getGabrooPracticeOutcomes>>|null>(null);
+ const [practiceOutcomesError,setPracticeOutcomesError]=useState("");
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
  const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
  const [challengeHistory,setChallengeHistory]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeHistory>>["sessions"]>([]);
@@ -213,6 +215,19 @@ export default function GabrooScreen(){
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learnerTimeZone);
  const companionCopy=getGabrooCompanionCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
+ const refreshPracticeOutcomes=async(conversationId:string)=>{
+  try{
+   const result=await getGabrooPracticeOutcomes(conversationId);
+   if(active?.id===conversationId){setPracticeOutcomes(result);setPracticeOutcomesError("");}
+  }catch(reason){
+   if(active?.id===conversationId)setPracticeOutcomesError(reason instanceof Error?reason.message:"Practice feedback could not be refreshed.");
+  }
+ };
+ useEffect(()=>{
+  const conversationId=active?.id;
+  setPracticeOutcomes(null);setPracticeOutcomesError("");
+  if(conversationId)void refreshPracticeOutcomes(conversationId);
+ },[active?.id]);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
   setConversations(current=>current.map(item=>item.id===conversationId?{...item,updated_at:updatedAt}:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
@@ -294,7 +309,7 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);void refreshPracticeOutcomes(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -816,6 +831,17 @@ export default function GabrooScreen(){
      </View>
     </View>
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
+    {active&&practiceOutcomes&&practiceOutcomes.practice_outcomes.model_feedback_entries>0?<View style={s.challengeProgressPanel}>
+     <Text style={s.challengeProgressTitle}>GABROO COACHING NOTES · THIS CONVERSATION</Text>
+     <Text style={s.challengeProgressCopy}>{practiceOutcomes.practice_outcomes.model_feedback_entries} structured vocabulary feedback item(s) · {practiceOutcomes.practice_outcomes.model_feedback_needing_improvement} flagged for another look · {practiceOutcomes.practice_outcomes.model_feedback_all_appropriate} rated appropriate across all three dimensions</Text>
+     {practiceOutcomes.coaching_feedback.map((item,index)=><View key={item.vocabulary_item_id+"-"+item.learner_message_sequence+"-"+index} style={s.challengeWordRow}>
+      <Text style={s.challengeWordTerm}>Practice note · learner turn {item.learner_message_sequence}</Text>
+      <Text style={s.challengeProgressCopy}>Meaning: {item.meaning_fit.replace("_"," ")} · Grammar: {item.grammar.replace("_"," ")} · Naturalness: {item.context_naturalness.replace("_"," ")}</Text>
+      <Text style={s.challengeProgressCopy}>{item.feedback}</Text>
+     </View>)}
+     <Text style={s.challengeProgressDisclaimer}>These are AI-generated coaching notes linked to your saved turns, not a verified English score, retry result, or lesson-completion record.</Text>
+    </View>:null}
+    {active&&practiceOutcomesError!==""?<Text style={s.challengeProgressDisclaimer}>{practiceOutcomesError}</Text>:null}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(playbackUsage.elapsedPlaybackMs)} playback elapsed · {playbackUsage.completedText.wordCount} completed words · {playbackUsage.completedSegmentCount} completed segments</Text>
