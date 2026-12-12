@@ -3,7 +3,7 @@ import * as Speech from "expo-speech";
 import {Audio} from "expo-av";
 import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../src/lesson-speech";
 import {Link,useLocalSearchParams} from "expo-router";
-import {Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
+import {AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,getLearningListeningTranscript,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
@@ -14,12 +14,15 @@ import {canAttemptListeningComprehension} from "../../src/listening-practice-flo
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
+import {shouldPauseListeningAudio} from "../../src/listening-audio-lifecycle";
 
 const milestones=[25,50,75,100];
 
 function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,transcriptUnlocked,linkedQuestionPrompt,onPlaybackComplete}:{lessonId:string;activityId:string;title:string;instruction:string;audioUrl:string;transcriptUnlocked:boolean;linkedQuestionPrompt:string|null;onPlaybackComplete:()=>void}){
  const soundRef=useRef<Audio.Sound|null>(null);
  const mountedRef=useRef(true);
+ const interruptedRef=useRef(AppState.currentState!=="active");
+ const pauseInFlightRef=useRef(false);
  const [playing,setPlaying]=useState(false);
  const [finished,setFinished]=useState(false);
  const [speed,setSpeed]=useState<"natural"|"slow">("natural");
@@ -29,20 +32,45 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const [transcriptLoading,setTranscriptLoading]=useState(false);
  const [transcriptError,setTranscriptError]=useState("");
  async function revealTranscript(){if(!transcriptUnlocked||transcript||transcriptLoading)return;setTranscriptLoading(true);setTranscriptError("");try{const result=await getLearningListeningTranscript(lessonId,activityId);if(mountedRef.current)setTranscript(result.transcript);}catch(error){if(mountedRef.current)setTranscriptError(error instanceof Error?error.message:"Transcript is not available yet.");}finally{if(mountedRef.current)setTranscriptLoading(false);}}
- useEffect(()=>{mountedRef.current=true;return()=>{mountedRef.current=false;const sound=soundRef.current;soundRef.current=null;if(sound)void sound.unloadAsync();};},[]);
+ useEffect(()=>{
+  mountedRef.current=true;
+  const subscription=AppState.addEventListener("change",nextState=>{
+   if(!shouldPauseListeningAudio(nextState))return;
+   interruptedRef.current=true;
+   const sound=soundRef.current;
+   if(!sound)return;
+   pauseInFlightRef.current=true;
+   void sound.pauseAsync().then(()=>{
+    if(mountedRef.current&&soundRef.current===sound)setPlaying(false);
+   }).catch(()=>{
+    if(mountedRef.current&&soundRef.current===sound){setPlaying(false);setPlaybackError("Audio was interrupted. Return to the lesson and press play to continue.");}
+   }).finally(()=>{pauseInFlightRef.current=false;});
+  });
+  return()=>{
+   subscription.remove();
+   mountedRef.current=false;
+   const sound=soundRef.current;soundRef.current=null;
+   if(sound)void sound.unloadAsync();
+  };
+ },[]);
  async function selectSpeed(next:"natural"|"slow"){
   setSpeed(next);
   const sound=soundRef.current;
   if(sound){try{await sound.setRateAsync(next==="slow"?0.8:1,true);}catch{if(mountedRef.current)setPlaybackError("Playback speed could not be changed.");}}
  }
  async function togglePlayback(){
-  if(loading)return;
+  if(loading||pauseInFlightRef.current)return;
+  if(AppState.currentState!=="active"){
+   setPlaybackError("Playback is paused while the app is inactive. Return to the lesson to continue.");
+   return;
+  }
   setPlaybackError("");
   try{
    const current=soundRef.current;
    if(current){
     if(playing){await current.pauseAsync();if(mountedRef.current)setPlaying(false);}
     else{
+     interruptedRef.current=false;
      if(finished)await current.setPositionAsync(0);
      if(mountedRef.current)setFinished(false);
      await current.playAsync();
@@ -50,6 +78,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     }
     return;
    }
+   interruptedRef.current=false;
    setLoading(true);
    const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:true,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
     if(mountedRef.current&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
@@ -57,7 +86,11 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    soundRef.current=created.sound;
    setFinished(false);
-   setPlaying(true);
+   if(interruptedRef.current||AppState.currentState!=="active"){
+    pauseInFlightRef.current=true;
+    try{await created.sound.pauseAsync();}finally{pauseInFlightRef.current=false;}
+    setPlaying(false);
+   }else setPlaying(true);
   }catch{
    if(mountedRef.current){setPlaybackError("Audio could not be played. Check your connection and try again.");setPlaying(false);}
   }finally{if(mountedRef.current)setLoading(false);}
