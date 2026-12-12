@@ -182,12 +182,22 @@ export default function GabrooScreen(){
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive)transcriptionUriRef.current=null;
    if(transcriptionRecording&&!transcriptionOperationRef.current){
+    // Release the ref immediately and hold the operation lock through native
+    // unload, file deletion and audio-mode reset. A quick return to this screen
+    // must not mistake the stopped recorder for a live one or start too early.
+    transcriptionOperationRef.current=true;
+    transcriptionRecordingRef.current=null;
+    transcriptionConversationIdRef.current=null;
     transcriptionRecording.setOnRecordingStatusUpdate(null);
     const uri=transcriptionRecording.getURI()??transcriptionUri;
     void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
      if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
+    }).finally(async()=>{
+     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+     transcriptionOperationRef.current=false;
+    });
    }else if(transcriptionUri&&!transcriptionOperationRef.current){
+    transcriptionConversationIdRef.current=null;
     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
    }
    const recording=recordingRef.current;
