@@ -93,6 +93,7 @@ export default function GabrooScreen(){
  const conversationWriteInFlightRef=useRef(false);
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
+ const voicePermissionRequestId=useRef(0);
  const pendingMessageRequestRef=useRef<PendingGabrooMessage|null>(null);
  const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const messagePersistenceRef=useRef(false);
@@ -515,6 +516,7 @@ export default function GabrooScreen(){
  };
  const requestVoicePermission=async()=>{
   if(!voiceConsent||voicePermissionBusy)return;
+  const requestId=++voicePermissionRequestId.current;
   const focusGeneration=screenFocusGeneration.current;
   setVoicePermissionBusy(true);setSpeechNotice("");
   try{
@@ -525,7 +527,7 @@ export default function GabrooScreen(){
      :voiceSessionState,{type:"start",consentGranted:true});
    setVoiceSessionState(requesting);
    const permission=await Audio.requestPermissionsAsync();
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current)return;
+   if(requestId!==voicePermissionRequestId.current||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current)return;
    if(permission.granted){
     setVoiceSessionState(transitionGabrooVoiceSession(requesting,{type:"permission_granted"}));
     setVoicePermissionStatus("granted");
@@ -534,11 +536,11 @@ export default function GabrooScreen(){
     setVoicePermissionStatus("denied");
    }
   }catch(reason){
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+   if(requestId===voicePermissionRequestId.current&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
    }
-  }finally{if(focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
+  }finally{if(requestId===voicePermissionRequestId.current&&focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
@@ -639,7 +641,9 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
-  // Clearing consent must invalidate any in-flight provider request as well as local audio.
+  // Clearing consent invalidates pending OS permission and provider requests.
+  voicePermissionRequestId.current+=1;
+  setVoicePermissionBusy(false);
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
