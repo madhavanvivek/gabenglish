@@ -17,6 +17,18 @@ describe("Stage 1 seed import mapping",()=>{
   const seed=stageOneSeedSchema.parse(raw);
   expect(seed.items).toHaveLength(32);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(96);
+  const normalizedPrompts=seed.items.flatMap(item=>item.body.guided_practice.map(exercise=>
+   exercise.prompt.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim()
+  ));
+  expect(new Set(normalizedPrompts).size).toBe(normalizedPrompts.length);
+  expect(seed.items.every(item=>item.body.guided_practice.every(exercise=>
+   /[\\u0D00-\\u0D7F]/u.test(exercise.prompt)&&exercise.answers.some(answer=>/[A-Za-z]/u.test(answer))
+  ))).toBe(true);
+  const feelingsLesson=seed.items.find(item=>item.id==="ml-en.stage1.feelings-and-simple-needs");
+  expect(feelingsLesson?.body.guided_practice[1]).toMatchObject({
+   prompt:"എനിക്ക് വെള്ളം കുടിക്കണം.",
+   answers:["I need to drink some water.","I want to drink some water."]
+  });
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(96);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
