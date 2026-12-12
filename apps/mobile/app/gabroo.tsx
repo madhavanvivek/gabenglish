@@ -640,6 +640,21 @@ export default function GabrooScreen(){
   });
   return ()=>subscription.remove();
  },[]);
+ const toggleTranscriptionConsent=()=>{
+  if(transcriptionConsent){
+   // Consent withdrawal also invalidates an outstanding transcription request
+   // and deletes any locally retained recording or unconfirmed transcript.
+   transcriptionRequestId.current+=1;
+   transcriptionUploadControllerRef.current?.abort();
+   setTranscriptionConsent(false);
+   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);
+   void discardTranscriptionAudio();
+   setSpeechNotice("Transcription consent withdrawn. The temporary recording and unconfirmed transcript were discarded.");
+   return;
+  }
+  setTranscriptionConsent(true);
+  setSpeechNotice("");
+ };
  const resetVoiceConsent=()=>{
   // Clearing consent invalidates pending OS permission and provider requests.
   voicePermissionRequestId.current+=1;
@@ -711,7 +726,7 @@ export default function GabrooScreen(){
      {voicePermissionStatus==="granted"&&recognitionStatus?.available?<View style={s.captureConsentPanel}>
       <Text style={s.captureConsentTitle}>Speak to Gabroo · voice input</Text>
       <Text style={s.captureConsentCopy}>This is separate from the local microphone test. If you agree, a recording of up to 15 seconds is temporarily kept on this device. It is uploaded to the configured speech-recognition provider only when you press Review & transcribe. The returned text is shown for your review and is never sent to Gabroo until you confirm. Provider-side retention is subject to that provider's policy.</Text>
-      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} disabled={transcriptionRecording||transcriptionBusy||!!transcript} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} disabled={transcriptionRecording||transcriptionBusy||!!transcript} onPress={toggleTranscriptionConsent} style={s.consentRow}>
        <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
        <Text style={s.consentText}>I consent to send this recording to the speech-recognition provider for transcription, with the transcript shown to me before it is shared with Gabroo.</Text>
       </Pressable>
