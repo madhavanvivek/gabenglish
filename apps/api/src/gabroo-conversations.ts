@@ -109,8 +109,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      COUNT(f.id) FILTER(WHERE f.meaning_fit='needs_work' OR f.grammar='needs_work' OR f.context_naturalness='needs_work')::int AS model_feedback_needing_improvement,
      COUNT(f.id) FILTER(WHERE f.meaning_fit='appropriate' AND f.grammar='appropriate' AND f.context_naturalness='appropriate')::int AS model_feedback_all_appropriate,
      COUNT(f.id) FILTER(WHERE f.meaning_fit='unclear' OR f.grammar='unclear' OR f.context_naturalness='unclear')::int AS model_feedback_unclear
-    FROM learner_vocabulary_feedback f WHERE f.conversation_id=$1`,
-   [parsed.data]
+    FROM learner_vocabulary_feedback f WHERE f.conversation_id=$1 AND f.user_id=$2`,
+   [parsed.data,learner.id]
   );
   const row=counts.rows[0]!;
   const coaching=await pool.query<{
