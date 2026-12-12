@@ -107,6 +107,14 @@ describe("Gabroo practice outcomes API",()=>{
 });
 
 describe("Gabroo message request resilience",()=>{
+ it("sends an explicit coaching-note retry link with the learner message",async()=>{
+  const fetchMock=vi.mocked(fetch);
+  const feedbackId="323e4567-e89b-42d3-a456-426614174000";
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({messages:[]}),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(sendGabrooMessage(conversationId,"I feel happiness when I help my family.",requestId,undefined,feedbackId)).resolves.toEqual({messages:[]});
+  const [,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(JSON.parse(String(init.body))).toEqual({message:"I feel happiness when I help my family.",request_id:requestId,retry_of_feedback_id:feedbackId});
+ });
  it("sends the stable request ID and learner text with a bounded timeout",async()=>{
   const fetchMock=vi.mocked(fetch);
   fetchMock.mockResolvedValue(new Response(JSON.stringify({messages:[]}),{status:200,headers:{"content-type":"application/json"}}));
