@@ -1,10 +1,10 @@
 import {z} from "zod";
 
-const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
+const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);\nconst hasEnglish=(value:string)=>/[A-Za-z]/u.test(value);
 const seedExerciseSchema=z.object({
  prompt:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script learner prompt"),
- answers:z.array(z.string().trim().min(1)).min(1).refine(values=>values.some(value=>/[A-Za-z]/u.test(value)),"must include an English reference answer"),
- accepted_answers:z.array(z.string().trim().min(1)).optional(),
+ answers:z.array(z.string().trim().min(1).refine(hasEnglish,"must contain an English reference answer")).min(1),
+ accepted_answers:z.array(z.string().trim().min(1).refine(hasEnglish,"must contain an English accepted answer")).optional(),
  hint:z.string().optional(),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
@@ -27,7 +27,7 @@ const seedItemSchema=z.object({
  body:z.object({
   explanation_ml:z.string().min(1),
   explanation_en:z.string().min(1),
-  examples:z.array(z.object({en:z.string().min(1),ml:z.string().min(1)})).min(1),
+  examples:z.array(z.object({en:z.string().trim().min(1).refine(hasEnglish,"must contain an English example"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam translation")})).min(1),
   vocabulary:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English term"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam meaning"),example:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English example"),example_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam example translation")})).min(3).max(12),
   teaching_points:z.array(z.object({prompt_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script text"),target_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English text"),accepted_alternatives:z.array(z.string().trim().min(1)),note_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script teaching note")})).min(2),
   guided_practice:z.array(seedExerciseSchema).min(1),
