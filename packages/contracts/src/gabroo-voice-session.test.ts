@@ -2,6 +2,7 @@ import {describe,expect,it} from "vitest";
 import {
  gabrooVoiceSessionStateSchema,
  GABROO_LOCAL_CAPTURE_MAX_MS,
+ isGabrooPermissionRequestCurrent,
  transitionGabrooVoiceSession,
  transitionGabrooVoiceSession as transition,
  type GabrooVoiceSessionEvent,
@@ -88,6 +89,15 @@ describe("Gabroo voice session state machine",()=>{
   expect(transcribing).toBe("transcribing");
   expect(transition(transcribing,{type:"capture_discarded"})).toBe("ready");
   expect(()=>transition("listening",{type:"capture_discarded"})).toThrow("Invalid Gabroo voice transition");
+ });
+
+
+ it("rejects permission results after backgrounding, blur, or request invalidation",()=>{
+  expect(isGabrooPermissionRequestCurrent(4,4,8,8,true,true)).toBe(true);
+  expect(isGabrooPermissionRequestCurrent(4,5,8,8,true,true)).toBe(false);
+  expect(isGabrooPermissionRequestCurrent(4,4,8,9,true,true)).toBe(false);
+  expect(isGabrooPermissionRequestCurrent(4,4,8,8,false,true)).toBe(false);
+  expect(isGabrooPermissionRequestCurrent(4,4,8,8,true,false)).toBe(false);
  });
 
  it("keeps the local microphone validation recording strictly time-bounded",()=>{
