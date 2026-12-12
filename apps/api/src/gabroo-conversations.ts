@@ -453,18 +453,18 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   }
   const usageMatches=detectVocabularyUsage(parsedBody.data.message,vocabularyUsageCandidates);
   const sentenceAttemptMatches=usageMatches.filter(match=>match.usageKind==="sentence_attempt").slice(0,5);
-  let retryTarget:{feedbackId:string;vocabularyItemId:string}|undefined;
+  let retryTarget:{feedbackId:string;vocabularyItemId:string;meaningFit:string;grammar:string;contextNaturalness:string;feedback:string}|undefined;
   if(parsedBody.data.retry_of_feedback_id){
    const eligibleIds=sentenceAttemptMatches.map(match=>match.vocabularyItemId);
-   const original=await pool.query<{id:string;vocabulary_item_id:string}>(
-    "SELECT id,vocabulary_item_id FROM learner_vocabulary_feedback WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND (meaning_fit='needs_work' OR grammar='needs_work' OR context_naturalness='needs_work') AND vocabulary_item_id=ANY($4::uuid[])",
+   const original=await pool.query<{id:string;vocabulary_item_id:string;meaning_fit:string;grammar:string;context_naturalness:string;feedback:string}>(
+    "SELECT id,vocabulary_item_id,meaning_fit,grammar,context_naturalness,feedback FROM learner_vocabulary_feedback WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND (meaning_fit='needs_work' OR grammar='needs_work' OR context_naturalness='needs_work') AND vocabulary_item_id=ANY($4::uuid[])",
     [parsedBody.data.retry_of_feedback_id,learner.id,parsedId.data,eligibleIds]
    );
    if(!original.rows[0]){
     await pool.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]).catch(()=>undefined);
     return error(reply,request.id,400,"RETRY_TARGET_INVALID","Choose a coaching note that needs improvement and include that vocabulary item in your retry sentence.");
    }
-   retryTarget={feedbackId:original.rows[0].id,vocabularyItemId:original.rows[0].vocabulary_item_id};
+   retryTarget={feedbackId:original.rows[0].id,vocabularyItemId:original.rows[0].vocabulary_item_id,meaningFit:original.rows[0].meaning_fit,grammar:original.rows[0].grammar,contextNaturalness:original.rows[0].context_naturalness,feedback:original.rows[0].feedback};
   }
   const controller=new AbortController();
   let timeout:ReturnType<typeof setTimeout>|undefined;
@@ -507,6 +507,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       });
       policy.responseGuidance.push(...buildVocabularyUsageCoaching(usageMatches,recentlyPractisedVocabularyIds,priorConversationVocabularyUsage));
       policy.responseGuidance.push(...buildVocabularyTransferEvaluationGuidance(usageMatches));
+      if(retryTarget){
+       policy.responseGuidance.push(
+        "The learner explicitly selected a previous vocabulary coaching note for a retry. Re-evaluate the current sentence for the same saved vocabulary item against the original note. Original dimensions: meaning fit="+retryTarget.meaningFit+", grammar="+retryTarget.grammar+", context naturalness="+retryTarget.contextNaturalness+". Original note: "+retryTarget.feedback+". Compare the current sentence with that specific issue, acknowledge genuine improvement when present, and still report any remaining issue honestly. Do not infer improvement from the fact that this is a retry, and do not assign a score or mastery label."
+       );
+      }
       return policy;
      })()
     }),
