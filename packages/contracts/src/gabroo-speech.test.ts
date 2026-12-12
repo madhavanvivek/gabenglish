@@ -49,7 +49,7 @@ describe("Gabroo sequential speech queue",()=>{
  ];
  it("plays mixed-language segments sequentially at the validated rate",async()=>{
   const played:string[]=[];
-  const completed=await playGabrooSpeechSegments(segments,{speak:async(segment,rate)=>{played.push(segment.text);expect(rate).toBe(1.25;}},1.25);
+  const completed=await playGabrooSpeechSegments(segments,{speak:async(segment,rate)=>{played.push(segment.text);expect(rate).toBe(1.25);}},1.25);
   expect(completed).toBe(3);
   expect(played).toEqual(["Hello","നമസ്കാരം","How are you?"]);
  });
