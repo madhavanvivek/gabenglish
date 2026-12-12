@@ -25,8 +25,11 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const pauseInFlightRef=useRef(false);
  const playbackRequestIdRef=useRef(0);
  const pausePromiseRef=useRef<Promise<unknown>|null>(null);
+ const rateChangeInFlightRef=useRef(false);
+ const rateChangePromiseRef=useRef<Promise<void>|null>(null);
  const [playing,setPlaying]=useState(false);
  const [pausing,setPausing]=useState(false);
+ const [changingSpeed,setChangingSpeed]=useState(false);
  const [finished,setFinished]=useState(false);
  const [speed,setSpeed]=useState<"natural"|"slow">("natural");
  const [loading,setLoading]=useState(false);
@@ -45,9 +48,12 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    if(!sound)return;
    pauseInFlightRef.current=true;
    setPausing(true);
-   const pauseOperation=sound.pauseAsync().then(()=>{
+   const pauseOperation=(async()=>{
+    const rateChange=rateChangePromiseRef.current;
+    if(rateChange)await rateChange.catch(()=>undefined);
+    if(mountedRef.current&&soundRef.current===sound)await sound.pauseAsync();
     if(mountedRef.current&&soundRef.current===sound)setPlaying(false);
-   }).catch(()=>{
+   })().catch(()=>{
     if(mountedRef.current&&soundRef.current===sound){
      playbackRequestIdRef.current+=1;
      soundRef.current=null;
@@ -72,12 +78,23 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   };
  },[]);
  async function selectSpeed(next:"natural"|"slow"){
-  setSpeed(next);
+  if(loading||pauseInFlightRef.current||rateChangeInFlightRef.current)return;
   const sound=soundRef.current;
-  if(sound){try{await sound.setRateAsync(next==="slow"?0.8:1,true);}catch{if(mountedRef.current)setPlaybackError("Playback speed could not be changed.");}}
+  if(!sound){setSpeed(next);return;}
+  rateChangeInFlightRef.current=true;
+  setChangingSpeed(true);
+  const rateOperation=sound.setRateAsync(next==="slow"?0.8:1,true).then(()=>{
+   if(mountedRef.current&&soundRef.current===sound)setSpeed(next);
+  }).finally(()=>{
+   rateChangeInFlightRef.current=false;
+   if(mountedRef.current)setChangingSpeed(false);
+   if(rateChangePromiseRef.current===rateOperation)rateChangePromiseRef.current=null;
+  });
+  rateChangePromiseRef.current=rateOperation;
+  try{await rateOperation;}catch{if(mountedRef.current)setPlaybackError("Playback speed could not be changed.");}
  }
  async function togglePlayback(){
-  if(loading||pauseInFlightRef.current)return;
+  if(loading||pauseInFlightRef.current||rateChangeInFlightRef.current)return;
   if(AppState.currentState!=="active"){
    setPlaybackError("Playback is paused while the app is inactive. Return to the lesson to continue.");
    return;
@@ -90,7 +107,11 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
      // Serialize a learner-requested pause with AppState interruption pauses.
      pauseInFlightRef.current=true;
      setPausing(true);
-     const pauseOperation=current.pauseAsync().finally(()=>{
+     const pauseOperation=(async()=>{
+      const rateChange=rateChangePromiseRef.current;
+      if(rateChange)await rateChange.catch(()=>undefined);
+      if(mountedRef.current&&soundRef.current===current)await current.pauseAsync();
+     })().finally(()=>{
       pauseInFlightRef.current=false;
       if(mountedRef.current)setPausing(false);
       if(pausePromiseRef.current===pauseOperation)pausePromiseRef.current=null;
@@ -151,11 +172,11 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   <Text style={s.blockBody}>{instruction}</Text>
   {linkedQuestionPrompt?<View style={[s.feedback,{marginTop:4}]}><Text style={s.historyHeading}>AFTER LISTENING</Text><Text style={s.blockBody}>Then answer: {linkedQuestionPrompt}</Text></View>:null}
   <View style={s.exampleLine}>
-   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural",disabled:shouldDisableListeningControls(loading,pausing)}} disabled={shouldDisableListeningControls(loading,pausing)} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
-   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow",disabled:shouldDisableListeningControls(loading,pausing)}} disabled={shouldDisableListeningControls(loading,pausing)} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural",disabled:shouldDisableListeningControls(loading,pausing,changingSpeed)}} disabled={shouldDisableListeningControls(loading,pausing,changingSpeed)} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow",disabled:shouldDisableListeningControls(loading,pausing,changingSpeed)}} disabled={shouldDisableListeningControls(loading,pausing,changingSpeed)} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
   </View>
-  <Pressable accessibilityRole="button" accessibilityLabel={pausing?"Pausing listening audio":playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading||pausing}} disabled={loading||pausing} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
-   <Text style={s.saveWordText}>{loading?"Loading audio…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
+  <Pressable accessibilityRole="button" accessibilityLabel={changingSpeed?"Changing playback speed":pausing?"Pausing listening audio":playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading||pausing}} disabled={loading||pausing} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
+   <Text style={s.saveWordText}>{loading?"Loading audio…":changingSpeed?"Changing speed…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
   <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
