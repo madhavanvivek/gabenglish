@@ -853,6 +853,14 @@ export default function GabrooScreen(){
      </View>)}
      <Text style={s.challengeProgressDisclaimer}>These are AI-generated coaching notes linked to your saved turns, not a verified English score, independent retry result, or lesson-completion record.</Text>
     </View>:null}
+    {active&&practiceOutcomes&&practiceOutcomes.cross_session_retry_history.length>0?<View style={s.challengeProgressPanel}>
+     <Text style={s.challengeProgressTitle}>VOCABULARY RETRY HISTORY · ALL CONVERSATIONS</Text>
+     <Text style={s.challengeProgressDisclaimer}>A running view of words you chose to practise again across Gabroo sessions. “Model-rated appropriate” reflects saved AI feedback, not a verified proficiency result.</Text>
+     {practiceOutcomes.cross_session_retry_history.map(item=><View key={item.vocabulary_item_id} style={s.challengeWordRow}>
+      <Text style={s.challengeWordTerm}>{item.target_term}</Text>
+      <Text style={s.challengeProgressCopy}>{item.retry_attempts} linked retries · {item.successful_retries} follow-up notes model-rated appropriate · {item.conversation_count} conversation(s)</Text>
+     </View>)}
+    </View>:null}
     {active&&practiceOutcomesError!==""?<Text style={s.challengeProgressDisclaimer}>{practiceOutcomesError}</Text>:null}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
