@@ -307,6 +307,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    model_feedback_unclear:0,retry_attempts:null,successful_retries:null,
    lesson_progress_updated:false
   });
+  expect(outcomes.json().coaching_feedback).toEqual([{
+   vocabulary_item_id:retentionByTerm.get("pustakam"),
+   learner_message_sequence:expect.any(Number),
+   assistant_message_sequence:expect.any(Number),
+   meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
+   feedback:"Try the present-tense form."
+  }]);
+  expect(outcomes.json().coaching_feedback[0].assistant_message_sequence).toBe(
+   outcomes.json().coaching_feedback[0].learner_message_sequence+1
+  );
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
   // A lesson-linked conversation receives only its explicitly selected lesson,
