@@ -18,11 +18,11 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(32);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(96);
   const normalizedPrompts=seed.items.flatMap(item=>item.body.guided_practice.map(exercise=>
-   exercise.prompt.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim()
+   exercise.prompt.toLocaleLowerCase().replace(/[\p{P}\p{S}\s]+/gu," ").trim()
   ));
   expect(new Set(normalizedPrompts).size).toBe(normalizedPrompts.length);
   expect(seed.items.every(item=>item.body.guided_practice.every(exercise=>
-   /[\\u0D00-\\u0D7F]/u.test(exercise.prompt)&&exercise.answers.some(answer=>/[A-Za-z]/u.test(answer))
+   /[\u0D00-\u0D7F]/u.test(exercise.prompt)&&exercise.answers.some(answer=>/[A-Za-z]/u.test(answer))
   ))).toBe(true);
   const feelingsLesson=seed.items.find(item=>item.id==="ml-en.stage1.feelings-and-simple-needs");
   expect(feelingsLesson?.body.guided_practice[1]).toMatchObject({
