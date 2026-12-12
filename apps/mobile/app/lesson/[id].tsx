@@ -14,7 +14,7 @@ import {canAttemptListeningComprehension} from "../../src/listening-practice-flo
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
-import {shouldPauseListeningAudio} from "../../src/listening-audio-lifecycle";
+import {shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
 
 const milestones=[25,50,75,100];
 
@@ -92,7 +92,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    soundRef.current=created.sound;
    setFinished(false);
-   if(interruptedRef.current||AppState.currentState!=="active"){
+   if(!shouldStartListeningAudio(AppState.currentState,interruptedRef.current)){
     setPlaying(false);
    }else{
     await created.sound.playAsync();
