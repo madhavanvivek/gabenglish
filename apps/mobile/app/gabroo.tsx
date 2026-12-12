@@ -494,7 +494,8 @@ export default function GabrooScreen(){
     captureConversationId,
     transcriptionConversationIdRef.current,
     screenFocusedRef.current,
-    appIsActiveRef.current
+    appIsActiveRef.current,
+    transcriptionConsent
    ))return;
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
