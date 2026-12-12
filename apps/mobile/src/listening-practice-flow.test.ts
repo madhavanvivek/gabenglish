@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {canAttemptListeningComprehension} from "./listening-practice-flow.js";
+import {canAttemptListeningComprehension,canRequestListeningTranscript} from "./listening-practice-flow.js";
 
 describe("listening comprehension gate",()=>{
  it("keeps the first question locked before a complete listen",()=>{
@@ -27,4 +27,20 @@ describe("listening comprehension gate",()=>{
   expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:0})).toBe(false);
  });
 
+});
+
+
+describe("listening transcript request guard",()=>{
+ it("allows a transcript request after it is unlocked",()=>{
+  expect(canRequestListeningTranscript(true,false,false)).toBe(true);
+ });
+ it("does not request a transcript before it is unlocked",()=>{
+  expect(canRequestListeningTranscript(false,false,false)).toBe(false);
+ });
+ it("does not request a transcript that is already loaded",()=>{
+  expect(canRequestListeningTranscript(true,true,false)).toBe(false);
+ });
+ it("prevents duplicate requests while one is in flight",()=>{
+  expect(canRequestListeningTranscript(true,false,true)).toBe(false);
+ });
 });
