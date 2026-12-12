@@ -639,6 +639,9 @@ export default function GabrooScreen(){
   return ()=>subscription.remove();
  },[]);
  const resetVoiceConsent=()=>{
+  // Clearing consent must invalidate any in-flight provider request as well as local audio.
+  transcriptionRequestId.current+=1;
+  transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
   setTranscriptionConsent(false);
   setVoiceConsent(false);
