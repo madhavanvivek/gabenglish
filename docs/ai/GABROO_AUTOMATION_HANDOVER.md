@@ -1161,3 +1161,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head CI for `d9eb1b1`, then continue source-level voice consent/recovery review and Malayalam-to-English lesson library work. Preserve educator review, physical Android acceptance, merge and deployment as release gates.
+
+
+## Automation continuation — 2026-12-12 (invalidate stale permission prompts after app interruption)
+
+- Rechecked the repository branch and PR #215. The working branch is `feature/gabroo-approved-lesson-focus-data`; the prior handover commit was `6a823565d42ce81f735cdd973a2a89dcf4ce93ef`. PR #215 remains open and draft, not merged or deployed. GitHub currently reports mergeability as `true` (`unstable`); inspect again before any merge request.
+- Verified the previous documentation head's push workflow `48990842278` and PR workflow `48977954715` completed successfully; API and mobile jobs passed. These results do not validate the new code below.
+- Source review identified a remaining permission-prompt race: if the app briefly entered the background and returned before the native microphone permission prompt resolved, the late result could still appear current because the screen had not blurred and the app was active again.
+- Added provider-independent `isGabrooPermissionRequestCurrent` in `packages/contracts/src/gabroo-speech.ts`, with unit coverage for request-generation invalidation, screen-focus changes and inactive-app state. The Gabroo screen now invalidates the permission request generation on every non-active AppState transition, clears the pending indicator, and uses the shared predicate before applying permission success/error results.
+- Helper commit: `a132962eace507d7b0130cc0a0f83f7423e3c56a`; test commit: `98b09af8219ae2c028bf6c2cec86ae5d366fc1d7`; screen change commit: `4f0807f3acca98b778bbde2ee5225e4970df94a4`; argument correction commit: `a969fd5875be730e32f5052fbf81401654003aeb`. The final source was re-fetched and the helper call now supplies the six declared arguments.
+- Exact-head CI for `a969fd5875be730e32f5052fbf81401654003aeb` was not yet visible when checked; no test or CI success is claimed for this change. Re-check push and PR workflows for this exact SHA and inspect mobile/API job results.
+- No paid service/API calls, provider selection, voice approval, credentials, learner records, answer keys, curriculum publication, migration, production configuration, merge or deployment was changed.
+- Physical Android acceptance remains outstanding. CI Android bundle export is packaging validation only, not device acceptance.
+
+### Single next step
+- Verify exact-head push and PR CI for `a969fd5875be730e32f5052fbf81401654003aeb`, fix any failures, then continue the learner-to-Gabroo vertical slice with the real-device interruption/resume acceptance checklist. Keep educator review, merge and production deployment as explicit gates.
