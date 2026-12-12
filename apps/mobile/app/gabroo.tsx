@@ -78,7 +78,7 @@ export default function GabrooScreen(){
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop().catch(()=>undefined);setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current&&transcriptionConversationIdRef.current!==nextConversationId){transcriptionConversationIdRef.current=null;transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();if(!transcriptionOperationRef.current)void discardTranscriptionAudio();setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
+ useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop().catch(()=>undefined);setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current&&transcriptionConversationIdRef.current!==nextConversationId){const uploadActive=transcriptionUploadControllerRef.current!==null;transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();const cleanupAction=getGabrooTranscriptionBackgroundAction(uploadActive,transcriptionOperationRef.current,transcriptionRecordingRef.current!==null,transcriptionUriRef.current!==null);if(cleanupAction==="invalidate-native-operation")transcriptionConversationIdRef.current=null;else if(cleanupAction==="discard-audio"){transcriptionConversationIdRef.current=null;void discardTranscriptionAudio();}/* wait-for-upload deliberately preserves ownership for upload-finally cleanup. */if(!uploadActive)setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionConversationIdRef=useRef<string|null>(null);
@@ -399,7 +399,7 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
+  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionUploadControllerRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
   const captureConversationId=active.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
@@ -512,7 +512,7 @@ export default function GabrooScreen(){
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current||!transcriptionConsentRef.current){
      setTranscript(null);
      setReviewedTranscript("");
      setVoiceReceiptId(null);
@@ -709,14 +709,15 @@ export default function GabrooScreen(){
    // Consent withdrawal also invalidates an outstanding transcription request
    // and deletes any locally retained recording or unconfirmed transcript.
    transcriptionRequestId.current+=1;
+   const uploadActive=transcriptionUploadControllerRef.current!==null;
    transcriptionUploadControllerRef.current?.abort();
    transcriptionConsentRef.current=false;
    setTranscriptionConsent(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);
-   // Do not race a native start/stop operation on the same recorder.
-   // Invalidate its conversation token and let its own cleanup delete the file.
-   if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
-   else void discardTranscriptionAudio();
+   const cleanupAction=getGabrooTranscriptionBackgroundAction(uploadActive,transcriptionOperationRef.current,transcriptionRecordingRef.current!==null,transcriptionUriRef.current!==null);
+   if(cleanupAction==="invalidate-native-operation")transcriptionConversationIdRef.current=null;
+   else if(cleanupAction==="discard-audio")void discardTranscriptionAudio();
+   // An active upload owns its file until its abort settles; its finally block discards it.
    setSpeechNotice("Transcription consent withdrawn. The temporary recording and unconfirmed transcript were discarded.");
    return;
   }
@@ -729,12 +730,12 @@ export default function GabrooScreen(){
   voicePermissionRequestId.current+=1;
   setVoicePermissionBusy(false);
   transcriptionRequestId.current+=1;
+  const uploadActive=transcriptionUploadControllerRef.current!==null;
   transcriptionUploadControllerRef.current?.abort();
-  // If native recorder startup/stop owns the operation lock, invalidate its
-  // conversation token and let that operation perform cleanup. Concurrent
-  // discard would race stopAndUnloadAsync on the same native recorder.
-  if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
-  else void discardTranscriptionAudio();
+  const cleanupAction=getGabrooTranscriptionBackgroundAction(uploadActive,transcriptionOperationRef.current,transcriptionRecordingRef.current!==null,transcriptionUriRef.current!==null);
+  if(cleanupAction==="invalidate-native-operation")transcriptionConversationIdRef.current=null;
+  else if(cleanupAction==="discard-audio")void discardTranscriptionAudio();
+  // An active upload owns its file until its abort settles; its finally block discards it.
   transcriptionConsentRef.current=false;
   setTranscriptionConsent(false);
   setVoiceConsent(false);
