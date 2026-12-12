@@ -21,3 +21,30 @@ export function shouldDiscardGabrooTranscriptionCapture(
 ):boolean {
  return requestConversationId.length>0&&requestConversationId===currentConversationId;
 }
+
+export interface GabrooTranscriptionStartConditions {
+ conversationSelected:boolean;
+ learnerConsentGranted:boolean;
+ recognitionAvailable:boolean;
+ microphonePermissionGranted:boolean;
+ appActive:boolean;
+ screenFocused:boolean;
+ recordingOperationInFlight:boolean;
+ transcriptionUploadInFlight:boolean;
+ transcriptionRecordingExists:boolean;
+ localTestRecordingExists:boolean;
+}
+
+/** Do not begin a transcription capture unless every prerequisite is already satisfied. */
+export function shouldStartGabrooTranscription(conditions:GabrooTranscriptionStartConditions):boolean {
+ return conditions.conversationSelected
+  && conditions.learnerConsentGranted
+  && conditions.recognitionAvailable
+  && conditions.microphonePermissionGranted
+  && conditions.appActive
+  && conditions.screenFocused
+  && !conditions.recordingOperationInFlight
+  && !conditions.transcriptionUploadInFlight
+  && !conditions.transcriptionRecordingExists
+  && !conditions.localTestRecordingExists;
+}
