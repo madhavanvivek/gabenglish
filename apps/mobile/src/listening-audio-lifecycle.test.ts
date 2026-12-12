@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
+import {shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
 
 describe("listening audio app lifecycle",()=>{
  it("keeps playback available while the app is active",()=>{
@@ -22,5 +22,18 @@ describe("listening audio startup guard",()=>{
  });
  it("does not auto-start after an interruption even if the app is active again",()=>{
   expect(shouldStartListeningAudio("active",true)).toBe(false);
+ });
+});
+
+describe("listening audio pause serialization",()=>{
+ it("starts one pause for a non-active app state",()=>{
+  expect(shouldBeginListeningPause("inactive",false)).toBe(true);
+  expect(shouldBeginListeningPause("background",false)).toBe(true);
+ });
+ it("does not overlap a pause already in progress",()=>{
+  expect(shouldBeginListeningPause("background",true)).toBe(false);
+ });
+ it("does not pause when the app is active",()=>{
+  expect(shouldBeginListeningPause("active",false)).toBe(false);
  });
 });
