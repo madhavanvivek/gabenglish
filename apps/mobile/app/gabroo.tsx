@@ -13,7 +13,7 @@ import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription
 import {shouldDiscardGabrooTranscriptionCapture} from "../src/gabroo-transcription-guard";
 import {shouldStartGabrooTranscription} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,shouldRecordGabrooPlaybackOutcome,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
+import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,shouldRecordGabrooPlaybackOutcome,shouldStartGabrooPlayback,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
