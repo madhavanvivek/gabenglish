@@ -1135,3 +1135,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Continue source-level review of Gabroo voice-session interruption and recording cleanup, then verify exact-head CI for any resulting fix. Retain educator review, physical Android acceptance, merge and deployment as explicit release gates.
+
+
+## Automation continuation — 2026-12-12 (voice consent cancellation)
+
+- Verified the prior handover documentation commit `9fcbadc3b51579575df1887cc11917f8dcca89c8`: push workflow `48977709731` and PR workflow `48977713962` both passed.
+- Source review found that the learner could clear in-app voice consent while a transcription upload was in progress. The reset cleared local audio and UI consent but did not invalidate the in-flight request, so a late provider response could still be accepted into the screen.
+- Fixed in `apps/mobile/app/gabroo.tsx`: clearing consent now increments the transcription request generation and aborts the active upload controller before discarding local transcription state. Existing request-generation checks prevent a late result from being accepted.
+- Code commit: `4e8d4a1c8020822af1c1e9c2bd6f14c6d147ba0a`. Exact-head push workflow `48977876495` is running; PR workflow `48977880612` is queued at handover time. Do not mark this fix validated until both finish successfully.
+- PR #215 remains open, draft, unmerged and not deployed. No curriculum, learner data, answer keys, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+- Physical Android acceptance remains outstanding; CI Android bundle export is not device acceptance.
+
+### Single next step
+- Verify both exact-head workflows for `4e8d4a1`; then continue voice-session cancellation/recovery review and the Malayalam-to-English lesson library work, preserving educator review and device acceptance as release gates.
