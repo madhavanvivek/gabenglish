@@ -3,7 +3,7 @@ import * as Speech from "expo-speech";
 import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,shouldStopGabrooLocalCapture,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -399,7 +399,7 @@ export default function GabrooScreen(){
    }
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
-    if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
+    if(shouldStopGabrooLocalCapture(status.durationMillis,status.isRecording)){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopTranscriptionCapture();
     }
