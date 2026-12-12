@@ -339,11 +339,12 @@ for (const enrichmentFile of enrichmentFiles) {
       }
       if (typeof item.lesson_id !== "string" || !byId.has(item.lesson_id)) {
         errors.push(label + ": lesson_id must reference a lesson in the validated seed");
+      } else if (enrichmentIds.has(item.lesson_id)) {
+        errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
+      } else if (enrichedLessonIds.has(item.lesson_id)) {
+        errors.push(label + ": duplicate enrichment for " + item.lesson_id + " across batches");
       } else {
         enrichedLessonIds.add(item.lesson_id);
-      }
-      if (typeof item.lesson_id === "string" && byId.has(item.lesson_id) && enrichmentIds.has(item.lesson_id)) {
-        errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
       }
       enrichmentIds.add(item.lesson_id);
       const independent = item.independent_practice;
