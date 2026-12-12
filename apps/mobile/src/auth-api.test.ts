@@ -86,7 +86,7 @@ describe("Gabroo practice outcomes API",()=>{
    practice_outcomes:{
     learner_attempts:2,assistant_responses:2,model_feedback_entries:1,
     model_feedback_needing_improvement:1,model_feedback_all_appropriate:0,model_feedback_unclear:0,
-    retry_attempts:null,successful_retries:null,
+    retry_attempts:0,successful_retries:0,
     evidence_basis:"persisted_turns_and_model_generated_vocabulary_feedback",lesson_progress_updated:false
    },
    coaching_feedback:[{
