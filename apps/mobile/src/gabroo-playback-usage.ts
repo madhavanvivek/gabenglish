@@ -93,3 +93,12 @@ export function shouldRecordGabrooPlaybackOutcome(
   && screenFocused
   && appActive;
 }
+
+/** Do not begin device speech unless the conversation is selected and the app is foregrounded. */
+export function shouldStartGabrooPlayback(
+ conversationSelected:boolean,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean {
+ return conversationSelected&&screenFocused&&appActive;
+}
