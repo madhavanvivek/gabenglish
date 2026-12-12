@@ -47,3 +47,20 @@ export function shouldDiscardGabrooTranscriptionRequestAudio(
  return requestId===currentRequestId
   &&ownsGabrooTranscriptionCapture(captureConversationId,currentConversationId);
 }
+
+/** Discard an upload's capture after it settles whenever its request is no longer valid. */
+export function shouldDiscardGabrooTranscriptionUploadAudio(
+ requestId:number,
+ currentRequestId:number,
+ captureConversationId:string,
+ currentConversationId:string|null,
+ screenFocused:boolean,
+ appActive:boolean,
+ consentGranted:boolean
+):boolean {
+ return requestId!==currentRequestId
+  ||!ownsGabrooTranscriptionCapture(captureConversationId,currentConversationId)
+  ||!screenFocused
+  ||!appActive
+  ||!consentGranted;
+}
