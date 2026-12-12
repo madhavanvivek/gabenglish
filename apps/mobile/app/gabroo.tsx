@@ -190,13 +190,19 @@ export default function GabrooScreen(){
    }
    const recording=recordingRef.current;
    if(recording&&!recordingOperationRef.current){
+    // Hold the recording-operation lock until native unload and audio-mode reset finish.
+    // A quick screen return must not start a second recorder while cleanup is pending.
+    recordingOperationRef.current=true;
     recordingRef.current=null;
     recording.setOnRecordingStatusUpdate(null);
     let uri=recording.getURI();
     void recording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
      uri=recording.getURI()??uri;
      if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
+    }).finally(async()=>{
+     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+     recordingOperationRef.current=false;
+    });
    }
   };
  },[load]));
