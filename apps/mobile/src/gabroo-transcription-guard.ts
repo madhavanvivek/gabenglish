@@ -36,3 +36,14 @@ export function ownsGabrooTranscriptionCapture(
 ):boolean {
  return captureConversationId.length>0&&captureConversationId===currentConversationId;
 }
+
+/** A failed request may discard audio only if both its request and capture are still current. */
+export function shouldDiscardGabrooTranscriptionRequestAudio(
+ requestId:number,
+ currentRequestId:number,
+ captureConversationId:string,
+ currentConversationId:string|null
+):boolean {
+ return requestId===currentRequestId
+  &&ownsGabrooTranscriptionCapture(captureConversationId,currentConversationId);
+}
