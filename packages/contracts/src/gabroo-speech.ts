@@ -44,6 +44,18 @@ export const gabrooVoiceSessionStateSchema=z.enum([
 ]);
 export type GabrooVoiceSessionState=z.infer<typeof gabrooVoiceSessionStateSchema>;
 
+/** Reject microphone permission results after consent, screen focus, or app activity changes. */
+export function isGabrooPermissionRequestCurrent(
+ requestId:number,
+ currentRequestId:number,
+ focusGeneration:number,
+ currentFocusGeneration:number,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean{
+ return requestId===currentRequestId&&focusGeneration===currentFocusGeneration&&screenFocused&&appActive;
+}
+
 export type GabrooVoiceSessionEvent=
  |{type:"start";consentGranted:boolean}
  |{type:"permission_granted"}
