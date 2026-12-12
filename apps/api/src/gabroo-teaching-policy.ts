@@ -39,7 +39,7 @@ const policyByMode:Record<GabrooConversationMode,Omit<GabrooTeachingPolicy,"mode
   confidence_practice:{correction:"gentle",primaryGoal:"build_confidence",responseGuidance:["Make participation feel safe and achievable.","Praise specific communication successes without exaggeration.","Choose easy next steps and avoid correcting every mistake."]}
 };
 
-export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection?:"ml_to_en"|"en_to_ml";targetLanguage?:"ml"|"en";stage?:1|2|3|4|5;preferredName?:string|null;learningGoal?:string|null;profileCorrectionPreference?:"gentle"|"balanced"|"detailed";learnerMemory?:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;vocabularyReviewContext?:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};vocabularyRetentionContext?:{needsRevisit:number;effortfulRecall:number;recalledAfterInterval:number;insufficientHistory:number};lessonContext?:Array<{title:string}>;currentExerciseId?:string|null;exerciseAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null;lastAttemptAt?:string|null};revisionAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null;lastAttemptAt?:string|null};exerciseFeedbackCategory?:string|null;recentExerciseFocus?:Array<{category:string;affectedExercises:number}>}):GabrooTeachingPolicy{
+export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection?:"ml_to_en"|"en_to_ml";targetLanguage?:"ml"|"en";stage?:1|2|3|4|5;preferredName?:string|null;learningGoal?:string|null;profileCorrectionPreference?:"gentle"|"balanced"|"detailed";learnerMemory?:Array<{category:"goal"|"interest"|"saved_phrase"|"learning_note";memoryKey:string;content:string}>;vocabularyReviewContext?:{activeItems:number;dueItems:number;reviewedLast7Days:number;againLast7Days:number;dueWords:Array<{sourceTerm:string;targetTerm:string}>};vocabularyRetentionContext?:{needsRevisit:number;effortfulRecall:number;recalledAfterInterval:number;insufficientHistory:number};lessonContext?:Array<{title:string}>;currentExerciseId?:string|null;exerciseAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null;lastAttemptAt?:string|null};revisionAttemptContext?:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect?:boolean|null;lastAttemptAt?:string|null};exerciseFeedbackCategory?:string|null;latestPracticeAttemptSource?:"lesson"|"revision"|null;latestPracticeAttemptCorrect?:boolean|null;recentExerciseFocus?:Array<{category:string;affectedExercises:number}>}):GabrooTeachingPolicy{
  const selected=policyByMode[input.mode];
  const learningDirection=input.learningDirection??"ml_to_en";
  // Learning direction is authoritative; never allow a stale target-language preference to reverse the teaching pair.
@@ -100,11 +100,15 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const revisionLastAttemptCorrect=typeof input.revisionAttemptContext?.lastAttemptCorrect==="boolean"?input.revisionAttemptContext.lastAttemptCorrect:null;
  const exerciseAttemptAt=input.exerciseAttemptContext?.lastAttemptAt?Date.parse(input.exerciseAttemptContext.lastAttemptAt):Number.NaN;
  const revisionAttemptAt=input.revisionAttemptContext?.lastAttemptAt?Date.parse(input.revisionAttemptContext.lastAttemptAt):Number.NaN;
- const revisionIsLatestPracticeAttempt=Number.isFinite(exerciseAttemptAt)&&Number.isFinite(revisionAttemptAt)
-  ?revisionAttemptAt>exerciseAttemptAt
-  :revisionAttemptCount>0;
+ const revisionIsLatestPracticeAttempt=input.latestPracticeAttemptSource!==undefined
+  ?input.latestPracticeAttemptSource==="revision"
+  :Number.isFinite(exerciseAttemptAt)&&Number.isFinite(revisionAttemptAt)
+   ?revisionAttemptAt>exerciseAttemptAt
+   :revisionAttemptCount>0;
  const lessonIsLatestPracticeAttempt=!revisionIsLatestPracticeAttempt;
- const latestPracticeAttemptCorrect=revisionIsLatestPracticeAttempt?revisionLastAttemptCorrect:lastAttemptCorrect;
+ const latestPracticeAttemptCorrect=input.latestPracticeAttemptSource!==undefined
+  ?(typeof input.latestPracticeAttemptCorrect==="boolean"?input.latestPracticeAttemptCorrect:null)
+  :revisionIsLatestPracticeAttempt?revisionLastAttemptCorrect:lastAttemptCorrect;
  const allowedFeedbackCategories:GabrooExerciseFeedbackCategory[]=["grammar","vocabulary","spelling","meaning","word_order","other"];
  const exerciseFeedbackCategory=allowedFeedbackCategories.includes(input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory)?input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory:null;
  const recentExerciseFocus=(input.recentExerciseFocus??[]).filter(item=>allowedFeedbackCategories.includes(item.category as GabrooExerciseFeedbackCategory)).map(item=>({category:item.category as GabrooExerciseFeedbackCategory,affectedExercises:Math.min(50,nonNegativeInteger(item.affectedExercises))})).filter(item=>item.affectedExercises>=2).slice(0,5);
