@@ -6,7 +6,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
-import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,getGabrooCurrentLessonStage,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
 
@@ -416,6 +416,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       preferredName:learnerProfile?.display_name,
       learningGoal:learnerProfile?.learning_goal,
       profileCorrectionPreference:learnerProfile?.correction_mode,
+      stage:getGabrooCurrentLessonStage(curriculumContext,snapshot!.current_lesson_id),
       lessonContext:curriculumContext.map(item=>({title:item.title})),
       currentExerciseId:snapshot!.current_exercise_id,
       exerciseAttemptContext,
