@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
-import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
+import {getGabrooTranscriptionBackgroundAction,shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
@@ -682,8 +682,14 @@ export default function GabrooScreen(){
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionOperationRef.current){
+    const backgroundAction=getGabrooTranscriptionBackgroundAction(
+     transcriptionUploadActive,
+     transcriptionOperationRef.current,
+     transcriptionRecordingRef.current!==null,
+     transcriptionUriRef.current!==null
+    );
+    if(backgroundAction==="discard-audio")void discardTranscriptionAudio();
+    else if(backgroundAction==="invalidate-native-operation"){
      // The active native operation owns recorder/file cleanup until its lock releases.
      // Invalidate its conversation so a completed stop cannot retain a backgrounded capture.
      transcriptionConversationIdRef.current=null;
