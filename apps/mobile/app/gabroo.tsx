@@ -394,6 +394,8 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
+  const captureConversationId=active?.id;
+  if(!captureConversationId)return;
   if(!shouldStartGabrooTranscription({
    conversationSelected:Boolean(active?.id),
    learnerConsentGranted:transcriptionConsent,
@@ -406,7 +408,6 @@ export default function GabrooScreen(){
    transcriptionRecordingExists:transcriptionRecordingRef.current!==null,
    localTestRecordingExists:recordingRef.current!==null
   }))return;
-  const captureConversationId=active.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
   try{
