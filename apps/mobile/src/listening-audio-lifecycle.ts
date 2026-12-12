@@ -7,3 +7,8 @@ export function shouldPauseListeningAudio(nextAppState:string):boolean{
 export function shouldStartListeningAudio(appState:string,wasInterrupted:boolean):boolean{
  return appState==="active"&&wasInterrupted===false;
 }
+
+/** Avoid overlapping native pause requests when iOS emits inactive then background. */
+export function shouldBeginListeningPause(appState:string,pauseInFlight:boolean):boolean{
+ return shouldPauseListeningAudio(appState)&&pauseInFlight===false;
+}
