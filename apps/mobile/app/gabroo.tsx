@@ -46,6 +46,7 @@ export default function GabrooScreen(){
  const [practiceOutcomesError,setPracticeOutcomesError]=useState("");
  const [retryFeedbackId,setRetryFeedbackId]=useState<string|null>(null);
  const practiceOutcomesRequestId=useRef(0);
+ useEffect(()=>{setRetryFeedbackId(null);},[active?.id]);
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
  const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
  const [challengeHistory,setChallengeHistory]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeHistory>>["sessions"]>([]);
@@ -838,14 +839,14 @@ export default function GabrooScreen(){
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
     {active&&practiceOutcomes&&practiceOutcomes.practice_outcomes.model_feedback_entries>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO COACHING NOTES · THIS CONVERSATION</Text>
-     <Text style={s.challengeProgressCopy}>{practiceOutcomes.practice_outcomes.model_feedback_entries} structured vocabulary feedback item(s) · {practiceOutcomes.practice_outcomes.model_feedback_needing_improvement} flagged for another look · {practiceOutcomes.practice_outcomes.model_feedback_all_appropriate} rated appropriate across all three dimensions</Text>
+     <Text style={s.challengeProgressCopy}>{practiceOutcomes.practice_outcomes.model_feedback_entries} structured vocabulary feedback item(s) · {practiceOutcomes.practice_outcomes.model_feedback_needing_improvement} flagged for another look · {practiceOutcomes.practice_outcomes.model_feedback_all_appropriate} rated appropriate across all three dimensions · {practiceOutcomes.practice_outcomes.retry_attempts} linked retries · {practiceOutcomes.practice_outcomes.successful_retries} follow-up notes model-rated appropriate</Text>
      {practiceOutcomes.coaching_feedback.map((item,index)=><View key={item.vocabulary_item_id+"-"+item.learner_message_sequence+"-"+index} style={s.challengeWordRow}>
       <Text style={s.challengeWordTerm}>Practice note · learner turn {item.learner_message_sequence}</Text>
       <Text style={s.challengeProgressCopy}>Meaning: {item.meaning_fit.replace("_"," ")} · Grammar: {item.grammar.replace("_"," ")} · Naturalness: {item.context_naturalness.replace("_"," ")}</Text>
       <Text style={s.challengeProgressCopy}>{item.feedback}</Text>
       {item.meaning_fit==="needs_work"||item.grammar==="needs_work"||item.context_naturalness==="needs_work"?<Pressable accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>{setRetryFeedbackId(item.feedback_id);setDraft("");setError("");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>Practise this again</Text></Pressable>:null}
      </View>)}
-     <Text style={s.challengeProgressDisclaimer}>These are AI-generated coaching notes linked to your saved turns, not a verified English score, retry result, or lesson-completion record.</Text>
+     <Text style={s.challengeProgressDisclaimer}>These are AI-generated coaching notes linked to your saved turns, not a verified English score, independent retry result, or lesson-completion record.</Text>
     </View>:null}
     {active&&practiceOutcomesError!==""?<Text style={s.challengeProgressDisclaimer}>{practiceOutcomesError}</Text>:null}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
