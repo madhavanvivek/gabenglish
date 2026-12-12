@@ -731,6 +731,7 @@ export default function GabrooScreen(){
   // discard would race stopAndUnloadAsync on the same native recorder.
   if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
   else void discardTranscriptionAudio();
+  transcriptionConsentRef.current=false;
   setTranscriptionConsent(false);
   setVoiceConsent(false);
   setVoiceCaptureConsent(false);
