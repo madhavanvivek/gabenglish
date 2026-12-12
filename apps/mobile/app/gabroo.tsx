@@ -11,6 +11,7 @@ import {colors} from "../src/theme";
 import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
 import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
 import {shouldDiscardGabrooTranscriptionCapture} from "../src/gabroo-transcription-guard";
+import {shouldStartGabrooTranscription} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
@@ -386,7 +387,18 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionUploadControllerRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
+  if(!shouldStartGabrooTranscription({
+   conversationSelected:Boolean(active?.id),
+   learnerConsentGranted:transcriptionConsent,
+   recognitionAvailable:Boolean(recognitionStatus?.available),
+   microphonePermissionGranted:voicePermissionStatus==="granted",
+   appActive:appIsActiveRef.current,
+   screenFocused:screenFocusedRef.current,
+   recordingOperationInFlight:transcriptionOperationRef.current||recordingOperationRef.current,
+   transcriptionUploadInFlight:transcriptionUploadControllerRef.current!==null,
+   transcriptionRecordingExists:transcriptionRecordingRef.current!==null,
+   localTestRecordingExists:recordingRef.current!==null
+  }))return;
   const captureConversationId=active.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
