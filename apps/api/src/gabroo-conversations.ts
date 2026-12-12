@@ -282,8 +282,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     revisionAttemptContext={attemptCount:revisions.rows[0]?.attempt_count??0,incorrectAttemptCount:revisions.rows[0]?.incorrect_attempt_count??0,lastAttemptCorrect:revisions.rows[0]?.last_attempt_correct??null,lastAttemptAt:revisions.rows[0]?.last_attempt_at??null};
     // Compare the original and revision streams in PostgreSQL so sub-millisecond
     // timestamps are not collapsed by JavaScript Date's millisecond precision.
-    const latestPracticeAttempt=await client.query<{is_correct:boolean}>(
-     `SELECT attempt.is_correct
+    const latestPracticeAttempt=await client.query<{is_correct:boolean;source_priority:number}>(
+     `SELECT attempt.is_correct,attempt.source_priority
       FROM (
        SELECT a.is_correct,a.attempted_at,a.id,0 AS source_priority
        FROM learner_exercise_attempts a
@@ -299,6 +299,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       LIMIT 1`,
      [learner.id,snapshot.current_lesson_id,snapshot.current_exercise_id,snapshot.learning_direction]
     );
+    const latestPracticeAttemptSource=latestPracticeAttempt.rows[0]
+     ?(latestPracticeAttempt.rows[0].source_priority===1?"revision" as const:"lesson" as const):undefined;
     const latestPracticeAttemptCorrect=latestPracticeAttempt.rows[0]?.is_correct
      ??(revisionAttemptContext.attemptCount>0?revisionAttemptContext.lastAttemptCorrect:exerciseAttemptContext.lastAttemptCorrect);
     if(latestPracticeAttemptCorrect===false){
@@ -417,6 +419,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       exerciseAttemptContext,
       revisionAttemptContext,
       exerciseFeedbackCategory,
+      latestPracticeAttemptSource,
+      latestPracticeAttemptCorrect,
       recentExerciseFocus,
       learnerMemory:savedMemory.map(item=>({category:item.category,memoryKey:item.memory_key,content:item.content})),
       vocabularyReviewContext,
