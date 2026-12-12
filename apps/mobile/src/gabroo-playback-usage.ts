@@ -77,3 +77,19 @@ export function addGabrooPlaybackSegment(
     ? { ...next, interruptedSegmentCount: safeAdd(next.interruptedSegmentCount, 1) }
     : { ...next, failedSegmentCount: safeAdd(next.failedSegmentCount, 1) };
 }
+
+/** Record playback telemetry only while the same foreground playback run owns the UI. */
+export function shouldRecordGabrooPlaybackOutcome(
+ runId:number,
+ currentRunId:number,
+ playbackConversationId:string|null,
+ currentConversationId:string|null,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean {
+ return runId===currentRunId
+  && playbackConversationId!==null
+  && playbackConversationId===currentConversationId
+  && screenFocused
+  && appActive;
+}
