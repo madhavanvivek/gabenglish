@@ -66,4 +66,9 @@ describe("Gabroo sequential speech queue",()=>{
   expect(completed).toBe(0);
   expect(speak).not.toHaveBeenCalled();
  });
+ it("stops the queue and propagates a failed segment instead of speaking later segments",async()=>{
+  const played:string[]=[];
+  await expect(playGabrooSpeechSegments(segments,{speak:async segment=>{played.push(segment.text);if(segment.language==="ml")throw new Error("Malayalam voice unavailable");}},1)).rejects.toThrow("Malayalam voice unavailable");
+  expect(played).toEqual(["Hello","നമസ്കാരം"]);
+ });
 });
