@@ -5,13 +5,15 @@ export function shouldAcceptGabrooTranscriptionResult(
  captureConversationId:string,
  currentConversationId:string|null,
  screenFocused:boolean,
- appActive:boolean
+ appActive:boolean,
+ consentGranted:boolean
 ):boolean {
  return requestId===currentRequestId
   && captureConversationId.length>0
   && captureConversationId===currentConversationId
   && screenFocused
-  && appActive;
+  && appActive
+  && consentGranted;
 }
 
 /** Choose background cleanup without racing an active native recorder operation. */
