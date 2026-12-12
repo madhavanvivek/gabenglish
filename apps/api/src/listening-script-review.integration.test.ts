@@ -265,6 +265,8 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[2])).toMatchObject({
     reviewer_email:emails[2],notes:"Assessment evidence reviewed."
    });
+   expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0])?.reviewed_at).toEqual(expect.any(String));
+   expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[2])?.reviewed_at).toEqual(expect.any(String));
    expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[1])).toMatchObject({
     reviewer_email:null,notes:null,reviewed_at:null
    });
