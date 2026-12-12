@@ -10,7 +10,7 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
-import {canAttemptListeningComprehension} from "../../src/listening-practice-flow";
+import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
@@ -27,6 +27,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const pausePromiseRef=useRef<Promise<unknown>|null>(null);
  const rateChangeInFlightRef=useRef(false);
  const rateChangePromiseRef=useRef<Promise<void>|null>(null);
+ const transcriptRequestInFlightRef=useRef(false);
  const startInFlightRef=useRef(false);
  const startPromiseRef=useRef<Promise<void>|null>(null);
  const [playing,setPlaying]=useState(false);
@@ -40,7 +41,20 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const [transcript,setTranscript]=useState("");
  const [transcriptLoading,setTranscriptLoading]=useState(false);
  const [transcriptError,setTranscriptError]=useState("");
- async function revealTranscript(){if(!transcriptUnlocked||transcript||transcriptLoading)return;setTranscriptLoading(true);setTranscriptError("");try{const result=await getLearningListeningTranscript(lessonId,activityId);if(mountedRef.current)setTranscript(result.transcript);}catch(error){if(mountedRef.current)setTranscriptError(error instanceof Error?error.message:"Transcript is not available yet.");}finally{if(mountedRef.current)setTranscriptLoading(false);}}
+ async function revealTranscript(){
+  if(!canRequestListeningTranscript(transcriptUnlocked,Boolean(transcript),transcriptRequestInFlightRef.current))return;
+  transcriptRequestInFlightRef.current=true;
+  setTranscriptLoading(true);setTranscriptError("");
+  try{
+   const result=await getLearningListeningTranscript(lessonId,activityId);
+   if(mountedRef.current)setTranscript(result.transcript);
+  }catch(error){
+   if(mountedRef.current)setTranscriptError(error instanceof Error?error.message:"Transcript is not available yet.");
+  }finally{
+   transcriptRequestInFlightRef.current=false;
+   if(mountedRef.current)setTranscriptLoading(false);
+  }
+ }
  useEffect(()=>{
   mountedRef.current=true;
   const subscription=AppState.addEventListener("change",nextState=>{
