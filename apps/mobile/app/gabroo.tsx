@@ -512,7 +512,7 @@ export default function GabrooScreen(){
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current||!transcriptionConsentRef.current){
      setTranscript(null);
      setReviewedTranscript("");
      setVoiceReceiptId(null);
@@ -709,6 +709,7 @@ export default function GabrooScreen(){
    // Consent withdrawal also invalidates an outstanding transcription request
    // and deletes any locally retained recording or unconfirmed transcript.
    transcriptionRequestId.current+=1;
+   const uploadActive=transcriptionUploadControllerRef.current!==null;
    transcriptionUploadControllerRef.current?.abort();
    transcriptionConsentRef.current=false;
    setTranscriptionConsent(false);
@@ -716,7 +717,8 @@ export default function GabrooScreen(){
    // Do not race a native start/stop operation on the same recorder.
    // Invalidate its conversation token and let its own cleanup delete the file.
    if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
-   else void discardTranscriptionAudio();
+   else if(!uploadActive)void discardTranscriptionAudio();
+   // An active upload owns its file until its abort settles; its finally block discards it.
    setSpeechNotice("Transcription consent withdrawn. The temporary recording and unconfirmed transcript were discarded.");
    return;
   }
@@ -729,12 +731,12 @@ export default function GabrooScreen(){
   voicePermissionRequestId.current+=1;
   setVoicePermissionBusy(false);
   transcriptionRequestId.current+=1;
+  const uploadActive=transcriptionUploadControllerRef.current!==null;
   transcriptionUploadControllerRef.current?.abort();
-  // If native recorder startup/stop owns the operation lock, invalidate its
-  // conversation token and let that operation perform cleanup. Concurrent
-  // discard would race stopAndUnloadAsync on the same native recorder.
+  // Let an active upload finish its abort before deleting its source file.
+  // If native recorder startup/stop owns the lock, that operation performs cleanup.
   if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
-  else void discardTranscriptionAudio();
+  else if(!uploadActive)void discardTranscriptionAudio();
   transcriptionConsentRef.current=false;
   setTranscriptionConsent(false);
   setVoiceConsent(false);
