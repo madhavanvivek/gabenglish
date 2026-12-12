@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGabrooPlaybackSegment, emptyGabrooPlaybackUsage, shouldRecordGabrooPlaybackOutcome, shouldStartGabrooPlayback } from "./gabroo-playback-usage.js";
+import { addGabrooPlaybackSegment, emptyGabrooPlaybackUsage, shouldContinueGabrooPlayback, shouldRecordGabrooPlaybackOutcome, shouldStartGabrooPlayback } from "./gabroo-playback-usage.js";
 
 describe("Gabroo playback usage", () => {
   it("counts text only after a device speech segment completes", () => {
@@ -82,5 +82,19 @@ describe("Gabroo speech playback start guard",()=>{
  it("blocks playback after screen blur or app background",()=>{
   expect(shouldStartGabrooPlayback(true,false,true)).toBe(false);
   expect(shouldStartGabrooPlayback(true,true,false)).toBe(false);
+ });
+});
+
+
+describe("Gabroo playback continuation guard",()=>{
+ it("continues only for the current foreground run and conversation",()=>{
+  expect(shouldContinueGabrooPlayback(5,5,"conversation-a","conversation-a",true,true)).toBe(true);
+ });
+ it("stops after a newer run, conversation switch, blur, or background",()=>{
+  expect(shouldContinueGabrooPlayback(4,5,"conversation-a","conversation-a",true,true)).toBe(false);
+  expect(shouldContinueGabrooPlayback(5,5,"conversation-a","conversation-b",true,true)).toBe(false);
+  expect(shouldContinueGabrooPlayback(5,5,"conversation-a","conversation-a",false,true)).toBe(false);
+  expect(shouldContinueGabrooPlayback(5,5,"conversation-a","conversation-a",true,false)).toBe(false);
+  expect(shouldContinueGabrooPlayback(5,5,"conversation-a",null,true,true)).toBe(false);
  });
 });
