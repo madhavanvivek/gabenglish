@@ -80,7 +80,17 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   try{
    const current=soundRef.current;
    if(current){
-    if(playing){await current.pauseAsync();if(mountedRef.current)setPlaying(false);}
+    if(playing){
+     // Serialize a learner-requested pause with AppState interruption pauses.
+     pauseInFlightRef.current=true;
+     const pauseOperation=current.pauseAsync().finally(()=>{
+      pauseInFlightRef.current=false;
+      if(pausePromiseRef.current===pauseOperation)pausePromiseRef.current=null;
+     });
+     pausePromiseRef.current=pauseOperation;
+     await pauseOperation;
+     if(mountedRef.current&&soundRef.current===current)setPlaying(false);
+    }
     else{
      interruptedRef.current=false;
      if(finished)await current.setPositionAsync(0);
