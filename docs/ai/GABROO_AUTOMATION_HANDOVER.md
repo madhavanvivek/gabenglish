@@ -1067,3 +1067,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Continue reviewing the lesson's native audio control transitions and exercise UX on this same PR branch; obtain Android device/emulator acceptance for Malayalam rendering, playback, interruption and resume before release. Do not merge or deploy.
+
+
+## Automation continuation — 2026-12-12 (playback speed transition guard)
+
+- Reviewed native listening-speed changes against manual pause and AppState interruptions.
+- Playback speed selection now updates learner-visible state only after native setRateAsync succeeds. Speed changes are serialized with pause operations; background/manual pause waits for any in-flight rate change before calling native pause.
+- Added a changing-speed busy state. Both pace controls and the main Play/Pause control now disable while a native rate change is pending, and the main control announces/displays the pending state. The handler also rejects overlapping play/pause requests during a rate transition.
+- Pure lifecycle helper now includes the speed-change state in the shared controls-disabled policy; regression tests cover that state.
+- Code/test commit: e2d48ccdcffb79d8db1242850c58574204066ca4. Exact-head push workflow 48976660838 and PR workflow 48976665296 both completed successfully; API and mobile jobs passed, including mobile typecheck, unit tests and Android bundle export smoke test.
+- Follow-up UI consistency fix: main Play/Pause control now uses the same shared busy-state policy for its disabled and accessibility state, so it cannot look available while the native speed change is in progress. Follow-up commit: 4e2156c6e1744f004bcefc53517458a8b3fb3b7c. Exact-head CI for this follow-up is pending at the time of this handover update; do not count it as validated until push and PR workflows pass.
+- PR #215 remains open and draft; no merge or deployment. Physical Android device/emulator acceptance remains outstanding. CI Android export is packaging validation only, not evidence of native playback, background interruption/resume, or Malayalam glyph rendering.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head push and PR CI for 4e2156c6e1744f004bcefc53517458a8b3fb3b7c, then continue source-level learner UX review and retain the Android device acceptance checklist as a release gate. Do not merge, deploy or publish curriculum without explicit authorization and educator review.
