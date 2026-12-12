@@ -901,3 +901,20 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run the non-production Android acceptance flow when a device/emulator is available: open an approved lesson, submit an incorrect attempt, open Gabroo's focused exercise coaching, submit a revision, then verify that the latest checked attempt drives feedback and that no answer key appears. Capture any UI/API defects and fix them on this same PR branch; do not merge or deploy without explicit approval.
+
+
+## Automation continuation — 2026-12-12 (fresh branch and Android acceptance checkpoint)
+
+### Repository and CI re-verification
+- Active branch `feature/gabroo-approved-lesson-focus-data` is at `f9363e71ce2a64678c460e260f56997e40b205a1`. PR #215 remains open, draft, unmerged and mergeable; no submitted reviews were returned. No merge or deployment was performed.
+- The exact current branch head has successful push workflow `48974564056` and pull-request workflow `48974567916`. Both workflows completed with API and mobile jobs successful.
+- This validates the handover-updated branch head. The previously recorded code/test head `8356ebcaab4344a93d322e819011aae574f73bdd` remains the code/test change beneath the docs-only head; its exact-head push `48974411631` and PR `48974418115` were green.
+- Re-inspected the mobile sequential exercise flow, its malformed-history and completion tests, the Gabroo coaching prompt stages, and the API exercise-history route. The API returns the latest 20 attempts ordered by `attempted_at DESC,id DESC`; the mobile safe-history projection rejects malformed records before rendering. No concrete new defect was identified in this source-level pass.
+
+### Acceptance status
+- The next required check remains non-production Android device/emulator acceptance: Malayalam script shaping, sequential exercise interaction, retry after history/network failure, and screen/audio lifecycle interruption.
+- GitHub CI's Android bundle export is a packaging smoke test only. This automation session has no attached Android device/emulator, so no device acceptance is claimed. Do not mark this gate complete based on CI.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid service calls, voice/provider choice, migration, publication, merge or deployment was changed or authorized.
+
+### Single next implementation step
+- When an Android device/emulator session is available, run and record the non-production learner-to-Gabroo acceptance flow. If it exposes a concrete defect, fix it with a focused regression test on this same PR branch; otherwise keep the device/editorial/release gates visible and do not create duplicate feature work.
