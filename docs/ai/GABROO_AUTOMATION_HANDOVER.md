@@ -1096,3 +1096,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head CI for ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2; if green, continue source-level learner UX review and retain the device acceptance checklist as a release gate. Do not merge, deploy or publish curriculum without explicit authorization and educator review.
+
+
+## Automation continuation — 2026-12-12 (lesson audio control clarity)
+
+- Verified exact-head workflows for playback-start serialization commit ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2: push 48976924618 and PR 48976929424 both completed successfully; API and mobile jobs passed.
+- Source review found the lesson header control said “Stop lesson audio” / “Stop audio” while its handler only cancels Expo Speech spoken examples. The separate native listening activity has its own Play/Pause control. Renamed the header action to “Stop spoken examples” and updated its accessibility label so the action accurately describes its scope; no playback behavior changed.
+- UI clarification commit: 0497adfd4f9745f207d15bc04a2caac51bdac0bb. Exact-head workflow runs for this commit were not yet visible in the latest workflow listing; validate its push and PR CI before counting this final UI clarification as green.
+- PR #215 remains open and draft, not merged. No production deployment. Physical Android device/emulator acceptance remains outstanding.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head push and PR CI for 0497adfd4f9745f207d15bc04a2caac51bdac0bb, then continue the source-level lesson and listening UX review. Keep device acceptance, educator review, merge and deployment as explicit gates.
