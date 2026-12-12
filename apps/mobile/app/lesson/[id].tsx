@@ -23,6 +23,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const mountedRef=useRef(true);
  const interruptedRef=useRef(AppState.currentState!=="active");
  const pauseInFlightRef=useRef(false);
+ const playbackRequestIdRef=useRef(0);
  const pausePromiseRef=useRef<Promise<unknown>|null>(null);
  const [playing,setPlaying]=useState(false);
  const [pausing,setPausing]=useState(false);
@@ -65,6 +66,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   return()=>{
    subscription.remove();
    mountedRef.current=false;
+   playbackRequestIdRef.current+=1;
    const sound=soundRef.current;soundRef.current=null;
    if(sound)void sound.unloadAsync();
   };
@@ -115,9 +117,10 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    }
    interruptedRef.current=false;
    setLoading(true);
+   const playbackRequestId=++playbackRequestIdRef.current;
    // Create in a paused state so a slow native load cannot start audio after the app backgrounds.
    const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:false,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
-    if(mountedRef.current&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
+    if(isCurrentListeningPlayback(playbackRequestId,playbackRequestIdRef.current,mountedRef.current)&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
    });
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    soundRef.current=created.sound;
@@ -136,6 +139,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
     }else setPlaying(true);
    }
   }catch{
+   playbackRequestIdRef.current+=1;
    const failedSound=soundRef.current;
    soundRef.current=null;
    if(failedSound)void failedSound.unloadAsync().catch(()=>undefined);
