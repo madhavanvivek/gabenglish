@@ -877,3 +877,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 - Verify API and mobile jobs in push run `48974359579` and pull-request run `48974362840` against exact test head `d22b4d2786b234d457eea4d183dbe6e17e5f9a70`. Fix any concrete remaining failure; if both pass, continue with non-production Android acceptance when a real device/emulator is available.
 
+## Validation confirmation — 2026-12-12 (reverse attempt-ordering regression)
+
+- Corrected test/code head `d22b4d2786b234d457eea4d183dbe6e17e5f9a70` passed exact-head push workflow `48974359579` and pull-request workflow `48974362840`. Both runs completed successfully with API and mobile jobs green.
+- API checks passed curriculum seed validation, Stage 1 editorial/audio-gate validation, review timestamp validation, reviewer-command dry-run, API typecheck/tests (including the disposable PostgreSQL learner-to-Gabroo integration suite), and shared-contract typecheck/tests. Mobile checks passed typecheck, unit tests and Android bundle export smoke test.
+- The reverse-order fixture now uses a single shared PostgreSQL timestamp base, preserving the intended 100-microsecond ordering across separate table inserts. The regression verifies the latest correct original attempt controls coaching over the older revision failure, while both synthetic response strings remain absent from provider input.
+- The current PR branch was subsequently advanced by this handover refresh; treat the two green runs as validation of exact code/test SHA `d22b4d2786b234d457eea4d183dbe6e17e5f9a70`, not as physical Android acceptance or automatic approval to merge.
+- PR #215 remains draft/unmerged. No production deployment, curriculum publication, provider selection, paid call, credential change or voice approval occurred.
+
+### Single next implementation step
+- Confirm CI for the latest handover-only branch head, then move to the outstanding non-production Android acceptance checklist when a real Android device/emulator is available. Do not create another PR or duplicate the already-covered PostgreSQL scenario.
+
