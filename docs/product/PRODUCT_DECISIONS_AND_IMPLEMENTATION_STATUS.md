@@ -624,3 +624,43 @@ Next implementation sequence:
 - The session inventory excludes expired/revoked sessions and sessions belonging to suspended administrator accounts. Session revocation is audited.
 - This is an initial functional static console prototype, not a production security sign-off. MFA, invitations/recovery, CSP/idle-timeout hardening, audit export, hosted browser QA and penetration testing remain outstanding.
 - The latest console commits have not yet been verified by a reported CI run. Do not treat this UI as CI-validated or production-ready. The PR remains draft and unmerged; no deployment has been performed.
+
+
+## 23. Stage 1 listening and lesson-linked speaking flow (2026-12-08)
+
+- Added a Stage 1 listening recording and QA plan covering 33 listening scripts and 66 proposed recording slots (slow-clear and natural-paced). All slots remain blocked until script approval and audio QA; no audio asset or recording metadata is fabricated.
+- Added a Stage 1 editorial review register for 32 lessons and 33 listening scripts, with required reviewer roles, per-role decisions and explicit learner-publication gates. The register begins pending; structural validation does not substitute for fluent Kerala Malayalam, English and learning-design review.
+- Added a first-listen gate before linked listening comprehension, targeted retry guidance, and a lesson-screen summary of saved listening attempts. These changes preserve the existing scoring and spaced-repetition rules and do not publish unreviewed content.
+- Improved lesson transfer so it starts in role-play mode, offers a lesson-focus option by default in both learning directions, and keeps five everyday scenarios available as alternatives.
+- Added lesson-aligned role-play policy and structured speaking anchors derived only from published, educator-approved learner-facing examples and vocabulary. The target language is explicit for both directions; exercise prompts/options, hidden answers and educator-only fields are excluded from focus extraction.
+- Latest top-of-stack change: PR #215 (feature/gabroo-approved-lesson-focus-data, commit f51d272754a8985bbcf5020ea2143bf235c31c8a). GitHub Actions run #6156 (pull_request, run ID 48004646692) passed both API and mobile jobs; run #6155 (push, run ID 48004638997) also passed. The API job completed curriculum validation, typecheck, API tests and shared-contract checks. The mobile job completed typecheck, unit tests and Android production-bundle export smoke test.
+- The related PR stack #211–#215 remains open and draft. These checks validate the latest branch commit but do not constitute educator approval, Android physical-device QA, production AI/TTS readiness, merge, or deployment. No production resources or provider spend were initiated.
+- Next release-critical work: complete and record human editorial review for the Stage 1 Malayalam-to-English lessons and listening scripts; obtain and QA the approved audio assets; then run end-to-end learner-flow QA on a real Android device before requesting merge/release approval.
+
+
+## 24. Privacy-preserving speech usage measurement foundation (2026-12-08)
+
+- Added `apps/api/src/speech-usage.ts` with per-speaker transcript word estimates, Unicode code-point counts and UTF-8 byte counts, plus session-level totals and elapsed-time-normalised words per minute.
+- Metrics are calculated in memory and the helper returns counts only; it does not retain or log transcript text. Empty transcripts and invalid/non-positive session durations are handled explicitly.
+- Whitespace-delimited word count is an analytics estimate, not a Sarvam, Google, ElevenLabs or other provider billing unit. Provider billing must use the selected provider's documented usage receipts/units; character and byte counts are supporting comparison metrics only.
+- Added unit tests for Malayalam/English mixed text, emoji and Unicode counting, whitespace handling, per-speaker aggregation and missing duration.
+- This is a provider-neutral measurement primitive only. It is not yet wired into live STT/TTS requests, persistent usage ledgers, subscription quotas or billing. No speech provider was selected and no credentials or paid services were used.
+- Initial code commit: `3c955272993513b2bb22046aeed190debf585a14` on `feature/gabroo-approved-lesson-focus-data`; its push and pull-request CI runs passed (see section 25).
+
+
+## 25. Speech usage foundation CI verification (2026-12-08)
+
+- GitHub Actions completed successfully for speech-usage foundation commit `3c955272993513b2bb22046aeed190debf585a14`: push run #6251 (ID `48038905055`) and pull-request run #6252 (ID `48038914170`) both concluded `success`.
+- The speech-usage helper and its tests are therefore covered by the repository CI workflow on this commit. This verifies automated checks only; it does not establish provider-specific billing accuracy, live speech integration, privacy/security review, or production readiness.
+- PR #215 remains open and draft. No merge, production deployment, provider credentials, or paid speech calls were made.
+
+
+## 26. Incremental speech usage counting for long sessions (2026-12-08)
+
+- Added `SpeechUsageAccumulator` so streaming speech systems can submit transcript fragments as they arrive instead of retaining an entire hour-long conversation in a segment array.
+- The accumulator retains only numeric metrics, per-speaker word-boundary state and at most one pending UTF-16 high surrogate needed when an emoji pair is split across transport chunks. It does not retain transcript text.
+- Counts words correctly across chunk boundaries, counts Unicode code points and UTF-8 bytes consistently with one-shot measurement, and supports separate learner/Gabroo streams. Read-only snapshots do not flush a pending surrogate; completed sessions explicitly finalize it, so periodic usage snapshots cannot corrupt a split emoji.
+- Added regression tests for split words, Malayalam text split across chunks, emoji surrogate pairs split across chunks, speaker aggregation and ensuring snapshots contain no transcript content.
+- This remains a tested utility only; it is not connected to the live STT/TTS pipeline or persistent usage storage. CI for the new accumulator commits is pending and must be verified before treating this increment as validated.
+
+- Latest incremental implementation commits: `0c8b90e`, `1151867`, `6d74c9c` and `dda31f4`. Push and pull-request CI runs are pending for the latest code commit; do not treat the incremental implementation as validated until they complete.

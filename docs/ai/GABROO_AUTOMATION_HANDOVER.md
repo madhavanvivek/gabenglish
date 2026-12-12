@@ -656,3 +656,508 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run and inspect push and pull-request CI for the updated PR #146 head after the validator change; fix any concrete failures. Then continue with a focused learner-to-Gabroo acceptance gate when a real Android device/emulator is available.
+
+
+## Automation continuation — 2026-12-10 afternoon
+
+### Fresh repository state and exact-head verification
+- Repository: `madhavanvivek/gabenglish`; default branch is `main`. The active Gabroo speaking-focus branch is `feature/gabroo-approved-lesson-focus-data`, which is the head branch of open draft PR #215; its base is `feature/gabroo-stage1-lesson-focus-default`. PR #215 was open, draft and mergeable at inspection; no submitted reviews were present.
+- Exact branch head at inspection: `c19aa693a662595579c67b2be4c2f5af3b4fd85f` (parent `5651e36856867f4d6307c94d7d56beeaae83696f`). Exact-head workflow run `48355316500` (PR event) completed successfully. This supersedes earlier reports that still named `5651e368` as the current head.
+- PR #216 remains open/draft on `feature/stage1-listening-script-review`, based on PR #215. PR #215 and #216 have no submitted review records at this check. The #216 branch has recent successful workflow runs, but its migration/importer still needs provisioned-PostgreSQL integration validation; no claim of database end-to-end validation is made.
+- Branch enumeration is incomplete: the first branch search returned 100 entries and a continuation cursor. Open PR search returned the recent active stack, not a full branch-to-PR audit. Do not describe the stack as fully enumerated.
+
+### Focused learner-to-Gabroo correctness fix
+- Inspection of `apps/api/src/gabroo-curriculum.ts` found role-play focus phrases normalized then truncated with JavaScript UTF-16 `slice(0, 240)`. If a Malayalam/English phrase contains a supplementary Unicode character at the boundary (for example emoji), truncation can leave an unpaired surrogate in the model context.
+- Changed truncation to operate on Unicode code points with `Array.from(...).slice(0, 240).join("")`, preserving the existing normalization, deduplication, deterministic ordering and three-anchor cap.
+- Added a regression test using 239 ASCII code points followed by an emoji and trailing text; it asserts exactly 240 code points remain and the emoji is intact.
+- Code and test updates are being committed directly to the existing PR #215 branch to avoid an unnecessary stacked PR. No curriculum content, learner state, transcript persistence, answer keys, provider selection or voice configuration changed.
+- The regression test has been added to the repository; it has not been run locally in this automation environment. Exact-head GitHub Actions must pass before this change is considered validated.
+
+### Guardrails, blockers and approvals
+- PR #215 and #216 remain draft/unmerged; no production deployment or merge was performed.
+- Stage 1 Malayalam beginner content and listening scripts remain blocked on human English educator, fluent Kerala Malayalam editor and learning-design review. Audio recording and QA are separate gates.
+- No paid services/API calls, provider selection, provider credentials or voice approval occurred. Keep provider-independent architecture.
+- Android device/emulator acceptance remains outstanding; CI bundle export is not device acceptance. Preserve learner ownership and answer-key secrecy.
+
+### Single next implementation step
+- Verify push and pull-request CI against the final updated PR #215 head (including the Unicode-boundary regression); inspect and fix any concrete failures. Then continue the learner-to-Gabroo vertical slice with a reproducible Android acceptance pass when a device/emulator and non-production test account are available.
+
+
+## Automation continuation — 2026-12-10 night (CI verification and storage readiness)
+
+### Exact-head CI verification for Unicode-safe Gabroo focus
+- Current branch `feature/gabroo-approved-lesson-focus-data` is at `05ce061f082a02fc4c10859c7e97a3388bdc8dc6`; PR #215 remains open and draft, base `feature/gabroo-stage1-lesson-focus-default`, GitHub reports mergeable=true. No submitted reviews were present.
+- Exact-head push workflow `48522835197` completed successfully on `05ce061f082a02fc4c10859c7e97a3388bdc8dc6`. Both API and mobile jobs passed. API included curriculum validation, Stage 1 editorial/audio gate validation, reviewer-command smoke test, API typecheck/tests, contracts typecheck/tests. Mobile included typecheck, unit tests and Android Expo bundle export.
+- The two preceding commit workflows also completed successfully: `48522820365` for `255bce045ab614cea9890ae478088d8172361530`, and `48522827058` for `a65811f12ace5314145ee0b51d471b4b63e49ce3`. The final handover-only commit is covered by exact-head run `48522835197`.
+- No PR merge or deployment performed. This CI is not physical Android device acceptance.
+
+### R2 audio storage readiness — user action still required
+- A private development bucket is intended for future audio asset testing, but no Cloudflare account activation, bucket creation, credential generation or upload was performed by automation.
+- User must review Cloudflare R2 checkout/allowances and create the private `gabenglish-audio-dev` bucket manually before any audio-storage integration. Pricing and allowance details must be checked in the live dashboard at the time of activation; no spend is authorized by this handover.
+
+### Single next implementation step
+- Continue the learner-to-Gabroo vertical slice by inspecting and testing the existing approved-lesson context handoff end-to-end (API-to-conversation request), specifically ensuring only the active learner's direction and approved lesson-safe fields reach model context. Add a focused regression test only for a concrete gap; keep provider calls mocked/provider-independent and do not expose answer keys or draft curriculum.
+
+
+## Automation continuation — 2026-12-11 morning (provider-boundary direction guard)
+
+### Fresh repository and review snapshot
+- Repository: `madhavanvivek/gabenglish`; active learner-to-Gabroo branch is `feature/gabroo-approved-lesson-focus-data`, head at this implementation checkpoint `2da94c14c5309f728b99315b7a2872abb4b31dac`. This is the head branch of open draft PR #215; its base is `feature/gabroo-stage1-lesson-focus-default`. PR #215 had no submitted reviews or inline review threads at inspection.
+- PR #216 remains open/draft on `feature/stage1-listening-script-review`, with recorded head `81c3e627244d142462347239b8d83e2bca827052` and base ref `feature/gabroo-approved-lesson-focus-data` at a different recorded base SHA. Treat it as a stale/divergent stacked branch; do not merge, rebase or overwrite it automatically. No review submissions or inline threads were returned.
+- The preceding listening-gate branch exact head `a8e400e370dcc975e4fecda3216993e72d7b22de` has push workflow `48484141439` completed successfully: API and mobile jobs both passed, including typechecks, tests, curriculum/editorial/audio validators and Android Expo bundle export. This validates that exact SHA only; it is not a physical-device test.
+- Branch enumeration and the full historical PR stack remain incomplete; do not claim a complete repository-wide branch audit.
+
+### Focused API-to-provider vertical-slice hardening
+- The existing API route builds curriculum context through `buildGabrooCurriculumContext`, which filters to published, educator-approved lessons in the conversation's saved learning direction and projects learner-facing content. The provider boundary previously serialized every supplied context item without independently checking that its direction and role-play target language matched the active request.
+- Hardened `apps/api/src/gabroo-provider.ts`: immediately before serializing model context, retain only excerpts whose `learningDirection` equals the active conversation direction and whose `roleplayFocusLanguage` equals the corresponding target language (`en` for `ml_to_en`, `ml` for `en_to_ml`). This is defense in depth against a future caller accidentally passing cross-direction lesson context; it does not select a provider or make a provider call.
+- Added a provider-level regression test with one matching lesson, one reverse-direction lesson, and one mismatched focus-language lesson. The test asserts only the matching excerpt reaches the serialized system context.
+- Implementation commit: `4ede3cbd93e04c8f11278de6fb8b8b290cee75ec`; regression test commit and pre-handover code/test head: `2da94c14c5309f728b99315b7a2872abb4b31dac`.
+- Push workflow `48713722144` and pull-request workflow `48713725245` were created for that exact head. At the time of this handover update, push API/mobile jobs were in progress and PR API was in progress with mobile queued. No CI pass is claimed yet; poll both runs and verify the final branch head after this documentation commit.
+
+### Guardrails, blockers and approvals
+- No curriculum text or answer keys were changed. No learner records, transcripts, consent state or progress were changed. The change filters provider context only; learner ownership and existing answer-key projection remain in place.
+- PR #215 and #216 remain draft/unmerged. No deployment, migration, curriculum publication, paid service/API call, provider selection, credential setup, or voice approval occurred.
+- Beginner curriculum still requires independent English educator, fluent Kerala Malayalam editor and learning-design review. Audio recording and independent audio QA remain separate release gates.
+- Android device/emulator acceptance remains outstanding; CI's Expo bundle export is not device acceptance. Cloudflare R2 bucket/credentials remain inactive and require explicit user action/approval.
+
+### Single next implementation step
+- Poll push workflow `48713722144` and PR workflow `48713725245`, then verify CI for the final handover commit's exact branch SHA. Fix any concrete API/mobile failure. After that, continue the learner-to-Gabroo vertical slice with a reproducible non-production Android acceptance pass when a device/emulator is available; do not add another disconnected governance change.
+
+
+## Automation continuation — 2026-12-11 late morning (provider-boundary answer-key minimization)
+
+### Fresh repository snapshot
+- PR #215 remains open, draft and unmerged on `feature/gabroo-approved-lesson-focus-data`, based on `feature/gabroo-stage1-lesson-focus-default`. Before this change its exact head was `b2a10408f167ac943ea170f0d5fead45b272ad0d`; the earlier exact-head push workflow `48713764229` and pull-request workflow `48713774935` completed successfully.
+- PR #217 is a separate open draft on `feature/gabroo-speech-usage-counter-guards`, based on PR #215. Its inspected head was `e9601da53b1cbb921538635aeea9f6f660d7d4d4`; the latest push workflow `48721524698` was still running (mobile typecheck/unit tests passed; Android bundle export and API job were in progress). The PR workflow `48720437645` completed successfully on the then-current commit. This is not a pass for any subsequent base or head changes.
+- Branch enumeration remains incomplete; no claim of a repository-wide branch audit is made.
+
+### Focused learner-to-Gabroo privacy hardening
+- Inspection found that `buildGabrooCurriculumContext` already uses `projectLearnerLessonContent`, whose Zod projection strips authoring-only fields. However, the final provider serializer previously trusted the typed `item.content` object and serialized it wholesale. A future caller bypassing the builder could therefore pass runtime-only fields such as `answer_key`, `accepted_answers` or `educator_notes` through the provider boundary.
+- Updated `apps/api/src/gabroo-provider.ts` to re-run `projectLearnerLessonContent` immediately before serialization. A malformed content payload now fails closed for that excerpt; unknown authoring-only keys are stripped. Existing active-direction and target-language checks remain in place.
+- Added a provider-level regression test that supplies a structurally valid learner exercise mixed with hidden answer/educator fields at both content and block level. It asserts the learner prompt remains available while all hidden fields are absent from the serialized provider system context.
+- Implementation commit: `48ce868f45153730bf5b5fb6ffec7ad7b6c00d1b`.
+- Regression test commit / code-test head: `179673301787e747b131fceca750859dc92c9635`.
+- These commits are on the existing PR #215 branch; no new PR was created. GitHub Actions for this new exact head must be checked before calling the change validated. No local test execution is claimed.
+
+### Guardrails and release blockers
+- No curriculum text, answer keys, learner records, transcripts, progress, scoring, consent, or publication state changed. The test uses synthetic content only.
+- PR #215 and #217 remain draft/unmerged. No production deployment, migration, paid API/service call, provider selection, credential setup or voice approval occurred.
+- Beginner Stage 1 content still requires independent English educator, fluent Kerala Malayalam editor and learning-design review. Audio recording and QA remain separate gates.
+- Android device/emulator acceptance remains outstanding; an Expo bundle export is not device acceptance. Cloudflare R2 remains inactive pending explicit user review/approval.
+
+### Single next implementation step
+- Verify API and mobile CI for the final updated PR #215 head, including the new provider-boundary answer-key regression. Inspect and fix any concrete failure. Then continue the same learner-to-Gabroo vertical slice with device acceptance when a real non-production Android device/emulator and test account are available.
+
+
+## Automation continuation — 2026-12-11 (bounded provider conversation context)
+
+### Verified prior checkpoint
+- PR #215 remains open, draft and unmerged. Exact prior head `830c6a15b7e9e67a4dc1636b04e46c06386d24f7` passed push workflow `48721682308` and pull-request workflow `48721688091`; both concluded success.
+- The preceding provider-boundary re-projection and answer-key minimization regression are covered by those passing workflows.
+
+### New implementation
+- Inspection found the provider accepted up to 20 history messages, but each message could contribute up to 12,000 characters. A long conversation could therefore serialize as much as 240,000 history characters before the system prompt, creating avoidable context growth and cost/latency risk.
+- Added bounded history selection in `apps/api/src/gabroo-provider.ts`: at most 20 recent messages, at most 6,000 characters per message, and at most 24,000 characters total. Selection walks backward from the newest message, retains the tail of each selected message, then restores chronological order. This prioritizes the current learner turn and recent context while preserving the existing message role and content contract.
+- Added a provider regression test with 25 long synthetic turns. It checks the total and per-message limits and confirms the latest turn remains represented.
+- Provider implementation commit: `89f798989938872b682dda6bf5b794330a1b60d9`.
+- Regression test commit: `beb791461a6d46fed13c496eda484f364024929d`.
+- No provider, credentials, curriculum, learner data, voice settings, billing, database schema, or production deployment changed.
+
+### Validation and next step
+- This new exact head still requires both push and pull-request CI. Do not treat the change as validated until the API and mobile jobs complete successfully.
+- Next: verify exact-head workflows; fix concrete failures only. Continue with the learner-to-Gabroo integration and Android acceptance path; no production merge/deploy without explicit approval.
+
+
+## Automation continuation — 2026-12-11 night (approved-context integration checkpoint)
+
+### Fresh repository and exact-head inspection
+- Active Gabroo lesson-focus branch: `feature/gabroo-approved-lesson-focus-data`, exact head `729c221afbe7580f5bbc70993879fab1649a6571`; open draft PR #215 targets `feature/gabroo-stage1-lesson-focus-default`. GitHub reports mergeable=true. PR #215 has no submitted reviews.
+- Exact-head push workflow `48791367304` and pull-request workflow `48791376415` both completed successfully on `729c221afbe7580f5bbc70993879fab1649a6571`. The latest verified code includes provider-boundary direction/language filtering, re-projection through the learner-safe lesson schema, bounded recent history (20 messages / 6,000 chars per message / 24,000 chars total), Unicode-safe history-tail handling and regression tests.
+- PR #216 remains open/draft on `feature/stage1-listening-script-review`, base PR #215's branch; GitHub reported mergeable=false at inspection. Do not rebase, retarget or merge automatically. PR #215/#216 have no submitted review records.
+- Additional open draft PRs include #217 (voice usage telemetry guards), #218 (playback telemetry counters) and #221 (ISO timestamp offset validation). #217 and #221 were reported non-mergeable at inspection; #218 mergeable. Keep their work isolated and inspect exact branch heads before relying on any CI. Branch search returned 100 entries and a continuation cursor; repository-wide branch enumeration is incomplete.
+
+### Existing learner-to-Gabroo integration coverage confirmed
+- The previously requested API-to-provider vertical-slice test already exists in `apps/api/src/learning.postgres.integration.test.ts` on the active branch. It creates a focused conversation with a published, educator-approved lesson and exercise, sends a learner message through the authenticated conversation route, captures the provider input and asserts the matching lesson context is present.
+- That test also checks adversarial lesson title/body text remains data rather than teaching instructions, verifies the structured policy retains its instruction-boundary and answer-key protections, and asserts exercise feedback context starts with zero attempts and no hint escalation. It also confirms answer-key/accepted-answer/educator-only fields are absent from the learner-safe curriculum projection.
+- Because this end-to-end slice is already covered and the route also scopes lesson retrieval by the conversation's saved learning direction and current published version, no duplicate test or speculative production-code change was added in this run. Avoid duplicating this coverage; the next code change should be driven by a concrete uncovered scenario, preferably current-lesson prioritization with multiple eligible lessons or a non-production Android journey defect.
+
+### Validation and release gates
+- Exact-head API/mobile CI is green for the current branch SHA via runs `48791367304` and `48791376415`. This is CI evidence, not physical Android device acceptance.
+- No curriculum, learner record, transcript, consent, progress or answer-key content was modified. No provider call, paid service, credential creation, voice selection, migration, merge or production deployment occurred.
+- Stage 1 beginner content still requires an English educator, fluent Kerala Malayalam editor and learning-design review. Listening scripts require their separate editorial sign-offs; recording and audio QA are separate gates.
+- Cloudflare R2 setup reminder was already delivered in the preceding scheduled run. Do not repeat it. The private `gabenglish-audio-dev` bucket remains a user-managed setup step; automation did not activate R2, create a bucket or credentials, or incur charges.
+
+### Single next implementation step
+- Add one focused PostgreSQL regression test proving that when multiple published, educator-approved lessons are eligible, the conversation's explicitly selected current lesson remains in the first provider curriculum slot and other learners/directions cannot influence its context. Reuse the existing integration fixture, keep provider calls mocked, and run exact-head API/mobile CI. If this scenario is already covered after re-inspection, proceed to non-production Android acceptance instead of duplicating tests.
+
+## Automation continuation — 2026-12-12 (current-lesson context priority regression)
+
+### Fresh repository state
+- Active branch: `feature/gabroo-approved-lesson-focus-data`. PR #215 remains open, draft and unmerged, based on `feature/gabroo-stage1-lesson-focus-default`; GitHub reported mergeable=true at inspection. Inspected PR head before this run's implementation: `f1acedcfbd96c72e7e31a88dcf1b4408a0c3349a`.
+- Exact-head push workflow `48815212525` and pull-request workflow `48815229388` both completed successfully on `f1acedcfbd96c72e7e31a88dcf1b4408a0c3349a`. Both API and mobile jobs passed.
+- Open PRs include #215 and separate draft stacks #216–#218, #221, plus earlier content and feature stacks. PR #215 had no submitted reviews and no inline review threads at inspection. Do not infer approval from passing CI. No merge/deploy performed.
+- Branch enumeration returned a large list; this checkpoint does not certify every repository branch or every open PR's mergeability.
+
+### Vertical-slice implementation
+- Re-inspected `apps/api/src/gabroo-conversations.ts`: the curriculum query already orders the explicitly selected current lesson first (`CASE WHEN l.id=$3 THEN 0 ELSE 1 END`) before text relevance and course ordering, and filters to published, educator-approved lessons in the conversation's saved learning direction.
+- Reused the existing isolated PostgreSQL learner-to-Gabroo integration fixture, which creates multiple eligible published lessons and captures the mocked provider input. Added assertions in `apps/api/src/learning.postgres.integration.test.ts` that the explicitly selected current lesson occupies provider curriculum slot zero and another eligible lesson remains available in the context. This guards against a future relevance/order refactor silently displacing the learner's active lesson.
+- Test commit: `0c5cce7801636c52b0b7381ede50db204867c2d8` (`test: assert current lesson leads Gabroo context`). No production logic, curriculum, answer keys, learner data, credentials, provider selection, voice, or database migrations changed.
+
+### Validation and blockers
+- Baseline before the new test: push `48815212525` and PR `48815229388` both green on exact prior head `f1acedcfbd96c72e7e31a88dcf1b4408a0c3349a`, with API and mobile jobs successful.
+- New test commit `0c5cce7801636c52b0b7381ede50db204867c2d8` requires fresh push and PR workflows; do not call the new assertion validated until those exact-head runs complete.
+- Stage 1 beginner curriculum remains unpublished pending English educator, fluent Kerala Malayalam editor and learning-design sign-off. Listening scripts need their own editorial review; recording and independent audio QA remain separate gates. Android device/emulator acceptance remains outstanding.
+- No paid API/service use, provider selection, credentials, voice approval, migration, curriculum publication, merge or production deployment occurred.
+
+### Single next implementation step
+- Verify push and pull-request CI on the final handover-updated branch SHA; inspect and fix any concrete failure. Then resume the learner-to-Gabroo vertical slice with a real non-production Android device/emulator acceptance run when available, rather than duplicating already-covered API behavior.
+
+
+## Automation continuation — 2026-12-12 (cross-stream attempt ordering)
+
+### Fresh repository inspection
+- Repository: `madhavanvivek/gabenglish`; default branch `main` was at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` at inspection. The active Gabroo lesson-focus branch is `feature/gabroo-approved-lesson-focus-data`, head PR #215; PR #215 targets `feature/gabroo-stage1-lesson-focus-default`.
+- Before this iteration the active branch was `157b5ddcc8c7e11fd44d24e6c2390a6ecab776d1`. Its exact-head push run `48930885773` and pull-request run `48930887993` both completed successfully, with API and mobile jobs green. PR #215 was open/draft/mergeable at the initial check and had no submitted reviews.
+- Other inspected open drafts: #216 listening-script review (mergeable=false), #217 voice-usage telemetry (false), #218 playback telemetry (true), #221 ISO timestamp validation (false). These remain separate stacks; no branch retargeting, merging or deployment was performed. Branch search returned 100 names and a continuation cursor, so repository-wide branch enumeration is incomplete.
+
+### Reproducible coaching-order defect and correction
+- Re-inspection of `apps/api/src/gabroo-conversations.ts` and `apps/api/src/gabroo-teaching-policy.ts` found that original lesson attempts and focused revision attempts were compared using JavaScript `Date.parse`. PostgreSQL timestamps can differ at microsecond precision while both values collapse to the same JavaScript millisecond. In that case the original lesson attempt incorrectly won the tie, even if a later revision attempt was the most recent learner action. This could make Gabroo praise an old correct lesson attempt instead of responding to a newer incorrect revision.
+- The conversation route now selects the latest original/revision attempt together in PostgreSQL, ordering by the full `timestamptz` value, with deterministic source priority for exact timestamp ties. The selected source and correctness are passed explicitly into `buildGabrooTeachingPolicy`, so policy guidance and incorrect-feedback category use the same database-ordered result rather than independently re-comparing truncated timestamps.
+- Added a policy unit regression for timestamps `.123400Z` and `.123500Z`, which share a JavaScript millisecond but differ at database precision. It asserts the database-selected revision failure controls the coaching guidance and preserves the relevant feedback category.
+- Extended the isolated PostgreSQL learner-to-Gabroo integration scenario with a correct original attempt and an incorrect revision attempt 100 microseconds later. It asserts Gabroo selects the revision failure, offers revision-specific feedback, and does not claim the lesson-checker attempt was most recent. Learner answer text remains private; the test uses synthetic private marker strings and does not add answer text to provider context.
+- Code/test commits on this existing PR #215 branch: `fa2ad2649e30241537d05fff20269f7348df2057` (database precision selection), `e423ac470847b726361653695f1b76729a4ea8cc` (policy accepts database-ordered result), `29c3e518c5dba057bad758e789c8eaf444a1be9a` (conversation route handoff), `7e0d2d73988235d91b7b571fecdc7ce2ee019ec8` (policy regression), `92278cc1c3fb0de5baace77626bd74a50027abb1` (PostgreSQL integration regression), `0c420338baf485311f56aedd150084285c3f1a8e` and `2e2aa79df7ebb9456806ba0ce6c947929deacf97` (scope/handoff corrections), and `5bb274d9729e32495a1f5a915d27aa330a0eb881` (outer-scope result state).
+
+### Validation status and release blockers
+- Final code/test head at handover preparation: `5bb274d9729e32495a1f5a915d27aa330a0eb881`. Push workflow `48974135190` was queued/in progress when checked; API and mobile jobs had started, but no final result was available. No pull-request-event run had yet appeared for this SHA. Do not claim the new change validated until exact-head API and mobile CI complete. Prior successful CI on `157b5dd` does not validate these new changes.
+- Local test execution is unavailable in this run; GitHub Actions is the validation gate. Inspect failed job logs and fix concrete issues before proceeding.
+- PR #215 remains open/draft; no submitted reviews. GitHub reported mergeable=false while new commits/CI were in flight. Do not merge or deploy without explicit authorization.
+- Stage 1 beginner curriculum remains unpublished pending English educator, fluent Kerala Malayalam editor and learning-design review. Listening scripts require separate editorial sign-offs and audio QA. Android physical-device/emulator acceptance remains outstanding; CI bundle export is not device acceptance.
+- No paid API/service calls, AI provider selection, voice approval, credential generation, R2 activation/bucket creation, curriculum publication, migration, merge or production deployment occurred. The Cloudflare R2 setup reminder has already been delivered; do not repeat it.
+
+### Single next implementation step
+- Verify API and mobile CI against exact code head `5bb274d9729e32495a1f5a915d27aa330a0eb881`; inspect and repair any concrete failure. Once green, resume non-production Android acceptance with the learner-to-Gabroo flow, especially correct/incorrect revision feedback and answer-key secrecy.
+
+## Automation continuation — 2026-12-12 (reverse sub-millisecond attempt ordering regression)
+
+### Repository and PR checkpoint
+- Active branch: `feature/gabroo-approved-lesson-focus-data`; open PR #215 targets `feature/gabroo-stage1-lesson-focus-default`. PR #215 remains open, draft and unmerged. Current head after this test update: `c2bb3a5662761d9958c4c82624da1a5dac57b4e0`; base head observed: `c59f71a09e55026221245662844a566c2e1e8784`. No submitted reviews were returned.
+- This handover file exists on the active PR branch; fetches from `main` returned 404. Keep the durable continuity record on the existing active branch unless the PR stack is deliberately reorganized after review.
+
+### Implementation and regression coverage
+- The conversation route now selects the latest lesson-checker or revision attempt in PostgreSQL, preserving timestamp precision below JavaScript's millisecond resolution. It passes the selected source and correctness into the teaching policy so the learner receives coaching based on the actual most recent attempt.
+- Existing isolated PostgreSQL integration coverage proves a revision attempt 100 microseconds newer than an original lesson attempt takes precedence and that answer text is not sent to the provider.
+- Added the reverse-order regression in `apps/api/src/learning.postgres.integration.test.ts`: the original lesson-checker attempt is 100 microseconds newer than a revision failure, while both timestamps still collapse to the same JavaScript millisecond. A second mocked-provider conversation asserts that Gabroo acknowledges the latest correct lesson-checker result rather than incorrectly applying the older revision failure. Synthetic answer strings are also asserted absent from provider context.
+- New regression commit: `c2bb3a5662761d9958c4c82624da1a5dac57b4e0` (`test(gabroo): cover sub-millisecond lesson attempt precedence`). No production curriculum, answer keys, learner records, provider credentials, migrations, or provider calls were changed.
+
+### CI and concrete failure repair
+- Exact predecessor head `2e2aa79df7ebb9456806ba0ce6c947929deacf97` had push run `48974123931` and PR run `48974127519`; both API jobs failed at API typecheck because the database-selected attempt variables were assigned before being declared in the enclosing message handler. Mobile typecheck, unit tests and Android bundle export passed.
+- The scope correction was committed as `5bb274d9729e32495a1f5a915d27aa330a0eb881`. Exact-head push run `48974135190` completed successfully; both API and mobile jobs passed.
+- New test head `c2bb3a5662761d9958c4c82624da1a5dac57b4e0` has push run `48974207384` and pull-request run `48974212444`; both were in progress at handover update time. Do not call the new reverse-order integration assertion validated until both exact-head workflows finish successfully.
+- Local test execution was unavailable in this run; GitHub Actions disposable-PostgreSQL integration suite is the validation gate.
+
+### Release blockers and approvals
+- PR #215 remains draft and unmerged; no merge or deployment.
+- Physical Android acceptance remains outstanding; CI Android bundle export is not device acceptance.
+- Beginner Stage 1 curriculum remains unpublished pending English educator, fluent Kerala Malayalam editor and learning-design approval. Listening scripts require their own editorial review and separate audio recording/QA gates.
+- No AI provider or voice selected, no paid API/service calls, no credentials or provider configuration. Preserve provider-independent architecture.
+- Learner ownership and answer-key secrecy remain required; synthetic integration-test answer strings must never enter provider context.
+
+### Single next implementation step
+- Inspect push run `48974207384` and PR run `48974212444` against exact head `c2bb3a5662761d9958c4c82624da1a5dac57b4e0`; repair any concrete API integration/typecheck failure and record the final results. If both pass, proceed to non-production Android acceptance of the learner-to-Gabroo flow when a real device/emulator is available.
+
+## Automation continuation — 2026-12-12 (shared timestamp fixture correction)
+
+- The reverse-order regression initially failed because its two SQL inserts independently evaluated `clock_timestamp()`; the second statement's wall-clock delay made the intended 100-microsecond comparison unreliable. The failed assertion stopped test cleanup, causing three later PostgreSQL tests in that same integration file to cascade-fail on leftover fixture state. This was a test-fixture defect, not evidence of a production timestamp-ordering regression.
+- Corrected the fixture to capture one PostgreSQL timestamp as a microsecond-preserving formatted text value, then derive both attempt timestamps from that exact shared base (+500 microseconds for the original lesson checker, +400 microseconds for the revision attempt). This guarantees the original attempt is newer while both remain in the same JavaScript millisecond. Both synthetic answer strings remain excluded from provider context.
+- Correction commit: `d22b4d2786b234d457eea4d183dbe6e17e5f9a70` (`test(gabroo): use shared precise timestamp parameter`).
+- Exact-head push run `48974359579` and pull-request run `48974362840` were queued/in progress at this update. The earlier `c2bb3a5662761d9958c4c82624da1a5dac57b4e0` workflows failed the integration test due to the independent timestamp bases; its mobile jobs passed. Do not claim the corrected regression passes until both new exact-head runs complete successfully.
+- Current branch remains `feature/gabroo-approved-lesson-focus-data`, PR #215 remains open/draft/unmerged, and no review submissions were present. The handover remains on this active PR branch, not `main`.
+- No provider, voice, paid service/API usage, curriculum publication, merge or production deployment was authorized or performed.
+
+### Single next implementation step
+- Verify API and mobile jobs in push run `48974359579` and pull-request run `48974362840` against exact test head `d22b4d2786b234d457eea4d183dbe6e17e5f9a70`. Fix any concrete remaining failure; if both pass, continue with non-production Android acceptance when a real device/emulator is available.
+
+## Validation confirmation — 2026-12-12 (reverse attempt-ordering regression)
+
+- Corrected test/code head `d22b4d2786b234d457eea4d183dbe6e17e5f9a70` passed exact-head push workflow `48974359579` and pull-request workflow `48974362840`. Both runs completed successfully with API and mobile jobs green.
+- API checks passed curriculum seed validation, Stage 1 editorial/audio-gate validation, review timestamp validation, reviewer-command dry-run, API typecheck/tests (including the disposable PostgreSQL learner-to-Gabroo integration suite), and shared-contract typecheck/tests. Mobile checks passed typecheck, unit tests and Android bundle export smoke test.
+- The reverse-order fixture now uses a single shared PostgreSQL timestamp base, preserving the intended 100-microsecond ordering across separate table inserts. The regression verifies the latest correct original attempt controls coaching over the older revision failure, while both synthetic response strings remain absent from provider input.
+- The current PR branch was subsequently advanced by this handover refresh; treat the two green runs as validation of exact code/test SHA `d22b4d2786b234d457eea4d183dbe6e17e5f9a70`, not as physical Android acceptance or automatic approval to merge.
+- PR #215 remains draft/unmerged. No production deployment, curriculum publication, provider selection, paid call, credential change or voice approval occurred.
+
+### Single next implementation step
+- Confirm CI for the latest handover-only branch head, then move to the outstanding non-production Android acceptance checklist when a real Android device/emulator is available. Do not create another PR or duplicate the already-covered PostgreSQL scenario.
+
+
+
+## Automation continuation — 2026-12-12 (reverse-order regression fully green)
+
+- Current code/test head: `7931669d6cd18a61c055793ba921750c6823791d`. The added PostgreSQL assertion directly queries the same two attempt tables and verifies that the original lesson-checker row is selected when it is 100 microseconds newer than the revision row.
+- Exact-head push workflow `48974411631` and pull-request workflow `48974418115` both completed successfully at `7931669d6cd18a61c055793ba921750c6823791d`. Both API and mobile jobs passed; this includes API typecheck, unit and disposable-PostgreSQL integration tests, shared contract checks, mobile typecheck/unit tests, and Android bundle export smoke test.
+- The earlier failed CI runs are superseded by the green exact-head runs. The failure was isolated to the test fixture's independently evaluated wall-clock timestamps; a shared timestamp parameter fixed the ordering deterministically.
+- PR #215 remains open, draft and unmerged; it targets `feature/gabroo-stage1-lesson-focus-default`. No review or merge approval was recorded. No deployment or production action was taken.
+- The new test asserts both attempt orderings and confirms that neither synthetic answer string is sent to Gabroo's provider context. No learner data, answer keys, production curriculum, provider credentials, paid API calls, voice choices or database migrations were changed.
+- Android CI confirms that the bundle exports; physical Android device/emulator acceptance remains a separate outstanding check.
+
+### Single next implementation step
+- Run the non-production Android acceptance flow when a device/emulator is available: open an approved lesson, submit an incorrect attempt, open Gabroo's focused exercise coaching, submit a revision, then verify that the latest checked attempt drives feedback and that no answer key appears. Capture any UI/API defects and fix them on this same PR branch; do not merge or deploy without explicit approval.
+
+
+## Automation continuation — 2026-12-12 (fresh branch and Android acceptance checkpoint)
+
+### Repository and CI re-verification
+- Active branch `feature/gabroo-approved-lesson-focus-data` is at `f9363e71ce2a64678c460e260f56997e40b205a1`. PR #215 remains open, draft, unmerged and mergeable; no submitted reviews were returned. No merge or deployment was performed.
+- The exact current branch head has successful push workflow `48974564056` and pull-request workflow `48974567916`. Both workflows completed with API and mobile jobs successful.
+- This validates the handover-updated branch head. The previously recorded code/test head `8356ebcaab4344a93d322e819011aae574f73bdd` remains the code/test change beneath the docs-only head; its exact-head push `48974411631` and PR `48974418115` were green.
+- Re-inspected the mobile sequential exercise flow, its malformed-history and completion tests, the Gabroo coaching prompt stages, and the API exercise-history route. The API returns the latest 20 attempts ordered by `attempted_at DESC,id DESC`; the mobile safe-history projection rejects malformed records before rendering. No concrete new defect was identified in this source-level pass.
+
+### Acceptance status
+- The next required check remains non-production Android device/emulator acceptance: Malayalam script shaping, sequential exercise interaction, retry after history/network failure, and screen/audio lifecycle interruption.
+- GitHub CI's Android bundle export is a packaging smoke test only. This automation session has no attached Android device/emulator, so no device acceptance is claimed. Do not mark this gate complete based on CI.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid service calls, voice/provider choice, migration, publication, merge or deployment was changed or authorized.
+
+### Single next implementation step
+- When an Android device/emulator session is available, run and record the non-production learner-to-Gabroo acceptance flow. If it exposes a concrete defect, fix it with a focused regression test on this same PR branch; otherwise keep the device/editorial/release gates visible and do not create duplicate feature work.
+
+
+## Automation continuation — 2026-12-12 (lesson listening audio interruption guard)
+
+### Concrete lifecycle gap and fix
+- Re-inspected the lesson listening player in `apps/mobile/app/lesson/[id].tsx`. Audio was unloaded on screen unmount, but there was no explicit foreground/background lifecycle handling while the lesson screen remained mounted.
+- Added `apps/mobile/src/listening-audio-lifecycle.ts` with a fail-safe policy: only the `active` app state permits playback; inactive, background, unknown and unexpected future states require pausing.
+- The listening player now subscribes to React Native `AppState`, pauses the current Expo AV sound when the app leaves the foreground, and updates the playback control after the pause. It never automatically resumes when the app returns; the learner must press Play.
+- If an interruption pause fails, the player attempts to unload the sound and displays a safe-restart message. If playback startup/resume fails, the stale sound is unloaded rather than retained.
+- Added unit coverage for active, inactive, background, unknown, extension and unexpected lifecycle states.
+- Commits on the existing PR #215 branch: `beb3fde6da2d136785f19a1fc893dfe54ee9ea3c` (lifecycle policy), `c2c40b382749bc24cb4c5b2ee9f6c8b1bf7d1608` (AppState pause handling), `0d51db1ffe8ff2f34920e5d66180ce2acb9bc277` (release audio after failure), and code/test head `18916c8ed08f22ee7a67391acb10b785ed54839c` (lifecycle tests).
+
+### Exact-head validation
+- Push workflow `48974926117` and pull-request workflow `48974928377` both completed successfully on exact code/test head `18916c8ed08f22ee7a67391acb10b785ed54839c`.
+- Both workflows passed API and mobile jobs. Mobile validation included typecheck, unit tests (including the new lifecycle cases), and Android Expo bundle export. API validation included curriculum/review checks, API typecheck/tests and shared-contract typecheck/tests.
+- Android bundle export is still only a packaging smoke test; it does not prove real-device interruption behaviour.
+
+### Review and release status
+- PR #215 remains open, draft, unmerged and mergeable; no submitted reviews were recorded. No merge or deployment occurred.
+- Non-production Android device/emulator acceptance remains outstanding. Verify pause on app background, no automatic resume on foreground, manual resume, Malayalam script rendering, sequential exercise flow, and history retry after network failure.
+- No curriculum, learner data, answer keys, transcript, credentials, provider selection, paid calls, voice selection, migration or production data was changed.
+
+### Single next implementation step
+- Run the learner lesson and listening flow on a real Android device/emulator and record the lifecycle acceptance evidence. Fix only concrete defects found there on this same PR branch; keep educator review and explicit release approvals in place.
+
+
+## Automation continuation — 2026-12-12 (prevent background autoplay during slow audio load)
+
+### Concrete race condition and fix
+- Follow-up review found a narrow race in the previous interruption guard: `Audio.Sound.createAsync` used `shouldPlay: true`, so a slow native audio load could begin playback before the post-load AppState check paused it.
+- The listening player now creates the native sound with `shouldPlay: false`. It starts playback explicitly only after checking that the app is still active and no interruption occurred during loading. This avoids background autoplay during a delayed load and avoids automatic restart after a foreground transition.
+- Extracted `shouldStartListeningAudio(appState, wasInterrupted)` into the lifecycle policy module and added tests for active startup, inactive/background/unknown/future states, and the foreground-after-interruption case.
+- Commits: `90fcf459f2363b2be9d63b6ed46dc10b271a158a` (paused native creation), `2bb1b2d1568592b014d7fddc722505bfda340c38` (startup policy), `b29804f84f9e082244d564ee6adb6af0ca913d09` (startup guard tests), and code head `d9b4bf51fb16b9b78bf570a8f601e8a3e17cbd04` (use tested guard in player).
+
+### Validation in progress
+- Exact-head push workflow `48975142441` and pull-request workflow `48975146996` have started for `d9b4bf51fb16b9b78bf570a8f601e8a3e17cbd04`.
+- At handover update time, mobile typecheck and unit tests had passed in both runs; Android bundle export was still running. API jobs were still in progress. Do not mark this code head green until both full workflows complete successfully.
+- The preceding interruption implementation on code/test head `18916c8ed08f22ee7a67391acb10b785ed54839c` passed push `48974926117` and PR `48974928377`.
+
+### Release and acceptance gates
+- PR #215 remains open and draft; no merge or deployment.
+- Physical Android acceptance remains outstanding. The new race guard still requires device/emulator verification under slow audio loading and app backgrounding, in addition to manual resume, Malayalam rendering, exercise progression and network retry.
+- No curriculum, learner records, answer keys, transcript, provider credentials, paid service calls, voice/provider selection, migration or production configuration was changed.
+
+### Single next step
+- Verify both exact-head workflows `48975142441` and `48975146996`. Fix any concrete CI failure before continuing. If both pass, proceed to Android device/emulator acceptance; do not claim packaging CI as device acceptance.
+
+
+## Automation continuation — 2026-12-12 (serialize lifecycle pause requests)
+
+### CI verification of previous fix
+- Both exact-head workflows for code/test SHA `d9b4bf51fb16b9b78bf570a8f601e8a3e17cbd04` completed successfully: push `48975142441` and pull request `48975146996`.
+- API and mobile jobs passed, including Android bundle export. This is packaging validation, not physical device acceptance.
+
+### Additional lifecycle edge case
+- Reviewed iOS lifecycle transitions: the app can emit `inactive` followed by `background` while the first native pause request is still pending. The previous handler could issue overlapping `pauseAsync()` calls.
+- Added `shouldBeginListeningPause(appState, pauseInFlight)` and made the AppState handler preserve the interruption flag while declining duplicate pause requests. Added regression tests for inactive/background, already-in-flight, and active cases.
+- Commits: `1436424c03499d117672c850a5ce3b40ca75524b` (policy), `413cf5fe21c86443f66da75d45f1da9ee60c7af3` (tests), and code/test head `241d1ab3e40a0de8807f722131cb90df13f13df3` (player integration).
+
+### Validation and release status
+- Push workflow `48975323401` has been queued for exact code/test head `241d1ab3e40a0de8807f722131cb90df13f13df3`; its result is pending. No green status is claimed for this new head yet.
+- PR #215 remains open and draft. No merge or deployment.
+- Real Android device/emulator acceptance remains outstanding; CI cannot validate native pause timing or Malayalam rendering on a physical display.
+- No lesson content, learner records, answer keys, transcript, provider selection, credentials, paid calls, migration or production configuration was changed.
+
+### Single next step
+- Check exact-head push and PR workflows for `241d1ab3e40a0de8807f722131cb90df13f13df3`; address any CI failure. Then resume Android acceptance when a device/emulator session is available.
+
+
+## Automation continuation — 2026-12-12 (reconcile interruption during playback start and resume)
+
+### CI verification and concurrent branch update
+- Rechecked exact code/test head `241d1ab3e40a0de8807f722131cb90df13f13df3`: push `48975323401` and PR `48975328021` both completed successfully; API and mobile jobs passed.
+- A follow-on commit `f226f58ba04178807b56de780e8e1779dd162f4f` added a pause-promise reference and a post-start lifecycle check to close the race where the app backgrounds while native `playAsync()` is still settling. This commit's push `48975442822` and PR `48975447511` were still running during this handover update.
+- Reviewed that follow-on implementation and found the same race could also occur when resuming an already-loaded sound after a manual pause. Added the matching post-resume lifecycle reconciliation: wait for an in-flight interruption pause, pause again if the app is no longer active or the interruption flag was set, and leave playback stopped.
+- Latest code/test commit: `a7da6ffb6ebeb1e87fa0d71cea718f7d486b311c`.
+- Latest exact-head validation started: push `48975481378` and PR `48975488669`; both were still running/queued at handover time. Do not claim the latest head is green until these exact-head runs complete.
+
+### Scope and release gates
+- All changes are confined to listening audio lifecycle handling in the mobile lesson screen and the existing lifecycle policy/tests. No lesson curriculum, learner data, answer keys, transcript, credentials, provider choice, paid service, migration or production configuration was changed.
+- PR #215 remains open and draft. No merge or deployment.
+- Physical Android acceptance remains outstanding; CI bundle export is not device acceptance.
+
+### Single next step
+- Verify the exact-head workflows `48975481378` and `48975488669`, and inspect any failures. Then resume non-production Android device/emulator acceptance of start, background interruption, foreground return and manual resume. Keep merge/deploy and editorial release gates unchanged.
+
+
+## Automation continuation — 2026-12-12 (serialize manual pause with app interruption)
+
+### CI verification
+- Both exact-head workflows for `f226f58ba04178807b56de780e8e1779dd162f4f` completed successfully: push `48975442822` and PR `48975447511`.
+- Both exact-head workflows for `a7da6ffb6ebeb1e87fa0d71cea718f7d486b311c` completed successfully: push `48975481378` and PR `48975488669`. API and mobile jobs passed.
+
+### Additional pause serialization fix
+- Re-reviewed the learner's manual Pause action alongside iOS AppState events. A manual `pauseAsync()` was not marked in-flight, so a background transition arriving during that request could still trigger a second native pause.
+- Manual pause now shares the existing in-flight flag and promise with lifecycle pause handling. This serializes user-requested and automatic pauses, and ensures an interruption observed during manual pause remains recorded so foreground return does not auto-resume.
+- Code/test head: `273babb0638cf08ce978353234742e396b55e491`.
+- Exact-head push workflow `48975754028` is queued; no result yet. Check PR workflow and both exact-head results before treating this change as validated.
+
+### Release status
+- PR #215 remains open and draft; no merge or deployment.
+- Real Android device/emulator acceptance remains outstanding, including manual pause racing with app backgrounding. CI Android export is packaging validation only.
+- No curriculum, learner records, answer keys, transcript, provider credentials, paid calls, voice/provider selection, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head CI for `273babb0638cf08ce978353234742e396b55e491`. Then resume the non-production Android acceptance checklist; do not merge, deploy or publish curriculum without explicit approval and educator review.
+
+
+## Automation continuation — 2026-12-12 (manual pause serialization CI verification)
+
+- Exact code/test head `273babb0638cf08ce978353234742e396b55e491` passed both CI workflows: push `48975754028` and pull request `48975758846`. API and mobile jobs completed successfully.
+- Branch head after this handover documentation update is expected to be recorded by the subsequent commit; code/test SHA remains `273babb0638cf08ce978353234742e396b55e491`.
+- PR #215 remains open and draft. No merge or deployment.
+- Device/emulator acceptance remains unperformed; CI Android bundle export is not evidence of real-device playback, background audio behaviour, or Malayalam glyph rendering.
+- Code review also confirmed exercise-history restoration keeps completion gated while any history request fails, exposes a retry action, and uses request IDs to ignore stale results after lesson navigation. No change was needed in that flow during this pass.
+- No learner data, curriculum, answer keys, credentials, provider selection, paid service, migration or production configuration changed.
+
+### Single next step
+- Obtain a non-production Android device/emulator session and execute the documented lesson acceptance checklist: Malayalam rendering; listening start, manual pause, app inactive/background, foreground return and manual resume; completion callback; incorrect exercise and Gabroo coaching; answer-key secrecy; exercise-history retry and sequential progression. Keep educator review, merge and deployment as explicit release gates.
+
+
+## Automation continuation — 2026-12-12 (listening pause pending-state feedback)
+
+- Reviewed the listening player's manual and AppState-triggered pause paths. The Play/Pause control previously looked enabled while pauseAsync() was still pending, although the handler correctly ignored additional taps. This gave learners no visible indication that the pause was being processed.
+- Added a pausing UI state in apps/mobile/app/lesson/[id].tsx. Both manual and lifecycle pauses set it; their shared completion path clears it only while the component remains mounted.
+- The playback control now exposes an accessible “Pausing listening audio” label, displays “Pausing audio…”, and is disabled during the pause operation. The existing in-flight ref/promise continues to serialize native pause requests.
+- Code commit: 0df7dd6e34da441c5e7767a5cb7d99857c072dd8.
+- Exact-head push workflow 48975991117 and PR workflow 48975996600 were still running at handover time. Mobile typecheck and unit tests had progressed without reported failures; Android bundle export and API checks were still running. Do not claim this commit green until both workflows complete.
+- PR #215 remains open and draft; no merge or deployment. Physical Android acceptance remains outstanding.
+- No curriculum, learner records, answer keys, transcript, provider credentials, paid service, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify both exact-head workflows for 0df7dd6e34da441c5e7767a5cb7d99857c072dd8. If green, continue the source-level learner UX review and retain real-device Android playback acceptance as an explicit release gate. Do not merge or deploy.
+
+
+## Automation continuation — 2026-12-12 (guard speed controls during native transitions)
+
+- Reviewed a remaining listening-control race: a learner could change Natural/Slow pace while audio was loading or pausing. During load, the selected speed could change after the native create call had already captured the previous value; during pause, a native rate change could overlap pause.
+- Added the pure policy shouldDisableListeningControls(loading, pausing) and regression tests for loading, pausing and idle states.
+- Both speed controls now use that shared busy-state policy for disabled and accessibility state. Play/Pause continues to use the same loading/pausing gate.
+- Code/test head: 02b39d1526e83abfbd5f9093daddebf34f25c3fb.
+- Exact-head push workflow 48976387807 and PR workflow 48976393571 both completed successfully; API and mobile jobs passed, including mobile typecheck, unit tests and Android bundle export smoke test.
+- Intermediate commits 83cb3d0 and 0d11715 produced mobile typecheck failures because playbackRequestIdRef was referenced before its declaration landed in the branch sequence. Inspected the logs and verified the current code head contains the ref declaration; both exact-head workflows above passed. The earlier failures are not being hidden or counted as green.
+- Current branch head before this handover note: 02b39d1526e83abfbd5f9093daddebf34f25c3fb. PR #215 remains open/draft/unmerged. No deployment.
+- Physical Android acceptance remains outstanding. CI export is not native-device playback or Malayalam-font acceptance.
+- No curriculum, learner data, answer keys, transcript, credentials, provider/voice choice, paid call, migration or production configuration changed.
+
+### Single next step
+- Continue reviewing the lesson's native audio control transitions and exercise UX on this same PR branch; obtain Android device/emulator acceptance for Malayalam rendering, playback, interruption and resume before release. Do not merge or deploy.
+
+
+## Automation continuation — 2026-12-12 (playback speed transition guard)
+
+- Reviewed native listening-speed changes against manual pause and AppState interruptions.
+- Playback speed selection now updates learner-visible state only after native setRateAsync succeeds. Speed changes are serialized with pause operations; background/manual pause waits for any in-flight rate change before calling native pause.
+- Added a changing-speed busy state. Both pace controls and the main Play/Pause control now disable while a native rate change is pending, and the main control announces/displays the pending state. The handler also rejects overlapping play/pause requests during a rate transition.
+- Pure lifecycle helper now includes the speed-change state in the shared controls-disabled policy; regression tests cover that state.
+- Code/test commit: e2d48ccdcffb79d8db1242850c58574204066ca4. Exact-head push workflow 48976660838 and PR workflow 48976665296 both completed successfully; API and mobile jobs passed, including mobile typecheck, unit tests and Android bundle export smoke test.
+- Follow-up UI consistency fix: main Play/Pause control now uses the same shared busy-state policy for its disabled and accessibility state, so it cannot look available while the native speed change is in progress. Follow-up commit: 4e2156c6e1744f004bcefc53517458a8b3fb3b7c. Exact-head CI for this follow-up is pending at the time of this handover update; do not count it as validated until push and PR workflows pass.
+- PR #215 remains open and draft; no merge or deployment. Physical Android device/emulator acceptance remains outstanding. CI Android export is packaging validation only, not evidence of native playback, background interruption/resume, or Malayalam glyph rendering.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head push and PR CI for 4e2156c6e1744f004bcefc53517458a8b3fb3b7c, then continue source-level learner UX review and retain the Android device acceptance checklist as a release gate. Do not merge, deploy or publish curriculum without explicit authorization and educator review.
+
+
+## Automation continuation — 2026-12-12 (serialize playback startup and resume)
+
+- Source review found a double-start race: while a native play/resume promise was pending, the UI still represented playback as paused, so a rapid second tap could issue another play request.
+- Added an explicit starting state/ref/promise for both initial playback and replay/resume. The play/pause and speed controls now share the busy-state policy and are disabled while startup is pending.
+- AppState interruption handling now waits for an in-flight start/resume operation before issuing its pause. If the app becomes inactive during startup, the start path checks the interruption and avoids a competing pause when the lifecycle pause already owns the operation; it also performs a guarded pause if the state changed before the lifecycle callback acquired it.
+- Added regression coverage for the startup busy state.
+- Code/test head: ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2. Exact-head push workflow 48976895113 and PR workflow 48976899698 are queued at handover time; preceding component commits also have queued/in-progress workflows. Do not treat this change as validated until exact-head push and PR workflows complete successfully.
+- PR #215 remains open/draft/unmerged. No deployment. Physical Android device/emulator acceptance remains outstanding; CI Android bundle export is not device acceptance.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head CI for ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2; if green, continue source-level learner UX review and retain the device acceptance checklist as a release gate. Do not merge, deploy or publish curriculum without explicit authorization and educator review.
+
+
+## Automation continuation — 2026-12-12 (lesson audio control clarity)
+
+- Verified exact-head workflows for playback-start serialization commit ce93ad764bb65fd55cf6c913fb95fa5e4bbb6ad2: push 48976924618 and PR 48976929424 both completed successfully; API and mobile jobs passed.
+- Source review found the lesson header control said “Stop lesson audio” / “Stop audio” while its handler only cancels Expo Speech spoken examples. The separate native listening activity has its own Play/Pause control. Renamed the header action to “Stop spoken examples” and updated its accessibility label so the action accurately describes its scope; no playback behavior changed.
+- UI clarification commit: 0497adfd4f9745f207d15bc04a2caac51bdac0bb. Exact-head workflow runs for this commit were not yet visible in the latest workflow listing; validate its push and PR CI before counting this final UI clarification as green.
+- PR #215 remains open and draft, not merged. No production deployment. Physical Android device/emulator acceptance remains outstanding.
+- No curriculum, learner data, answer keys, transcript, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head push and PR CI for 0497adfd4f9745f207d15bc04a2caac51bdac0bb, then continue the source-level lesson and listening UX review. Keep device acceptance, educator review, merge and deployment as explicit gates.
+
+
+## Automation continuation — 2026-12-12 (listening transcript request guard)
+
+- Verified the previous spoken-example control clarification commit 0497adfd4f9745f207d15bc04a2caac51bdac0bb: push workflow 48977041873 and PR workflow 48977045067 both completed successfully; API and mobile jobs passed.
+- Continued listening UX review and found the transcript button's React state guard could allow duplicate GET requests if tapped repeatedly before the loading-state render committed.
+- Added a synchronous in-flight ref guard and a pure policy helper. The transcript fetch now starts only when unlocked, not already loaded, and no request is in flight; the in-flight ref resets in finally, so a failed fetch can be retried. Added unit coverage for locked, already-loaded, in-flight and available states.
+- Code/test head: 93501b3827d4a927a5a175d629f056999ad645c0. Component commits: helper 403edf2e0e0aad67d59c37656340af16f900463a; tests 0ebf2328621dcd2f17281c08cbb45023093c0a0c; screen 93501b3827d4a927a5a175d629f056999ad645c0.
+- Exact-head CI was still queued/running at handover: push workflow 48977147004 for the test commit was queued/in progress; push workflow 48977143330 for helper commit was in progress. The exact-head push/PR workflows for 93501b3827d4a927a5a175d629f056999ad645c0 were not yet visible in the workflow list. Do not treat this change as validated until exact-head push and PR workflows complete successfully.
+- PR #215 remains open and draft; no merge or deployment. Physical Android device/emulator acceptance remains outstanding. CI Android bundle export is not real-device playback or Malayalam glyph acceptance.
+- No curriculum, learner data, answer keys, transcript content, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head push and PR CI for 93501b3827d4a927a5a175d629f056999ad645c0; then continue lesson learner-flow review. Keep educator review, Android device acceptance, merge and deployment as explicit gates.
+
+
+## Automation continuation — 2026-12-12 (lesson speech cleanup verification)
+
+- Verified exact-head CI for the lesson-navigation speech cleanup commit `b5c6d21ef63b27b54c31fba40ed90484dcd86a3e`: push workflow `48977495643` and PR workflow `48977500546` both completed successfully. Both API and mobile jobs passed.
+- The cleanup effect now depends on the lesson ID, so leaving or switching a lesson invokes speech cancellation. The existing lesson-speech tests cover cancellation of a pending phrase when the lesson screen exits.
+- Rechecked Gabroo message recovery: the client persists a pending message and stable request ID before sending; after an interrupted screen lifecycle it preserves the pending item for safe retry. No issue requiring a code change was identified in this review.
+- PR #215 remains open, draft, unmerged and not deployed. Latest observed PR head at this check is `b5c6d21ef63b27b54c31fba40ed90484dcd86a3e`.
+- Physical Android device/emulator acceptance remains outstanding. CI Android bundle export is packaging validation only, not device playback or Malayalam glyph acceptance.
+- No curriculum, learner data, answer keys, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Continue source-level review of Gabroo voice-session interruption and recording cleanup, then verify exact-head CI for any resulting fix. Retain educator review, physical Android acceptance, merge and deployment as explicit release gates.
+
+
+## Automation continuation — 2026-12-12 (voice consent cancellation)
+
+- Verified the prior handover documentation commit `9fcbadc3b51579575df1887cc11917f8dcca89c8`: push workflow `48977709731` and PR workflow `48977713962` both passed.
+- Source review found that the learner could clear in-app voice consent while a transcription upload was in progress. The reset cleared local audio and UI consent but did not invalidate the in-flight request, so a late provider response could still be accepted into the screen.
+- Fixed in `apps/mobile/app/gabroo.tsx`: clearing consent now increments the transcription request generation and aborts the active upload controller before discarding local transcription state. Existing request-generation checks prevent a late result from being accepted.
+- Code commit: `4e8d4a1c8020822af1c1e9c2bd6f14c6d147ba0a`. Exact-head push workflow `48977876495` is running; PR workflow `48977880612` is queued at handover time. Do not mark this fix validated until both finish successfully.
+- PR #215 remains open, draft, unmerged and not deployed. No curriculum, learner data, answer keys, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+- Physical Android acceptance remains outstanding; CI Android bundle export is not device acceptance.
+
+### Single next step
+- Verify both exact-head workflows for `4e8d4a1`; then continue voice-session cancellation/recovery review and the Malayalam-to-English lesson library work, preserving educator review and device acceptance as release gates.
+
+
+## Automation continuation — 2026-12-12 (permission prompt cancellation)
+
+- Follow-up source review found a second consent race: the native microphone permission prompt could be outstanding when the learner cleared in-app consent. The permission result was guarded by screen focus but not by consent-generation ownership, so a late OS result could restore a granted UI state after consent had been cleared.
+- Fixed in `apps/mobile/app/gabroo.tsx` with a dedicated permission-request generation ref. Clearing consent now invalidates the pending permission result and clears the busy state; the request's success, error and finally paths update state only while their generation remains current.
+- This complements the preceding fix: consent reset invalidates transcription request generation and aborts the active provider upload before local audio is discarded.
+- Latest code commit: `d9eb1b130e7055ba829226472dc06cea2cb66d44`. Exact-head CI must be checked before considering either consent fix validated. Earlier workflows for the preceding code commit `4e8d4a1c8020822af1c1e9c2bd6f14c6d147ba0a` were still in progress at the time of this handover update (push `48977876495`, PR `48977880612`).
+- PR #215 remains open, draft and unmerged; no deployment. No curriculum, learner data, answer keys, provider credentials, paid calls, provider/voice choice, migrations or production configuration changed.
+- Physical Android acceptance remains outstanding; CI Android bundle export is packaging validation only.
+
+### Single next step
+- Verify exact-head CI for `d9eb1b1`, then continue source-level voice consent/recovery review and Malayalam-to-English lesson library work. Preserve educator review, physical Android acceptance, merge and deployment as release gates.

@@ -267,6 +267,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-revision',$5,false,'Try another example.',now()-interval '2 minutes')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE REVISION ANSWER"]
   );
+  // These attempts differ by 100 microseconds but collapse to the same JS Date millisecond.
+  // The later revision result must win when Gabroo decides whether to offer error-specific coaching.
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,true,'Original checker success',date_trunc('milliseconds',now())-interval '1 second'+interval '0.0004 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE LATEST ORIGINAL SUCCESS"]
+  );
+  await pool.query(
+   "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Revision still needs practice',date_trunc('milliseconds',now())-interval '1 second'+interval '0.0005 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE LATEST REVISION FAILURE"]
+  );
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','stale-grammar',$5,false,'Old published version attempt')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion2,"PRIVATE STALE VERSION ANSWER"]
@@ -284,9 +294,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(sent.statusCode).toBe(200);
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
+  // The learner's explicitly selected current lesson must stay first even when
+  // another approved lesson also matches the message or course ordering.
+  expect(context.curriculumContext[0]?.lessonId).toBe(ids.focusLesson);
+  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(true);
   expect(context.teachingPolicy.recentExerciseFocus).toEqual([
    {category:"grammar",affectedExercises:2}
   ]);
+  expect(context.teachingPolicy.exerciseFeedbackCategory).toBe("grammar");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).toContain("latest focused revision check was incorrect");
+  expect(context.teachingPolicy.responseGuidance.join(" ")).not.toContain("most recent lesson-checker attempt was correct");
   expect(context.teachingPolicy.vocabularyRetentionContext).toMatchObject({
    needsRevisit:1,effortfulRecall:1,recalledAfterInterval:1
   });
@@ -301,6 +318,53 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(providerPayload).not.toContain("PRIVATE RESOLVED CORRECT ANSWER");
   expect(providerPayload).not.toContain("PRIVATE REVISION ANSWER");
   expect(providerPayload).not.toContain("PRIVATE STALE VERSION ANSWER");
+
+  // Reverse the microsecond ordering: the original lesson checker is now newer
+  // than the revision checker, although both timestamps still share one JS millisecond.
+  const orderingBase=await pool.query<{attempted_at:string}>(
+   `SELECT to_char(date_trunc('milliseconds',clock_timestamp())-interval '0.5 seconds','YYYY-MM-DD"T"HH24:MI:SS.USOF') AS attempted_at`
+  );
+  const sharedAttemptTimestamp=orderingBase.rows[0]!.attempted_at;
+  await pool.query(
+   "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,true,'Latest lesson checker success',$6::timestamptz+interval '0.0005 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE NEWEST ORIGINAL SUCCESS",sharedAttemptTimestamp]
+  );
+  await pool.query(
+   "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Older revision failure',$6::timestamptz+interval '0.0004 seconds')",
+   [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE OLDER REVISION FAILURE",sharedAttemptTimestamp]
+  );
+  const databaseOrdering=await pool.query<{source:string;is_correct:boolean;attempted_at:string}>(
+   `SELECT attempt.source,attempt.is_correct,attempt.attempted_at::text
+    FROM (
+     SELECT 'lesson'::text AS source,a.is_correct,a.attempted_at,a.id,0 AS source_priority
+     FROM learner_exercise_attempts a
+     WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id='grammar-original' AND a.lesson_version_id=$3
+     UNION ALL
+     SELECT 'revision'::text AS source,a.is_correct,a.attempted_at,a.id,1 AS source_priority
+     FROM learner_revision_attempts a
+     WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id='grammar-original' AND a.lesson_version_id=$3
+    ) attempt
+    ORDER BY attempt.attempted_at DESC,attempt.source_priority DESC,attempt.id DESC LIMIT 1`,
+   [ids.user,ids.focusLesson,ids.focusVersion]
+  );
+  expect(databaseOrdering.rows[0]).toMatchObject({source:"lesson",is_correct:true});
+  const secondConversation=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations",headers,
+   payload:{mode:"topic_practice",current_lesson_id:ids.focusLesson,current_exercise_id:"grammar-original"}
+  });
+  expect(secondConversation.statusCode).toBe(201);
+  const secondSent=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+secondConversation.json().conversation.id+"/messages",headers,
+   payload:{message:"Can we try that again?",request_id:randomUUID()}
+  });
+  expect(secondSent.statusCode).toBe(200);
+  expect(providerInputs).toHaveLength(2);
+  const secondGuidance=providerInputs[1]!.teachingPolicy.responseGuidance.join(" ");
+  expect(secondGuidance).toContain("most recent lesson-checker attempt was correct");
+  expect(secondGuidance).not.toContain("latest focused revision check was incorrect");
+  const secondPayload=JSON.stringify(providerInputs[1]);
+  expect(secondPayload).not.toContain("PRIVATE NEWEST ORIGINAL SUCCESS");
+  expect(secondPayload).not.toContain("PRIVATE OLDER REVISION FAILURE");
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 

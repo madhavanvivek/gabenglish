@@ -44,6 +44,17 @@ describe("Gabroo sequential speech queue",()=>{
   await expect(playGabrooSpeechSegments(segments,{speak},1.03)).rejects.toThrow();
   expect(speak).not.toHaveBeenCalled();
  });
+
+ it("stops the queue and propagates a playback failure without starting later segments",async()=>{
+  const played:string[]=[];
+  const failure=new Error("native speech engine failed");
+  const playback:GabrooSegmentPlayback={speak:async(segment)=>{
+   played.push(segment.text);
+   if(played.length===2)throw failure;
+  }};
+  await expect(playGabrooSpeechSegments(segments,playback,1)).rejects.toBe(failure);
+  expect(played).toEqual(["Hello, ","സുഖമാണോ? "]);
+ });
  it("returns zero for an empty reply",async()=>{
   const speak=vi.fn(async()=>undefined);
   await expect(playGabrooSpeechSegments([],{speak},1)).resolves.toBe(0);

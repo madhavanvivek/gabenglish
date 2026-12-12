@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
 
-const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."}],authoring_notes:"Never send this field to learners."};
+const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}],authoring_notes:"Never send this field to learners."};
 function row(overrides:Record<string,unknown>={}){
  return {
   lesson_id:"lesson-1",slug:"using-am",title:"Using am",version_number:2,stage:1,
@@ -20,8 +20,18 @@ describe("Gabroo approved curriculum context",()=>{
   ],"ml_to_en");
   expect(result).toHaveLength(1);
   expect(result[0]).toMatchObject({lessonId:"lesson-1",slug:"using-am",version:2,stage:1,learningDirection:"ml_to_en"});
-  expect(result[0]?.content).toEqual({schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."}]});
+  expect(result[0]?.content).toEqual({schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}]});
+  expect(result[0]?.roleplayFocusLanguage).toBe("en");
+  expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
   expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
+ });
+ it("marks reverse-direction speaking anchors as Malayalam target language",()=>{
+  const reverse=row({learning_direction:"en_to_ml",content:{schema_version:1,blocks:[{type:"examples",items:[{target:"എനിക്ക് വെള്ളം വേണം.",support:"I need water."}]},{type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"}]}]}});
+  const projected=buildGabrooCurriculumContext([reverse],"en_to_ml");
+  expect(projected[0]?.roleplayFocusLanguage).toBe("ml");
+  expect(projected[0]?.roleplayFocus).toEqual(["എനിക്ക് വെള്ളം വേണം.","വെള്ളം"]);
+  expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
+  expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
  });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
   expect(buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",prompt:"Missing required fields"}]}})],"ml_to_en")).toEqual([]);
@@ -42,6 +52,12 @@ describe("Gabroo approved curriculum context",()=>{
   expect(buildGabrooCurriculumContext(rows,"ml_to_en",99)).toHaveLength(6);
   expect(buildGabrooCurriculumContext(rows,"ml_to_en",0)).toEqual([]);
  });
+ it("uses a safe default for non-integer context limits and clamps negative limits to zero",()=>{
+  const rows=Array.from({length:8},(_,index)=>row({lesson_id:`bounded-${index}`,slug:`bounded-${index}`}));
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",1.5)).toHaveLength(3);
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",Number.NaN)).toHaveLength(3);
+  expect(buildGabrooCurriculumContext(rows,"ml_to_en",-1)).toEqual([]);
+ });
  it("does not retrieve content when no approved version exists",()=>{
   expect(buildGabrooCurriculumContext([row({version_status:"retired"})],"ml_to_en")).toEqual([]);
  });
@@ -59,4 +75,35 @@ describe("Gabroo approved curriculum context",()=>{
   expect(serialized).not.toContain("educator_notes");
  });
 
+ it("normalizes, deduplicates and bounds focus phrases",()=>{
+  const projected=buildGabrooCurriculumContext([row()], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
+ });
+ it("normalizes compatibility characters and whitespace before deduplicating speaking anchors",()=>{
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[
+   {type:"examples",items:[
+    {target:"  Ｉ   am ready.  "},
+    {target:"I am ready."},
+    {target:"I am calm."}
+   ]},
+   {type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"}]}
+  ]}})],"ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual(["I am ready.","I am calm.","ready"]);
+ });
+ 
+ it("truncates focus phrases without splitting Unicode surrogate pairs",()=>{
+  const phrase="a".repeat(239)+"😀"+"tail";
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"examples",items:[{target:phrase}]}]}})], "ml_to_en");
+  const focus=projected[0]?.roleplayFocus[0]??"";
+  expect(Array.from(focus)).toHaveLength(240);
+  expect(focus.endsWith("😀")).toBe(true);
+ });
+ it("returns an empty focus when content has no examples or vocabulary",()=>{
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"text",heading:"Intro",body:"Read the lesson."}]}})], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual([]);
+ });
+ it("does not derive role-play targets from exercises or hidden answers",()=>{
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",id:"ex-1",instruction:"Choose",prompt:"I ___ ready.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}] }]}})], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual([]);
+ });
 });
