@@ -49,6 +49,8 @@ jobs:
       - run: pnpm --filter @gabenglish/api test
       - name: Apply database migrations to the disposable CI database
         run: pnpm --filter @gabenglish/api db:migrate
+      - name: Re-apply database migrations to verify idempotent migration ledger handling
+        run: pnpm --filter @gabenglish/api db:migrate
       - name: Import Stage 1 listening scripts into the disposable CI database
         run: pnpm --filter @gabenglish/api curriculum:import:stage1-listening
       - name: Verify authenticated listening-review sync against PostgreSQL
