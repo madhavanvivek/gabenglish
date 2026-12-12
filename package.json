@@ -22,6 +22,6 @@
     "validate:stage1-audio-release": "node scripts/validate-stage-one-listening-audio-release.mjs",
     "test:stage1-audio-release": "node --test scripts/validate-stage-one-listening-audio-release.test.mjs",
     "validate:stage1-proposals": "node scripts/validate-stage-one-proposals.mjs",
-    "test:review-validation": "node --test scripts/iso-timestamp.test.mjs"
+    "test:review-validation": "node --test scripts/iso-timestamp.test.mjs scripts/reviewer-evidence.test.mjs"
   }
 }

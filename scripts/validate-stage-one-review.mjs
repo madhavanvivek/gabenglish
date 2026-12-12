@@ -1,6 +1,7 @@
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {isIsoTimestamp} from "./iso-timestamp.mjs";
+import {validateReviewerEvidence} from "./reviewer-evidence.mjs";
 
 const root=process.cwd();
 const readJson=path=>JSON.parse(readFileSync(resolve(root,path),"utf8"));
@@ -69,8 +70,7 @@ function validateReviewItems(items,requiredRoles,label){
    const review=item.reviewers?.[role];
    if(!review){fail(`${label} ${item.id} is missing required reviewer role ${role}.`);continue;}
    if(!reviewStatuses.has(review.status))fail(`${label} ${item.id} has invalid ${role} status.`);
-   if(review.status==="approved"&&(!review.reviewer?.trim()||!isIso(review.reviewed_at)))fail(`${label} ${item.id} has an approval without reviewer identity and ISO-8601 timestamp for ${role}.`);
-   if(review.status==="pending"&&(review.reviewer!==null||review.reviewed_at!==null))fail(`${label} ${item.id} has reviewer metadata on a pending ${role} review.`);
+   for(const issue of validateReviewerEvidence(review))fail(`${label} ${item.id} has invalid ${role} evidence: ${issue}.`);
   }
   const allApproved=requiredRoles.every(role=>item.reviewers?.[role]?.status==="approved");
   if(item.status==="approved"&&(!allApproved||item.decision!=="approved"))fail(`${label} ${item.id} is approved without all required sign-offs and an approved decision.`);

@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync} from "node:fs";
+import {isIsoTimestamp} from "./iso-timestamp.mjs";
 
 const args=process.argv.slice(2);
 if(args[0]==="--")args.shift();
@@ -29,7 +30,7 @@ if(status!=="pending"&&!reviewer)throw new Error("Provide --reviewer for every a
 if(status==="changes_requested"&&!notes)throw new Error("Provide --notes when requesting changes.");
 if(status==="pending"&&notes)throw new Error("Do not attach reviewer notes when resetting a review to pending.");
 const reviewedAt=status==="pending"?null:(values.get("reviewed-at")??new Date().toISOString());
-if(reviewedAt&&(Number.isNaN(Date.parse(reviewedAt))||!/^\d{4}-\d{2}-\d{2}T/.test(reviewedAt)))throw new Error("--reviewed-at must be an ISO-8601 timestamp.");
+if(reviewedAt&&!isIsoTimestamp(reviewedAt))throw new Error("--reviewed-at must be a valid ISO-8601 timestamp.");
 const registerPath="content/review/stage-one-review-register.json";
 const register=JSON.parse(readFileSync(registerPath,"utf8"));
 const collection=kind==="lesson"?register.lesson_reviews:register.listening_reviews;
