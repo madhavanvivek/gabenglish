@@ -61,6 +61,8 @@ describe("Gabroo transcription capture prerequisites",()=>{
   ["foreground app",{appActive:false}],
   ["focused screen",{screenFocused:false}],
   ["recorder operation",{recordingOperationInFlight:true}],
+  ["screen-exit recorder cleanup lock",{recordingOperationInFlight:true}],
+  ["background recorder cleanup lock",{recordingOperationInFlight:true}],
   ["recognition upload",{transcriptionUploadInFlight:true}],
   ["existing transcription recording",{transcriptionRecordingExists:true}],
   ["local microphone test",{localTestRecordingExists:true}]
