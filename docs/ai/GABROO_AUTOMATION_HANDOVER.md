@@ -888,3 +888,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 - Confirm CI for the latest handover-only branch head, then move to the outstanding non-production Android acceptance checklist when a real Android device/emulator is available. Do not create another PR or duplicate the already-covered PostgreSQL scenario.
 
+
+
+## Automation continuation — 2026-12-12 (reverse-order regression fully green)
+
+- Current code/test head: `7931669d6cd18a61c055793ba921750c6823791d`. The added PostgreSQL assertion directly queries the same two attempt tables and verifies that the original lesson-checker row is selected when it is 100 microseconds newer than the revision row.
+- Exact-head push workflow `48974411631` and pull-request workflow `48974418115` both completed successfully at `7931669d6cd18a61c055793ba921750c6823791d`. Both API and mobile jobs passed; this includes API typecheck, unit and disposable-PostgreSQL integration tests, shared contract checks, mobile typecheck/unit tests, and Android bundle export smoke test.
+- The earlier failed CI runs are superseded by the green exact-head runs. The failure was isolated to the test fixture's independently evaluated wall-clock timestamps; a shared timestamp parameter fixed the ordering deterministically.
+- PR #215 remains open, draft and unmerged; it targets `feature/gabroo-stage1-lesson-focus-default`. No review or merge approval was recorded. No deployment or production action was taken.
+- The new test asserts both attempt orderings and confirms that neither synthetic answer string is sent to Gabroo's provider context. No learner data, answer keys, production curriculum, provider credentials, paid API calls, voice choices or database migrations were changed.
+- Android CI confirms that the bundle exports; physical Android device/emulator acceptance remains a separate outstanding check.
+
+### Single next implementation step
+- Run the non-production Android acceptance flow when a device/emulator is available: open an approved lesson, submit an incorrect attempt, open Gabroo's focused exercise coaching, submit a revision, then verify that the latest checked attempt drives feedback and that no answer key appears. Capture any UI/API defects and fix them on this same PR branch; do not merge or deploy without explicit approval.
