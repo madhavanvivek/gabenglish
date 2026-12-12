@@ -53,6 +53,16 @@ export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<ty
  return focus;
 }
 
+/** Keep explicitly lesson-linked conversations scoped to that lesson alone. */
+export function selectGabrooConversationCurriculumContext(
+ context:readonly GabrooCurriculumContextItem[],
+ currentLessonId:string|null
+):GabrooCurriculumContextItem[] {
+ if(!currentLessonId)return [...context];
+ const selected=context.find(item=>item.lessonId===currentLessonId);
+ return selected?[selected]:[];
+}
+
 /** Return a learner stage only from the explicitly selected current lesson. */
 export function getGabrooCurrentLessonStage(
  context:readonly GabrooCurriculumContextItem[],
