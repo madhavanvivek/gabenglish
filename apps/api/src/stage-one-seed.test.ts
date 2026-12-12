@@ -138,7 +138,7 @@ describe("Stage 1 seed import mapping",()=>{
   untranslatedExplanation.items[0].body.explanation_ml="Use from to describe your origin.";
   expect(stageOneSeedSchema.safeParse(untranslatedExplanation).success).toBe(false);
   const nonEnglishExplanation=structuredClone(raw);
-  nonEnglishExplanation.items[0].body.explanation_en="സ്വദേശം പറയാൻ from ഉപയോഗിക്കാം.";
+  nonEnglishExplanation.items[0].body.explanation_en="സ്വദേശം പറയാൻ ഉപയോഗിക്കാം.";
   expect(stageOneSeedSchema.safeParse(nonEnglishExplanation).success).toBe(false);
   const nonMalayalamSpeakingPrompt=structuredClone(raw);
   nonMalayalamSpeakingPrompt.items[0].body.speaking_prompt="123 !!!";
