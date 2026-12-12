@@ -836,3 +836,32 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify API and mobile CI against exact code head `5bb274d9729e32495a1f5a915d27aa330a0eb881`; inspect and repair any concrete failure. Once green, resume non-production Android acceptance with the learner-to-Gabroo flow, especially correct/incorrect revision feedback and answer-key secrecy.
+
+## Automation continuation — 2026-12-12 (reverse sub-millisecond attempt ordering regression)
+
+### Repository and PR checkpoint
+- Active branch: `feature/gabroo-approved-lesson-focus-data`; open PR #215 targets `feature/gabroo-stage1-lesson-focus-default`. PR #215 remains open, draft and unmerged. Current head after this test update: `c2bb3a5662761d9958c4c82624da1a5dac57b4e0`; base head observed: `c59f71a09e55026221245662844a566c2e1e8784`. No submitted reviews were returned.
+- This handover file exists on the active PR branch; fetches from `main` returned 404. Keep the durable continuity record on the existing active branch unless the PR stack is deliberately reorganized after review.
+
+### Implementation and regression coverage
+- The conversation route now selects the latest lesson-checker or revision attempt in PostgreSQL, preserving timestamp precision below JavaScript's millisecond resolution. It passes the selected source and correctness into the teaching policy so the learner receives coaching based on the actual most recent attempt.
+- Existing isolated PostgreSQL integration coverage proves a revision attempt 100 microseconds newer than an original lesson attempt takes precedence and that answer text is not sent to the provider.
+- Added the reverse-order regression in `apps/api/src/learning.postgres.integration.test.ts`: the original lesson-checker attempt is 100 microseconds newer than a revision failure, while both timestamps still collapse to the same JavaScript millisecond. A second mocked-provider conversation asserts that Gabroo acknowledges the latest correct lesson-checker result rather than incorrectly applying the older revision failure. Synthetic answer strings are also asserted absent from provider context.
+- New regression commit: `c2bb3a5662761d9958c4c82624da1a5dac57b4e0` (`test(gabroo): cover sub-millisecond lesson attempt precedence`). No production curriculum, answer keys, learner records, provider credentials, migrations, or provider calls were changed.
+
+### CI and concrete failure repair
+- Exact predecessor head `2e2aa79df7ebb9456806ba0ce6c947929deacf97` had push run `48974123931` and PR run `48974127519`; both API jobs failed at API typecheck because the database-selected attempt variables were assigned before being declared in the enclosing message handler. Mobile typecheck, unit tests and Android bundle export passed.
+- The scope correction was committed as `5bb274d9729e32495a1f5a915d27aa330a0eb881`. Exact-head push run `48974135190` completed successfully; both API and mobile jobs passed.
+- New test head `c2bb3a5662761d9958c4c82624da1a5dac57b4e0` has push run `48974207384` and pull-request run `48974212444`; both were in progress at handover update time. Do not call the new reverse-order integration assertion validated until both exact-head workflows finish successfully.
+- Local test execution was unavailable in this run; GitHub Actions disposable-PostgreSQL integration suite is the validation gate.
+
+### Release blockers and approvals
+- PR #215 remains draft and unmerged; no merge or deployment.
+- Physical Android acceptance remains outstanding; CI Android bundle export is not device acceptance.
+- Beginner Stage 1 curriculum remains unpublished pending English educator, fluent Kerala Malayalam editor and learning-design approval. Listening scripts require their own editorial review and separate audio recording/QA gates.
+- No AI provider or voice selected, no paid API/service calls, no credentials or provider configuration. Preserve provider-independent architecture.
+- Learner ownership and answer-key secrecy remain required; synthetic integration-test answer strings must never enter provider context.
+
+### Single next implementation step
+- Inspect push run `48974207384` and PR run `48974212444` against exact head `c2bb3a5662761d9958c4c82624da1a5dac57b4e0`; repair any concrete API integration/typecheck failure and record the final results. If both pass, proceed to non-production Android acceptance of the learner-to-Gabroo flow when a real device/emulator is available.
+
