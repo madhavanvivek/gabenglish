@@ -714,10 +714,9 @@ export default function GabrooScreen(){
    transcriptionConsentRef.current=false;
    setTranscriptionConsent(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);
-   // Do not race a native start/stop operation on the same recorder.
-   // Invalidate its conversation token and let its own cleanup delete the file.
-   if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
-   else if(!uploadActive)void discardTranscriptionAudio();
+   const cleanupAction=getGabrooTranscriptionBackgroundAction(uploadActive,transcriptionOperationRef.current,transcriptionRecordingRef.current!==null,transcriptionUriRef.current!==null);
+   if(cleanupAction==="invalidate-native-operation")transcriptionConversationIdRef.current=null;
+   else if(cleanupAction==="discard-audio")void discardTranscriptionAudio();
    // An active upload owns its file until its abort settles; its finally block discards it.
    setSpeechNotice("Transcription consent withdrawn. The temporary recording and unconfirmed transcript were discarded.");
    return;
@@ -733,10 +732,10 @@ export default function GabrooScreen(){
   transcriptionRequestId.current+=1;
   const uploadActive=transcriptionUploadControllerRef.current!==null;
   transcriptionUploadControllerRef.current?.abort();
-  // Let an active upload finish its abort before deleting its source file.
-  // If native recorder startup/stop owns the lock, that operation performs cleanup.
-  if(transcriptionOperationRef.current)transcriptionConversationIdRef.current=null;
-  else if(!uploadActive)void discardTranscriptionAudio();
+  const cleanupAction=getGabrooTranscriptionBackgroundAction(uploadActive,transcriptionOperationRef.current,transcriptionRecordingRef.current!==null,transcriptionUriRef.current!==null);
+  if(cleanupAction==="invalidate-native-operation")transcriptionConversationIdRef.current=null;
+  else if(cleanupAction==="discard-audio")void discardTranscriptionAudio();
+  // An active upload owns its file until its abort settles; its finally block discards it.
   transcriptionConsentRef.current=false;
   setTranscriptionConsent(false);
   setVoiceConsent(false);
