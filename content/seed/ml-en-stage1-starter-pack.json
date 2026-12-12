@@ -2005,16 +2005,17 @@
             "stage_one_domain": "grammar_and_patterns"
           },
           {
-            "prompt": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
+            "prompt": "എനിക്ക് വെള്ളം കുടിക്കണം.",
             "answers": [
-              "I need some water."
+              "I need to drink some water.",
+              "I want to drink some water."
             ],
             "accepted_answers": [
-              "I need water."
+              "I want to drink some water."
             ],
-            "hint": "I need എന്നതിന് ശേഷം എന്താണ് വേണ്ടത് എന്ന് പറയൂ.",
-            "feedback": "നന്നായി! some water എന്നത് സ്വാഭാവികമായ പ്രയോഗമാണ്.",
-            "stage_one_domain": "functional_vocabulary"
+            "hint": "വെള്ളം കുടിക്കണം എന്ന് പറയാൻ I need to drink ... ഉപയോഗിക്കാം.",
+            "feedback": "I need to drink some water.",
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "ദയവായി എന്നെ സഹായിക്കാമോ?",
