@@ -484,4 +484,20 @@ describe("Gabroo chat-completions provider",()=>{
   expect(prompts[1]).not.toContain("natural Kerala Malayalam, then ask");
  });
 
+
+ it("keeps direction-aware scene framing when an approved lesson has no eligible focus phrase",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const prompts:string[]=[];
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   const body=JSON.parse(String(init?.body));
+   prompts.push(body.messages[0].content as string);
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const lesson={lessonId:"lesson-no-focus",slug:"conversation-goals",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
+  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  expect(prompts[0]).toContain("Explain the fresh everyday scene briefly in natural Kerala Malayalam");
+  expect(prompts[0]).toContain("ask one short, simple spoken-English question");
+  expect(prompts[0]).toContain('"roleplayFocus":[]');
+ });
+
 });
