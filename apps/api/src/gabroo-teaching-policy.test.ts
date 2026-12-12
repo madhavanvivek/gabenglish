@@ -653,6 +653,17 @@ describe("Gabroo teaching policy",()=>{
   }
  });
 
+ it("uses the database-ordered latest attempt when timestamps tie at JavaScript millisecond precision",()=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:0,lastAttemptCorrect:true,lastAttemptAt:"2026-12-12T12:00:00.123400Z"},
+   revisionAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false,lastAttemptAt:"2026-12-12T12:00:00.123500Z"},
+   latestPracticeAttemptSource:"revision",latestPracticeAttemptCorrect:false,exerciseFeedbackCategory:"grammar"
+  });
+  expect(policy.exerciseFeedbackCategory).toBe("grammar");
+  expect(policy.responseGuidance.join(" ")).toContain("latest focused revision check was incorrect");
+  expect(policy.responseGuidance.join(" ")).not.toContain("most recent lesson-checker attempt was correct");
+ });
  it("caps oversized finite persisted counters at the safe-integer boundary",()=>{
   const policy=buildGabrooTeachingPolicy({
    mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
