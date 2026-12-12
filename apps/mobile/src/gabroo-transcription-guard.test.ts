@@ -35,3 +35,38 @@ describe("Gabroo transcription cleanup ownership",()=>{
   expect(shouldDiscardGabrooTranscriptionCapture("conversation-a",null)).toBe(false);
  });
 });
+
+import {shouldStartGabrooTranscription,type GabrooTranscriptionStartConditions} from "./gabroo-transcription-guard.js";
+
+const transcriptionReady:GabrooTranscriptionStartConditions={
+ conversationSelected:true,
+ learnerConsentGranted:true,
+ recognitionAvailable:true,
+ microphonePermissionGranted:true,
+ appActive:true,
+ screenFocused:true,
+ recordingOperationInFlight:false,
+ transcriptionUploadInFlight:false,
+ transcriptionRecordingExists:false,
+ localTestRecordingExists:false
+};
+
+describe("Gabroo transcription capture prerequisites",()=>{
+ it("starts only when consent, permission, recognition and lifecycle are ready",()=>{
+  expect(shouldStartGabrooTranscription(transcriptionReady)).toBe(true);
+ });
+ it.each([
+  ["selected conversation",{conversationSelected:false}],
+  ["learner consent",{learnerConsentGranted:false}],
+  ["recognition service",{recognitionAvailable:false}],
+  ["microphone permission",{microphonePermissionGranted:false}],
+  ["foreground app",{appActive:false}],
+  ["focused screen",{screenFocused:false}],
+  ["recorder operation",{recordingOperationInFlight:true}],
+  ["recognition upload",{transcriptionUploadInFlight:true}],
+  ["existing transcription recording",{transcriptionRecordingExists:true}],
+  ["local microphone test",{localTestRecordingExists:true}]
+ ] as const)("blocks capture without %s",(_name,override)=>{
+  expect(shouldStartGabrooTranscription({...transcriptionReady,...override})).toBe(false);
+ });
+});
