@@ -942,3 +942,25 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run the learner lesson and listening flow on a real Android device/emulator and record the lifecycle acceptance evidence. Fix only concrete defects found there on this same PR branch; keep educator review and explicit release approvals in place.
+
+
+## Automation continuation — 2026-12-12 (prevent background autoplay during slow audio load)
+
+### Concrete race condition and fix
+- Follow-up review found a narrow race in the previous interruption guard: `Audio.Sound.createAsync` used `shouldPlay: true`, so a slow native audio load could begin playback before the post-load AppState check paused it.
+- The listening player now creates the native sound with `shouldPlay: false`. It starts playback explicitly only after checking that the app is still active and no interruption occurred during loading. This avoids background autoplay during a delayed load and avoids automatic restart after a foreground transition.
+- Extracted `shouldStartListeningAudio(appState, wasInterrupted)` into the lifecycle policy module and added tests for active startup, inactive/background/unknown/future states, and the foreground-after-interruption case.
+- Commits: `90fcf459f2363b2be9d63b6ed46dc10b271a158a` (paused native creation), `2bb1b2d1568592b014d7fddc722505bfda340c38` (startup policy), `b29804f84f9e082244d564ee6adb6af0ca913d09` (startup guard tests), and code head `d9b4bf51fb16b9b78bf570a8f601e8a3e17cbd04` (use tested guard in player).
+
+### Validation in progress
+- Exact-head push workflow `48975142441` and pull-request workflow `48975146996` have started for `d9b4bf51fb16b9b78bf570a8f601e8a3e17cbd04`.
+- At handover update time, mobile typecheck and unit tests had passed in both runs; Android bundle export was still running. API jobs were still in progress. Do not mark this code head green until both full workflows complete successfully.
+- The preceding interruption implementation on code/test head `18916c8ed08f22ee7a67391acb10b785ed54839c` passed push `48974926117` and PR `48974928377`.
+
+### Release and acceptance gates
+- PR #215 remains open and draft; no merge or deployment.
+- Physical Android acceptance remains outstanding. The new race guard still requires device/emulator verification under slow audio loading and app backgrounding, in addition to manual resume, Malayalam rendering, exercise progression and network retry.
+- No curriculum, learner records, answer keys, transcript, provider credentials, paid service calls, voice/provider selection, migration or production configuration was changed.
+
+### Single next step
+- Verify both exact-head workflows `48975142441` and `48975146996`. Fix any concrete CI failure before continuing. If both pass, proceed to Android device/emulator acceptance; do not claim packaging CI as device acceptance.
