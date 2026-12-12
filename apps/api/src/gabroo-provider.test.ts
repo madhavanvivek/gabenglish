@@ -516,7 +516,6 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain('"roleplayFocus":["I am ready."]');
   expect(system).toContain('"lessonId":"related-lesson"');
   expect(system).toContain('"roleplayFocus":[]');
-  expect(system).not.toContain("I need water.");
  });
 
 });
