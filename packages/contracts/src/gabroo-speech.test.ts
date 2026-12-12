@@ -46,5 +46,10 @@ describe("Gabroo speech playback contract",()=>{
   expect(splitGabrooSpeechText("Café, please.")).toEqual([
    {text:"Café, please.",language:"en"}
   ]);
+  // Decomposed accents use a combining mark after the Latin base letter.
+  expect(splitGabrooSpeechText("കഫേ cafe\u0301 is ready")).toEqual([
+   {text:"കഫേ ",language:"ml"},
+   {text:"cafe\u0301 is ready",language:"en"}
+  ]);
  });
 });
