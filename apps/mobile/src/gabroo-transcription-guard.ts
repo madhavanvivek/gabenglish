@@ -5,11 +5,34 @@ export function shouldAcceptGabrooTranscriptionResult(
  captureConversationId:string,
  currentConversationId:string|null,
  screenFocused:boolean,
- appActive:boolean
+ appActive:boolean,
+ consentGranted:boolean
 ):boolean {
  return requestId===currentRequestId
   && captureConversationId.length>0
   && captureConversationId===currentConversationId
   && screenFocused
-  && appActive;
+  && appActive
+  && consentGranted;
+}
+
+/** Choose background cleanup without racing an active native recorder operation. */
+export function getGabrooTranscriptionBackgroundAction(
+ uploadActive:boolean,
+ nativeOperationActive:boolean,
+ hasRecording:boolean,
+ hasTemporaryUri:boolean
+):"wait-for-upload"|"invalidate-native-operation"|"discard-audio"|"none" {
+ if(uploadActive)return "wait-for-upload";
+ if(nativeOperationActive)return "invalidate-native-operation";
+ if(hasRecording||hasTemporaryUri)return "discard-audio";
+ return "none";
+}
+
+/** True only while a capture still belongs to the conversation that created it. */
+export function ownsGabrooTranscriptionCapture(
+ captureConversationId:string,
+ currentConversationId:string|null
+):boolean {
+ return captureConversationId.length>0&&captureConversationId===currentConversationId;
 }

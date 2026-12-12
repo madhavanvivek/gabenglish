@@ -1,25 +1,58 @@
 import {describe,expect,it} from "vitest";
-import {shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
+import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
 describe("Gabroo transcription response ownership",()=>{
  it("accepts a current result for the active conversation",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(current.requestId,current.currentRequestId,current.captureConversationId,current.currentConversationId,current.screenFocused,current.appActive)).toBe(true);
+  expect(shouldAcceptGabrooTranscriptionResult(current.requestId,current.currentRequestId,current.captureConversationId,current.currentConversationId,current.screenFocused,current.appActive,true)).toBe(true);
  });
  it("rejects a superseded recognition request",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(7,8,current.captureConversationId,current.currentConversationId,true,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(7,8,current.captureConversationId,current.currentConversationId,true,true,true)).toBe(false);
  });
  it("rejects a response after the learner switches conversations",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-b",true,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-b",true,true,true)).toBe(false);
  });
  it("rejects a response after its conversation is no longer selected",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a",null,true,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a",null,true,true,true)).toBe(false);
  });
  it("rejects a response after the screen loses focus",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",false,true)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",false,true,true)).toBe(false);
  });
  it("rejects a response when the app is backgrounded",()=>{
-  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,false)).toBe(false);
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,false,true)).toBe(false);
+ });
+});
+
+describe("Gabroo transcription background cleanup",()=>{
+ it("waits for an active upload to handle its own abort cleanup",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(true,false,false,true)).toBe("wait-for-upload");
+ });
+ it("invalidates an active native operation instead of racing its recorder",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(false,true,true,true)).toBe("invalidate-native-operation");
+ });
+ it("discards an idle retained recording or temporary URI",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(false,false,false,true)).toBe("discard-audio");
+  expect(getGabrooTranscriptionBackgroundAction(false,false,true,false)).toBe("discard-audio");
+ });
+ it("does nothing when no upload, operation, or audio is active",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(false,false,false,false)).toBe("none");
+ });
+});
+
+describe("Gabroo transcription consent ownership",()=>{
+ it("rejects a recognition response after consent is withdrawn even if its request token still matches",()=>{
+  expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,true,false)).toBe(false);
+ });
+});
+
+describe("Gabroo transcription capture ownership",()=>{
+ it("allows cleanup while the originating conversation still owns the capture",()=>{
+  expect(ownsGabrooTranscriptionCapture("conversation-a","conversation-a")).toBe(true);
+ });
+ it("prevents stale cleanup from touching a newer conversation recording",()=>{
+  expect(ownsGabrooTranscriptionCapture("conversation-a","conversation-b")).toBe(false);
+  expect(ownsGabrooTranscriptionCapture("conversation-a",null)).toBe(false);
+  expect(ownsGabrooTranscriptionCapture("","")).toBe(false);
  });
 });
