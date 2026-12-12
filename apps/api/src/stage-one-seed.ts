@@ -75,7 +75,7 @@ export const stageOneSeedSchema=z.object({
   }
   edges.set(item.id,item.prerequisites.filter(id=>indexById.has(id)&&id!==item.id));
   item.body.guided_practice.forEach((exercise,exerciseIndex)=>{
-   const normalized=exercise.prompt.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim();
+   const normalized=exercise.prompt.toLocaleLowerCase().replace(/[\p{P}\p{S}\s]+/gu," ").trim();
    const previous=practicePrompts.get(normalized);
    if(previous){
     ctx.addIssue({
