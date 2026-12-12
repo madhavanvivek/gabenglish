@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
+import {getGabrooTranscriptionBackgroundAction,shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
@@ -21,5 +21,21 @@ describe("Gabroo transcription response ownership",()=>{
  });
  it("rejects a response when the app is backgrounded",()=>{
   expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,false)).toBe(false);
+ });
+});
+
+describe("Gabroo transcription background cleanup",()=>{
+ it("waits for an active upload to handle its own abort cleanup",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(true,false,false,true)).toBe("wait-for-upload");
+ });
+ it("invalidates an active native operation instead of racing its recorder",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(false,true,true,true)).toBe("invalidate-native-operation");
+ });
+ it("discards an idle retained recording or temporary URI",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(false,false,false,true)).toBe("discard-audio");
+  expect(getGabrooTranscriptionBackgroundAction(false,false,true,false)).toBe("discard-audio");
+ });
+ it("does nothing when no upload, operation, or audio is active",()=>{
+  expect(getGabrooTranscriptionBackgroundAction(false,false,false,false)).toBe("none");
  });
 });
