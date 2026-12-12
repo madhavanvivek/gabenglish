@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
-import {getGabrooTranscriptionBackgroundAction,shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
+import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
@@ -406,7 +406,7 @@ export default function GabrooScreen(){
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    if(transcriptionConversationIdRef.current!==captureConversationId||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
-    if(transcriptionConversationIdRef.current===captureConversationId)transcriptionConversationIdRef.current=null;
+    if(ownsGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current))transcriptionConversationIdRef.current=null;
     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
