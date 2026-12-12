@@ -385,7 +385,7 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
+  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionUploadControllerRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
   const captureConversationId=active.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
@@ -477,12 +477,18 @@ export default function GabrooScreen(){
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
-   await discardTranscriptionAudio();
-   if(requestId===transcriptionRequestId.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
+   // A cancelled request must never discard audio belonging to a newer conversation.
+   if(transcriptionConversationIdRef.current===captureConversationId){
+    await discardTranscriptionAudio();
+   }
+   if(requestId===transcriptionRequestId.current&&transcriptionConversationIdRef.current===captureConversationId){
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
+   }
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    if(transcriptionConversationIdRef.current===captureConversationId&&
+      (requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current)){
      setTranscript(null);
      setReviewedTranscript("");
      setVoiceReceiptId(null);
