@@ -13,7 +13,7 @@ import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription
 import {shouldDiscardGabrooTranscriptionCapture} from "../src/gabroo-transcription-guard";
 import {shouldStartGabrooTranscription} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
+import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,shouldRecordGabrooPlaybackOutcome,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
@@ -356,7 +356,14 @@ export default function GabrooScreen(){
       language:voice?.language??(segment.language==="ml"?"ml-IN":"en-IN"),
       ...(voice?{voice:voice.identifier}:{})
      });
-     if(playbackConversationId&&playbackConversationIdRef.current===playbackConversationId)setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
+     if(shouldRecordGabrooPlaybackOutcome(
+      run,
+      speechRunRef.current,
+      playbackConversationId,
+      playbackConversationIdRef.current,
+      screenFocusedRef.current,
+      appIsActiveRef.current
+     ))setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
