@@ -408,7 +408,9 @@ export default function GabrooScreen(){
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
     if(shouldStopGabrooLocalCapture(status.durationMillis,status.isRecording)){
-     created.recording.setOnRecordingStatusUpdate(null);
+     // Keep the callback attached until stopTranscriptionCapture acquires the
+     // native-operation lock. Startup may still own that lock on the first
+     // threshold event; detaching here would leave the recorder running.
      void stopTranscriptionCapture();
     }
    });
@@ -584,7 +586,8 @@ export default function GabrooScreen(){
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
     if(status.isRecording&&shouldStopGabrooLocalCapture(status.durationMillis,status.isRecording)){
-     created.recording.setOnRecordingStatusUpdate(null);
+     // The startup path may still hold the native-operation lock. Leave this
+     // callback active so a later status tick retries after startup releases it.
      void stopAndDiscardLocalCapture();
     }
    });
