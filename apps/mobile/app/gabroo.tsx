@@ -8,6 +8,7 @@ import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
+import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
@@ -550,7 +551,17 @@ export default function GabrooScreen(){
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
+  if(!shouldStartGabrooCapture({
+   consentGranted:voiceCaptureConsent,
+   permissionGranted:voicePermissionStatus==="granted",
+   sessionReady:voiceSessionState==="ready",
+   appActive:appIsActiveRef.current,
+   screenFocused:screenFocusedRef.current,
+   operationInFlight:recordingOperationRef.current,
+   recordingExists:recordingRef.current!==null,
+   transcriptionRecordingExists:transcriptionRecordingRef.current!==null,
+   transcriptionUriExists:transcriptionUriRef.current!==null
+  }))return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
   try{
