@@ -747,7 +747,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(sent.json().messages.map((message:{role:string})=>message.role)).toEqual(["user","assistant"]);
    expect(providerCalls).toBe(1);expect(receivedMode).toBe("free_flow");
    expect(receivedPolicy?.learnerContext).toEqual({preferredName:"Anu K",learningGoal:"Speak confidently at work",profileCorrectionPreference:"detailed"});
-   expect(receivedPolicy?.stageGuidance).toContain("not yet available");
+   expect(receivedPolicy?.stageGuidance).toContain("Stage 1 Malayalam Mode");
    expect(receivedPolicy?.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
