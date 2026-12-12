@@ -13,3 +13,16 @@ export function shouldAcceptGabrooTranscriptionResult(
   && screenFocused
   && appActive;
 }
+
+/** Choose background cleanup without racing an active native recorder operation. */
+export function getGabrooTranscriptionBackgroundAction(
+ uploadActive:boolean,
+ nativeOperationActive:boolean,
+ hasRecording:boolean,
+ hasTemporaryUri:boolean
+):"wait-for-upload"|"invalidate-native-operation"|"discard-audio"|"none" {
+ if(uploadActive)return "wait-for-upload";
+ if(nativeOperationActive)return "invalidate-native-operation";
+ if(hasRecording||hasTemporaryUri)return "discard-audio";
+ return "none";
+}
