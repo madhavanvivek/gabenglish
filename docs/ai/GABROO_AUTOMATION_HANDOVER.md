@@ -789,3 +789,25 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Add one focused PostgreSQL regression test proving that when multiple published, educator-approved lessons are eligible, the conversation's explicitly selected current lesson remains in the first provider curriculum slot and other learners/directions cannot influence its context. Reuse the existing integration fixture, keep provider calls mocked, and run exact-head API/mobile CI. If this scenario is already covered after re-inspection, proceed to non-production Android acceptance instead of duplicating tests.
+
+## Automation continuation — 2026-12-12 (current-lesson context priority regression)
+
+### Fresh repository state
+- Active branch: `feature/gabroo-approved-lesson-focus-data`. PR #215 remains open, draft and unmerged, based on `feature/gabroo-stage1-lesson-focus-default`; GitHub reported mergeable=true at inspection. Inspected PR head before this run's implementation: `f1acedcfbd96c72e7e31a88dcf1b4408a0c3349a`.
+- Exact-head push workflow `48815212525` and pull-request workflow `48815229388` both completed successfully on `f1acedcfbd96c72e7e31a88dcf1b4408a0c3349a`. Both API and mobile jobs passed.
+- Open PRs include #215 and separate draft stacks #216–#218, #221, plus earlier content and feature stacks. PR #215 had no submitted reviews and no inline review threads at inspection. Do not infer approval from passing CI. No merge/deploy performed.
+- Branch enumeration returned a large list; this checkpoint does not certify every repository branch or every open PR's mergeability.
+
+### Vertical-slice implementation
+- Re-inspected `apps/api/src/gabroo-conversations.ts`: the curriculum query already orders the explicitly selected current lesson first (`CASE WHEN l.id=$3 THEN 0 ELSE 1 END`) before text relevance and course ordering, and filters to published, educator-approved lessons in the conversation's saved learning direction.
+- Reused the existing isolated PostgreSQL learner-to-Gabroo integration fixture, which creates multiple eligible published lessons and captures the mocked provider input. Added assertions in `apps/api/src/learning.postgres.integration.test.ts` that the explicitly selected current lesson occupies provider curriculum slot zero and another eligible lesson remains available in the context. This guards against a future relevance/order refactor silently displacing the learner's active lesson.
+- Test commit: `0c5cce7801636c52b0b7381ede50db204867c2d8` (`test: assert current lesson leads Gabroo context`). No production logic, curriculum, answer keys, learner data, credentials, provider selection, voice, or database migrations changed.
+
+### Validation and blockers
+- Baseline before the new test: push `48815212525` and PR `48815229388` both green on exact prior head `f1acedcfbd96c72e7e31a88dcf1b4408a0c3349a`, with API and mobile jobs successful.
+- New test commit `0c5cce7801636c52b0b7381ede50db204867c2d8` requires fresh push and PR workflows; do not call the new assertion validated until those exact-head runs complete.
+- Stage 1 beginner curriculum remains unpublished pending English educator, fluent Kerala Malayalam editor and learning-design sign-off. Listening scripts need their own editorial review; recording and independent audio QA remain separate gates. Android device/emulator acceptance remains outstanding.
+- No paid API/service use, provider selection, credentials, voice approval, migration, curriculum publication, merge or production deployment occurred.
+
+### Single next implementation step
+- Verify push and pull-request CI on the final handover-updated branch SHA; inspect and fix any concrete failure. Then resume the learner-to-Gabroo vertical slice with a real non-production Android device/emulator acceptance run when available, rather than duplicating already-covered API behavior.
