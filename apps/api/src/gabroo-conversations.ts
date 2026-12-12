@@ -131,6 +131,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let exerciseAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null,lastAttemptAt:null as string|null};
   let revisionAttemptContext={attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null as boolean|null,lastAttemptAt:null as string|null};
   let exerciseFeedbackCategory:string|null=null;
+  let latestPracticeAttemptSource:"lesson"|"revision"|undefined;
+  let latestPracticeAttemptCorrect:boolean|null=null;
   let recentExerciseFocus:Array<{category:string;affectedExercises:number}>=[];
   try{
    await client.query("BEGIN");
