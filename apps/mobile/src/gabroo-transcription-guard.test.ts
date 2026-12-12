@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionRequestAudio} from "./gabroo-transcription-guard.js";
+import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult,shouldDiscardGabrooTranscriptionRequestAudio,shouldDiscardGabrooTranscriptionUploadAudio} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
@@ -67,5 +67,24 @@ describe("Gabroo failed-request audio cleanup",()=>{
  it("does not let a current request discard audio after a conversation switch",()=>{
   expect(shouldDiscardGabrooTranscriptionRequestAudio(8,8,"conversation-a","conversation-b")).toBe(false);
   expect(shouldDiscardGabrooTranscriptionRequestAudio(8,8,"conversation-a",null)).toBe(false);
+ });
+});
+
+describe("Gabroo upload-finally audio cleanup",()=>{
+ it("keeps the capture after a successful current upload for transcript review",()=>{
+  expect(shouldDiscardGabrooTranscriptionUploadAudio(8,8,"conversation-a","conversation-a",true,true,true)).toBe(false);
+ });
+ it("discards after the request is invalidated by navigation",()=>{
+  expect(shouldDiscardGabrooTranscriptionUploadAudio(8,9,"conversation-a","conversation-a",true,true,true)).toBe(true);
+ });
+ it("discards when capture ownership is lost",()=>{
+  expect(shouldDiscardGabrooTranscriptionUploadAudio(8,8,"conversation-a","conversation-b",true,true,true)).toBe(true);
+ });
+ it("discards after screen blur or app background",()=>{
+  expect(shouldDiscardGabrooTranscriptionUploadAudio(8,8,"conversation-a","conversation-a",false,true,true)).toBe(true);
+  expect(shouldDiscardGabrooTranscriptionUploadAudio(8,8,"conversation-a","conversation-a",true,false,true)).toBe(true);
+ });
+ it("discards immediately after consent is withdrawn",()=>{
+  expect(shouldDiscardGabrooTranscriptionUploadAudio(8,8,"conversation-a","conversation-a",true,true,false)).toBe(true);
  });
 });
