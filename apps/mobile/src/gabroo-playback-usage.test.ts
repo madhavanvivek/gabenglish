@@ -51,3 +51,24 @@ describe("Gabroo playback usage", () => {
     });
   });
 });
+
+import { shouldRecordGabrooPlaybackOutcome } from "./gabroo-playback-usage.js";
+
+describe("Gabroo playback telemetry ownership",()=>{
+ it("accepts outcomes from the active playback run and conversation",()=>{
+  expect(shouldRecordGabrooPlaybackOutcome(4,4,"conversation-a","conversation-a",true,true)).toBe(true);
+ });
+ it("ignores outcomes from a superseded playback run",()=>{
+  expect(shouldRecordGabrooPlaybackOutcome(3,4,"conversation-a","conversation-a",true,true)).toBe(false);
+ });
+ it("ignores outcomes after switching conversations",()=>{
+  expect(shouldRecordGabrooPlaybackOutcome(4,4,"conversation-a","conversation-b",true,true)).toBe(false);
+ });
+ it("ignores outcomes when there is no active conversation",()=>{
+  expect(shouldRecordGabrooPlaybackOutcome(4,4,"conversation-a",null,true,true)).toBe(false);
+ });
+ it("ignores outcomes after screen blur or app background",()=>{
+  expect(shouldRecordGabrooPlaybackOutcome(4,4,"conversation-a","conversation-a",false,true)).toBe(false);
+  expect(shouldRecordGabrooPlaybackOutcome(4,4,"conversation-a","conversation-a",true,false)).toBe(false);
+ });
+});
