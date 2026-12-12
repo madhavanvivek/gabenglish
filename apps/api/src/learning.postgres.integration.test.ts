@@ -40,7 +40,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  const headers={authorization:"Bearer "+accessToken(ids.user,ids.session,config.AUTH_TOKEN_SECRET)};
  let app:Awaited<ReturnType<typeof buildApp>>;
  const providerInputs:Parameters<GabrooConversationProvider["reply"]>[0][]=[];
- const gabrooProvider:GabrooConversationProvider={reply:async input=>{providerInputs.push(input);return {content:"Let us practise this together."};}};
+ const gabrooProvider:GabrooConversationProvider={reply:async input=>{providerInputs.push(input);return {content:"Let us practise this together.",vocabularyEvaluations:input.vocabularyEvaluationTargets?.map(target=>({vocabulary_item_id:target.vocabularyItemId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"appropriate",feedback:"Good use of this word in your sentence."}))};}};
  beforeAll(async()=>{
   const adminPool=createPool(adminDatabaseUrl.toString());
   try{await adminPool.query(`CREATE DATABASE "${databaseName}"`);}
@@ -292,12 +292,37 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    payload:{message:"Can we practise?",request_id:randomUUID()}
   });
   expect(sent.statusCode).toBe(200);
+  const savedMessages=sent.json().messages as Array<{id:string;role:"user"|"assistant"}>;
+  const savedLearnerMessage=savedMessages.find(message=>message.role==="user")!;
+  const savedAssistantMessage=savedMessages.find(message=>message.role==="assistant")!;
+  const originalFeedback=await pool.query<{id:string}>(
+   "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,'appropriate','needs_work','appropriate','Try the present-tense form.') RETURNING id",
+   [retentionByTerm.get("pustakam"),ids.user,conversationId,savedLearnerMessage.id,savedAssistantMessage.id]
+  );
+  const outcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(outcomes.statusCode).toBe(200);
+  expect(outcomes.json().practice_outcomes).toMatchObject({
+   learner_attempts:1,assistant_responses:1,model_feedback_entries:1,
+   model_feedback_needing_improvement:1,model_feedback_all_appropriate:0,
+   model_feedback_unclear:0,retry_attempts:0,successful_retries:0,
+   lesson_progress_updated:false
+  });
+  expect(outcomes.json().coaching_feedback).toEqual([{
+   feedback_id:expect.any(String),vocabulary_item_id:retentionByTerm.get("pustakam"),target_term:"book",
+   learner_message_sequence:expect.any(Number),
+   assistant_message_sequence:expect.any(Number),
+   meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
+   feedback:"Try the present-tense form."
+  }]);
+  expect(outcomes.json().coaching_feedback[0].assistant_message_sequence).toBe(
+   outcomes.json().coaching_feedback[0].learner_message_sequence+1
+  );
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
-  // The learner's explicitly selected current lesson must stay first even when
-  // another approved lesson also matches the message or course ordering.
-  expect(context.curriculumContext[0]?.lessonId).toBe(ids.focusLesson);
-  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(true);
+  // A lesson-linked conversation receives only its explicitly selected lesson,
+  // even when another approved lesson also matches the message or course ordering.
+  expect(context.curriculumContext.map(item=>item.lessonId)).toEqual([ids.focusLesson]);
+  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(false);
   expect(context.teachingPolicy.recentExerciseFocus).toEqual([
    {category:"grammar",affectedExercises:2}
   ]);
@@ -365,6 +390,51 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const secondPayload=JSON.stringify(providerInputs[1]);
   expect(secondPayload).not.toContain("PRIVATE NEWEST ORIGINAL SUCCESS");
   expect(secondPayload).not.toContain("PRIVATE OLDER REVISION FAILURE");
+  const rejectedRetry=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
+   payload:{message:"I am practising English with my family today.",request_id:randomUUID(),retry_of_feedback_id:originalFeedback.rows[0]!.id}
+  });
+  expect(rejectedRetry.statusCode).toBe(400);
+  expect(rejectedRetry.json().error.code).toBe("RETRY_TARGET_INVALID");
+  const retryMessage=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
+   payload:{message:"I read a book every evening with my little sister.",request_id:randomUUID(),retry_of_feedback_id:originalFeedback.rows[0]!.id}
+  });
+  expect(retryMessage.statusCode).toBe(200);
+  const retryGuidance=providerInputs[providerInputs.length-1]!.teachingPolicy.responseGuidance.join(" ");
+  expect(retryGuidance).toContain("explicitly selected a previous vocabulary coaching note");
+  expect(retryGuidance).toContain("Try the present-tense form.");
+  const retryOutcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(retryOutcomes.statusCode).toBe(200);
+  expect(retryOutcomes.json().practice_outcomes).toMatchObject({retry_attempts:1,successful_retries:1,lesson_progress_updated:false});
+  const retryRows=await pool.query("SELECT original_feedback_id,retry_feedback_id,vocabulary_item_id FROM learner_vocabulary_retry_links WHERE conversation_id=$1 AND user_id=$2",[conversationId,ids.user]);
+  expect(retryRows.rows).toHaveLength(1);
+  expect(retryRows.rows[0].original_feedback_id).toBe(originalFeedback.rows[0]!.id);
+  expect(retryRows.rows[0].retry_feedback_id).toBeTruthy();
+  const crossSessionConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction"}});
+  expect(crossSessionConversation.statusCode).toBe(201);
+  const secondConversationId=crossSessionConversation.json().conversation.id as string;
+  const secondFirstTurn=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+secondConversationId+"/messages",headers,
+   payload:{message:"I read a book with my brother.",request_id:randomUUID()}
+  });
+  expect(secondFirstTurn.statusCode).toBe(200);
+  const secondFeedback=await pool.query<{id:string}>(
+   "UPDATE learner_vocabulary_feedback SET grammar='needs_work',feedback='Try the present-tense form again.' WHERE conversation_id=$1 AND user_id=$2 AND vocabulary_item_id=$3 RETURNING id",
+   [secondConversationId,ids.user,retentionByTerm.get("pustakam")]
+  );
+  expect(secondFeedback.rows).toHaveLength(1);
+  const secondRetry=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+secondConversationId+"/messages",headers,
+   payload:{message:"I read a book every night.",request_id:randomUUID(),retry_of_feedback_id:secondFeedback.rows[0]!.id}
+  });
+  expect(secondRetry.statusCode).toBe(200);
+  const globalHistory=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(globalHistory.statusCode).toBe(200);
+  expect(globalHistory.json().cross_session_retry_history).toEqual([expect.objectContaining({
+   vocabulary_item_id:retentionByTerm.get("pustakam"),target_term:"book",
+   retry_attempts:2,successful_retries:2,conversation_count:2
+  })]);
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 
@@ -523,7 +593,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
-  expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
+  // The adaptive-focus lesson is deliberately returned to draft earlier in this suite.
+  expect(completedRecommendation.json()).toMatchObject({
+   recommendation:null,
+   availability:"no_unfinished_published_lessons"
+  });
 
   const practiceFocus=await app.inject({method:"GET",url:"/api/v1/progress/practice-focus",headers});
   expect(practiceFocus.statusCode).toBe(200);

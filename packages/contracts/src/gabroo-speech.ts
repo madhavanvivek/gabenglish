@@ -37,6 +37,11 @@ export async function applyGabrooSpeechRate(
 /** Maximum duration of the local-only microphone validation recording. */
 export const GABROO_LOCAL_CAPTURE_MAX_MS=15_000;
 
+/** Stop a local microphone validation capture at its strict duration ceiling. */
+export function shouldStopGabrooLocalCapture(durationMs:number,isRecording:boolean):boolean{
+ return isRecording&&Number.isFinite(durationMs)&&durationMs>=GABROO_LOCAL_CAPTURE_MAX_MS;
+}
+
 /** Provider-independent lifecycle for a single consent-based voice session. */
 export const gabrooVoiceSessionStateSchema=z.enum([
  "idle","requesting_permission","ready","listening","transcribing",

@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,getGabrooCurrentLessonStage,selectGabrooConversationCurriculumContext} from "./gabroo-curriculum.js";
 
 const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}],authoring_notes:"Never send this field to learners."};
 function row(overrides:Record<string,unknown>={}){
@@ -9,6 +9,42 @@ function row(overrides:Record<string,unknown>={}){
   version_status:"published",educator_review_status:"approved",content,...overrides
  };
 }
+
+describe("Gabroo conversation curriculum selection",()=>{
+ it("limits a lesson-linked conversation to its exact selected lesson",()=>{
+  const context=buildGabrooCurriculumContext([
+   row({lesson_id:"current",title:"Current lesson",stage:1}),
+   row({lesson_id:"related-a",title:"Related lesson A",stage:2}),
+   row({lesson_id:"related-b",title:"Related lesson B",stage:3})
+  ],"ml_to_en");
+  const selected=selectGabrooConversationCurriculumContext(context,"current");
+  expect(selected.map(item=>item.lessonId)).toEqual(["current"]);
+  expect(selected[0]?.title).toBe("Current lesson");
+ });
+ it("fails closed instead of substituting a related lesson when the selected lesson is unavailable",()=>{
+  const context=buildGabrooCurriculumContext([row({lesson_id:"related"})],"ml_to_en");
+  expect(selectGabrooConversationCurriculumContext(context,"missing-current")).toEqual([]);
+ });
+ it("preserves relevant curriculum retrieval for conversations without a selected lesson",()=>{
+  const context=buildGabrooCurriculumContext([row({lesson_id:"related-a"}),row({lesson_id:"related-b"})],"ml_to_en");
+  expect(selectGabrooConversationCurriculumContext(context,null)).toEqual(context);
+ });
+});
+
+describe("Gabroo current lesson stage",()=>{
+ it("uses the stage attached to the explicitly selected approved lesson",()=>{
+  const context=buildGabrooCurriculumContext([
+   row({lesson_id:"related",stage:2}),
+   row({lesson_id:"current",stage:1})
+  ],"ml_to_en");
+  expect(getGabrooCurrentLessonStage(context,"current")).toBe(1);
+ });
+ it("does not infer a stage from a merely related lesson when no lesson is selected",()=>{
+  const context=buildGabrooCurriculumContext([row({stage:2})],"ml_to_en");
+  expect(getGabrooCurrentLessonStage(context,null)).toBeUndefined();
+  expect(getGabrooCurrentLessonStage(context,"different-lesson")).toBeUndefined();
+ });
+});
 
 describe("Gabroo approved curriculum context",()=>{
  it("projects only published and educator-approved content for the active learning direction",()=>{

@@ -2,6 +2,7 @@ import {describe,expect,it} from "vitest";
 import {
  gabrooVoiceSessionStateSchema,
  GABROO_LOCAL_CAPTURE_MAX_MS,
+ shouldStopGabrooLocalCapture,
  transitionGabrooVoiceSession,
  transitionGabrooVoiceSession as transition,
  type GabrooVoiceSessionEvent,
@@ -93,5 +94,16 @@ describe("Gabroo voice session state machine",()=>{
  it("keeps the local microphone validation recording strictly time-bounded",()=>{
   expect(GABROO_LOCAL_CAPTURE_MAX_MS).toBe(15_000);
   expect(Number.isSafeInteger(GABROO_LOCAL_CAPTURE_MAX_MS)).toBe(true);
+ });
+ it("stops local microphone validation at the exact duration ceiling",()=>{
+  expect(shouldStopGabrooLocalCapture(GABROO_LOCAL_CAPTURE_MAX_MS-1,true)).toBe(false);
+  expect(shouldStopGabrooLocalCapture(GABROO_LOCAL_CAPTURE_MAX_MS,true)).toBe(true);
+  expect(shouldStopGabrooLocalCapture(GABROO_LOCAL_CAPTURE_MAX_MS+1,true)).toBe(true);
+ });
+ it("does not stop a non-recording or invalid-duration capture",()=>{
+  expect(shouldStopGabrooLocalCapture(GABROO_LOCAL_CAPTURE_MAX_MS,false)).toBe(false);
+  expect(shouldStopGabrooLocalCapture(Number.NaN,true)).toBe(false);
+  expect(shouldStopGabrooLocalCapture(Number.POSITIVE_INFINITY,true)).toBe(false);
+  expect(shouldStopGabrooLocalCapture(-1,true)).toBe(false);
  });
 });

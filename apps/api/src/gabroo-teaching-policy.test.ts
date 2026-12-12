@@ -635,6 +635,8 @@ describe("Gabroo teaching policy",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"ml_to_en",stage:1});
   const guidance=policy.responseGuidance.join(" ");
   expect(guidance).toContain("correct at most one high-value issue");
+  expect(guidance).toContain("invite the learner to express the same meaning again before advancing the scene");
+  expect(guidance).toContain("accept a clear natural retry without repeating the correction");
   expect(guidance).toContain("based on what the learner actually says");
   expect(guidance).toContain("one success, at most one useful improvement");
  });

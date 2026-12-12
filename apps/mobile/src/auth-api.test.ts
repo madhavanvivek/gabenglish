@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
+const {createGabrooConversation,getGabrooPracticeOutcomes,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -79,7 +79,47 @@ describe("Gabroo lesson-linked conversation API",()=>{
  });
 });
 
+describe("Gabroo practice outcomes API",()=>{
+ it("loads persisted coaching notes for the selected conversation",async()=>{
+  const payload={
+   conversation_id:conversationId,
+   practice_outcomes:{
+    learner_attempts:2,assistant_responses:2,model_feedback_entries:1,
+    model_feedback_needing_improvement:1,model_feedback_all_appropriate:0,model_feedback_unclear:0,
+    retry_attempts:0,successful_retries:0,
+    evidence_basis:"persisted_turns_and_model_generated_vocabulary_feedback",lesson_progress_updated:false
+   },
+   coaching_feedback:[{
+    feedback_id:"423e4567-e89b-42d3-a456-426614174000",
+    vocabulary_item_id:"323e4567-e89b-42d3-a456-426614174000",target_term:"book",
+    learner_message_sequence:2,assistant_message_sequence:3,
+    meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
+    feedback:"Try the present-tense form."
+   }],
+   cross_session_retry_history:[{
+    vocabulary_item_id:"323e4567-e89b-42d3-a456-426614174000",target_term:"book",
+    retry_attempts:2,successful_retries:1,conversation_count:2,last_retry_at:"2026-12-12T12:00:00.000Z"
+   }]
+  };
+  const fetchMock=vi.mocked(fetch);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(getGabrooPracticeOutcomes(conversationId)).resolves.toEqual(payload);
+  expect(fetchMock).toHaveBeenCalledOnce();
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+ });
+});
+
 describe("Gabroo message request resilience",()=>{
+ it("sends an explicit coaching-note retry link with the learner message",async()=>{
+  const fetchMock=vi.mocked(fetch);
+  const feedbackId="323e4567-e89b-42d3-a456-426614174000";
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({messages:[]}),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(sendGabrooMessage(conversationId,"I feel happiness when I help my family.",requestId,undefined,feedbackId)).resolves.toEqual({messages:[]});
+  const [,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(JSON.parse(String(init.body))).toEqual({message:"I feel happiness when I help my family.",request_id:requestId,retry_of_feedback_id:feedbackId});
+ });
  it("sends the stable request ID and learner text with a bounded timeout",async()=>{
   const fetchMock=vi.mocked(fetch);
   fetchMock.mockResolvedValue(new Response(JSON.stringify({messages:[]}),{status:200,headers:{"content-type":"application/json"}}));
