@@ -77,3 +77,44 @@ export function addGabrooPlaybackSegment(
     ? { ...next, interruptedSegmentCount: safeAdd(next.interruptedSegmentCount, 1) }
     : { ...next, failedSegmentCount: safeAdd(next.failedSegmentCount, 1) };
 }
+
+/** Record playback telemetry only while the same foreground playback run owns the UI. */
+export function shouldRecordGabrooPlaybackOutcome(
+ runId:number,
+ currentRunId:number,
+ playbackConversationId:string|null,
+ currentConversationId:string|null,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean {
+ return runId===currentRunId
+  && playbackConversationId!==null
+  && playbackConversationId===currentConversationId
+  && screenFocused
+  && appActive;
+}
+
+/** Do not begin device speech unless the conversation is selected and the app is foregrounded. */
+export function shouldStartGabrooPlayback(
+ conversationSelected:boolean,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean {
+ return conversationSelected&&screenFocused&&appActive;
+}
+
+/** Recheck ownership after asynchronous setup and before each speech segment. */
+export function shouldContinueGabrooPlayback(
+ runId:number,
+ currentRunId:number,
+ playbackConversationId:string|null,
+ currentConversationId:string|null,
+ screenFocused:boolean,
+ appActive:boolean
+):boolean {
+ return runId===currentRunId
+  && playbackConversationId!==null
+  && playbackConversationId===currentConversationId
+  && screenFocused
+  && appActive;
+}

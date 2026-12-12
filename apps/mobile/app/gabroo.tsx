@@ -3,13 +3,17 @@ import * as Speech from "expo-speech";
 import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
-import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
+import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,shouldStopGabrooLocalCapture,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
 import {Link,useFocusEffect,useLocalSearchParams} from "expo-router";
 import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
+import {shouldStartGabrooCapture} from "../src/gabroo-capture-guard";
+import {shouldAcceptGabrooTranscriptionResult} from "../src/gabroo-transcription-guard";
+import {shouldDiscardGabrooTranscriptionCapture} from "../src/gabroo-transcription-guard";
+import {shouldStartGabrooTranscription} from "../src/gabroo-transcription-guard";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
+import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,shouldContinueGabrooPlayback,shouldRecordGabrooPlaybackOutcome,shouldStartGabrooPlayback,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
@@ -179,24 +183,30 @@ export default function GabrooScreen(){
    const transcriptionRecording=transcriptionRecordingRef.current;
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive)transcriptionUriRef.current=null;
-   if(transcriptionRecording&&!transcriptionOperationRef.current){
-    transcriptionRecording.setOnRecordingStatusUpdate(null);
-    const uri=transcriptionRecording.getURI()??transcriptionUri;
-    void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
-     if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
-   }else if(transcriptionUri&&!transcriptionOperationRef.current){
-    void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
+   if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecording||transcriptionUri)){
+    // Keep the transcription recorder lock until native unload, file deletion and audio reset finish.
+    // Returning to Gabroo during this cleanup must not start another native recorder.
+    transcriptionOperationRef.current=true;
+    void discardTranscriptionAudio().finally(async()=>{
+     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+     transcriptionOperationRef.current=false;
+    });
    }
    const recording=recordingRef.current;
    if(recording&&!recordingOperationRef.current){
+    // Hold the recording-operation lock until native unload and audio-mode reset finish.
+    // A quick screen return must not start a second recorder while cleanup is pending.
+    recordingOperationRef.current=true;
     recordingRef.current=null;
     recording.setOnRecordingStatusUpdate(null);
     let uri=recording.getURI();
     void recording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
      uri=recording.getURI()??uri;
      if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
+    }).finally(async()=>{
+     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+     recordingOperationRef.current=false;
+    });
    }
   };
  },[load]));
@@ -325,12 +335,12 @@ export default function GabrooScreen(){
   const run=++speechRunRef.current;
   try{
    await Speech.stop();
-   if(run!==speechRunRef.current)return;
+   if(!shouldContinueGabrooPlayback(run,speechRunRef.current,playbackConversationId,playbackConversationIdRef.current,screenFocusedRef.current,appIsActiveRef.current))return;
    setSpeakingMessageId(null);setSpeechNotice("");
    const segments=splitGabrooSpeechText(message.content);
    if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
-   if(run!==speechRunRef.current)return;
+   if(!shouldContinueGabrooPlayback(run,speechRunRef.current,playbackConversationId,playbackConversationIdRef.current,screenFocusedRef.current,appIsActiveRef.current))return;
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
@@ -340,13 +350,21 @@ export default function GabrooScreen(){
    setSpeakingMessageId(message.id);
    await playGabrooSpeechSegments(segments,{
     speak:async(segment,rate)=>{
+     if(!shouldContinueGabrooPlayback(run,speechRunRef.current,playbackConversationId,playbackConversationIdRef.current,screenFocusedRef.current,appIsActiveRef.current))return;
      const voice=segment.language==="ml"?malayalamVoice:englishVoice;
      const result=await speakSegment(segment.text,{
       rate,
       language:voice?.language??(segment.language==="ml"?"ml-IN":"en-IN"),
       ...(voice?{voice:voice.identifier}:{})
      });
-     if(playbackConversationId&&playbackConversationIdRef.current===playbackConversationId)setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
+     if(shouldRecordGabrooPlaybackOutcome(
+      run,
+      speechRunRef.current,
+      playbackConversationId,
+      playbackConversationIdRef.current,
+      screenFocusedRef.current,
+      appIsActiveRef.current
+     ))setPlaybackUsage(current=>addGabrooPlaybackSegment(current,segment.text,result.elapsedMs,result.outcome));
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
@@ -377,8 +395,20 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
-  const captureConversationId=active.id;
+  const captureConversationId=active?.id;
+  if(!captureConversationId)return;
+  if(!shouldStartGabrooTranscription({
+   conversationSelected:Boolean(active?.id),
+   learnerConsentGranted:transcriptionConsent,
+   recognitionAvailable:Boolean(recognitionStatus?.available),
+   microphonePermissionGranted:voicePermissionStatus==="granted",
+   appActive:appIsActiveRef.current,
+   screenFocused:screenFocusedRef.current,
+   recordingOperationInFlight:transcriptionOperationRef.current||recordingOperationRef.current,
+   transcriptionUploadInFlight:transcriptionUploadControllerRef.current!==null,
+   transcriptionRecordingExists:transcriptionRecordingRef.current!==null,
+   localTestRecordingExists:recordingRef.current!==null
+  }))return;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
   try{
@@ -399,7 +429,7 @@ export default function GabrooScreen(){
    }
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
-    if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
+    if(shouldStopGabrooLocalCapture(status.durationMillis,status.isRecording)){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopTranscriptionCapture();
     }
@@ -408,7 +438,18 @@ export default function GabrooScreen(){
   }catch(reason){
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
-  }finally{transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
+  }finally{
+   // Keep ownership until an interrupted start has fully unloaded and deleted its recorder.
+   // Otherwise a quick re-entry can race this cleanup and create a second native recorder.
+   if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current){
+    await discardTranscriptionAudio();
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+   }else if(!transcriptionRecordingRef.current){
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+   }
+   transcriptionOperationRef.current=false;
+   if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
+  }
  };
  const stopTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
@@ -448,25 +489,39 @@ export default function GabrooScreen(){
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
   if(!uri||!active||transcriptionConversationIdRef.current!==active.id||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy||transcriptionUploadControllerRef.current)return;
+  const captureConversationId=active.id;
   const requestId=++transcriptionRequestId.current;
   const controller=new AbortController();
   transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
    const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:active.id,signal:controller.signal});
-   if(requestId!==transcriptionRequestId.current)return;
+   if(!shouldAcceptGabrooTranscriptionResult(
+    requestId,
+    transcriptionRequestId.current,
+    captureConversationId,
+    transcriptionConversationIdRef.current,
+    screenFocusedRef.current,
+    appIsActiveRef.current
+   ))return;
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
-   await discardTranscriptionAudio();
-   if(requestId===transcriptionRequestId.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
+   // A cancelled request must never discard audio belonging to a newer conversation.
+   if(shouldDiscardGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)){
+    await discardTranscriptionAudio();
+   }
+   if(requestId===transcriptionRequestId.current&&shouldDiscardGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)){
+    setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
+   }
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    if(shouldDiscardGabrooTranscriptionCapture(captureConversationId,transcriptionConversationIdRef.current)&&
+      (requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current)){
      setTranscript(null);
      setReviewedTranscript("");
      setVoiceReceiptId(null);
@@ -544,7 +599,17 @@ export default function GabrooScreen(){
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
+  if(!shouldStartGabrooCapture({
+   consentGranted:voiceCaptureConsent,
+   permissionGranted:voicePermissionStatus==="granted",
+   sessionReady:voiceSessionState==="ready",
+   appActive:appIsActiveRef.current,
+   screenFocused:screenFocusedRef.current,
+   operationInFlight:recordingOperationRef.current,
+   recordingExists:recordingRef.current!==null,
+   transcriptionRecordingExists:transcriptionRecordingRef.current!==null,
+   transcriptionUriExists:transcriptionUriRef.current!==null
+  }))return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
   try{
@@ -557,7 +622,7 @@ export default function GabrooScreen(){
    recordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
-    if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
+    if(status.isRecording&&shouldStopGabrooLocalCapture(status.durationMillis,status.isRecording)){
      created.recording.setOnRecordingStatusUpdate(null);
      void stopAndDiscardLocalCapture();
     }
@@ -630,10 +695,13 @@ export default function GabrooScreen(){
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
-     const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
-     void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current)){
+     // Background cleanup owns the recorder until the native resource and audio mode are released.
+     transcriptionOperationRef.current=true;
+     void discardTranscriptionAudio().finally(async()=>{
+      await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+      transcriptionOperationRef.current=false;
+     });
      setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
     }
    }

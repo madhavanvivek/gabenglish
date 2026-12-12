@@ -292,12 +292,27 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    payload:{message:"Can we practise?",request_id:randomUUID()}
   });
   expect(sent.statusCode).toBe(200);
+  const savedMessages=sent.json().messages as Array<{id:string;role:"user"|"assistant"}>;
+  const savedLearnerMessage=savedMessages.find(message=>message.role==="user")!;
+  const savedAssistantMessage=savedMessages.find(message=>message.role==="assistant")!;
+  await pool.query(
+   "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,'appropriate','needs_work','appropriate','Try the present-tense form.')",
+   [retentionByTerm.get("pustakam"),ids.user,conversationId,savedLearnerMessage.id,savedAssistantMessage.id]
+  );
+  const outcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(outcomes.statusCode).toBe(200);
+  expect(outcomes.json().practice_outcomes).toMatchObject({
+   learner_attempts:1,assistant_responses:1,model_feedback_entries:1,
+   model_feedback_needing_improvement:1,model_feedback_all_appropriate:0,
+   model_feedback_unclear:0,retry_attempts:null,successful_retries:null,
+   lesson_progress_updated:false
+  });
   expect(providerInputs).toHaveLength(1);
   const context=providerInputs[0]!;
-  // The learner's explicitly selected current lesson must stay first even when
-  // another approved lesson also matches the message or course ordering.
-  expect(context.curriculumContext[0]?.lessonId).toBe(ids.focusLesson);
-  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(true);
+  // A lesson-linked conversation receives only its explicitly selected lesson,
+  // even when another approved lesson also matches the message or course ordering.
+  expect(context.curriculumContext.map(item=>item.lessonId)).toEqual([ids.focusLesson]);
+  expect(context.curriculumContext.some(item=>item.lessonId===ids.lesson)).toBe(false);
   expect(context.teachingPolicy.recentExerciseFocus).toEqual([
    {category:"grammar",affectedExercises:2}
   ]);
@@ -523,7 +538,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
-  expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
+  // The adaptive-focus lesson is deliberately returned to draft earlier in this suite.
+  expect(completedRecommendation.json()).toMatchObject({
+   recommendation:null,
+   availability:"no_unfinished_published_lessons"
+  });
 
   const practiceFocus=await app.inject({method:"GET",url:"/api/v1/progress/practice-focus",headers});
   expect(practiceFocus.statusCode).toBe(200);

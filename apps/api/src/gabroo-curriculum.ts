@@ -53,6 +53,25 @@ export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<ty
  return focus;
 }
 
+/** Keep explicitly lesson-linked conversations scoped to that lesson alone. */
+export function selectGabrooConversationCurriculumContext(
+ context:readonly GabrooCurriculumContextItem[],
+ currentLessonId:string|null
+):GabrooCurriculumContextItem[] {
+ if(!currentLessonId)return [...context];
+ const selected=context.find(item=>item.lessonId===currentLessonId);
+ return selected?[selected]:[];
+}
+
+/** Return a learner stage only from the explicitly selected current lesson. */
+export function getGabrooCurrentLessonStage(
+ context:readonly GabrooCurriculumContextItem[],
+ currentLessonId:string|null
+):1|2|3|4|5|undefined {
+ if(!currentLessonId)return undefined;
+ return context.find(item=>item.lessonId===currentLessonId)?.stage;
+}
+
 /**
  * Fail-closed projection for model context. SQL retrieval is already restricted
  * to published, educator-approved rows; this second gate protects the provider

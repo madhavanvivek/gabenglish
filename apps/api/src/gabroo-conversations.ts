@@ -6,9 +6,10 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
-import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,getGabrooCurrentLessonStage,selectGabrooConversationCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
+import {buildGabrooPracticeOutcomeSummary} from "./gabroo-practice-outcomes.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
@@ -91,6 +92,38 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   return {conversation:found.rows[0],messages:messages.rows};
  });
 
+ app.get("/api/v1/gabroo/conversations/:id/practice-outcomes",async(request,reply)=>{
+  const learner=await learnerFor(request,reply,pool,config);if(!learner)return;
+  const parsed=idSchema.safeParse((request.params as {id?:string}).id);
+  if(!parsed.success)return error(reply,request.id,400,"VALIDATION_ERROR","Invalid conversation id.");
+  const found=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsed.data,learner.id]);
+  if(!found.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
+  const counts=await pool.query<{
+   learner_attempts:number;assistant_responses:number;model_feedback_entries:number;
+   model_feedback_needing_improvement:number;model_feedback_all_appropriate:number;model_feedback_unclear:number;
+  }>(
+   `SELECT
+     (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1 AND role='user') AS learner_attempts,
+     (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1 AND role='assistant') AS assistant_responses,
+     COUNT(f.id)::int AS model_feedback_entries,
+     COUNT(f.id) FILTER(WHERE f.meaning_fit='needs_work' OR f.grammar='needs_work' OR f.context_naturalness='needs_work')::int AS model_feedback_needing_improvement,
+     COUNT(f.id) FILTER(WHERE f.meaning_fit='appropriate' AND f.grammar='appropriate' AND f.context_naturalness='appropriate')::int AS model_feedback_all_appropriate,
+     COUNT(f.id) FILTER(WHERE f.meaning_fit='unclear' OR f.grammar='unclear' OR f.context_naturalness='unclear')::int AS model_feedback_unclear
+    FROM learner_vocabulary_feedback f WHERE f.conversation_id=$1`,
+   [parsed.data]
+  );
+  const row=counts.rows[0]!;
+  return {
+   conversation_id:parsed.data,
+   practice_outcomes:buildGabrooPracticeOutcomeSummary({
+    learnerAttempts:row.learner_attempts,assistantResponses:row.assistant_responses,
+    modelFeedbackEntries:row.model_feedback_entries,
+    modelFeedbackNeedingImprovement:row.model_feedback_needing_improvement,
+    modelFeedbackAllAppropriate:row.model_feedback_all_appropriate,
+    modelFeedbackUnclear:row.model_feedback_unclear
+   })
+  };
+ });
  app.patch("/api/v1/gabroo/conversations/:id",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);if(!learner)return error(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account.");
   const parsedId=idSchema.safeParse((request.params as {id?:string}).id);
@@ -244,7 +277,10 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      LIMIT 3`,
     [snapshot.learning_direction,parsedBody.data.message.slice(0,240),snapshot.current_lesson_id]
    );
-   curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
+   curriculumContext=selectGabrooConversationCurriculumContext(
+    buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3),
+    snapshot.current_lesson_id
+   );
    if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
     const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null;last_attempt_at:string|null}>(
      `SELECT COUNT(*)::int AS attempt_count,
@@ -416,6 +452,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
       preferredName:learnerProfile?.display_name,
       learningGoal:learnerProfile?.learning_goal,
       profileCorrectionPreference:learnerProfile?.correction_mode,
+      stage:getGabrooCurrentLessonStage(curriculumContext,snapshot!.current_lesson_id),
       lessonContext:curriculumContext.map(item=>({title:item.title})),
       currentExerciseId:snapshot!.current_exercise_id,
       exerciseAttemptContext,
