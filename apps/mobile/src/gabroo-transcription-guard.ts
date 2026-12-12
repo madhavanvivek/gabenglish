@@ -13,3 +13,11 @@ export function shouldAcceptGabrooTranscriptionResult(
   && screenFocused
   && appActive;
 }
+
+/** Cleanup may touch capture state only while the original conversation still owns it. */
+export function shouldDiscardGabrooTranscriptionCapture(
+ requestConversationId:string,
+ currentConversationId:string|null
+):boolean {
+ return requestConversationId.length>0&&requestConversationId===currentConversationId;
+}
