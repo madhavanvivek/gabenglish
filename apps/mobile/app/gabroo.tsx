@@ -536,7 +536,7 @@ export default function GabrooScreen(){
     setVoicePermissionStatus("denied");
    }
   }catch(reason){
-   if(isGabrooPermissionRequestCurrent(requestId,voicePermissionRequestId.current,focusGeneration,screenFocusRef.current,screenFocusGeneration.current,screenFocusedRef.current,appIsActiveRef.current)){
+   if(isGabrooPermissionRequestCurrent(requestId,voicePermissionRequestId.current,focusGeneration,screenFocusGeneration.current,screenFocusedRef.current,appIsActiveRef.current)){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
    }
