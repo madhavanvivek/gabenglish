@@ -40,7 +40,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  const headers={authorization:"Bearer "+accessToken(ids.user,ids.session,config.AUTH_TOKEN_SECRET)};
  let app:Awaited<ReturnType<typeof buildApp>>;
  const providerInputs:Parameters<GabrooConversationProvider["reply"]>[0][]=[];
- const gabrooProvider:GabrooConversationProvider={reply:async input=>{providerInputs.push(input);return {content:"Let us practise this together."};}};
+ const gabrooProvider:GabrooConversationProvider={reply:async input=>{providerInputs.push(input);return {content:"Let us practise this together.",vocabularyEvaluations:input.vocabularyEvaluationTargets?.map(target=>({vocabulary_item_id:target.vocabularyItemId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"appropriate",feedback:"Good use of this word in your sentence."}))};}};
  beforeAll(async()=>{
   const adminPool=createPool(adminDatabaseUrl.toString());
   try{await adminPool.query(`CREATE DATABASE "${databaseName}"`);}
@@ -295,8 +295,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const savedMessages=sent.json().messages as Array<{id:string;role:"user"|"assistant"}>;
   const savedLearnerMessage=savedMessages.find(message=>message.role==="user")!;
   const savedAssistantMessage=savedMessages.find(message=>message.role==="assistant")!;
-  await pool.query(
-   "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,'appropriate','needs_work','appropriate','Try the present-tense form.')",
+  const originalFeedback=await pool.query<{id:string}>(
+   "INSERT INTO learner_vocabulary_feedback(vocabulary_item_id,user_id,conversation_id,learner_message_id,assistant_message_id,meaning_fit,grammar,context_naturalness,feedback) VALUES($1,$2,$3,$4,$5,'appropriate','needs_work','appropriate','Try the present-tense form.') RETURNING id",
    [retentionByTerm.get("pustakam"),ids.user,conversationId,savedLearnerMessage.id,savedAssistantMessage.id]
   );
   const outcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
@@ -390,6 +390,18 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const secondPayload=JSON.stringify(providerInputs[1]);
   expect(secondPayload).not.toContain("PRIVATE NEWEST ORIGINAL SUCCESS");
   expect(secondPayload).not.toContain("PRIVATE OLDER REVISION FAILURE");
+  const retryMessage=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,
+   payload:{message:"I read a book every evening with my little sister.",request_id:randomUUID(),retry_of_feedback_id:originalFeedback.rows[0]!.id}
+  });
+  expect(retryMessage.statusCode).toBe(200);
+  const retryOutcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(retryOutcomes.statusCode).toBe(200);
+  expect(retryOutcomes.json().practice_outcomes).toMatchObject({retry_attempts:1,successful_retries:1,lesson_progress_updated:false});
+  const retryRows=await pool.query("SELECT original_feedback_id,retry_feedback_id,vocabulary_item_id FROM learner_vocabulary_retry_links WHERE conversation_id=$1 AND user_id=$2",[conversationId,ids.user]);
+  expect(retryRows.rows).toHaveLength(1);
+  expect(retryRows.rows[0].original_feedback_id).toBe(originalFeedback.rows[0]!.id);
+  expect(retryRows.rows[0].retry_feedback_id).toBeTruthy();
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 
