@@ -74,6 +74,19 @@ integration("Stage 1 listening-script editorial review integration",()=>{
     );
    }
 
+   // Multi-role reviewers should see private details for every role they hold, and no others.
+   const multiRoleEmail="multi-role-"+suffix+"@example.test";
+   const multiRoleAccount=await pool.query<{id:string}>(
+    "INSERT INTO admin_accounts(email_normalized,password_hash,status) VALUES($1,$2,'active') RETURNING id",
+    [multiRoleEmail,passwordHash(password)]
+   );
+   const multiRoleId=multiRoleAccount.rows[0]!.id;
+   adminIds.push(multiRoleId);
+   await pool.query(
+    "INSERT INTO admin_account_roles(admin_account_id,admin_role_id) SELECT $1,id FROM admin_roles WHERE code=ANY($2::text[])",
+    [multiRoleId,[roles[0],roles[2]]]
+   );
+
    // Superadmins may inspect the editorial queue but cannot impersonate an assigned reviewer.
    const superadminEmail="superadmin-"+suffix+"@example.test";
    const superadminAccount=await pool.query<{id:string}>(
@@ -232,6 +245,29 @@ integration("Stage 1 listening-script editorial review integration",()=>{
    expect(superadminPrivateScript.reviews.map((review:{reviewer_email:string|null})=>review.reviewer_email).sort()).toEqual([...emails].sort());
    expect(superadminPrivateScript.reviews.map((review:{notes:string|null})=>review.notes).sort()).toEqual(["Assessment evidence reviewed.","English phrasing reviewed.","Malayalam wording reviewed for clarity."].sort());
    expect(superadminPrivateScript.reviews.every((review:{reviewed_at:string|null})=>Boolean(review.reviewed_at))).toBe(true);
+
+   const multiRoleLogin=await app.inject({
+    method:"POST",url:"/api/v1/admin/auth/login",payload:{email:multiRoleEmail,password}
+   });
+   expect(multiRoleLogin.statusCode).toBe(200);
+   expect(multiRoleLogin.json().admin.roles).toEqual(expect.arrayContaining([roles[0],roles[2]]));
+   const multiRoleQueue=await app.inject({
+    method:"GET",url:"/api/v1/admin/educator/curriculum/listening-scripts/review-queue",
+    headers:{authorization:"Bearer "+multiRoleLogin.json().access_token}
+   });
+   expect(multiRoleQueue.statusCode).toBe(200);
+   expect(multiRoleQueue.json().reviewer_roles).toEqual(expect.arrayContaining([roles[0],roles[2]]));
+   const multiRoleScript=multiRoleQueue.json().items.find((item:{id:string})=>item.id===scriptId);
+   expect(multiRoleScript).toBeDefined();
+   expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[0])).toMatchObject({
+    reviewer_email:emails[0],notes:"Malayalam wording reviewed for clarity."
+   });
+   expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[2])).toMatchObject({
+    reviewer_email:emails[2],notes:"Assessment evidence reviewed."
+   });
+   expect(multiRoleScript.reviews.find((review:{reviewer_role:string})=>review.reviewer_role===roles[1])).toMatchObject({
+    reviewer_email:null,notes:null,reviewed_at:null
+   });
 
    const duplicate=await app.inject({
     method:"POST",
