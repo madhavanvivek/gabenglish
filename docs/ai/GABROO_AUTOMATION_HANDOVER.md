@@ -1108,3 +1108,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head push and PR CI for 0497adfd4f9745f207d15bc04a2caac51bdac0bb, then continue the source-level lesson and listening UX review. Keep device acceptance, educator review, merge and deployment as explicit gates.
+
+
+## Automation continuation — 2026-12-12 (listening transcript request guard)
+
+- Verified the previous spoken-example control clarification commit 0497adfd4f9745f207d15bc04a2caac51bdac0bb: push workflow 48977041873 and PR workflow 48977045067 both completed successfully; API and mobile jobs passed.
+- Continued listening UX review and found the transcript button's React state guard could allow duplicate GET requests if tapped repeatedly before the loading-state render committed.
+- Added a synchronous in-flight ref guard and a pure policy helper. The transcript fetch now starts only when unlocked, not already loaded, and no request is in flight; the in-flight ref resets in finally, so a failed fetch can be retried. Added unit coverage for locked, already-loaded, in-flight and available states.
+- Code/test head: 93501b3827d4a927a5a175d629f056999ad645c0. Component commits: helper 403edf2e0e0aad67d59c37656340af16f900463a; tests 0ebf2328621dcd2f17281c08cbb45023093c0a0c; screen 93501b3827d4a927a5a175d629f056999ad645c0.
+- Exact-head CI was still queued/running at handover: push workflow 48977147004 for the test commit was queued/in progress; push workflow 48977143330 for helper commit was in progress. The exact-head push/PR workflows for 93501b3827d4a927a5a175d629f056999ad645c0 were not yet visible in the workflow list. Do not treat this change as validated until exact-head push and PR workflows complete successfully.
+- PR #215 remains open and draft; no merge or deployment. Physical Android device/emulator acceptance remains outstanding. CI Android bundle export is not real-device playback or Malayalam glyph acceptance.
+- No curriculum, learner data, answer keys, transcript content, provider credentials, paid calls, provider/voice choice, migration or production configuration changed.
+
+### Single next step
+- Verify exact-head push and PR CI for 93501b3827d4a927a5a175d629f056999ad645c0; then continue lesson learner-flow review. Keep educator review, Android device acceptance, merge and deployment as explicit gates.
