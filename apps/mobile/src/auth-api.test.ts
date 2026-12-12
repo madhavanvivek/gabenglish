@@ -90,10 +90,15 @@ describe("Gabroo practice outcomes API",()=>{
     evidence_basis:"persisted_turns_and_model_generated_vocabulary_feedback",lesson_progress_updated:false
    },
    coaching_feedback:[{
-    vocabulary_item_id:"323e4567-e89b-42d3-a456-426614174000",
+    feedback_id:"423e4567-e89b-42d3-a456-426614174000",
+    vocabulary_item_id:"323e4567-e89b-42d3-a456-426614174000",target_term:"book",
     learner_message_sequence:2,assistant_message_sequence:3,
     meaning_fit:"appropriate",grammar:"needs_work",context_naturalness:"appropriate",
     feedback:"Try the present-tense form."
+   }],
+   cross_session_retry_history:[{
+    vocabulary_item_id:"323e4567-e89b-42d3-a456-426614174000",target_term:"book",
+    retry_attempts:2,successful_retries:1,conversation_count:2,last_retry_at:"2026-12-12T12:00:00.000Z"
    }]
   };
   const fetchMock=vi.mocked(fetch);
