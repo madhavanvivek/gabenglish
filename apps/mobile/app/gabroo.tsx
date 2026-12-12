@@ -44,6 +44,7 @@ export default function GabrooScreen(){
  const [active,setActive]=useState<GabrooConversation|null>(null);
  const [practiceOutcomes,setPracticeOutcomes]=useState<Awaited<ReturnType<typeof getGabrooPracticeOutcomes>>|null>(null);
  const [practiceOutcomesError,setPracticeOutcomesError]=useState("");
+ const [retryFeedbackId,setRetryFeedbackId]=useState<string|null>(null);
  const practiceOutcomesRequestId=useRef(0);
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
  const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
@@ -305,7 +306,7 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const pending=pendingMessageRequestRef.current;
   if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
-  const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId()};
+  const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId(),...(retryFeedbackId?{retryOfFeedbackId:retryFeedbackId}:{})};
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
@@ -313,7 +314,7 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);void refreshPracticeOutcomes(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
+  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId,messageRequest.voiceReceiptId,messageRequest.retryOfFeedbackId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);void refreshPracticeOutcomes(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");setRetryFeedbackId(null);if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
@@ -842,6 +843,7 @@ export default function GabrooScreen(){
       <Text style={s.challengeWordTerm}>Practice note · learner turn {item.learner_message_sequence}</Text>
       <Text style={s.challengeProgressCopy}>Meaning: {item.meaning_fit.replace("_"," ")} · Grammar: {item.grammar.replace("_"," ")} · Naturalness: {item.context_naturalness.replace("_"," ")}</Text>
       <Text style={s.challengeProgressCopy}>{item.feedback}</Text>
+      {item.meaning_fit==="needs_work"||item.grammar==="needs_work"||item.context_naturalness==="needs_work"?<Pressable accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>{setRetryFeedbackId(item.feedback_id);setDraft("");setError("");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>Practise this again</Text></Pressable>:null}
      </View>)}
      <Text style={s.challengeProgressDisclaimer}>These are AI-generated coaching notes linked to your saved turns, not a verified English score, retry result, or lesson-completion record.</Text>
     </View>:null}
@@ -906,6 +908,7 @@ export default function GabrooScreen(){
      <Text style={s.exerciseCoachCopy}>{isRevisionSession?"Use a hint, explain your reasoning, or ask for a fresh example. These prompts are editable drafts; your revision answer is not automatically submitted or added to the original lesson history.":"Work through four small stages at your pace. Each prompt is an editable draft; Gabroo should guide you without answering the exercise for you."}</Text>
      <View style={s.exerciseCoachOptions}>{getExerciseCoachPrompts(learningDirection).map(item=><Pressable key={item.label} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(item.message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{item.label}</Text></Pressable>)}</View>
     </View>:null}
+    {retryFeedbackId?<View style={s.challengeProgressPanel}><Text style={s.challengeProgressTitle}>LINKED VOCABULARY RETRY</Text><Text style={s.challengeProgressCopy}>Write a new sentence using the same vocabulary item. Gabroo will link this attempt to the coaching note only if the sentence contains that item.</Text><Pressable accessibilityRole="button" onPress={()=>setRetryFeedbackId(null)} disabled={busy||!!pendingMessageRequestRef.current} style={s.permissionReset}><Text style={s.permissionResetText}>Cancel linked retry</Text></Pressable></View>:null}
     <TextInput value={draft} onChangeText={setDraft} placeholder={conversationStarterCopy.placeholder} multiline style={s.input} editable={!busy&&!pendingMessageRequestRef.current}/>
     <Pressable disabled={!draft.trim()||busy} onPress={send} style={[s.button,(!draft.trim()||busy)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>Send message</Text>}</Pressable>
     <Text style={s.hint}>You can ask for gentle corrections, detailed explanations or just a natural chat. Listen uses the voice installed on your device; Gabroo’s final character voice and live voice conversations are still being developed.</Text>{speechNotice?<Text style={s.speechNotice}>{speechNotice}</Text>:null}
