@@ -411,6 +411,30 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(retryRows.rows).toHaveLength(1);
   expect(retryRows.rows[0].original_feedback_id).toBe(originalFeedback.rows[0]!.id);
   expect(retryRows.rows[0].retry_feedback_id).toBeTruthy();
+  const secondConversation=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_chat"}});
+  expect(secondConversation.statusCode).toBe(201);
+  const secondConversationId=secondConversation.json().conversation.id as string;
+  const secondFirstTurn=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+secondConversationId+"/messages",headers,
+   payload:{message:"I read a book with my brother.",request_id:randomUUID()}
+  });
+  expect(secondFirstTurn.statusCode).toBe(200);
+  const secondFeedback=await pool.query<{id:string}>(
+   "UPDATE learner_vocabulary_feedback SET grammar='needs_work',feedback='Try the present-tense form again.' WHERE conversation_id=$1 AND user_id=$2 AND vocabulary_item_id=$3 RETURNING id",
+   [secondConversationId,ids.user,retentionByTerm.get("pustakam")]
+  );
+  expect(secondFeedback.rows).toHaveLength(1);
+  const secondRetry=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations/"+secondConversationId+"/messages",headers,
+   payload:{message:"I read a book every night.",request_id:randomUUID(),retry_of_feedback_id:secondFeedback.rows[0]!.id}
+  });
+  expect(secondRetry.statusCode).toBe(200);
+  const globalHistory=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers});
+  expect(globalHistory.statusCode).toBe(200);
+  expect(globalHistory.json().cross_session_retry_history).toEqual([expect.objectContaining({
+   vocabulary_item_id:retentionByTerm.get("pustakam"),target_term:"book",
+   retry_attempts:2,successful_retries:2,conversation_count:2
+  })]);
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 
