@@ -159,7 +159,7 @@ export default function GabrooScreen(){
   screenFocusedRef.current=true;
   setSpeakingMessageId(null);
   setVoicePermissionBusy(false);
-  setTranscriptionBusy(false);
+  setTranscriptionBusy(transcriptionUploadControllerRef.current!==null);
   screenFocusGeneration.current+=1;
   void load();
   return ()=>{
