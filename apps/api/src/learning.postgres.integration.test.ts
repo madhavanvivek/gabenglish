@@ -333,6 +333,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,attempted_at) VALUES($1,$2,$3,$4,'ml_to_en','grammar-original',$5,false,'Older revision failure',$6::timestamptz+interval '0.0004 seconds')",
    [ids.user,ids.course,ids.focusLesson,ids.focusVersion,"PRIVATE OLDER REVISION FAILURE",sharedAttemptTimestamp]
   );
+  const databaseOrdering=await pool.query<{source:string;is_correct:boolean;attempted_at:string}>(
+   `SELECT attempt.source,attempt.is_correct,attempt.attempted_at::text
+    FROM (
+     SELECT 'lesson'::text AS source,a.is_correct,a.attempted_at,a.id,0 AS source_priority
+     FROM learner_exercise_attempts a
+     WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id='grammar-original' AND a.lesson_version_id=$3
+     UNION ALL
+     SELECT 'revision'::text AS source,a.is_correct,a.attempted_at,a.id,1 AS source_priority
+     FROM learner_revision_attempts a
+     WHERE a.user_id=$1 AND a.lesson_id=$2 AND a.exercise_id='grammar-original' AND a.lesson_version_id=$3
+    ) attempt
+    ORDER BY attempt.attempted_at DESC,attempt.source_priority DESC,attempt.id DESC LIMIT 1`,
+   [ids.user,ids.focusLesson,ids.focusVersion]
+  );
+  expect(databaseOrdering.rows[0]).toMatchObject({source:"lesson",is_correct:true});
   const secondConversation=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations",headers,
    payload:{mode:"topic_practice",current_lesson_id:ids.focusLesson,current_exercise_id:"grammar-original"}
