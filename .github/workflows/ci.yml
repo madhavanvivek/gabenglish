@@ -35,6 +35,8 @@ jobs:
       - run: pnpm install --no-frozen-lockfile
       - name: Validate curriculum seed content and prerequisite graph
         run: pnpm validate:curriculum
+      - name: Test cross-batch curriculum enrichment validation
+        run: pnpm test:curriculum-validation
       - name: Validate Stage 1 editorial review register and audio recording gates
         run: pnpm validate:stage1-review
       - name: Test strict editorial review timestamp validation
