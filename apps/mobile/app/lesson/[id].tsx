@@ -86,7 +86,14 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
      if(finished)await current.setPositionAsync(0);
      if(mountedRef.current)setFinished(false);
      await current.playAsync();
-     if(mountedRef.current)setPlaying(true);
+     if(!mountedRef.current||soundRef.current!==current)return;
+     // A foreground resume can also race with the app becoming inactive again.
+     if(!shouldStartListeningAudio(AppState.currentState,interruptedRef.current)){
+      const pendingPause=pausePromiseRef.current;
+      if(pendingPause)await pendingPause.catch(()=>undefined);
+      if(mountedRef.current&&soundRef.current===current)await current.pauseAsync();
+      if(mountedRef.current&&soundRef.current===current)setPlaying(false);
+     }else setPlaying(true);
     }
     return;
    }
