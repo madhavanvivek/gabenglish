@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getGabrooTranscriptionBackgroundAction,shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
+import {getGabrooTranscriptionBackgroundAction,ownsGabrooTranscriptionCapture,shouldAcceptGabrooTranscriptionResult} from "./gabroo-transcription-guard.js";
 
 const current={requestId:8,currentRequestId:8,captureConversationId:"conversation-a",currentConversationId:"conversation-a",screenFocused:true,appActive:true};
 
@@ -43,5 +43,16 @@ describe("Gabroo transcription background cleanup",()=>{
 describe("Gabroo transcription consent ownership",()=>{
  it("rejects a recognition response after consent is withdrawn even if its request token still matches",()=>{
   expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,true,false)).toBe(false);
+ });
+});
+
+describe("Gabroo transcription capture ownership",()=>{
+ it("allows cleanup while the originating conversation still owns the capture",()=>{
+  expect(ownsGabrooTranscriptionCapture("conversation-a","conversation-a")).toBe(true);
+ });
+ it("prevents stale cleanup from touching a newer conversation recording",()=>{
+  expect(ownsGabrooTranscriptionCapture("conversation-a","conversation-b")).toBe(false);
+  expect(ownsGabrooTranscriptionCapture("conversation-a",null)).toBe(false);
+  expect(ownsGabrooTranscriptionCapture("","")).toBe(false);
  });
 });
