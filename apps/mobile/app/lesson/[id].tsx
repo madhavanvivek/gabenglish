@@ -14,7 +14,7 @@ import {canAttemptListeningComprehension} from "../../src/listening-practice-flo
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
-import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
+import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldDisableListeningControls,shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
 
 const milestones=[25,50,75,100];
 
@@ -151,8 +151,8 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   <Text style={s.blockBody}>{instruction}</Text>
   {linkedQuestionPrompt?<View style={[s.feedback,{marginTop:4}]}><Text style={s.historyHeading}>AFTER LISTENING</Text><Text style={s.blockBody}>Then answer: {linkedQuestionPrompt}</Text></View>:null}
   <View style={s.exampleLine}>
-   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural"}} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
-   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow"}} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural",disabled:shouldDisableListeningControls(loading,pausing)}} disabled={shouldDisableListeningControls(loading,pausing)} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
+   <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow",disabled:shouldDisableListeningControls(loading,pausing)}} disabled={shouldDisableListeningControls(loading,pausing)} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
   </View>
   <Pressable accessibilityRole="button" accessibilityLabel={pausing?"Pausing listening audio":playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading||pausing}} disabled={loading||pausing} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
    <Text style={s.saveWordText}>{loading?"Loading audio…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
