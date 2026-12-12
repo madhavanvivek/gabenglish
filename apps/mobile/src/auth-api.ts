@@ -146,6 +146,10 @@ export type GabrooPracticeOutcomes={
   meaning_fit:"appropriate"|"needs_work"|"unclear";grammar:"appropriate"|"needs_work"|"unclear";
   context_naturalness:"appropriate"|"needs_work"|"unclear";feedback:string;
  }>;
+ cross_session_retry_history:Array<{
+  vocabulary_item_id:string;target_term:string;retry_attempts:number;successful_retries:number;
+  conversation_count:number;last_retry_at:string;
+ }>;
 };
 export type SubscriptionStatus={access:"free"|"paid";active:boolean;entitlement:null|{plan_code:string;currency:string;amount_minor:number;period_start:string;period_end:string}};
 
