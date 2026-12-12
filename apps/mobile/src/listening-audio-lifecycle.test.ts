@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
+import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
 
 describe("listening audio app lifecycle",()=>{
  it("keeps playback available while the app is active",()=>{
@@ -35,5 +35,17 @@ describe("listening audio pause serialization",()=>{
  });
  it("does not pause when the app is active",()=>{
   expect(shouldBeginListeningPause("active",false)).toBe(false);
+ });
+});
+
+describe("listening audio playback callback ownership",()=>{
+ it("accepts completion only from the current mounted playback request",()=>{
+  expect(isCurrentListeningPlayback(4,4,true)).toBe(true);
+ });
+ it("ignores callbacks from an older playback request",()=>{
+  expect(isCurrentListeningPlayback(3,4,true)).toBe(false);
+ });
+ it("ignores callbacks after the activity unmounts",()=>{
+  expect(isCurrentListeningPlayback(4,4,false)).toBe(false);
  });
 });
