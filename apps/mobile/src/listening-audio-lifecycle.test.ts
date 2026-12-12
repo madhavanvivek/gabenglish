@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
+import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldDisableListeningControls,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
 
 describe("listening audio app lifecycle",()=>{
  it("keeps playback available while the app is active",()=>{
@@ -47,5 +47,17 @@ describe("listening audio playback callback ownership",()=>{
  });
  it("ignores callbacks after the activity unmounts",()=>{
   expect(isCurrentListeningPlayback(4,4,false)).toBe(false);
+ });
+});
+
+describe("listening control busy state",()=>{
+ it("disables controls while audio is loading",()=>{
+  expect(shouldDisableListeningControls(true,false)).toBe(true);
+ });
+ it("disables controls while audio is pausing",()=>{
+  expect(shouldDisableListeningControls(false,true)).toBe(true);
+ });
+ it("keeps controls available when no native operation is pending",()=>{
+  expect(shouldDisableListeningControls(false,false)).toBe(false);
  });
 });
