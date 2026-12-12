@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addGabrooPlaybackSegment, emptyGabrooPlaybackUsage, shouldStartGabrooPlayback } from "./gabroo-playback-usage.js";
+import { addGabrooPlaybackSegment, emptyGabrooPlaybackUsage, shouldRecordGabrooPlaybackOutcome, shouldStartGabrooPlayback } from "./gabroo-playback-usage.js";
 
 describe("Gabroo playback usage", () => {
   it("counts text only after a device speech segment completes", () => {
