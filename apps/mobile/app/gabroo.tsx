@@ -466,6 +466,15 @@ export default function GabrooScreen(){
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+   // If the app was backgrounded after stop produced a URI, the operation still
+   // owns cleanup here; AppState must not delete the file concurrently.
+   if(!appIsActiveRef.current||!screenFocusedRef.current){
+    const pendingUri=transcriptionUriRef.current;
+    transcriptionUriRef.current=null;
+    transcriptionConversationIdRef.current=null;
+    if(pendingUri)await FileSystem.deleteAsync(pendingUri,{idempotent:true}).catch(()=>undefined);
+    setTranscriptionRecording(false);
+   }
    transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
   }
  };
@@ -674,10 +683,10 @@ export default function GabrooScreen(){
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
     if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
-     const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
-     void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-     setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
+    else if(!transcriptionUploadActive&&transcriptionOperationRef.current){
+     // The active native operation owns recorder/file cleanup until its lock releases.
+     // Invalidate its conversation so a completed stop cannot retain a backgrounded capture.
+     transcriptionConversationIdRef.current=null;
     }
    }
   });
