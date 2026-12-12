@@ -14,7 +14,7 @@ import {canAttemptListeningComprehension} from "../../src/listening-practice-flo
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
-import {shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
+import {shouldBeginListeningPause,shouldPauseListeningAudio,shouldStartListeningAudio} from "../../src/listening-audio-lifecycle";
 
 const milestones=[25,50,75,100];
 
@@ -37,6 +37,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   const subscription=AppState.addEventListener("change",nextState=>{
    if(!shouldPauseListeningAudio(nextState))return;
    interruptedRef.current=true;
+   if(!shouldBeginListeningPause(nextState,pauseInFlightRef.current))return;
    const sound=soundRef.current;
    if(!sound)return;
    pauseInFlightRef.current=true;
