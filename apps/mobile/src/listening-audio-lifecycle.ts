@@ -12,3 +12,8 @@ export function shouldStartListeningAudio(appState:string,wasInterrupted:boolean
 export function shouldBeginListeningPause(appState:string,pauseInFlight:boolean):boolean{
  return shouldPauseListeningAudio(appState)&&pauseInFlight===false;
 }
+
+/** Ignore completion callbacks from an unloaded or superseded native sound. */
+export function isCurrentListeningPlayback(requestId:number,currentRequestId:number,mounted:boolean):boolean{
+ return mounted&&requestId===currentRequestId;
+}
