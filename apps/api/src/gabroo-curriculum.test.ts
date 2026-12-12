@@ -33,6 +33,36 @@ describe("Gabroo approved curriculum context",()=>{
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
  });
+ it("keeps Malayalam-to-English role-play anchors in Latin target script",()=>{
+  const mixed=row({content:{schema_version:1,blocks:[
+   {type:"examples",items:[
+    {target:"I need water."},
+    {target:"എനിക്ക് വെള്ളം വേണം."},
+    {target:"Hello നമസ്കാരം"}
+   ]},
+   {type:"vocabulary",items:[
+    {term:"വെള്ളം",meaning:"water"},
+    {term:"ready",meaning:"തയ്യാർ"}
+   ]}
+  ]}});
+  const projected=buildGabrooCurriculumContext([mixed],"ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual(["I need water.","ready"]);
+ });
+ it("keeps English-to-Malayalam role-play anchors in Malayalam target script",()=>{
+  const mixed=row({learning_direction:"en_to_ml",content:{schema_version:1,blocks:[
+   {type:"examples",items:[
+    {target:"എനിക്ക് വെള്ളം വേണം."},
+    {target:"I need water."},
+    {target:"നമസ്കാരം hello"}
+   ]},
+   {type:"vocabulary",items:[
+    {term:"water",meaning:"വെള്ളം"},
+    {term:"വീട്",meaning:"home"}
+   ]}
+  ]}});
+  const projected=buildGabrooCurriculumContext([mixed],"en_to_ml");
+  expect(projected[0]?.roleplayFocus).toEqual(["എനിക്ക് വെള്ളം വേണം.","വീട്"]);
+ });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
   expect(buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",prompt:"Missing required fields"}]}})],"ml_to_en")).toEqual([]);
  });
