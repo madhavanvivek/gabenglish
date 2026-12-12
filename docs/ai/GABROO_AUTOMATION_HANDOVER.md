@@ -918,3 +918,27 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - When an Android device/emulator session is available, run and record the non-production learner-to-Gabroo acceptance flow. If it exposes a concrete defect, fix it with a focused regression test on this same PR branch; otherwise keep the device/editorial/release gates visible and do not create duplicate feature work.
+
+
+## Automation continuation — 2026-12-12 (lesson listening audio interruption guard)
+
+### Concrete lifecycle gap and fix
+- Re-inspected the lesson listening player in `apps/mobile/app/lesson/[id].tsx`. Audio was unloaded on screen unmount, but there was no explicit foreground/background lifecycle handling while the lesson screen remained mounted.
+- Added `apps/mobile/src/listening-audio-lifecycle.ts` with a fail-safe policy: only the `active` app state permits playback; inactive, background, unknown and unexpected future states require pausing.
+- The listening player now subscribes to React Native `AppState`, pauses the current Expo AV sound when the app leaves the foreground, and updates the playback control after the pause. It never automatically resumes when the app returns; the learner must press Play.
+- If an interruption pause fails, the player attempts to unload the sound and displays a safe-restart message. If playback startup/resume fails, the stale sound is unloaded rather than retained.
+- Added unit coverage for active, inactive, background, unknown, extension and unexpected lifecycle states.
+- Commits on the existing PR #215 branch: `beb3fde6da2d136785f19a1fc893dfe54ee9ea3c` (lifecycle policy), `c2c40b382749bc24cb4c5b2ee9f6c8b1bf7d1608` (AppState pause handling), `0d51db1ffe8ff2f34920e5d66180ce2acb9bc277` (release audio after failure), and code/test head `18916c8ed08f22ee7a67391acb10b785ed54839c` (lifecycle tests).
+
+### Exact-head validation
+- Push workflow `48974926117` and pull-request workflow `48974928377` both completed successfully on exact code/test head `18916c8ed08f22ee7a67391acb10b785ed54839c`.
+- Both workflows passed API and mobile jobs. Mobile validation included typecheck, unit tests (including the new lifecycle cases), and Android Expo bundle export. API validation included curriculum/review checks, API typecheck/tests and shared-contract typecheck/tests.
+- Android bundle export is still only a packaging smoke test; it does not prove real-device interruption behaviour.
+
+### Review and release status
+- PR #215 remains open, draft, unmerged and mergeable; no submitted reviews were recorded. No merge or deployment occurred.
+- Non-production Android device/emulator acceptance remains outstanding. Verify pause on app background, no automatic resume on foreground, manual resume, Malayalam script rendering, sequential exercise flow, and history retry after network failure.
+- No curriculum, learner data, answer keys, transcript, credentials, provider selection, paid calls, voice selection, migration or production data was changed.
+
+### Single next implementation step
+- Run the learner lesson and listening flow on a real Android device/emulator and record the lifecycle acceptance evidence. Fix only concrete defects found there on this same PR branch; keep educator review and explicit release approvals in place.
