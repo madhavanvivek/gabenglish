@@ -94,4 +94,27 @@ describe("Gabroo voice session state machine",()=>{
   expect(GABROO_LOCAL_CAPTURE_MAX_MS).toBe(15_000);
   expect(Number.isSafeInteger(GABROO_LOCAL_CAPTURE_MAX_MS)).toBe(true);
  });
+
+ it("rejects invalid permission, capture, generation and playback events at each boundary",()=>{
+  const invalidTransitions=[
+   ["idle",{type:"permission_denied"}],
+   ["ready",{type:"permission_denied"}],
+   ["ready",{type:"transcript_ready"}],
+   ["listening",{type:"capture_discarded"}],
+   ["transcribing",{type:"begin_capture"}],
+   ["generating",{type:"playback_finished"}],
+   ["speaking",{type:"response_ready"}],
+   ["interrupted",{type:"capture_stopped"}],
+   ["error",{type:"resume"}]
+  ] as const;
+  for(const [state,event] of invalidTransitions){
+   expect(()=>transition(state,event)).toThrow("Invalid Gabroo voice transition");
+  }
+ });
+ it("allows failure recovery only through reset after an interrupted or failed turn",()=>{
+  for(const state of ["interrupted","error"] as const){
+   expect(transition(state,{type:"reset"})).toBe("idle");
+   expect(()=>transition(state,{type:"begin_capture"})).toThrow("Invalid Gabroo voice transition");
+  }
+ });
 });
