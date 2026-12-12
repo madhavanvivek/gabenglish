@@ -23,3 +23,15 @@ describe("Gabroo transcription response ownership",()=>{
   expect(shouldAcceptGabrooTranscriptionResult(8,8,"conversation-a","conversation-a",true,false)).toBe(false);
  });
 });
+
+describe("Gabroo transcription cleanup ownership",()=>{
+ it("allows cleanup while the original conversation still owns the capture",()=>{
+  expect(shouldDiscardGabrooTranscriptionCapture("conversation-a","conversation-a")).toBe(true);
+ });
+ it("does not let an old request discard a different conversation's recording",()=>{
+  expect(shouldDiscardGabrooTranscriptionCapture("conversation-a","conversation-b")).toBe(false);
+ });
+ it("does not let an old request discard a capture after ownership was cleared",()=>{
+  expect(shouldDiscardGabrooTranscriptionCapture("conversation-a",null)).toBe(false);
+ });
+});
