@@ -94,6 +94,7 @@ export default function GabrooScreen(){
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
  const voicePermissionRequestId=useRef(0);
+ const voiceCaptureConsentGenerationRef=useRef(0);
  const pendingMessageRequestRef=useRef<PendingGabrooMessage|null>(null);
  const pendingMessageStorageKeyRef=useRef<string|null>(null);
  const messagePersistenceRef=useRef(false);
@@ -544,12 +545,13 @@ export default function GabrooScreen(){
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
+  const consentGeneration=voiceCaptureConsentGenerationRef.current;
   if(!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
-   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+   if(consentGeneration!==voiceCaptureConsentGenerationRef.current||!voiceCaptureConsent||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
@@ -562,7 +564,7 @@ export default function GabrooScreen(){
      void stopAndDiscardLocalCapture();
     }
    });
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+   if(consentGeneration===voiceCaptureConsentGenerationRef.current&&voiceCaptureConsent&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState(current=>transitionGabrooVoiceSession(current,{type:"begin_capture"}));
     setRecordingActive(true);
    }
@@ -571,7 +573,7 @@ export default function GabrooScreen(){
    if(recording){
     try{await recording.stopAndUnloadAsync();const uri=recording.getURI();if(uri)await FileSystem.deleteAsync(uri,{idempotent:true});}catch{}
    }
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+   if(consentGeneration===voiceCaptureConsentGenerationRef.current&&voiceCaptureConsent&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not start the microphone test.");
    }
@@ -579,7 +581,7 @@ export default function GabrooScreen(){
   }finally{
    recordingOperationRef.current=false;
    if(focusGeneration===screenFocusGeneration.current)setRecordingBusy(false);
-   if((!appIsActiveRef.current||!screenFocusedRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
+   if((consentGeneration!==voiceCaptureConsentGenerationRef.current||!appIsActiveRef.current||!screenFocusedRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
   }
  };
  const stopAndDiscardLocalCapture=async()=>{
@@ -643,6 +645,8 @@ export default function GabrooScreen(){
  const resetVoiceConsent=()=>{
   // Clearing consent invalidates pending OS permission and provider requests.
   voicePermissionRequestId.current+=1;
+  voiceCaptureConsentGenerationRef.current+=1;
+  if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
   setVoicePermissionBusy(false);
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
