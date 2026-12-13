@@ -89,7 +89,7 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
 
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
- const curriculum=input.curriculumContext.flatMap(item=>{
+ const curriculumCandidates=input.curriculumContext.flatMap(item=>{
   if(item.learningDirection!==input.learningDirection||item.roleplayFocusLanguage!==expectedFocusLanguage)return [];
   // Re-parse at the final provider boundary so runtime-only authoring fields
   // cannot leak through even if a future caller bypasses the curriculum builder.
@@ -99,7 +99,10 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
    roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content),content
   }];
- }).map((item,index)=>input.mode==="role_play"&&index>0?{...item,roleplayFocus:[]}:item);
+ });
+ // A role-play session is anchored to one selected lesson. Keep related lessons
+ // out of the prompt entirely so their examples cannot compete with its scene.
+ const curriculum=input.mode==="role_play"?curriculumCandidates.slice(0,1):curriculumCandidates;
  const roleplayFocusGuidance=input.mode==="role_play"&&curriculum.length>0
   ?(input.learningDirection==="ml_to_en"
     ?"For Malayalam-to-English lesson-linked role-play, quietly choose at most one English phrase or pattern only from the first approved lesson context roleplayFocus as the practice objective (the selected lesson is first when one is attached). Explain the fresh everyday scene briefly in natural Kerala Malayalam, then ask one short, simple spoken-English question that invites the learner to respond in English. Do not show, translate, or dictate the focus phrase before the learner attempts; wait for the learner's turn. Preserve natural Malayalam-English code-switching, but gently guide the learner toward English for the target response. If no focus phrase fits naturally, practise the lesson communication goal without forcing a phrase."
