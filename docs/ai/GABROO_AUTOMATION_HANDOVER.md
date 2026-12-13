@@ -1161,3 +1161,33 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head CI for `d9eb1b1`, then continue source-level voice consent/recovery review and Malayalam-to-English lesson library work. Preserve educator review, physical Android acceptance, merge and deployment as release gates.
+
+## Automation continuation — 2026-12-13 (single-lesson role-play context isolation)
+
+### Repository state verified
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`.
+- Active role-play stack at inspection: PR #240 `feature/gabroo-roleplay-directional-scene-guidance` head `9a046d0e492227c7dc6be74895102171d37ea2a6`; PR #242 `fix/gabroo-roleplay-single-lesson-focus` head `7477e3d4aa0c515806160ca531712c9ee7f066dd` before this run's changes. PR #242 is based on PR #240. PR #241 is a separate target-script refinement against `feature/gabroo-approved-lesson-focus-data`, not the base of #242.
+- PR #242 remains open and draft; its current base SHA is `9a046d0e492227c7dc6be74895102171d37ea2a6`. No merge or deployment was performed.
+- The repository has many parallel draft branches and stacks. This run did not attempt broad branch consolidation or destructive cleanup.
+- The historical PR #215/#216 handover entries above are not the current top of repository activity; use the exact refs and PR state in this checkpoint for the role-play work.
+
+### Verified implementation in this run
+- Found that role-play prompt construction cleared the focus phrases from secondary approved lesson contexts, but still serialized those secondary lessons and their learner-facing content into the provider prompt. That left unrelated lesson material available to compete with the selected lesson's scene.
+- Updated `apps/api/src/gabroo-provider.ts`: in `role_play` mode the provider now includes only the first eligible approved lesson context; other conversation modes retain their existing multi-lesson context behaviour.
+- Updated `apps/api/src/gabroo-provider.test.ts`: the regression now asserts that a related second lesson and its phrase are absent from the role-play system prompt, rather than merely asserting its focus array is empty.
+- Code commit: `fa63ff9646d6d70cbd54f0a16efcfdd76faa29de`.
+- Regression-test commit and current PR #242 head: `4f358fba535710fc8bd0fcae1ae393f369f3453f`. Both commits were pushed by fast-forward ref updates with expected-head checks.
+
+### CI and review state
+- Exact-head push workflow for `4f358fba535710fc8bd0fcae1ae393f369f3453f`: run [49067220650](https://github.com/madhavanvivek/gabenglish/actions/runs/49067220650), queued when checked. No pass/fail claim is made yet. Recheck this exact run and the PR workflow before treating the change as validated.
+- Prior exact-head CI for PR #242 head `7477e3d4aa0c515806160ca531712c9ee7f066dd`: run [48993535691](https://github.com/madhavanvivek/gabenglish/actions/runs/48993535691), both API and mobile jobs passed. This validates only the prior head, not the new commits.
+- PR #242 remains draft and unmerged. No review approval was assumed.
+
+### Release and safety blockers
+- This code change only narrows provider prompt context; it does not select/configure a provider, make a paid API call, approve a voice, publish curriculum, or expose answer keys.
+- Stage 1 beginner curriculum remains unapproved until educator review, including a fluent Kerala Malayalam editor.
+- Physical Android acceptance remains outstanding; Expo Android bundle export is not device-level Malayalam rendering, microphone/audio interruption, or learner-flow acceptance.
+- Merge and production deployment remain explicit user-authorization gates.
+
+### Single next implementation step
+- Verify push and pull-request CI for exact head `4f358fba535710fc8bd0fcae1ae393f369f3453f`; if green, continue the learner-to-Gabroo role-play integration review by checking that the selected lesson identity is preserved end-to-end from the learner's lesson action through API context ordering to provider prompt construction. Add a focused integration regression only if a concrete gap is found.
