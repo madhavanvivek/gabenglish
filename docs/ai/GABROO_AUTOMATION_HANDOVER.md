@@ -1183,3 +1183,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact code-head workflows are now visible: push `48991950384` and pull-request `48991954633` for `a969fd5875be730e32f5052fbf81401654003aeb`.
 - At the latest poll, API and mobile jobs were still in progress in both workflows. No pass/fail result is claimed yet.
 - PR #215 remains open and draft, unmerged. Latest PR head observed: `a969fd5875be730e32f5052fbf81401654003aeb`.
+
+
+
+## Night automation continuation — 2026-12-13 (permission interruption CI verification and R2 setup reminder)
+
+- Re-inspected repository branches, recent commit activity, open pull requests, PR #215 metadata/reviews, exact branch head, and workflow runs. The active branch remains `feature/gabroo-approved-lesson-focus-data`; current PR #215 head is `d1e301e8816e71142b4167ccc3622b578c011835`, base `c59f71a09e55026221245662844a566c2e1e8784`. PR #215 remains open, draft, unmerged and not deployed; GitHub reports mergeable=true. No submitted reviews or review comments were found.
+- Exact-head CI is now verified for `d1e301e8816e71142b4167ccc3622b578c011835`: push workflow `48991998029` and pull-request workflow `48992004726` both completed successfully. API and mobile jobs passed in both workflows. This validates the current head, not physical Android acceptance.
+- Re-read the permission lifecycle implementation and regression tests. The native permission result is accepted only while request generation, screen-focus generation, screen focus and app-active state all still match. AppState interruption invalidates the request generation and clears the busy state; consent reset does the same. Existing contract tests cover stale request IDs, focus changes and inactive-app state. No additional defect was established in this pass; avoid a speculative code change.
+- Reviewed the current branch inventory and PR #215 review state. Other open branches/PRs exist for separate Gabroo work; do not stack or cherry-pick unrelated work into this focused PR without reviewing ownership and dependency.
+- Delivered the one-time Cloudflare R2 setup reminder on this scheduled run: activate R2 and create private bucket `gabenglish-audio-dev` yourself at https://dash.cloudflare.com/?to=/:account/r2. The checkout shows $0/month with included free allowances; usage beyond those allowances can be billed. No account activation, bucket creation, credential generation or charge was performed. Do not repeat this reminder on later runs unless explicitly requested.
+- No paid API/provider calls, provider or voice selection/approval, credentials, learner data, answer keys, curriculum publication, migration, production configuration, merge or deployment changed.
+- Physical Android device/emulator acceptance remains outstanding. CI Android bundle export is packaging validation only. Educator review, especially Kerala Malayalam examples, remains required before any beginner curriculum publication.
+
+### Single next step
+- Continue the learner-to-Gabroo vertical slice by reviewing the approved-lesson speaking-focus handoff and its learner-visible coaching behavior for target-language correctness and lesson scoping; add a focused regression fix only if a concrete defect is found. Keep educator review, physical Android acceptance, merge and deployment as release gates.
