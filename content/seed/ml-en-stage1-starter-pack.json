@@ -903,7 +903,8 @@
               "I like tea."
             ],
             "accepted_answers": [
-              "Tea is what I like."
+              "I like tea.",
+              "I enjoy tea."
             ],
             "hint": "ഇഷ്ടം പറയാൻ I like ... ഉപയോഗിക്കുക.",
             "feedback": "I like tea.",
@@ -2277,7 +2278,7 @@
             "prompt_ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.",
             "target_en": "I like this song.",
             "accepted_alternatives": [
-              "I really like this song."
+              "I enjoy this song."
             ],
             "note_ml": "ഇഷ്ടം പറയാൻ I like + വസ്തു ഉപയോഗിക്കാം."
           },
@@ -2297,7 +2298,8 @@
               "I like this song."
             ],
             "accepted_answers": [
-              "I really like this song."
+              "I like this song.",
+              "I enjoy this song."
             ],
             "hint": "I like എന്നതിന് ശേഷം ഇഷ്ടമുള്ള കാര്യം പറയൂ.",
             "feedback": "ശരി! I like this song എന്നത് വ്യക്തമായ അഭിപ്രായമാണ്.",
@@ -4044,8 +4046,7 @@
               "Have you seen my bag?"
             ],
             "accepted_answers": [
-              "Have you seen my bag?",
-              "Have you seen the bag?"
+              "Have you seen my bag?"
             ],
             "hint": "ഒരാൾ എന്തെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? ഉപയോഗിക്കുക.",
             "feedback": "നന്നായി! കണ്ടിട്ടുണ്ടോ എന്ന് സ്വാഭാവികമായി ചോദിച്ചു.",
@@ -4088,9 +4089,7 @@
           {
             "prompt_ml": "നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?",
             "target_en": "Have you seen my bag?",
-            "accepted_alternatives": [
-              "Have you seen the bag?"
-            ],
+            "accepted_alternatives": [],
             "note_ml": "മറ്റൊരാൾ എന്തെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? ഉപയോഗിക്കാം."
           },
           {
