@@ -1392,3 +1392,21 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Verification required
 - Recheck push and PR workflows for the new exact head. The green parent commit does not validate this follow-up.
 - Physical Android acceptance remains required for consent timing, app interruption and recovery UX. Educator review, provider/voice approval, merge and production deployment remain separate release gates.
+
+
+## Automation continuation — 2026-12-14 (route-bound text and voice action guards verified)
+
+### Exact-head CI
+- PR #242 head `84caa652555509097ddd3d2542c0d9dc699f829f` completed pull-request workflow run [49241100567](https://github.com/madhavanvivek/gabenglish/actions/runs/49241100567) successfully.
+- API and mobile jobs both completed with success. API curriculum/review validators, typecheck, API tests, contracts typecheck and tests passed. Mobile typecheck, unit tests and Expo Android production-bundle smoke test passed.
+- This is exact-head automated CI evidence only; it does not replace physical Android acceptance, human editorial review, or staging validation.
+
+### Route-context write protection
+- The latest PR #242 code adds synchronous route-context guards to mode changes, text sends, conversation deletion, voice transcription review/upload, and reviewed-transcript submission. This closes the render-to-effect window where a lesson route could change before stale conversation cleanup runs.
+- Added regression coverage for stale lesson route writes in the mobile helper tests.
+- PR #242 remains open and draft on the existing stacked base. No merge, production deployment, production database access, or paid provider activation.
+
+### Outstanding gates
+- Physical Android acceptance remains Not run; use a non-production test account and non-sensitive test content.
+- Stage 1 listening-review staging validation remains blocked on a dedicated non-production database endpoint and authorized credentials (issue #219). CI's disposable PostgreSQL coverage does not satisfy that environment-level acceptance.
+- Kerala Malayalam editorial, English editorial and pedagogy sign-offs remain independent human gates. Draft lessons remain unpublished.
