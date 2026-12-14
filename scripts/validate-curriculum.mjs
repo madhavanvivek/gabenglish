@@ -440,3 +440,109 @@ try {
       if (!actualSet.has(id)) errors.push("stage-one-review-register.json: " + set.name + " is missing " + id);
     }
     for (const id of actualSet) {
+      if (!set.expected.includes(id)) errors.push("stage-one-review-register.json: " + set.name + " has unknown id " + id);
+    }
+    for (const item of set.actual) {
+      if (!item || typeof item !== "object") continue;
+      if (!validItemStatuses.has(item.status)) {
+        errors.push("stage-one-review-register.json " + item.id + ": invalid item status");
+      }
+      const reviewerMap = item.reviewers;
+      if (!reviewerMap || typeof reviewerMap !== "object" || Array.isArray(reviewerMap)) {
+        errors.push("stage-one-review-register.json " + item.id + ": reviewers must be an object");
+        continue;
+      }
+      for (const role of set.roles) {
+        const review = reviewerMap[role];
+        if (!review || typeof review !== "object") {
+          errors.push("stage-one-review-register.json " + item.id + ": missing reviewer role " + role);
+          continue;
+        }
+        if (!validRoleStatuses.has(review.status)) {
+          errors.push("stage-one-review-register.json " + item.id + ": invalid status for " + role);
+        }
+        if (review.status === "approved") {
+          if (typeof review.reviewer !== "string" || !review.reviewer.trim()) {
+            errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires reviewer identity");
+          }
+          if (typeof review.reviewed_at !== "string" || Number.isNaN(Date.parse(review.reviewed_at))) {
+            errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires an ISO-compatible reviewed_at timestamp");
+          }
+        }
+      }
+      const allRequiredApproved = set.roles.every(role => reviewerMap[role]?.status === "approved");
+      if (item.status === "approved" && !allRequiredApproved) {
+        errors.push("stage-one-review-register.json " + item.id + ": item cannot be approved before every required reviewer signs off");
+      }
+      if (item.status === "approved" && item.decision !== "approved") {
+        errors.push("stage-one-review-register.json " + item.id + ": approved item requires decision=approved");
+      }
+      if (item.decision === "approved" && item.status !== "approved") {
+        errors.push("stage-one-review-register.json " + item.id + ": approved decision requires item status=approved");
+      }
+    }
+  }
+  const expectedLessonCount = expectedLessons.length;
+  const expectedListeningCount = expectedListening.length;
+  if (register.summary?.lesson_count !== expectedLessonCount
+    || register.summary?.listening_script_count !== expectedListeningCount) {
+    errors.push("stage-one-review-register.json: summary counts do not match validated Stage 1 content");
+  }
+} catch (error) {
+  errors.push("stage-one-review-register.json: unable to validate editorial review register (" + error.message + ")");
+}
+
+// Keep the recording plan complete and explicitly non-playable until human gates pass.
+const recordingManifestPath = join(root, "content", "review", "stage-one-listening-recording-manifest.json");
+try {
+  const manifest = JSON.parse(await readFile(recordingManifestPath, "utf8"));
+  if (manifest.schema_version !== "gabenglish.listening-recording-manifest.v1") {
+    errors.push("stage-one-listening-recording-manifest.json: unsupported schema_version");
+  }
+  if (manifest.status !== "planning_only") {
+    errors.push("stage-one-listening-recording-manifest.json: initial status must remain planning_only");
+  }
+  if (manifest.release_policy?.no_recording_before_script_editorial_approval !== true
+    || manifest.release_policy?.no_learner_playback_before_audio_qa_approval !== true
+    || manifest.release_policy?.no_provider_or_paid_generation_authorized !== true) {
+    errors.push("stage-one-listening-recording-manifest.json: recording and playback safety gates must remain enabled");
+  }
+  const expectedSlots = listeningAssets.flatMap(asset => ["slow_clear", "natural_paced"].map(profile => asset.id + "." + profile));
+  if (!Array.isArray(manifest.assets)) {
+    errors.push("stage-one-listening-recording-manifest.json: assets must be an array");
+  } else {
+    const ids = manifest.assets.map(asset => asset?.id).filter(id => typeof id === "string");
+    const idSet = new Set(ids);
+    if (idSet.size !== ids.length) errors.push("stage-one-listening-recording-manifest.json: duplicate recording slot ids");
+    for (const id of expectedSlots) {
+      if (!idSet.has(id)) errors.push("stage-one-listening-recording-manifest.json: missing recording slot " + id);
+    }
+    for (const id of idSet) {
+      if (!expectedSlots.includes(id)) errors.push("stage-one-listening-recording-manifest.json: unknown recording slot " + id);
+    }
+    for (const slot of manifest.assets) {
+      if (!slot || typeof slot !== "object") continue;
+      if (!["slow_clear", "natural_paced"].includes(slot.profile)) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": invalid playback profile");
+      }
+      if (slot.status !== "blocked_pending_script_approval" || slot.qa_status !== "not_started") {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
+      }
+      for (const field of ["audio_file", "checksum_sha256", "duration_ms", "recorded_by", "recorded_at", "qa_reviewer", "qa_reviewed_at"]) {
+        if (slot[field] !== null) errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": " + field + " must remain null before recording");
+      }
+    }
+  }
+  if (manifest.assets?.length !== expectedSlots.length) {
+    errors.push("stage-one-listening-recording-manifest.json: expected exactly two planned profile slots per listening script");
+  }
+} catch (error) {
+  errors.push("stage-one-listening-recording-manifest.json: unable to validate recording manifest (" + error.message + ")");
+}
+
+console.log(`Curriculum validation: ${lessons.length} lessons and ${listeningAssets.length} listening scripts across ${files.length} files`);
+console.log(`Errors: ${errors.length} · Warnings: ${warnings.length}`);
+for (const warning of warnings) console.warn(`WARN  ${warning}`);
+for (const error of errors) console.error(`ERROR ${error}`);
+if (errors.length) process.exit(1);
+console.log("Curriculum structure and prerequisite graph are valid. Editorial review is still required.");
