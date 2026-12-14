@@ -127,3 +127,12 @@ export function readPendingGabrooMessage(key:string){
 export function clearPendingGabrooMessage(key:string,expectedRequestId?:string){
  return withStorageKeyLock(key,()=>clearPendingGabrooMessageUnlocked(key,expectedRequestId));
 }
+
+
+export function shouldShowPendingGabrooVoiceRecovery(
+ message:PendingGabrooMessage|null|undefined,
+ microphonePermissionGranted:boolean,
+ recognitionAvailable:boolean|null|undefined
+):boolean{
+ return isPendingGabrooVoiceMessage(message)&&(!microphonePermissionGranted||recognitionAvailable!==true);
+}
