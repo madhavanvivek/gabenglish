@@ -715,7 +715,10 @@ export default function GabrooScreen(){
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
-  setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
+  const recoverableVoiceMessage=isPendingGabrooVoiceMessage(pendingMessageRequestRef.current);
+  if(!recoverableVoiceMessage){
+   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
+  }
   setTranscriptionConsent(false);
   setVoiceConsent(false);
   setVoiceCaptureConsent(false);
@@ -723,7 +726,9 @@ export default function GabrooScreen(){
   setVoiceSessionState(current=>current==="ready"||current==="error"||current==="interrupted"
    ?transitionGabrooVoiceSession(current,{type:"reset"})
    :"idle");
-  setSpeechNotice("In-app consent cleared. If microphone access was already granted by your device, revoke it in Gabenglish's device permission settings.");
+  setSpeechNotice(recoverableVoiceMessage
+   ?"In-app consent cleared. Your already-reviewed message remains saved but unsent. Re-enable consent and confirm again to retry; no new audio will be uploaded."
+   :"In-app consent cleared. If microphone access was already granted by your device, revoke it in Gabenglish's device permission settings.");
  };
  const toggleVoiceConsent=()=>{
   if(voiceConsent){resetVoiceConsent();return;}
