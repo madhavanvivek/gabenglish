@@ -435,6 +435,38 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    vocabulary_item_id:retentionByTerm.get("pustakam"),target_term:"book",
    retry_attempts:2,successful_retries:2,conversation_count:2
   })]);
+
+  // A separate subscribed learner must not inspect another learner's practice outcomes.
+  const outsiderId=randomUUID();
+  const outsiderSessionId=randomUUID();
+  const outsiderSubscriptionId=randomUUID();
+  const outsiderPaymentId=randomUUID();
+  const outsiderSuffix=randomUUID();
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [outsiderId,"gabroo-outcomes-outsider-"+outsiderSuffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [outsiderSessionId,outsiderId,outsiderSuffix]
+  );
+  await pool.query(
+   "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
+   [outsiderSubscriptionId,outsiderId,ids.plan]
+  );
+  await pool.query(
+   "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
+   [outsiderPaymentId,outsiderSubscriptionId,outsiderSuffix]
+  );
+  await pool.query(
+   "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
+   [randomUUID(),outsiderId,outsiderSubscriptionId,outsiderPaymentId,outsiderSuffix]
+  );
+  const outsiderHeaders={authorization:"Bearer "+accessToken(outsiderId,outsiderSessionId,config.AUTH_TOKEN_SECRET)};
+  const privateOutcomes=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"/practice-outcomes",headers:outsiderHeaders});
+  expect(privateOutcomes.statusCode).toBe(404);
+  expect(privateOutcomes.json().error.code).toBe("CONVERSATION_NOT_FOUND");
+
   await pool.query("UPDATE lessons SET status='draft' WHERE id=$1",[ids.focusLesson]);
  });
 
