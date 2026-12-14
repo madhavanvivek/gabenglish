@@ -59,11 +59,19 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  const previousManifest=isManifest(previous)?previous:null;
  const serialized=JSON.stringify(message);
  const chunks=splitUtf8Chunks(serialized);
- for(let index=0;index<chunks.length;index++){
-  await SecureStore.setItemAsync(chunkKey(key,message.requestId,index),chunks[index]);
- }
  const manifest:PendingManifest={format:"gabroo-pending-message-v2",requestId:message.requestId,chunks:chunks.length};
- await SecureStore.setItemAsync(key,JSON.stringify(manifest));
+ try{
+  for(let index=0;index<chunks.length;index++){
+   await SecureStore.setItemAsync(chunkKey(key,message.requestId,index),chunks[index]);
+  }
+  await SecureStore.setItemAsync(key,JSON.stringify(manifest));
+ }catch(error){
+  // The old manifest remains authoritative until the new one is published.
+  // Remove any partial chunks from this failed attempt without masking the
+  // original SecureStore error or disturbing the previously saved message.
+  await Promise.all(Array.from({length:chunks.length},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,message.requestId,index)).catch(()=>undefined)));
+  throw error;
+ }
  if(previousManifest&&previousManifest.requestId!==message.requestId){
   await Promise.all(Array.from({length:previousManifest.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,index)).catch(()=>undefined)));
  }
