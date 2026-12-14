@@ -112,6 +112,10 @@ function withStorageKeyLock<T>(key:string,operation:()=>Promise<T>):Promise<T>{
  return current;
 }
 
+export function isPendingGabrooVoiceMessage(message:PendingGabrooMessage|null|undefined):boolean{
+ return typeof message?.voiceReceiptId==="string"&&message.voiceReceiptId.length>0;
+}
+
 export function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
  return withStorageKeyLock(key,()=>savePendingGabrooMessageUnlocked(key,message));
 }
