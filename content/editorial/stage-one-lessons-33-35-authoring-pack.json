@@ -699,7 +699,7 @@
       "id": "ml-en.stage1.listen.ask-about-an-event",
       "lesson_id": "ml-en.stage1.ask-about-an-event",
       "title": "Asking about a cultural programme",
-      "purpose": "Identify an event venue, start time and registration requirement.",
+      "purpose": "Identify an event venue, start time, ticket requirement, entry fee and registration requirement.",
       "audio_status": "script_only",
       "playback_profiles": [
         "slow_clear",
@@ -730,7 +730,7 @@
         },
         {
           "speaker": "Organiser",
-          "text": "It starts at six in the evening. There is no entry fee, but please register at the desk."
+          "text": "It starts at six in the evening. You don't need a ticket. There is no entry fee, but please register at the desk."
         }
       ],
       "checks": [
@@ -776,7 +776,7 @@
         },
         {
           "id": "entry",
-          "prompt_ml": "പ്രവേശന ഫീസ് ഉണ്ടോ? രജിസ്റ്റർ ചെയ്യണോ?",
+          "prompt_ml": "ടിക്കറ്റ് വേണമോ? പ്രവേശന ഫീസ് ഉണ്ടോ? രജിസ്റ്റർ ചെയ്യണോ?",
           "choices": [
             {
               "id": "a",
@@ -784,7 +784,7 @@
             },
             {
               "id": "b",
-              "label": "There is no entry fee, but registration is required"
+              "label": "No ticket or entry fee, but registration is required"
             },
             {
               "id": "c",
@@ -798,7 +798,7 @@
       "production_notes": [
         "Record slow-clear and natural-paced versions with identical wording.",
         "Keep town hall distinct from public library; the library is only a nearby landmark.",
-        "Emphasise the contrast in meaning, not volume: there is no entry fee, but registration is required.",
+        "Make the distinction clear: no ticket or entry fee is needed, but registration is required.",
         "Read six in the evening naturally and consistently in both versions."
       ]
     },
