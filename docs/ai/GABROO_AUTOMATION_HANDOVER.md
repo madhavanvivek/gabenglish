@@ -1319,3 +1319,22 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Commit: `b5a30197165d0e971a2a117c4b6cc2e3c892a662`.
 - Exact-head CI is pending; verify both push and PR API/mobile jobs before treating this change as validated.
 - No merge or deployment. Physical Android consent-withdrawal acceptance remains Not run.
+
+
+## Automation continuation — 2026-12-14 (saved voice recovery availability)
+
+### Exact-head CI checkpoint before this change
+- PR #242 head `3747c5404e0a41b108fd40986242f51268539622` had successful push run [49231178657](https://github.com/madhavanvivek/gabenglish/actions/runs/49231178657) and pull-request run [49231184790](https://github.com/madhavanvivek/gabenglish/actions/runs/49231184790). Both API and mobile jobs passed in both runs.
+- PR #242 remained open, draft and mergeable. No merge or deployment was performed.
+
+### Review finding and fix
+- Reviewed the restored pending voice-transcript path across both microphone permission states and recognition-provider availability.
+- Found a UI gap: when a saved voice transcript was restored and Android microphone permission was already granted, but recognition availability was false or unknown, the normal transcription panel was hidden and the fallback recovery panel was also hidden. The pending message remained safely stored but the learner had no visible retry control.
+- Updated `apps/mobile/app/gabroo.tsx` so the standalone saved-message recovery panel is shown whenever the pending transcript cannot be handled by the normal recognition-enabled panel: microphone permission is not granted, or recognition availability is false/unknown.
+- The recovery path still requires renewed in-app voice consent, separate consent to share the saved reviewed text, and explicit confirmation. It does not request a new recording or upload audio. Existing pending-message request ID and text integrity checks remain unchanged.
+- Implementation commit: `f85a74bb85adc57b9ab473520ea51e6b82158bf4`.
+
+### Verification and next step
+- Exact-head CI for `f85a74bb85adc57b9ab473520ea51e6b82158bf4` must be checked before calling this change validated; do not rely on the successful parent commit's runs.
+- Next, add focused regression coverage for the recovery-panel visibility decision if it can be isolated without introducing a brittle component test. Then verify the restored transcript retry flow on a physical Android device using a non-production test account.
+- Physical Android acceptance, educator review of the Malayalam-to-English curriculum, voice/provider approval, merge and production deployment remain outstanding gates. No paid provider calls were made.
