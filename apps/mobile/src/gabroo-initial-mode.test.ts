@@ -69,4 +69,11 @@ describe("isGabrooConversationContextCurrent",()=>{
  it("treats two general-chat contexts as matching",()=>{
   expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:null})).toBe(true);
  });
+ it("rejects stale lesson conversations before a write when route parameters change",()=>{
+  const previousLesson="lesson-a";
+  const nextLesson="lesson-b";
+  expect(isGabrooConversationContextCurrent({selectedLessonId:nextLesson,conversationLessonId:previousLesson})).toBe(false);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:previousLesson})).toBe(false);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:nextLesson,conversationLessonId:null})).toBe(false);
+ });
 });
