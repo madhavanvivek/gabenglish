@@ -157,7 +157,7 @@ export default function GabrooScreen(){
    }
   }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
   finally{if(requestId===loadRequestId.current)setLoading(false);}
- },[]);
+ },[currentLessonId,isLessonTransfer]);
  useFocusEffect(useCallback(()=>{
   screenFocusedRef.current=true;
   setSpeakingMessageId(null);
