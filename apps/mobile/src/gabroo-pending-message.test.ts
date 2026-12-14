@@ -9,7 +9,7 @@ vi.mock("expo-secure-store",()=>({
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
 
-import {clearPendingGabrooMessage,isPendingGabrooVoiceMessage,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
+import {clearPendingGabrooMessage,isPendingGabrooVoiceMessage,readPendingGabrooMessage,savePendingGabrooMessage,shouldShowPendingGabrooVoiceRecovery} from "./gabroo-pending-message";
 
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
@@ -34,6 +34,17 @@ describe("Gabroo pending message secure storage",()=>{
   expect(isPendingGabrooVoiceMessage({conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Hello Gabroo",requestId})).toBe(false);
   expect(isPendingGabrooVoiceMessage(null)).toBe(false);
  });
+
+ it("keeps saved voice recovery visible unless the normal recognition review path is available",()=>{
+  const pending={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"I am learning English.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"};
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,false,true)).toBe(true);
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,true,false)).toBe(true);
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,true,null)).toBe(true);
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,true,true)).toBe(false);
+  expect(shouldShowPendingGabrooVoiceRecovery({conversationId:pending.conversationId,text:pending.text,requestId},false,true)).toBe(false);
+  expect(shouldShowPendingGabrooVoiceRecovery(null,false,null)).toBe(false);
+ });
+
 
  it("persists a voice receipt across secure pending-message recovery",async()=>{
   const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"I am learning English.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"};
