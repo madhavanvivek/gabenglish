@@ -183,4 +183,12 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
  });
  
+ it("does not overwrite an existing request when the same ID is reused with edited text",async()=>{
+  const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The reviewed transcript is unchanged.",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const changed={...previous,text:"A different transcript must use a new request ID."};
+  await expect(savePendingGabrooMessage(key,changed)).rejects.toThrow("Pending Gabroo request ID cannot be reused for different content.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+ });
+ 
 });
