@@ -9,7 +9,7 @@ const root=resolve(".");
 function makeFixture(){
   const directory=mkdtempSync(join(tmpdir(),"gabenglish-curriculum-validator-"));
   mkdirSync(join(directory,"scripts"),{recursive:true});
-  for(const path of ["scripts/validate-curriculum.mjs","scripts/curriculum-validation.mjs"]){
+  for(const path of ["scripts/validate-curriculum.mjs","scripts/curriculum-validation.mjs","scripts/iso-timestamp.mjs"]){
     cpSync(join(root,path),join(directory,path));
   }
   cpSync(join(root,"content"),join(directory,"content"),{recursive:true});
@@ -63,5 +63,35 @@ test("curriculum validator rejects duplicate listening choice identifiers",()=>{
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/duplicate choice id/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+function editFirstApprovedReviewerTimestamp(directory,timestamp){
+  const path=join(directory,"content/review/stage-one-review-register.json");
+  const register=JSON.parse(readFileSync(path,"utf8"));
+  const review=register.lesson_reviews[0].reviewers.kerala_malayalam_editor;
+  review.status="approved";
+  review.reviewer="Test Reviewer";
+  review.reviewed_at=timestamp;
+  writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+}
+
+test("curriculum validator rejects normalized impossible dates in approved reviewer timestamps",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstApprovedReviewerTimestamp(directory,"2026-02-30T12:00:00Z");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/requires a real ISO-8601 reviewed_at timestamp with an explicit timezone/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects timezone-less approved reviewer timestamps",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstApprovedReviewerTimestamp(directory,"2026-12-14T12:00:00");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/requires a real ISO-8601 reviewed_at timestamp with an explicit timezone/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
