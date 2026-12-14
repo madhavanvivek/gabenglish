@@ -78,6 +78,26 @@ describe("safe exercise attempt history",()=>{
   ];
   expect(getSafeExerciseAttempts(value)).toEqual([value[0]]);
  });
+ it("rejects impossible calendar dates and timestamps without an explicit timezone",()=>{
+  const invalid=[
+   "2026-02-30T12:00:00Z",
+   "2025-02-29T12:00:00Z",
+   "2024-04-31T12:00:00Z",
+   "2026-12-14T12:00:00",
+   "2026-12-14",
+   "2026-12-14T24:00:00Z",
+   "2026-12-14T12:00:00+14:01",
+  ];
+  for(const attempted_at of invalid){
+   expect(getSafeExerciseAttempts([{response:"hello",is_correct:true,feedback:null,attempted_at}])).toEqual([]);
+  }
+ });
+ it("accepts valid leap-day timestamps with UTC and numeric offsets",()=>{
+  for(const attempted_at of ["2024-02-29T12:00:00Z","2024-02-29T12:00:00.123+05:30"]){
+   expect(getSafeExerciseAttempts([{response:"hello",is_correct:true,feedback:null,attempted_at}])).toHaveLength(1);
+  }
+ });
+
  it("returns an empty list for absent or malformed history containers",()=>{
   expect(getSafeExerciseAttempts(null)).toEqual([]);
   expect(getSafeExerciseAttempts({response:"not-an-array"})).toEqual([]);
