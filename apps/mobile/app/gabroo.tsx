@@ -29,6 +29,10 @@ export default function GabrooScreen(){
  const {lessonId,exerciseId,practiceMode,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
  const isRevisionSession=practiceMode==="revision";
  const currentLessonId=typeof lessonId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lessonId)?lessonId:undefined;
+ // Update during render so async completions cannot reattach an old lesson
+ // conversation in the render-to-effect window after route parameters change.
+ const currentLessonIdRef=useRef<string|undefined>(currentLessonId);
+ currentLessonIdRef.current=currentLessonId;
  const isLessonTransfer=isGabrooLessonTransferSession({practiceMode,hasLessonContext:!!currentLessonId});
  const currentExerciseId=currentLessonId&&typeof exerciseId==="string"&&/^[a-z0-9_-]{1,64}$/i.test(exerciseId)?exerciseId:undefined;
  const vocabularyPracticePrompt=createVocabularyPracticePrompt({direction:vocabularyDirection==="en_to_ml"?"en_to_ml":"ml_to_en",term:typeof vocabularyTerm==="string"?vocabularyTerm:undefined,meaning:typeof vocabularyMeaning==="string"?vocabularyMeaning:undefined,example:typeof vocabularyExample==="string"?vocabularyExample:undefined,latestRating:vocabularyRating==="again"||vocabularyRating==="hard"||vocabularyRating==="good"||vocabularyRating==="easy"?vocabularyRating:null,recallSignal:vocabularySignal==="insufficient_history"||vocabularySignal==="needs_revisit"||vocabularySignal==="early_practice"||vocabularySignal==="effortful_recall"||vocabularySignal==="recalled_after_interval"?vocabularySignal:undefined,recurringFocus:typeof vocabularyFocus==="string"?vocabularyFocus.split(","):[]});
@@ -236,6 +240,7 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   try{
    const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;
+   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError("The selected lesson changed while this conversation was loading. Open it from its original lesson.");return;}
    let conversation=result.conversation;
    if(isLessonTransfer&&currentLessonId&&conversation.current_lesson_id===currentLessonId&&conversation.mode!=="role_play"){
     const corrected=await updateGabrooConversation(conversation.id,{mode:"role_play"});
@@ -265,6 +270,7 @@ export default function GabrooScreen(){
   try{
    const result=await createGabrooConversation({mode:nextMode,support_language:learningDirection==="ml_to_en"?"ml":"en",...(currentLessonId?{current_lesson_id:currentLessonId}:{}),...(currentExerciseId?{current_exercise_id:currentExerciseId}:{})});
    if(requestId!==conversationActionRequestId.current)return;
+   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError("The selected lesson changed while Gabroo was starting. Open the conversation from its original lesson.");return;}
    setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");setConversations(current=>[result.conversation,...current]);if(challengeItemIds.length>=2){try{await registerLearnerVocabularyChallenge(result.conversation.id,challengeItemIds);await refreshChallengeProgress(result.conversation.id);await refreshChallengeHistory();}catch(reason){if(challengeProgressConversationIdRef.current===result.conversation.id)setChallengeProgressError(reason instanceof Error?reason.message:"Could not register this vocabulary challenge.");}}
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
@@ -286,6 +292,10 @@ export default function GabrooScreen(){
  const refreshConversationAfterConflict=async(conversationId:string,requestId:number)=>{
   const result=await getGabrooConversation(conversationId);
   if(requestId!==conversationActionRequestId.current)return;
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){
+   setError("The selected lesson changed while Gabroo was replying. Return to the conversation’s original lesson to recover its latest history.");
+   return;
+  }
   setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);
   setConversations(current=>current.map(item=>item.id===conversationId?result.conversation:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
   setError("This conversation changed while Gabroo was replying. The latest history is loaded. Your unsent message is still here; review it and send again.");
