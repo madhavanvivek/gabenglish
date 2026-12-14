@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
-import {clearPendingGabrooMessage,isPendingGabrooVoiceMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
+import {clearPendingGabrooMessage,isPendingGabrooVoiceMessage,readPendingGabrooMessage,shouldShowPendingGabrooVoiceRecovery,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
 import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
@@ -821,7 +821,7 @@ export default function GabrooScreen(){
       {voicePermissionStatus!=="not_requested"?<Pressable disabled={recordingActive||recordingBusy} onPress={resetVoiceConsent} style={s.permissionReset}><Text style={s.permissionResetText}>Clear in-app consent</Text></Pressable>:null}
      </View>
     </View>
-    {transcript&&isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)&&(voicePermissionStatus!=="granted"||!recognitionStatus?.available)?<View style={s.captureConsentPanel}>
+    {transcript&&shouldShowPendingGabrooVoiceRecovery(pendingMessageRequestRef.current,voicePermissionStatus==="granted",recognitionStatus?.available)?<View style={s.captureConsentPanel}>
      <Text style={s.captureConsentTitle}>Recover reviewed voice message</Text>
      <Text style={s.captureConsentCopy}>This message was already transcribed and reviewed, but it was not sent. No new audio will be uploaded. Re-enable voice consent above, then give fresh consent to share these saved words with Gabroo.</Text>
      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
