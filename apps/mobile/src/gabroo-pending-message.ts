@@ -80,6 +80,10 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  if(previousManifest&&previousManifest.requestId!==message.requestId){
   await Promise.all(Array.from({length:previousManifest.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,index)).catch(()=>undefined)));
  }
+ // A prior interrupted attempt using this same request ID may have left
+ // chunks beyond the newly published manifest length. They are not readable,
+ // but remove them so retries do not accumulate secure-storage leftovers.
+ await Promise.all(Array.from({length:MAX_CHUNKS-chunks.length},(_,offset)=>SecureStore.deleteItemAsync(chunkKey(key,message.requestId,chunks.length+offset)).catch(()=>undefined)));
 }
 
 
