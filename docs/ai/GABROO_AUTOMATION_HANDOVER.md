@@ -1278,3 +1278,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Pull-request workflow [49227923895](https://github.com/madhavanvivek/gabenglish/actions/runs/49227923895): API and mobile completed successfully on the same exact head.
 - Updated PR #242 description with the selected-lesson, target-script, conversation-reuse guard, Android checklist, exact-head CI results and remaining release gates.
 - GitHub currently reports PR #242 as open, draft, and mergeable. Mergeability does not constitute approval; no merge was performed.
+
+
+## Automation continuation — 2026-12-14 (route-change lesson identity freshness)
+
+- Rechecked PR #242. The previous exact-head CI runs for `764002c1b214cd6542404f2b6bb4bae0afbf51bd` passed both API and mobile in push run `49227917449` and PR run `49227923895`. PR #242 is open/draft and GitHub reports mergeable at the latest inspection; no merge or deployment was performed.
+- Source review found a stale-closure risk in `apps/mobile/app/gabroo.tsx`: the `load` callback used an empty dependency array while its pending-message recovery guard reads `currentLessonId` and `isLessonTransfer` from route params. If the mounted screen's lesson route changed before a subsequent focus/load, recovery could compare against the original lesson identity rather than the current route.
+- Updated the callback dependencies to `[currentLessonId,isLessonTransfer]`. The focus effect already depends on `load`, so it now reloads with the current lesson identity when those route values change. This preserves the existing fail-closed rule and pending-message storage; it does not clear or reassign a mismatched pending request.
+- Fix commit: `27cf15ff311247649131d31c4edfc786bff4fe65`. Exact-head push CI run `49228231188` was queued at checkpoint time. Recheck the matching PR run and both API/mobile jobs before calling this change validated.
+- No physical Android device test was performed. The Android acceptance checklist remains Not run. No merge, deployment, provider activation, paid call, voice approval, or curriculum publication occurred.
+- Next step: verify exact-head CI, then add/perform route-switch acceptance for Lesson A → Lesson B with a pending Lesson A message, confirming it remains stored and cannot be attached to Lesson B. Keep educator review and physical Android acceptance as release gates.
