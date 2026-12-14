@@ -1288,3 +1288,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Fix commit: `27cf15ff311247649131d31c4edfc786bff4fe65`. Exact-head push CI run `49228231188` was queued at checkpoint time. Recheck the matching PR run and both API/mobile jobs before calling this change validated.
 - No physical Android device test was performed. The Android acceptance checklist remains Not run. No merge, deployment, provider activation, paid call, voice approval, or curriculum publication occurred.
 - Next step: verify exact-head CI, then add/perform route-switch acceptance for Lesson A → Lesson B with a pending Lesson A message, confirming it remains stored and cannot be attached to Lesson B. Keep educator review and physical Android acceptance as release gates.
+
+
+## Automation continuation — 2026-12-14 (exact active lesson context)
+
+- Verified the previous route-detachment commit `d12e172c64c4a5c080d9e5d83670671063eab761` passed its push workflow `49228598622`; PR workflow for that SHA was still running when checked.
+- Tightened the active-screen rule: a mounted Gabroo screen now retains its active conversation only when the conversation's `current_lesson_id` exactly matches the route's `currentLessonId`. This applies in both directions: leaving a lesson-scoped route detaches its conversation, and entering a lesson route detaches a general conversation. Saved conversation history remains available for reopening through the normal guarded selection flow.
+- Extracted the exact-context comparison into `isGabrooConversationContextCurrent` and added unit coverage for same lesson, Lesson A → Lesson B, lesson → general chat, general chat → lesson, and general chat → general chat.
+- Commits: `36a00cc97980e3414796293d228f5cfb3afbfadb` (exact identity guard), `4954aae67a670117f20f04b46e0021d3b3d733c1` (helper), `d0f3d34fcf06f8ebea462578601edfce36ab2955` (tests), `3b28c17996f76026182dbdee96be3483408114db` (wire helper into screen).
+- Exact-head push CI `49228758575` and PR CI `49228767463` were queued/running at checkpoint time. Do not call this latest change validated until both API and mobile jobs complete successfully.
+- No physical Android acceptance was performed. PR #242 remains draft; no merge, deployment, paid provider activation, voice approval, or curriculum publication occurred.
+- Next: confirm exact-head CI, then validate active-route detachment and pending-message recovery on an Android device. Keep educator review and device acceptance as release gates.
