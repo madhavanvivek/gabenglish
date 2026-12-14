@@ -83,6 +83,31 @@ for(const script of authoringPack.listening_scripts){
  }
 }
 
+const scriptsByLesson=new Map(authoringPack.listening_scripts.map(script=>[script.lesson_id,script]));
+if(scriptsByLesson.size!==authoringPack.listening_scripts.length) errors.push("Each proposed lesson must have exactly one paired listening script.");
+const scriptExpectations={
+ "ml-en.stage1.ask-about-a-course":{
+  phrases:["when does the course start","days a week","register"],
+  evidence:["identifies_course_start_day","identifies_weekly_class_frequency","identifies_registration_methods"]
+ },
+ "ml-en.stage1.ask-about-an-event":{
+  phrases:["where will it be held","what time does it start","no entry fee","register"],
+  evidence:["identifies_event_venue","identifies_event_start_time","distinguishes_fee_from_registration"]
+ },
+ "ml-en.stage1.explain-a-simple-process":{
+  phrases:["first","next","finally","save","check"],
+  evidence:["identifies_first_process_step","identifies_middle_process_step","identifies_final_process_step"]
+ }
+};
+for(const [lessonId,expectation] of Object.entries(scriptExpectations)){
+ const script=scriptsByLesson.get(lessonId);
+ if(!script){errors.push(lessonId+" is missing its paired listening script.");continue;}
+ const dialogue=script.turns.map(turn=>turn.text.toLowerCase()).join(" ");
+ for(const phrase of expectation.phrases) if(!dialogue.includes(phrase)) errors.push(script.id+" dialogue does not cover required teaching point: "+phrase+".");
+ const evidence=new Set(script.checks.map(check=>check.evidence_tag));
+ for(const tag of expectation.evidence) if(!evidence.has(tag)) errors.push(script.id+" is missing comprehension evidence tag: "+tag+".");
+ if(script.checks.length!==3) errors.push(script.id+" must have three distinct comprehension checks aligned to its lesson objective.");
+}
 const seedIds=new Set(seed.items.map(item=>item.id));
 const batchById=new Map(batch.lessons.map(item=>[item.lesson_id,item]));
 const scriptLessonIds=new Set(scripts.audio_assets.map(item=>item.lesson_id));
