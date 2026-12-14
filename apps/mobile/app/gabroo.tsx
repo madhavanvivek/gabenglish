@@ -290,12 +290,6 @@ export default function GabrooScreen(){
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
-  if(consentGeneration!==transcriptionRequestId.current){
-   await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);
-   messagePersistenceRef.current=false;
-   setError("Voice consent was withdrawn before this transcript was sent. The reviewed message was not submitted; record and review again only if you choose to give consent.");
-   return;
-  }
   pendingMessageRequestRef.current=messageRequest;
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
@@ -506,6 +500,12 @@ export default function GabrooScreen(){
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
+  if(consentGeneration!==transcriptionRequestId.current){
+   await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);
+   messagePersistenceRef.current=false;
+   setSpeechNotice("Voice consent was withdrawn before this transcript was sent. The reviewed message was not submitted; record and review again only if you choose to give consent.");
+   return;
+  }
   pendingMessageRequestRef.current=messageRequest;
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
