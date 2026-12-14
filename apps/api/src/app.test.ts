@@ -44,8 +44,9 @@ describe("API foundation",()=>{
   const learnerId="00000000-0000-4000-8000-000000000001";
   const conversationId="00000000-0000-4000-8000-000000000010";
   const requestId="00000000-0000-4000-8000-000000000020";
+  const voiceReceiptId="00000000-0000-4000-8000-000000000040";
   const message="Hello Gabroo";
-  const requestHash=createHash("sha256").update(message).digest("hex");
+  const requestHash=createHash("sha256").update(message).update("|voice-receipt:"+voiceReceiptId).digest("hex");
   const savedResponse={messages:[
    {id:"00000000-0000-4000-8000-000000000030",sequence_number:1,role:"user",content:message,created_at:"2026-12-14T08:00:00.000Z"},
    {id:"00000000-0000-4000-8000-000000000031",sequence_number:2,role:"assistant",content:"Hello! How are you today?",created_at:"2026-12-14T08:00:01.000Z"}
@@ -73,7 +74,7 @@ describe("API foundation",()=>{
    method:"POST",
    url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",
    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
-   payload:{message,request_id:requestId}
+   payload:{message,request_id:requestId,voice_receipt_id:voiceReceiptId}
   });
   expect(response.statusCode).toBe(200);
   expect(response.json()).toEqual(savedResponse);
