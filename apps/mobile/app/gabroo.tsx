@@ -564,6 +564,13 @@ export default function GabrooScreen(){
     return;
    }
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+   if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    await created.recording.stopAndUnloadAsync().catch(()=>undefined);
+    const abandonedUri=created.recording.getURI();
+    if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+    return;
+   }
    recordingRef.current=created.recording;
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
@@ -631,6 +638,13 @@ export default function GabrooScreen(){
  // it visible or writable under the newly selected lesson.
  useEffect(()=>{
   if(!active||isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id}))return;
+  // Invalidate any microphone setup that is still awaiting a native permission
+  // or recording operation; the in-flight starter will discard its result.
+  screenFocusGeneration.current+=1;
+  voicePermissionRequestId.current+=1;
+  setVoicePermissionBusy(false);
+  setRecordingBusy(false);
+  setTranscriptionBusy(false);
   conversationActionRequestId.current+=1;
   speechRunRef.current+=1;
   void Speech.stop().catch(()=>undefined);
