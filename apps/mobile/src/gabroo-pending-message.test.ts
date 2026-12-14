@@ -170,4 +170,17 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(valid);
  });
 
+ 
+ it("removes partial replacement chunks when a later chunk write fails",async()=>{
+  const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The earlier message remains recoverable.",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const replacementId="423e4567-e89b-42d3-a456-426614174000";
+  const replacement={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"മലയാളം English ".repeat(300),requestId:replacementId};
+  failOnSetKey.value=key+".v2."+replacementId+".1";
+  await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
+  failOnSetKey.value=null;
+  expect([...store.keys()].some(name=>name.includes(replacementId))).toBe(false);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+ });
+ 
 });
