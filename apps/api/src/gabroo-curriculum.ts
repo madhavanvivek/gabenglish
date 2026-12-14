@@ -93,3 +93,16 @@ export function buildGabrooCurriculumContext(
  }
  return selected;
 }
+
+
+/** Keep lesson-linked role-play bound to its explicit learner selection. */
+export function selectGabrooRoleplayCurriculumContext(
+ context:readonly GabrooCurriculumContextItem[],
+ selectedLessonId:string|null
+):GabrooCurriculumContextItem[]{
+ if(selectedLessonId){
+  const selected=context.find(item=>item.lessonId===selectedLessonId);
+  return selected?[selected]:[];
+ }
+ return context.slice(0,1);
+}

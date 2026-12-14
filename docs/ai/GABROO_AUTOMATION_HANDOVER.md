@@ -1191,3 +1191,32 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify push and pull-request CI for exact head `4f358fba535710fc8bd0fcae1ae393f369f3453f`; if green, continue the learner-to-Gabroo role-play integration review by checking that the selected lesson identity is preserved end-to-end from the learner's lesson action through API context ordering to provider prompt construction. Add a focused integration regression only if a concrete gap is found.
+
+
+## Automation continuation — 2026-12-14 (fail-closed selected lesson binding)
+
+### Repository and CI checkpoint
+- Inspected the latest repository refs, open pull requests and recent Actions runs. The repository has a large set of parallel draft branches and more than 100 open PRs; no branch cleanup, merge or deployment was attempted.
+- PR #242 remains open and draft: `fix/gabroo-roleplay-single-lesson-focus`, head before this run `0bb2c531f006337ab87a2a583fd136180fbbaa76`, base `feature/gabroo-roleplay-directional-scene-guidance` at `9a046d0e492227c7dc6be74895102171d37ea2a6`.
+- Both push and pull-request CI runs for exact prior head `0bb2c531f006337ab87a2a583fd136180fbbaa76` completed successfully: [49067244455](https://github.com/madhavanvivek/gabenglish/actions/runs/49067244455) and [49067248141](https://github.com/madhavanvivek/gabenglish/actions/runs/49067248141); API and mobile jobs passed in both.
+- Earlier failed runs at `fa63ff9` were superseded by the regression-test commit and successful exact-head runs; they are not the current result.
+
+### Implementation in this run
+- End-to-end review found a fail-open edge: the conversation query correctly ranks the explicitly selected lesson first, but the safe curriculum projection can discard it if its content fails schema projection. A different approved lesson could then become the first context and be used by role-play, despite not being the learner's selected lesson.
+- Added `selectGabrooRoleplayCurriculumContext` in `apps/api/src/gabroo-curriculum.ts`. When a role-play conversation has an explicit current lesson ID, the helper returns only that exact lesson or an empty context; it never substitutes a related lesson. Lesson-free role-play keeps one ranked context. Other modes retain all their existing context.
+- Wired the selector into `apps/api/src/gabroo-conversations.ts` and added unit coverage for selected lesson preservation, unavailable selected lesson fail-closed behaviour, and lesson-free role-play.
+- The provider boundary still independently caps role-play curriculum to one item, providing defence in depth.
+- No learner message, answer key, educator-only content, or private memory was added to prompts by this change.
+
+### Current commits and verification
+- Changes are prepared against exact parent `0bb2c531f006337ab87a2a583fd136180fbbaa76`; the commit and workflow results will be recorded after the guarded branch update.
+- Paid provider calls, voice approval, curriculum publication, merge and production deployment were not performed.
+
+### Blockers and approvals
+- Beginner curriculum publication still requires educator review, especially fluent Kerala Malayalam review.
+- Physical Android acceptance remains outstanding; CI bundle export is not device acceptance.
+- Provider and voice selection remain unapproved.
+- PR merge and production deployment require explicit user authorization.
+
+### Single next implementation step
+- Verify CI against the updated PR #242 head, then continue the learner-to-Gabroo lesson-transfer flow review for stale/current lesson identity across conversation creation and reuse.

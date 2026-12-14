@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,selectGabrooRoleplayCurriculumContext} from "./gabroo-curriculum.js";
 
 const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}],authoring_notes:"Never send this field to learners."};
 function row(overrides:Record<string,unknown>={}){
@@ -105,5 +105,22 @@ describe("Gabroo approved curriculum context",()=>{
  it("does not derive role-play targets from exercises or hidden answers",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",id:"ex-1",instruction:"Choose",prompt:"I ___ ready.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}] }]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);
+ });
+});
+
+
+describe("Gabroo role-play lesson selection",()=>{
+ const context=buildGabrooCurriculumContext([
+  row({lesson_id:"selected",title:"Selected lesson"}),
+  row({lesson_id:"related",title:"Related lesson"})
+ ],"ml_to_en");
+ it("keeps the explicitly selected lesson even when it is not first",()=>{
+  expect(selectGabrooRoleplayCurriculumContext([...context].reverse(),"selected").map(item=>item.lessonId)).toEqual(["selected"]);
+ });
+ it("fails closed instead of substituting a related lesson when selection is unavailable",()=>{
+  expect(selectGabrooRoleplayCurriculumContext(context,"unavailable")).toEqual([]);
+ });
+ it("uses one relevant lesson when role-play was not started from a lesson",()=>{
+  expect(selectGabrooRoleplayCurriculumContext(context,null).map(item=>item.lessonId)).toEqual(["selected"]);
  });
 });
