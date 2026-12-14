@@ -1222,3 +1222,30 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify CI against the updated PR #242 head, then continue the learner-to-Gabroo lesson-transfer flow review for stale/current lesson identity across conversation creation and reuse.
+
+
+## Automation continuation — 2026-12-14 (lesson-transfer conversation reuse isolation)
+
+### Finding and implementation
+- Continued the learner-to-Gabroo lesson-transfer review on PR #242.
+- Found that opening conversation history from a lesson-transfer route accepted any conversation. The mode was locked to role-play, but a conversation linked to a different lesson (or no lesson) could still be reopened from the current lesson, weakening the selected-lesson guarantee.
+- Added `canOpenGabrooConversationForLessonTransfer` in `apps/mobile/src/gabroo-initial-mode.ts`. Lesson-transfer sessions now reopen only conversations whose `current_lesson_id` exactly matches the selected lesson. Missing or different lesson IDs fail closed. Ordinary conversation history remains unrestricted.
+- Wired the guard into `apps/mobile/app/gabroo.tsx` before the conversation fetch; rejected attempts show a clear message and leave the active conversation unchanged.
+- Added unit tests for same-lesson acceptance, different/missing lesson rejection, missing selected lesson rejection, and unchanged ordinary history behaviour.
+- This is a mobile-side navigation guard; the API still independently binds every conversation to its persisted lesson ID and only supplies approved/published curriculum to the provider.
+
+### Commits and verification
+- Helper commit: `4a811aec36be48afbdd9a47c75990345fdf007bc`.
+- Regression tests: `634e47ca70249a5ac8d72a97447d39a6b5d98ef3`.
+- Mobile integration: `93669e676003083d0268c9483baba85870047a9b`.
+- Handover update: pending this commit.
+- Exact-head push and pull-request CI must be checked for the final resulting head before calling this validated. No local test runner or physical Android device was available through this GitHub-only workflow.
+
+### Release gates unchanged
+- PR #242 remains draft and unmerged. No merge, deployment, provider activation, paid provider call, migration, or curriculum publication was performed.
+- Stage 1 lessons and listening scripts still require genuine human editorial review; no approval state was changed.
+- Physical Android acceptance remains outstanding, including Malayalam rendering, TTS, microphone permission/consent transitions, playback and background/foreground recovery.
+- Merge and production deployment remain explicit authorization gates.
+
+### Next step
+- Verify exact-head API and mobile CI for this change. Then continue the Android learner acceptance preparation and Stage 1 Malayalam-to-English lesson readiness work without inventing educator sign-off or device-test results.
