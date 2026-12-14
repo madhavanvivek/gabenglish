@@ -34,5 +34,8 @@ export function canOpenGabrooConversationForLessonTransfer(input:{
 
 /** Active screens must keep the exact lesson context they were opened with. */
 export function isGabrooConversationContextCurrent(input:{selectedLessonId:string|undefined;conversationLessonId:string|null|undefined}):boolean{
- return (input.selectedLessonId??null)===(input.conversationLessonId??null);
+ // The unscoped Gabroo history route may continue any conversation. Once a
+ // lesson is selected, keep the conversation bound to that exact lesson.
+ if(input.selectedLessonId===undefined)return true;
+ return input.conversationLessonId===input.selectedLessonId;
 }
