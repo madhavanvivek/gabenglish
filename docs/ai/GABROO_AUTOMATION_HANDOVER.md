@@ -1214,3 +1214,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head CI for `6e70b15fcdf48a12c470ee732d287b40ad7292db`, then reconcile the overlapping selected-lesson focus implementation with open PR #242 before further edits. Preserve device acceptance, educator review, merge and deployment gates.
+
+
+### CI failure analysis and correction — 2026-12-14
+
+- Exact-head push workflow `49322604150` and PR workflow `49322618498` for `6e70b15fcdf48a12c470ee732d287b40ad7292db` both failed in API typecheck. Mobile jobs passed. The logs identified four provider-test calls that had not supplied the newly required `currentLessonId` field; no runtime test failure was reported before typecheck stopped.
+- Added explicit `currentLessonId:null` to unrelated/no-current-lesson provider fixtures and `currentLessonId:"lesson-1"` to the forged-but-selected lesson fixture. The common reverse-direction test fixture carries the selected lesson ID and overrides it to null for the no-selected-lesson case.
+- Correction commit: `e450dee3966eaea9e53b6570970abe3ac35de7bd`. Exact-head CI for this correction must be checked before declaring the fix validated.
+- Existing PR #242 overlap remains noted above; no new PR, merge or deployment was created.
+
+### Single next step
+- Verify push and PR workflows for `e450dee3966eaea9e53b6570970abe3ac35de7bd`; inspect any remaining API failures and reconcile with PR #242 before further code changes.
