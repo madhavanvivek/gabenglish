@@ -552,7 +552,7 @@ export default function GabrooScreen(){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
   }}
-  finally{voiceMessageDispatchedRef.current=false;messagePersistenceRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{if(pendingMessageRequestRef.current?.requestId!==messageRequest.requestId)voiceMessageDispatchedRef.current=false;messagePersistenceRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const requestVoicePermission=async()=>{
   if(!voiceConsent||voicePermissionBusy)return;
@@ -734,7 +734,7 @@ export default function GabrooScreen(){
    :"idle");
   setSpeechNotice(recoverableVoiceMessage
    ?voiceMessageDispatchedRef.current
-    ?"In-app consent cleared. The reviewed message had already been submitted to Gabroo, so withdrawal cannot recall this request. No new recording or upload will occur; wait for the reply before retrying."
+    ?"In-app consent cleared. The send was already attempted and may have reached Gabroo; withdrawal cannot recall it. Wait for the reply before retrying. Any retry will use the same saved request."
     :"In-app consent cleared. Your already-reviewed message remains saved but unsent. Re-enable consent and confirm again to retry; no new audio will be uploaded."
    :"In-app consent cleared. If microphone access was already granted by your device, revoke it in Gabenglish's device permission settings.");
  };
