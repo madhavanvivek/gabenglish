@@ -1,5 +1,5 @@
 import {readFile} from "node:fs/promises";
-import {Script} from "node:vm";
+import {runInNewContext,Script} from "node:vm";
 
 const html=await readFile(new URL("../apps/admin-console/index.html",import.meta.url),"utf8");
 const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match=>match[1]??"").filter(source=>source.trim());
@@ -26,4 +26,21 @@ const requiredRecordingUi=[
 ];
 for(const fragment of requiredRecordingUi)if(!html.toLowerCase().includes(fragment.toLowerCase()))throw new Error("Administration console is missing required Stage 1 recording/QA wiring: "+fragment);
 for(const [index,source] of scripts.entries())new Script(source,{filename:`admin-console-inline-${index+1}.js`});
-process.stdout.write(`Validated ${scripts.length} inline administration-console script(s) and Stage 1 recording/QA workflow wiring.\\n`);
+const playbackCoverageSource=scripts.map(source=>source.match(/function audioPlaybackCovered\\(audio\\)\\{[\\s\\S]*?\\n\\}/)?.[0]).find(Boolean);
+if(!playbackCoverageSource)throw new Error("Administration console is missing the full-playback coverage guard.");
+const audioPlaybackCovered=runInNewContext(`(${playbackCoverageSource})`);
+const audioFixture=(ranges,duration=10,ended=true)=>({
+ duration,ended,
+ played:{length:ranges.length,start:index=>ranges[index][0],end:index=>ranges[index][1]}
+});
+for(const [label,audio,expected] of [
+ ["complete playback",audioFixture([[0,10]]),true],
+ ["contiguous playback segments",audioFixture([[0,4.5],[4.5,10]]),true],
+ ["incomplete ending",audioFixture([[0,9.1]]),false],
+ ["skipped segment",audioFixture([[0,4],[5,10]]),false],
+ ["not ended",audioFixture([[0,10]],10,false),false],
+ ["unknown duration",audioFixture([[0,10]],Number.NaN),false]
+]){
+ if(audioPlaybackCovered(audio)!==expected)throw new Error("Full-playback coverage regression: "+label);
+}
+process.stdout.write(`Validated ${scripts.length} inline administration-console script(s), Stage 1 recording/QA wiring, and six full-playback coverage cases.\\n`);
