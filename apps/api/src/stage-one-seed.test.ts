@@ -114,9 +114,16 @@ describe("Stage 1 seed import mapping",()=>{
    expect(exercises, item.id+" mapped exercises").toHaveLength(3);
    item.body.guided_practice.forEach((source,index)=>{
     const mappedExercise=exercises[index];
-    expect(mappedExercise?.type==="exercise"?mappedExercise.accepted_answers:[]).toEqual(
-     [...new Set([...source.answers,...(source.accepted_answers??[])])]
+    const normalizedPrompt=source.prompt.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim();
+    const matchingTeachingPoint=item.body.teaching_points.find(point=>
+     point.prompt_ml.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim()===normalizedPrompt
     );
+    const expected=[...new Set([
+     ...source.answers,
+     ...(source.accepted_answers??[]),
+     ...(matchingTeachingPoint?[matchingTeachingPoint.target_en,...matchingTeachingPoint.accepted_alternatives]:[])
+    ])];
+    expect(mappedExercise?.type==="exercise"?mappedExercise.accepted_answers:[]).toEqual(expected);
    });
   }
  });
