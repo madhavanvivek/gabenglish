@@ -1198,3 +1198,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Continue the learner-to-Gabroo vertical slice by reviewing the approved-lesson speaking-focus handoff and its learner-visible coaching behavior for target-language correctness and lesson scoping; add a focused regression fix only if a concrete defect is found. Keep educator review, physical Android acceptance, merge and deployment as release gates.
+
+
+## Night automation continuation — 2026-12-14 (active lesson focus isolation)
+
+- Re-inspected PR #215 and the active branch. Branch head: `6e70b15fcdf48a12c470ee732d287b40ad7292db`; PR #215 base: `c59f71a09e55026221245662844a566c2e1e8784`. PR #215 remains open, draft, unmerged and undeployed; no review submissions or inline review threads were found.
+- Verified the previous head `de24e2202ca98b8bba82fbc11baf7d1acf4d6613`: push workflow `49128603858` and PR workflow `49128608496` both passed.
+- Found a concrete role-play focus scoping defect: the conversation API retrieves up to three relevant approved lessons, while the provider was deriving speaking focus from every excerpt. That could allow a phrase from a related lesson to become the learner's speaking objective, and could attach a lesson objective to a role-play with no selected lesson.
+- Added the server-validated conversation `current_lesson_id` to the provider contract. Provider role-play focus is now derived only from the matching lesson ID; related excerpts remain reference material but cannot supply focus phrases. With no current lesson, no lesson-derived role-play focus is included. Added regression coverage for an unrelated lesson phrase and for role-play without a current lesson.
+- Commits: API conversation contract `b4f4f75095c5656d0ba94ee2fb5512cf471eea03`; provider scope `6b53cb814558ffb7dba134b14358f8cf0fc37acb`; existing provider fixture updates `13a5d741b61bad2779c3ff7cc440fe7c8ad0e691`; added regression cases `6e70b15fcdf48a12c470ee732d287b40ad7292db`.
+- Exact-head push workflow `49322604150` and PR workflow `49322618498` for `6e70b15fcdf48a12c470ee732d287b40ad7292db` were in progress at the time of this note. No CI pass is claimed for this head until both complete and the API/mobile jobs are inspected.
+- Repository review also found open PR #242, “Keep Gabroo role-play focus tied to the selected lesson”, based on PR #240. PR #242 head `20c289d0b8089e6a529cec7f52af07143e6cc17f` has already passed its own exact-head push workflow `49248906908` and PR workflow `49248917016`. It overlaps the selected-lesson focus area and contains a broader series of conversation/mobile guards. Do not create another PR or stack unrelated changes; reconcile this branch's focused fix with that existing PR chain before any merge. No PR was merged or closed.
+- No curriculum content was edited or published; no learner data, answer keys, credentials, provider/voice selection, paid API calls, migration, production configuration, merge or deployment changed.
+- Physical Android acceptance and educator review (especially Kerala Malayalam examples) remain release gates.
+
+### Single next step
+- Verify exact-head CI for `6e70b15fcdf48a12c470ee732d287b40ad7292db`, then reconcile the overlapping selected-lesson focus implementation with open PR #242 before further edits. Preserve device acceptance, educator review, merge and deployment gates.
