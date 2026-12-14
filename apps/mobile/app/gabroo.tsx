@@ -780,7 +780,7 @@ export default function GabrooScreen(){
      {voicePermissionStatus==="granted"&&recognitionStatus?.available?<View style={s.captureConsentPanel}>
       <Text style={s.captureConsentTitle}>Speak to Gabroo · voice input</Text>
       <Text style={s.captureConsentCopy}>This is separate from the local microphone test. If you agree, a recording of up to 15 seconds is temporarily kept on this device. It is uploaded to the configured speech-recognition provider only when you press Review & transcribe. The returned text is shown for your review and is never sent to Gabroo until you confirm. Provider-side retention is subject to that provider's policy.</Text>
-      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} disabled={transcriptionRecording||transcriptionBusy||!!transcript} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
+      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} disabled={transcriptionRecording||transcriptionBusy||!!transcript&&!isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
        <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
        <Text style={s.consentText}>{isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)?"I consent to share this saved, reviewed voice transcript with Gabroo after I explicitly confirm it again. No new audio will be uploaded.":"I consent to send this recording to the speech-recognition provider for transcription, with the transcript shown to me before it is shared with Gabroo."}</Text>
       </Pressable>
@@ -816,6 +816,16 @@ export default function GabrooScreen(){
       {voicePermissionStatus!=="not_requested"?<Pressable disabled={recordingActive||recordingBusy} onPress={resetVoiceConsent} style={s.permissionReset}><Text style={s.permissionResetText}>Clear in-app consent</Text></Pressable>:null}
      </View>
     </View>
+    {transcript&&isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)&&voicePermissionStatus!=="granted"?<View style={s.captureConsentPanel}>
+     <Text style={s.captureConsentTitle}>Recover reviewed voice message</Text>
+     <Text style={s.captureConsentCopy}>This message was already transcribed and reviewed, but it was not sent. No new audio will be uploaded. Re-enable voice consent above, then give fresh consent to share these saved words with Gabroo.</Text>
+     <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
+      <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
+      <Text style={s.consentText}>I consent to share this saved, reviewed transcript with Gabroo.</Text>
+     </Pressable>
+     <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy} style={s.input} placeholder="Review your saved words…"/>
+     <Pressable disabled={!voiceConsent||!transcriptionConsent||!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!voiceConsent||!transcriptionConsent||!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & retry saved message</Text></Pressable>
+    </View>:null}
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
