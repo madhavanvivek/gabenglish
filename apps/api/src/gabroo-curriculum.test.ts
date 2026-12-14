@@ -38,7 +38,8 @@ describe("Gabroo approved curriculum context",()=>{
    {type:"examples",items:[{target:"I need water."},{target:"എനിക്ക് വെള്ളം വേണം."},{target:"Hello നമസ്കാരം"}]},
    {type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"},{term:"ready",meaning:"തയ്യാർ"}]}
   ]}});
-  const related=row({lesson_id:"related",slug:"related",content:{schema_version:1,blocks:[{type:"examples",items:[{target:"I am ready."}]}]}});
+  const relatedContent={schema_version:1,blocks:[{type:"examples",items:[{target:"I am ready."}]}]};
+  const related=row({lesson_id:"related",slug:"related",content:relatedContent});
   const projected=buildGabrooCurriculumContext([selected,related],"ml_to_en");
   const roleplay=selectGabrooRoleplayCurriculumContext(projected,"selected");
   expect(roleplay).toHaveLength(1);
