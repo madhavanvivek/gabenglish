@@ -26,7 +26,7 @@ const requiredRecordingUi=[
 ];
 for(const fragment of requiredRecordingUi)if(!html.toLowerCase().includes(fragment.toLowerCase()))throw new Error("Administration console is missing required Stage 1 recording/QA wiring: "+fragment);
 for(const [index,source] of scripts.entries())new Script(source,{filename:`admin-console-inline-${index+1}.js`});
-const playbackCoverageSource=scripts.map(source=>{const start=source.indexOf("function audioPlaybackCovered(audio){");if(start<0)return null;const end=source.indexOf("\\n}",start);return end<0?null:source.slice(start,end+2);}).find(Boolean);
+const playbackCoverageSource=scripts.map(source=>{const start=source.indexOf("function audioPlaybackCovered(audio){");if(start<0)return null;const end=source.indexOf("\n}",start);return end<0?null:source.slice(start,end+2);}).find(Boolean);
 if(!playbackCoverageSource)throw new Error("Administration console is missing the full-playback coverage guard.");
 const audioPlaybackCovered=runInNewContext(`(${playbackCoverageSource})`);
 const audioFixture=(ranges,duration=10,ended=true)=>({
