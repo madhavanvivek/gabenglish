@@ -102,6 +102,24 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
  });
+ it("preserves a consistent three-turn lesson shape and every authored answer variant",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  for(const item of seed.items){
+   expect(item.body.examples, item.id+" examples").toHaveLength(3);
+   expect(item.body.guided_practice, item.id+" guided practice").toHaveLength(3);
+   expect(item.body.vocabulary, item.id+" vocabulary").toHaveLength(3);
+   const mapped=mapStageOneSeedItem(item);
+   const exercises=mapped.blocks.filter(block=>block.type==="exercise");
+   expect(exercises, item.id+" mapped exercises").toHaveLength(3);
+   item.body.guided_practice.forEach((source,index)=>{
+    const mappedExercise=exercises[index];
+    expect(mappedExercise?.type==="exercise"?mappedExercise.accepted_answers:[]).toEqual(
+     [...new Set([...source.answers,...(source.accepted_answers??[])])]
+    );
+   });
+  }
+ });
  it("rejects missing or non-bilingual Stage 1 teaching points at import schema level",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const missing=structuredClone(raw);
