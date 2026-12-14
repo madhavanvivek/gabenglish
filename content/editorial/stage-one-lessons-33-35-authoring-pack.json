@@ -516,10 +516,10 @@
           "adds_relevant_caution_or_reason"
         ],
         "quick_check": {
-          "prompt": "Complete the instruction: Finally, ___ the file.",
-          "reference_answer": "Finally, save the file.",
+          "prompt": "Complete the instruction with the correct verb: Finally, ___ the file.",
+          "reference_answer": "save",
           "accepted_answers": [
-            "Finally, save the file."
+            "save"
           ]
         },
         "teaching_points": [
