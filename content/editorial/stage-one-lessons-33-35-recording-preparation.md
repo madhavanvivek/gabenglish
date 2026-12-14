@@ -11,9 +11,9 @@ Word counts below use whitespace-separated spoken tokens in the dialogue turns; 
 | Proposed lesson | Spoken words | Slow-clear target | Natural-paced target |
 |---|---:|---:|---:|
 | Ask about a course | 49 | 28–35 sec | 22–26 sec |
-| Ask about an event | 59 | 33–40 sec | 26–30 sec |
+| Ask about an event | 64 | 36–43 sec | 28–32 sec |
 | Explain a simple process | 45 | 26–32 sec | 20–24 sec |
-| **Total** | **153** | **87–107 sec** | **68–80 sec** |
+| **Total** | **158** | **90–110 sec** | **70–82 sec** |
 
 The figures are estimates based on approximately 100–120 words per minute for slow-clear delivery and 130–150 words per minute for natural-paced delivery, with brief turn pauses. Final durations must come from the recorded files and be measured during upload finalization.
 
@@ -31,8 +31,8 @@ The figures are estimates based on approximately 100–120 words per minute for 
 
 - Two adult voices: caller and event organiser.
 - Keep the venue and nearby landmark distinct: town hall is the venue; public library is the landmark.
-- Make the information contrast clear: there is no entry fee, but registration is required.
-- Do not rewrite the dialogue to imply that a ticket must be purchased.
+- Make the information contrast explicit: no ticket or entry fee is needed, but registration is required.
+- The organiser must explicitly answer the ticket question before explaining the entry-fee and registration requirements.
 - Read “six in the evening” naturally and consistently in both pace profiles.
 
 ### 35 — Explain a simple process
