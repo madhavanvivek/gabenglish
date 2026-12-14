@@ -33,6 +33,34 @@ describe("Gabroo approved curriculum context",()=>{
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
  });
+ it("filters role-play focus to the target script while retaining only the selected lesson",()=>{
+  const selected=row({lesson_id:"selected",content:{schema_version:1,blocks:[
+   {type:"examples",items:[{target:"I need water."},{target:"എനിക്ക് വെള്ളം വേണം."},{target:"Hello നമസ്കാരം"}]},
+   {type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"},{term:"ready",meaning:"തയ്യാർ"}]}
+  ]}});
+  const related=row({lesson_id:"related",slug:"related",content:{schema_version:1,blocks:[{type:"examples",items:[{target:"I am ready."}]}]});
+  const projected=buildGabrooCurriculumContext([selected,related],"ml_to_en");
+  const roleplay=selectGabrooRoleplayCurriculumContext(projected,"selected");
+  expect(roleplay).toHaveLength(1);
+  expect(roleplay[0]?.lessonId).toBe("selected");
+  expect(roleplay[0]?.roleplayFocus).toEqual(["I need water.","ready"]);
+  expect(roleplay[0]?.roleplayFocus).not.toContain("എനിക്ക് വെള്ളം വേണം.");
+  expect(roleplay[0]?.roleplayFocus).not.toContain("Hello നമസ്കാരം");
+ });
+ it("filters Malayalam-to-English focus without discarding valid anchors after mixed-script entries",()=>{
+  const mixed=row({content:{schema_version:1,blocks:[
+   {type:"examples",items:[{target:"എനിക്ക് വെള്ളം വേണം."},{target:"Hello നമസ്കാരം"},{target:"I need water."}]},
+   {type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"},{term:"ready",meaning:"തയ്യാർ"}]}
+  ]}});
+  expect(buildGabrooCurriculumContext([mixed],"ml_to_en")[0]?.roleplayFocus).toEqual(["I need water.","ready"]);
+ });
+ it("filters English-to-Malayalam focus to Malayalam script",()=>{
+  const reverse=row({learning_direction:"en_to_ml",content:{schema_version:1,blocks:[
+   {type:"examples",items:[{target:"I need water."},{target:"നമസ്കാരം hello"},{target:"എനിക്ക് വെള്ളം വേണം."}]},
+   {type:"vocabulary",items:[{term:"water",meaning:"വെള്ളം"},{term:"വീട്",meaning:"home"}]}
+  ]}});
+  expect(buildGabrooCurriculumContext([reverse],"en_to_ml")[0]?.roleplayFocus).toEqual(["എനിക്ക് വെള്ളം വേണം.","വീട്"]);
+ });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
   expect(buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",prompt:"Missing required fields"}]}})],"ml_to_en")).toEqual([]);
  });
