@@ -1338,3 +1338,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact-head CI for `f85a74bb85adc57b9ab473520ea51e6b82158bf4` must be checked before calling this change validated; do not rely on the successful parent commit's runs.
 - Next, add focused regression coverage for the recovery-panel visibility decision if it can be isolated without introducing a brittle component test. Then verify the restored transcript retry flow on a physical Android device using a non-production test account.
 - Physical Android acceptance, educator review of the Malayalam-to-English curriculum, voice/provider approval, merge and production deployment remain outstanding gates. No paid provider calls were made.
+
+
+### Follow-up regression isolation
+- Extracted the recovery-panel visibility decision into `shouldShowPendingGabrooVoiceRecovery` in `apps/mobile/src/gabroo-pending-message.ts`, and wired the screen to use that helper.
+- Added unit coverage for microphone permission denied/granted, recognition available/unavailable/unknown, ordinary pending text, and absent pending message.
+- Commits: `d267afd6f5eba4383b5a568dc21e5f68051564c9` (helper), `d5a1ebd6cf46121ae28189f2187eb412d282d14a` (screen wiring), `905244a94440ff70316f43b702d74c168f58e3ea` (tests).
+- Current code head after these changes: `905244a94440ff70316f43b702d74c168f58e3ea`. The previous head's queued/in-progress CI does not validate this newer commit; run and inspect exact-head push and PR workflows.
