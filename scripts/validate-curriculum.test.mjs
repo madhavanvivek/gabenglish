@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync,cpSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join,resolve} from "node:path";
+import {spawnSync} from "node:child_process";
+
+const root=resolve(".");
+function makeFixture(){
+  const directory=mkdtempSync(join(tmpdir(),"gabenglish-curriculum-validator-"));
+  mkdirSync(join(directory,"scripts"),{recursive:true});
+  for(const path of ["scripts/validate-curriculum.mjs","scripts/curriculum-validation.mjs"]){
+    cpSync(join(root,path),join(directory,path));
+  }
+  cpSync(join(root,"content"),join(directory,"content"),{recursive:true});
+  return directory;
+}
+function runValidator(directory){
+  return spawnSync(process.execPath,[join(directory,"scripts/validate-curriculum.mjs")],{
+    cwd:directory,encoding:"utf8"
+  });
+}
+function editFirstChoice(directory,edit){
+  const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  edit(pack.audio_assets[0].checks[0].choices);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+}
+
+test("curriculum validator accepts the current draft seed and listening pack",()=>{
+  const directory=makeFixture();
+  try{
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stdout,/64 lessons and 33 listening scripts/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects a listening choice without an identifier",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstChoice(directory,choices=>{delete choices[0].id;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/id must be a lowercase machine-readable identifier/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed or uppercase listening choice identifiers",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstChoice(directory,choices=>{choices[0].id="Option A";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/id must be a lowercase machine-readable identifier/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate listening choice identifiers",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstChoice(directory,choices=>{choices[1].id=choices[0].id;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate choice id/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});

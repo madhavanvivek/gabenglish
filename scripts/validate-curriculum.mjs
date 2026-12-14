@@ -232,11 +232,23 @@ for (const file of files) {
             if (!Array.isArray(check?.choices) || check.choices.length < 2 || check.choices.length > 4) {
               errors.push(`${checkLabel}: 2–4 answer choices are required`);
             } else {
-              const choiceIds = new Set(check.choices.map(choice => choice?.id));
-              if (choiceIds.size !== check.choices.length || check.choices.some(choice => typeof choice?.label !== "string" || !choice.label.trim())) {
-                errors.push(`${checkLabel}: answer choices need unique ids and non-empty labels`);
+              const choiceIds = new Set();
+              for (const [choiceIndex, choice] of check.choices.entries()) {
+                const choiceLabel = `${checkLabel} choices[${choiceIndex}]`;
+                if (typeof choice?.id !== "string" || !/^[a-z0-9_-]{1,40}$/.test(choice.id)) {
+                  errors.push(`${choiceLabel}: id must be a lowercase machine-readable identifier`);
+                } else if (choiceIds.has(choice.id)) {
+                  errors.push(`${choiceLabel}: duplicate choice id ${choice.id}`);
+                } else {
+                  choiceIds.add(choice.id);
+                }
+                if (typeof choice?.label !== "string" || !choice.label.trim()) {
+                  errors.push(`${choiceLabel}: non-empty answer label is required`);
+                }
               }
-              if (!choiceIds.has(check.correct_option_id)) errors.push(`${checkLabel}: correct_option_id must reference an existing choice`);
+              if (typeof check.correct_option_id !== "string" || !choiceIds.has(check.correct_option_id)) {
+                errors.push(`${checkLabel}: correct_option_id must reference an existing valid choice`);
+              }
             }
             if (typeof check?.evidence_tag !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(check.evidence_tag)) {
               errors.push(`${checkLabel}: a valid listening evidence tag is required`);
