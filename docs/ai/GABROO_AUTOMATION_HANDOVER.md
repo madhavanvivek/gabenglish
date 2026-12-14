@@ -1209,7 +1209,9 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - No learner message, answer key, educator-only content, or private memory was added to prompts by this change.
 
 ### Current commits and verification
-- Changes are prepared against exact parent `0bb2c531f006337ab87a2a583fd136180fbbaa76`; the commit and workflow results will be recorded after the guarded branch update.
+- Implementation commit: `b36ca91dcd075270488828a8bd5083e91db283f6` (four files: curriculum selector, selector tests, conversation-route wiring, handover).
+- Branch update used a non-force fast-forward with expected parent `0bb2c531f006337ab87a2a583fd136180fbbaa76`.
+- Exact-head push run [49212568615](https://github.com/madhavanvivek/gabenglish/actions/runs/49212568615) and PR run [49212573140](https://github.com/madhavanvivek/gabenglish/actions/runs/49212573140) were queued and then observed in progress (API and mobile jobs); no pass/fail claim is made. Recheck these runs against this implementation SHA.
 - Paid provider calls, voice approval, curriculum publication, merge and production deployment were not performed.
 
 ### Blockers and approvals
