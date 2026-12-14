@@ -73,7 +73,7 @@ function editFirstApprovedReviewerTimestamp(directory,timestamp){
   review.status="approved";
   review.reviewer="Test Reviewer";
   review.reviewed_at=timestamp;
-  writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(register,null,2)+"\n");
 }
 
 test("curriculum validator rejects normalized impossible dates in approved reviewer timestamps",()=>{
