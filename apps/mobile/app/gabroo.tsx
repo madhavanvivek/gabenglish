@@ -472,6 +472,7 @@ export default function GabrooScreen(){
  const reviewAndTranscribe=async()=>{
   const uri=transcriptionUriRef.current;
   if(!uri||!active||transcriptionConversationIdRef.current!==active.id||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy||transcriptionUploadControllerRef.current)return;
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setSpeechNotice("This recording belongs to a different lesson context. Return to its original lesson before transcribing it.");return;}
   const requestId=++transcriptionRequestId.current;
   const controller=new AbortController();
   transcriptionUploadControllerRef.current=controller;
@@ -502,6 +503,7 @@ export default function GabrooScreen(){
  };
  const sendReviewedTranscript=async()=>{
   if(!voiceConsent||!transcriptionConsent||!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This voice transcript belongs to a different lesson context. Return to its original lesson before sending it.");return;}
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
