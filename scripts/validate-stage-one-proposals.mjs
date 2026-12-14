@@ -50,10 +50,13 @@ for(const lesson of authoringPack.lessons){
   if(!example.en?.trim() || !hasMalayalam(example.ml)) errors.push(lesson.id+" example "+index+" must include English and Malayalam text.");
  }
  for(const [index,practice] of (lesson.body?.guided_practice??[]).entries()){
-  if(!hasMalayalam(practice.prompt) || !Array.isArray(practice.accepted_answers) || practice.accepted_answers.length===0) errors.push(lesson.id+" guided practice "+index+" needs a Malayalam prompt and accepted English answers.");
+  if(!hasMalayalam(practice.prompt) || !Array.isArray(practice.accepted_answers) || practice.accepted_answers.length===0 || practice.accepted_answers.some(answer=>typeof answer!=="string"||!answer.trim())) errors.push(lesson.id+" guided practice "+index+" needs a Malayalam prompt and non-empty accepted English answers.");
+  if(!Array.isArray(practice.answers) || practice.answers.length===0 || practice.answers.some(answer=>typeof answer!=="string"||!answer.trim())) errors.push(lesson.id+" guided practice "+index+" needs at least one non-empty reference answer.");
+  if(typeof practice.hint!=="string" || !practice.hint.trim() || typeof practice.feedback!=="string" || !practice.feedback.trim()) errors.push(lesson.id+" guided practice "+index+" needs a usable hint and feedback.");
  }
  for(const [index,point] of (lesson.body?.teaching_points??[]).entries()){
   if(!hasMalayalam(point.prompt_ml) || !point.target_en?.trim() || !hasMalayalam(point.note_ml)) errors.push(lesson.id+" teaching point "+index+" must contain Malayalam prompt/note and English target.");
+  if(!Array.isArray(point.accepted_alternatives) || point.accepted_alternatives.some(answer=>typeof answer!=="string"||!answer.trim())) errors.push(lesson.id+" teaching point "+index+" must define non-empty accepted alternatives when alternatives are supplied.");
  }
  for(const [index,word] of (lesson.body?.vocabulary??[]).entries()){
   if(!word.en?.trim() || !hasMalayalam(word.ml) || !word.example?.trim() || !hasMalayalam(word.example_ml)) errors.push(lesson.id+" vocabulary entry "+index+" must include bilingual term and example.");
