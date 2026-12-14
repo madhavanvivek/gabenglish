@@ -39,6 +39,11 @@ for(const lesson of authoringPack.lessons){
  if(!Array.isArray(lesson.learning_objectives)||lesson.learning_objectives.length<2) errors.push(lesson.id+" needs at least two observable learning objectives.");
  for(const field of ["title","summary","prerequisites","learning_objectives","body"]) if(!lesson[field]) errors.push(lesson.id+" is missing required lesson field "+field+".");
  for(const field of ["teaching_goal","explanation_en","explanation_ml","examples","guided_practice","speaking_prompt","speaking_sentence_frame","speaking_completion_evidence","quick_check","teaching_points","vocabulary"]) if(!lesson.body?.[field]) errors.push(lesson.id+" is missing body field "+field+".");
+ const minimums=[["examples",2],["guided_practice",2],["speaking_completion_evidence",2],["teaching_points",2],["vocabulary",3]];
+ for(const [field,minimum] of minimums) if(!Array.isArray(lesson.body?.[field]) || lesson.body[field].length<minimum) errors.push(lesson.id+" needs at least "+minimum+" entries in "+field+".");
+ const quickCheck=lesson.body?.quick_check;
+ if(!quickCheck || typeof quickCheck.prompt!=="string" || !quickCheck.prompt.trim() || typeof quickCheck.reference_answer!=="string" || !quickCheck.reference_answer.trim() || !Array.isArray(quickCheck.accepted_answers) || quickCheck.accepted_answers.length===0 || quickCheck.accepted_answers.some(answer=>typeof answer!=="string"||!answer.trim())) errors.push(lesson.id+" needs a complete quick check with accepted answers.");
+ if(typeof lesson.body?.speaking_prompt!=="string" || !lesson.body.speaking_prompt.trim() || typeof lesson.body?.speaking_sentence_frame!=="string" || !lesson.body.speaking_sentence_frame.trim()) errors.push(lesson.id+" needs a usable speaking prompt and sentence frame.");
  if(!hasMalayalam(lesson.body?.explanation_ml)) errors.push(lesson.id+" explanation_ml must contain Malayalam-script text.");
  for(const [index,example] of (lesson.body?.examples??[]).entries()){
   if(!example.en?.trim() || !hasMalayalam(example.ml)) errors.push(lesson.id+" example "+index+" must include English and Malayalam text.");
@@ -67,6 +72,8 @@ for(const script of authoringPack.listening_scripts){
  if(!authoringIds.has(script.lesson_id)) errors.push(script.id+" references a lesson outside the authoring pack.");
  if(script.audio_status!=="script_only") errors.push(script.id+" must remain script_only.");
  if(!Array.isArray(script.turns)||script.turns.length<4) errors.push(script.id+" needs at least four dialogue turns.");
+ if(!Array.isArray(script.turns) || script.turns.some(turn=>typeof turn.speaker!=="string" || !turn.speaker.trim() || typeof turn.text!=="string" || !turn.text.trim())) errors.push(script.id+" must have a non-empty speaker and spoken text on every turn.");
+ if(!Array.isArray(script.checks) || script.checks.length!==3) errors.push(script.id+" must contain exactly three comprehension checks.");
  if(!Array.isArray(script.checks)||script.checks.length<2) errors.push(script.id+" needs at least two comprehension checks.");
  if(!Array.isArray(script.turns) || script.turns.some(turn=>!turn.speaker?.trim() || !turn.text?.trim())) errors.push(script.id+" contains an incomplete dialogue turn.");
  if(!Array.isArray(script.checks) || script.checks.some(check=>!check.prompt_ml?.trim() || !check.evidence_tag?.trim() || !Array.isArray(check.choices) || check.choices.length<2 || !check.choices.some(choice=>choice.id===check.correct_option_id))) errors.push(script.id+" contains an incomplete or invalid comprehension check.");
