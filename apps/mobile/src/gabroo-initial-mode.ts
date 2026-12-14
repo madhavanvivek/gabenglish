@@ -31,3 +31,8 @@ export function canOpenGabrooConversationForLessonTransfer(input:{
  if(!input.isLessonTransfer)return true;
  return Boolean(input.selectedLessonId&&input.conversationLessonId===input.selectedLessonId);
 }
+
+/** Active screens must keep the exact lesson context they were opened with. */
+export function isGabrooConversationContextCurrent(input:{selectedLessonId:string|undefined;conversationLessonId:string|null|undefined}):boolean{
+ return (input.selectedLessonId??null)===(input.conversationLessonId??null);
+}
