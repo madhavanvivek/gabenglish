@@ -58,6 +58,11 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  if(previousRaw){try{previous=JSON.parse(previousRaw) as unknown;}catch{/* replace a damaged previous manifest */}}
  const previousManifest=isManifest(previous)?previous:null;
  const serialized=JSON.stringify(message);
+ const existingMessage=await readPendingGabrooMessageUnlocked(key);
+ if(existingMessage?.requestId===message.requestId){
+  if(JSON.stringify(existingMessage)!==serialized)throw new Error("Pending Gabroo request ID cannot be reused for different content.");
+  return;
+ }
  const chunks=splitUtf8Chunks(serialized);
  const manifest:PendingManifest={format:"gabroo-pending-message-v2",requestId:message.requestId,chunks:chunks.length};
  try{
