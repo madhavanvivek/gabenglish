@@ -104,7 +104,14 @@ export const stageOneSeedSchema=z.object({
 export type StageOneSeed=z.infer<typeof stageOneSeedSchema>;
 export type StageOneSeedItem=z.infer<typeof seedItemSchema>;
 
+function normalizeMalayalamPrompt(value:string){
+ return value.toLocaleLowerCase().replace(/[\\p{P}\\p{S}\\s]+/gu," ").trim();
+}
+
 export function mapStageOneSeedItem(item:StageOneSeedItem){
+ const teachingPointsByPrompt=new Map(
+  (item.body.teaching_points??[]).map(point=>[normalizeMalayalamPrompt(point.prompt_ml),point])
+ );
  const examples=item.body.teaching_points?.length
   ?item.body.teaching_points.map(point=>({target:point.target_en,support:point.prompt_ml,note:point.note_ml,...(point.accepted_alternatives.length?{alternatives:point.accepted_alternatives}:{})}))
   :item.body.examples.map(example=>({target:example.en,support:example.ml}));
@@ -120,7 +127,16 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
    prompt:exercise.prompt,
    response_type:"text" as const,
    stage_one_domain:exercise.stage_one_domain,
-   accepted_answers:[...new Set([...exercise.answers,...(exercise.accepted_answers??[])])],
+   accepted_answers:[...new Set([
+    ...exercise.answers,
+    ...(exercise.accepted_answers??[]),
+    ...(teachingPointsByPrompt.get(normalizeMalayalamPrompt(exercise.prompt))
+      ?[
+       teachingPointsByPrompt.get(normalizeMalayalamPrompt(exercise.prompt))!.target_en,
+       ...teachingPointsByPrompt.get(normalizeMalayalamPrompt(exercise.prompt))!.accepted_alternatives
+      ]
+      :[])
+   ])],
    correct_feedback:exercise.feedback??"ശരി! നല്ല ശ്രമം.",
    incorrect_feedback:exercise.hint??"സാരമില്ല. സൂചന നോക്കി വീണ്ടും ശ്രമിക്കൂ.",
    incorrect_feedback_category:"other" as const
