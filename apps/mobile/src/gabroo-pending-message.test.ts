@@ -192,10 +192,11 @@ describe("Gabroo pending message secure storage",()=>{
  });
  
 
- it("cleans stale trailing chunks left by an interrupted retry with the same request ID",async()=>{
+ it("cleans stale trailing chunks during an exact idempotent retry",async()=>{
   const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A short recovered transcript.",requestId};
-  store.set(key+".v2."+requestId+".1","orphaned chunk");
   await savePendingGabrooMessage(key,message);
+  store.set(key+".v2."+requestId+".1","orphaned chunk from an interrupted retry");
+  await expect(savePendingGabrooMessage(key,message)).resolves.toBeUndefined();
   expect(store.has(key+".v2."+requestId+".1")).toBe(false);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
