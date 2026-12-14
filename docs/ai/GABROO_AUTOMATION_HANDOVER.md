@@ -1270,3 +1270,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - CI runs `49227613353` (push) and `49227620226` (pull request) both exposed the same API syntax error; mobile jobs passed. A new exact-head run is required after the correction.
 - Latest fix commit: `52709f6ba5c46407d0a3eb0f47c0d16cbdd2c572`. Android checklist commit: `c8b2829cc4904048a7a19c9e595a88af19edad70`.
 - No physical device was tested, no editorial approval was recorded, and no merge/deployment/provider activation/curriculum publication occurred.
+
+
+### Final exact-head verification for this continuation
+- Final PR #242 head: `764002c1b214cd6542404f2b6bb4bae0afbf51bd`.
+- Push workflow [49227917449](https://github.com/madhavanvivek/gabenglish/actions/runs/49227917449): API and mobile completed successfully.
+- Pull-request workflow [49227923895](https://github.com/madhavanvivek/gabenglish/actions/runs/49227923895): API and mobile completed successfully on the same exact head.
+- Updated PR #242 description with the selected-lesson, target-script, conversation-reuse guard, Android checklist, exact-head CI results and remaining release gates.
+- GitHub currently reports PR #242 as open, draft, and mergeable. Mergeability does not constitute approval; no merge was performed.
