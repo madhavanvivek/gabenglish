@@ -1260,3 +1260,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The latest Stage 1 curriculum refinement on PR #234 carries authored teaching-point alternatives into guided-practice accepted answers when the Malayalam prompt matches after punctuation/spacing normalization. The full-pack regression checks the 32-lesson seed shape and alternative mapping; CI run `49226790380` passed at the exact head above.
 - No PR was merged, no production deployment or provider activation occurred, and no curriculum was published. Provider choice and voice approval remain explicit user decisions. Educator review and physical Android acceptance remain release gates.
 - **Next implementation step:** integrate the selected-lesson role-play change with the target-script focus filter without losing either behaviour, add a regression covering a selected lesson containing wrong-script/mixed-script anchors, then run API and mobile CI on the exact resulting head. In parallel, resolve PR #234's base/head mergeability only after inspecting the conflict; do not bypass draft/review gates.
+
+
+## 2026-12-14 continuation — physical Android acceptance and CI correction
+
+- Added `docs/quality/GABROO_ANDROID_ACCEPTANCE.md`, a device-level acceptance checklist covering both learning directions, exact lesson identity, Malayalam rendering, English/Malayalam speech playback, speed changes, Android microphone permission grant/deny/revoke, consent withdrawal, 15-second local capture guard, transcription upload/review/confirmation, background/foreground cleanup, pending-message recovery, and account isolation.
+- The checklist is explicitly marked **Not run**. It requires build/device metadata and evidence; CI bundle export is not treated as physical-device acceptance. Provider-dependent transcription checks are conditional on a configured non-production environment and consented test audio.
+- Rechecked PR #242 CI on the then-current head. API failed at TypeScript parsing in `apps/api/src/gabroo-curriculum.test.ts` line 41; mobile passed. Root cause was an overly dense nested object literal in the related-lesson fixture. Rewrote it as a separate `relatedContent` object followed by the row construction, avoiding ambiguous nested delimiters.
+- CI runs `49227613353` (push) and `49227620226` (pull request) both exposed the same API syntax error; mobile jobs passed. A new exact-head run is required after the correction.
+- Latest fix commit: `52709f6ba5c46407d0a3eb0f47c0d16cbdd2c572`. Android checklist commit: `c8b2829cc4904048a7a19c9e595a88af19edad70`.
+- No physical device was tested, no editorial approval was recorded, and no merge/deployment/provider activation/curriculum publication occurred.
