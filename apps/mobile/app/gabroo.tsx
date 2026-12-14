@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import * as Speech from "expo-speech";
-import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
+import {clearPendingGabrooMessage,isPendingGabrooVoiceMessage,readPendingGabrooMessage,savePendingGabrooMessage,type PendingGabrooMessage} from "../src/gabroo-pending-message";
 import {Audio} from "expo-av";
 import * as FileSystem from "expo-file-system";
 import {confirmGabrooTranscript,GABROO_LOCAL_CAPTURE_MAX_MS,playGabrooSpeechSegments,splitGabrooSpeechText,transitionGabrooVoiceSession,type GabrooVoiceSessionState,type GabrooTranscript} from "@gabenglish/contracts";
@@ -285,6 +285,7 @@ export default function GabrooScreen(){
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
   const pending=pendingMessageRequestRef.current;
+  if(isPendingGabrooVoiceMessage(pending)){messagePersistenceRef.current=false;setError("This saved message came from a voice transcript. It can only be retried from the transcript review flow, not the text composer. Re-record and review again after enabling voice consent.");return;}
   if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId()};
   const storageKey=pendingMessageStorageKeyRef.current;
@@ -501,11 +502,15 @@ export default function GabrooScreen(){
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   if(consentGeneration!==transcriptionRequestId.current){
-   await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);
-   if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId)pendingMessageRequestRef.current=null;
+   let recoveryCopyCleared=true;
+   try{await clearPendingGabrooMessage(storageKey,messageRequest.requestId);}catch{
+    recoveryCopyCleared=false;
+    pendingMessageRequestRef.current=messageRequest;
+   }
+   if(recoveryCopyCleared&&pendingMessageRequestRef.current?.requestId===messageRequest.requestId)pendingMessageRequestRef.current=null;
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
    messagePersistenceRef.current=false;
-   setSpeechNotice("Voice consent was withdrawn before this transcript was sent. The reviewed message was not submitted; record and review again only if you choose to give consent.");
+   setSpeechNotice(recoveryCopyCleared?"Voice consent was withdrawn before this transcript was sent. The reviewed message was not submitted; record and review again only if you choose to give consent.":"Voice consent was withdrawn before this transcript was sent. It was not submitted, but its secure recovery copy could not be cleared. It is blocked from text-message retry; please retry only through a fresh, consented transcript review.");
    return;
   }
   pendingMessageRequestRef.current=messageRequest;
