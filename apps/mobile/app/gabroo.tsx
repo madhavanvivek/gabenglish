@@ -487,7 +487,7 @@ export default function GabrooScreen(){
   }
  };
  const sendReviewedTranscript=async()=>{
-  if(!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
+  if(!voiceConsent||!transcriptionConsent||!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
@@ -502,6 +502,8 @@ export default function GabrooScreen(){
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   if(consentGeneration!==transcriptionRequestId.current){
    await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);
+   if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId)pendingMessageRequestRef.current=null;
+   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
    messagePersistenceRef.current=false;
    setSpeechNotice("Voice consent was withdrawn before this transcript was sent. The reviewed message was not submitted; record and review again only if you choose to give consent.");
    return;
@@ -698,6 +700,7 @@ export default function GabrooScreen(){
   transcriptionRequestId.current+=1;
   transcriptionUploadControllerRef.current?.abort();
   void discardTranscriptionAudio();
+  setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
   setTranscriptionConsent(false);
   setVoiceConsent(false);
   setVoiceCaptureConsent(false);
