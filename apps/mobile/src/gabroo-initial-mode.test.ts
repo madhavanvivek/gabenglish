@@ -58,22 +58,16 @@ describe("canOpenGabrooConversationForLessonTransfer",()=>{
 
 
 describe("isGabrooConversationContextCurrent",()=>{
- it("keeps an active conversation only on its exact selected lesson",()=>{
+ it("keeps an active conversation on its exact selected lesson",()=>{
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a"})).toBe(true);
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
  });
- it("detaches lesson conversations when leaving their lesson and general chats when entering one",()=>{
-  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a"})).toBe(false);
-  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
- });
- it("treats two general-chat contexts as matching",()=>{
+ it("allows ordinary Gabroo history to continue lesson-linked conversations",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a"})).toBe(true);
   expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:null})).toBe(true);
  });
- it("rejects stale lesson conversations before a write when route parameters change",()=>{
-  const previousLesson="lesson-a";
-  const nextLesson="lesson-b";
-  expect(isGabrooConversationContextCurrent({selectedLessonId:nextLesson,conversationLessonId:previousLesson})).toBe(false);
-  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:previousLesson})).toBe(false);
-  expect(isGabrooConversationContextCurrent({selectedLessonId:nextLesson,conversationLessonId:null})).toBe(false);
+ it("rejects stale lesson conversations when another lesson is selected",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
  });
 });
