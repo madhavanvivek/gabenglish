@@ -32,7 +32,6 @@ const conversationSelect="id,title,mode,support_language,learning_direction,targ
 export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:Pool,config:AppConfig,provider?:GabrooConversationProvider){
  app.post("/api/v1/gabroo/conversations",async(request,reply)=>{
   const learner=await learnerFor(request,reply,pool,config);if(!learner)return;
-  if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. Your subscription and account remain unchanged.");
   const parsed=createSchema.safeParse(request.body??{});if(!parsed.success)return error(reply,request.id,400,"VALIDATION_ERROR","Please check your conversation preferences.");
   const preferences=await pool.query<{support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml"}>("SELECT support_language,learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]);
   const saved=preferences.rows[0]??{support_language:"ml" as const,learning_direction:"ml_to_en" as const};
@@ -148,8 +147,10 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     if(prior.request_hash!==requestHash){await client.query("ROLLBACK");return error(reply,request.id,409,"IDEMPOTENCY_KEY_REUSED","This message request ID was already used for different text.");}
     if(prior.state==="completed"&&prior.response){await client.query("COMMIT");return prior.response;}
     if(new Date(prior.lease_expires_at).getTime()>Date.now()){await client.query("ROLLBACK");return error(reply,request.id,425,"MESSAGE_REQUEST_IN_PROGRESS","This message is already being processed. Wait briefly, then retry with the same request.");}
+    if(!provider){await client.query("ROLLBACK");return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. Your subscription and account remain unchanged.");}
     await client.query("UPDATE gabroo_message_requests SET lease_expires_at=now()+interval '60 seconds',updated_at=now() WHERE conversation_id=$1 AND request_id=$2",[snapshot.id,parsedBody.data.request_id]);
    }else{
+    if(!provider){await client.query("ROLLBACK");return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. Your subscription and account remain unchanged.");}
     await client.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()+interval '60 seconds')",[snapshot.id,learner.id,parsedBody.data.request_id,requestHash]);
    }
    if(parsedBody.data.voice_receipt_id){
