@@ -43,6 +43,7 @@ for(const lesson of authoringPack.lessons){
  for(const [field,minimum] of minimums) if(!Array.isArray(lesson.body?.[field]) || lesson.body[field].length<minimum) errors.push(lesson.id+" needs at least "+minimum+" entries in "+field+".");
  const quickCheck=lesson.body?.quick_check;
  if(!quickCheck || typeof quickCheck.prompt!=="string" || !quickCheck.prompt.trim() || typeof quickCheck.reference_answer!=="string" || !quickCheck.reference_answer.trim() || !Array.isArray(quickCheck.accepted_answers) || quickCheck.accepted_answers.length===0 || quickCheck.accepted_answers.some(answer=>typeof answer!=="string"||!answer.trim())) errors.push(lesson.id+" needs a complete quick check with accepted answers.");
+ if(typeof quickCheck?.prompt==="string" && quickCheck.prompt.includes("___") && Array.isArray(quickCheck.accepted_answers) && quickCheck.accepted_answers.some(answer=>typeof answer!=="string" || answer.trim().toLowerCase()!==quickCheck.reference_answer?.trim().toLowerCase())) errors.push(lesson.id+" blank-completion quick check must accept the exact missing text only.");
  if(typeof lesson.body?.speaking_prompt!=="string" || !lesson.body.speaking_prompt.trim() || typeof lesson.body?.speaking_sentence_frame!=="string" || !lesson.body.speaking_sentence_frame.trim()) errors.push(lesson.id+" needs a usable speaking prompt and sentence frame.");
  if(!hasMalayalam(lesson.body?.explanation_ml)) errors.push(lesson.id+" explanation_ml must contain Malayalam-script text.");
  for(const [index,example] of (lesson.body?.examples??[]).entries()){
