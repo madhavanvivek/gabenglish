@@ -1373,3 +1373,22 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Continue Stage 1 Malayalam-to-English lesson-library quality and learner-flow hardening on the relevant existing stack; inspect existing seed/enrichment branches before adding lessons to avoid duplicate or conflicting content.
 - Keep lesson drafts separate from published seed content until the independent editorial gates pass.
 - For each code change, require exact-head API/mobile CI and report the run ID and SHA. Keep physical-device and human review evidence distinct from automated checks.
+
+
+## Automation continuation — 2026-12-14 (truthful consent-withdrawal messaging)
+
+### Verification checkpoint
+- Exact head before this follow-up, `b6954055513e40e7b4e84662d46390ed4fe0aebe`, passed both push [49231639569](https://github.com/madhavanvivek/gabenglish/actions/runs/49231639569) and PR [49231650193](https://github.com/madhavanvivek/gabenglish/actions/runs/49231650193) workflows. API and mobile jobs passed in both runs.
+
+### Review finding and fix
+- Reviewed the point where a learner can clear in-app voice consent while the reviewed transcript is already being sent to Gabroo.
+- The pre-dispatch persistence window is protected by the existing consent-generation guard. After the API request is dispatched, however, the request cannot reliably be recalled. The previous reset message could incorrectly say the saved message was unsent even though dispatch had already happened.
+- Added a screen-local dispatch ref set immediately before the API call and cleared in its `finally` block. Consent reset now distinguishes:
+  - pre-dispatch pending message: saved and unsent, can be retried only after renewed consent and confirmation;
+  - already-dispatched request: clearly says withdrawal cannot recall that request and instructs the learner to wait for the reply before retrying.
+- No new audio upload or recording is started by recovery. Existing request ID/idempotency protections remain intact.
+- Commit: `04c846513f5a4e171544a9f76844a8976f2e0493`.
+
+### Verification required
+- Recheck push and PR workflows for the new exact head. The green parent commit does not validate this follow-up.
+- Physical Android acceptance remains required for consent timing, app interruption and recovery UX. Educator review, provider/voice approval, merge and production deployment remain separate release gates.
