@@ -626,6 +626,26 @@ export default function GabrooScreen(){
    if(focusGeneration===screenFocusGeneration.current)setRecordingBusy(false);
   }
  };
+ // A mounted screen can receive a new lesson route without losing focus.
+ // Detach the previous lesson's conversation immediately rather than leaving
+ // it visible or writable under the newly selected lesson.
+ useEffect(()=>{
+  if(!active||canOpenGabrooConversationForLessonTransfer({isLessonTransfer,selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id}))return;
+  conversationActionRequestId.current+=1;
+  speechRunRef.current+=1;
+  void Speech.stop().catch(()=>undefined);
+  setSpeakingMessageId(null);
+  transcriptionRequestId.current+=1;
+  transcriptionUploadControllerRef.current?.abort();
+  if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
+  if(!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
+  setActive(null);
+  setMessages([]);
+  challengeProgressConversationIdRef.current=null;
+  setChallengeProgress(null);
+  setChallengeProgressError("");
+  setError("The selected lesson changed. The previous lesson conversation was closed here; open its original lesson to continue it.");
+ },[active?.id,active?.current_lesson_id,currentLessonId,isLessonTransfer]);
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
