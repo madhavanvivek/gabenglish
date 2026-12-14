@@ -24,7 +24,7 @@ function editFirstChoice(directory,edit){
   const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
   const pack=JSON.parse(readFileSync(path,"utf8"));
   edit(pack.audio_assets[0].checks[0].choices);
-  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
 
 test("curriculum validator accepts the current draft seed and listening pack",()=>{
