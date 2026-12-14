@@ -32,7 +32,7 @@ test("curriculum validator accepts the current draft seed and listening pack",()
   try{
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stdout,/32 lessons and 33 listening scripts/);
+    assert.match(result.stdout,/64 lessons and 33 listening scripts/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
