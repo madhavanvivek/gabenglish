@@ -17,6 +17,11 @@ const requiredRecordingUi=[
  '/qa-playback',
  '/qa-review',
  'formPreviewReady',
+ 'audioPlaybackCovered',
+ 'audio.played.length',
+ 'form.dataset.previewListened!=="true"',
+ 'Listen to the complete recording before submitting',
+ 'type=\\\"submit\\\" disabled>Submit independent QA',
  'learner playback remains disabled'
 ];
 for(const fragment of requiredRecordingUi)if(!html.toLowerCase().includes(fragment.toLowerCase()))throw new Error("Administration console is missing required Stage 1 recording/QA wiring: "+fragment);
