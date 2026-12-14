@@ -51,6 +51,10 @@ function chunkKey(key:string,requestId:string,index:number){
  return key+".v2."+requestId+"."+index;
 }
 
+async function removeTrailingPendingChunks(key:string,requestId:string,firstUnusedIndex:number){
+ await Promise.all(Array.from({length:MAX_CHUNKS-firstUnusedIndex},(_,offset)=>SecureStore.deleteItemAsync(chunkKey(key,requestId,firstUnusedIndex+offset)).catch(()=>undefined)));
+}
+
 async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabrooMessage){
  if(!isPendingMessage(message))throw new Error("Pending Gabroo message is invalid.");
  const previousRaw=await SecureStore.getItemAsync(key);
@@ -61,6 +65,8 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  const existingMessage=await readPendingGabrooMessageUnlocked(key);
  if(existingMessage?.requestId===message.requestId){
   if(JSON.stringify(existingMessage)!==serialized)throw new Error("Pending Gabroo request ID cannot be reused for different content.");
+  // Idempotent retries can still clean leftovers from an interrupted prior write.
+  if(previousManifest?.requestId===message.requestId)await removeTrailingPendingChunks(key,message.requestId,previousManifest.chunks);
   return;
  }
  const chunks=splitUtf8Chunks(serialized);
@@ -81,9 +87,8 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
   await Promise.all(Array.from({length:previousManifest.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,index)).catch(()=>undefined)));
  }
  // A prior interrupted attempt using this same request ID may have left
- // chunks beyond the newly published manifest length. They are not readable,
- // but remove them so retries do not accumulate secure-storage leftovers.
- await Promise.all(Array.from({length:MAX_CHUNKS-chunks.length},(_,offset)=>SecureStore.deleteItemAsync(chunkKey(key,message.requestId,chunks.length+offset)).catch(()=>undefined)));
+ // chunks beyond the newly published manifest length.
+ await removeTrailingPendingChunks(key,message.requestId,chunks.length);
 }
 
 
