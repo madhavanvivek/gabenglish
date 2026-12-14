@@ -1345,3 +1345,31 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Added unit coverage for microphone permission denied/granted, recognition available/unavailable/unknown, ordinary pending text, and absent pending message.
 - Commits: `d267afd6f5eba4383b5a568dc21e5f68051564c9` (helper), `d5a1ebd6cf46121ae28189f2187eb412d282d14a` (screen wiring), `905244a94440ff70316f43b702d74c168f58e3ea` (tests).
 - Current code head after these changes: `905244a94440ff70316f43b702d74c168f58e3ea`. The previous head's queued/in-progress CI does not validate this newer commit; run and inspect exact-head push and PR workflows.
+
+
+## Automation continuation — 2026-12-14 (exact-head verification and release-gate refresh)
+
+### Repository state verified
+- Repository: `madhavanvivek/gabenglish`.
+- Current role-play isolation branch: `fix/gabroo-roleplay-single-lesson-focus`, PR #242, exact head `b6954055513e40e7b4e84662d46390ed4fe0aebe`, base `feature/gabroo-roleplay-directional-scene-guidance` at `9a046d0e492227c7dc6be74895102171d37ea2a6`.
+- PR #242 remains open and draft. It is currently reported mergeable, but this is not an instruction to merge; the stacked base and human/device acceptance gates remain.
+- Exact-head pull-request CI run [49231650193](https://github.com/madhavanvivek/gabenglish/actions/runs/49231650193), workflow run #7829, completed successfully on `b6954055513e40e7b4e84662d46390ed4fe0aebe`. API and mobile jobs both passed. Mobile passed typecheck, unit tests and Android production-bundle export. API passed curriculum/review validation, typecheck, API tests, and contracts typecheck/tests. The workflow's curriculum/review validation steps passed; this run did not exercise the full disposable-PostgreSQL migration/import steps present in the separate PR #216 stack.
+- The run is source/CI evidence only. It is not physical Android acceptance, editorial approval, audio recording/QA, provider activation, merge or deployment.
+
+### Role-play context isolation now covered
+- Explicitly selected lesson role-play receives only that lesson's approved learner-facing curriculum; unavailable selection fails closed rather than substituting a related lesson.
+- Focus phrases are filtered to the target script for both Malayalam-to-English and English-to-Malayalam. Mixed-script phrases and support-language text are excluded from target-language anchors.
+- A lesson-transfer route may resume only a conversation attached to the same selected lesson. Ordinary conversation history remains unrestricted.
+- Regression tests cover selected lesson order, unavailable lesson selection, target-script filtering, mixed-script exclusions and reverse learning direction.
+
+### Release gates still open
+- PR #242 is draft and unmerged. Do not merge the stacked branch automatically.
+- Physical Android acceptance checklist at `docs/quality/GABROO_ANDROID_ACCEPTANCE.md` remains **Not run** until a real Android device/build produces evidence for Malayalam rendering, microphone permission/consent, speech playback, interruption/background recovery and lesson-linked role-play.
+- Kerala Malayalam editorial review, English editorial review and learning-design review remain human gates. Passing CI does not approve lesson content.
+- Stage 1 listening-review staging validation remains tracked in issue #219. It requires a provisioned non-production database and authorized staging access; do not use production data.
+- Do not enable a paid model/voice provider, incur provider charges, publish curriculum, merge, or deploy without explicit approval.
+
+### Next implementation focus
+- Continue Stage 1 Malayalam-to-English lesson-library quality and learner-flow hardening on the relevant existing stack; inspect existing seed/enrichment branches before adding lessons to avoid duplicate or conflicting content.
+- Keep lesson drafts separate from published seed content until the independent editorial gates pass.
+- For each code change, require exact-head API/mobile CI and report the run ID and SHA. Keep physical-device and human review evidence distinct from automated checks.
