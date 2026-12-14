@@ -12,6 +12,19 @@ describe("Stage 1 seed import mapping",()=>{
   expect(()=>stageOneModuleDescription(0)).toThrow("at least one lesson");
   expect(()=>stageOneModuleDescription(1.5)).toThrow("at least one lesson");
  });
+ it("keeps accepted translations natural and faithful to the Malayalam prompt",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const lesson=(id:string)=>seed.items.find(item=>item.id===id)!;
+  const exercise=(id:string,prompt:string)=>lesson(id).body.guided_practice.find(item=>item.prompt===prompt)!;
+  const teachingPoint=(id:string,prompt:string)=>lesson(id).body.teaching_points.find(item=>item.prompt_ml===prompt)!;
+  expect(exercise("ml-en.stage1.food-and-drinks","എനിക്ക് ചായ ഇഷ്ടമാണ്.").accepted_answers).toEqual(["I like tea.","I enjoy tea."]);
+  expect(teachingPoint("ml-en.stage1.food-and-drinks","എനിക്ക് ചായ ഇഷ്ടമാണ്.").accepted_alternatives).toEqual(["I enjoy tea."]);
+  expect(exercise("ml-en.stage1.opinions-and-reasons","എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.").accepted_answers).toEqual(["I like this song.","I enjoy this song."]);
+  expect(teachingPoint("ml-en.stage1.opinions-and-reasons","എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്.").accepted_alternatives).toEqual(["I enjoy this song."]);
+  expect(exercise("ml-en.stage1.ask-about-lost-item","നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?").accepted_answers).toEqual(["Have you seen my bag?"]);
+  expect(teachingPoint("ml-en.stage1.ask-about-lost-item","നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?").accepted_alternatives).toEqual([]);
+ });
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
