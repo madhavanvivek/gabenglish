@@ -1309,3 +1309,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Commit: `66b3544b1b95b4d6d25329d670d7d04564489873`.
 - Exact-head CI for this latest commit was not yet visible at checkpoint time. Do not treat it as validated until both push and PR API/mobile jobs pass.
 - PR #242 remains draft. No merge or production deployment. Physical Android microphone/route-switch acceptance remains Not run and must be performed on a device; no real learner audio should be used.
+
+
+## Automation continuation — 2026-12-14 (voice consent withdrawal during transcript confirmation)
+
+- Confirmed microphone route-cancellation commit `66b3544b1b95b4d6d25329d670d7d04564489873` passed both push CI `49229140499` and PR CI `49229148792`; API and mobile workflows succeeded.
+- Follow-up review found a narrow consent race: a learner could withdraw voice consent while the reviewed transcript was being persisted to secure pending-message storage. Without a second generation check, the UI flow could proceed to submit the transcript after consent withdrawal.
+- `sendReviewedTranscript` now captures the current transcription/consent generation and checks it after secure persistence but before dispatch. If consent was withdrawn during that await, it clears only the matching just-written pending request, stops the send, and explains that the transcript was not submitted. Existing pending requests with a different ID are not cleared.
+- Commit: `b5a30197165d0e971a2a117c4b6cc2e3c892a662`.
+- Exact-head CI is pending; verify both push and PR API/mobile jobs before treating this change as validated.
+- No merge or deployment. Physical Android consent-withdrawal acceptance remains Not run.
