@@ -201,6 +201,14 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
+ it("does not overwrite a pending voice request when its receipt ID changes",async()=>{
+  const original={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The reviewed transcript is unchanged.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"};
+  await savePendingGabrooMessage(key,original);
+  const changed={...original,voiceReceiptId:"423e4567-e89b-42d3-a456-426614174000"};
+  await expect(savePendingGabrooMessage(key,changed)).rejects.toThrow("Pending Gabroo request ID cannot be reused for different content.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(original);
+ });
+
  it("allows an exact idempotent save for an already persisted request",async()=>{
   const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The same reviewed transcript.",requestId};
   await savePendingGabrooMessage(key,message);
