@@ -183,7 +183,7 @@ describe("API foundation",()=>{
      if(sql==="BEGIN"||sql==="ROLLBACK")return {rows:[]};
      if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE"))return {rows:[snapshot]};
      if(sql.includes("FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE"))return {rows:[{request_hash:requestHash,state:"processing",response:null,lease_expires_at:new Date(Date.now()-1000)}]};
-     if(/^(UPDATE|INSERT|DELETE) INTO? gabroo_message_requests/i.test(sql.trim()))mutations.push(sql);
+     if(/^(UPDATE|INSERT|DELETE)\s+(?:INTO\s+)?gabroo_message_requests\b/i.test(sql.trim()))mutations.push(sql);
      if(sql==="COMMIT")return {rows:[]};
      throw new Error("Unexpected query in expired-lease provider test: "+sql);
     },
