@@ -76,20 +76,15 @@ Verify exactly 33 scripts and 99 pending role rows before test decisions are int
 
 ```sql
 SELECT count(*) AS script_count
-FROM stage_one_listening_scripts
-WHERE id IN (
-  SELECT id FROM stage_one_listening_scripts
-  WHERE id LIKE 'ml-en.stage1.%'
-);
+FROM stage_one_listening_scripts;
 
 SELECT status, count(*)
 FROM stage_one_listening_script_reviews
-WHERE listening_script_id IN (
-  SELECT id FROM stage_one_listening_scripts
-  WHERE id LIKE 'ml-en.stage1.%'
-)
 GROUP BY status
 ORDER BY status;
+
+SELECT count(*) AS review_row_count
+FROM stage_one_listening_script_reviews;
 ```
 
 Use the importer integration test as the authoritative repeat-import preservation check: it approves a test script, reimports unchanged content and asserts that reviewer decisions and identities remain intact; it then changes source content and asserts all three decisions reset to pending. Do not create real editorial approvals to test this behaviour.
