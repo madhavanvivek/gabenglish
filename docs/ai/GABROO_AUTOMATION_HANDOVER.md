@@ -1299,3 +1299,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact-head push CI `49228758575` and PR CI `49228767463` were queued/running at checkpoint time. Do not call this latest change validated until both API and mobile jobs complete successfully.
 - No physical Android acceptance was performed. PR #242 remains draft; no merge, deployment, paid provider activation, voice approval, or curriculum publication occurred.
 - Next: confirm exact-head CI, then validate active-route detachment and pending-message recovery on an Android device. Keep educator review and device acceptance as release gates.
+
+
+## Automation continuation — 2026-12-14 (microphone setup cancellation on route changes)
+
+- Confirmed the exact handover commit `6c76270b0a032aaffbad38a822e32ff98e74a71f` passed both push CI `49228793611` and PR CI `49228799452`; API and mobile workflows completed successfully.
+- Follow-up review of native local microphone capture found a lifecycle race: if a lesson route changed while Expo Audio was still creating a recording, the route cleanup could see an in-flight operation and correctly avoid concurrent native teardown, but the starter needed its own post-create stale-operation check.
+- The route-detachment effect now invalidates the screen-operation generation and pending microphone permission request, clears stale busy indicators, and the local capture starter stops/unloads and deletes a recording created after that generation became stale. Audio mode is restored before returning. This complements the existing focus/background and conversation-switch cleanup.
+- Commit: `66b3544b1b95b4d6d25329d670d7d04564489873`.
+- Exact-head CI for this latest commit was not yet visible at checkpoint time. Do not treat it as validated until both push and PR API/mobile jobs pass.
+- PR #242 remains draft. No merge or production deployment. Physical Android microphone/route-switch acceptance remains Not run and must be performed on a device; no real learner audio should be used.
