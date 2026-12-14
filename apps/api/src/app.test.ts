@@ -123,6 +123,45 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("rejects reuse of a Gabroo request ID with a different voice receipt",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const requestId="00000000-0000-4000-8000-000000000020";
+  const receiptA="00000000-0000-4000-8000-000000000030";
+  const receiptB="00000000-0000-4000-8000-000000000031";
+  const message="I would like to practise speaking.";
+  const originalHash=createHash("sha256").update(message).update("|voice-receipt:"+receiptA).digest("hex");
+  const snapshot={id:conversationId,mode:"gentle_correction",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:null,current_exercise_id:null,status:"open",turn_count:0};
+  const pool={
+   query:async(sql:string)=>{
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+    if(sql.includes("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId}]};
+    return {rows:[]};
+   },
+   connect:async()=>({
+    query:async(sql:string,values?:unknown[])=>{
+     if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+     if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE"))return {rows:[snapshot]};
+     if(sql.includes("FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE"))return {rows:[{request_hash:originalHash,state:"processing",response:null,lease_expires_at:new Date(Date.now()+60000)}]};
+     throw new Error("Unexpected query in voice receipt idempotency test: "+sql);
+    },
+    release:()=>undefined
+   })
+  } as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+    payload:{message,request_id:requestId,voice_receipt_id:receiptB}
+   });
+   expect(response.statusCode).toBe(409);
+   expect(response.json().error.code).toBe("IDEMPOTENCY_KEY_REUSED");
+  }finally{await app.close();}
+ });
+
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
  it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
