@@ -132,8 +132,14 @@ export default function GabrooScreen(){
       const restored=await getGabrooConversation(saved.conversationId);
       if(requestId!==loadRequestId.current)return;
       if(messagePersistenceRef.current)return;
-      setActive(restored.conversation);setMode(restored.conversation.mode);setMessages(restored.messages);setDraft(saved.text);
-      setError("A pending Gabroo message was restored. Review it and tap Send to safely retry; the same request ID prevents duplicate turns.");
+      if(!canOpenGabrooConversationForLessonTransfer({isLessonTransfer,selectedLessonId:currentLessonId,conversationLessonId:restored.conversation.current_lesson_id})){
+       // Keep the pending request intact, but never attach a different lesson's
+       // conversation to the lesson-transfer route currently on screen.
+       setError("A pending message belongs to a different lesson conversation. It remains safely stored; return to that lesson or open Gabroo without a lesson to recover it.");
+      }else{
+       setActive(restored.conversation);setMode(restored.conversation.mode);setMessages(restored.messages);setDraft(saved.text);
+       setError("A pending Gabroo message was restored. Review it and tap Send to safely retry; the same request ID prevents duplicate turns.");
+      }
      }catch{
       if(requestId!==loadRequestId.current)return;
       setError("A saved Gabroo message is waiting for recovery, but its conversation could not be reopened. The message remains securely stored. Check your connection and reload Gabroo; do not start another conversation until it is recovered.");
