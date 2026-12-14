@@ -493,11 +493,17 @@ describe("Gabroo chat-completions provider",()=>{
    prompts.push(body.messages[0].content as string);
    return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const lesson={lessonId:"lesson-no-focus",slug:"conversation-goals",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
-  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const malayalamLearnerLesson={lessonId:"lesson-no-focus-ml-en",slug:"conversation-goals",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
+  const englishLearnerLesson={lessonId:"lesson-no-focus-en-ml",slug:"conversation-goals-ml",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
+  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[malayalamLearnerLesson]});
+  await provider.reply({mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[englishLearnerLesson]});
   expect(prompts[0]).toContain("Explain the fresh everyday scene briefly in natural Kerala Malayalam");
   expect(prompts[0]).toContain("ask one short, simple spoken-English question");
   expect(prompts[0]).toContain('"roleplayFocus":[]');
+  expect(prompts[1]).toContain("Explain the fresh everyday scene briefly in simple English");
+  expect(prompts[1]).toContain("respond in Malayalam script");
+  expect(prompts[1]).toContain('"roleplayFocus":[]');
+  expect(prompts[1]).not.toContain("natural Kerala Malayalam, then ask");
  });
 
 
