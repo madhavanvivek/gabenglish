@@ -1,5 +1,6 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode } from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
+
 
 describe("getGabrooInitialMode",()=>{
  it("prioritises role-play for lesson transfer sessions",()=>{
@@ -27,7 +28,6 @@ describe("isGabrooLessonTransferSession",()=>{
  });
 });
 
-
 describe("isGabrooModeAllowed",()=>{
  it("allows only role-play for lesson-transfer sessions",()=>{
   expect(isGabrooModeAllowed("role_play",true)).toBe(true);
@@ -38,5 +38,36 @@ describe("isGabrooModeAllowed",()=>{
   for(const mode of ["role_play","gentle_correction","free_flow","topic_practice","vocabulary_building","confidence_practice","detailed_correction"]){
    expect(isGabrooModeAllowed(mode,false)).toBe(true);
   }
+ });
+});
+
+describe("canOpenGabrooConversationForLessonTransfer",()=>{
+ it("allows a lesson-transfer session to reopen a conversation from the same lesson",()=>{
+  expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:true,selectedLessonId:"lesson-a",conversationLessonId:"lesson-a"})).toBe(true);
+ });
+ it("rejects conversations from another lesson or without lesson context",()=>{
+  expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:true,selectedLessonId:"lesson-a",conversationLessonId:"lesson-b"})).toBe(false);
+  expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:true,selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
+  expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:true,selectedLessonId:undefined,conversationLessonId:"lesson-a"})).toBe(false);
+ });
+ it("does not restrict ordinary conversation history",()=>{
+  expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:false,selectedLessonId:"lesson-a",conversationLessonId:"lesson-b"})).toBe(true);
+  expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:false,selectedLessonId:undefined,conversationLessonId:null})).toBe(true);
+ });
+});
+
+
+describe("isGabrooConversationContextCurrent",()=>{
+ it("keeps an active conversation on its exact selected lesson",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a"})).toBe(true);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
+ });
+ it("allows ordinary Gabroo history to continue lesson-linked conversations",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a"})).toBe(true);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:null})).toBe(true);
+ });
+ it("rejects stale lesson conversations when another lesson is selected",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
  });
 });

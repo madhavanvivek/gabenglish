@@ -89,7 +89,7 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
 
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
- const curriculum=input.curriculumContext.flatMap(item=>{
+ const curriculumCandidates=input.curriculumContext.flatMap(item=>{
   if(item.learningDirection!==input.learningDirection||item.roleplayFocusLanguage!==expectedFocusLanguage)return [];
   // Re-parse at the final provider boundary so runtime-only authoring fields
   // cannot leak through even if a future caller bypasses the curriculum builder.
@@ -97,13 +97,16 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
   if(!content)return [];
   return [{
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
-   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content),content
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),content
   }];
  });
+ // A role-play session is anchored to one selected lesson. Keep related lessons
+ // out of the prompt entirely so their examples cannot compete with its scene.
+ const curriculum=input.mode==="role_play"?curriculumCandidates.slice(0,1):curriculumCandidates;
  const roleplayFocusGuidance=input.mode==="role_play"&&curriculum.length>0
   ?(input.learningDirection==="ml_to_en"
-    ?"For Malayalam-to-English lesson-linked role-play, quietly choose at most one English phrase or pattern from the current approved lesson roleplayFocus as the practice objective. Explain the fresh everyday scene briefly in natural Kerala Malayalam, then ask one short, simple spoken-English question that invites the learner to respond in English. Do not show, translate, or dictate the focus phrase before the learner attempts; wait for the learner's turn. Preserve natural Malayalam-English code-switching, but gently guide the learner toward English for the target response. If no focus phrase fits naturally, practise the lesson communication goal without forcing a phrase."
-    :"For English-to-Malayalam lesson-linked role-play, quietly choose at most one Malayalam phrase or pattern from the current approved lesson roleplayFocus as the practice objective. Explain the fresh everyday scene briefly in simple English, then ask one short question that invites the learner to respond in Malayalam script. Do not show, translate, or dictate the focus phrase before the learner attempts; wait for the learner's turn. Accept natural English-Malayalam code-switching while gently inviting the target Malayalam expression. If no focus phrase fits naturally, practise the lesson communication goal without forcing a phrase.")
+    ?"For Malayalam-to-English lesson-linked role-play, quietly choose at most one English phrase or pattern only from the first approved lesson context roleplayFocus as the practice objective (the selected lesson is first when one is attached). Explain the fresh everyday scene briefly in natural Kerala Malayalam, then ask one short, simple spoken-English question that invites the learner to respond in English. Do not show, translate, or dictate the focus phrase before the learner attempts; wait for the learner's turn. Preserve natural Malayalam-English code-switching, but gently guide the learner toward English for the target response. If no focus phrase fits naturally, practise the lesson communication goal without forcing a phrase."
+    :"For English-to-Malayalam lesson-linked role-play, quietly choose at most one Malayalam phrase or pattern only from the first approved lesson context roleplayFocus as the practice objective (the selected lesson is first when one is attached). Explain the fresh everyday scene briefly in simple English, then ask one short question that invites the learner to respond in Malayalam script. Do not show, translate, or dictate the focus phrase before the learner attempts; wait for the learner's turn. Accept natural English-Malayalam code-switching while gently inviting the target Malayalam expression. If no focus phrase fits naturally, practise the lesson communication goal without forcing a phrase.")
   :null;
  return [
   "You are Gabroo, a friendly, energetic and respectful English/Malayalam learning companion.",

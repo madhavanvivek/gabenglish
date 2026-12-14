@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {buildGabrooCurriculumContext} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,selectGabrooRoleplayCurriculumContext} from "./gabroo-curriculum.js";
 
 const content={schema_version:1,blocks:[{type:"text",heading:"Using am",body:"Use am with I."},{type:"examples",items:[{target:"I am happy.",support:"ഞാൻ സന്തോഷവാനാണ്."},{target:"I am ready."},{target:"I am happy."}]},{type:"vocabulary",items:[{term:"ready",meaning:"തയ്യാർ"},{term:"happy",meaning:"സന്തോഷം"},{term:"school",meaning:"വിദ്യാലയം"},{term:"home",meaning:"വീട്"}]}],authoring_notes:"Never send this field to learners."};
 function row(overrides:Record<string,unknown>={}){
@@ -32,6 +32,35 @@ describe("Gabroo approved curriculum context",()=>{
   expect(projected[0]?.roleplayFocus).toEqual(["എനിക്ക് വെള്ളം വേണം.","വെള്ളം"]);
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
   expect(projected[0]?.roleplayFocus).not.toContain("I need water.");
+ });
+ it("filters role-play focus to the target script while retaining only the selected lesson",()=>{
+  const selected=row({lesson_id:"selected",content:{schema_version:1,blocks:[
+   {type:"examples",items:[{target:"I need water."},{target:"എനിക്ക് വെള്ളം വേണം."},{target:"Hello നമസ്കാരം"}]},
+   {type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"},{term:"ready",meaning:"തയ്യാർ"}]}
+  ]}});
+  const relatedContent={schema_version:1,blocks:[{type:"examples",items:[{target:"I am ready."}]}]};
+  const related=row({lesson_id:"related",slug:"related",content:relatedContent});
+  const projected=buildGabrooCurriculumContext([selected,related],"ml_to_en");
+  const roleplay=selectGabrooRoleplayCurriculumContext(projected,"selected");
+  expect(roleplay).toHaveLength(1);
+  expect(roleplay[0]?.lessonId).toBe("selected");
+  expect(roleplay[0]?.roleplayFocus).toEqual(["I need water.","ready"]);
+  expect(roleplay[0]?.roleplayFocus).not.toContain("എനിക്ക് വെള്ളം വേണം.");
+  expect(roleplay[0]?.roleplayFocus).not.toContain("Hello നമസ്കാരം");
+ });
+ it("filters Malayalam-to-English focus without discarding valid anchors after mixed-script entries",()=>{
+  const mixed=row({content:{schema_version:1,blocks:[
+   {type:"examples",items:[{target:"എനിക്ക് വെള്ളം വേണം."},{target:"Hello നമസ്കാരം"},{target:"I need water."}]},
+   {type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"},{term:"ready",meaning:"തയ്യാർ"}]}
+  ]}});
+  expect(buildGabrooCurriculumContext([mixed],"ml_to_en")[0]?.roleplayFocus).toEqual(["I need water.","ready"]);
+ });
+ it("filters English-to-Malayalam focus to Malayalam script",()=>{
+  const reverse=row({learning_direction:"en_to_ml",content:{schema_version:1,blocks:[
+   {type:"examples",items:[{target:"I need water."},{target:"നമസ്കാരം hello"},{target:"എനിക്ക് വെള്ളം വേണം."}]},
+   {type:"vocabulary",items:[{term:"water",meaning:"വെള്ളം"},{term:"വീട്",meaning:"home"}]}
+  ]}});
+  expect(buildGabrooCurriculumContext([reverse],"en_to_ml")[0]?.roleplayFocus).toEqual(["എനിക്ക് വെള്ളം വേണം.","വീട്"]);
  });
  it("rejects content that does not match the learner-safe lesson schema",()=>{
   expect(buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",prompt:"Missing required fields"}]}})],"ml_to_en")).toEqual([]);
@@ -105,5 +134,22 @@ describe("Gabroo approved curriculum context",()=>{
  it("does not derive role-play targets from exercises or hidden answers",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",id:"ex-1",instruction:"Choose",prompt:"I ___ ready.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}] }]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);
+ });
+});
+
+
+describe("Gabroo role-play lesson selection",()=>{
+ const context=buildGabrooCurriculumContext([
+  row({lesson_id:"selected",title:"Selected lesson"}),
+  row({lesson_id:"related",title:"Related lesson"})
+ ],"ml_to_en");
+ it("keeps the explicitly selected lesson even when it is not first",()=>{
+  expect(selectGabrooRoleplayCurriculumContext([...context].reverse(),"selected").map(item=>item.lessonId)).toEqual(["selected"]);
+ });
+ it("fails closed instead of substituting a related lesson when selection is unavailable",()=>{
+  expect(selectGabrooRoleplayCurriculumContext(context,"unavailable")).toEqual([]);
+ });
+ it("uses one relevant lesson when role-play was not started from a lesson",()=>{
+  expect(selectGabrooRoleplayCurriculumContext(context,null).map(item=>item.lessonId)).toEqual(["selected"]);
  });
 });

@@ -493,11 +493,35 @@ describe("Gabroo chat-completions provider",()=>{
    prompts.push(body.messages[0].content as string);
    return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
   })!;
-  const lesson={lessonId:"lesson-no-focus",slug:"conversation-goals",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
-  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const malayalamLearnerLesson={lessonId:"lesson-no-focus-ml-en",slug:"conversation-goals",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
+  const englishLearnerLesson={lessonId:"lesson-no-focus-en-ml",slug:"conversation-goals-ml",title:"Conversation goals",version:1,stage:1 as const,learningDirection:"en_to_ml" as const,roleplayFocusLanguage:"ml" as const,roleplayFocus:[],content:{schema_version:1 as const,blocks:[{type:"text" as const,body:"Practise introducing yourself politely."}]}};
+  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[malayalamLearnerLesson]});
+  await provider.reply({mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[englishLearnerLesson]});
   expect(prompts[0]).toContain("Explain the fresh everyday scene briefly in natural Kerala Malayalam");
   expect(prompts[0]).toContain("ask one short, simple spoken-English question");
   expect(prompts[0]).toContain('"roleplayFocus":[]');
+  expect(prompts[1]).toContain("Explain the fresh everyday scene briefly in simple English");
+  expect(prompts[1]).toContain("respond in Malayalam script");
+  expect(prompts[1]).toContain('"roleplayFocus":[]');
+  expect(prompts[1]).not.toContain("natural Kerala Malayalam, then ask");
+ });
+
+
+ it("uses role-play focus phrases from only the highest-priority approved lesson",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const first={lessonId:"selected-lesson",slug:"selected",title:"Selected lesson",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["forged metadata is ignored"],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am ready."}]}]}};
+  const second={lessonId:"related-lesson",slug:"related",title:"Related lesson",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["forged related metadata"],content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I need water."}]}]}};
+  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[first,second]});
+  const system=body.messages[0].content as string;
+  expect(system).toContain('"lessonId":"selected-lesson"');
+  expect(system).toContain('"roleplayFocus":["I am ready."]');
+  expect(system).not.toContain('"lessonId":"related-lesson"');
+  expect(system).not.toContain("I need water.");
  });
 
 });

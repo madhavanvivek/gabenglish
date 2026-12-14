@@ -1161,3 +1161,252 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head CI for `d9eb1b1`, then continue source-level voice consent/recovery review and Malayalam-to-English lesson library work. Preserve educator review, physical Android acceptance, merge and deployment as release gates.
+
+## Automation continuation — 2026-12-13 (single-lesson role-play context isolation)
+
+### Repository state verified
+- Repository: `madhavanvivek/gabenglish`; default branch: `main`.
+- Active role-play stack at inspection: PR #240 `feature/gabroo-roleplay-directional-scene-guidance` head `9a046d0e492227c7dc6be74895102171d37ea2a6`; PR #242 `fix/gabroo-roleplay-single-lesson-focus` head `7477e3d4aa0c515806160ca531712c9ee7f066dd` before this run's changes. PR #242 is based on PR #240. PR #241 is a separate target-script refinement against `feature/gabroo-approved-lesson-focus-data`, not the base of #242.
+- PR #242 remains open and draft; its current base SHA is `9a046d0e492227c7dc6be74895102171d37ea2a6`. No merge or deployment was performed.
+- The repository has many parallel draft branches and stacks. This run did not attempt broad branch consolidation or destructive cleanup.
+- The historical PR #215/#216 handover entries above are not the current top of repository activity; use the exact refs and PR state in this checkpoint for the role-play work.
+
+### Verified implementation in this run
+- Found that role-play prompt construction cleared the focus phrases from secondary approved lesson contexts, but still serialized those secondary lessons and their learner-facing content into the provider prompt. That left unrelated lesson material available to compete with the selected lesson's scene.
+- Updated `apps/api/src/gabroo-provider.ts`: in `role_play` mode the provider now includes only the first eligible approved lesson context; other conversation modes retain their existing multi-lesson context behaviour.
+- Updated `apps/api/src/gabroo-provider.test.ts`: the regression now asserts that a related second lesson and its phrase are absent from the role-play system prompt, rather than merely asserting its focus array is empty.
+- Code commit: `fa63ff9646d6d70cbd54f0a16efcfdd76faa29de`.
+- Regression-test commit and current PR #242 head: `4f358fba535710fc8bd0fcae1ae393f369f3453f`. Both commits were pushed by fast-forward ref updates with expected-head checks.
+
+### CI and review state
+- Exact-head push workflow for `4f358fba535710fc8bd0fcae1ae393f369f3453f`: run [49067220650](https://github.com/madhavanvivek/gabenglish/actions/runs/49067220650), queued when checked. No pass/fail claim is made yet. Recheck this exact run and the PR workflow before treating the change as validated.
+- Prior exact-head CI for PR #242 head `7477e3d4aa0c515806160ca531712c9ee7f066dd`: run [48993535691](https://github.com/madhavanvivek/gabenglish/actions/runs/48993535691), both API and mobile jobs passed. This validates only the prior head, not the new commits.
+- PR #242 remains draft and unmerged. No review approval was assumed.
+
+### Release and safety blockers
+- This code change only narrows provider prompt context; it does not select/configure a provider, make a paid API call, approve a voice, publish curriculum, or expose answer keys.
+- Stage 1 beginner curriculum remains unapproved until educator review, including a fluent Kerala Malayalam editor.
+- Physical Android acceptance remains outstanding; Expo Android bundle export is not device-level Malayalam rendering, microphone/audio interruption, or learner-flow acceptance.
+- Merge and production deployment remain explicit user-authorization gates.
+
+### Single next implementation step
+- Verify push and pull-request CI for exact head `4f358fba535710fc8bd0fcae1ae393f369f3453f`; if green, continue the learner-to-Gabroo role-play integration review by checking that the selected lesson identity is preserved end-to-end from the learner's lesson action through API context ordering to provider prompt construction. Add a focused integration regression only if a concrete gap is found.
+
+
+## Automation continuation — 2026-12-14 (fail-closed selected lesson binding)
+
+### Repository and CI checkpoint
+- Inspected the latest repository refs, open pull requests and recent Actions runs. The repository has a large set of parallel draft branches and more than 100 open PRs; no branch cleanup, merge or deployment was attempted.
+- PR #242 remains open and draft: `fix/gabroo-roleplay-single-lesson-focus`, head before this run `0bb2c531f006337ab87a2a583fd136180fbbaa76`, base `feature/gabroo-roleplay-directional-scene-guidance` at `9a046d0e492227c7dc6be74895102171d37ea2a6`.
+- Both push and pull-request CI runs for exact prior head `0bb2c531f006337ab87a2a583fd136180fbbaa76` completed successfully: [49067244455](https://github.com/madhavanvivek/gabenglish/actions/runs/49067244455) and [49067248141](https://github.com/madhavanvivek/gabenglish/actions/runs/49067248141); API and mobile jobs passed in both.
+- Earlier failed runs at `fa63ff9` were superseded by the regression-test commit and successful exact-head runs; they are not the current result.
+
+### Implementation in this run
+- End-to-end review found a fail-open edge: the conversation query correctly ranks the explicitly selected lesson first, but the safe curriculum projection can discard it if its content fails schema projection. A different approved lesson could then become the first context and be used by role-play, despite not being the learner's selected lesson.
+- Added `selectGabrooRoleplayCurriculumContext` in `apps/api/src/gabroo-curriculum.ts`. When a role-play conversation has an explicit current lesson ID, the helper returns only that exact lesson or an empty context; it never substitutes a related lesson. Lesson-free role-play keeps one ranked context. Other modes retain all their existing context.
+- Wired the selector into `apps/api/src/gabroo-conversations.ts` and added unit coverage for selected lesson preservation, unavailable selected lesson fail-closed behaviour, and lesson-free role-play.
+- The provider boundary still independently caps role-play curriculum to one item, providing defence in depth.
+- No learner message, answer key, educator-only content, or private memory was added to prompts by this change.
+
+### Current commits and verification
+- Implementation commit: `b36ca91dcd075270488828a8bd5083e91db283f6` (four files: curriculum selector, selector tests, conversation-route wiring, handover).
+- Branch update used a non-force fast-forward with expected parent `0bb2c531f006337ab87a2a583fd136180fbbaa76`.
+- Exact-head push run [49212568615](https://github.com/madhavanvivek/gabenglish/actions/runs/49212568615) and PR run [49212573140](https://github.com/madhavanvivek/gabenglish/actions/runs/49212573140) were queued and then observed in progress (API and mobile jobs); no pass/fail claim is made. Recheck these runs against this implementation SHA.
+- Paid provider calls, voice approval, curriculum publication, merge and production deployment were not performed.
+
+### Blockers and approvals
+- Beginner curriculum publication still requires educator review, especially fluent Kerala Malayalam review.
+- Physical Android acceptance remains outstanding; CI bundle export is not device acceptance.
+- Provider and voice selection remain unapproved.
+- PR merge and production deployment require explicit user authorization.
+
+### Single next implementation step
+- Verify CI against the updated PR #242 head, then continue the learner-to-Gabroo lesson-transfer flow review for stale/current lesson identity across conversation creation and reuse.
+
+
+## Automation continuation — 2026-12-14 (lesson-transfer conversation reuse isolation)
+
+### Finding and implementation
+- Continued the learner-to-Gabroo lesson-transfer review on PR #242.
+- Found that opening conversation history from a lesson-transfer route accepted any conversation. The mode was locked to role-play, but a conversation linked to a different lesson (or no lesson) could still be reopened from the current lesson, weakening the selected-lesson guarantee.
+- Added `canOpenGabrooConversationForLessonTransfer` in `apps/mobile/src/gabroo-initial-mode.ts`. Lesson-transfer sessions now reopen only conversations whose `current_lesson_id` exactly matches the selected lesson. Missing or different lesson IDs fail closed. Ordinary conversation history remains unrestricted.
+- Wired the guard into `apps/mobile/app/gabroo.tsx` before the conversation fetch; rejected attempts show a clear message and leave the active conversation unchanged.
+- Added unit tests for same-lesson acceptance, different/missing lesson rejection, missing selected lesson rejection, and unchanged ordinary history behaviour.
+- This is a mobile-side navigation guard; the API still independently binds every conversation to its persisted lesson ID and only supplies approved/published curriculum to the provider.
+
+### Commits and verification
+- Helper commit: `4a811aec36be48afbdd9a47c75990345fdf007bc`.
+- Regression tests: `634e47ca70249a5ac8d72a97447d39a6b5d98ef3`.
+- Mobile integration: `93669e676003083d0268c9483baba85870047a9b`.
+- Handover update: pending this commit.
+- Exact-head push and pull-request CI must be checked for the final resulting head before calling this validated. No local test runner or physical Android device was available through this GitHub-only workflow.
+
+### Release gates unchanged
+- PR #242 remains draft and unmerged. No merge, deployment, provider activation, paid provider call, migration, or curriculum publication was performed.
+- Stage 1 lessons and listening scripts still require genuine human editorial review; no approval state was changed.
+- Physical Android acceptance remains outstanding, including Malayalam rendering, TTS, microphone permission/consent transitions, playback and background/foreground recovery.
+- Merge and production deployment remain explicit authorization gates.
+
+### Next step
+- Verify exact-head API and mobile CI for this change. Then continue the Android learner acceptance preparation and Stage 1 Malayalam-to-English lesson readiness work without inventing educator sign-off or device-test results.
+
+
+## 2026-12-14 continuation checkpoint
+
+- Repository state was re-inspected before continuing. PR #242 is open/draft on branch `fix/gabroo-roleplay-single-lesson-focus`, exact code head `1d623d808953caa3baa313239b2e7e725ec84936`, based on `feature/gabroo-roleplay-directional-scene-guidance`. No submitted review was found. Its latest API and mobile CI jobs passed on this exact head (workflow run `49226333770`); Android bundle export is a CI smoke test only, and physical-device acceptance remains outstanding.
+- PR #234 remains open/draft on `feat/gabroo-capture-duration-guard`, exact head `87da781ba513b2452eaa37159395c9aa1b5135da`, based on `feature/gabroo-approved-lesson-focus-data`. Its latest push CI run `49226790380` passed both API and mobile jobs on that exact head, including curriculum/review validation and Android bundle export. GitHub currently reports the PR as not mergeable; do not merge or rebase without reviewing the base/head difference. No submitted review was found.
+- PR #241 separately implements target-script filtering for role-play focus phrases (Latin script for Malayalam-to-English, Malayalam script for English-to-Malayalam, excluding mixed-script anchors) and is stacked on #215. Keep this dependency visible when integrating the selected-lesson role-play work from #242; avoid duplicating or silently dropping the target-script guard.
+- PR #242's selected-lesson projection is fail-closed: lesson-linked role-play receives only the explicitly selected approved lesson; unavailable selection yields an empty curriculum context rather than substituting a related lesson. Its SQL orders the selected lesson first before the bounded three-row retrieval.
+- The latest Stage 1 curriculum refinement on PR #234 carries authored teaching-point alternatives into guided-practice accepted answers when the Malayalam prompt matches after punctuation/spacing normalization. The full-pack regression checks the 32-lesson seed shape and alternative mapping; CI run `49226790380` passed at the exact head above.
+- No PR was merged, no production deployment or provider activation occurred, and no curriculum was published. Provider choice and voice approval remain explicit user decisions. Educator review and physical Android acceptance remain release gates.
+- **Next implementation step:** integrate the selected-lesson role-play change with the target-script focus filter without losing either behaviour, add a regression covering a selected lesson containing wrong-script/mixed-script anchors, then run API and mobile CI on the exact resulting head. In parallel, resolve PR #234's base/head mergeability only after inspecting the conflict; do not bypass draft/review gates.
+
+
+## 2026-12-14 continuation — physical Android acceptance and CI correction
+
+- Added `docs/quality/GABROO_ANDROID_ACCEPTANCE.md`, a device-level acceptance checklist covering both learning directions, exact lesson identity, Malayalam rendering, English/Malayalam speech playback, speed changes, Android microphone permission grant/deny/revoke, consent withdrawal, 15-second local capture guard, transcription upload/review/confirmation, background/foreground cleanup, pending-message recovery, and account isolation.
+- The checklist is explicitly marked **Not run**. It requires build/device metadata and evidence; CI bundle export is not treated as physical-device acceptance. Provider-dependent transcription checks are conditional on a configured non-production environment and consented test audio.
+- Rechecked PR #242 CI on the then-current head. API failed at TypeScript parsing in `apps/api/src/gabroo-curriculum.test.ts` line 41; mobile passed. Root cause was an overly dense nested object literal in the related-lesson fixture. Rewrote it as a separate `relatedContent` object followed by the row construction, avoiding ambiguous nested delimiters.
+- CI runs `49227613353` (push) and `49227620226` (pull request) both exposed the same API syntax error; mobile jobs passed. A new exact-head run is required after the correction.
+- Latest fix commit: `52709f6ba5c46407d0a3eb0f47c0d16cbdd2c572`. Android checklist commit: `c8b2829cc4904048a7a19c9e595a88af19edad70`.
+- No physical device was tested, no editorial approval was recorded, and no merge/deployment/provider activation/curriculum publication occurred.
+
+
+### Final exact-head verification for this continuation
+- Final PR #242 head: `764002c1b214cd6542404f2b6bb4bae0afbf51bd`.
+- Push workflow [49227917449](https://github.com/madhavanvivek/gabenglish/actions/runs/49227917449): API and mobile completed successfully.
+- Pull-request workflow [49227923895](https://github.com/madhavanvivek/gabenglish/actions/runs/49227923895): API and mobile completed successfully on the same exact head.
+- Updated PR #242 description with the selected-lesson, target-script, conversation-reuse guard, Android checklist, exact-head CI results and remaining release gates.
+- GitHub currently reports PR #242 as open, draft, and mergeable. Mergeability does not constitute approval; no merge was performed.
+
+
+## Automation continuation — 2026-12-14 (route-change lesson identity freshness)
+
+- Rechecked PR #242. The previous exact-head CI runs for `764002c1b214cd6542404f2b6bb4bae0afbf51bd` passed both API and mobile in push run `49227917449` and PR run `49227923895`. PR #242 is open/draft and GitHub reports mergeable at the latest inspection; no merge or deployment was performed.
+- Source review found a stale-closure risk in `apps/mobile/app/gabroo.tsx`: the `load` callback used an empty dependency array while its pending-message recovery guard reads `currentLessonId` and `isLessonTransfer` from route params. If the mounted screen's lesson route changed before a subsequent focus/load, recovery could compare against the original lesson identity rather than the current route.
+- Updated the callback dependencies to `[currentLessonId,isLessonTransfer]`. The focus effect already depends on `load`, so it now reloads with the current lesson identity when those route values change. This preserves the existing fail-closed rule and pending-message storage; it does not clear or reassign a mismatched pending request.
+- Fix commit: `27cf15ff311247649131d31c4edfc786bff4fe65`. Exact-head push CI run `49228231188` was queued at checkpoint time. Recheck the matching PR run and both API/mobile jobs before calling this change validated.
+- No physical Android device test was performed. The Android acceptance checklist remains Not run. No merge, deployment, provider activation, paid call, voice approval, or curriculum publication occurred.
+- Next step: verify exact-head CI, then add/perform route-switch acceptance for Lesson A → Lesson B with a pending Lesson A message, confirming it remains stored and cannot be attached to Lesson B. Keep educator review and physical Android acceptance as release gates.
+
+
+## Automation continuation — 2026-12-14 (exact active lesson context)
+
+- Verified the previous route-detachment commit `d12e172c64c4a5c080d9e5d83670671063eab761` passed its push workflow `49228598622`; PR workflow for that SHA was still running when checked.
+- Tightened the active-screen rule: a mounted Gabroo screen now retains its active conversation only when the conversation's `current_lesson_id` exactly matches the route's `currentLessonId`. This applies in both directions: leaving a lesson-scoped route detaches its conversation, and entering a lesson route detaches a general conversation. Saved conversation history remains available for reopening through the normal guarded selection flow.
+- Extracted the exact-context comparison into `isGabrooConversationContextCurrent` and added unit coverage for same lesson, Lesson A → Lesson B, lesson → general chat, general chat → lesson, and general chat → general chat.
+- Commits: `36a00cc97980e3414796293d228f5cfb3afbfadb` (exact identity guard), `4954aae67a670117f20f04b46e0021d3b3d733c1` (helper), `d0f3d34fcf06f8ebea462578601edfce36ab2955` (tests), `3b28c17996f76026182dbdee96be3483408114db` (wire helper into screen).
+- Exact-head push CI `49228758575` and PR CI `49228767463` were queued/running at checkpoint time. Do not call this latest change validated until both API and mobile jobs complete successfully.
+- No physical Android acceptance was performed. PR #242 remains draft; no merge, deployment, paid provider activation, voice approval, or curriculum publication occurred.
+- Next: confirm exact-head CI, then validate active-route detachment and pending-message recovery on an Android device. Keep educator review and device acceptance as release gates.
+
+
+## Automation continuation — 2026-12-14 (microphone setup cancellation on route changes)
+
+- Confirmed the exact handover commit `6c76270b0a032aaffbad38a822e32ff98e74a71f` passed both push CI `49228793611` and PR CI `49228799452`; API and mobile workflows completed successfully.
+- Follow-up review of native local microphone capture found a lifecycle race: if a lesson route changed while Expo Audio was still creating a recording, the route cleanup could see an in-flight operation and correctly avoid concurrent native teardown, but the starter needed its own post-create stale-operation check.
+- The route-detachment effect now invalidates the screen-operation generation and pending microphone permission request, clears stale busy indicators, and the local capture starter stops/unloads and deletes a recording created after that generation became stale. Audio mode is restored before returning. This complements the existing focus/background and conversation-switch cleanup.
+- Commit: `66b3544b1b95b4d6d25329d670d7d04564489873`.
+- Exact-head CI for this latest commit was not yet visible at checkpoint time. Do not treat it as validated until both push and PR API/mobile jobs pass.
+- PR #242 remains draft. No merge or production deployment. Physical Android microphone/route-switch acceptance remains Not run and must be performed on a device; no real learner audio should be used.
+
+
+## Automation continuation — 2026-12-14 (voice consent withdrawal during transcript confirmation)
+
+- Confirmed microphone route-cancellation commit `66b3544b1b95b4d6d25329d670d7d04564489873` passed both push CI `49229140499` and PR CI `49229148792`; API and mobile workflows succeeded.
+- Follow-up review found a narrow consent race: a learner could withdraw voice consent while the reviewed transcript was being persisted to secure pending-message storage. Without a second generation check, the UI flow could proceed to submit the transcript after consent withdrawal.
+- `sendReviewedTranscript` now captures the current transcription/consent generation and checks it after secure persistence but before dispatch. If consent was withdrawn during that await, it clears only the matching just-written pending request, stops the send, and explains that the transcript was not submitted. Existing pending requests with a different ID are not cleared.
+- Commit: `b5a30197165d0e971a2a117c4b6cc2e3c892a662`.
+- Exact-head CI is pending; verify both push and PR API/mobile jobs before treating this change as validated.
+- No merge or deployment. Physical Android consent-withdrawal acceptance remains Not run.
+
+
+## Automation continuation — 2026-12-14 (saved voice recovery availability)
+
+### Exact-head CI checkpoint before this change
+- PR #242 head `3747c5404e0a41b108fd40986242f51268539622` had successful push run [49231178657](https://github.com/madhavanvivek/gabenglish/actions/runs/49231178657) and pull-request run [49231184790](https://github.com/madhavanvivek/gabenglish/actions/runs/49231184790). Both API and mobile jobs passed in both runs.
+- PR #242 remained open, draft and mergeable. No merge or deployment was performed.
+
+### Review finding and fix
+- Reviewed the restored pending voice-transcript path across both microphone permission states and recognition-provider availability.
+- Found a UI gap: when a saved voice transcript was restored and Android microphone permission was already granted, but recognition availability was false or unknown, the normal transcription panel was hidden and the fallback recovery panel was also hidden. The pending message remained safely stored but the learner had no visible retry control.
+- Updated `apps/mobile/app/gabroo.tsx` so the standalone saved-message recovery panel is shown whenever the pending transcript cannot be handled by the normal recognition-enabled panel: microphone permission is not granted, or recognition availability is false/unknown.
+- The recovery path still requires renewed in-app voice consent, separate consent to share the saved reviewed text, and explicit confirmation. It does not request a new recording or upload audio. Existing pending-message request ID and text integrity checks remain unchanged.
+- Implementation commit: `f85a74bb85adc57b9ab473520ea51e6b82158bf4`.
+
+### Verification and next step
+- Exact-head CI for `f85a74bb85adc57b9ab473520ea51e6b82158bf4` must be checked before calling this change validated; do not rely on the successful parent commit's runs.
+- Next, add focused regression coverage for the recovery-panel visibility decision if it can be isolated without introducing a brittle component test. Then verify the restored transcript retry flow on a physical Android device using a non-production test account.
+- Physical Android acceptance, educator review of the Malayalam-to-English curriculum, voice/provider approval, merge and production deployment remain outstanding gates. No paid provider calls were made.
+
+
+### Follow-up regression isolation
+- Extracted the recovery-panel visibility decision into `shouldShowPendingGabrooVoiceRecovery` in `apps/mobile/src/gabroo-pending-message.ts`, and wired the screen to use that helper.
+- Added unit coverage for microphone permission denied/granted, recognition available/unavailable/unknown, ordinary pending text, and absent pending message.
+- Commits: `d267afd6f5eba4383b5a568dc21e5f68051564c9` (helper), `d5a1ebd6cf46121ae28189f2187eb412d282d14a` (screen wiring), `905244a94440ff70316f43b702d74c168f58e3ea` (tests).
+- Current code head after these changes: `905244a94440ff70316f43b702d74c168f58e3ea`. The previous head's queued/in-progress CI does not validate this newer commit; run and inspect exact-head push and PR workflows.
+
+
+## Automation continuation — 2026-12-14 (exact-head verification and release-gate refresh)
+
+### Repository state verified
+- Repository: `madhavanvivek/gabenglish`.
+- Current role-play isolation branch: `fix/gabroo-roleplay-single-lesson-focus`, PR #242, exact head `b6954055513e40e7b4e84662d46390ed4fe0aebe`, base `feature/gabroo-roleplay-directional-scene-guidance` at `9a046d0e492227c7dc6be74895102171d37ea2a6`.
+- PR #242 remains open and draft. It is currently reported mergeable, but this is not an instruction to merge; the stacked base and human/device acceptance gates remain.
+- Exact-head pull-request CI run [49231650193](https://github.com/madhavanvivek/gabenglish/actions/runs/49231650193), workflow run #7829, completed successfully on `b6954055513e40e7b4e84662d46390ed4fe0aebe`. API and mobile jobs both passed. Mobile passed typecheck, unit tests and Android production-bundle export. API passed curriculum/review validation, typecheck, API tests, and contracts typecheck/tests. The workflow's curriculum/review validation steps passed; this run did not exercise the full disposable-PostgreSQL migration/import steps present in the separate PR #216 stack.
+- The run is source/CI evidence only. It is not physical Android acceptance, editorial approval, audio recording/QA, provider activation, merge or deployment.
+
+### Role-play context isolation now covered
+- Explicitly selected lesson role-play receives only that lesson's approved learner-facing curriculum; unavailable selection fails closed rather than substituting a related lesson.
+- Focus phrases are filtered to the target script for both Malayalam-to-English and English-to-Malayalam. Mixed-script phrases and support-language text are excluded from target-language anchors.
+- A lesson-transfer route may resume only a conversation attached to the same selected lesson. Ordinary conversation history remains unrestricted.
+- Regression tests cover selected lesson order, unavailable lesson selection, target-script filtering, mixed-script exclusions and reverse learning direction.
+
+### Release gates still open
+- PR #242 is draft and unmerged. Do not merge the stacked branch automatically.
+- Physical Android acceptance checklist at `docs/quality/GABROO_ANDROID_ACCEPTANCE.md` remains **Not run** until a real Android device/build produces evidence for Malayalam rendering, microphone permission/consent, speech playback, interruption/background recovery and lesson-linked role-play.
+- Kerala Malayalam editorial review, English editorial review and learning-design review remain human gates. Passing CI does not approve lesson content.
+- Stage 1 listening-review staging validation remains tracked in issue #219. It requires a provisioned non-production database and authorized staging access; do not use production data.
+- Do not enable a paid model/voice provider, incur provider charges, publish curriculum, merge, or deploy without explicit approval.
+
+### Next implementation focus
+- Continue Stage 1 Malayalam-to-English lesson-library quality and learner-flow hardening on the relevant existing stack; inspect existing seed/enrichment branches before adding lessons to avoid duplicate or conflicting content.
+- Keep lesson drafts separate from published seed content until the independent editorial gates pass.
+- For each code change, require exact-head API/mobile CI and report the run ID and SHA. Keep physical-device and human review evidence distinct from automated checks.
+
+
+## Automation continuation — 2026-12-14 (truthful consent-withdrawal messaging)
+
+### Verification checkpoint
+- Exact head before this follow-up, `b6954055513e40e7b4e84662d46390ed4fe0aebe`, passed both push [49231639569](https://github.com/madhavanvivek/gabenglish/actions/runs/49231639569) and PR [49231650193](https://github.com/madhavanvivek/gabenglish/actions/runs/49231650193) workflows. API and mobile jobs passed in both runs.
+
+### Review finding and fix
+- Reviewed the point where a learner can clear in-app voice consent while the reviewed transcript is already being sent to Gabroo.
+- The pre-dispatch persistence window is protected by the existing consent-generation guard. After the API request is dispatched, however, the request cannot reliably be recalled. The previous reset message could incorrectly say the saved message was unsent even though dispatch had already happened.
+- Added a screen-local dispatch ref set immediately before the API call and cleared in its `finally` block. Consent reset now distinguishes:
+  - pre-dispatch pending message: saved and unsent, can be retried only after renewed consent and confirmation;
+  - already-dispatched request: clearly says withdrawal cannot recall that request and instructs the learner to wait for the reply before retrying.
+- No new audio upload or recording is started by recovery. Existing request ID/idempotency protections remain intact.
+- Commit: `04c846513f5a4e171544a9f76844a8976f2e0493`.
+
+### Verification required
+- Recheck push and PR workflows for the new exact head. The green parent commit does not validate this follow-up.
+- Physical Android acceptance remains required for consent timing, app interruption and recovery UX. Educator review, provider/voice approval, merge and production deployment remain separate release gates.
+
+
+## Automation continuation — 2026-12-14 (route-bound text and voice action guards verified)
+
+### Exact-head CI
+- PR #242 head `84caa652555509097ddd3d2542c0d9dc699f829f` completed pull-request workflow run [49241100567](https://github.com/madhavanvivek/gabenglish/actions/runs/49241100567) successfully.
+- API and mobile jobs both completed with success. API curriculum/review validators, typecheck, API tests, contracts typecheck and tests passed. Mobile typecheck, unit tests and Expo Android production-bundle smoke test passed.
+- This is exact-head automated CI evidence only; it does not replace physical Android acceptance, human editorial review, or staging validation.
+
+### Route-context write protection
+- The latest PR #242 code adds synchronous route-context guards to mode changes, text sends, conversation deletion, voice transcription review/upload, and reviewed-transcript submission. This closes the render-to-effect window where a lesson route could change before stale conversation cleanup runs.
+- Added regression coverage for stale lesson route writes in the mobile helper tests.
+- PR #242 remains open and draft on the existing stacked base. No merge, production deployment, production database access, or paid provider activation.
+
+### Outstanding gates
+- Physical Android acceptance remains Not run; use a non-production test account and non-sensitive test content.
+- Stage 1 listening-review staging validation remains blocked on a dedicated non-production database endpoint and authorized credentials (issue #219). CI's disposable PostgreSQL coverage does not satisfy that environment-level acceptance.
+- Kerala Malayalam editorial, English editorial and pedagogy sign-offs remain independent human gates. Draft lessons remain unpublished.

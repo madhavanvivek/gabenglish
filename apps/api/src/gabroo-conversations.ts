@@ -6,7 +6,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
-import {buildGabrooCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
+import {buildGabrooCurriculumContext,selectGabrooRoleplayCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
 
@@ -32,7 +32,6 @@ const conversationSelect="id,title,mode,support_language,learning_direction,targ
 export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:Pool,config:AppConfig,provider?:GabrooConversationProvider){
  app.post("/api/v1/gabroo/conversations",async(request,reply)=>{
   const learner=await learnerFor(request,reply,pool,config);if(!learner)return;
-  if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. Your subscription and account remain unchanged.");
   const parsed=createSchema.safeParse(request.body??{});if(!parsed.success)return error(reply,request.id,400,"VALIDATION_ERROR","Please check your conversation preferences.");
   const preferences=await pool.query<{support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml"}>("SELECT support_language,learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]);
   const saved=preferences.rows[0]??{support_language:"ml" as const,learning_direction:"ml_to_en" as const};
@@ -115,7 +114,6 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   if(!parsedId.success||!parsedBody.success)return error(reply,request.id,400,"VALIDATION_ERROR","Please provide a valid conversation and message.");
   const owned=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2",[parsedId.data,learner.id]);if(!owned.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to chat with Gabroo.");
-  if(!provider)return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. No message was saved.");
   const requestHash=createHash("sha256").update(parsedBody.data.message).update(parsedBody.data.voice_receipt_id?"|voice-receipt:"+parsedBody.data.voice_receipt_id:"").digest("hex");
   const client:PoolClient=await pool.connect();
   let snapshot:{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}|undefined;
@@ -148,8 +146,10 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     if(prior.request_hash!==requestHash){await client.query("ROLLBACK");return error(reply,request.id,409,"IDEMPOTENCY_KEY_REUSED","This message request ID was already used for different text.");}
     if(prior.state==="completed"&&prior.response){await client.query("COMMIT");return prior.response;}
     if(new Date(prior.lease_expires_at).getTime()>Date.now()){await client.query("ROLLBACK");return error(reply,request.id,425,"MESSAGE_REQUEST_IN_PROGRESS","This message is already being processed. Wait briefly, then retry with the same request.");}
+    if(!provider){await client.query("ROLLBACK");return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. Your subscription and account remain unchanged.");}
     await client.query("UPDATE gabroo_message_requests SET lease_expires_at=now()+interval '60 seconds',updated_at=now() WHERE conversation_id=$1 AND request_id=$2",[snapshot.id,parsedBody.data.request_id]);
    }else{
+    if(!provider){await client.query("ROLLBACK");return error(reply,request.id,503,"GABROO_PROVIDER_UNAVAILABLE","Gabroo conversations are not available yet. Your subscription and account remain unchanged.");}
     await client.query("INSERT INTO gabroo_message_requests(conversation_id,user_id,request_id,request_hash,state,lease_expires_at) VALUES($1,$2,$3,$4,'processing',now()+interval '60 seconds')",[snapshot.id,learner.id,parsedBody.data.request_id,requestHash]);
    }
    if(parsedBody.data.voice_receipt_id){
@@ -244,7 +244,8 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      LIMIT 3`,
     [snapshot.learning_direction,parsedBody.data.message.slice(0,240),snapshot.current_lesson_id]
    );
-   curriculumContext=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
+   const retrievedCurriculum=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
+   curriculumContext=snapshot.mode==="role_play"?selectGabrooRoleplayCurriculumContext(retrievedCurriculum,snapshot.current_lesson_id):retrievedCurriculum;
    if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
     const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null;last_attempt_at:string|null}>(
      `SELECT COUNT(*)::int AS attempt_count,

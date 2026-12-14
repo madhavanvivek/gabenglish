@@ -21,3 +21,21 @@ export function isGabrooLessonTransferSession(input:{practiceMode:string|undefin
 export function isGabrooModeAllowed(mode:string,isLessonTransfer:boolean):boolean{
  return !isLessonTransfer||mode==="role_play";
 }
+
+/** A lesson-transfer route may only resume a conversation anchored to that exact lesson. */
+export function canOpenGabrooConversationForLessonTransfer(input:{
+ isLessonTransfer:boolean;
+ selectedLessonId:string|undefined;
+ conversationLessonId:string|null|undefined;
+}):boolean{
+ if(!input.isLessonTransfer)return true;
+ return Boolean(input.selectedLessonId&&input.conversationLessonId===input.selectedLessonId);
+}
+
+/** Active screens must keep the exact lesson context they were opened with. */
+export function isGabrooConversationContextCurrent(input:{selectedLessonId:string|undefined;conversationLessonId:string|null|undefined}):boolean{
+ // The unscoped Gabroo history route may continue any conversation. Once a
+ // lesson is selected, keep the conversation bound to that exact lesson.
+ if(input.selectedLessonId===undefined)return true;
+ return input.conversationLessonId===input.selectedLessonId;
+}

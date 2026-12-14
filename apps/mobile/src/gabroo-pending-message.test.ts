@@ -9,7 +9,7 @@ vi.mock("expo-secure-store",()=>({
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
 
-import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
+import {clearPendingGabrooMessage,isPendingGabrooVoiceMessage,readPendingGabrooMessage,savePendingGabrooMessage,shouldShowPendingGabrooVoiceRecovery} from "./gabroo-pending-message";
 
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
@@ -26,6 +26,23 @@ describe("Gabroo pending message secure storage",()=>{
   expect(manifest.chunks).toBeLessThanOrEqual(64);
   expect([...store.entries()].filter(([name])=>name.includes(".v2.")).every(([,value])=>new TextEncoder().encode(value).length<=900)).toBe(true);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
+
+ it("identifies voice-origin pending messages so text send cannot bypass transcript review",()=>{
+  expect(isPendingGabrooVoiceMessage({conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"I am learning English.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"})).toBe(true);
+  expect(isPendingGabrooVoiceMessage({conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Hello Gabroo",requestId})).toBe(false);
+  expect(isPendingGabrooVoiceMessage(null)).toBe(false);
+ });
+
+ it("keeps saved voice recovery visible unless the normal recognition review path is available",()=>{
+  const pending={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"I am learning English.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"};
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,false,true)).toBe(true);
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,true,false)).toBe(true);
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,true,null)).toBe(true);
+  expect(shouldShowPendingGabrooVoiceRecovery(pending,true,true)).toBe(false);
+  expect(shouldShowPendingGabrooVoiceRecovery({conversationId:pending.conversationId,text:pending.text,requestId},false,true)).toBe(false);
+  expect(shouldShowPendingGabrooVoiceRecovery(null,false,null)).toBe(false);
  });
 
 
@@ -151,6 +168,52 @@ describe("Gabroo pending message secure storage",()=>{
   const valid={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A later valid message.",requestId};
   await expect(savePendingGabrooMessage(key,valid)).resolves.toBeUndefined();
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(valid);
+ });
+
+ 
+ it("removes partial replacement chunks when a later chunk write fails",async()=>{
+  const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The earlier message remains recoverable.",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const replacementId="423e4567-e89b-42d3-a456-426614174000";
+  const replacement={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"മലയാളം English ".repeat(300),requestId:replacementId};
+  failOnSetKey.value=key+".v2."+replacementId+".1";
+  await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
+  failOnSetKey.value=null;
+  expect([...store.keys()].some(name=>name.includes(replacementId))).toBe(false);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+ });
+ 
+ it("does not overwrite an existing request when the same ID is reused with edited text",async()=>{
+  const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The reviewed transcript is unchanged.",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const changed={...previous,text:"A different transcript must use a new request ID."};
+  await expect(savePendingGabrooMessage(key,changed)).rejects.toThrow("Pending Gabroo request ID cannot be reused for different content.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+ });
+ 
+
+ it("cleans stale trailing chunks during an exact idempotent retry",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A short recovered transcript.",requestId};
+  await savePendingGabrooMessage(key,message);
+  store.set(key+".v2."+requestId+".1","orphaned chunk from an interrupted retry");
+  await expect(savePendingGabrooMessage(key,message)).resolves.toBeUndefined();
+  expect(store.has(key+".v2."+requestId+".1")).toBe(false);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
+ it("does not overwrite a pending voice request when its receipt ID changes",async()=>{
+  const original={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The reviewed transcript is unchanged.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"};
+  await savePendingGabrooMessage(key,original);
+  const changed={...original,voiceReceiptId:"423e4567-e89b-42d3-a456-426614174000"};
+  await expect(savePendingGabrooMessage(key,changed)).rejects.toThrow("Pending Gabroo request ID cannot be reused for different content.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(original);
+ });
+
+ it("allows an exact idempotent save for an already persisted request",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The same reviewed transcript.",requestId};
+  await savePendingGabrooMessage(key,message);
+  await expect(savePendingGabrooMessage(key,message)).resolves.toBeUndefined();
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
 });
