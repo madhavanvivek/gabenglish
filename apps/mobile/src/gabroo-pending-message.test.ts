@@ -191,4 +191,20 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
  });
  
+
+ it("cleans stale trailing chunks left by an interrupted retry with the same request ID",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A short recovered transcript.",requestId};
+  store.set(key+".v2."+requestId+".1","orphaned chunk");
+  await savePendingGabrooMessage(key,message);
+  expect(store.has(key+".v2."+requestId+".1")).toBe(false);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
+ it("allows an exact idempotent save for an already persisted request",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The same reviewed transcript.",requestId};
+  await savePendingGabrooMessage(key,message);
+  await expect(savePendingGabrooMessage(key,message)).resolves.toBeUndefined();
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
 });
