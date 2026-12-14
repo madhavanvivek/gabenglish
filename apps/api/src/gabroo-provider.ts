@@ -97,7 +97,7 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
   if(!content)return [];
   return [{
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
-   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content),content
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),content
   }];
  });
  const roleplayFocusGuidance=input.mode==="role_play"&&curriculum.some(item=>item.roleplayFocus.length>0)
