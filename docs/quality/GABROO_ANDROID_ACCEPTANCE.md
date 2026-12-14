@@ -77,6 +77,7 @@ Run these only in a configured non-production test environment with the required
 - [ ] Withdraw consent during recording; stop capture and discard the temporary audio.
 - [ ] Withdraw consent during upload; abort the request where supported, wait for abort/cleanup to settle, and discard the local audio.
 - [ ] Withdraw consent during transcript review; clear the unconfirmed transcript and receipt so it cannot later be confirmed accidentally.
+- [ ] Withdraw consent while a reviewed transcript is being saved for secure message recovery; verify the matching pending item is cleared and no transcript message is dispatched.
 - [ ] Simulate network loss or recognition failure; show a recoverable error, do not silently submit text, and do not leave an orphaned recording.
 - [ ] Navigate away during upload; cleanup is serialized, the UI does not falsely report idle while native upload/capture work remains active.
 - [ ] Return to Gabroo after interruption; no stale transcript, upload result or recording from the previous conversation is applied to the new one.
