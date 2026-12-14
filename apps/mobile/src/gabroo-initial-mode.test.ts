@@ -1,5 +1,6 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer} from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
+
 
 describe("getGabrooInitialMode",()=>{
  it("prioritises role-play for lesson transfer sessions",()=>{
@@ -52,5 +53,20 @@ describe("canOpenGabrooConversationForLessonTransfer",()=>{
  it("does not restrict ordinary conversation history",()=>{
   expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:false,selectedLessonId:"lesson-a",conversationLessonId:"lesson-b"})).toBe(true);
   expect(canOpenGabrooConversationForLessonTransfer({isLessonTransfer:false,selectedLessonId:undefined,conversationLessonId:null})).toBe(true);
+ });
+});
+
+
+describe("isGabrooConversationContextCurrent",()=>{
+ it("keeps an active conversation only on its exact selected lesson",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a"})).toBe(true);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
+ });
+ it("detaches lesson conversations when leaving their lesson and general chats when entering one",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a"})).toBe(false);
+  expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
+ });
+ it("treats two general-chat contexts as matching",()=>{
+  expect(isGabrooConversationContextCurrent({selectedLessonId:undefined,conversationLessonId:null})).toBe(true);
  });
 });
