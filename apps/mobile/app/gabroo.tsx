@@ -630,7 +630,7 @@ export default function GabrooScreen(){
  // Detach the previous lesson's conversation immediately rather than leaving
  // it visible or writable under the newly selected lesson.
  useEffect(()=>{
-  if(!active||canOpenGabrooConversationForLessonTransfer({isLessonTransfer,selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id}))return;
+  if(!active||(active.current_lesson_id??undefined)===currentLessonId)return;
   conversationActionRequestId.current+=1;
   speechRunRef.current+=1;
   void Speech.stop().catch(()=>undefined);
@@ -645,7 +645,7 @@ export default function GabrooScreen(){
   setChallengeProgress(null);
   setChallengeProgressError("");
   setError("The selected lesson changed. The previous lesson conversation was closed here; open its original lesson to continue it.");
- },[active?.id,active?.current_lesson_id,currentLessonId,isLessonTransfer]);
+ },[active?.id,active?.current_lesson_id,currentLessonId]);
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
