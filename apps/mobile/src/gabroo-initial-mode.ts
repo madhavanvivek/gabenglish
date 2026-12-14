@@ -21,3 +21,13 @@ export function isGabrooLessonTransferSession(input:{practiceMode:string|undefin
 export function isGabrooModeAllowed(mode:string,isLessonTransfer:boolean):boolean{
  return !isLessonTransfer||mode==="role_play";
 }
+
+/** A lesson-transfer route may only resume a conversation anchored to that exact lesson. */
+export function canOpenGabrooConversationForLessonTransfer(input:{
+ isLessonTransfer:boolean;
+ selectedLessonId:string|undefined;
+ conversationLessonId:string|null|undefined;
+}):boolean{
+ if(!input.isLessonTransfer)return true;
+ return Boolean(input.selectedLessonId&&input.conversationLessonId===input.selectedLessonId);
+}
