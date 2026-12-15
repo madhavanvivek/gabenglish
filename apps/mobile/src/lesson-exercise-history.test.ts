@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {createExerciseHistorySnapshot} from "./lesson-exercise-history.js";
+import {createExerciseHistorySnapshot,createRevisionHistorySnapshot} from "./lesson-exercise-history.js";
 
 describe("createExerciseHistorySnapshot",()=>{
  it("keeps only the exercises fetched successfully in the latest batch",()=>{
@@ -19,5 +19,17 @@ describe("createExerciseHistorySnapshot",()=>{
  });
  it("preserves a successful empty history as an explicit entry",()=>{
   expect(createExerciseHistorySnapshot([{exerciseId:"greeting",attempts:[]}])).toEqual({greeting:[]});
+ });
+});
+
+describe("createRevisionHistorySnapshot",()=>{
+ it("uses the latest successful attempt list",()=>{
+  expect(createRevisionHistorySnapshot([{response:"Hello"}])).toEqual([{response:"Hello"}]);
+ });
+ it("clears the visible snapshot when a refresh fails",()=>{
+  expect(createRevisionHistorySnapshot(null)).toEqual([]);
+ });
+ it("preserves a successfully fetched empty history",()=>{
+  expect(createRevisionHistorySnapshot([])).toEqual([]);
  });
 });
