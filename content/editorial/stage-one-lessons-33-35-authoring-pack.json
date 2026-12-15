@@ -193,6 +193,20 @@
             "hint": "Are there any ... available? എന്ന രീതിയിൽ ചോദിക്കാം.",
             "feedback": "Are there any places available? എന്നത് കോഴ്സിൽ ഒഴിവുണ്ടോ എന്ന് ചോദിക്കാനുള്ള സ്വാഭാവികമായ രീതിയാണ്.",
             "stage_one_domain": "functional_enquiries"
+          },
+          {
+            "prompt": "ആരംഭ തീയതി ഒന്ന് ആവർത്തിക്കാമോ, ദയവായി?",
+            "answers": [
+              "Could you repeat the start date, please?"
+            ],
+            "accepted_answers": [
+              "Could you repeat the start date, please?",
+              "Could you say the start date again, please?",
+              "Would you mind repeating the start date?"
+            ],
+            "hint": "Could you repeat ...? എന്ന വിനയമുള്ള ചോദ്യരൂപം ഉപയോഗിക്കുക.",
+            "feedback": "Could you repeat the start date, please? എന്നത് കേട്ട വിവരം വ്യക്തമായില്ലെങ്കിൽ വീണ്ടും ചോദിക്കാനുള്ള വിനയമുള്ള രീതിയാണ്.",
+            "stage_one_domain": "communication_repair"
           }
         ],
         "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. The course starts on 10 June, classes meet three evenings a week, lessons are online, and learners register through the centre's website. Invite the learner to ask one question at a time about the start date, weekly class frequency, class format and registration method. Reveal each detail only in response to a relevant learner question; do not volunteer the whole schedule at once. After answering, ask the learner to confirm or repeat one important detail in their own words. Wait for each learner response before continuing. If a key detail is missing or unclear, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses. Include one communication-repair moment: the learner should politely ask for a detail to be repeated, then confirm it. Accept natural phrases such as 'Could you repeat that, please?' and 'Let me check: ...'.",
@@ -245,6 +259,15 @@
               "How often are the classes each week?"
             ],
             "note_ml": "ആഴ്ചയിലെ ദിവസങ്ങളുടെ എണ്ണം ചോദിക്കുമ്പോൾ How many days a week ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ആരംഭ തീയതി ഒന്ന് ആവർത്തിക്കാമോ, ദയവായി?",
+            "target_en": "Could you repeat the start date, please?",
+            "accepted_alternatives": [
+              "Could you say the start date again, please?",
+              "Would you mind repeating the start date?"
+            ],
+            "note_ml": "വിവരം വ്യക്തമായി കേൾക്കാനായില്ലെങ്കിൽ ക്ഷമയോടെ വീണ്ടും ചോദിക്കുക. Repeat എന്നത് വീണ്ടും പറയുക എന്നാണ്."
           }
         ],
         "vocabulary": [
@@ -289,6 +312,12 @@
             "ml": "ലഭ്യമായ",
             "example": "Are places still available?",
             "example_ml": "ഇനിയും ഒഴിവുകൾ ലഭ്യമാണോ?"
+          },
+          {
+            "en": "repeat",
+            "ml": "ആവർത്തിക്കുക / വീണ്ടും പറയുക",
+            "example": "Could you repeat that, please?",
+            "example_ml": "അത് ഒന്ന് ആവർത്തിക്കാമോ, ദയവായി?"
           }
         ]
       },
@@ -551,6 +580,15 @@
               "Admission is free, but advance registration is required."
             ],
             "note_ml": "സൗജന്യ പ്രവേശനവും നിർബന്ധമായ രജിസ്ട്രേഷനും ഒരുമിച്ച് പറയാൻ but ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "ബസ് സ്റ്റേഷനിൽ നിന്ന് വേദിയിലേക്ക് എങ്ങനെ പോകാമെന്ന് പറഞ്ഞുതരാമോ?",
+            "target_en": "Could you tell me how to get to the venue from the bus station?",
+            "accepted_alternatives": [
+              "How can I get to the venue from the bus station?",
+              "How do I get to the venue from the bus station?"
+            ],
+            "note_ml": "വഴി ചോദിക്കാൻ How can I get to ...? ഉപയോഗിക്കാം. വിനയത്തോടെ ചോദിക്കുമ്പോൾ Could you tell me how to get to ...? എന്ന് പറയാം."
           }
         ],
         "vocabulary": [
@@ -589,6 +627,12 @@
             "ml": "രജിസ്ട്രേഷൻ കൗണ്ടർ",
             "example": "Please register at the desk before the event.",
             "example_ml": "പരിപാടിക്ക് മുമ്പ് ദയവായി കൗണ്ടറിൽ രജിസ്റ്റർ ചെയ്യുക."
+          },
+          {
+            "en": "route",
+            "ml": "വഴി / യാത്രാമാർഗം",
+            "example": "Could you explain the route to the town hall?",
+            "example_ml": "ടൗൺ ഹാളിലേക്കുള്ള വഴി വിശദീകരിക്കാമോ?"
           }
         ]
       },
@@ -828,6 +872,15 @@
               "First, open the app. Then, choose the file. Finally, press Save."
             ],
             "note_ml": "ക്രമം കാണിക്കുന്ന വാക്കുകൾ ശരിയായ ഘട്ടത്തോടൊപ്പം ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "പഴയ ഫയൽ ഇല്ലാതാക്കുന്നതിന് മുമ്പ് പുതിയ പകർപ്പ് തുറന്ന് പരിശോധിക്കുക.",
+            "target_en": "Open and check the new copy before deleting the old file.",
+            "accepted_alternatives": [
+              "Check the new copy before deleting the old file.",
+              "Make sure the new file works before you delete the old one."
+            ],
+            "note_ml": "പുതിയ പകർപ്പ് ശരിയായി തുറക്കുകയും പ്രവർത്തിക്കുകയും ചെയ്യുന്നുവെന്ന് ഉറപ്പാക്കിയ ശേഷമേ പഴയ ഫയൽ ഇല്ലാതാക്കാവൂ. Before ഉപയോഗിക്കുമ്പോൾ ഏത് പ്രവൃത്തിയാണ് ആദ്യം ചെയ്യേണ്ടതെന്ന് ശ്രദ്ധിക്കുക."
           }
         ],
         "vocabulary": [
