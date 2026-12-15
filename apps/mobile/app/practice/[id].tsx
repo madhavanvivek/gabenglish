@@ -7,6 +7,7 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,space} from "../../src/theme";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../../src/request-generation";
+import {getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
 type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
@@ -113,7 +114,7 @@ export default function FocusedPracticeScreen(){
     <Text style={s.prompt}>{exercise.prompt}</Text>
     {exercise.response_type==="single_choice"?(exercise.options??[]).map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityState={{checked:answer===option.id,disabled:busy||historyLoading||!!historyError}} disabled={busy||historyLoading||!!historyError} onPress={()=>updateAnswer(option.id)} style={[s.option,answer===option.id&&s.optionSelected]}><Text style={s.optionText}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={"Answer: "+exercise.prompt} value={answer} onChangeText={updateAnswer} multiline editable={!busy&&!historyLoading&&!historyError} placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.input}/>}
     <PrimaryButton label={busy?"Checking…":"Check answer"} onPress={()=>void checkAnswer()} disabled={busy||historyLoading||!!historyError||!answer.trim()}/>
-    {result?<View style={s.feedback}><Text style={result.correct?s.correct:s.incorrect}>{result.correct?"Correct — well done!":"Keep practising"}</Text><Text style={s.body}>{result.feedback}</Text>{result.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[result.feedback_category]}</Text>:null}</View>:null}
+    {result?<View style={s.feedback}><Text style={result.correct?s.correct:s.incorrect}>{result.correct?"Correct — well done!":"Keep practising"}</Text><Text style={s.body}>{result.feedback}</Text>{!result.correct?<Text style={s.nextStep}>{getRevisionRetryGuidance(lesson.lesson.learning_direction,result.feedback_category)}</Text>:null}{result.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[result.feedback_category]}</Text>:null}</View>:null}
    </SurfaceCard>
    <SurfaceCard>
     <Eyebrow>REVISION HISTORY</Eyebrow><Text style={s.lessonTitle}>Your focused attempts</Text>
@@ -138,6 +139,6 @@ const s=StyleSheet.create({
  lessonTitle:{fontSize:18,fontWeight:"900",color:colors.text,marginTop:7},body:{fontSize:12,lineHeight:19,color:colors.textMuted,marginTop:7},instruction:{fontSize:13,lineHeight:20,color:colors.text,marginTop:18,fontWeight:"700"},prompt:{fontSize:18,lineHeight:26,color:colors.text,fontWeight:"900",marginTop:8,marginBottom:12},
  option:{padding:13,borderWidth:1,borderColor:colors.border,borderRadius:12,marginBottom:8,backgroundColor:colors.surface},optionSelected:{borderColor:colors.primary,backgroundColor:colors.surfaceSoft},optionText:{fontSize:13,color:colors.text,fontWeight:"700"},
  input:{minHeight:100,borderWidth:1,borderColor:colors.border,borderRadius:12,padding:12,color:colors.text,fontSize:14,textAlignVertical:"top",marginBottom:12},
- feedback:{marginTop:14,padding:12,borderRadius:12,backgroundColor:colors.surfaceSoft},correct:{fontSize:14,fontWeight:"900",color:colors.success},incorrect:{fontSize:14,fontWeight:"900",color:colors.danger},focus:{fontSize:12,fontWeight:"800",color:colors.primary,marginTop:7},
+ feedback:{marginTop:14,padding:12,borderRadius:12,backgroundColor:colors.surfaceSoft},nextStep:{fontSize:13,lineHeight:20,color:colors.text,marginTop:9,fontWeight:"700"},correct:{fontSize:14,fontWeight:"900",color:colors.success},incorrect:{fontSize:14,fontWeight:"900",color:colors.danger},focus:{fontSize:12,fontWeight:"800",color:colors.primary,marginTop:7},
  historyRow:{borderTopWidth:1,borderTopColor:colors.border,paddingTop:12,marginTop:12,gap:3},historyAnswer:{fontSize:13,color:colors.text,fontWeight:"700"},date:{fontSize:10,color:colors.textMuted,marginTop:4},error:{fontSize:12,lineHeight:18,color:colors.danger},action:{fontSize:13,fontWeight:"900",color:colors.primary,paddingVertical:8}
 });
