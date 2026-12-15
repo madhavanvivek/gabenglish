@@ -118,4 +118,19 @@ describe("exercise coach prompts",()=>{
   expect(en.userSpeaker).toBe("YOU");
  });
 
+
+ it("keeps microphone permission, transcription upload and local test consent distinct",()=>{
+  const copy=getGabrooVoiceConsentUiCopy("ml_to_en");
+  expect(copy.permissionIntro).toContain("വേറിട്ട");
+  expect(copy.transcriptionDescription).toContain("15 സെക്കൻഡ്");
+  expect(copy.transcriptionDescription).toContain("സ്ഥിരീകരിക്കുന്നതുവരെ");
+  expect(copy.localTestDescription).toContain("അപ്‌ലോഡ്");
+  expect(copy.permissionConsent).not.toBe(copy.localTestConsent);
+ });
+ it("preserves English voice consent copy for the reverse direction",()=>{
+  const copy=getGabrooVoiceConsentUiCopy("en_to_ml");
+  expect(copy.permissionConsent).toContain("microphone permission");
+  expect(copy.transcriptionDescription).toContain("Review & transcribe");
+  expect(copy.localTestDescription).toContain("not uploaded");
+ });
 });
