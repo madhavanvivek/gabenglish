@@ -9,6 +9,7 @@ import {colors,space} from "../../src/theme";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../../src/request-generation";
 import {getRevisionFocusCategory,getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
 import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/focused-practice-copy";
+import {createRevisionHistorySnapshot} from "../../src/lesson-exercise-history";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
 type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
@@ -76,7 +77,7 @@ export default function FocusedPracticeScreen(){
     const saved=await getLearningRevisionAttempts(id,exerciseId);
     if(isCurrent())setHistory(saved.attempts);
    }catch(reason){
-    if(isCurrent())setHistoryError(reason instanceof Error?reason.message:"Your answer was saved, but revision history could not refresh.");
+    if(isCurrent()){setHistory(createRevisionHistorySnapshot(null));setHistoryError(reason instanceof Error?reason.message:"Your answer was saved, but revision history could not refresh.");}
    }
   }catch(reason){
    if(isCurrent())setError(reason instanceof Error?reason.message:"Could not check this practice answer.");
@@ -96,7 +97,7 @@ export default function FocusedPracticeScreen(){
    const saved=await getLearningRevisionAttempts(id,exerciseId);
    if(isCurrent()){setHistory(saved.attempts);setHistoryError("");}
   }catch(reason){
-   if(isCurrent())setHistoryError(reason instanceof Error?reason.message:"Could not restore saved revision history. Please retry.");
+   if(isCurrent()){setHistory(createRevisionHistorySnapshot(null));setHistoryError(reason instanceof Error?reason.message:"Could not restore saved revision history. Please retry.");}
   }finally{
    if(isCurrent())setHistoryLoading(false);
   }
