@@ -17,9 +17,9 @@ const expected=[
  {id:"ml-en.stage1.explain-a-simple-process",prerequisites:["ml-en.stage1.daily-routine","ml-en.stage1.work-and-study","ml-en.stage1.opinions-and-reasons"]}
 ];
 const expectedSpeakingEvidence={
- "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_course_start_time","asks_weekly_schedule","asks_how_to_register"],
- "ml-en.stage1.ask-about-an-event":["asks_event_venue","asks_event_start_time","checks_ticket_or_entry_fee","checks_registration_requirement"],
- "ml-en.stage1.explain-a-simple-process":["orders_three_steps_logically","uses_sequence_words","uses_clear_instruction_forms","adds_relevant_caution_or_reason"]
+ "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_course_start_time","asks_weekly_schedule","asks_how_to_register","asks_for_repetition_politely","confirms_a_heard_course_detail"],
+ "ml-en.stage1.ask-about-an-event":["asks_event_venue","asks_event_start_time","checks_ticket_or_entry_fee","checks_registration_requirement","asks_for_directions_to_the_venue","confirms_a_simple_route"],
+ "ml-en.stage1.explain-a-simple-process":["orders_three_steps_logically","uses_sequence_words","uses_clear_instruction_forms","adds_relevant_caution_or_reason","verifies_new_copy_before_old_file_deletion"]
 };
 const expectedIndependentEvidence={
  "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_when_the_course_starts","asks_weekly_class_frequency","asks_how_to_enrol"],
