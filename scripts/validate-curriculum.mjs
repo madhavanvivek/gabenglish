@@ -335,8 +335,11 @@ for (const enrichmentFile of enrichmentFiles) {
     const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
     const prefix = enrichmentFile + ":";
     if (enrichment.schema_version !== "1.0") errors.push(prefix + " unsupported schema_version");
+    const expectedContentId = "ml-en-stage1-enrichment-batch-" + enrichmentFile.match(/(\d{2})\.json$/)?.[1];
     if (typeof enrichment.content_id !== "string" || !/^ml-en-stage1-enrichment-batch-\d{2}$/.test(enrichment.content_id)) {
       errors.push(prefix + " content_id must be a unique Stage 1 enrichment identifier");
+    } else if (enrichment.content_id !== expectedContentId) {
+      errors.push(prefix + " content_id must match the batch filename (" + expectedContentId + ")");
     } else if (enrichmentContentIds.has(enrichment.content_id)) {
       errors.push(prefix + " duplicate content_id " + enrichment.content_id);
     } else {
