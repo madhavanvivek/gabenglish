@@ -127,6 +127,20 @@
             "hint": "Could you tell me ... എന്നതിന് ശേഷം സാധാരണ വാക്യക്രമം ഉപയോഗിക്കുക.",
             "feedback": "Could you tell me how I can register?",
             "stage_one_domain": "polite_questions"
+          },
+          {
+            "prompt": "ആഴ്ചയിൽ എത്ര ദിവസമാണ് ക്ലാസുകൾ നടക്കുന്നത്?",
+            "answers": [
+              "How many days a week are the classes?"
+            ],
+            "accepted_answers": [
+              "How many days a week are the classes?",
+              "How many days per week do the classes meet?",
+              "How often are the classes each week?"
+            ],
+            "hint": "How many days a week ...? എന്ന് തുടങ്ങുക. Classes-നെക്കുറിച്ച് ചോദിക്കുമ്പോൾ are the classes എന്ന ക്രമം ഉപയോഗിക്കാം.",
+            "feedback": "How many days a week are the classes?",
+            "stage_one_domain": "question_formation"
           }
         ],
         "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. Invite the learner to ask one question at a time about the course start date, weekly class frequency and registration method. Wait for each learner response before replying as the coordinator. If a key detail is missing, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
@@ -168,6 +182,15 @@
               "Can you tell me when it starts?"
             ],
             "note_ml": "Polite embedded question-ൽ when-ന് ശേഷം it starts എന്ന സാധാരണ വാക്യക്രമമാണ്."
+          },
+          {
+            "prompt_ml": "ആഴ്ചയിൽ എത്ര ദിവസമാണ് ക്ലാസുകൾ?",
+            "target_en": "How many days a week are the classes?",
+            "accepted_alternatives": [
+              "How many days per week do the classes meet?",
+              "How often are the classes each week?"
+            ],
+            "note_ml": "ആഴ്ചയിലെ ദിവസങ്ങളുടെ എണ്ണം ചോദിക്കുമ്പോൾ How many days a week ...? ഉപയോഗിക്കാം."
           }
         ],
         "vocabulary": [
@@ -322,6 +345,20 @@
             "hint": "Do I need ...? എന്ന് ചോദിക്കാം.",
             "feedback": "Do I need a ticket for entry?",
             "stage_one_domain": "functional_communication"
+          },
+          {
+            "prompt": "പ്രവേശനം സൗജന്യമാണ്, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം.",
+            "answers": [
+              "Entry is free, but you must register in advance."
+            ],
+            "accepted_answers": [
+              "Entry is free, but you must register in advance.",
+              "There is no entry fee, but you must register in advance.",
+              "Admission is free, but advance registration is required."
+            ],
+            "hint": "Free entry എന്നതും registration എന്നതും വേറെയാണ്. But ഉപയോഗിച്ച് രണ്ടു വിവരങ്ങളും ബന്ധിപ്പിക്കുക.",
+            "feedback": "Entry is free, but you must register in advance.",
+            "stage_one_domain": "functional_communication"
           }
         ],
         "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is the caller. Let the learner ask about venue, start time, entry fee and advance registration one at a time. Answer each question consistently: the programme is at the town hall, starts at six in the evening, has no entry fee, but requires registration at the desk in advance. Wait after each answer. If the learner confuses free entry with registration, clarify the difference briefly and invite a retry. Do not supply the learner's questions or complete the conversation for them.",
@@ -373,6 +410,15 @@
               "Entry is free, but advance registration is required."
             ],
             "note_ml": "But ഉപയോഗിച്ച് രണ്ടു വ്യത്യസ്ത വിവരങ്ങൾ ബന്ധിപ്പിക്കാം: പണം നൽകേണ്ടതില്ല, എന്നാൽ രജിസ്റ്റർ ചെയ്യണം."
+          },
+          {
+            "prompt_ml": "പ്രവേശനം സൗജന്യമാണ്, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം.",
+            "target_en": "Entry is free, but you must register in advance.",
+            "accepted_alternatives": [
+              "There is no entry fee, but you must register in advance.",
+              "Admission is free, but advance registration is required."
+            ],
+            "note_ml": "സൗജന്യ പ്രവേശനവും നിർബന്ധമായ രജിസ്ട്രേഷനും ഒരുമിച്ച് പറയാൻ but ഉപയോഗിക്കുക."
           }
         ],
         "vocabulary": [
@@ -517,6 +563,19 @@
             "hint": "Finally ഉപയോഗിച്ച് അവസാന ഘട്ടം പറയുക.",
             "feedback": "Finally, save the file.",
             "stage_one_domain": "imperatives"
+          },
+          {
+            "prompt": "ആദ്യം ആപ്പ് തുറക്കുക, അടുത്തതായി ഫയൽ തിരഞ്ഞെടുക്കുക, അവസാനമായി Save അമർത്തുക.",
+            "answers": [
+              "First, open the app. Next, select the file. Finally, tap Save."
+            ],
+            "accepted_answers": [
+              "First, open the app. Next, select the file. Finally, tap Save.",
+              "First, open the app. Then, choose the file. Finally, press Save."
+            ],
+            "hint": "ആദ്യ ഘട്ടത്തിന് First, ഇടയിലെ ഘട്ടത്തിന് Next അല്ലെങ്കിൽ Then, അവസാന ഘട്ടത്തിന് Finally ഉപയോഗിക്കുക.",
+            "feedback": "First, open the app. Next, select the file. Finally, tap Save.",
+            "stage_one_domain": "sequencing"
           }
         ],
         "speaking_prompt": "Ask the learner to explain how to save a file in a familiar app. Gabroo is the listener. Let the learner give one step at a time; after each step, ask a short natural question such as 'What happens next?' only when needed. Check that the learner orders opening the app, choosing Save and checking the saved file, and includes one useful caution. If a step is missing or out of order, give one small sequencing hint and let the learner repair it. Do not provide the full three-step answer before the learner tries.",
@@ -558,6 +617,14 @@
               "Finally, you save the file."
             ],
             "note_ml": "അവസാന ഘട്ടത്തിന് Finally ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "ആദ്യം ആപ്പ് തുറക്കുക. അടുത്തതായി ഫയൽ തിരഞ്ഞെടുക്കുക. അവസാനമായി Save അമർത്തുക.",
+            "target_en": "First, open the app. Next, select the file. Finally, tap Save.",
+            "accepted_alternatives": [
+              "First, open the app. Then, choose the file. Finally, press Save."
+            ],
+            "note_ml": "ക്രമം കാണിക്കുന്ന വാക്കുകൾ ശരിയായ ഘട്ടത്തോടൊപ്പം ഉപയോഗിക്കുക."
           }
         ],
         "vocabulary": [
