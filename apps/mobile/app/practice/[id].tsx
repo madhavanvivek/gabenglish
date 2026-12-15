@@ -7,7 +7,7 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,space} from "../../src/theme";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../../src/request-generation";
-import {getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
+import {getRevisionFocusCategory,getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
 import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/focused-practice-copy";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
@@ -131,7 +131,7 @@ export default function FocusedPracticeScreen(){
     </View>):<Text style={s.body}>{ui.historyEmpty}</Text>}
    </SurfaceCard>
    {result?.correct?<Link href={{pathname:"/lesson/[id]",params:{id}}} style={s.action}>{ui.continueLesson}</Link>:null}
-   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision",...(result?.feedback_category?{revisionFocus:result.feedback_category}:{})}}} style={s.action}>{ui.gabrooHint}</Link>
+   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision",...((getRevisionFocusCategory(result?.feedback_category,history))?{revisionFocus:getRevisionFocusCategory(result?.feedback_category,history)}:{})}}} style={s.action}>{ui.gabrooHint}</Link>
   </>:null}
  </ScrollView></SafeAreaView>;
 }
