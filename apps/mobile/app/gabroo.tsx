@@ -812,7 +812,7 @@ export default function GabrooScreen(){
       <Text style={s.captureConsentCopy}>{gabrooVoiceConsentUiCopy.transcriptionDescription}</Text>
       <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} disabled={transcriptionRecording||transcriptionBusy||!!transcript&&!isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
        <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
-       <Text style={s.consentText}>{isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)?"I consent to share this saved, reviewed voice transcript with Gabroo after I explicitly confirm it again. No new audio will be uploaded.":"{gabrooVoiceConsentUiCopy.transcriptionConsent}"}</Text>
+       <Text style={s.consentText}>{isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)?gabrooVoiceConsentUiCopy.savedTranscriptConsent:gabrooVoiceConsentUiCopy.transcriptionConsent}</Text>
       </Pressable>
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
