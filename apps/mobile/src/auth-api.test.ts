@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
+const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary,startLearningActivitySession,completeLearningActivitySession,submitLearningExerciseAttempt}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -76,6 +76,41 @@ describe("Gabroo lesson-linked conversation API",()=>{
   expect(url).toContain("/api/v1/gabroo/conversations");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
   expect(JSON.parse(String(init.body))).toEqual(input);
+ });
+});
+
+
+describe("Learner lesson activity session API",()=>{
+ const lessonId="323e4567-e89b-42d3-a456-426614174000";
+ const sessionId="423e4567-e89b-42d3-a456-426614174000";
+ it("starts a session for the selected lesson using the authenticated learner",async()=>{
+  const payload={session:{id:sessionId,status:"active",started_at:"2026-12-15T10:00:00.000Z",ended_at:null,lesson_id:lessonId,lesson_version_id:"523e4567-e89b-42d3-a456-426614174000"},lesson_id:lessonId,lesson_version_id:"523e4567-e89b-42d3-a456-426614174000",learning_direction:"ml_to_en",status:"active"};
+  const fetchMock=vi.mocked(fetch);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:201,headers:{"content-type":"application/json"}}));
+  await expect(startLearningActivitySession(lessonId)).resolves.toEqual(payload);
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/sessions");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+  expect(JSON.parse(String(init.body))).toEqual({});
+ });
+ it("closes the supplied activity session",async()=>{
+  const payload={session:{id:sessionId,status:"completed",started_at:"2026-12-15T10:00:00.000Z",ended_at:"2026-12-15T10:05:00.000Z",lesson_id:lessonId,lesson_version_id:"523e4567-e89-b42d-a456-426614174000"},progression_decision:"not_made"};
+  const fetchMock=vi.mocked(fetch);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(completeLearningActivitySession(sessionId)).resolves.toEqual(payload);
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/learning/sessions/"+sessionId+"/complete");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+  expect(JSON.parse(String(init.body))).toEqual({});
+ });
+ it("attaches the active lesson session to exercise attempts without changing the answer payload",async()=>{
+  const payload={lesson_id:lessonId,exercise_id:"greeting",result:{correct:true,feedback:"Well done."},stage_one_evidence:{status:"pending",domain:"functional_vocabulary"}};
+  const fetchMock=vi.mocked(fetch);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(submitLearningExerciseAttempt(lessonId,"greeting","Hello",sessionId)).resolves.toEqual(payload);
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/exercises/greeting/attempts");
+  expect(JSON.parse(String(init.body))).toEqual({response:"Hello",activity_session_id:sessionId});
  });
 });
 
