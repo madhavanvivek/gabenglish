@@ -55,9 +55,12 @@ export function getLessonExerciseSequence(
 ):{completedIds:string[];activeId:string|null}{
  const safeHistory=isRecord(history)?history:{};
  const safeLocalResults=isRecord(localResults)?localResults:{};
- const completedIds=exerciseIds.filter(id=>
+ const safeExerciseIds=Array.isArray(exerciseIds)
+  ?[...new Set(exerciseIds.filter(id=>typeof id==="string"&&id.trim().length>0))]
+  :[];
+ const completedIds=safeExerciseIds.filter(id=>
   (hasOwn(safeHistory,id)&&hasVerifiedCorrectAttempt(safeHistory[id]))||
   (hasOwn(safeLocalResults,id)&&hasVerifiedLocalSuccess(safeLocalResults[id]))
  );
- return {completedIds,activeId:exerciseIds.find(id=>!completedIds.includes(id))??null};
+ return {completedIds,activeId:safeExerciseIds.find(id=>!completedIds.includes(id))??null};
 }
