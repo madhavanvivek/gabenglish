@@ -740,8 +740,50 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const serializedAttempt=await waitingAttempt!;
   expect(serializedAttempt.statusCode).toBe(200);
   expect(serializedAttempt.json().result.correct).toBe(false);
-  const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
-  expect(firstClosed.statusCode).toBe(200);
+  // Queue completion ahead of a late attempt while a transaction holds the session row.
+  const completionLockClient=await pool.connect();
+  let queuedCompletion:Promise<Awaited<ReturnType<typeof app.inject>>>|null=null;
+  let queuedLateAttempt:Promise<Awaited<ReturnType<typeof app.inject>>>|null=null;
+  try{
+   await completionLockClient.query("BEGIN");
+   await completionLockClient.query("SELECT id FROM speaking_sessions WHERE id=$1 FOR UPDATE",[firstSessionId]);
+   let completionSettled=false;
+   queuedCompletion=app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers})
+    .then(response=>{completionSettled=true;return response;});
+   let completionWaiting=false;
+   for(let poll=0;poll<50&&!completionWaiting;poll++){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%SELECT id,status,started_at,ended_at,lesson_id,lesson_version_id FROM speaking_sessions%') AS waiting"
+    );
+    completionWaiting=activity.rows[0]?.waiting===true;
+    if(!completionWaiting)await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(completionWaiting).toBe(true);
+   expect(completionSettled).toBe(false);
+   queuedLateAttempt=app.inject({
+    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
+    payload:{response:"I'm Sam",activity_session_id:firstSessionId}
+   });
+   let attemptWaiting=false;
+   for(let poll=0;poll<50&&!attemptWaiting;poll++){
+    const activity=await pool.query<{count:number}>(
+     "SELECT COUNT(*)::int AS count FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%speaking_sessions%'"
+    );
+    attemptWaiting=(activity.rows[0]?.count??0)>=2;
+    if(!attemptWaiting)await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(attemptWaiting).toBe(true);
+   expect(completionSettled).toBe(false);
+   await completionLockClient.query("COMMIT");
+  }finally{
+   await completionLockClient.query("ROLLBACK").catch(()=>undefined);
+   completionLockClient.release();
+  }
+  const completionWins=await queuedCompletion!;
+  expect(completionWins.statusCode).toBe(200);
+  const rejectedRacingAttempt=await queuedLateAttempt!;
+  expect(rejectedRacingAttempt.statusCode).toBe(409);
+  expect(rejectedRacingAttempt.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
   const repeatedCloses=await Promise.all(Array.from({length:2},()=>app.inject({
    method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers
   })));
