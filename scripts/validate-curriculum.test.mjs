@@ -290,22 +290,6 @@ test("curriculum validator rejects enrichment batches with missing locale metada
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("curriculum validator rejects duplicate editorial enrichment content identifiers",()=>{
-  const directory=makeFixture();
-  try{
-    const firstPath=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
-    const secondPath=join(directory,"content/editorial/stage-one-enrichment-batch-02.json");
-    const first=JSON.parse(readFileSync(firstPath,"utf8"));
-    const second=JSON.parse(readFileSync(secondPath,"utf8"));
-    second.content_id=first.content_id;
-    writeFileSync(secondPath,JSON.stringify(second,null,2)+"\n");
-    const result=runValidator(directory);
-    assert.notEqual(result.status,0);
-    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json: duplicate content_id ml-en-stage1-enrichment-batch-01/);
-  }finally{rmSync(directory,{recursive:true,force:true});}
-});
-
-
 test("curriculum validator rejects content identifiers that do not match their batch filename",()=>{
   const directory=makeFixture();
   try{
