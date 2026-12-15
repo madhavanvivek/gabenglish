@@ -79,7 +79,7 @@ function editEnrichmentLesson(directory,batchNumber,lessonId,edit){
   const lesson=batch.lessons.find(item=>item.lesson_id===lessonId);
   assert.ok(lesson,"expected enrichment lesson fixture");
   edit(lesson);
-  writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
 }
 
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
@@ -208,6 +208,6 @@ test("curriculum validator warns when a lesson repeats a common error across enr
     });
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\\.json/);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\] common_errors\[0\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
