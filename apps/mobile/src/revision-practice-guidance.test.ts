@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getRevisionRetryGuidance} from "./revision-practice-guidance.js";
+import {getRevisionFocusCategory,getRevisionRetryGuidance} from "./revision-practice-guidance.js";
 
 describe("direction-aware revision retry guidance",()=>{
  it("guides Malayalam-to-English learners in Malayalam without giving an answer",()=>{
@@ -15,5 +15,20 @@ describe("direction-aware revision retry guidance",()=>{
  it("does not include a model answer or exercise-specific content",()=>{
   const value=getRevisionRetryGuidance("ml_to_en","vocabulary");
   expect(value).not.toMatch(/\bI am\b|\bYou are\b|\bmodel answer\b/i);
+ });
+});
+
+describe("restoring Gabroo revision focus",()=>{
+ it("prefers the category from the current answer result",()=>{
+  expect(getRevisionFocusCategory("grammar",[{feedback_category:"spelling"}])).toBe("grammar");
+ });
+ it("restores the latest saved category when there is no current result",()=>{
+  expect(getRevisionFocusCategory(null,[{feedback_category:"meaning"},{feedback_category:"grammar"}])).toBe("meaning");
+ });
+ it("skips invalid saved categories and uses the next valid one",()=>{
+  expect(getRevisionFocusCategory(undefined,[{feedback_category:"unknown"},{feedback_category:"word_order"}])).toBe("word_order");
+ });
+ it("returns no focus when neither current nor saved feedback has a category",()=>{
+  expect(getRevisionFocusCategory(undefined,[{}, {feedback_category:null}])).toBeUndefined();
  });
 });
