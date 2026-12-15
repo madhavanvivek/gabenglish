@@ -16,3 +16,11 @@ export function createExerciseHistorySnapshot<T>(
    .map(item=>[item.exerciseId,item.attempts])
  );
 }
+
+/**
+ * A failed revision-history refresh must not leave an older attempt list
+ * visible as though it were the current server snapshot.
+ */
+export function createRevisionHistorySnapshot<T>(attempts:T[]|null):T[]{
+ return attempts??[];
+}
