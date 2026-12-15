@@ -66,6 +66,13 @@ test("curriculum validator rejects duplicate listening choice identifiers",()=>{
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+function editFirstEnrichment(directory,edit){
+  const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+  const batch=JSON.parse(readFileSync(path,"utf8"));
+  edit(batch.lessons[0].independent_practice);
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+}
+
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
   const path=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(path,"utf8"));
@@ -93,5 +100,25 @@ test("curriculum validator rejects timezone-less approved reviewer timestamps",(
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/requires a real ISO-8601 reviewed_at timestamp with an explicit timezone/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an independent practice without learner-facing instructions",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{delete practice.learner_instruction_en;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.learner_instruction_en is required/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate or malformed independent practice evidence tags",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.expected_evidence=["produces_a_name","produces_a_name"];});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/expected_evidence must contain 1–8 unique machine-readable tags/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
