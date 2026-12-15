@@ -136,3 +136,33 @@ test("curriculum validator rejects empty spaced-review success criteria",()=>{
     assert.match(result.stderr,/spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator rejects malformed independent-practice task types",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.task_type="Role Play";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.task_type must be a machine-readable identifier/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects empty independent-practice constraints",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.constraints[1]="  ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.constraints must contain at least two non-empty instructions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator requires an independent-practice feedback policy",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{delete practice.feedback_policy;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.feedback_policy is required/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
