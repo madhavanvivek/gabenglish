@@ -261,6 +261,18 @@
             "ml": "രജിസ്ട്രേഷൻ വിവരങ്ങൾ",
             "example": "Could you repeat the registration details, please?",
             "example_ml": "രജിസ്ട്രേഷൻ വിവരങ്ങൾ ഒന്ന് ആവർത്തിക്കാമോ?"
+          },
+          {
+            "en": "confirm",
+            "ml": "ഉറപ്പാക്കുക",
+            "example": "Could you confirm the start date?",
+            "example_ml": "ആരംഭ തീയതി ഒന്ന് ഉറപ്പാക്കാമോ?"
+          },
+          {
+            "en": "available",
+            "ml": "ലഭ്യമായ",
+            "example": "Are places still available?",
+            "example_ml": "ഇനിയും ഒഴിവുകൾ ലഭ്യമാണോ?"
           }
         ]
       },
@@ -539,6 +551,12 @@
             "ml": "മുൻകൂട്ടി",
             "example": "Where can I register in advance?",
             "example_ml": "എവിടെയാണ് മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യാൻ കഴിയുക?"
+          },
+          {
+            "en": "registration desk",
+            "ml": "രജിസ്ട്രേഷൻ കൗണ്ടർ",
+            "example": "Please register at the desk before the event.",
+            "example_ml": "പരിപാടിക്ക് മുമ്പ് ദയവായി കൗണ്ടറിൽ രജിസ്റ്റർ ചെയ്യുക."
           }
         ]
       },
@@ -795,6 +813,18 @@
             "ml": "യഥാർത്ഥ ഫയൽ",
             "example": "Keep the original file until you check the copy.",
             "example_ml": "പകർപ്പ് പരിശോധിക്കുന്നതുവരെ യഥാർത്ഥ ഫയൽ സൂക്ഷിക്കുക."
+          },
+          {
+            "en": "check",
+            "ml": "പരിശോധിക്കുക",
+            "example": "Check that the file is saved.",
+            "example_ml": "ഫയൽ സേവ് ആയെന്ന് പരിശോധിക്കുക."
+          },
+          {
+            "en": "keep a copy",
+            "ml": "ഒരു പകർപ്പ് സൂക്ഷിക്കുക",
+            "example": "Keep a copy before deleting the old file.",
+            "example_ml": "പഴയ ഫയൽ ഇല്ലാതാക്കുന്നതിന് മുമ്പ് ഒരു പകർപ്പ് സൂക്ഷിക്കുക."
           }
         ]
       },
