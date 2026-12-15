@@ -1,0 +1,293 @@
+{
+  "schema_version": "gabenglish.stage-one-listening-proposals.v1",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "stage": 1,
+  "status": "draft",
+  "import_policy": "do_not_import_until_lesson_seed_integration_and_editorial_approval",
+  "review_status": "pending",
+  "scripts": [
+    {
+      "id": "ml-en.stage1.listen.course-enquiry",
+      "lesson_id": "ml-en.stage1.ask-about-a-course",
+      "title": "Asking about an English course",
+      "purpose": "Understand a course start date, weekly class schedule, class format and registration method.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers. Friendly enquiry at a local training centre; clear everyday Indian English without exaggerated accents.",
+      "turns": [
+        {
+          "speaker": "Caller",
+          "text": "Hello. I'm interested in your English course."
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "Of course. What would you like to know?"
+        },
+        {
+          "speaker": "Caller",
+          "text": "When does the course start?"
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "It starts on the tenth of June. Classes meet three evenings a week."
+        },
+        {
+          "speaker": "Caller",
+          "text": "Are the classes online or in person?"
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "They are online. You can register through our website."
+        },
+        {
+          "speaker": "Caller",
+          "text": "Thank you. So the course starts on the tenth of June, and I can register online."
+        },
+        {
+          "speaker": "Coordinator",
+          "text": "That's right. Thank you for calling."
+        }
+      ],
+      "checks": [
+        {
+          "id": "start-date",
+          "prompt_ml": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "On the tenth of June"
+            },
+            {
+              "id": "b",
+              "label": "On the tenth of July"
+            },
+            {
+              "id": "c",
+              "label": "On the first of June"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_course_start_date"
+        },
+        {
+          "id": "registration",
+          "prompt_ml": "എങ്ങനെയാണ് കോഴ്സിൽ രജിസ്റ്റർ ചെയ്യേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At the town hall"
+            },
+            {
+              "id": "b",
+              "label": "Through the website"
+            },
+            {
+              "id": "c",
+              "label": "By calling the teacher"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_registration_method"
+        }
+      ],
+      "production_notes": [
+        "Record the date phrase 'the tenth of June' clearly in both playback profiles.",
+        "Keep the confirmation turn audible; it reinforces listening for and repeating key details."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.event-registration",
+      "lesson_id": "ml-en.stage1.ask-about-an-event",
+      "title": "Checking event details",
+      "purpose": "Distinguish a free event from an event that still requires advance registration.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers. Helpful event organiser and caller; calm clear delivery, no background crowd noise.",
+      "turns": [
+        {
+          "speaker": "Caller",
+          "text": "Hello. I'm calling about the community arts programme."
+        },
+        {
+          "speaker": "Organiser",
+          "text": "Certainly. What would you like to know?"
+        },
+        {
+          "speaker": "Caller",
+          "text": "Where is the event taking place, and what time does it start?"
+        },
+        {
+          "speaker": "Organiser",
+          "text": "It's at the town hall. It starts at six in the evening."
+        },
+        {
+          "speaker": "Caller",
+          "text": "Is there an entry fee?"
+        },
+        {
+          "speaker": "Organiser",
+          "text": "No, entry is free. But you must register at the desk before the programme."
+        },
+        {
+          "speaker": "Caller",
+          "text": "So I don't have to pay, but I do need to register before it starts."
+        },
+        {
+          "speaker": "Organiser",
+          "text": "Exactly. We look forward to seeing you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "venue-time",
+          "prompt_ml": "പരിപാടി എവിടെയാണ് നടക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At the town hall"
+            },
+            {
+              "id": "b",
+              "label": "At the bus station"
+            },
+            {
+              "id": "c",
+              "label": "At the school"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_event_venue"
+        },
+        {
+          "id": "registration",
+          "prompt_ml": "പ്രവേശനം സൗജന്യമാണെങ്കിലും എന്താണ് ചെയ്യേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Buy a ticket online"
+            },
+            {
+              "id": "b",
+              "label": "Register at the desk before the programme"
+            },
+            {
+              "id": "c",
+              "label": "Pay at the entrance"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "distinguishes_free_entry_from_registration"
+        }
+      ],
+      "production_notes": [
+        "Make the contrast word 'but' clear without over-emphasising it.",
+        "Keep 'entry is free' and 'must register' distinct and consistent in both recordings."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.save-a-file",
+      "lesson_id": "ml-en.stage1.explain-a-simple-process",
+      "title": "Explaining how to save a file",
+      "purpose": "Follow a short sequence of instructions and identify the safety check before deleting an older copy.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers. A colleague calmly explains a familiar app task; natural pauses between steps.",
+      "turns": [
+        {
+          "speaker": "Colleague",
+          "text": "Can you show me how to save this document?"
+        },
+        {
+          "speaker": "Learner",
+          "text": "First, open the app and choose the document."
+        },
+        {
+          "speaker": "Colleague",
+          "text": "What should I do next?"
+        },
+        {
+          "speaker": "Learner",
+          "text": "Next, choose Save and wait for the message that says it is saved."
+        },
+        {
+          "speaker": "Colleague",
+          "text": "Can I delete the old copy now?"
+        },
+        {
+          "speaker": "Learner",
+          "text": "Not yet. First, open the new copy and check that it is complete. Do not delete the original until you have checked the copy."
+        },
+        {
+          "speaker": "Colleague",
+          "text": "All right. I'll check the new copy first."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Good. Finally, make sure the file is saved before you close the app."
+        }
+      ],
+      "checks": [
+        {
+          "id": "sequence",
+          "prompt_ml": "ഫയൽ തിരഞ്ഞെടുക്കിയതിന് ശേഷം അടുത്തതായി എന്താണ് ചെയ്യേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Delete the original"
+            },
+            {
+              "id": "b",
+              "label": "Choose Save and wait for the saved message"
+            },
+            {
+              "id": "c",
+              "label": "Close the app immediately"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "follows_a_simple_instruction_sequence"
+        },
+        {
+          "id": "safety",
+          "prompt_ml": "പഴയ ഫയൽ ഇല്ലാതാക്കുന്നതിന് മുമ്പ് എന്താണ് പരിശോധിക്കേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "That the new copy is complete"
+            },
+            {
+              "id": "b",
+              "label": "That the app is closed"
+            },
+            {
+              "id": "c",
+              "label": "That the old file has a new name"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_safety_check"
+        }
+      ],
+      "production_notes": [
+        "Pause briefly between First, Next and Finally so the sequence is easy to follow.",
+        "Keep the caution about checking the new copy before deleting the original explicit and unchanged."
+      ]
+    }
+  ]
+}
