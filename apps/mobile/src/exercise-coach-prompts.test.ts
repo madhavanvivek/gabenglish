@@ -147,4 +147,17 @@ describe("exercise coach prompts",()=>{
   expect(copy.recoveryDescription).toContain("No new audio");
   expect(copy.retrySaved).toBe("Confirm & retry saved message");
  });
+ it("keeps Gabroo revision coaching focused on the learner's latest feedback category",()=>{
+  const ml=getExerciseCoachPrompts("ml_to_en","grammar");
+  const en=getExerciseCoachPrompts("en_to_ml","word_order");
+  expect(ml.every(item=>item.message.includes("വ്യാകരണത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ"))).toBe(true);
+  expect(en.every(item=>item.message.includes("focus on natural word order only"))).toBe(true);
+  expect(ml.every(item=>item.message.includes("എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ"))).toBe(true);
+  expect(en.every(item=>item.message.includes("Ask me to share my own attempt first"))).toBe(true);
+ });
+ it("rejects unknown revision focus values from route parameters",()=>{
+  expect(normalizeExerciseCoachFocusCategory("vocabulary")).toBe("vocabulary");
+  expect(normalizeExerciseCoachFocusCategory("unknown")).toBeUndefined();
+  expect(normalizeExerciseCoachFocusCategory(undefined)).toBeUndefined();
+ });
 });
