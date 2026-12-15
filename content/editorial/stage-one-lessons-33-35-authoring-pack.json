@@ -179,6 +179,20 @@
               "Could you tell me how many days a week the classes meet?"
             ],
             "feedback": "Could you tell me how many days a week the classes meet?"
+          },
+          {
+            "prompt": "ഇനിയും ഒഴിവുകൾ ലഭ്യമാണോ?",
+            "answers": [
+              "Are there any places available?"
+            ],
+            "accepted_answers": [
+              "Are there any places available?",
+              "Is there still space available?",
+              "Are there still places available?"
+            ],
+            "hint": "Are there any ... available? എന്ന രീതിയിൽ ചോദിക്കാം.",
+            "feedback": "Are there any places available? എന്നത് കോഴ്സിൽ ഒഴിവുണ്ടോ എന്ന് ചോദിക്കാനുള്ള സ്വാഭാവികമായ രീതിയാണ്.",
+            "stage_one_domain": "functional_enquiries"
           }
         ],
         "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. The course starts on 10 June, classes meet three evenings a week, lessons are online, and learners register through the centre's website. Invite the learner to ask one question at a time about the start date, weekly class frequency, class format and registration method. Reveal each detail only in response to a relevant learner question; do not volunteer the whole schedule at once. After answering, ask the learner to confirm or repeat one important detail in their own words. Wait for each learner response before continuing. If a key detail is missing or unclear, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
@@ -459,6 +473,20 @@
             "hint": "ഫീസ് നൽകേണ്ടതുണ്ടോ എന്ന് ചോദിക്കാൻ Do I have to pay ...? ഉപയോഗിക്കാം.",
             "feedback": "Do I have to pay an entry fee?",
             "stage_one_domain": "functional_communication"
+          },
+          {
+            "prompt": "ബസ് സ്റ്റാൻഡിൽ നിന്ന് വേദിയിലേക്ക് എങ്ങനെ പോകാം?",
+            "answers": [
+              "How can I get to the venue from the bus station?"
+            ],
+            "accepted_answers": [
+              "How can I get to the venue from the bus station?",
+              "How do I get to the venue from the bus station?",
+              "Could you tell me how to get to the venue from the bus station?"
+            ],
+            "hint": "How can I get to ...? അല്ലെങ്കിൽ Could you tell me how to get to ...? ഉപയോഗിക്കുക.",
+            "feedback": "How can I get to the venue from the bus station? എന്നത് വഴി ചോദിക്കാനുള്ള വ്യക്തവും സ്വാഭാവികവുമായ ചോദ്യമാണ്.",
+            "stage_one_domain": "asking_directions"
           }
         ],
         "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is a caller deciding whether to attend a community arts programme. The event is at the town hall, starts at 6:00 p.m., has no entry fee, but visitors must register at the desk before the programme. Invite the learner to ask about the venue, start time, entry fee and advance registration one at a time. Reveal each detail only when asked; do not volunteer all the information in one reply. If the learner asks whether the event is free, answer that entry costs nothing and separately explain that registration is still required. After the questions, ask the learner to summarise the venue, start time and registration requirement in their own words. If a detail is missing or the learner equates free entry with no registration, ask one brief follow-up and invite a retry. Do not provide the learner's questions or complete the conversation for them.",
@@ -732,6 +760,20 @@
             "hint": "അവസാന പരിശോധനയ്ക്ക് Finally, check that ... ഉപയോഗിക്കുക.",
             "feedback": "Finally, check that the file is saved.",
             "stage_one_domain": "sequencing"
+          },
+          {
+            "prompt": "പഴയ ഫയൽ ഇല്ലാതാക്കുന്നതിന് മുമ്പ് പുതിയ പകർപ്പ് തുറന്ന് പരിശോധിക്കുക.",
+            "answers": [
+              "Before you delete the old file, open the new copy and check it."
+            ],
+            "accepted_answers": [
+              "Before you delete the old file, open the new copy and check it.",
+              "Check the new copy before deleting the old file.",
+              "Open and check the new copy before you delete the old file."
+            ],
+            "hint": "Before ... എന്നതിന് ശേഷം ആദ്യം ചെയ്യേണ്ട പ്രവർത്തി പറയുക; imperative രൂപം ഉപയോഗിക്കുക.",
+            "feedback": "Before you delete the old file, open the new copy and check it. എന്നത് പഴയ ഫയൽ നീക്കുന്നതിന് മുമ്പ് പുതിയ പകർപ്പ് ഉറപ്പാക്കുന്ന വ്യക്തമായ നിർദ്ദേശമാണ്.",
+            "stage_one_domain": "safe_process_instructions"
           }
         ],
         "speaking_prompt": "Ask the learner to explain how to save a document in a familiar app. Gabroo is a colleague who has not used the app before. The learner should explain the process one step at a time: open the app, choose the document, use Save, and check that the saved file is present. Ask 'What should I do next?' only when a step is unclear or missing. After the learner explains the steps, ask what they would check before deleting an older copy. Expect a relevant caution about confirming the new copy first. If steps are out of order, give one small sequencing hint and let the learner repair the explanation. Accept natural imperative instructions and clear alternatives such as 'You need to...' without insisting on one exact sentence. Do not provide the complete process before the learner tries or mark the task complete without the learner's explanation.",
