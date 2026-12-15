@@ -141,6 +141,33 @@
             "hint": "How many days a week ...? എന്ന് തുടങ്ങുക. Classes-നെക്കുറിച്ച് ചോദിക്കുമ്പോൾ are the classes എന്ന ക്രമം ഉപയോഗിക്കാം.",
             "feedback": "How many days a week are the classes?",
             "stage_one_domain": "question_formation"
+          },
+          {
+            "prompt": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നതെന്ന് പറഞ്ഞുതരാമോ?",
+            "answers": [
+              "Could you tell me when the course starts?"
+            ],
+            "accepted_answers": [
+              "Could you tell me when the course starts?",
+              "Can you tell me when the course starts?",
+              "Would you tell me when the course begins?"
+            ],
+            "hint": "Could you tell me ...? എന്നതിന് ശേഷം when the course starts എന്ന സാധാരണ വാക്യക്രമം ഉപയോഗിക്കുക.",
+            "feedback": "Could you tell me when the course starts?",
+            "stage_one_domain": "polite_questions"
+          },
+          {
+            "prompt": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+            "answers": [
+              "When does the course start?"
+            ],
+            "accepted_answers": [
+              "When does the course start?",
+              "When will the course start?"
+            ],
+            "hint": "നേരിട്ടുള്ള ചോദ്യത്തിൽ does subject-ന് മുമ്പിൽ വരും; does വന്നാൽ start എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക.",
+            "feedback": "When does the course start?",
+            "stage_one_domain": "question_formation"
           }
         ],
         "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. Invite the learner to ask one question at a time about the course start date, weekly class frequency and registration method. Wait for each learner response before replying as the coordinator. If a key detail is missing, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
@@ -359,6 +386,34 @@
             "hint": "Free entry എന്നതും registration എന്നതും വേറെയാണ്. But ഉപയോഗിച്ച് രണ്ടു വിവരങ്ങളും ബന്ധിപ്പിക്കുക.",
             "feedback": "Entry is free, but you must register in advance.",
             "stage_one_domain": "functional_communication"
+          },
+          {
+            "prompt": "പരിപാടിക്ക് ടിക്കറ്റ് വേണമോ?",
+            "answers": [
+              "Do I need a ticket for the event?"
+            ],
+            "accepted_answers": [
+              "Do I need a ticket for the event?",
+              "Is a ticket required for the event?",
+              "Do I need a ticket?"
+            ],
+            "hint": "ടിക്കറ്റ് ആവശ്യമാണോ എന്ന് ചോദിക്കാൻ Do I need a ticket ...? ഉപയോഗിക്കുക.",
+            "feedback": "Do I need a ticket for the event?",
+            "stage_one_domain": "functional_communication"
+          },
+          {
+            "prompt": "പ്രവേശന ഫീസ് നൽകണോ?",
+            "answers": [
+              "Do I have to pay an entry fee?"
+            ],
+            "accepted_answers": [
+              "Do I have to pay an entry fee?",
+              "Is there an entry fee?",
+              "Do visitors have to pay to enter?"
+            ],
+            "hint": "ഫീസ് നൽകേണ്ടതുണ്ടോ എന്ന് ചോദിക്കാൻ Do I have to pay ...? ഉപയോഗിക്കാം.",
+            "feedback": "Do I have to pay an entry fee?",
+            "stage_one_domain": "functional_communication"
           }
         ],
         "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is the caller. Let the learner ask about venue, start time, entry fee and advance registration one at a time. Answer each question consistently: the programme is at the town hall, starts at six in the evening, has no entry fee, but requires registration at the desk in advance. Wait after each answer. If the learner confuses free entry with registration, clarify the difference briefly and invite a retry. Do not supply the learner's questions or complete the conversation for them.",
@@ -575,6 +630,32 @@
             ],
             "hint": "ആദ്യ ഘട്ടത്തിന് First, ഇടയിലെ ഘട്ടത്തിന് Next അല്ലെങ്കിൽ Then, അവസാന ഘട്ടത്തിന് Finally ഉപയോഗിക്കുക.",
             "feedback": "First, open the app. Next, select the file. Finally, tap Save.",
+            "stage_one_domain": "sequencing"
+          },
+          {
+            "prompt": "ശ്രദ്ധിക്കുക, കാരണം തെറ്റായ ഫയൽ ഇല്ലാതാകാം.",
+            "answers": [
+              "Be careful because the wrong file may be deleted."
+            ],
+            "accepted_answers": [
+              "Be careful because the wrong file may be deleted.",
+              "Be careful because you might delete the wrong file."
+            ],
+            "hint": "മുന്നറിയിപ്പിന് Be careful because ... എന്ന് തുടങ്ങാം.",
+            "feedback": "Be careful because the wrong file may be deleted.",
+            "stage_one_domain": "functional_communication"
+          },
+          {
+            "prompt": "അവസാനമായി, ഫയൽ സേവ് ചെയ്തിട്ടുണ്ടെന്ന് പരിശോധിക്കുക.",
+            "answers": [
+              "Finally, check that the file is saved."
+            ],
+            "accepted_answers": [
+              "Finally, check that the file is saved.",
+              "Finally, make sure the file is saved."
+            ],
+            "hint": "അവസാന പരിശോധനയ്ക്ക് Finally, check that ... ഉപയോഗിക്കുക.",
+            "feedback": "Finally, check that the file is saved.",
             "stage_one_domain": "sequencing"
           }
         ],
