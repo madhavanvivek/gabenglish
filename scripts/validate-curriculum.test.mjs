@@ -122,3 +122,17 @@ test("curriculum validator rejects duplicate or malformed independent practice e
     assert.match(result.stderr,/expected_evidence must contain 1–8 unique machine-readable tags/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects empty spaced-review success criteria",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].spaced_review.success_criteria[0]="  ";
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
