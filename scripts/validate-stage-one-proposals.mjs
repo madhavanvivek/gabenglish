@@ -116,7 +116,7 @@ const scriptExpectations={
  },
  "ml-en.stage1.ask-about-an-event":{
   phrases:["where will it be held","what time does it start","no entry fee","register"],
-  evidence:["identifies_event_venue","identifies_event_start_time","distinguishes_fee_from_registration"]
+  evidence:["identifies_event_venue","identifies_event_start_time","checks_advance_registration_requirement"]
  },
  "ml-en.stage1.explain-a-simple-process":{
   phrases:["first","next","finally","save","check"],
