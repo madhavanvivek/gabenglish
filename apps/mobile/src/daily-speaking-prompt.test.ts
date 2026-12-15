@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {getDailySpeakingPrompt} from "./daily-speaking-prompt.js";
+import {getDailySpeakingPrompt,getDailySpeakingUiCopy} from "./daily-speaking-prompt.js";
 
 describe("daily speaking prompt",()=>{
  it("returns the same prompt throughout one local calendar day",()=>{
@@ -97,6 +97,23 @@ describe("daily speaking prompt",()=>{
   const next=getDailySpeakingPrompt("ml_to_en",nextLocalDay,{},"America/Los_Angeles");
   expect(first).toEqual(repeated);
   expect(next).not.toEqual(first);
+ });
+
+
+ it("localizes the daily speaking card metadata and controls for Malayalam learners",()=>{
+  const copy=getDailySpeakingUiCopy("ml_to_en");
+  expect(copy.eyebrow).toContain("സംസാര പരിശീലനം");
+  expect(copy.startButton).toContain("ഗബ്രൂ");
+  expect(copy.accessibilityLabel).toContain("തുടങ്ങുക");
+  expect(copy.title("A small win")).toContain("സന്തോഷം");
+  expect(copy.practiceHint("Try two or three sentences. Start with “Today, I…”")).toContain("വാക്യങ്ങൾ");
+ });
+ it("preserves English daily speaking card copy for Malayalam learners studying Malayalam",()=>{
+  const copy=getDailySpeakingUiCopy("en_to_ml");
+  expect(copy.eyebrow).toContain("TODAY");
+  expect(copy.startButton).toBe("Practise with Gabroo");
+  expect(copy.title("A small win")).toBe("A small win");
+  expect(copy.practiceHint("Try two or three sentences.")).toBe("Try two or three sentences.");
  });
 
 });
