@@ -102,6 +102,9 @@ for(const script of authoringPack.listening_scripts){
  for(const [index,check] of (script.checks??[]).entries()){
   const choiceIds=(check.choices??[]).map(choice=>choice.id);
   if(new Set(choiceIds).size!==choiceIds.length) errors.push(script.id+" check "+index+" contains duplicate choice IDs.");
+  const choiceLabels=(check.choices??[]).map(choice=>typeof choice.label==="string"?choice.label.trim().toLowerCase():"");
+  if(choiceLabels.some(label=>!label) || new Set(choiceLabels).size!==choiceLabels.length) errors.push(script.id+" check "+index+" must have non-empty, distinct answer choices.");
+  if((check.choices??[]).filter(choice=>choice.id===check.correct_option_id).length!==1) errors.push(script.id+" check "+index+" must identify exactly one correct answer.");
   if(!hasMalayalam(check.prompt_ml)) errors.push(script.id+" check "+index+" prompt must contain Malayalam-script text.");
   if(!check.choices?.some(choice=>choice.id===check.correct_option_id)) errors.push(script.id+" check "+index+" correct option does not exist.");
  }
