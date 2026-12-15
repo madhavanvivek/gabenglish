@@ -26,19 +26,21 @@
       "lesson_id": "ml-en.stage1.ask-about-a-course",
       "independent_practice": {
         "task_type": "course_enquiry_and_enrolment",
-        "prompt_ml": "ഒരു ഇംഗ്ലീഷ് ക്ലാസിനെക്കുറിച്ച് അന്വേഷിക്കുക. ക്ലാസ് എപ്പോൾ തുടങ്ങും, ആഴ്ചയിൽ എത്ര ദിവസം ഉണ്ടാകും, എങ്ങനെ ചേരാം എന്നിവ ചോദിക്കുക.",
-        "learner_instruction_en": "Ask about an English course, including its start date, weekly schedule and how to join.",
+        "prompt_ml": "ഒരു ഇംഗ്ലീഷ് ക്ലാസിനെക്കുറിച്ച് അന്വേഷിക്കുക. ക്ലാസ് എപ്പോൾ തുടങ്ങും, ആഴ്ചയിൽ എത്ര ദിവസം ക്ലാസ് ഉണ്ടാകും, എങ്ങനെ ചേരാം എന്നിവ ചോദിക്കുക.",
+        "learner_instruction_en": "Ask about an English course: its start date, how many days a week classes meet, and how to enrol.",
         "constraints": [
-          "Use I'm interested in ... or I'd like to know about ... to introduce the enquiry.",
-          "Use When does the course start? for a direct question.",
-          "Use How can I enrol/register? to ask about joining."
+          "Introduce your enquiry with I'm interested in ... or I'd like to know about ...",
+          "Ask when the course starts using When does the course start?",
+          "Ask how many days a week classes meet.",
+          "Ask how to enrol or register using How can I ...?"
         ],
         "expected_evidence": [
           "expresses_interest_in_a_course",
           "asks_when_the_course_starts",
+          "asks_weekly_class_frequency",
           "asks_how_to_enrol"
         ],
-        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Distinguish 'When does it start?' from embedded 'Could you tell me when it starts?'; do not insist on one regional spelling of enrol/enroll."
+        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll."
       },
       "common_errors": [
         {
@@ -74,19 +76,21 @@
       "lesson_id": "ml-en.stage1.ask-about-an-event",
       "independent_practice": {
         "task_type": "event_information_enquiry",
-        "prompt_ml": "ഒരു പൊതുപരിപാടിയെക്കുറിച്ച് വിവരങ്ങൾ ചോദിക്കുക. പരിപാടി എവിടെയാണ് നടക്കുന്നത്, എപ്പോൾ തുടങ്ങും, പ്രവേശനത്തിന് ടിക്കറ്റ് വേണമോ എന്നിവ അന്വേഷിക്കുക.",
-        "learner_instruction_en": "Ask for information about a public event: its location, start time and whether a ticket is needed.",
+        "prompt_ml": "ഒരു സ്കൂൾ കലാപരിപാടിയെക്കുറിച്ച് വിവരങ്ങൾ ചോദിക്കുക. വേദി എവിടെയാണ്, എപ്പോൾ തുടങ്ങും, പ്രവേശന ഫീസ് ഉണ്ടോ, മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണോ എന്നിവ അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Ask about a school cultural event: the venue, start time, any entry fee, and whether advance registration is required.",
         "constraints": [
-          "Use Where is the event taking place? or Where will it be held?",
-          "Use What time does it start? for the start time.",
-          "Use Do I need a ticket? or Is there an entry fee? to ask about admission."
+          "Ask where the event will take place.",
+          "Ask what time it starts.",
+          "Ask whether there is an entry fee.",
+          "Check whether advance registration is required, even if entry is free."
         ],
         "expected_evidence": [
           "asks_where_an_event_is_held",
           "asks_the_start_time",
-          "checks_ticket_or_entry_requirements"
+          "checks_whether_there_is_an_entry_fee",
+          "checks_advance_registration_requirement"
         ],
-        "feedback_policy": "Accept 'Where is it happening?' in informal conversation. Distinguish a ticket from an entry fee; some events may be free but still require registration."
+        "feedback_policy": "Accept natural variants such as 'Where is it happening?' and 'When does it start?'. Keep ticket, entry fee and registration distinct: an event can have no entry fee and still require advance registration."
       },
       "common_errors": [
         {
