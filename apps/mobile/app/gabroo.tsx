@@ -222,7 +222,8 @@ export default function GabrooScreen(){
   };
  },[load]));
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learnerTimeZone);
- const companionCopy=getGabrooCompanionCopy(learningDirection);\n const exerciseCoachUiCopy=getExerciseCoachUiCopy(learningDirection);
+ const companionCopy=getGabrooCompanionCopy(learningDirection);
+ const exerciseCoachUiCopy=getExerciseCoachUiCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
