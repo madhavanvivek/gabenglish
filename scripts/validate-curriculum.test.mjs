@@ -220,6 +220,6 @@ test("curriculum validator normalizes case and whitespace when detecting repeate
     });
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/repeated learner error pattern also appears in stage-one-enrichment-batch-01\\.json/);
+    assert.match(result.stderr,/repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
