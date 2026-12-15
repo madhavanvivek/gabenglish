@@ -169,17 +169,12 @@
             "stage_one_domain": "polite_questions"
           },
           {
-            "prompt": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നത്?",
+            "prompt": "ക്ലാസുകൾ ആഴ്ചയിൽ എത്ര ദിവസം നടക്കുമെന്ന് പറഞ്ഞുതരാമോ?",
             "answers": [
-              "When does the course start?"
+              "Could you tell me how many days a week the classes meet?"
             ],
-            "accepted_answers": [
-              "When does the course start?",
-              "When will the course start?"
-            ],
-            "hint": "നേരിട്ടുള്ള ചോദ്യത്തിൽ does subject-ന് മുമ്പിൽ വരും; does വന്നാൽ start എന്ന അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക.",
-            "feedback": "When does the course start?",
-            "stage_one_domain": "question_formation"
+            "hint": "Could you tell me ...? എന്നതിന് ശേഷം how many days a week the classes meet എന്ന സാധാരണ വാക്യക്രമം ഉപയോഗിക്കുക.",
+            "stage_one_domain": "polite_questions"
           }
         ],
         "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. Invite the learner to ask one question at a time about the course start date, weekly class frequency and registration method. Wait for each learner response before replying as the coordinator. If a key detail is missing, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
@@ -424,17 +419,11 @@
             "stage_one_domain": "functional_communication"
           },
           {
-            "prompt": "പരിപാടിക്ക് ടിക്കറ്റ് വേണമോ?",
+            "prompt": "പരിപാടിക്ക് മുമ്പ് രജിസ്റ്റർ ചെയ്യേണ്ടതുണ്ടോ?",
             "answers": [
-              "Do I need a ticket for the event?"
+              "Do I need to register before the event?"
             ],
-            "accepted_answers": [
-              "Do I need a ticket for the event?",
-              "Is a ticket required for the event?",
-              "Do I need a ticket?"
-            ],
-            "hint": "ടിക്കറ്റ് ആവശ്യമാണോ എന്ന് ചോദിക്കാൻ Do I need a ticket ...? ഉപയോഗിക്കുക.",
-            "feedback": "Do I need a ticket for the event?",
+            "hint": "മുൻകൂട്ടി രജിസ്ട്രേഷൻ ആവശ്യമാണോ എന്ന് ചോദിക്കാൻ Do I need to register ...? ഉപയോഗിക്കുക.",
             "stage_one_domain": "functional_communication"
           },
           {
