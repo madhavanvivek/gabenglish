@@ -360,7 +360,21 @@ export default function LessonScreen(){
   setBusyExercise(exerciseId);setError("");
   const isCurrent=()=>isCurrentLessonRequest(requestId,lessonActionRequestId.current,lessonId,currentLessonId.current);
   try{
-   const result=await submitLearningExerciseAttempt(lessonId,exerciseId,answers[exerciseId]??"",activitySessionId??undefined);
+   // Session tracking is best-effort when the lesson first loads. Retry here
+   // before the first exercise so a transient startup failure does not silently
+   // prevent eligible attempts from being associated with this lesson session.
+   let sessionId=activitySessionId;
+   if(!sessionId){
+    try{
+     const session=await startLearningActivitySession(lessonId);
+     if(!isCurrent())return;
+     sessionId=session.session.id;
+     setActivitySessionId(sessionId);
+    }catch{
+     // Keep exercise practice available when session tracking is unavailable.
+    }
+   }
+   const result=await submitLearningExerciseAttempt(lessonId,exerciseId,answers[exerciseId]??"",sessionId??undefined);
    if(!isCurrent())return;
    setExerciseResults(current=>({...current,[exerciseId]:result.result}));
    try{
