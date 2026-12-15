@@ -103,3 +103,35 @@ describe("safe exercise attempt history",()=>{
   expect(getSafeExerciseAttempts({response:"not-an-array"})).toEqual([]);
  });
 });
+
+
+describe("exercise progress ownership guards",()=>{
+ it("does not unlock from inherited history or local result properties",()=>{
+  const validAttempt={response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"};
+  const inheritedHistory=Object.create({one:[validAttempt]}) as Record<string,unknown>;
+  const inheritedLocalResults=Object.create({one:{correct:true}}) as Record<string,{correct:boolean}>;
+  expect(getLessonExerciseSequence(["one","two"],inheritedHistory,inheritedLocalResults)).toEqual({
+   completedIds:[],activeId:"one"
+  });
+ });
+ it("does not unlock from array-shaped progress containers",()=>{
+  const history=[] as unknown as Record<string,unknown>;
+  const localResults=[] as unknown as Record<string,{correct:boolean}>;
+  (history as unknown as {one:unknown[]}).one=[{
+   response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"
+  }];
+  (localResults as unknown as {one:{correct:boolean}}).one={correct:true};
+  expect(getLessonExerciseSequence(["one","two"],history,localResults)).toEqual({
+   completedIds:[],activeId:"one"
+  });
+ });
+ it("still accepts valid own progress properties",()=>{
+  const history={one:[{
+   response:"I am ready.",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"
+  }]};
+  const localResults={two:{correct:true}};
+  expect(getLessonExerciseSequence(["one","two","three"],history,localResults)).toEqual({
+   completedIds:["one","two"],activeId:"three"
+  });
+ });
+});
