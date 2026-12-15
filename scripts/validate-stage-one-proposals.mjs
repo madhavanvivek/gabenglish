@@ -22,7 +22,7 @@ const expectedSpeakingEvidence={
  "ml-en.stage1.explain-a-simple-process":["orders_three_steps_logically","uses_sequence_words","uses_clear_instruction_forms","adds_relevant_caution_or_reason","verifies_new_copy_before_old_file_deletion"]
 };
 const expectedIndependentEvidence={
- "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_when_the_course_starts","asks_weekly_class_frequency","asks_how_to_enrol"],
+ "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_when_the_course_starts","asks_weekly_class_frequency","asks_how_to_enrol","asks_about_class_format"],
  "ml-en.stage1.ask-about-an-event":["asks_where_an_event_is_held","asks_the_start_time","checks_whether_there_is_an_entry_fee","checks_advance_registration_requirement"],
  "ml-en.stage1.explain-a-simple-process":["orders_three_steps_clearly","uses_imperative_instructions","adds_a_relevant_reason_or_caution"]
 };
