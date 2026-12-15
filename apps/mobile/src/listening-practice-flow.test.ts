@@ -26,6 +26,11 @@ describe("listening comprehension gate",()=>{
  it("requires an explicit completed-playback boolean",()=>{
   expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:0})).toBe(false);
  });
+ it("fails closed for null, undefined and malformed progress containers",()=>{
+  for(const progress of [null,undefined,"complete",42]){
+   expect(canAttemptListeningComprehension(progress as never)).toBe(false);
+  }
+ });
 
 });
 
@@ -42,5 +47,11 @@ describe("listening transcript request guard",()=>{
  });
  it("prevents duplicate requests while one is in flight",()=>{
   expect(canRequestListeningTranscript(true,false,true)).toBe(false);
+ });
+ it("requires literal boolean gate values rather than truthy or falsy substitutes",()=>{
+  expect(canRequestListeningTranscript(1 as never,false,false)).toBe(false);
+  expect(canRequestListeningTranscript(true,0 as never,false)).toBe(false);
+  expect(canRequestListeningTranscript(true,false,0 as never)).toBe(false);
+  expect(canRequestListeningTranscript(true,false,null as never)).toBe(false);
  });
 });
