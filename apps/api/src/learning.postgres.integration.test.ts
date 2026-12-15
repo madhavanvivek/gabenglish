@@ -713,18 +713,23 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   // Hold the session row lock so the attempt endpoint must wait inside its
   // transaction rather than validating the session in a racy preflight query.
   const sessionLockClient=await pool.connect();
-  await sessionLockClient.query("BEGIN");
-  await sessionLockClient.query("SELECT id FROM speaking_sessions WHERE id=$1 FOR UPDATE",[firstSessionId]);
-  let waitingAttemptSettled=false;
-  const waitingAttempt=app.inject({
-   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
-   payload:{response:"Not the expected introduction",activity_session_id:firstSessionId}
-  }).then(response=>{waitingAttemptSettled=true;return response;});
-  await new Promise(resolve=>setTimeout(resolve,50));
-  expect(waitingAttemptSettled).toBe(false);
-  await sessionLockClient.query("COMMIT");
-  sessionLockClient.release();
-  const serializedAttempt=await waitingAttempt;
+  let waitingAttempt:ReturnType<typeof app.inject>|null=null;
+  try{
+   await sessionLockClient.query("BEGIN");
+   await sessionLockClient.query("SELECT id FROM speaking_sessions WHERE id=$1 FOR UPDATE",[firstSessionId]);
+   let waitingAttemptSettled=false;
+   waitingAttempt=app.inject({
+    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
+    payload:{response:"Not the expected introduction",activity_session_id:firstSessionId}
+   }).then(response=>{waitingAttemptSettled=true;return response;});
+   await new Promise(resolve=>setTimeout(resolve,50));
+   expect(waitingAttemptSettled).toBe(false);
+   await sessionLockClient.query("COMMIT");
+  }finally{
+   await sessionLockClient.query("ROLLBACK").catch(()=>undefined);
+   sessionLockClient.release();
+  }
+  const serializedAttempt=await waitingAttempt!;
   expect(serializedAttempt.statusCode).toBe(200);
   expect(serializedAttempt.json().result.correct).toBe(false);
   const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
