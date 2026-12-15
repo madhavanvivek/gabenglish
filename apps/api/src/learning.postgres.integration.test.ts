@@ -710,6 +710,36 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const firstCorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello",activity_session_id:firstSessionId}});
   expect(firstCorrect.statusCode).toBe(200);
   expect(firstCorrect.json().stage_one_evidence).toMatchObject({status:"pending",domain:"functional_vocabulary"});
+  // Hold the session row lock so the attempt endpoint must wait inside its
+  // transaction rather than validating the session in a racy preflight query.
+  const sessionLockClient=await pool.connect();
+  let waitingAttempt:Promise<Awaited<ReturnType<typeof app.inject>>>|null=null;
+  try{
+   await sessionLockClient.query("BEGIN");
+   await sessionLockClient.query("SELECT id FROM speaking_sessions WHERE id=$1 FOR UPDATE",[firstSessionId]);
+   let waitingAttemptSettled=false;
+   waitingAttempt=app.inject({
+    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
+    payload:{response:"Not the expected introduction",activity_session_id:firstSessionId}
+   }).then(response=>{waitingAttemptSettled=true;return response;});
+   let observedLockWait=false;
+   for(let poll=0;poll<50&&!observedLockWait;poll++){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%SELECT id FROM speaking_sessions%') AS waiting"
+    );
+    observedLockWait=activity.rows[0]?.waiting===true;
+    if(!observedLockWait)await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(observedLockWait).toBe(true);
+   expect(waitingAttemptSettled).toBe(false);
+   await sessionLockClient.query("COMMIT");
+  }finally{
+   await sessionLockClient.query("ROLLBACK").catch(()=>undefined);
+   sessionLockClient.release();
+  }
+  const serializedAttempt=await waitingAttempt!;
+  expect(serializedAttempt.statusCode).toBe(200);
+  expect(serializedAttempt.json().result.correct).toBe(false);
   const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
   expect(firstClosed.statusCode).toBe(200);
   const lateAttempt=await app.inject({
@@ -722,7 +752,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT COUNT(*)::int AS count FROM learner_exercise_attempts WHERE activity_session_id=$1",
    [firstSessionId]
   );
-  expect(closedSessionAttempts.rows[0]?.count).toBe(2);
+  expect(closedSessionAttempts.rows[0]?.count).toBe(3);
   const secondSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(secondSession.statusCode).toBe(201);
   const secondSessionId=secondSession.json().session.id as string;
