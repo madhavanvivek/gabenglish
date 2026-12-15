@@ -402,8 +402,9 @@ for (const enrichmentFile of enrichmentFiles) {
       const review = item.spaced_review;
       if (!review || !containsMalayalamScript(review.prompt_ml)
         || typeof review.context !== "string" || !review.context.trim()
-        || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2) {
-        errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two success criteria");
+        || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2
+        || review.success_criteria.some(criterion => typeof criterion !== "string" || !criterion.trim())) {
+        errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria");
       }
     }
   } catch (error) {
