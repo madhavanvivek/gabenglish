@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy} from "./exercise-coach-prompts.js";
 
-describe("exercise coach prompts",()=>{
+describe("exercise coach prompts",()=>{\n it("localizes learner-facing coach stage labels and guidance",()=>{\n  const ml=getExerciseCoachUiCopy("ml_to_en");\n  const en=getExerciseCoachUiCopy("en_to_ml");\n  expect(ml.title).toContain("ഗബ്രൂ");\n  expect(ml.stages[0]).toContain("സൂചന");\n  expect(ml.description).toContain("നാല് ഘട്ടങ്ങളിലൂടെ");\n  expect(en.title).toContain("GABROO");\n  expect(en.stages[0]).toContain("Get a hint");\n  expect(ml.stages).toHaveLength(4);\n  expect(en.stages).toHaveLength(4);\n });
  it("offers the four guided stages in a deliberate learning order",()=>{
   expect(getExerciseCoachPrompts("ml_to_en").map(item=>item.stage)).toEqual(["hint","reasoning","correction","independent_retry"]);
  });
