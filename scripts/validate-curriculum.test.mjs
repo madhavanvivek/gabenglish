@@ -326,7 +326,7 @@ test("curriculum validator rejects recording slots whose profile differs from th
     const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(path,"utf8"));
     manifest.assets[0].profile="natural_paced";
-    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/profile must match the recording slot id suffix/);
@@ -339,7 +339,7 @@ test("curriculum validator rejects recording slots linked to the wrong lesson",(
     const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(path,"utf8"));
     manifest.assets[0].lesson_id="ml-en.stage1.asking-directions";
-    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/lesson_id must match the referenced listening script/);
@@ -352,7 +352,7 @@ test("curriculum validator rejects recording slots with unknown listening script
     const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(path,"utf8"));
     manifest.assets[0].listening_script_id="ml-en.stage1.listen.not-a-real-script";
-    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/listening_script_id must reference a validated Stage 1 listening script/);
