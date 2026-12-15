@@ -70,7 +70,7 @@ function editFirstEnrichment(directory,edit){
   const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
   const batch=JSON.parse(readFileSync(path,"utf8"));
   edit(batch.lessons[0].independent_practice);
-  writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
 }
 
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
