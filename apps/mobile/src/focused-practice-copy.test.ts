@@ -7,6 +7,7 @@ describe("focused practice interface copy",()=>{
   expect(value.title).toBe("കുറച്ചുകൂടി പരിശീലിക്കാം");
   expect(value.check).toBe("ഉത്തരം പരിശോധിക്കുക");
   expect(value.placeholder).toBe("നിങ്ങളുടെ ഉത്തരം എഴുതൂ…");
+  expect(value.continueLesson).toBe("പാഠത്തിലേക്ക് മടങ്ങുക →");
   expect(getFocusedPracticeCategoryLabel("ml_to_en","word_order")).toBe("വാക്കുകളുടെ ക്രമം");
  });
  it("uses English interface copy for English-to-Malayalam learners",()=>{
@@ -14,6 +15,7 @@ describe("focused practice interface copy",()=>{
   expect(value.title).toBe("A little extra practice");
   expect(value.check).toBe("Check answer");
   expect(value.placeholder).toBe("Write your answer…");
+  expect(value.continueLesson).toBe("Return to lesson →");
   expect(getFocusedPracticeCategoryLabel("en_to_ml","word_order")).toBe("Word order");
  });
  it("formats saved-attempt counts in the learner interface language",()=>{
