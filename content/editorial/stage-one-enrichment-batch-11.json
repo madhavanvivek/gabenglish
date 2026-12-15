@@ -33,16 +33,18 @@
           "Ask when the course starts using When does the course start?",
           "Ask how many days a week classes meet.",
           "Ask how to enrol or register using How can I ...?",
-          "If you do not hear an important detail, politely ask the coordinator to repeat it, then confirm the detail in your own words."
+          "If you do not hear an important detail, politely ask the coordinator to repeat it, then confirm the detail in your own words.",
+          "Ask whether the classes are online or in person."
         ],
         "expected_evidence": [
           "expresses_interest_in_a_course",
           "asks_when_the_course_starts",
           "asks_weekly_class_frequency",
           "asks_how_to_enrol",
-          "asks_for_repetition_and_confirms_an_important_course_detail"
+          "asks_for_repetition_and_confirms_an_important_course_detail",
+          "asks_about_class_format"
         ],
-        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll. If the learner omits 'a week' in the schedule question, model 'How many days a week are the classes?' and invite a retry. For embedded questions, contrast 'When does the course start?' with 'Could you tell me when the course starts?' If the learner carries does into the embedded clause, briefly show both patterns and ask for one retry without completing the whole enquiry. Also assess repair when information is missed: accept 'Could you repeat the start date, please?' and 'Let me check: the course starts on ...'. Do not supply the missing date; prompt the learner to ask again and then confirm the answer."
+        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll. If the learner omits 'a week' in the schedule question, model 'How many days a week are the classes?' and invite a retry. For embedded questions, contrast 'When does the course start?' with 'Could you tell me when the course starts?' If the learner carries does into the embedded clause, briefly show both patterns and ask for one retry without completing the whole enquiry. Also assess repair when information is missed: accept 'Could you repeat the start date, please?' and 'Let me check: the course starts on ...'. Do not supply the missing date; prompt the learner to ask again and then confirm the answer. Also check that the learner asks whether the course is online or in person. Accept 'Are the classes online or in person?' and 'Do we attend online or in person?'. Do not infer the format from the course name; ask the learner to check it explicitly."
       },
       "common_errors": [
         {
