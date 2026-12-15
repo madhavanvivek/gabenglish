@@ -90,3 +90,24 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   delete:"Delete"
  };
 }
+
+export function getGabrooHeaderUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  subtitle:"നിങ്ങളുടെ ദൈനംദിന ഇംഗ്ലീഷ് കൂട്ടുകാരൻ",
+  unavailableTitle:"നിങ്ങളുടെ ഇംഗ്ലീഷ് കൂട്ടുകാരൻ കാത്തിരിക്കുന്നു",
+  subscriptionDescription:"ഗബ്രൂവിനൊപ്പം സംഭാഷണങ്ങൾ നടത്താൻ സജീവമായ Gabenglish സബ്‌സ്‌ക്രിപ്ഷൻ ആവശ്യമാണ്. സൗജന്യ ഇംഗ്ലീഷ് വിശകലനം നിങ്ങളുടെ അക്കൗണ്ടിൽ തുടർന്നും ലഭ്യമാണ്.",
+  accountLink:"അക്കൗണ്ടിലേക്ക് പോകുക",
+  topNavigation:"പഠന ഹോം",
+  userSpeaker:"നിങ്ങൾ",
+  gabrooSpeaker:"ഗബ്രൂ"
+ };
+ return {
+  subtitle:"Your everyday Malayalam companion",
+  unavailableTitle:"Your Malayalam companion awaits",
+  subscriptionDescription:"Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.",
+  accountLink:"Go to your account",
+  topNavigation:"Learning home",
+  userSpeaker:"YOU",
+  gabrooSpeaker:"GABROO"
+ };
+}

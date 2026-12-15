@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -101,6 +101,21 @@ describe("exercise coach prompts",()=>{
   expect(en.intro).toContain("Talk about any topic");
   expect(en.startConversation).toBe("Start a conversation");
   expect(en.emptyConversations).toContain("saved conversations");
+ });
+
+
+ it("localizes Gabroo header, subscription and speaker labels",()=>{
+  const ml=getGabrooHeaderUiCopy("ml_to_en");
+  expect(ml.subtitle).toContain("ഇംഗ്ലീഷ്");
+  expect(ml.subscriptionDescription).toContain("സബ്‌സ്‌ക്രിപ്ഷൻ");
+  expect(ml.userSpeaker).toBe("നിങ്ങൾ");
+  expect(ml.gabrooSpeaker).toBe("ഗബ്രൂ");
+ });
+ it("keeps English header and subscription copy for the reverse direction",()=>{
+  const en=getGabrooHeaderUiCopy("en_to_ml");
+  expect(en.subtitle).toContain("Malayalam");
+  expect(en.accountLink).toBe("Go to your account");
+  expect(en.userSpeaker).toBe("YOU");
  });
 
 });
