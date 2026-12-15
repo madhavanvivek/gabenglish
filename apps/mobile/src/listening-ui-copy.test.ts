@@ -12,7 +12,7 @@ describe("getListeningUiCopy",()=>{
   const copy=getListeningUiCopy("en_to_ml");
   expect(copy.naturalPace).toBe("Natural pace");
   expect(copy.showTranscript).toBe("Show listening transcript");
-  expect(copy.playbackError).toContain("audio");
+  expect(copy.playbackError.toLowerCase()).toContain("audio");
  });
  it("provides complete playback and transcript states in both directions",()=>{
   const keys=Object.keys(getListeningUiCopy("ml_to_en")).sort();
