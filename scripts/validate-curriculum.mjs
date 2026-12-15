@@ -335,14 +335,14 @@ for (const enrichmentFile of enrichmentFiles) {
     const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
     const prefix = enrichmentFile + ":";
     if (enrichment.schema_version !== "1.0") errors.push(prefix + " unsupported schema_version");
-    if (typeof enrichment.content_id !== "string" || !/^ml-en-stage1-enrichment-batch-\\d{2}$/.test(enrichment.content_id)) {
+    if (typeof enrichment.content_id !== "string" || !/^ml-en-stage1-enrichment-batch-\d{2}$/.test(enrichment.content_id)) {
       errors.push(prefix + " content_id must be a unique Stage 1 enrichment identifier");
     } else if (enrichmentContentIds.has(enrichment.content_id)) {
       errors.push(prefix + " duplicate content_id " + enrichment.content_id);
     } else {
       enrichmentContentIds.add(enrichment.content_id);
     }
-    if (typeof enrichment.version !== "string" || !/^\\d+\\.\\d+\\.\\d+$/.test(enrichment.version)) {
+    if (typeof enrichment.version !== "string" || !/^\d+\.\d+\.\d+$/.test(enrichment.version)) {
       errors.push(prefix + " version must be a semantic version");
     }
     if (enrichment.locale !== "ml-IN" || !Array.isArray(enrichment.language_pair)
