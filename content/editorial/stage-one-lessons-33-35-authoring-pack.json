@@ -84,6 +84,18 @@
           {
             "en": "How can I register?",
             "ml": "എനിക്ക് എങ്ങനെ രജിസ്റ്റർ ചെയ്യാം?"
+          },
+          {
+            "en": "Are the classes online or in person?",
+            "ml": "ക്ലാസുകൾ ഓൺലൈനിലാണോ നേരിട്ടാണോ?"
+          },
+          {
+            "en": "Could you repeat the registration details, please?",
+            "ml": "രജിസ്ട്രേഷൻ വിവരങ്ങൾ ഒന്ന് ആവർത്തിക്കാമോ, ദയവായി?"
+          },
+          {
+            "en": "Thank you for the information. I'll think about it.",
+            "ml": "വിവരങ്ങൾക്ക് നന്ദി. ഞാൻ ആലോചിക്കാം."
           }
         ],
         "guided_practice": [
@@ -238,6 +250,18 @@
             "ml": "രജിസ്റ്റർ ചെയ്യുക",
             "example": "How can I register?",
             "example_ml": "എനിക്ക് എങ്ങനെ രജിസ്റ്റർ ചെയ്യാം?"
+          },
+          {
+            "en": "in person",
+            "ml": "നേരിട്ട് / നേരിട്ടുള്ള ക്ലാസായി",
+            "example": "Are the classes online or in person?",
+            "example_ml": "ക്ലാസുകൾ ഓൺലൈനിലാണോ നേരിട്ടാണോ?"
+          },
+          {
+            "en": "registration details",
+            "ml": "രജിസ്ട്രേഷൻ വിവരങ്ങൾ",
+            "example": "Could you repeat the registration details, please?",
+            "example_ml": "രജിസ്ട്രേഷൻ വിവരങ്ങൾ ഒന്ന് ആവർത്തിക്കാമോ?"
           }
         ]
       },
@@ -329,6 +353,18 @@
           {
             "en": "There is no entry fee, but you must register in advance.",
             "ml": "പ്രവേശന ഫീസ് ഇല്ല, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം."
+          },
+          {
+            "en": "Is the venue near the bus station?",
+            "ml": "വേദി ബസ് സ്റ്റേഷന്റെ അടുത്താണോ?"
+          },
+          {
+            "en": "Could you tell me the exact address?",
+            "ml": "കൃത്യമായ വിലാസം പറഞ്ഞുതരാമോ?"
+          },
+          {
+            "en": "Where can I register in advance?",
+            "ml": "എനിക്ക് എവിടെയാണ് മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യാൻ കഴിയുക?"
           }
         ],
         "guided_practice": [
@@ -494,6 +530,18 @@
             "ml": "രജിസ്റ്റർ ചെയ്യുക",
             "example": "Do I need to register?",
             "example_ml": "എനിക്ക് രജിസ്റ്റർ ചെയ്യണോ?"
+          },
+          {
+            "en": "exact address",
+            "ml": "കൃത്യമായ വിലാസം",
+            "example": "Could you tell me the exact address?",
+            "example_ml": "കൃത്യമായ വിലാസം പറഞ്ഞുതരാമോ?"
+          },
+          {
+            "en": "in advance",
+            "ml": "മുൻകൂട്ടി",
+            "example": "Where can I register in advance?",
+            "example_ml": "എവിടെയാണ് മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യാൻ കഴിയുക?"
           }
         ]
       },
@@ -577,6 +625,18 @@
           {
             "en": "Be careful because the file may be deleted.",
             "ml": "ശ്രദ്ധിക്കുക, കാരണം ഫയൽ ഇല്ലാതാകാം."
+          },
+          {
+            "en": "Before you close the app, check that the file is saved.",
+            "ml": "ആപ്പ് അടയ്ക്കുന്നതിന് മുമ്പ് ഫയൽ സേവ് ചെയ്തിട്ടുണ്ടെന്ന് പരിശോധിക്കുക."
+          },
+          {
+            "en": "If you cannot find the file, open the recent files list.",
+            "ml": "ഫയൽ കണ്ടെത്താനാകുന്നില്ലെങ്കിൽ അടുത്തിടെ ഉപയോഗിച്ച ഫയലുകളുടെ പട്ടിക തുറക്കുക."
+          },
+          {
+            "en": "Do not delete the original file until you have checked the copy.",
+            "ml": "പകർപ്പ് പരിശോധിക്കുന്നതുവരെ യഥാർത്ഥ ഫയൽ ഇല്ലാതാക്കരുത്."
           }
         ],
         "guided_practice": [
@@ -726,6 +786,18 @@
             "ml": "അവസാനമായി",
             "example": "Finally, save the file.",
             "example_ml": "അവസാനമായി, ഫയൽ സേവ് ചെയ്യുക."
+          },
+          {
+            "en": "recent files",
+            "ml": "അടുത്തിടെ ഉപയോഗിച്ച ഫയലുകൾ",
+            "example": "Open the recent files list.",
+            "example_ml": "അടുത്തിടെ ഉപയോഗിച്ച ഫയലുകളുടെ പട്ടിക തുറക്കുക."
+          },
+          {
+            "en": "original file",
+            "ml": "യഥാർത്ഥ ഫയൽ",
+            "example": "Keep the original file until you check the copy.",
+            "example_ml": "പകർപ്പ് പരിശോധിക്കുന്നതുവരെ യഥാർത്ഥ ഫയൽ സൂക്ഷിക്കുക."
           }
         ]
       },
