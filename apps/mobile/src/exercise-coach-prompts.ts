@@ -1,4 +1,9 @@
 export type ExerciseCoachStage="hint"|"reasoning"|"correction"|"independent_retry";
+export type ExerciseCoachFocusCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";
+
+export function normalizeExerciseCoachFocusCategory(value:unknown):ExerciseCoachFocusCategory|undefined{
+ return value==="grammar"||value==="vocabulary"||value==="spelling"||value==="meaning"||value==="word_order"||value==="other"?value:undefined;
+}
 export type ExerciseCoachPrompt={stage:ExerciseCoachStage;label:string;message:string;};
 const basePrompts:ExerciseCoachPrompt[]=[
  {stage:"hint",label:"1 · Get a hint",message:"Give me one small hint for this exercise. Do not reveal the answer or complete it for me. Ask one guiding question that helps me think."},
@@ -6,10 +11,19 @@ const basePrompts:ExerciseCoachPrompt[]=[
  {stage:"correction",label:"3 · Understand a correction",message:"Help me understand the mistake in my reasoning or English. Explain the principle briefly, show a different simple example if useful, and let me work out this exercise myself. Do not give me its answer."},
  {stage:"independent_retry",label:"4 · Try independently",message:"I am ready to try the original exercise independently. Please do not provide an answer, choices, or a model response. Remind me to return to the lesson and submit my own attempt."}
 ];
-export function getExerciseCoachPrompts(learningDirection:"ml_to_en"|"en_to_ml"):ExerciseCoachPrompt[]{
+export function getExerciseCoachPrompts(learningDirection:"ml_to_en"|"en_to_ml",focusCategory?:ExerciseCoachFocusCategory):ExerciseCoachPrompt[]{
  const languageGuidance=learningDirection==="ml_to_en"
   ?" Explain hints and corrections briefly in Malayalam when helpful, while keeping practice examples and the learner's final attempt in English."
   :" Explain hints and corrections briefly in English, show Malayalam in its native script (optionally with readable romanisation), and keep the learner's final attempt in Malayalam.";
+ const focusGuidance:Record<ExerciseCoachFocusCategory,{ml:string;en:string}>={
+  grammar:{ml:"ഈ ആവർത്തന പരിശീലനത്തിൽ വ്യാകരണത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ. എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ; ഞാൻ ചെയ്ത തെറ്റ് എന്താണെന്ന് ഊഹിക്കരുത്.",en:"For this revision, focus on grammar only. Ask me to share my own attempt first; do not assume what I got wrong."},
+  vocabulary:{ml:"ഈ ആവർത്തന പരിശീലനത്തിൽ ശരിയായ പദം തിരഞ്ഞെടുക്കുന്നതിൽ മാത്രം ശ്രദ്ധിക്കൂ. എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ; ഉത്തരം മുൻകൂട്ടി പറയരുത്.",en:"For this revision, focus on vocabulary choice only. Ask me to share my own attempt first; do not supply the answer in advance."},
+  spelling:{ml:"ഈ ആവർത്തന പരിശീലനത്തിൽ അക്ഷരവിന്യാസത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ. എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ; ശരിയായ വാക്ക് മുൻകൂട്ടി എഴുതിക്കൊടുക്കരുത്.",en:"For this revision, focus on spelling only. Ask me to share my own attempt first; do not write the correct word for me in advance."},
+  meaning:{ml:"ഈ ആവർത്തന പരിശീലനത്തിൽ അർത്ഥത്തിന്റെ വ്യക്തതയിൽ മാത്രം ശ്രദ്ധിക്കൂ. എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ; ഉത്തരം മുൻകൂട്ടി പറയരുത്.",en:"For this revision, focus on meaning and clarity only. Ask me to share my own attempt first; do not provide the answer in advance."},
+  word_order:{ml:"ഈ ആവർത്തന പരിശീലനത്തിൽ വാക്കുകളുടെ സ്വാഭാവിക ക്രമത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ. എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ; വാക്യം പുനരഴുതി തരരുത്.",en:"For this revision, focus on natural word order only. Ask me to share my own attempt first; do not rewrite the sentence for me."},
+  other:{ml:"ഈ ആവർത്തന പരിശീലനത്തിൽ പ്രധാനപ്പെട്ട ഒരു കാര്യം മാത്രം ശ്രദ്ധിക്കൂ. എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ; തെറ്റുകൾ ഊഹിക്കരുത്.",en:"For this revision, focus on one useful improvement at a time. Ask me to share my own attempt first; do not guess at errors."}
+ };
+ const categoryGuidance=focusCategory?(learningDirection==="ml_to_en"?focusGuidance[focusCategory].ml:focusGuidance[focusCategory].en):"";
  const codeSwitchGuidance=" I may naturally mix Malayalam and English in one sentence. Understand the intended meaning and do not treat ordinary code-switching as an error. Correct only mistakes relevant to the language I am practising, preserve natural expressions in the other language, and never force every sentence into a single language.";
  const attemptFeedback=" Only after I share my own attempt, acknowledge one specific thing I did well, then choose at most one important correction. Explain it in one short sentence and show a natural improved version without changing my meaning. Ask exactly one simple, open follow-up question that encourages me to say more. Keep the reply concise and supportive. Do not invent errors or correct every small detail. If my attempt is already clear and correct, say so and ask the follow-up question without forcing a correction.";
  const stageGuidance:Record<ExerciseCoachStage,string>={
@@ -18,7 +32,7 @@ export function getExerciseCoachPrompts(learningDirection:"ml_to_en"|"en_to_ml")
   correction:" Use the feedback approach only on work I have actually shared. Teach the principle with a different example, not the original exercise's answer.",
   independent_retry:" Let me submit my independent attempt first. Then use concise feedback, but never reveal the original exercise's answer or provide a model response for it."
  };
- return basePrompts.map(prompt=>({...prompt,message:prompt.message+languageGuidance+codeSwitchGuidance+stageGuidance[prompt.stage]+attemptFeedback}));
+ return basePrompts.map(prompt=>({...prompt,message:prompt.message+languageGuidance+codeSwitchGuidance+stageGuidance[prompt.stage]+attemptFeedback+(categoryGuidance?" "+categoryGuidance:"")}));
 }
 
 
