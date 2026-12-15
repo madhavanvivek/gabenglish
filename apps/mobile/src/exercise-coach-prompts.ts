@@ -150,3 +150,44 @@ export function getGabrooVoiceConsentUiCopy(direction:"ml_to_en"|"en_to_ml"){
  localTestConsent:"I agree to make a temporary local microphone test recording and have it deleted when I stop."
  };
 }
+
+export function getGabrooTranscriptReviewUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  reviewTitle:"നിങ്ങളുടെ വാക്കുകൾ പരിശോധിക്കുക",
+  editHint:"ശരിയായി തിരിച്ചറിയാത്ത വാക്കുകൾ തിരുത്തുക. താഴെ നിങ്ങൾ സ്ഥിരീകരിക്കുന്ന വാചകം മാത്രമേ ഗബ്രൂവിന് ലഭിക്കൂ.",
+  transcriptPlaceholder:"തിരിച്ചറിഞ്ഞ വാക്കുകൾ…",
+  estimateLabel:"സെഷൻ കണക്ക്",
+  estimateAudio:"ഓഡിയോ",
+  estimateWords:"പരിശോധിച്ച വാക്കുകൾ",
+  estimateBytes:"UTF-8 ബൈറ്റുകൾ",
+  estimateDisclaimer:"വാക്കുകളുടെ എണ്ണം ഏകദേശമാണ്; സേവനദാതാവിന്റെ ബില്ലിംഗ് യൂണിറ്റുകളല്ല.",
+  confirmSend:"സ്ഥിരീകരിച്ച് ഗബ്രൂവിന് അയയ്ക്കുക",
+  discardTranscript:"ട്രാൻസ്ക്രിപ്റ്റ് ഉപേക്ഷിക്കുക",
+  recoveryTitle:"പരിശോധിച്ച ശബ്ദ സന്ദേശം വീണ്ടെടുക്കുക",
+  recoveryDescription:"ഈ സന്ദേശം ഇതിനകം ട്രാൻസ്ക്രൈബ് ചെയ്ത് പരിശോധിച്ചതാണ്, പക്ഷേ അയച്ചിട്ടില്ല. പുതിയ ഓഡിയോ അപ്‌ലോഡ് ചെയ്യില്ല. മുകളിൽ ശബ്ദ സമ്മതം വീണ്ടും പ്രവർത്തനക്ഷമമാക്കി, സംരക്ഷിച്ച വാക്കുകൾ ഗബ്രൂവിന് പങ്കിടാൻ പുതിയ സമ്മതം നൽകുക.",
+  retrySaved:"സ്ഥിരീകരിച്ച് സംരക്ഷിച്ച സന്ദേശം വീണ്ടും അയയ്ക്കുക",
+  switchedConversation:"നിങ്ങൾ സംഭാഷണം മാറ്റിയതിനാൽ ശബ്ദ റെക്കോർഡിംഗ് ഉപേക്ഷിച്ചു. ഈ സംഭാഷണത്തിൽ വീണ്ടും റെക്കോർഡ് ചെയ്യുക.",
+  backgroundInterrupted:"ആപ്പ് പശ്ചാത്തലത്തിലായപ്പോൾ റെക്കോർഡിംഗ് തടസ്സപ്പെട്ടു. താൽക്കാലിക ഓഡിയോ മായ്ച്ചു; തിരികെ വന്ന ശേഷം വീണ്ടും റെക്കോർഡ് ചെയ്യുക.",
+  playbackUnavailable:"ഈ മറുപടി ഉപകരണത്തിൽ പ്ലേ ചെയ്യാനായില്ല. ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ശബ്ദ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക.",
+  localTestComplete:"മൈക്രോഫോൺ പരിശോധന പൂർത്തിയായി. താൽക്കാലിക റെക്കോർഡിംഗ് ഉപകരണത്തിൽ നിന്ന് മായ്ച്ചു. ഓഡിയോ അപ്‌ലോഡ് ചെയ്യുകയോ ട്രാൻസ്ക്രൈബ് ചെയ്യുകയോ ചെയ്തിട്ടില്ല."
+ };
+ return {
+  reviewTitle:"Review your words",
+  editHint:"Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.",
+  transcriptPlaceholder:"Your recognised words…",
+  estimateLabel:"Session estimate",
+  estimateAudio:"audio",
+  estimateWords:"reviewed words",
+  estimateBytes:"UTF-8 bytes",
+  estimateDisclaimer:"Word counts are approximate and are not provider billing units.",
+  confirmSend:"Confirm & send to Gabroo",
+  discardTranscript:"Discard transcript",
+  recoveryTitle:"Recover reviewed voice message",
+  recoveryDescription:"This message was already transcribed and reviewed, but it was not sent. No new audio will be uploaded. Re-enable voice consent above, then give fresh consent to share these saved words with Gabroo.",
+  retrySaved:"Confirm & retry saved message",
+  switchedConversation:"Voice recording was discarded because you switched conversations. Record again in this conversation.",
+  backgroundInterrupted:"Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.",
+  playbackUnavailable:"Your device could not play this reply. Check its text-to-speech voice settings.",
+  localTestComplete:"Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed."
+ };
+}
