@@ -21,7 +21,7 @@ export type SafeExerciseAttempt={response:string;is_correct:boolean;feedback:str
 
 function isValidAttemptTimestamp(value:unknown):value is string{
  if(typeof value!=="string")return false;
- const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+ const match=/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
  if(!match)return false;
  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
  const hour=Number(match[4]),minute=Number(match[5]),second=Number(match[6]);
@@ -55,8 +55,9 @@ export function getLessonExerciseSequence(
 ):{completedIds:string[];activeId:string|null}{
  const safeHistory=isRecord(history)?history:{};
  const safeLocalResults=isRecord(localResults)?localResults:{};
+ // IDs are external runtime data: normalize whitespace before deduplication and progress lookup.
  const safeExerciseIds=Array.isArray(exerciseIds)
-  ?[...new Set(exerciseIds.filter(id=>typeof id==="string"&&id.trim().length>0))]
+  ?[...new Set(exerciseIds.filter((id):id is string=>typeof id==="string").map(id=>id.trim()).filter(id=>id.length>0))]
   :[];
  const completedIds=safeExerciseIds.filter(id=>
   (hasOwn(safeHistory,id)&&hasVerifiedCorrectAttempt(safeHistory[id]))||
