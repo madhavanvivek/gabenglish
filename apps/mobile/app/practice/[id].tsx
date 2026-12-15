@@ -130,7 +130,7 @@ export default function FocusedPracticeScreen(){
      <Text style={s.date}>{new Date(item.attempted_at).toLocaleString()}</Text>
     </View>):<Text style={s.body}>{ui.historyEmpty}</Text>}
    </SurfaceCard>
-   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision"}}} style={s.action}>{ui.gabrooHint}</Link>
+   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision",...(result?.feedback_category?{revisionFocus:result.feedback_category}:{})}}} style={s.action}>{ui.gabrooHint}</Link>
   </>:null}
  </ScrollView></SafeAreaView>;
 }
