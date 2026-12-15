@@ -44,7 +44,7 @@ export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
    (typeof item.feedback==="string"||item.feedback===null)&&
    isValidAttemptTimestamp(item.attempted_at)&&
    (item.feedback_category===undefined||["grammar","vocabulary","spelling","meaning","word_order","other"].includes(String(item.feedback_category)));
- });
+ }).sort((left,right)=>Date.parse(right.attempted_at)-Date.parse(left.attempted_at));
 }
 
 /** Keep the learner on the first exercise without a correct server or current-session result. */
