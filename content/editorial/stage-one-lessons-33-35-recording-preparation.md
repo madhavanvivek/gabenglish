@@ -11,9 +11,9 @@ Word counts below use whitespace-separated spoken tokens in the dialogue turns; 
 | Proposed lesson | Spoken words | Slow-clear target | Natural-paced target |
 |---|---:|---:|---:|
 | Ask about a course | 49 | 28–35 sec | 22–26 sec |
-| Ask about an event | 64 | 36–43 sec | 28–32 sec |
+| Ask about an event | 68 | 36–43 sec | 28–32 sec |
 | Explain a simple process | 45 | 26–32 sec | 20–24 sec |
-| **Total** | **158** | **90–110 sec** | **70–82 sec** |
+| **Total** | **162** | **90–110 sec** | **70–82 sec** |
 
 The figures are estimates based on approximately 100–120 words per minute for slow-clear delivery and 130–150 words per minute for natural-paced delivery, with brief turn pauses. Final durations must come from the recorded files and be measured during upload finalization.
 
