@@ -70,12 +70,32 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const lesson=published.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
   if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before starting this lesson.");
-  const created=await pool.query<{id:string;started_at:Date}>(
-   `INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id)
-    VALUES($1,'lesson_practice','lesson',$2,$3,$4) RETURNING id,started_at`,
-   [learner.id,lesson.course_id,lessonId,lesson.lesson_version_id]
-  );
-  return reply.code(201).send({session:created.rows[0],lesson_id:lessonId,lesson_version_id:lesson.lesson_version_id,learning_direction:lesson.learning_direction,status:"active"});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   // Serialize starts for this learner and exact published lesson version so app
+   // restarts and duplicate requests resume one active session instead of orphaning it.
+   const lockKey=[learner.id,lesson.course_id,lessonId,lesson.lesson_version_id].join(":");
+   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))",[lockKey]);
+   const existing=await client.query<{id:string;started_at:Date;ended_at:Date|null;status:string}>(
+    `SELECT id,started_at,ended_at,status FROM speaking_sessions
+     WHERE user_id=$1 AND activity_type='lesson' AND course_id=$2 AND lesson_id=$3
+       AND lesson_version_id=$4 AND status='active'
+     ORDER BY started_at DESC,id DESC LIMIT 1 FOR UPDATE`,
+    [learner.id,lesson.course_id,lessonId,lesson.lesson_version_id]
+   );
+   if(existing.rows[0]){
+    await client.query("COMMIT");
+    return reply.code(200).send({session:existing.rows[0],lesson_id:lessonId,lesson_version_id:lesson.lesson_version_id,learning_direction:lesson.learning_direction,status:"active",resumed:true});
+   }
+   const created=await client.query<{id:string;started_at:Date;ended_at:Date|null;status:string}>(
+    `INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id)
+     VALUES($1,'lesson_practice','lesson',$2,$3,$4) RETURNING id,started_at,ended_at,status`,
+    [learner.id,lesson.course_id,lessonId,lesson.lesson_version_id]
+   );
+   await client.query("COMMIT");
+   return reply.code(201).send({session:created.rows[0],lesson_id:lessonId,lesson_version_id:lesson.lesson_version_id,learning_direction:lesson.learning_direction,status:"active",resumed:false});
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
  });
 
  app.post("/api/v1/learning/sessions/:sessionId/complete",async(request,reply)=>{

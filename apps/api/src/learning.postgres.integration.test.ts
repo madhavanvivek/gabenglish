@@ -688,6 +688,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const firstSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(firstSession.statusCode).toBe(201);
   const firstSessionId=firstSession.json().session.id as string;
+  expect(firstSession.json()).toMatchObject({resumed:false,status:"active"});
+  const resumedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(resumedSession.statusCode).toBe(200);
+  expect(resumedSession.json()).toMatchObject({resumed:true,status:"active"});
+  expect(resumedSession.json().session.id).toBe(firstSessionId);
+  const activeSessionCount=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM speaking_sessions WHERE user_id=$1 AND activity_type='lesson' AND lesson_id=$2 AND status='active'",
+   [ids.user,ids.lesson]
+  );
+  expect(activeSessionCount.rows[0]?.count).toBe(1);
   const incorrect=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Good evening",activity_session_id:firstSessionId}});
   expect(incorrect.statusCode).toBe(200);
   expect(incorrect.json()).not.toHaveProperty("stage_one_evidence");
