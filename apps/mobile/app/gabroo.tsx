@@ -14,7 +14,7 @@ import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooC
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt,getDailySpeakingUiCopy} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy} from "../src/exercise-coach-prompts";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
@@ -227,6 +227,7 @@ export default function GabrooScreen(){
  const exerciseCoachUiCopy=getExerciseCoachUiCopy(learningDirection);
  const gabrooConversationUiCopy=getGabrooConversationUiCopy(learningDirection);
  const gabrooEntryUiCopy=getGabrooEntryUiCopy(learningDirection);
+ const gabrooHeaderUiCopy=getGabrooHeaderUiCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
@@ -780,8 +781,8 @@ export default function GabrooScreen(){
  };
  const challengeInsight=buildVocabularyChallengeInsight(challengeHistory);
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
-  <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{companionCopy.subtitle}</Text></View>
-  {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>{companionCopy.unavailableTitle}</Text><Text style={s.copy}>Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.</Text><Link href="/account" style={s.action}>Go to your account</Link></View>:<>
+  <View style={s.top}><Link href="/home" style={s.back}>‹ {gabrooHeaderUiCopy.topNavigation}</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{gabrooHeaderUiCopy.subtitle}</Text></View>
+  {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>{gabrooHeaderUiCopy.unavailableTitle}</Text><Text style={s.copy}>{gabrooHeaderUiCopy.subscriptionDescription}</Text><Link href="/account" style={s.action}>{gabrooHeaderUiCopy.accountLink}</Link></View>:<>
    {!active?<><View style={s.panel}><Text style={s.title}>{gabrooEntryUiCopy.intro}</Text><Text style={s.copy}>{initialVocabularyChallenge?gabrooEntryUiCopy.challengeDescription:vocabularyPracticePrompt?gabrooEntryUiCopy.vocabularyDescription:isLessonTransfer?gabrooEntryUiCopy.transferDescription:currentExerciseId?gabrooEntryUiCopy.exerciseDescription:currentLessonId?gabrooEntryUiCopy.lessonDescription:gabrooEntryUiCopy.defaultDescription}</Text>{!currentLessonId&&!initialVocabularyChallenge&&!vocabularyPracticePrompt?<View style={s.dailyPromptCard}>
     <Text style={s.dailyPromptEyebrow}>{dailySpeakingUiCopy.eyebrow}</Text>
     <Text style={s.dailyPromptTitle}>{dailySpeakingUiCopy.title(dailyPrompt.title)}</Text>
@@ -854,7 +855,7 @@ export default function GabrooScreen(){
      <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy} style={s.input} placeholder="Review your saved words…"/>
      <Pressable disabled={!voiceConsent||!transcriptionConsent||!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!voiceConsent||!transcriptionConsent||!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & retry saved message</Text></Pressable>
     </View>:null}
-    <Text style={s.modeLabel}>{gabrooConversationUiCopy.conversationStyle}</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{gabrooConversationUiCopy.modeLabels[item.value]}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>{gabrooConversationUiCopy.greeting}</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?gabrooConversationUiCopy.stopSpeaking:gabrooConversationUiCopy.listen}</Text></Pressable>:null}</View>)}
+    <Text style={s.modeLabel}>{gabrooConversationUiCopy.conversationStyle}</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{gabrooConversationUiCopy.modeLabels[item.value]}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>{gabrooConversationUiCopy.greeting}</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?gabrooHeaderUiCopy.userSpeaker:gabrooHeaderUiCopy.gabrooSpeaker}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?gabrooConversationUiCopy.stopSpeaking:gabrooConversationUiCopy.listen}</Text></Pressable>:null}</View>)}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(playbackUsage.elapsedPlaybackMs)} playback elapsed · {playbackUsage.completedText.wordCount} completed words · {playbackUsage.completedSegmentCount} completed segments</Text>
