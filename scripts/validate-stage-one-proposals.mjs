@@ -145,6 +145,20 @@ for(const proposal of expected){
   for(const prerequisite of proposal.prerequisites){
    if(!seedIds.has(prerequisite)) errors.push(proposal.id+" has unknown prerequisite "+prerequisite+".");
   }
+  const practice=enrichment.independent_practice;
+  if(!practice || typeof practice!=="object" || Array.isArray(practice)){
+   errors.push(proposal.id+" independent_practice must be an object.");
+  }else{
+   if(typeof practice.task_type!=="string" || !/^[a-z][a-z0-9_]{2,63}$/.test(practice.task_type)) errors.push(proposal.id+" independent_practice needs a machine-readable task_type.");
+   if(!hasMalayalam(practice.prompt_ml)) errors.push(proposal.id+" independent_practice needs a Malayalam-script prompt.");
+   if(typeof practice.learner_instruction_en!=="string" || !practice.learner_instruction_en.trim()) errors.push(proposal.id+" independent_practice needs English learner instructions.");
+   if(!Array.isArray(practice.constraints) || practice.constraints.length<2 || practice.constraints.some(value=>typeof value!=="string" || !value.trim())) errors.push(proposal.id+" independent_practice needs at least two non-empty constraints.");
+   if(!Array.isArray(practice.expected_evidence) || practice.expected_evidence.length<1 || practice.expected_evidence.length>8 || practice.expected_evidence.some(tag=>typeof tag!=="string" || !/^[a-z][a-z0-9_]{2,63}$/.test(tag)) || new Set(practice.expected_evidence).size!==practice.expected_evidence.length) errors.push(proposal.id+" independent_practice needs 1–8 unique machine-readable evidence tags.");
+   if(typeof practice.feedback_policy!=="string" || !practice.feedback_policy.trim()) errors.push(proposal.id+" independent_practice needs a feedback policy.");
+  }
+  if(!Array.isArray(enrichment.common_errors) || enrichment.common_errors.length<2 || enrichment.common_errors.length>4 || enrichment.common_errors.some(item=>!item || typeof item.learner_pattern!=="string" || !item.learner_pattern.trim() || typeof item.correction_en!=="string" || !item.correction_en.trim() || !hasMalayalam(item.explanation_ml) || !hasMalayalam(item.retry_prompt_ml))) errors.push(proposal.id+" common_errors must contain 2–4 complete bilingual correction and retry records.");
+  const review=enrichment.spaced_review;
+  if(!review || !hasMalayalam(review.prompt_ml) || typeof review.context!=="string" || !review.context.trim() || !Array.isArray(review.success_criteria) || review.success_criteria.length<2 || review.success_criteria.some(item=>typeof item!=="string" || !item.trim())) errors.push(proposal.id+" spaced_review needs a Malayalam prompt, fresh context and at least two non-empty success criteria.");
  }
  if(scriptLessonIds.has(proposal.id)) errors.push(proposal.id+" has a listening script in the learner script pack before lesson approval.");
 }
