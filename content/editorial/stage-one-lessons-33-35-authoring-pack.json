@@ -174,7 +174,11 @@
               "Could you tell me how many days a week the classes meet?"
             ],
             "hint": "Could you tell me ...? എന്നതിന് ശേഷം how many days a week the classes meet എന്ന സാധാരണ വാക്യക്രമം ഉപയോഗിക്കുക.",
-            "stage_one_domain": "polite_questions"
+            "stage_one_domain": "polite_questions",
+            "accepted_answers": [
+              "Could you tell me how many days a week the classes meet?"
+            ],
+            "feedback": "Could you tell me how many days a week the classes meet?"
           }
         ],
         "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. Invite the learner to ask one question at a time about the course start date, weekly class frequency and registration method. Wait for each learner response before replying as the coordinator. If a key detail is missing, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
@@ -424,7 +428,11 @@
               "Do I need to register before the event?"
             ],
             "hint": "മുൻകൂട്ടി രജിസ്ട്രേഷൻ ആവശ്യമാണോ എന്ന് ചോദിക്കാൻ Do I need to register ...? ഉപയോഗിക്കുക.",
-            "stage_one_domain": "functional_communication"
+            "stage_one_domain": "functional_communication",
+            "accepted_answers": [
+              "Do I need to register before the event?"
+            ],
+            "feedback": "Do I need to register before the event?"
           },
           {
             "prompt": "പ്രവേശന ഫീസ് നൽകണോ?",
