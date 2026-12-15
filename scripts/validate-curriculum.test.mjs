@@ -260,7 +260,7 @@ test("curriculum validator rejects duplicate lesson enrichment within one batch"
     const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
     const batch=JSON.parse(readFileSync(path,"utf8"));
     batch.lessons[1].lesson_id=batch.lessons[0].lesson_id;
-    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[1\]: duplicate enrichment for ml-en\.stage1\.introductions within this batch/);
