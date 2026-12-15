@@ -20,3 +20,19 @@ export function getExerciseCoachPrompts(learningDirection:"ml_to_en"|"en_to_ml")
  };
  return basePrompts.map(prompt=>({...prompt,message:prompt.message+languageGuidance+codeSwitchGuidance+stageGuidance[prompt.stage]+attemptFeedback}));
 }
+
+
+export function getExerciseCoachUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  title:"ഗബ്രൂ എങ്ങനെ സഹായിക്കണം?",revisionTitle:"ആവർത്തന പരിശീലനം",
+  description:"നിങ്ങളുടെ വേഗത്തിൽ നാല് ഘട്ടങ്ങളിലൂടെ പരിശീലിക്കാം. ഓരോ നിർദ്ദേശവും തിരുത്താവുന്നതാണ്. വ്യായാമത്തിന്റെ ഉത്തരം ഗബ്രൂ നേരിട്ട് നൽകില്ല.",
+  revisionDescription:"ഒരു സൂചന ചോദിക്കാം, നിങ്ങളുടെ ചിന്ത വിശദീകരിക്കാം, അല്ലെങ്കിൽ പുതിയ ഉദാഹരണം ആവശ്യപ്പെടാം. ഇവ തിരുത്താവുന്ന നിർദ്ദേശങ്ങളാണ്; നിങ്ങളുടെ ഉത്തരം സ്വയം സമർപ്പിക്കുകയോ പഴയ പാഠചരിത്രത്തിൽ ചേർക്കുകയോ ചെയ്യില്ല.",
+  stages:["1 · ഒരു സൂചന നേടുക","2 · എന്റെ ചിന്ത വിശദീകരിക്കുക","3 · തിരുത്തൽ മനസ്സിലാക്കുക","4 · സ്വയം വീണ്ടും ശ്രമിക്കുക"]
+ };
+ return {
+  title:"HOW WOULD YOU LIKE GABROO TO HELP?",revisionTitle:"REVISION COACHING",
+  description:"Work through four small stages at your pace. Each prompt is editable; Gabroo guides you without answering the exercise for you.",
+  revisionDescription:"Ask for a hint, explain your reasoning, or request a fresh example. These prompts are editable; your revision answer is not automatically submitted or added to the original lesson history.",
+  stages:["1 · Get a hint","2 · Explain my thinking","3 · Understand a correction","4 · Try independently"]
+ };
+}
