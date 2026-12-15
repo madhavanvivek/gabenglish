@@ -40,7 +40,7 @@
           "asks_weekly_class_frequency",
           "asks_how_to_enrol"
         ],
-        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll."
+        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll. If the learner omits 'a week' in the schedule question, model 'How many days a week are the classes?' and invite a retry."
       },
       "common_errors": [
         {
@@ -60,6 +60,12 @@
           "correction_en": "How can I register?",
           "explanation_ml": "Can ഉള്ള നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പിൽ വരും. അതിനാൽ How can I എന്നാണ് പറയേണ്ടത്.",
           "retry_prompt_ml": "ഈ ക്ലാസിൽ എങ്ങനെ ചേരാമെന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "How many days in week classes?",
+          "correction_en": "How many days a week are the classes?",
+          "explanation_ml": "ആഴ്ചയിലെ ക്ലാസ് ദിവസങ്ങൾ ചോദിക്കുമ്പോൾ How many days a week are the classes? എന്ന് പറയാം. A week എന്നതിനു പകരം a week എന്ന പ്രയോഗം days-നൊപ്പം ഉപയോഗിക്കുക; are the classes എന്ന ക്രമം ശ്രദ്ധിക്കുക.",
+          "retry_prompt_ml": "ആഴ്ചയിൽ എത്ര ദിവസമാണ് കമ്പ്യൂട്ടർ ക്ലാസ് നടക്കുന്നതെന്ന് ചോദിക്കൂ."
         }
       ],
       "spaced_review": {
@@ -68,6 +74,7 @@
         "success_criteria": [
           "Introduces the course enquiry clearly.",
           "Forms a direct question with does and the base verb.",
+          "Asks how many days a week classes meet using a natural question.",
           "Asks how to register or sign up."
         ]
       }
@@ -145,7 +152,7 @@
           "uses_imperative_instructions",
           "adds_a_relevant_reason_or_caution"
         ],
-        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Keep the process safe and familiar, such as making tea or saving a file."
+        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Check that First, Next/Then and Finally match the actual order. If the learner uses Finally for the middle step, explain that it marks the last action and invite a reordered retry. Keep the process safe and familiar."
       },
       "common_errors": [
         {
@@ -165,6 +172,12 @@
           "correction_en": "Finally, save the file. / Finally, save the file because you're finished.",
           "explanation_ml": "Because-ന് ശേഷം പൂർണ്ണമായ ആശയം നൽകുന്ന subject-ഉം verb-ഉം വേണം. അല്ലെങ്കിൽ ലളിതമായി Finally, save the file എന്ന് പറയാം.",
           "retry_prompt_ml": "അവസാന ഘട്ടത്തിൽ ഫയൽ സേവ് ചെയ്യാൻ പറയൂ."
+        },
+        {
+          "learner_pattern": "First, open the app. Finally, choose Save. Next, check the file.",
+          "correction_en": "First, open the app. Next, choose Save. Finally, check the file.",
+          "explanation_ml": "First, Next, Finally എന്നീ വാക്കുകൾ പ്രവൃത്തികളുടെ യഥാർത്ഥ ക്രമം കാണിക്കണം. രണ്ടാമത്തെ ഘട്ടത്തിന് Finally ഉപയോഗിക്കരുത്; അവസാന ഘട്ടത്തിന് മാത്രം Finally ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഒരു ഫയൽ സേവ് ചെയ്യാനുള്ള മൂന്ന് ഘട്ടങ്ങൾ ശരിയായ ക്രമത്തിൽ വീണ്ടും പറയൂ."
         }
       ],
       "spaced_review": {
@@ -173,6 +186,7 @@
         "success_criteria": [
           "Uses sequence words in a logical order.",
           "Uses clear base-form instructions.",
+          "Keeps the final check as the last step.",
           "Keeps each step short and understandable."
         ]
       }
