@@ -1410,3 +1410,26 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Physical Android acceptance remains Not run; use a non-production test account and non-sensitive test content.
 - Stage 1 listening-review staging validation remains blocked on a dedicated non-production database endpoint and authorized credentials (issue #219). CI's disposable PostgreSQL coverage does not satisfy that environment-level acceptance.
 - Kerala Malayalam editorial, English editorial and pedagogy sign-offs remain independent human gates. Draft lessons remain unpublished.
+
+
+## Automation continuation — 2026-12-15 (exercise-history timestamp boundary coverage)
+
+### Repository checkpoint
+- Repository: `madhavanvivek/gabenglish`. The active continuation is the existing stacked draft chain #242 → #243 → #244 → #245; no new PR was opened.
+- PR #242, `fix/gabroo-roleplay-single-lesson-focus`, head `20c289d0b8089e6a529cec7f52af07143e6cc17f`, base `feature/gabroo-roleplay-directional-scene-guidance`. Exact-head push run `49248906908` and PR run `49248917016` both passed API and mobile.
+- PR #243, `fix/stage1-listening-choice-id-validation`, head `f580333e3e90cd5f1cc1dbd6d66d2ec73ac83fc9`, base PR #242. Exact-head push run `49249200341` and PR run `49249207967` both passed API and mobile. An earlier run on an intermediate SHA failed; it is superseded by these exact-head green runs.
+- PR #244, `fix/mobile-exercise-attempt-timestamp-validation`, head `7a433635fec39ee677452f4df28157610a6a7280`, base PR #243. Exact-head push run `49250160828` and PR run `49250179358` both passed API and mobile.
+- PR #245, `fix/strict-editorial-review-register-timestamps`, head before this continuation `f3659e58ca67d291a0d4a8f2b8c15925caad7dc2`, base PR #244. Exact-head push run `49297158435` and PR run `49297203111` both passed API and mobile. API jobs included curriculum/review validators, API tests and contracts tests; mobile jobs included typecheck, unit tests and Android production-bundle export.
+- All four PRs were open, draft and unmerged at inspection. No submitted reviews were present on #245. No merge, deployment, provider activation or curriculum publication occurred.
+
+### Learner-history timestamp boundary regression
+- The mobile attempt-history parser already rejected impossible dates, timezone-less timestamps and offsets beyond ISO-8601's ±14:00 limit. Added explicit negative-offset boundary cases: `-14:01` and `-15:00` are rejected; valid `+14:00` and `-14:00` remain accepted.
+- This protects the client-side lesson sequence from accepting malformed timestamps as verified attempt-history records. It does not change grading, learner records, or answer-key handling.
+- Added to `apps/mobile/src/lesson-exercise-flow.test.ts`; implementation and test are committed together below.
+- The new commit requires fresh exact-head push and PR CI. The green runs above validate only the parent SHA, not this new test change.
+
+### Release gates and next step
+- Physical Android acceptance checklist remains Not run. Malayalam rendering, lesson switching, microphone/consent lifecycle and audio interruption need device evidence.
+- Stage 1 beginner curriculum remains draft pending a fluent Kerala Malayalam editor, English educator and learning designer. Listening-script human reviews and recordings/audio QA are not fabricated.
+- Provider/voice selection and any paid usage require explicit authorization. Merge and production deployment also require explicit authorization.
+- **Single next implementation step:** verify both API/mobile CI workflows on the new PR #245 head; then inspect the lesson-transfer → Gabroo role-play route on a real Android device, especially switching Lesson A to Lesson B while a request is pending.
