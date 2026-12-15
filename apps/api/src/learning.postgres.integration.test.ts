@@ -693,6 +693,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(resumedSession.statusCode).toBe(200);
   expect(resumedSession.json()).toMatchObject({resumed:true,status:"active"});
   expect(resumedSession.json().session.id).toBe(firstSessionId);
+  const concurrentStarts=await Promise.all(Array.from({length:4},()=>app.inject({method:"POST",url:lessonUrl+"/sessions",headers})));
+  expect(concurrentStarts.every(response=>response.statusCode===200)).toBe(true);
+  expect(concurrentStarts.map(response=>response.json().session.id)).toEqual(Array(4).fill(firstSessionId));
+  expect(concurrentStarts.every(response=>response.json().resumed===true)).toBe(true);
   const activeSessionCount=await pool.query<{count:number}>(
    "SELECT COUNT(*)::int AS count FROM speaking_sessions WHERE user_id=$1 AND activity_type='lesson' AND lesson_id=$2 AND status='active'",
    [ids.user,ids.lesson]
