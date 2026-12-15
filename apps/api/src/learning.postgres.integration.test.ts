@@ -722,7 +722,15 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
     payload:{response:"Not the expected introduction",activity_session_id:firstSessionId}
    }).then(response=>{waitingAttemptSettled=true;return response;});
-   await new Promise(resolve=>setTimeout(resolve,50));
+   let observedLockWait=false;
+   for(let poll=0;poll<50&&!observedLockWait;poll++){
+    const activity=await pool.query<{waiting:boolean}>(
+     "SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE wait_event_type='Lock' AND query LIKE '%SELECT id FROM speaking_sessions%') AS waiting"
+    );
+    observedLockWait=activity.rows[0]?.waiting===true;
+    if(!observedLockWait)await new Promise(resolve=>setTimeout(resolve,20));
+   }
+   expect(observedLockWait).toBe(true);
    expect(waitingAttemptSettled).toBe(false);
    await sessionLockClient.query("COMMIT");
   }finally{
