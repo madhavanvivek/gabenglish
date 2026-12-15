@@ -8,12 +8,16 @@ describe("getListeningReviewCopy",()=>{
   expect(copy.latestIncorrectRecommendation).toContain("പതുക്കെ");
   expect(copy.correctStatus).toBe("ശരി");
   expect(copy.yourAnswer).toContain("ഉത്തരം");
+  expect(copy.completedSuffix).toBe("പൂർത്തിയായി");
+  expect(copy.practiceAgain).toContain("വീണ്ടും");
  });
  it("provides English guidance for English-to-Malayalam learners",()=>{
   const copy=getListeningReviewCopy("en_to_ml");
   expect(copy.progressHeading).toBe("LISTENING PRACTICE PROGRESS");
   expect(copy.latestIncorrectRecommendation).toContain("Replay slowly");
   expect(copy.correctStatus).toBe("Correct");
+  expect(copy.completedSuffix).toBe("Completed");
+  expect(copy.practiceAgain).toContain("Practise");
  });
  it("keeps the same complete UI contract in both directions",()=>{
   const malayalam=getListeningReviewCopy("ml_to_en");
