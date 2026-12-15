@@ -126,6 +126,7 @@ export function getGabrooVoiceConsentUiCopy(direction:"ml_to_en"|"en_to_ml"){
  transcriptionTitle:"ഗബ്രൂവിനോട് സംസാരിക്കുക · ശബ്ദ ഇൻപുട്ട്",
  transcriptionDescription:"ഇത് പ്രാദേശിക മൈക്രോഫോൺ പരിശോധനയിൽ നിന്ന് വേറിട്ടതാണ്. സമ്മതിച്ചാൽ പരമാവധി 15 സെക്കൻഡ് റെക്കോർഡിംഗ് താൽക്കാലികമായി ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കും. Review & transcribe അമർത്തുമ്പോൾ മാത്രമേ ശബ്ദ തിരിച്ചറിയൽ സേവനത്തിലേക്ക് അപ്‌ലോഡ് ചെയ്യൂ. ലഭിക്കുന്ന വാചകം പരിശോധിക്കാൻ കാണിക്കും; നിങ്ങൾ സ്ഥിരീകരിക്കുന്നതുവരെ ഗബ്രൂവിന് അയയ്ക്കില്ല. സേവനദാതാവിന്റെ നിലനിർത്തൽ നയം ബാധകമാണ്.",
  transcriptionConsent:"ഗബ്രൂവിന് അയയ്ക്കുന്നതിന് മുമ്പ് ട്രാൻസ്ക്രിപ്റ്റ് എനിക്ക് കാണിക്കണമെന്ന വ്യവസ്ഥയിൽ, റെക്കോർഡിംഗ് ട്രാൻസ്ക്രിപ്ഷനായി സേവനദാതാവിന് അയയ്ക്കാൻ ഞാൻ സമ്മതിക്കുന്നു.",
+ savedTranscriptConsent:"വീണ്ടും വ്യക്തമായി സ്ഥിരീകരിച്ചതിന് ശേഷം, സംരക്ഷിച്ച ഈ ട്രാൻസ്ക്രിപ്റ്റ് ഗബ്രൂവിന് പങ്കിടാൻ ഞാൻ സമ്മതിക്കുന്നു. പുതിയ ഓഡിയോ അപ്‌ലോഡ് ചെയ്യില്ല.",
  localTestTitle:"ഐച്ഛിക പ്രാദേശിക മൈക്രോഫോൺ പരിശോധന",
  localTestDescription:"ഇതിന് വേറിട്ട സമ്മതം ആവശ്യമാണ്. ചെറിയ താൽക്കാലിക റെക്കോർഡിംഗ് ഈ ഉപകരണത്തിൽ മാത്രം തുടരും; നിർത്തുമ്പോൾ മായ്ക്കും. ഇത് അപ്‌ലോഡ് ചെയ്യുകയോ അക്കൗണ്ടിൽ സൂക്ഷിക്കുകയോ ട്രാൻസ്ക്രൈബ് ചെയ്യുകയോ ഇല്ല. ഇത് ശബ്ദ സംഭാഷണമല്ല.",
  localTestConsent:"താൽക്കാലിക പ്രാദേശിക മൈക്രോഫോൺ പരിശോധന റെക്കോർഡ് ചെയ്യാനും നിർത്തുമ്പോൾ മായ്ക്കാനും ഞാൻ സമ്മതിക്കുന്നു."
@@ -143,6 +144,7 @@ export function getGabrooVoiceConsentUiCopy(direction:"ml_to_en"|"en_to_ml"){
  transcriptionTitle:"Speak to Gabroo · voice input",
  transcriptionDescription:"This is separate from the local microphone test. If you agree, a recording of up to 15 seconds is temporarily kept on this device. It is uploaded to the configured speech-recognition provider only when you press Review & transcribe. The returned text is shown for your review and is never sent to Gabroo until you confirm. Provider-side retention is subject to that provider's policy.",
  transcriptionConsent:"I consent to send this recording to the speech-recognition provider for transcription, with the transcript shown to me before it is shared with Gabroo.",
+ savedTranscriptConsent:"I consent to share this saved, reviewed voice transcript with Gabroo after I explicitly confirm it again. No new audio will be uploaded.",
  localTestTitle:"Optional local microphone test",
  localTestDescription:"This is a separate recording consent. A short temporary recording stays on this device only and is deleted when you stop. It is not uploaded, saved to your account or sent for transcription. This test is not a voice conversation.",
  localTestConsent:"I agree to make a temporary local microphone test recording and have it deleted when I stop."
