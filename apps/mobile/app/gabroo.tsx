@@ -14,7 +14,7 @@ import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooC
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt,getDailySpeakingUiCopy} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy} from "../src/exercise-coach-prompts";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
@@ -228,6 +228,7 @@ export default function GabrooScreen(){
  const gabrooConversationUiCopy=getGabrooConversationUiCopy(learningDirection);
  const gabrooEntryUiCopy=getGabrooEntryUiCopy(learningDirection);
  const gabrooHeaderUiCopy=getGabrooHeaderUiCopy(learningDirection);
+ const gabrooVoiceConsentUiCopy=getGabrooVoiceConsentUiCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
@@ -798,20 +799,20 @@ export default function GabrooScreen(){
     <View style={s.conversationHeader}><Pressable disabled={busy||pendingMessageRequestRef.current?.conversationId===active.id} onPress={()=>{conversationActionRequestId.current+=1;setBusy(false);setActive(null);setMessages([]);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}}><Text style={s.back}>‹ {gabrooEntryUiCopy.allConversations}</Text></Pressable>{currentLessonId?<Link href={`/lesson/${currentLessonId}`} accessibilityRole="link" style={s.back}>‹ {gabrooEntryUiCopy.returnToLesson}</Link>:null}<Pressable onPress={remove} disabled={busy||pendingMessageRequestRef.current?.conversationId===active.id}><Text style={s.delete}>{gabrooEntryUiCopy.delete}</Text></Pressable></View>
     {active.current_lesson_id?<Link href={{pathname:"/lesson/[id]",params:{id:active.current_lesson_id,...(active.current_exercise_id?{exerciseId:active.current_exercise_id}:{})}}} style={s.action}>{active.current_exercise_id?"← Return to this exercise for an independent retry":"← Return to this lesson"}</Link>:null}
     <View style={s.voiceControls}><Text style={s.voiceTitle}>Playback speed · {speechRate.toFixed(2).replace(/0$/,"")}×</Text><View style={s.voiceSpeedRow}><Pressable accessibilityRole="button" accessibilityLabel="Slow Gabroo speech" disabled={speechRate<=0.75||busy||speechSaving} onPress={()=>void changeSpeechRate(-0.05)} style={s.voiceSpeedButton}><Text style={s.voiceSpeedButtonText}>−</Text></Pressable><Text style={s.voiceSpeedHint}>Applies to the next listen or replay</Text><Pressable accessibilityRole="button" accessibilityLabel="Speed up Gabroo speech" disabled={speechRate>=1.5||busy||speechSaving} onPress={()=>void changeSpeechRate(0.05)} style={s.voiceSpeedButton}><Text style={s.voiceSpeedButtonText}>+</Text></Pressable></View></View><View style={s.voicePermissionPanel}>
-     <Text style={s.voiceTitle}>Prepare voice conversations</Text>
-     <Text style={s.voicePermissionCopy}>Microphone access is requested only after you agree below. Recording and transcription are separate permissions. Your speech is never uploaded without a separate action.</Text>
-     <View style={s.recognitionStatusPanel}><Text style={s.captureConsentTitle}>Voice recognition availability</Text><Text style={s.captureConsentCopy}>{recognitionStatus===null?"Could not verify voice recognition availability. The local microphone test remains available; uploads stay disabled.":recognitionStatus.available?"Speech recognition is available. The learner review step is required before any transcript can be sent to Gabroo.":"Speech recognition provider is not connected yet. Your recordings will remain on this device and cannot be uploaded for transcription."}</Text></View>
+     <Text style={s.voiceTitle}>{gabrooVoiceConsentUiCopy.sectionTitle}</Text>
+     <Text style={s.voicePermissionCopy}>{gabrooVoiceConsentUiCopy.permissionIntro}</Text>
+     <View style={s.recognitionStatusPanel}><Text style={s.captureConsentTitle}>{gabrooVoiceConsentUiCopy.recognitionTitle}</Text><Text style={s.captureConsentCopy}>{recognitionStatus===null?gabrooVoiceConsentUiCopy.recognitionUnknown:recognitionStatus.available?gabrooVoiceConsentUiCopy.recognitionAvailable:gabrooVoiceConsentUiCopy.recognitionUnavailable}</Text></View>
      <Pressable accessibilityRole="checkbox" accessibilityState={{checked:voiceConsent}} onPress={toggleVoiceConsent} style={s.consentRow}>
       <View style={[s.consentBox,voiceConsent&&s.consentBoxChecked]}>{voiceConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
-      <Text style={s.consentText}>I agree to let Gabenglish request microphone permission for a future voice conversation with Gabroo.</Text>
+      <Text style={s.consentText}>{gabrooVoiceConsentUiCopy.permissionConsent}</Text>
      </Pressable>
-     {voicePermissionStatus==="granted"?<Text style={s.permissionGranted}>Microphone permission granted. No recording has started.</Text>:voicePermissionStatus==="denied"?<Text style={s.permissionDenied}>Microphone permission was not granted. You can review it in your device settings.</Text>:null}
+     {voicePermissionStatus==="granted"?<Text style={s.permissionGranted}>{gabrooVoiceConsentUiCopy.permissionGranted}</Text>:voicePermissionStatus==="denied"?<Text style={s.permissionDenied}>{gabrooVoiceConsentUiCopy.permissionDenied}</Text>:null}
      {voicePermissionStatus==="granted"&&recognitionStatus?.available?<View style={s.captureConsentPanel}>
-      <Text style={s.captureConsentTitle}>Speak to Gabroo · voice input</Text>
-      <Text style={s.captureConsentCopy}>This is separate from the local microphone test. If you agree, a recording of up to 15 seconds is temporarily kept on this device. It is uploaded to the configured speech-recognition provider only when you press Review & transcribe. The returned text is shown for your review and is never sent to Gabroo until you confirm. Provider-side retention is subject to that provider's policy.</Text>
+      <Text style={s.captureConsentTitle}>{gabrooVoiceConsentUiCopy.transcriptionTitle}</Text>
+      <Text style={s.captureConsentCopy}>{gabrooVoiceConsentUiCopy.transcriptionDescription}</Text>
       <Pressable accessibilityRole="checkbox" accessibilityState={{checked:transcriptionConsent}} disabled={transcriptionRecording||transcriptionBusy||!!transcript&&!isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)} onPress={()=>setTranscriptionConsent(value=>!value)} style={s.consentRow}>
        <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
-       <Text style={s.consentText}>{isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)?"I consent to share this saved, reviewed voice transcript with Gabroo after I explicitly confirm it again. No new audio will be uploaded.":"I consent to send this recording to the speech-recognition provider for transcription, with the transcript shown to me before it is shared with Gabroo."}</Text>
+       <Text style={s.consentText}>{isPendingGabrooVoiceMessage(pendingMessageRequestRef.current)?"I consent to share this saved, reviewed voice transcript with Gabroo after I explicitly confirm it again. No new audio will be uploaded.":"{gabrooVoiceConsentUiCopy.transcriptionConsent}"}</Text>
       </Pressable>
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
@@ -827,11 +828,11 @@ export default function GabrooScreen(){
       </View>:null}
      </View>:null}
      {voicePermissionStatus==="granted"?<View style={s.captureConsentPanel}>
-      <Text style={s.captureConsentTitle}>Optional local microphone test</Text>
-      <Text style={s.captureConsentCopy}>This is a separate recording consent. A short temporary recording stays on this device only and is deleted when you stop. It is not uploaded, saved to your account or sent for transcription. This test is not a voice conversation.</Text>
+      <Text style={s.captureConsentTitle}>{gabrooVoiceConsentUiCopy.localTestTitle}</Text>
+      <Text style={s.captureConsentCopy}>{gabrooVoiceConsentUiCopy.localTestDescription}</Text>
       <Pressable accessibilityRole="checkbox" accessibilityState={{checked:voiceCaptureConsent}} disabled={recordingActive||recordingBusy} onPress={()=>setVoiceCaptureConsent(value=>!value)} style={s.consentRow}>
        <View style={[s.consentBox,voiceCaptureConsent&&s.consentBoxChecked]}>{voiceCaptureConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
-       <Text style={s.consentText}>I agree to make a temporary local microphone test recording and have it deleted when I stop.</Text>
+       <Text style={s.consentText}>{gabrooVoiceConsentUiCopy.localTestConsent}</Text>
       </Pressable>
       {recordingActive?<Text style={s.permissionGranted}>Microphone is recording. Select Stop & delete recording when finished.</Text>:null}
       <Pressable disabled={recordingBusy||(!recordingActive&&(!voiceCaptureConsent||voiceSessionState!=="ready"))} onPress={()=>void(recordingActive?stopAndDiscardLocalCapture():startLocalCapture())} style={[s.captureButton,recordingBusy&&s.disabled,recordingActive&&s.captureStopButton]}>
