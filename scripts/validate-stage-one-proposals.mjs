@@ -116,7 +116,8 @@ const scriptExpectations={
  },
  "ml-en.stage1.ask-about-an-event":{
   phrases:["where will it be held","what time does it start","no entry fee","register"],
-  evidence:["identifies_event_venue","identifies_event_start_time","checks_advance_registration_requirement"]
+  evidence:["identifies_event_venue","identifies_event_start_time","identifies_no_entry_fee","checks_advance_registration_requirement"],
+  checkCount:4
  },
  "ml-en.stage1.explain-a-simple-process":{
   phrases:["first","next","finally","save","check"],
@@ -130,7 +131,8 @@ for(const [lessonId,expectation] of Object.entries(scriptExpectations)){
  for(const phrase of expectation.phrases) if(!dialogue.includes(phrase)) errors.push(script.id+" dialogue does not cover required teaching point: "+phrase+".");
  const evidence=new Set(script.checks.map(check=>check.evidence_tag));
  for(const tag of expectation.evidence) if(!evidence.has(tag)) errors.push(script.id+" is missing comprehension evidence tag: "+tag+".");
- if(script.checks.length!==3) errors.push(script.id+" must have three distinct comprehension checks aligned to its lesson objective.");
+ const expectedCheckCount=expectation.checkCount??3;
+ if(script.checks.length!==expectedCheckCount) errors.push(script.id+" must have "+expectedCheckCount+" distinct comprehension checks aligned to its lesson objective.");
 }
 const seedIds=new Set(seed.items.map(item=>item.id));
 const batchById=new Map(batch.lessons.map(item=>[item.lesson_id,item]));
