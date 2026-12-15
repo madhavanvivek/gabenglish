@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -86,6 +86,21 @@ describe("exercise coach prompts",()=>{
     expect(prompt.message).toContain("preserve natural expressions in the other language");
    }
   }
+ });
+
+
+ it("localizes Gabroo entry screen descriptions and actions for Malayalam learners",()=>{
+  const ml=getGabrooEntryUiCopy("ml_to_en");
+  expect(ml.intro).toContain("പരിശീലിക്കാൻ");
+  expect(ml.transferDescription).toContain("പുതിയൊരു");
+  expect(ml.startConversation).toContain("സംഭാഷണം");
+  expect(ml.savedConversations).toContain("സംഭാഷണങ്ങൾ");
+ });
+ it("keeps the English Gabroo entry screen copy for Malayalam learners studying Malayalam",()=>{
+  const en=getGabrooEntryUiCopy("en_to_ml");
+  expect(en.intro).toContain("Talk about any topic");
+  expect(en.startConversation).toBe("Start a conversation");
+  expect(en.emptyConversations).toContain("saved conversations");
  });
 
 });
