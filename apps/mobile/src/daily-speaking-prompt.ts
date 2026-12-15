@@ -69,3 +69,46 @@ export function getDailySpeakingPrompt(
  }
  return daily;
 }
+
+
+export type DailySpeakingUiCopy={eyebrow:string;startButton:string;accessibilityLabel:string;title:(value:string)=>string;practiceHint:(value:string)=>string};
+
+/** Localize the daily speaking card's interface and its fixed prompt metadata. */
+export function getDailySpeakingUiCopy(direction:GabenglishLearningDirection):DailySpeakingUiCopy{
+ if(direction==="en_to_ml")return {
+  eyebrow:"TODAY'S SPEAKING PRACTICE",
+  startButton:"Practise with Gabroo",
+  accessibilityLabel:"Start today's speaking practice",
+  title:value=>value,
+  practiceHint:value=>value
+ };
+ const titles:Record<string,string>={
+  "A small win":"ഇന്നത്തെ ചെറിയ സന്തോഷം",
+  "Your morning":"നിങ്ങളുടെ രാവിലെ",
+  "A favourite place":"ഇഷ്ടമുള്ള സ്ഥലം",
+  "A food memory":"ഭക്ഷണ ഓർമ്മ",
+  "A helpful person":"സഹായിച്ച ഒരാൾ",
+  "Weekend plans":"വാരാന്ത്യ പദ്ധതികൾ",
+  "Learned something":"പുതുതായി പഠിച്ചത്",
+  "Use a word you're reviewing":"ആവർത്തിക്കുന്ന ഒരു വാക്ക് ഉപയോഗിക്കാം",
+  "Explain what you're learning":"പഠിച്ചുകൊണ്ടിരിക്കുന്നത് വിശദീകരിക്കാം"
+ };
+ const hints:Record<string,string>={
+  "Try two or three sentences. Start with “Today, I…”":"രണ്ടോ മൂന്നോ വാക്യങ്ങൾ പറയൂ. “Today, I…” എന്ന് തുടങ്ങി നോക്കൂ.",
+  "Use simple past tense and one detail about your routine.":"ലളിതമായ ഭൂതകാല വാക്യവും നിങ്ങളുടെ ദിനചര്യയിലെ ഒരു വിശദാംശവും ഉപയോഗിക്കൂ.",
+  "Say where it is, why you like it, and what you do there.":"ആ സ്ഥലം എവിടെയാണെന്നും ഇഷ്ടപ്പെടാനുള്ള കാരണമെന്തെന്നും അവിടെ എന്ത് ചെയ്യാറുണ്ടെന്നും പറയൂ.",
+  "Describe the food, the people and how you felt.":"ഭക്ഷണത്തെക്കുറിച്ചും കൂടെയുണ്ടായിരുന്നവരെക്കുറിച്ചും നിങ്ങൾക്ക് തോന്നിയതും വിവരിക്കൂ.",
+  "Explain what happened and why it mattered.":"എന്താണ് സംഭവിച്ചതെന്നും അത് പ്രധാനമായിരുന്നത് എന്തുകൊണ്ടെന്നും വിശദീകരിക്കൂ.",
+  "Use “I’m planning to…” and give one reason.":"“I’m planning to…” ഉപയോഗിച്ച് ഒരു കാരണം കൂടി പറയൂ.",
+  "Explain what it is and how you learned it.":"അത് എന്താണെന്നും എങ്ങനെ പഠിച്ചെന്നും വിശദീകരിക്കൂ.",
+  "Try the word in your own sentence. If you cannot remember it, ask Gabroo for a clue.":"ആ വാക്ക് ഉപയോഗിച്ച് സ്വന്തമായി ഒരു വാക്യം പറയൂ. ഓർമ്മയില്ലെങ്കിൽ ഗബ്രൂവിനോട് ഒരു സൂചന ചോദിക്കാം.",
+  "Explain it in your own words. Gabroo can help if you get stuck.":"നിങ്ങളുടെ സ്വന്തം വാക്കുകളിൽ വിശദീകരിക്കൂ. ബുദ്ധിമുട്ടിയാൽ ഗബ്രൂ സഹായിക്കും."
+ };
+ return {
+  eyebrow:"ഇന്നത്തെ സംസാര പരിശീലനം",
+  startButton:"ഗബ്രൂവിനൊപ്പം പരിശീലിക്കാം",
+  accessibilityLabel:"ഇന്നത്തെ സംസാര പരിശീലനം തുടങ്ങുക",
+  title:value=>titles[value]??value,
+  practiceHint:value=>hints[value]??value
+ };
+}
