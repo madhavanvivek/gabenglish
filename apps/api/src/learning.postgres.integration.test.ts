@@ -490,6 +490,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(firstIncorrect.statusCode).toBe(200);
   expect(firstIncorrect.json().result).toMatchObject({correct:false,feedback_category:"grammar"});
+  const prematureCompletionAfterIncorrect=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(prematureCompletionAfterIncorrect.statusCode).toBe(409);
+  expect(prematureCompletionAfterIncorrect.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
   const first=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"  HELLO!!! "}
   });
