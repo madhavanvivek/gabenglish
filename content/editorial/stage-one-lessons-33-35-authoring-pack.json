@@ -320,8 +320,8 @@
             "stage_one_domain": "functional_communication"
           }
         ],
-        "speaking_prompt": "You want to attend a local cultural programme. Ask Gabroo where it will be held, what time it starts and whether you need a ticket or registration.",
-        "speaking_sentence_frame": "Where is the event taking place? What time does it start? Do I need a ticket? Do I need to register?",
+        "speaking_prompt": "You want to attend a local cultural programme. Ask Gabroo where it will be held, what time it starts, whether there is a ticket or entry fee, and whether you must register in advance.",
+        "speaking_sentence_frame": "Where is the event taking place? What time does it start? Is there an entry fee? Do I need to register in advance?",
         "speaking_completion_evidence": [
           "asks_event_venue",
           "asks_event_start_time",
