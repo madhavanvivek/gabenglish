@@ -146,21 +146,23 @@
       "lesson_id": "ml-en.stage1.explain-a-simple-process",
       "independent_practice": {
         "task_type": "simple_process_explanation",
-        "prompt_ml": "ഒരു ലളിതമായ പ്രവൃത്തി എങ്ങനെ ചെയ്യാമെന്ന് മൂന്ന് ഘട്ടങ്ങളായി വിശദീകരിക്കുക. ആദ്യം, തുടർന്ന്, അവസാനം എന്നീ ബന്ധിപ്പിക്കുന്ന വാക്കുകൾ ഉപയോഗിക്കുക.",
-        "learner_instruction_en": "Explain how to do a simple everyday task in three steps, using sequence words to guide the listener.",
+        "prompt_ml": "ഒരു ഫയൽ സേവ് ചെയ്യുന്നതും പിന്നീട് കണ്ടെത്തുന്നതും എങ്ങനെ ചെയ്യാമെന്ന് മൂന്ന് ഘട്ടങ്ങളായി വിശദീകരിക്കുക. ഫയൽ കണ്ടെത്താനായില്ലെങ്കിൽ അടുത്തിടെ ഉപയോഗിച്ച ഫയലുകളുടെ പട്ടിക പരിശോധിക്കാൻ നിർദ്ദേശിക്കുക.",
+        "learner_instruction_en": "Explain how to save and find a file in three clear steps. Include what to do if the file cannot be found.",
         "constraints": [
           "Use First, Then/Next and Finally to order the steps.",
           "Use the imperative/base verb for simple instructions.",
           "Use one short reason or caution with because or be careful when appropriate.",
-          "Before deleting an older file, tell the listener to check that the new copy opens correctly."
+          "Before deleting an older file, tell the listener to check that the new copy opens correctly.",
+          "If the file cannot be found, give a simple next step using If you cannot find the file ..."
         ],
         "expected_evidence": [
           "orders_three_steps_clearly",
           "uses_imperative_instructions",
           "adds_a_relevant_reason_or_caution",
-          "checks_the_new_copy_before_deleting_the_old_file"
+          "checks_the_new_copy_before_deleting_the_old_file",
+          "gives_a_relevant_file_recovery_instruction"
         ],
-        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Check that First, Next/Then and Finally match the actual order. If the learner uses Finally for the middle step, explain that it marks the last action and invite a reordered retry. Keep the process safe and familiar. If the learner uses an unintended present-continuous form such as 'I am checking' for an instruction, model the imperative 'Check that the file is saved' and invite one retry. Accept 'Please check...' and 'Make sure...' as natural alternatives. For the file-copy safety step, check that the learner verifies the new copy before deleting the old one. Accept 'Open the new copy and check it first' or 'Make sure the new file works before you delete the old one'. If deletion comes before verification, ask the learner to reorder the steps and explain why."
+        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Check that First, Next/Then and Finally match the actual order. If the learner uses Finally for the middle step, explain that it marks the last action and invite a reordered retry. Keep the process safe and familiar. If the learner uses an unintended present-continuous form such as 'I am checking' for an instruction, model the imperative 'Check that the file is saved' and invite one retry. Accept 'Please check...' and 'Make sure...' as natural alternatives. For the file-copy safety step, check that the learner verifies the new copy before deleting the old one. Accept 'Open the new copy and check it first' or 'Make sure the new file works before you delete the old one'. If deletion comes before verification, ask the learner to reorder the steps and explain why. Also assess simple troubleshooting language: accept 'If you cannot find the file, open the recent files list' and 'If you can't find it, check recent files'. Check that the learner uses a clear condition followed by an actionable instruction, without adding unnecessary technical terms."
       },
       "common_errors": [
         {
@@ -189,14 +191,15 @@
         }
       ],
       "spaced_review": {
-        "prompt_ml": "ഒരു പുതിയ പഠന ആപ്പ് ഉപയോഗിക്കാൻ മൂന്ന് ലളിതമായ ഘട്ടങ്ങൾ വിശദീകരിക്കുക. First, Next, Finally എന്നിവ ഉപയോഗിക്കുക.",
+        "prompt_ml": "ഒരു പുതിയ പഠന ആപ്പിൽ ഒരു ഫയൽ സേവ് ചെയ്യാനും പിന്നീട് കണ്ടെത്താനും മൂന്ന് ലളിതമായ ഘട്ടങ്ങൾ വിശദീകരിക്കുക. ഫയൽ കണ്ടെത്താനായില്ലെങ്കിൽ എന്ത് ചെയ്യണമെന്നും പറയുക.",
         "context": "Explain a simple app task rather than making tea or saving a file.",
         "success_criteria": [
           "Uses sequence words in a logical order.",
           "Uses clear base-form instructions.",
           "Keeps the final verification step last.",
           "Adds a relevant caution or reason.",
-          "Uses a clear instruction rather than an unintended present-continuous form."
+          "Uses a clear instruction rather than an unintended present-continuous form.",
+          "Gives a clear conditional instruction for finding a missing file."
         ]
       }
     }
