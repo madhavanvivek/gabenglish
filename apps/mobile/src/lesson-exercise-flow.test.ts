@@ -135,3 +135,23 @@ describe("exercise progress ownership guards",()=>{
   });
  });
 });
+
+
+describe("exercise sequence identifier validation",()=>{
+ it("ignores blank, non-string and duplicate exercise identifiers",()=>{
+  const ids=["one","", "  ", "one",null,42,"two"] as unknown as string[];
+  expect(getLessonExerciseSequence(ids,{},{})).toEqual({
+   completedIds:[],activeId:"one"
+  });
+ });
+ it("returns no active exercise for a malformed identifier list",()=>{
+  expect(getLessonExerciseSequence(null as unknown as string[],{},{})).toEqual({
+   completedIds:[],activeId:null
+  });
+ });
+ it("preserves valid exercise order while removing duplicate identifiers",()=>{
+  expect(getLessonExerciseSequence(["two","one","two"],{one:[{
+   response:"Ready",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"
+  }]},{})).toEqual({completedIds:["one"],activeId:"two"});
+ });
+});
