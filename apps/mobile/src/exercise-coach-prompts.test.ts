@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -132,5 +132,19 @@ describe("exercise coach prompts",()=>{
   expect(copy.permissionConsent).toContain("microphone permission");
   expect(copy.transcriptionDescription).toContain("Review & transcribe");
   expect(copy.localTestDescription).toContain("not uploaded");
+ });
+
+ it("localizes transcript review and recovery without weakening confirmation",()=>{
+  const copy=getGabrooTranscriptReviewUiCopy("ml_to_en");
+  expect(copy.editHint).toContain("നിങ്ങൾ സ്ഥിരീകരിക്കുന്ന");
+  expect(copy.recoveryDescription).toContain("പുതിയ ഓഡിയോ അപ്‌ലോഡ് ചെയ്യില്ല");
+  expect(copy.confirmSend).toContain("സ്ഥിരീകരിച്ച്");
+  expect(copy.discardTranscript).toContain("ഉപേക്ഷിക്കുക");
+ });
+ it("keeps English transcript review copy for English-to-Malayalam learners",()=>{
+  const copy=getGabrooTranscriptReviewUiCopy("en_to_ml");
+  expect(copy.editHint).toContain("only the text you confirm");
+  expect(copy.recoveryDescription).toContain("No new audio");
+  expect(copy.retrySaved).toBe("Confirm & retry saved message");
  });
 });
