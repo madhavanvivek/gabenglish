@@ -75,7 +75,21 @@
             }
           ],
           "correct_option_id": "a",
-          "evidence_tag": "identifies_a_course_start_date"
+          "evidence_tag": "identifies_a_course_start_date",
+          "feedback": {
+            "correct_ml": "ശരി. സംഭാഷണത്തിൽ കോഴ്സ് ജൂൺ പത്തിനാണ് തുടങ്ങുന്നതെന്ന് വ്യക്തമായി പറയുന്നു.",
+            "retry_hint_ml": "തീയതി പറയുന്ന കോർഡിനേറ്ററുടെ മറുപടി വീണ്ടും കേൾക്കൂ. June എന്ന മാസവും പത്താം തീയതിയും ശ്രദ്ധിക്കുക.",
+            "distractors_ml": {
+              "a": "ശരി. ജൂൺ പത്ത് എന്നാണ് കേട്ടത്.",
+              "b": "July അല്ല, June എന്നാണ് സംഭാഷണത്തിൽ പറയുന്നത്.",
+              "c": "ആദ്യ തീയതിയല്ല; tenth of June എന്നാണ് പറയുന്നത്."
+            }
+          },
+          "retry_policy": {
+            "first_incorrect": "replay_relevant_turn_in_slow_clear_profile",
+            "second_incorrect": "show_retry_hint_then_replay",
+            "reveal_transcript_after_attempt": 2
+          }
         },
         {
           "id": "registration",
@@ -95,7 +109,21 @@
             }
           ],
           "correct_option_id": "b",
-          "evidence_tag": "identifies_a_registration_method"
+          "evidence_tag": "identifies_a_registration_method",
+          "feedback": {
+            "correct_ml": "ശരി. രജിസ്ട്രേഷൻ സെന്ററിന്റെ വെബ്സൈറ്റ് വഴിയാണ് ചെയ്യേണ്ടത്.",
+            "retry_hint_ml": "രജിസ്റ്റർ ചെയ്യുന്നതെങ്ങനെ എന്ന് caller ചോദിക്കുന്ന ഭാഗം വീണ്ടും കേൾക്കൂ.",
+            "distractors_ml": {
+              "a": "Town hall പരിപാടിയുടെ വേദിയുമായി ബന്ധപ്പെട്ടതാണ്; കോഴ്സ് രജിസ്ട്രേഷൻ വെബ്സൈറ്റ് വഴിയാണ്.",
+              "b": "ശരി. Coordinator website വഴിയാണ് രജിസ്റ്റർ ചെയ്യാമെന്ന് പറയുന്നു.",
+              "c": "ഫോൺ വഴി അധ്യാപകനെ വിളിക്കണമെന്ന് സംഭാഷണത്തിൽ പറയുന്നില്ല."
+            }
+          },
+          "retry_policy": {
+            "first_incorrect": "replay_relevant_turn_in_slow_clear_profile",
+            "second_incorrect": "show_retry_hint_then_replay",
+            "reveal_transcript_after_attempt": 2
+          }
         }
       ],
       "production_notes": [
@@ -168,7 +196,21 @@
             }
           ],
           "correct_option_id": "a",
-          "evidence_tag": "identifies_an_event_venue"
+          "evidence_tag": "identifies_an_event_venue",
+          "feedback": {
+            "correct_ml": "ശരി. സംഘാടകൻ town hall ആണ് വേദിയെന്ന് പറയുന്നു.",
+            "retry_hint_ml": "Where is the event taking place? എന്ന ചോദ്യത്തിനുള്ള മറുപടി ശ്രദ്ധിക്കുക.",
+            "distractors_ml": {
+              "a": "ശരി. പരിപാടി town hall-ലാണ്.",
+              "b": "Bus station വേദിയല്ല; town hall എന്നാണ് പറയുന്നത്.",
+              "c": "School അല്ല; town hall എന്നാണ് പറയുന്നത്."
+            }
+          },
+          "retry_policy": {
+            "first_incorrect": "replay_relevant_turn_in_slow_clear_profile",
+            "second_incorrect": "show_retry_hint_then_replay",
+            "reveal_transcript_after_attempt": 2
+          }
         },
         {
           "id": "registration",
@@ -188,7 +230,21 @@
             }
           ],
           "correct_option_id": "b",
-          "evidence_tag": "distinguishes_free_entry_from_registration"
+          "evidence_tag": "distinguishes_free_entry_from_registration",
+          "feedback": {
+            "correct_ml": "ശരി. പ്രവേശനം സൗജന്യമാണ്, എങ്കിലും പരിപാടിക്ക് മുമ്പ് desk-ൽ രജിസ്റ്റർ ചെയ്യണം.",
+            "retry_hint_ml": "No entry fee എന്നതിന് പിന്നാലെ organiser പറയുന്ന നിർബന്ധം ശ്രദ്ധിച്ച് വീണ്ടും കേൾക്കൂ.",
+            "distractors_ml": {
+              "a": "Online ticket വാങ്ങണമെന്ന് പറയുന്നില്ല; desk-ൽ രജിസ്റ്റർ ചെയ്യണം.",
+              "b": "ശരി. പരിപാടിക്ക് മുമ്പ് desk-ൽ പേര് രജിസ്റ്റർ ചെയ്യണം.",
+              "c": "പ്രവേശന ഫീസ് ഇല്ലെന്ന് organiser വ്യക്തമാക്കുന്നു; പണം നൽകേണ്ടതില്ല."
+            }
+          },
+          "retry_policy": {
+            "first_incorrect": "replay_relevant_turn_in_slow_clear_profile",
+            "second_incorrect": "show_retry_hint_then_replay",
+            "reveal_transcript_after_attempt": 2
+          }
         }
       ],
       "production_notes": [
@@ -261,7 +317,21 @@
             }
           ],
           "correct_option_id": "b",
-          "evidence_tag": "follows_a_simple_instruction_sequence"
+          "evidence_tag": "follows_a_simple_instruction_sequence",
+          "feedback": {
+            "correct_ml": "ശരി. ഫയൽ തിരഞ്ഞെടുത്തതിന് ശേഷം Save തിരഞ്ഞെടുക്കുകയും saved message വരുന്നത് കാത്തിരിക്കുകയും വേണം.",
+            "retry_hint_ml": "First, open the app and choose the document എന്നതിന് ശേഷമുള്ള നിർദ്ദേശം വീണ്ടും കേൾക്കൂ.",
+            "distractors_ml": {
+              "a": "പഴയ ഫയൽ ഉടൻ ഇല്ലാതാക്കരുത്; ആദ്യം പുതിയ പകർപ്പ് പരിശോധിക്കണം.",
+              "b": "ശരി. Save തിരഞ്ഞെടുക്കുകയും സേവ് ചെയ്ത സന്ദേശം കാത്തിരിക്കുകയും ചെയ്യണം.",
+              "c": "സേവ് ചെയ്തതായി ഉറപ്പാക്കുന്നതിന് മുമ്പ് ആപ്പ് അടയ്ക്കരുത്."
+            }
+          },
+          "retry_policy": {
+            "first_incorrect": "replay_relevant_turn_in_slow_clear_profile",
+            "second_incorrect": "show_retry_hint_then_replay",
+            "reveal_transcript_after_attempt": 2
+          }
         },
         {
           "id": "safety",
@@ -281,7 +351,21 @@
             }
           ],
           "correct_option_id": "a",
-          "evidence_tag": "identifies_a_safety_check"
+          "evidence_tag": "identifies_a_safety_check",
+          "feedback": {
+            "correct_ml": "ശരി. പഴയ പകർപ്പ് ഇല്ലാതാക്കുന്നതിന് മുമ്പ് പുതിയ പകർപ്പ് പൂർണ്ണമാണെന്ന് പരിശോധിക്കണം.",
+            "retry_hint_ml": "Can I delete the old copy now? എന്ന ചോദ്യത്തിന് ലഭിക്കുന്ന മറുപടി വീണ്ടും കേൾക്കൂ.",
+            "distractors_ml": {
+              "a": "ശരി. പുതിയ പകർപ്പ് തുറന്ന് അത് പൂർണ്ണമാണെന്ന് ഉറപ്പാക്കണം.",
+              "b": "ആപ്പ് അടച്ചിട്ടുണ്ടോ എന്നതല്ല പ്രധാന പരിശോധന; പുതിയ പകർപ്പ് ശരിയാണോ എന്നതാണ്.",
+              "c": "പഴയ ഫയലിന് പുതിയ പേര് നൽകുന്നത് മതിയല്ല; പുതിയ പകർപ്പ് പരിശോധിക്കണം."
+            }
+          },
+          "retry_policy": {
+            "first_incorrect": "replay_relevant_turn_in_slow_clear_profile",
+            "second_incorrect": "show_retry_hint_then_replay",
+            "reveal_transcript_after_attempt": 2
+          }
         }
       ],
       "production_notes": [
@@ -289,5 +373,16 @@
         "Keep the caution about checking the new copy before deleting the original explicit and unchanged."
       ]
     }
-  ]
+  ],
+  "assessment_policy": {
+    "transcript": "Keep hidden through the first response; reveal only after the second attempt or when the learner requests help after trying.",
+    "retry_sequence": [
+      "Record the first independent answer without a hint.",
+      "If incorrect, replay only the relevant dialogue segment in slow_clear profile and show the Malayalam retry hint.",
+      "If the second answer is incorrect, reveal the transcript for that segment and show the distractor-specific explanation.",
+      "Offer one fresh oral retell prompt after the learner reviews the correct evidence."
+    ],
+    "mastery_evidence": "Require a correct answer after listening, not merely after transcript reveal, before marking the listening objective as independently demonstrated.",
+    "accessibility": "Allow replay without penalty; do not treat slower playback or transcript support as a failure."
+  }
 }
