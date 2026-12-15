@@ -32,15 +32,17 @@
           "Introduce your enquiry with I'm interested in ... or I'd like to know about ...",
           "Ask when the course starts using When does the course start?",
           "Ask how many days a week classes meet.",
-          "Ask how to enrol or register using How can I ...?"
+          "Ask how to enrol or register using How can I ...?",
+          "If you do not hear an important detail, politely ask the coordinator to repeat it, then confirm the detail in your own words."
         ],
         "expected_evidence": [
           "expresses_interest_in_a_course",
           "asks_when_the_course_starts",
           "asks_weekly_class_frequency",
-          "asks_how_to_enrol"
+          "asks_how_to_enrol",
+          "asks_for_repetition_and_confirms_an_important_course_detail"
         ],
-        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll. If the learner omits 'a week' in the schedule question, model 'How many days a week are the classes?' and invite a retry. For embedded questions, contrast 'When does the course start?' with 'Could you tell me when the course starts?' If the learner carries does into the embedded clause, briefly show both patterns and ask for one retry without completing the whole enquiry."
+        "feedback_policy": "Accept 'sign up for the course' and 'enrol on the course' where appropriate. Check that the learner asks about both the start date and weekly class frequency, not just one. Distinguish direct questions from embedded questions, and accept either enrol or enroll. If the learner omits 'a week' in the schedule question, model 'How many days a week are the classes?' and invite a retry. For embedded questions, contrast 'When does the course start?' with 'Could you tell me when the course starts?' If the learner carries does into the embedded clause, briefly show both patterns and ask for one retry without completing the whole enquiry. Also assess repair when information is missed: accept 'Could you repeat the start date, please?' and 'Let me check: the course starts on ...'. Do not supply the missing date; prompt the learner to ask again and then confirm the answer."
       },
       "common_errors": [
         {
@@ -90,15 +92,17 @@
           "Ask where the event will take place.",
           "Ask what time it starts.",
           "Ask whether there is an entry fee.",
-          "Check whether advance registration is required, even if entry is free."
+          "Check whether advance registration is required, even if entry is free.",
+          "Ask how to reach the venue from a familiar landmark or the bus station."
         ],
         "expected_evidence": [
           "asks_where_an_event_is_held",
           "asks_the_start_time",
           "checks_whether_there_is_an_entry_fee",
-          "checks_advance_registration_requirement"
+          "checks_advance_registration_requirement",
+          "asks_for_simple_directions_to_the_event_venue"
         ],
-        "feedback_policy": "Accept natural variants such as 'Where is it happening?' and 'When does it start?'. Keep ticket, entry fee and registration distinct: an event can have no entry fee and still require advance registration. If the learner says that free entry means registration is unnecessary, explain the difference and ask them to retry with 'There is no entry fee, but I need to register in advance.' If the learner combines the two concepts as 'registration fee', clarify whether they mean money paid to enter or the act of registering. Ask them to form two separate questions: 'Is there an entry fee?' and 'Do I need to register?'"
+        "feedback_policy": "Accept natural variants such as 'Where is it happening?' and 'When does it start?'. Keep ticket, entry fee and registration distinct: an event can have no entry fee and still require advance registration. If the learner says that free entry means registration is unnecessary, explain the difference and ask them to retry with 'There is no entry fee, but I need to register in advance.' If the learner combines the two concepts as 'registration fee', clarify whether they mean money paid to enter or the act of registering. Ask them to form two separate questions: 'Is there an entry fee?' and 'Do I need to register?' For a simple route question, accept 'How do I get to the venue from the bus station?' and 'Could you tell me how to get to the venue?'. Keep directions short and do not introduce complex navigation vocabulary."
       },
       "common_errors": [
         {
@@ -147,14 +151,16 @@
         "constraints": [
           "Use First, Then/Next and Finally to order the steps.",
           "Use the imperative/base verb for simple instructions.",
-          "Use one short reason or caution with because or be careful when appropriate."
+          "Use one short reason or caution with because or be careful when appropriate.",
+          "Before deleting an older file, tell the listener to check that the new copy opens correctly."
         ],
         "expected_evidence": [
           "orders_three_steps_clearly",
           "uses_imperative_instructions",
-          "adds_a_relevant_reason_or_caution"
+          "adds_a_relevant_reason_or_caution",
+          "checks_the_new_copy_before_deleting_the_old_file"
         ],
-        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Check that First, Next/Then and Finally match the actual order. If the learner uses Finally for the middle step, explain that it marks the last action and invite a reordered retry. Keep the process safe and familiar. If the learner uses an unintended present-continuous form such as 'I am checking' for an instruction, model the imperative 'Check that the file is saved' and invite one retry. Accept 'Please check...' and 'Make sure...' as natural alternatives."
+        "feedback_policy": "Accept both 'then' and 'next' for the middle step. Use imperative forms for instructions ('Press the button'), but accept 'You need to press the button' as a natural alternative. Check that First, Next/Then and Finally match the actual order. If the learner uses Finally for the middle step, explain that it marks the last action and invite a reordered retry. Keep the process safe and familiar. If the learner uses an unintended present-continuous form such as 'I am checking' for an instruction, model the imperative 'Check that the file is saved' and invite one retry. Accept 'Please check...' and 'Make sure...' as natural alternatives. For the file-copy safety step, check that the learner verifies the new copy before deleting the old one. Accept 'Open the new copy and check it first' or 'Make sure the new file works before you delete the old one'. If deletion comes before verification, ask the learner to reorder the steps and explain why."
       },
       "common_errors": [
         {
