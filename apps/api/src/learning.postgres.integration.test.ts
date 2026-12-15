@@ -713,7 +713,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   // Hold the session row lock so the attempt endpoint must wait inside its
   // transaction rather than validating the session in a racy preflight query.
   const sessionLockClient=await pool.connect();
-  let waitingAttempt:ReturnType<typeof app.inject>|null=null;
+  let waitingAttempt:Promise<Awaited<ReturnType<typeof app.inject>>>|null=null;
   try{
    await sessionLockClient.query("BEGIN");
    await sessionLockClient.query("SELECT id FROM speaking_sessions WHERE id=$1 FOR UPDATE",[firstSessionId]);
