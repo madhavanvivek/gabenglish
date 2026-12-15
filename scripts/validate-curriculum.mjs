@@ -393,7 +393,7 @@ for (const enrichmentFile of enrichmentFiles) {
         for (const [errorIndex, error] of item.common_errors.entries()) {
           const errorLabel = label + " common_errors[" + errorIndex + "]";
           if (typeof error?.learner_pattern === "string" && error.learner_pattern.trim()) {
-            const normalizedPattern = error.learner_pattern.trim().replace(/\\s+/g, " ").toLocaleLowerCase("en-US");
+            const normalizedPattern = error.learner_pattern.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
             const patternKey = item.lesson_id + "::" + normalizedPattern;
             const previous = enrichmentErrorPatterns.get(patternKey);
             if (previous) {
