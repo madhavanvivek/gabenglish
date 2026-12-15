@@ -20,3 +20,30 @@ export function getExerciseCoachPrompts(learningDirection:"ml_to_en"|"en_to_ml")
  };
  return basePrompts.map(prompt=>({...prompt,message:prompt.message+languageGuidance+codeSwitchGuidance+stageGuidance[prompt.stage]+attemptFeedback}));
 }
+
+
+export function getExerciseCoachUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  title:"ഗബ്രൂ എങ്ങനെ സഹായിക്കണം?",revisionTitle:"ആവർത്തന പരിശീലനം",
+  description:"നിങ്ങളുടെ വേഗത്തിൽ നാല് ഘട്ടങ്ങളിലൂടെ പരിശീലിക്കാം. ഓരോ നിർദ്ദേശവും തിരുത്താവുന്നതാണ്. വ്യായാമത്തിന്റെ ഉത്തരം ഗബ്രൂ നേരിട്ട് നൽകില്ല.",
+  revisionDescription:"ഒരു സൂചന ചോദിക്കാം, നിങ്ങളുടെ ചിന്ത വിശദീകരിക്കാം, അല്ലെങ്കിൽ പുതിയ ഉദാഹരണം ആവശ്യപ്പെടാം. ഇവ തിരുത്താവുന്ന നിർദ്ദേശങ്ങളാണ്; നിങ്ങളുടെ ഉത്തരം സ്വയം സമർപ്പിക്കുകയോ പഴയ പാഠചരിത്രത്തിൽ ചേർക്കുകയോ ചെയ്യില്ല.",
+  stages:["1 · ഒരു സൂചന നേടുക","2 · എന്റെ ചിന്ത വിശദീകരിക്കുക","3 · തിരുത്തൽ മനസ്സിലാക്കുക","4 · സ്വയം വീണ്ടും ശ്രമിക്കുക"]
+ };
+ return {
+  title:"HOW WOULD YOU LIKE GABROO TO HELP?",revisionTitle:"REVISION COACHING",
+  description:"Work through four small stages at your pace. Each prompt is editable; Gabroo guides you without answering the exercise for you.",
+  revisionDescription:"Ask for a hint, explain your reasoning, or request a fresh example. These prompts are editable; your revision answer is not automatically submitted or added to the original lesson history.",
+  stages:["1 · Get a hint","2 · Explain my thinking","3 · Understand a correction","4 · Try independently"]
+ };
+}
+
+export function getGabrooConversationUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  conversationStyle:"സംഭാഷണ രീതി",sendMessage:"സന്ദേശം അയയ്ക്കുക",greeting:"ഹായ്! ഞാൻ ഗബ്രൂ.",listen:"കേൾക്കുക · ഉപകരണ ശബ്ദം",stopSpeaking:"സംസാരം നിർത്തുക",
+  modeLabels:{free_flow:"സ്വതന്ത്ര സംഭാഷണം",gentle_correction:"സൗമ്യമായ തിരുത്തൽ",detailed_correction:"വിശദമായ തിരുത്തൽ",topic_practice:"വിഷയ പരിശീലനം",role_play:"അഭിനയ സംഭാഷണം",vocabulary_building:"പദസമ്പത്ത്",confidence_practice:"ആത്മവിശ്വാസ പരിശീലനം"}
+ };
+ return {
+  conversationStyle:"Conversation style",sendMessage:"Send message",greeting:"Hi! Gabroo here.",listen:"Listen · device voice",stopSpeaking:"Stop speaking",
+  modeLabels:{free_flow:"Free flow",gentle_correction:"Gentle correction",detailed_correction:"Detailed correction",topic_practice:"Topic practice",role_play:"Role-play",vocabulary_building:"Vocabulary",confidence_practice:"Confidence"}
+ };
+}

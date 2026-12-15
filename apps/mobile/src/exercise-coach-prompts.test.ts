@@ -1,7 +1,27 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
+ it("localizes Gabroo conversation controls and styles",()=>{
+  const ml=getGabrooConversationUiCopy("ml_to_en");
+  const en=getGabrooConversationUiCopy("en_to_ml");
+  expect(ml.conversationStyle).toContain("സംഭാഷണ");
+  expect(ml.sendMessage).toContain("അയയ്ക്കുക");
+  expect(ml.modeLabels.gentle_correction).toContain("തിരുത്തൽ");
+  expect(en.modeLabels.gentle_correction).toBe("Gentle correction");
+  expect(Object.keys(ml.modeLabels).sort()).toEqual(Object.keys(en.modeLabels).sort());
+ });
+ it("localizes learner-facing coach stage labels and guidance",()=>{
+  const ml=getExerciseCoachUiCopy("ml_to_en");
+  const en=getExerciseCoachUiCopy("en_to_ml");
+  expect(ml.title).toContain("ഗബ്രൂ");
+  expect(ml.stages[0]).toContain("സൂചന");
+  expect(ml.description).toContain("നാല് ഘട്ടങ്ങളിലൂടെ");
+  expect(en.title).toContain("GABROO");
+  expect(en.stages[0]).toContain("Get a hint");
+  expect(ml.stages).toHaveLength(4);
+  expect(en.stages).toHaveLength(4);
+ });
  it("offers the four guided stages in a deliberate learning order",()=>{
   expect(getExerciseCoachPrompts("ml_to_en").map(item=>item.stage)).toEqual(["hint","reasoning","correction","independent_retry"]);
  });
