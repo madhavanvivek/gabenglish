@@ -195,13 +195,15 @@
             "stage_one_domain": "functional_enquiries"
           }
         ],
-        "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. The course starts on 10 June, classes meet three evenings a week, lessons are online, and learners register through the centre's website. Invite the learner to ask one question at a time about the start date, weekly class frequency, class format and registration method. Reveal each detail only in response to a relevant learner question; do not volunteer the whole schedule at once. After answering, ask the learner to confirm or repeat one important detail in their own words. Wait for each learner response before continuing. If a key detail is missing or unclear, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
+        "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. The course starts on 10 June, classes meet three evenings a week, lessons are online, and learners register through the centre's website. Invite the learner to ask one question at a time about the start date, weekly class frequency, class format and registration method. Reveal each detail only in response to a relevant learner question; do not volunteer the whole schedule at once. After answering, ask the learner to confirm or repeat one important detail in their own words. Wait for each learner response before continuing. If a key detail is missing or unclear, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses. Include one communication-repair moment: the learner should politely ask for a detail to be repeated, then confirm it. Accept natural phrases such as 'Could you repeat that, please?' and 'Let me check: ...'.",
         "speaking_sentence_frame": "I'm interested in ___. When does the course start? How many days a week are the classes? Could you tell me how I can register?",
         "speaking_completion_evidence": [
           "expresses_interest_in_a_course",
           "asks_course_start_time",
           "asks_weekly_schedule",
-          "asks_how_to_register"
+          "asks_how_to_register",
+          "asks_for_repetition_politely",
+          "confirms_a_heard_course_detail"
         ],
         "quick_check": {
           "prompt": "Choose the natural polite question.",
@@ -489,13 +491,15 @@
             "stage_one_domain": "asking_directions"
           }
         ],
-        "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is a caller deciding whether to attend a community arts programme. The event is at the town hall, starts at 6:00 p.m., has no entry fee, but visitors must register at the desk before the programme. Invite the learner to ask about the venue, start time, entry fee and advance registration one at a time. Reveal each detail only when asked; do not volunteer all the information in one reply. If the learner asks whether the event is free, answer that entry costs nothing and separately explain that registration is still required. After the questions, ask the learner to summarise the venue, start time and registration requirement in their own words. If a detail is missing or the learner equates free entry with no registration, ask one brief follow-up and invite a retry. Do not provide the learner's questions or complete the conversation for them.",
+        "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is a caller deciding whether to attend a community arts programme. The event is at the town hall, starts at 6:00 p.m., has no entry fee, but visitors must register at the desk before the programme. Invite the learner to ask about the venue, start time, entry fee and advance registration one at a time. Reveal each detail only when asked; do not volunteer all the information in one reply. If the learner asks whether the event is free, answer that entry costs nothing and separately explain that registration is still required. After the questions, ask the learner to summarise the venue, start time and registration requirement in their own words. If a detail is missing or the learner equates free entry with no registration, ask one brief follow-up and invite a retry. Do not provide the learner's questions or complete the conversation for them. Also ask how to reach the town hall from the bus station. Give directions only after the learner asks, using two or three simple landmarks; then ask the learner to repeat the route briefly.",
         "speaking_sentence_frame": "Where is the event taking place? What time does it start? Is there an entry fee? Do I need to register in advance?",
         "speaking_completion_evidence": [
           "asks_event_venue",
           "asks_event_start_time",
           "checks_ticket_or_entry_fee",
-          "checks_registration_requirement"
+          "checks_registration_requirement",
+          "asks_for_directions_to_the_venue",
+          "confirms_a_simple_route"
         ],
         "quick_check": {
           "prompt": "An event is free, but visitors must give their names before attending. What is required?",
@@ -776,13 +780,14 @@
             "stage_one_domain": "safe_process_instructions"
           }
         ],
-        "speaking_prompt": "Ask the learner to explain how to save a document in a familiar app. Gabroo is a colleague who has not used the app before. The learner should explain the process one step at a time: open the app, choose the document, use Save, and check that the saved file is present. Ask 'What should I do next?' only when a step is unclear or missing. After the learner explains the steps, ask what they would check before deleting an older copy. Expect a relevant caution about confirming the new copy first. If steps are out of order, give one small sequencing hint and let the learner repair the explanation. Accept natural imperative instructions and clear alternatives such as 'You need to...' without insisting on one exact sentence. Do not provide the complete process before the learner tries or mark the task complete without the learner's explanation.",
+        "speaking_prompt": "Ask the learner to explain how to save a document in a familiar app. Gabroo is a colleague who has not used the app before. The learner should explain the process one step at a time: open the app, choose the document, use Save, and check that the saved file is present. Ask 'What should I do next?' only when a step is unclear or missing. After the learner explains the steps, ask what they would check before deleting an older copy. Expect a relevant caution about confirming the new copy first. If steps are out of order, give one small sequencing hint and let the learner repair the explanation. Accept natural imperative instructions and clear alternatives such as 'You need to...' without insisting on one exact sentence. Do not provide the complete process before the learner tries or mark the task complete without the learner's explanation. Make the safety check explicit: the learner must say to open and verify the new copy before deleting the older file. If the learner puts deletion first, ask them to reorder the steps and explain the reason; do not supply the corrected sequence immediately.",
         "speaking_sentence_frame": "First, ___. Next, ___. Finally, ___. Be careful because ___.",
         "speaking_completion_evidence": [
           "orders_three_steps_logically",
           "uses_sequence_words",
           "uses_clear_instruction_forms",
-          "adds_relevant_caution_or_reason"
+          "adds_relevant_caution_or_reason",
+          "verifies_new_copy_before_old_file_deletion"
         ],
         "quick_check": {
           "prompt": "Complete the instruction with the correct verb: Finally, ___ the file.",
