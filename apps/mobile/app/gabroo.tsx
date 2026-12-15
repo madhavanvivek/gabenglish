@@ -470,7 +470,7 @@ export default function GabrooScreen(){
     if(captureConversationId===transcriptionConversationIdRef.current)transcriptionConversationIdRef.current=null;
     if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
      setTranscriptionRecording(false);
-     setSpeechNotice(captureConversationId!==active?.id?"Voice recording was discarded because you switched conversations. Record again in this conversation.":gabrooTranscriptReviewUiCopy.backgroundInterrupted);
+     setSpeechNotice(captureConversationId!==active?.id?gabrooTranscriptReviewUiCopy.switchedConversation:gabrooTranscriptReviewUiCopy.backgroundInterrupted);
     }
     return;
    }
