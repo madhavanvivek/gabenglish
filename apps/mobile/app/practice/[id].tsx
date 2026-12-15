@@ -10,6 +10,7 @@ import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCu
 import {getRevisionFocusCategory,getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
 import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/focused-practice-copy";
 import {createRevisionHistorySnapshot} from "../../src/lesson-exercise-history";
+import {claimRevisionSubmission,releaseRevisionSubmission} from "../../src/revision-submission-guard";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
 type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
@@ -62,10 +63,11 @@ export default function FocusedPracticeScreen(){
   const submittedAnswer=answer.trim();
   if(!id||!exerciseId||!submittedAnswer||historyError||historyLoading)return;
   const screenGeneration=loadGeneration.current;
+  // Claim before advancing the request generation: a rapid second tap must
+  // not invalidate the first request before the UI has time to rerender.
+  const submissionKey=id+"::"+exerciseId+"::"+(actionGeneration.current+1);
+  if(!claimRevisionSubmission(submitInFlight,submissionKey))return;
   const generation=beginRequestGeneration(actionGeneration);
-  const submissionKey=id+"::"+exerciseId+"::"+generation;
-  if(submitInFlight.current===submissionKey)return;
-  submitInFlight.current=submissionKey;
   const isCurrent=()=>isRequestGenerationCurrent(actionGeneration,generation)&&isRequestGenerationCurrent(loadGeneration,screenGeneration);
   setBusy(true);setError("");setHistoryError("");setResult(null);
   try{
@@ -82,7 +84,7 @@ export default function FocusedPracticeScreen(){
   }catch(reason){
    if(isCurrent())setError(reason instanceof Error?reason.message:"Could not check this practice answer.");
   }finally{
-   if(submitInFlight.current===submissionKey)submitInFlight.current=null;
+   releaseRevisionSubmission(submitInFlight,submissionKey);
    if(isCurrent())setBusy(false);
   }
  }
