@@ -252,3 +252,16 @@ test("curriculum validator warns when one lesson repeats a learner-error pattern
     assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[1\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[0\]/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects the same lesson enriched in multiple batches",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.lesson_id="ml-en.stage1.greetings-and-introductions";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\]: duplicate enrichment for ml-en\.stage1\.greetings-and-introductions also appears in stage-one-enrichment-batch-01\.json/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
