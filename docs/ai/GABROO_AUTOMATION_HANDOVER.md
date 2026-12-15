@@ -1410,3 +1410,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Physical Android acceptance remains Not run; use a non-production test account and non-sensitive test content.
 - Stage 1 listening-review staging validation remains blocked on a dedicated non-production database endpoint and authorized credentials (issue #219). CI's disposable PostgreSQL coverage does not satisfy that environment-level acceptance.
 - Kerala Malayalam editorial, English editorial and pedagogy sign-offs remain independent human gates. Draft lessons remain unpublished.
+
+
+## Night automation continuation — 2026-12-15 (bilingual listening controls CI correction)
+
+- Re-inspected repository branches, recent commits, all open PRs, PR review submissions and exact heads. The active learner-facing UI stack now includes PR #251 (direction-aware revision coaching), PR #252 (bilingual focused-revision copy), and PR #253 (bilingual listening activity controls). These are stacked draft PRs; PR #253 head before correction was `00aa52682063c7a6d3e9e9da73aee9118b04ee70`, based on PR #252 head `fda06df0581e8fd5a46c481a8959569fd2f5c1a6`. PR #251 head is `2b45943eda75eb40edf02817b16cec8e39b872f5`. No review submissions were found for these PRs.
+- PR #253's pull-request workflow `49549787967` failed only in mobile unit tests; API job passed. The failure was an overly case-sensitive test assertion expecting lowercase `audio`, while the correctly authored English UI sentence begins with uppercase `Audio`. All other mobile test files passed (31 files; 258 tests), with one assertion failing.
+- Corrected the test to compare the playback error in lowercase before checking the word. This preserves natural sentence capitalization and makes the assertion test semantic content rather than incidental casing.
+- Test correction commit: `ab530aff0c67975c4cc19deb0dbe090a58db6ddd`. Exact-head CI for this new commit must be verified on both push and pull-request events before declaring it green.
+- PR #253 remains open/draft/unmerged. PR #251 and #252 remain open/draft/unmerged. No PR was merged, no production deployment occurred, and no curriculum was published.
+- Broader open PR inventory includes #216 (large listening-script review/admin workflow), #242 (selected-lesson role-play focus), and the Stage 1 hardening chain #243–#250. Their stacked bases must be reviewed deliberately; do not merge or rebase automatically.
+- No learner records, answer keys, provider credentials, paid API calls, provider/voice selection, migrations or production configuration were changed. Physical Android acceptance and educator review (especially Kerala Malayalam) remain outstanding.
+- Cloudflare R2 setup reminder was already delivered on the prior scheduled run; do not repeat it unless explicitly requested.
+
+### Single next step
+- Verify exact-head push and PR CI for `ab530aff0c67975c4cc19deb0dbe090a58db6ddd`; fix any real failures, then continue reviewing the bilingual listening learner flow for untranslated interface states without altering educator-authored lesson content.
