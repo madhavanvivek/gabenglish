@@ -55,8 +55,9 @@ export function getLessonExerciseSequence(
 ):{completedIds:string[];activeId:string|null}{
  const safeHistory=isRecord(history)?history:{};
  const safeLocalResults=isRecord(localResults)?localResults:{};
+ // IDs are external runtime data: normalize whitespace before deduplication and progress lookup.
  const safeExerciseIds=Array.isArray(exerciseIds)
-  ?[...new Set(exerciseIds.filter(id=>typeof id==="string"&&id.trim().length>0))]
+  ?[...new Set(exerciseIds.filter((id):id is string=>typeof id==="string").map(id=>id.trim()).filter(id=>id.length>0))]
   :[];
  const completedIds=safeExerciseIds.filter(id=>
   (hasOwn(safeHistory,id)&&hasVerifiedCorrectAttempt(safeHistory[id]))||
