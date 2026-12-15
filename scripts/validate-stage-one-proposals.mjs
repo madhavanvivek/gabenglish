@@ -21,6 +21,11 @@ const expectedSpeakingEvidence={
  "ml-en.stage1.ask-about-an-event":["asks_event_venue","asks_event_start_time","checks_ticket_or_entry_fee","checks_registration_requirement"],
  "ml-en.stage1.explain-a-simple-process":["orders_three_steps_logically","uses_sequence_words","uses_clear_instruction_forms","adds_relevant_caution_or_reason"]
 };
+const expectedIndependentEvidence={
+ "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_when_the_course_starts","asks_weekly_class_frequency","asks_how_to_enrol"],
+ "ml-en.stage1.ask-about-an-event":["asks_where_an_event_is_held","asks_the_start_time","checks_whether_there_is_an_entry_fee","checks_advance_registration_requirement"],
+ "ml-en.stage1.explain-a-simple-process":["orders_three_steps_clearly","uses_imperative_instructions","adds_a_relevant_reason_or_caution"]
+};
 const errors=[];
 
 
@@ -155,6 +160,8 @@ for(const proposal of expected){
    if(!Array.isArray(practice.constraints) || practice.constraints.length<2 || practice.constraints.some(value=>typeof value!=="string" || !value.trim())) errors.push(proposal.id+" independent_practice needs at least two non-empty constraints.");
    if(!Array.isArray(practice.expected_evidence) || practice.expected_evidence.length<1 || practice.expected_evidence.length>8 || practice.expected_evidence.some(tag=>typeof tag!=="string" || !/^[a-z][a-z0-9_]{2,63}$/.test(tag)) || new Set(practice.expected_evidence).size!==practice.expected_evidence.length) errors.push(proposal.id+" independent_practice needs 1–8 unique machine-readable evidence tags.");
    if(typeof practice.feedback_policy!=="string" || !practice.feedback_policy.trim()) errors.push(proposal.id+" independent_practice needs a feedback policy.");
+   const requiredEvidence=expectedIndependentEvidence[proposal.id]??[];
+   if(requiredEvidence.some(tag=>!practice.expected_evidence?.includes(tag))) errors.push(proposal.id+" independent_practice evidence must cover every lesson-specific objective.");
   }
   if(!Array.isArray(enrichment.common_errors) || enrichment.common_errors.length<2 || enrichment.common_errors.length>4 || enrichment.common_errors.some(item=>!item || typeof item.learner_pattern!=="string" || !item.learner_pattern.trim() || typeof item.correction_en!=="string" || !item.correction_en.trim() || !hasMalayalam(item.explanation_ml) || !hasMalayalam(item.retry_prompt_ml))) errors.push(proposal.id+" common_errors must contain 2–4 complete bilingual correction and retry records.");
   const review=enrichment.spaced_review;
