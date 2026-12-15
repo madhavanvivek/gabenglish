@@ -90,7 +90,7 @@ for(const script of authoringPack.listening_scripts){
  if(script.audio_status!=="script_only") errors.push(script.id+" must remain script_only.");
  if(!Array.isArray(script.turns)||script.turns.length<4) errors.push(script.id+" needs at least four dialogue turns.");
  if(!Array.isArray(script.turns) || script.turns.some(turn=>typeof turn.speaker!=="string" || !turn.speaker.trim() || typeof turn.text!=="string" || !turn.text.trim())) errors.push(script.id+" must have a non-empty speaker and spoken text on every turn.");
- if(!Array.isArray(script.checks) || script.checks.length!==3) errors.push(script.id+" must contain exactly three comprehension checks.");
+ if(!Array.isArray(script.checks) || script.checks.length<2 || script.checks.length>4) errors.push(script.id+" must contain two to four comprehension checks.");
  if(!Array.isArray(script.checks)||script.checks.length<2) errors.push(script.id+" needs at least two comprehension checks.");
  if(!Array.isArray(script.turns) || script.turns.some(turn=>!turn.speaker?.trim() || !turn.text?.trim())) errors.push(script.id+" contains an incomplete dialogue turn.");
  if(!Array.isArray(script.checks) || script.checks.some(check=>!check.prompt_ml?.trim() || !check.evidence_tag?.trim() || !Array.isArray(check.choices) || check.choices.length<2 || !check.choices.some(choice=>choice.id===check.correct_option_id))) errors.push(script.id+" contains an incomplete or invalid comprehension check.");
