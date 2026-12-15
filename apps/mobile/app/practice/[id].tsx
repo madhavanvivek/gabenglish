@@ -8,6 +8,7 @@ import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,space} from "../../src/theme";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../../src/request-generation";
 import {getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
+import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/focused-practice-copy";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
 type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
@@ -28,6 +29,8 @@ export default function FocusedPracticeScreen(){
  const loadGeneration=useRef(0);
  const actionGeneration=useRef(0);
  const submitInFlight=useRef<string|null>(null);
+ const direction=lesson?.lesson.learning_direction??"ml_to_en";
+ const ui=getFocusedPracticeCopy(direction);
 
  useEffect(()=>{
   const generation=beginRequestGeneration(loadGeneration);
@@ -35,16 +38,16 @@ export default function FocusedPracticeScreen(){
   submitInFlight.current=null;
   let active=true;
   setLoading(true);setBusy(false);setHistoryLoading(false);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
-  if(!id||!exerciseId){setError("This practice link is incomplete.");setLoading(false);return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};}
+  if(!id||!exerciseId){setError(getFocusedPracticeCopy("ml_to_en").incomplete);setLoading(false);return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};}
   void (async()=>{
    try{
     const detail=await getLearningLesson(id);
     const target=detail.lesson.content.blocks.find((block):block is Exercise=>block.type==="exercise"&&block.id===exerciseId);
-    if(!target)throw new Error("This exercise is no longer available in the published lesson.");
+    if(!target)throw new Error(getFocusedPracticeCopy(detail.lesson.learning_direction).unavailable);
     const saved=await getLearningRevisionAttempts(id,exerciseId);
     if(!active||!isRequestGenerationCurrent(loadGeneration,generation))return;
     setLesson(detail);setExercise(target);setHistory(saved.attempts);
-   }catch(reason){if(active&&isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:"Could not open this focused practice session.");}
+   }catch(reason){if(active&&isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:ui.openError);}
    finally{if(active&&isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
   })();
   return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};
@@ -101,34 +104,34 @@ export default function FocusedPracticeScreen(){
  }
 
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
-  <Link href="/progress" style={s.back}>‹ Your progress</Link>
-  <View style={s.header}><BrandMark size={42}/><Eyebrow>GABENGLISH · FOCUSED PRACTICE</Eyebrow><Text style={s.title}>A little extra practice</Text><Text style={s.subtitle}>Work on one exercise at your own pace. These revision attempts are saved separately and do not change your original lesson completion.</Text></View>
-  {loading?<SurfaceCard><ActivityIndicator color={colors.primary}/><Text style={s.body}>Preparing your practice session…</Text></SurfaceCard>:null}
-  {error?<SurfaceCard><Text style={s.error}>{error}</Text><Link href="/progress" style={s.action}>Return to progress →</Link></SurfaceCard>:null}
+  <Link href="/progress" style={s.back}>{ui.back}</Link>
+  <View style={s.header}><BrandMark size={42}/><Eyebrow>{ui.eyebrow}</Eyebrow><Text style={s.title}>{ui.title}</Text><Text style={s.subtitle}>{ui.subtitle}</Text></View>
+  {loading?<SurfaceCard><ActivityIndicator color={colors.primary}/><Text style={s.body}>{ui.preparing}</Text></SurfaceCard>:null}
+  {error?<SurfaceCard><Text style={s.error}>{error}</Text><Link href="/progress" style={s.action}>{ui.returnProgress}</Link></SurfaceCard>:null}
   {lesson&&exercise?<>
    <SurfaceCard soft>
     <Eyebrow>{lesson.lesson.learning_direction==="ml_to_en"?"ENGLISH THROUGH MALAYALAM":"MALAYALAM THROUGH ENGLISH"}</Eyebrow>
     <Text style={s.lessonTitle}>{lesson.lesson.title}</Text>
-    <Text style={s.body}>Focused exercise · {exercise.id}</Text>
+    <Text style={s.body}>{ui.exercisePrefix} · {exercise.id}</Text>
     <Text style={s.instruction}>{exercise.instruction}</Text>
     <Text style={s.prompt}>{exercise.prompt}</Text>
-    {exercise.response_type==="single_choice"?(exercise.options??[]).map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityState={{checked:answer===option.id,disabled:busy||historyLoading||!!historyError}} disabled={busy||historyLoading||!!historyError} onPress={()=>updateAnswer(option.id)} style={[s.option,answer===option.id&&s.optionSelected]}><Text style={s.optionText}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={"Answer: "+exercise.prompt} value={answer} onChangeText={updateAnswer} multiline editable={!busy&&!historyLoading&&!historyError} placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.input}/>}
-    <PrimaryButton label={busy?"Checking…":"Check answer"} onPress={()=>void checkAnswer()} disabled={busy||historyLoading||!!historyError||!answer.trim()}/>
-    {result?<View style={s.feedback}><Text style={result.correct?s.correct:s.incorrect}>{result.correct?"Correct — well done!":"Keep practising"}</Text><Text style={s.body}>{result.feedback}</Text>{!result.correct?<Text style={s.nextStep}>{getRevisionRetryGuidance(lesson.lesson.learning_direction,result.feedback_category)}</Text>:null}{result.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[result.feedback_category]}</Text>:null}</View>:null}
+    {exercise.response_type==="single_choice"?(exercise.options??[]).map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityState={{checked:answer===option.id,disabled:busy||historyLoading||!!historyError}} disabled={busy||historyLoading||!!historyError} onPress={()=>updateAnswer(option.id)} style={[s.option,answer===option.id&&s.optionSelected]}><Text style={s.optionText}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={ui.answerPrefix+exercise.prompt} value={answer} onChangeText={updateAnswer} multiline editable={!busy&&!historyLoading&&!historyError} placeholder={ui.placeholder} placeholderTextColor={colors.textMuted} style={s.input}/>}
+    <PrimaryButton label={busy?ui.checking:ui.check} onPress={()=>void checkAnswer()} disabled={busy||historyLoading||!!historyError||!answer.trim()}/>
+    {result?<View style={s.feedback}><Text style={result.correct?s.correct:s.incorrect}>{result.correct?ui.correct:ui.retry}</Text><Text style={s.body}>{result.feedback}</Text>{!result.correct?<Text style={s.nextStep}>{getRevisionRetryGuidance(lesson.lesson.learning_direction,result.feedback_category)}</Text>:null}{result.feedback_category?<Text style={s.focus}>{ui.practiceFocus}: {getFocusedPracticeCategoryLabel(direction,result.feedback_category)}</Text>:null}</View>:null}
    </SurfaceCard>
    <SurfaceCard>
-    <Eyebrow>REVISION HISTORY</Eyebrow><Text style={s.lessonTitle}>Your focused attempts</Text>
-    <Text style={s.body}>{history.length} saved revision {history.length===1?"attempt":"attempts"}. Original lesson attempts and completion are unchanged.</Text>
-    {historyError?<View><Text style={s.error}>{historyError}</Text><Pressable accessibilityRole="button" disabled={historyLoading||busy} onPress={()=>void retryHistory()} style={s.action}><Text style={s.action}>{historyLoading?"Restoring history…":"Retry saved history"}</Text></Pressable></View>:null}
+    <Eyebrow>{ui.historyEyebrow}</Eyebrow><Text style={s.lessonTitle}>{ui.historyTitle}</Text>
+    <Text style={s.body}>{ui.historyCount(history.length)} {ui.historyNote}</Text>
+    {historyError?<View><Text style={s.error}>{historyError}</Text><Pressable accessibilityRole="button" disabled={historyLoading||busy} onPress={()=>void retryHistory()} style={s.action}><Text style={s.action}>{historyLoading?ui.historyLoading:ui.historyRetry}</Text></Pressable></View>:null}
     {history.length?history.slice(0,10).map((item,index)=><View key={item.attempted_at+"-"+index} style={s.historyRow}>
      <Text style={item.is_correct?s.correct:s.incorrect}>{item.is_correct?"Correct":"Needs another try"}</Text>
      <Text style={s.historyAnswer}>{item.response}</Text>
      {item.feedback?<Text style={s.body}>{item.feedback}</Text>:null}
      {item.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[item.feedback_category]}</Text>:null}
      <Text style={s.date}>{new Date(item.attempted_at).toLocaleString()}</Text>
-    </View>):<Text style={s.body}>Your revision attempts will appear here after you check your first answer.</Text>}
+    </View>):<Text style={s.body}>{ui.historyEmpty}</Text>}
    </SurfaceCard>
-   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision"}}} style={s.action}>Need a hint? Practise with Gabroo →</Link>
+   <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision"}}} style={s.action}>{ui.gabrooHint}</Link>
   </>:null}
  </ScrollView></SafeAreaView>;
 }
