@@ -673,7 +673,7 @@
           "choices": [
             {
               "id": "a",
-              "label": "Only by phone"
+              "label": "Only at the front desk"
             },
             {
               "id": "b",
@@ -681,7 +681,7 @@
             },
             {
               "id": "c",
-              "label": "At the library"
+              "label": "Only on the website"
             }
           ],
           "correct_option_id": "b",
@@ -744,11 +744,11 @@
             },
             {
               "id": "b",
-              "label": "At the organiser's office"
+              "label": "At the public library"
             },
             {
               "id": "c",
-              "label": "At the public library"
+              "label": "At the organiser's office"
             }
           ],
           "correct_option_id": "a",
@@ -776,22 +776,42 @@
         },
         {
           "id": "entry",
+          "prompt_ml": "പ്രവേശന ഫീസ് നൽകണോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Yes, pay at the town hall"
+            },
+            {
+              "id": "b",
+              "label": "No, there is no entry fee"
+            },
+            {
+              "id": "c",
+              "label": "Pay online before registering"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_no_entry_fee"
+        },
+        {
+          "id": "registration",
           "prompt_ml": "ടിക്കറ്റോ പ്രവേശന ഫീസോ ഇല്ലെങ്കിലും എന്താണ് മുൻകൂട്ടി ചെയ്യേണ്ടത്?",
           "choices": [
             {
               "id": "a",
-              "label": "Nothing; registration is not needed"
-            },
-            {
-              "id": "b",
               "label": "Register in advance at the desk"
             },
             {
+              "id": "b",
+              "label": "Collect a ticket at the library"
+            },
+            {
               "id": "c",
-              "label": "Buy a ticket online"
+              "label": "Pay a registration fee online"
             }
           ],
-          "correct_option_id": "b",
+          "correct_option_id": "a",
           "evidence_tag": "checks_advance_registration_requirement"
         }
       ],
@@ -847,11 +867,11 @@
             },
             {
               "id": "b",
-              "label": "Close the app"
+              "label": "Choose Save from the menu"
             },
             {
               "id": "c",
-              "label": "Delete the document"
+              "label": "Check whether the file is saved"
             }
           ],
           "correct_option_id": "a",
@@ -887,11 +907,11 @@
             },
             {
               "id": "b",
-              "label": "That the app is deleted"
+              "label": "That the menu is still open"
             },
             {
               "id": "c",
-              "label": "That the phone is switched off"
+              "label": "That the app has been closed"
             }
           ],
           "correct_option_id": "a",
