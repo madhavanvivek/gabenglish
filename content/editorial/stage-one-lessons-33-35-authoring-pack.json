@@ -730,7 +730,7 @@
         },
         {
           "speaker": "Organiser",
-          "text": "It starts at six in the evening. You don't need a ticket. There is no entry fee, but please register at the desk."
+          "text": "It starts at six in the evening. You don't need a ticket and there is no entry fee, but you must register in advance at the desk."
         }
       ],
       "checks": [
@@ -776,23 +776,23 @@
         },
         {
           "id": "entry",
-          "prompt_ml": "ടിക്കറ്റ് വേണമോ? പ്രവേശന ഫീസ് ഉണ്ടോ? രജിസ്റ്റർ ചെയ്യണോ?",
+          "prompt_ml": "ടിക്കറ്റോ പ്രവേശന ഫീസോ ഇല്ലെങ്കിലും എന്താണ് മുൻകൂട്ടി ചെയ്യേണ്ടത്?",
           "choices": [
             {
               "id": "a",
-              "label": "There is an entry fee and no registration"
+              "label": "Nothing; registration is not needed"
             },
             {
               "id": "b",
-              "label": "No ticket or entry fee, but registration is required"
+              "label": "Register in advance at the desk"
             },
             {
               "id": "c",
-              "label": "A ticket must be bought online"
+              "label": "Buy a ticket online"
             }
           ],
           "correct_option_id": "b",
-          "evidence_tag": "distinguishes_fee_from_registration"
+          "evidence_tag": "checks_advance_registration_requirement"
         }
       ],
       "production_notes": [
