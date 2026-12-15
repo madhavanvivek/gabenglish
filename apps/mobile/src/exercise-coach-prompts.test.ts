@@ -160,4 +160,25 @@ describe("exercise coach prompts",()=>{
   expect(normalizeExerciseCoachFocusCategory("unknown")).toBeUndefined();
   expect(normalizeExerciseCoachFocusCategory(undefined)).toBeUndefined();
  });
+
+ it("covers every supported revision focus in both learning directions",()=>{
+  const cases=[
+   ["grammar","വ്യാകരണത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ","focus on grammar only"],
+   ["vocabulary","ശരിയായ പദം തിരഞ്ഞെടുക്കുന്നതിൽ മാത്രം ശ്രദ്ധിക്കൂ","focus on vocabulary choice only"],
+   ["spelling","അക്ഷരവിന്യാസത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ","focus on spelling only"],
+   ["meaning","അർത്ഥത്തിന്റെ വ്യക്തതയിൽ മാത്രം ശ്രദ്ധിക്കൂ","focus on meaning and clarity only"],
+   ["word_order","വാക്കുകളുടെ സ്വാഭാവിക ക്രമത്തിൽ മാത്രം ശ്രദ്ധിക്കൂ","focus on natural word order only"],
+   ["other","പ്രധാനപ്പെട്ട ഒരു കാര്യം മാത്രം ശ്രദ്ധിക്കൂ","focus on one useful improvement at a time"]
+  ] as const;
+  for(const [category,mlFocus,enFocus] of cases){
+   const ml=getExerciseCoachPrompts("ml_to_en",category);
+   const en=getExerciseCoachPrompts("en_to_ml",category);
+   expect(ml).toHaveLength(4);
+   expect(en).toHaveLength(4);
+   expect(ml.every(item=>item.message.includes(mlFocus))).toBe(true);
+   expect(en.every(item=>item.message.includes(enFocus))).toBe(true);
+   expect(ml.every(item=>item.message.includes("എന്റെ സ്വന്തം ശ്രമം ആദ്യം ചോദിക്കൂ"))).toBe(true);
+   expect(en.every(item=>item.message.includes("Ask me to share my own attempt first"))).toBe(true);
+  }
+ });
 });
