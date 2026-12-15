@@ -10,7 +10,7 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
-import {createExerciseHistorySnapshot} from "../../src/lesson-exercise-history";
+import {clearExerciseHistoryEntry,createExerciseHistorySnapshot} from "../../src/lesson-exercise-history";
 import {getLessonGabrooHandoffCopy} from "../../src/lesson-gabroo-handoff-copy";
 import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningUiCopy} from "../../src/listening-ui-copy";
@@ -382,7 +382,7 @@ export default function LessonScreen(){
     const history=await getLearningExerciseAttempts(lessonId,exerciseId);
     if(isCurrent())setExerciseHistory(current=>({...current,[exerciseId]:history.attempts}));
    }catch{
-    if(isCurrent())setHistoryError("Your answer was saved, but its history could not be refreshed. Restore saved exercise history before continuing.");
+    if(isCurrent()){setExerciseHistory(current=>clearExerciseHistoryEntry(current,exerciseId));setHistoryError("Your answer was saved, but its history could not be refreshed. Restore saved exercise history before continuing.");}
    }
   }catch(e){
    if(isCurrent())setError(e instanceof Error?e.message:"Could not check this answer.");

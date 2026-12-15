@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {createExerciseHistorySnapshot,createRevisionHistorySnapshot} from "./lesson-exercise-history.js";
+import {clearExerciseHistoryEntry,createExerciseHistorySnapshot,createRevisionHistorySnapshot} from "./lesson-exercise-history.js";
 
 describe("createExerciseHistorySnapshot",()=>{
  it("keeps only the exercises fetched successfully in the latest batch",()=>{
@@ -31,5 +31,16 @@ describe("createRevisionHistorySnapshot",()=>{
  });
  it("preserves a successfully fetched empty history",()=>{
   expect(createRevisionHistorySnapshot([])).toEqual([]);
+ });
+});
+
+describe("clearExerciseHistoryEntry",()=>{
+ it("removes only the exercise whose refresh failed",()=>{
+  const previous={greeting:[{response:"Hello"}],farewell:[{response:"Bye"}]};
+  expect(clearExerciseHistoryEntry(previous,"greeting")).toEqual({farewell:[{response:"Bye"}]});
+  expect(previous).toHaveProperty("greeting");
+ });
+ it("is safe when the exercise has no previous history",()=>{
+  expect(clearExerciseHistoryEntry({greeting:[]},"missing")).toEqual({greeting:[]});
  });
 });

@@ -24,3 +24,13 @@ export function createExerciseHistorySnapshot<T>(
 export function createRevisionHistorySnapshot<T>(attempts:T[]|null):T[]{
  return attempts??[];
 }
+
+/** Remove one exercise whose post-submit history refresh failed. */
+export function clearExerciseHistoryEntry<T>(
+ history:Record<string,T[]>,
+ exerciseId:string
+):Record<string,T[]>{
+ const next={...history};
+ delete next[exerciseId];
+ return next;
+}
