@@ -449,7 +449,7 @@
             "stage_one_domain": "functional_communication"
           }
         ],
-        "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is the caller. Let the learner ask about venue, start time, entry fee and advance registration one at a time. Answer each question consistently: the programme is at the town hall, starts at six in the evening, has no entry fee, but requires registration at the desk in advance. Wait after each answer. If the learner confuses free entry with registration, clarify the difference briefly and invite a retry. Do not supply the learner's questions or complete the conversation for them.",
+        "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is a caller deciding whether to attend a community arts programme. The event is at the town hall, starts at 6:00 p.m., has no entry fee, but visitors must register at the desk before the programme. Invite the learner to ask about the venue, start time, entry fee and advance registration one at a time. Reveal each detail only when asked; do not volunteer all the information in one reply. If the learner asks whether the event is free, answer that entry costs nothing and separately explain that registration is still required. After the questions, ask the learner to summarise the venue, start time and registration requirement in their own words. If a detail is missing or the learner equates free entry with no registration, ask one brief follow-up and invite a retry. Do not provide the learner's questions or complete the conversation for them.",
         "speaking_sentence_frame": "Where is the event taking place? What time does it start? Is there an entry fee? Do I need to register in advance?",
         "speaking_completion_evidence": [
           "asks_event_venue",
@@ -716,7 +716,7 @@
             "stage_one_domain": "sequencing"
           }
         ],
-        "speaking_prompt": "Ask the learner to explain how to save a file in a familiar app. Gabroo is the listener. Let the learner give one step at a time; after each step, ask a short natural question such as 'What happens next?' only when needed. Check that the learner orders opening the app, choosing Save and checking the saved file, and includes one useful caution. If a step is missing or out of order, give one small sequencing hint and let the learner repair it. Do not provide the full three-step answer before the learner tries.",
+        "speaking_prompt": "Ask the learner to explain how to save a document in a familiar app. Gabroo is a colleague who has not used the app before. The learner should explain the process one step at a time: open the app, choose the document, use Save, and check that the saved file is present. Ask 'What should I do next?' only when a step is unclear or missing. After the learner explains the steps, ask what they would check before deleting an older copy. Expect a relevant caution about confirming the new copy first. If steps are out of order, give one small sequencing hint and let the learner repair the explanation. Accept natural imperative instructions and clear alternatives such as 'You need to...' without insisting on one exact sentence. Do not provide the complete process before the learner tries or mark the task complete without the learner's explanation.",
         "speaking_sentence_frame": "First, ___. Next, ___. Finally, ___. Be careful because ___.",
         "speaking_completion_evidence": [
           "orders_three_steps_logically",
