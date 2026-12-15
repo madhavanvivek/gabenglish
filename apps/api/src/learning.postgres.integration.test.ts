@@ -712,6 +712,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(firstCorrect.json().stage_one_evidence).toMatchObject({status:"pending",domain:"functional_vocabulary"});
   const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
   expect(firstClosed.statusCode).toBe(200);
+  const lateAttempt=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
+   payload:{response:"I'm Sam",activity_session_id:firstSessionId}
+  });
+  expect(lateAttempt.statusCode).toBe(409);
+  expect(lateAttempt.json().error.code).toBe("LEARNING_SESSION_NOT_ACTIVE");
+  const closedSessionAttempts=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM learner_exercise_attempts WHERE activity_session_id=$1",
+   [firstSessionId]
+  );
+  expect(closedSessionAttempts.rows[0]?.count).toBe(2);
   const secondSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(secondSession.statusCode).toBe(201);
   const secondSessionId=secondSession.json().session.id as string;

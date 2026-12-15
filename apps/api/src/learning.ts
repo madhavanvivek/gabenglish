@@ -499,10 +499,6 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
   if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before attempting this exercise.");
-  if(body.activity_session_id){
-   const session=await pool.query<{id:string}>(`SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='lesson' AND status='active' AND course_id=$3 AND lesson_id=$4 AND lesson_version_id=$5`,[body.activity_session_id,learner.id,lesson.course_id,id,lesson.version_id]);
-   if(!session.rows[0])return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","Start or resume an active session for this published lesson before attaching the exercise attempt.");
-  }
   const learnerContent=projectLearnerLessonContent(lesson.content);
   if(!learnerContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
   const exercises=learnerContent.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
@@ -542,6 +538,22 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
+   // Lock and validate the session in the same transaction as the attempt insert.
+   // Session completion takes this row lock too, so an attempt cannot race in
+   // after the session has been closed (or be rejected while a valid attempt wins).
+   if(body.activity_session_id){
+    const session=await client.query<{id:string}>(
+     `SELECT id FROM speaking_sessions
+      WHERE id=$1 AND user_id=$2 AND activity_type='lesson' AND status='active'
+       AND course_id=$3 AND lesson_id=$4 AND lesson_version_id=$5
+      FOR UPDATE`,
+     [body.activity_session_id,learner.id,lesson.course_id,id,lesson.version_id]
+    );
+    if(!session.rows[0]){
+     await client.query("ROLLBACK");
+     return failure(reply,request.id,409,"LEARNING_SESSION_NOT_ACTIVE","Start or resume an active session for this published lesson before attaching the exercise attempt.");
+    }
+   }
    await client.query(
     `INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback,activity_session_id)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
