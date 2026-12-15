@@ -16,6 +16,11 @@ const expected=[
  {id:"ml-en.stage1.ask-about-an-event",prerequisites:["ml-en.stage1.simple-questions","ml-en.stage1.asking-directions","ml-en.stage1.plans-and-invitations"]},
  {id:"ml-en.stage1.explain-a-simple-process",prerequisites:["ml-en.stage1.daily-routine","ml-en.stage1.work-and-study","ml-en.stage1.opinions-and-reasons"]}
 ];
+const expectedSpeakingEvidence={
+ "ml-en.stage1.ask-about-a-course":["expresses_interest_in_a_course","asks_course_start_time","asks_weekly_schedule","asks_how_to_register"],
+ "ml-en.stage1.ask-about-an-event":["asks_event_venue","asks_event_start_time","checks_ticket_or_entry_fee","checks_registration_requirement"],
+ "ml-en.stage1.explain-a-simple-process":["orders_three_steps_logically","uses_sequence_words","uses_clear_instruction_forms","adds_relevant_caution_or_reason"]
+};
 const errors=[];
 
 
@@ -45,6 +50,9 @@ for(const lesson of authoringPack.lessons){
  if(!quickCheck || typeof quickCheck.prompt!=="string" || !quickCheck.prompt.trim() || typeof quickCheck.reference_answer!=="string" || !quickCheck.reference_answer.trim() || !Array.isArray(quickCheck.accepted_answers) || quickCheck.accepted_answers.length===0 || quickCheck.accepted_answers.some(answer=>typeof answer!=="string"||!answer.trim())) errors.push(lesson.id+" needs a complete quick check with accepted answers.");
  if(typeof quickCheck?.prompt==="string" && quickCheck.prompt.includes("___") && Array.isArray(quickCheck.accepted_answers) && quickCheck.accepted_answers.some(answer=>typeof answer!=="string" || answer.trim().toLowerCase()!==quickCheck.reference_answer?.trim().toLowerCase())) errors.push(lesson.id+" blank-completion quick check must accept the exact missing text only.");
  if(typeof lesson.body?.speaking_prompt!=="string" || !lesson.body.speaking_prompt.trim() || typeof lesson.body?.speaking_sentence_frame!=="string" || !lesson.body.speaking_sentence_frame.trim()) errors.push(lesson.id+" needs a usable speaking prompt and sentence frame.");
+ const speakingEvidence=lesson.body?.speaking_completion_evidence;
+ const requiredSpeakingEvidence=expectedSpeakingEvidence[lesson.id]??[];
+ if(!Array.isArray(speakingEvidence) || new Set(speakingEvidence).size!==speakingEvidence.length || requiredSpeakingEvidence.some(tag=>!speakingEvidence.includes(tag))) errors.push(lesson.id+" speaking completion evidence must contain every lesson-specific objective tag exactly once.");
  if(!hasMalayalam(lesson.body?.explanation_ml)) errors.push(lesson.id+" explanation_ml must contain Malayalam-script text.");
  for(const [index,example] of (lesson.body?.examples??[]).entries()){
   if(!example.en?.trim() || !hasMalayalam(example.ml)) errors.push(lesson.id+" example "+index+" must include English and Malayalam text.");
