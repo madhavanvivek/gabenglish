@@ -173,7 +173,7 @@ test("curriculum validator rejects array-shaped independent-practice records",()
     const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
     const batch=JSON.parse(readFileSync(path,"utf8"));
     batch.lessons[0].independent_practice=[];
-    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/independent_practice must be an object/);
