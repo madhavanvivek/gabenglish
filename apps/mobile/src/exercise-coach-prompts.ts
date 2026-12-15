@@ -47,3 +47,46 @@ export function getGabrooConversationUiCopy(direction:"ml_to_en"|"en_to_ml"){
   modeLabels:{free_flow:"Free flow",gentle_correction:"Gentle correction",detailed_correction:"Detailed correction",topic_practice:"Topic practice",role_play:"Role-play",vocabulary_building:"Vocabulary",confidence_practice:"Confidence"}
  };
 }
+
+export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  intro:"പരിശീലിക്കാൻ അനുയോജ്യമായ ഏത് വിഷയത്തെക്കുറിച്ചും സംസാരിക്കാം.",
+  challengeDescription:"നിങ്ങൾ തിരഞ്ഞെടുത്ത വാക്കുകൾ തിരുത്താവുന്ന ഒരു കൂട്ടം അഭിനയ സംഭാഷണത്തിനായി തയ്യാറാണ്. സംഭാഷണം തുടങ്ങി നിർദ്ദേശം പരിശോധിച്ച് അയയ്ക്കുന്നതിന് മുമ്പ് തിരുത്താം. സംഭാഷണത്തിലുടനീളം വാക്കുകൾ സ്വാഭാവികമായി ഉപയോഗിക്കാൻ ഗബ്രൂ നിങ്ങളെ പ്രോത്സാഹിപ്പിക്കും.",
+  vocabularyDescription:"നിങ്ങൾ തിരഞ്ഞെടുത്ത വാക്ക് തിരുത്താവുന്ന സന്ദേശമായി തയ്യാറാണ്. സംഭാഷണം തുടങ്ങി നിർദ്ദേശം പരിശോധിച്ച് അയയ്ക്കുന്നതിന് മുമ്പ് തിരുത്താം. ദൈനംദിന ജീവിതത്തിലെ സ്വന്തം വാക്യത്തിൽ ആ വാക്ക് ഉപയോഗിക്കാൻ ഗബ്രൂ ചോദിക്കും.",
+  transferDescription:"പാഠം പൂർത്തിയായി. ഇനി അതിലെ ആശയങ്ങൾ പുതിയൊരു ദൈനംദിന സാഹചര്യത്തിൽ ഉപയോഗിക്കാം. ഗബ്രൂ ഒരേസമയം ഒരു ചോദ്യം ചോദിക്കും, ആദ്യം നിങ്ങളുടെ മറുപടി കാത്തിരിക്കും, സൗമ്യമായി സഹായിക്കുകയും ചെയ്യും. അയയ്ക്കുന്നതിന് മുമ്പ് നിർദ്ദേശം തിരുത്താം.",
+  exerciseDescription:"തിരഞ്ഞെടുത്ത വ്യായാമത്തിനുള്ള ആവർത്തന പരിശീലനമാണിത്. ഒരു സൂചന ചോദിക്കാം, ബുദ്ധിമുട്ടിയത് വിശദീകരിക്കാം, പുതിയൊരു ശ്രമം നടത്താം. ഈ ശ്രമങ്ങൾ യഥാർത്ഥ പാഠത്തിലെ ഉത്തരരേഖയിൽ നിന്ന് വേറിട്ടതായിരിക്കും.",
+  lessonDescription:"നിങ്ങൾ എത്തിയ പ്രസിദ്ധീകരിച്ച പാഠം ഈ സംഭാഷണത്തിൽ ഉൾപ്പെടും. അതിലെ ഉദാഹരണങ്ങളും വാക്കുകളും വ്യായാമങ്ങളും ഗബ്രൂ വിശദീകരിക്കും.",
+  defaultDescription:"ജോലി, യാത്ര, ദൈനംദിന ജീവിതം, വിനോദങ്ങൾ, അല്ലെങ്കിൽ നിങ്ങൾക്ക് കൗതുകമുള്ള വിഷയം തിരഞ്ഞെടുക്കൂ. എത്രത്തോളം തിരുത്തൽ വേണമെന്ന് തീരുമാനിച്ച് സംഭാഷണം തുടങ്ങാം.",
+  startChallenge:"ഗബ്രൂവിനൊപ്പം വാക്കുകളുടെ പരിശീലനം തുടങ്ങാം",
+  startVocabulary:"ഗബ്രൂവിനൊപ്പം പദസമ്പത്ത് പരിശീലിക്കാം",
+  startTransfer:"പുതിയ സാഹചര്യത്തിൽ ഈ പാഠം പരിശീലിക്കാം",
+  startExercise:"ഗബ്രൂവിനൊപ്പം ഈ വ്യായാമം പരിശീലിക്കാം",
+  startLesson:"ഈ പാഠത്തെക്കുറിച്ച് ഗബ്രൂവിനോട് ചോദിക്കാം",
+  startConversation:"സംഭാഷണം തുടങ്ങാം",
+  savedConversations:"നിങ്ങളുടെ സംഭാഷണങ്ങൾ",
+  emptyConversations:"സംരക്ഷിച്ച സംഭാഷണങ്ങൾ ഇവിടെ കാണാം.",
+  allConversations:"എല്ലാ സംഭാഷണങ്ങളും",
+  returnToLesson:"പാഠത്തിലേക്ക് മടങ്ങുക",
+  delete:"ഇല്ലാതാക്കുക"
+ };
+ return {
+  intro:"Talk about any topic that helps you practise.",
+  challengeDescription:"Your selected words are ready as an editable multi-word role-play. Start the conversation, review the prompt, then send it when you are ready. Gabroo will invite you to use the words naturally across the conversation.",
+  vocabularyDescription:"Your selected vocabulary word is ready as an editable message. Start a conversation, review the prompt, then send it when you are ready. Gabroo will ask you to use the word in your own everyday sentence.",
+  transferDescription:"Your lesson is complete. Now use its ideas in a fresh everyday situation. Gabroo will ask one question at a time, let you answer first, and offer gentle feedback. You can edit the prompt before sending.",
+  exerciseDescription:"This is a focused revision session for the exercise you selected. Ask Gabroo for a hint, explain what you found difficult, and practise a fresh retry. Your revision attempts remain separate from the original lesson record.",
+  lessonDescription:"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.",
+  defaultDescription:"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience.",
+  startChallenge:"Start multi-word challenge with Gabroo",
+  startVocabulary:"Start vocabulary practice with Gabroo",
+  startTransfer:"Practise this lesson in a new situation",
+  startExercise:"Practise this exercise with Gabroo",
+  startLesson:"Ask Gabroo about this lesson",
+  startConversation:"Start a conversation",
+  savedConversations:"Your conversations",
+  emptyConversations:"Your saved conversations will appear here.",
+  allConversations:"All conversations",
+  returnToLesson:"Return to lesson",
+  delete:"Delete"
+ };
+}
