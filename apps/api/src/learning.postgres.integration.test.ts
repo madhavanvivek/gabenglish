@@ -713,7 +713,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   // Hold the session row lock so the attempt endpoint must wait inside its
   // transaction rather than validating the session in a racy preflight query.
   const sessionLockClient=await pool.connect();
-  let waitingAttempt:ReturnType<typeof app.inject>|null=null;
+  let waitingAttempt:Promise<Awaited<ReturnType<typeof app.inject>>>|null=null;
   try{
    await sessionLockClient.query("BEGIN");
    await sessionLockClient.query("SELECT id FROM speaking_sessions WHERE id=$1 FOR UPDATE",[firstSessionId]);
@@ -742,6 +742,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(serializedAttempt.json().result.correct).toBe(false);
   const firstClosed=await app.inject({method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers});
   expect(firstClosed.statusCode).toBe(200);
+  const repeatedCloses=await Promise.all(Array.from({length:2},()=>app.inject({
+   method:"POST",url:"/api/v1/learning/sessions/"+firstSessionId+"/complete",headers
+  })));
+  expect(repeatedCloses.every(response=>response.statusCode===200)).toBe(true);
+  expect(repeatedCloses.map(response=>response.json().session.id)).toEqual([firstSessionId,firstSessionId]);
+  expect(repeatedCloses.every(response=>response.json().session.status==="completed"&&response.json().progression_decision==="not_made")).toBe(true);
+  const completionCount=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM speaking_sessions WHERE id=$1 AND status='completed'",
+   [firstSessionId]
+  );
+  expect(completionCount.rows[0]?.count).toBe(1);
   const lateAttempt=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,
    payload:{response:"I'm Sam",activity_session_id:firstSessionId}
