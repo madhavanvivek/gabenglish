@@ -12,7 +12,6 @@ import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
 type RevisionResult={correct:boolean;feedback:string;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other"};
-const categoryLabel={grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const;
 
 export default function FocusedPracticeScreen(){
  const {id,exerciseId}=useLocalSearchParams<{id:string;exerciseId:string}>();
@@ -38,7 +37,7 @@ export default function FocusedPracticeScreen(){
   submitInFlight.current=null;
   let active=true;
   setLoading(true);setBusy(false);setHistoryLoading(false);setError("");setHistoryError("");setLesson(null);setExercise(null);setHistory([]);setAnswer("");setResult(null);
-  if(!id||!exerciseId){setError(getFocusedPracticeCopy("ml_to_en").incomplete);setLoading(false);return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};}
+  if(!id||!exerciseId){setError(getFocusedPracticeCopy("en_to_ml").incomplete);setLoading(false);return ()=>{active=false;invalidateRequestGeneration(loadGeneration);invalidateRequestGeneration(actionGeneration);};}
   void (async()=>{
    try{
     const detail=await getLearningLesson(id);
@@ -127,7 +126,7 @@ export default function FocusedPracticeScreen(){
      <Text style={item.is_correct?s.correct:s.incorrect}>{item.is_correct?"Correct":"Needs another try"}</Text>
      <Text style={s.historyAnswer}>{item.response}</Text>
      {item.feedback?<Text style={s.body}>{item.feedback}</Text>:null}
-     {item.feedback_category?<Text style={s.focus}>Practice focus: {categoryLabel[item.feedback_category]}</Text>:null}
+     {item.feedback_category?<Text style={s.focus}>{ui.practiceFocus}: {getFocusedPracticeCategoryLabel(direction,item.feedback_category)}</Text>:null}
      <Text style={s.date}>{new Date(item.attempted_at).toLocaleString()}</Text>
     </View>):<Text style={s.body}>{ui.historyEmpty}</Text>}
    </SurfaceCard>
