@@ -275,3 +275,32 @@ test("curriculum validator rejects duplicate lesson enrichment within one batch"
     assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[1\]: duplicate enrichment for ml-en\.stage1\.introductions within this batch/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects enrichment batches with missing locale metadata",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    delete batch.locale;
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/language pair, locale, direction and stage must match Malayalam-to-English Stage 1/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate editorial enrichment content identifiers",()=>{
+  const directory=makeFixture();
+  try{
+    const firstPath=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const secondPath=join(directory,"content/editorial/stage-one-enrichment-batch-02.json");
+    const first=JSON.parse(readFileSync(firstPath,"utf8"));
+    const second=JSON.parse(readFileSync(secondPath,"utf8"));
+    second.content_id=first.content_id;
+    writeFileSync(secondPath,JSON.stringify(second,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json: duplicate content_id ml-en-stage1-enrichment-batch-01/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
