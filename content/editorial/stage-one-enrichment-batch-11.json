@@ -90,7 +90,7 @@
           "checks_whether_there_is_an_entry_fee",
           "checks_advance_registration_requirement"
         ],
-        "feedback_policy": "Accept natural variants such as 'Where is it happening?' and 'When does it start?'. Keep ticket, entry fee and registration distinct: an event can have no entry fee and still require advance registration."
+        "feedback_policy": "Accept natural variants such as 'Where is it happening?' and 'When does it start?'. Keep ticket, entry fee and registration distinct: an event can have no entry fee and still require advance registration. If the learner says that free entry means registration is unnecessary, explain the difference and ask them to retry with 'There is no entry fee, but I need to register in advance.'"
       },
       "common_errors": [
         {
@@ -110,6 +110,12 @@
           "correction_en": "Do I need a ticket for entry?",
           "explanation_ml": "Ticket ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ a ticket എന്നാണ് പറയേണ്ടത്.",
           "retry_prompt_ml": "പ്രവേശനത്തിന് ഒരു ടിക്കറ്റ് ആവശ്യമുണ്ടോ എന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "There is no entry fee, so I don't need to register.",
+          "correction_en": "There is no entry fee, but I need to register in advance.",
+          "explanation_ml": "പ്രവേശന ഫീസ് ഇല്ലാത്തത് രജിസ്ട്രേഷൻ വേണ്ടെന്നർത്ഥമല്ല. പണം നൽകേണ്ടതില്ലെങ്കിലും മുൻകൂട്ടി പേര് നൽകേണ്ടിവരാം. ഈ വ്യത്യാസം കാണിക്കാൻ but ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഒരു പരിപാടി സൗജന്യമാണ്, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം എന്ന് ഇംഗ്ലീഷിൽ പറയൂ."
         }
       ],
       "spaced_review": {
@@ -118,7 +124,8 @@
         "success_criteria": [
           "Asks clearly about the event location.",
           "Forms a natural start-time question.",
-          "Checks whether a ticket or registration is needed."
+          "Checks whether an entry fee must be paid.",
+          "Separately checks whether advance registration is required, even when entry is free."
         ]
       }
     },
