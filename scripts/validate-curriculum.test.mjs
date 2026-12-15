@@ -223,3 +223,17 @@ test("curriculum validator normalizes case and whitespace when detecting repeate
     assert.match(result.stderr,/repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator scopes repeated learner-error warnings to the same lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.lesson_id="ml-en.stage1.shopping-and-prices";
+      lesson.common_errors[0].learner_pattern="I am like tea.";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
