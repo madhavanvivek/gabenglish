@@ -5,8 +5,16 @@ function hasVerifiedCorrectAttempt(value:unknown):boolean{
  return getSafeExerciseAttempts(value).some(attempt=>attempt.is_correct===true);
 }
 
+function isRecord(value:unknown):value is Record<string,unknown>{
+ return typeof value==="object"&&value!==null&&!Array.isArray(value);
+}
+
+function hasOwn(value:object,key:string):boolean{
+ return Object.prototype.hasOwnProperty.call(value,key);
+}
+
 function hasVerifiedLocalSuccess(value:unknown):boolean{
- return typeof value==="object"&&value!==null&&"correct" in value&&value.correct===true;
+ return isRecord(value)&&hasOwn(value,"correct")&&value.correct===true;
 }
 
 export type SafeExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
@@ -45,6 +53,11 @@ export function getLessonExerciseSequence(
  history:ExerciseCompletionHistory,
  localResults:LocalExerciseResults
 ):{completedIds:string[];activeId:string|null}{
- const completedIds=exerciseIds.filter(id=>hasVerifiedCorrectAttempt(history?.[id])||hasVerifiedLocalSuccess(localResults?.[id]));
+ const safeHistory=isRecord(history)?history:{};
+ const safeLocalResults=isRecord(localResults)?localResults:{};
+ const completedIds=exerciseIds.filter(id=>
+  (hasOwn(safeHistory,id)&&hasVerifiedCorrectAttempt(safeHistory[id]))||
+  (hasOwn(safeLocalResults,id)&&hasVerifiedLocalSuccess(safeLocalResults[id]))
+ );
  return {completedIds,activeId:exerciseIds.find(id=>!completedIds.includes(id))??null};
 }
