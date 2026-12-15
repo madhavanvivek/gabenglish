@@ -73,6 +73,15 @@ function editFirstEnrichment(directory,edit){
   writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
 }
 
+function editEnrichmentLesson(directory,batchNumber,lessonId,edit){
+  const path=join(directory,"content/editorial/stage-one-enrichment-batch-"+String(batchNumber).padStart(2,"0")+".json");
+  const batch=JSON.parse(readFileSync(path,"utf8"));
+  const lesson=batch.lessons.find(item=>item.lesson_id===lessonId);
+  assert.ok(lesson,"expected enrichment lesson fixture");
+  edit(lesson);
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+}
+
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
   const path=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(path,"utf8"));
@@ -190,3 +199,15 @@ test("curriculum validator requires Malayalam-script independent-practice prompt
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+
+test("curriculum validator warns when a lesson repeats a common error across enrichment batches",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.common_errors[0].learner_pattern="I am like tea.";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\\.json/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
