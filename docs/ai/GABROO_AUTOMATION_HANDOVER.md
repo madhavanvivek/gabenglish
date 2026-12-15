@@ -1425,8 +1425,8 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Learner-history timestamp boundary regression
 - The mobile attempt-history parser already rejected impossible dates, timezone-less timestamps and offsets beyond ISO-8601's ±14:00 limit. Added explicit negative-offset boundary cases: `-14:01` and `-15:00` are rejected; valid `+14:00` and `-14:00` remain accepted.
 - This protects the client-side lesson sequence from accepting malformed timestamps as verified attempt-history records. It does not change grading, learner records, or answer-key handling.
-- Added to `apps/mobile/src/lesson-exercise-flow.test.ts`; implementation and test are committed together below.
-- The new commit requires fresh exact-head push and PR CI. The green runs above validate only the parent SHA, not this new test change.
+- Added to `apps/mobile/src/lesson-exercise-flow.test.ts`; test commit: `6742b41e896c9a7a6d01a2472f4461cdce682d6c`.
+- Exact-head push run `49463533361` and PR run `49463541215` were both queued/in progress at this handover update. The green runs above validate only the parent SHA, not this new test change. Recheck both workflows against `6742b41e896c9a7a6d01a2472f4461cdce682d6c` before marking the regression verified.
 
 ### Release gates and next step
 - Physical Android acceptance checklist remains Not run. Malayalam rendering, lesson switching, microphone/consent lifecycle and audio interruption need device evidence.
