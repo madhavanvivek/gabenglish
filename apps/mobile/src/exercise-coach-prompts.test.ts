@@ -1,7 +1,16 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
+ it("localizes Gabroo conversation controls and styles",()=>{
+  const ml=getGabrooConversationUiCopy("ml_to_en");
+  const en=getGabrooConversationUiCopy("en_to_ml");
+  expect(ml.conversationStyle).toContain("സംഭാഷണ");
+  expect(ml.sendMessage).toContain("അയയ്ക്കുക");
+  expect(ml.modeLabels.gentle_correction).toContain("തിരുത്തൽ");
+  expect(en.modeLabels.gentle_correction).toBe("Gentle correction");
+  expect(Object.keys(ml.modeLabels).sort()).toEqual(Object.keys(en.modeLabels).sort());
+ });
  it("localizes learner-facing coach stage labels and guidance",()=>{
   const ml=getExerciseCoachUiCopy("ml_to_en");
   const en=getExerciseCoachUiCopy("en_to_ml");
