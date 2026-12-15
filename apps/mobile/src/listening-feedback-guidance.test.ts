@@ -3,7 +3,10 @@ import {getListeningAttemptGuidance} from "./listening-feedback-guidance.js";
 
 describe("listening attempt guidance",()=>{
  it("recommends slow replay after the first incorrect listening answer",()=>{
-  expect(getListeningAttemptGuidance({isListening:true,isCorrect:false,attemptNumber:1})).toContain("slow practice pace");
+  const guidance=getListeningAttemptGuidance({isListening:true,isCorrect:false,attemptNumber:1});
+  expect(guidance).toContain("slow practice pace");
+  expect(guidance).toContain("detail highlighted in your feedback");
+  expect(guidance).not.toContain("A hint can help");
  });
  it("moves to transcript review and an oral retell after a second incorrect attempt",()=>{
   const guidance=getListeningAttemptGuidance({isListening:true,isCorrect:false,attemptNumber:2});
