@@ -211,3 +211,15 @@ test("curriculum validator warns when a lesson repeats a common error across enr
     assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\] common_errors\[0\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator normalizes case and whitespace when detecting repeated learner errors",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.common_errors[0].learner_pattern="  i   am   like   tea.  ";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/repeated learner error pattern also appears in stage-one-enrichment-batch-01\\.json/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
