@@ -180,3 +180,13 @@ test("curriculum validator rejects array-shaped independent-practice records",()
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator requires Malayalam-script independent-practice prompts",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.prompt_ml="Please introduce yourself";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.prompt_ml must contain Malayalam-script text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
