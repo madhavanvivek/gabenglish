@@ -360,13 +360,31 @@ for (const enrichmentFile of enrichmentFiles) {
       }
       enrichmentIds.add(item.lesson_id);
       const independent = item.independent_practice;
-      if (!independent || typeof independent !== "object"
-        || !containsMalayalamScript(independent.prompt_ml)
-        || typeof independent.learner_instruction_en !== "string" || !independent.learner_instruction_en.trim()
-        || !Array.isArray(independent.constraints) || independent.constraints.length < 2
-        || !Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
-        || typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
-        errors.push(label + ": independent_practice requires Malayalam prompt, English instruction, constraints, evidence and feedback policy");
+      if (!independent || typeof independent !== "object" || Array.isArray(independent)) {
+        errors.push(label + ": independent_practice must be an object");
+      } else {
+        if (typeof independent.task_type !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(independent.task_type)) {
+          errors.push(label + ": independent_practice.task_type must be a machine-readable identifier");
+        }
+        if (!containsMalayalamScript(independent.prompt_ml)) {
+          errors.push(label + ": independent_practice.prompt_ml must contain Malayalam-script text");
+        }
+        if (typeof independent.learner_instruction_en !== "string" || !independent.learner_instruction_en.trim()) {
+          errors.push(label + ": independent_practice.learner_instruction_en is required");
+        }
+        if (!Array.isArray(independent.constraints) || independent.constraints.length < 2
+          || independent.constraints.some(value => typeof value !== "string" || !value.trim())) {
+          errors.push(label + ": independent_practice.constraints must contain at least two non-empty instructions");
+        }
+        if (!Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
+          || independent.expected_evidence.length > 8
+          || independent.expected_evidence.some(tag => typeof tag !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(tag))
+          || new Set(independent.expected_evidence).size !== independent.expected_evidence.length) {
+          errors.push(label + ": independent_practice.expected_evidence must contain 1–8 unique machine-readable tags");
+        }
+        if (typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
+          errors.push(label + ": independent_practice.feedback_policy is required");
+        }
       }
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
         errors.push(label + ": common_errors must contain 2–4 lesson-specific entries");
