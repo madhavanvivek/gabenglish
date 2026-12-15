@@ -599,7 +599,38 @@ try {
         errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
       }
       for (const field of ["audio_file", "checksum_sha256", "duration_ms", "recorded_by", "recorded_at", "qa_reviewer", "qa_reviewed_at"]) {
-        if (slot[field] !== null) errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": " + field + " must remain null before recording");
+        if (slot[field] !== null) errors.push(slotLabel + ": " + field + " must remain null before recording");
+      }
+      const requiredChecks = [
+        "script_approved",
+        "speaker_assignment_confirmed",
+        "wording_matches_approved_script",
+        "pronunciation_checked",
+        "intelligibility_phone_speaker",
+        "intelligibility_headphones",
+        "no_clipping_or_distortion",
+        "noise_floor_acceptable",
+        "leading_trailing_silence_checked",
+        "loudness_consistent",
+        "playback_profile_verified",
+        "transcript_timing_verified"
+      ];
+      if (!slot.checks || typeof slot.checks !== "object" || Array.isArray(slot.checks)) {
+        errors.push(slotLabel + ": checks must be an object containing every audio QA gate");
+      } else {
+        for (const check of requiredChecks) {
+          if (slot.checks[check] !== "pending") {
+            errors.push(slotLabel + ": " + check + " must remain pending before recording and QA");
+          }
+        }
+        for (const check of Object.keys(slot.checks)) {
+          if (!requiredChecks.includes(check)) {
+            errors.push(slotLabel + ": unknown audio QA check " + check);
+          }
+        }
+      }
+      if (!Array.isArray(slot.notes)) {
+        errors.push(slotLabel + ": notes must be an array");
       }
     }
   }
