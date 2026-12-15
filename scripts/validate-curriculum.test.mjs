@@ -254,6 +254,15 @@ test("curriculum validator warns when one lesson repeats a learner-error pattern
 });
 
 
+test("curriculum validator allows lesson supplements across separate editorial batches",()=>{
+  const directory=makeFixture();
+  try{
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.doesNotMatch(result.stderr,/duplicate enrichment for .* also appears in/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("curriculum validator rejects duplicate lesson enrichment within one batch",()=>{
   const directory=makeFixture();
   try{
