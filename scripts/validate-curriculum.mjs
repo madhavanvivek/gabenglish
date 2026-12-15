@@ -321,6 +321,7 @@ for (const id of byId.keys()) visit(id);
 // Validate every authoring-only enrichment batch without importing it into learner content.
 const enrichmentDirectory = join(root, "content", "editorial");
 const enrichedLessonIds = new Set();
+const enrichmentErrorPatterns = new Map();
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -391,6 +392,16 @@ for (const enrichmentFile of enrichmentFiles) {
       } else {
         for (const [errorIndex, error] of item.common_errors.entries()) {
           const errorLabel = label + " common_errors[" + errorIndex + "]";
+          if (typeof error?.learner_pattern === "string" && error.learner_pattern.trim()) {
+            const normalizedPattern = error.learner_pattern.trim().replace(/\\s+/g, " ").toLocaleLowerCase("en-US");
+            const patternKey = item.lesson_id + "::" + normalizedPattern;
+            const previous = enrichmentErrorPatterns.get(patternKey);
+            if (previous) {
+              warnings.push(errorLabel + ": repeated learner error pattern also appears in " + previous);
+            } else {
+              enrichmentErrorPatterns.set(patternKey, errorLabel);
+            }
+          }
           if (typeof error?.learner_pattern !== "string" || !error.learner_pattern.trim()
             || typeof error?.correction_en !== "string" || !error.correction_en.trim()
             || !containsMalayalamScript(error?.explanation_ml)
