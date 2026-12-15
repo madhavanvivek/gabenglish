@@ -275,6 +275,10 @@
           {
             "en": "Do I need to register?",
             "ml": "എനിക്ക് രജിസ്റ്റർ ചെയ്യണോ?"
+          },
+          {
+            "en": "There is no entry fee, but you must register in advance.",
+            "ml": "പ്രവേശന ഫീസ് ഇല്ല, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം."
           }
         ],
         "guided_practice": [
@@ -360,7 +364,15 @@
             "accepted_alternatives": [
               "Is registration required?"
             ],
-            "note_ml": "Ticket, entry fee, registration എന്നിവയുടെ അർത്ഥം വേർതിരിച്ചറിയുക."
+            "note_ml": "Ticket വാങ്ങണമോ, പ്രവേശന ഫീസ് നൽകണമോ, മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണമോ എന്നത് മൂന്ന് വ്യത്യസ്ത കാര്യങ്ങളാണ്. പ്രവേശനം സൗജന്യമാണെങ്കിലും രജിസ്ട്രേഷൻ നിർബന്ധമായിരിക്കാം."
+          },
+          {
+            "prompt_ml": "പ്രവേശന ഫീസ് ഇല്ല, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം.",
+            "target_en": "There is no entry fee, but you must register in advance.",
+            "accepted_alternatives": [
+              "Entry is free, but advance registration is required."
+            ],
+            "note_ml": "But ഉപയോഗിച്ച് രണ്ടു വ്യത്യസ്ത വിവരങ്ങൾ ബന്ധിപ്പിക്കാം: പണം നൽകേണ്ടതില്ല, എന്നാൽ രജിസ്റ്റർ ചെയ്യണം."
           }
         ],
         "vocabulary": [
