@@ -7,12 +7,18 @@ describe("getListeningUiCopy",()=>{
   expect(copy.naturalPace).toBe("സ്വാഭാവിക വേഗം");
   expect(copy.showTranscript).toBe("എഴുത്തുരൂപം കാണുക");
   expect(copy.playbackError).toContain("ഓഡിയോ");
+  expect(copy.listenBeforeAnswer).toContain("ഉത്തരം");
+  expect(copy.finishPlaybackToUnlock).toContain("ഓഡിയോ");
+  expect(copy.checkListeningAnswer).toBe("ഉത്തരം പരിശോധിക്കുക");
  });
  it("uses English interface copy for English-to-Malayalam learners",()=>{
   const copy=getListeningUiCopy("en_to_ml");
   expect(copy.naturalPace).toBe("Natural pace");
   expect(copy.showTranscript).toBe("Show listening transcript");
   expect(copy.playbackError.toLowerCase()).toContain("audio");
+  expect(copy.listenBeforeAnswer).toBe("LISTEN BEFORE YOU ANSWER");
+  expect(copy.finishPlaybackToUnlock).toContain("Play the listening activity");
+  expect(copy.checkListeningAnswer).toBe("Check answer");
  });
  it("provides complete playback and transcript states in both directions",()=>{
   const keys=Object.keys(getListeningUiCopy("ml_to_en")).sort();
