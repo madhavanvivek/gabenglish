@@ -246,9 +246,9 @@ test("curriculum validator warns when one lesson repeats a learner-error pattern
     const batch=JSON.parse(readFileSync(path,"utf8"));
     const lesson=batch.lessons[0];
     lesson.common_errors[1].learner_pattern="  "+lesson.common_errors[0].learner_pattern.toUpperCase()+"  ";
-    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/stage-one-enrichment-batch-01\\.json lessons\\[0\\] common_errors\\[1\\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\\.json lessons\\[0\\] common_errors\\[0\\]/);
+    assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[1\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[0\]/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
