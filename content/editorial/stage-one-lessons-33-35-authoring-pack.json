@@ -481,16 +481,16 @@
             "stage_one_domain": "sequencing"
           },
           {
-            "prompt": "അടുത്തതായി, നിങ്ങളുടെ വിവരങ്ങൾ നൽകുക.",
+            "prompt": "അടുത്തതായി, മെനുവിൽ തട്ടി Save തിരഞ്ഞെടുക്കുക.",
             "answers": [
-              "Next, enter your details."
+              "Next, tap the menu and choose Save."
             ],
             "accepted_answers": [
-              "Next, enter your details.",
-              "Then, enter your details."
+              "Next, tap the menu and choose Save.",
+              "Then, tap the menu and choose Save."
             ],
-            "hint": "Next അല്ലെങ്കിൽ Then ഉപയോഗിച്ച് ഘട്ടം തുടങ്ങാം.",
-            "feedback": "Next, enter your details.",
+            "hint": "Next അല്ലെങ്കിൽ Then ഉപയോഗിച്ച് അടുത്ത ഘട്ടം പറയുക; tap the menu, choose Save എന്നീ നിർദ്ദേശരൂപങ്ങൾ ഉപയോഗിക്കുക.",
+            "feedback": "Next, tap the menu and choose Save.",
             "stage_one_domain": "sequencing"
           },
           {
