@@ -14,3 +14,22 @@ export function getRevisionRetryGuidance(direction:RevisionPracticeDirection,cat
  const selected=category&&Object.prototype.hasOwnProperty.call(guidance,category)?guidance[category]!:guidance.other;
  return direction==="ml_to_en"?selected.ml:selected.en;
 }
+
+const revisionCategories=new Set<RevisionPracticeCategory>(["grammar","vocabulary","spelling","meaning","word_order","other"]);
+
+/** Prefer the current result, then recover the newest saved category after a reload. */
+export function getRevisionFocusCategory(
+ currentCategory:unknown,
+ attempts:ReadonlyArray<{feedback_category?:unknown}>=[]
+):RevisionPracticeCategory|undefined{
+ if(typeof currentCategory==="string"&&revisionCategories.has(currentCategory as RevisionPracticeCategory)){
+  return currentCategory as RevisionPracticeCategory;
+ }
+ for(const attempt of attempts){
+  const category=attempt?.feedback_category;
+  if(typeof category==="string"&&revisionCategories.has(category as RevisionPracticeCategory)){
+   return category as RevisionPracticeCategory;
+  }
+ }
+ return undefined;
+}
