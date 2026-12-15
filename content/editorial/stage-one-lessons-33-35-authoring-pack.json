@@ -129,7 +129,7 @@
             "stage_one_domain": "polite_questions"
           }
         ],
-        "speaking_prompt": "You are enquiring at a training centre about an English course. Tell Gabroo you are interested, ask when it starts, how often classes meet and how to register.",
+        "speaking_prompt": "Role-play a short enquiry at a training centre. Gabroo is the course coordinator; the learner is the caller. Invite the learner to ask one question at a time about the course start date, weekly class frequency and registration method. Wait for each learner response before replying as the coordinator. If a key detail is missing, ask one natural follow-up instead of supplying the learner's next question. Do not provide a complete dialogue or mark the role-play complete without the learner's responses.",
         "speaking_sentence_frame": "I'm interested in ___. When does the course start? How many days a week are the classes? Could you tell me how I can register?",
         "speaking_completion_evidence": [
           "expresses_interest_in_a_course",
@@ -324,7 +324,7 @@
             "stage_one_domain": "functional_communication"
           }
         ],
-        "speaking_prompt": "You want to attend a local cultural programme. Ask Gabroo where it will be held, what time it starts, whether there is a ticket or entry fee, and whether you must register in advance.",
+        "speaking_prompt": "Role-play a call to an event organiser. Gabroo is the organiser; the learner is the caller. Let the learner ask about venue, start time, entry fee and advance registration one at a time. Answer each question consistently: the programme is at the town hall, starts at six in the evening, has no entry fee, but requires registration at the desk in advance. Wait after each answer. If the learner confuses free entry with registration, clarify the difference briefly and invite a retry. Do not supply the learner's questions or complete the conversation for them.",
         "speaking_sentence_frame": "Where is the event taking place? What time does it start? Is there an entry fee? Do I need to register in advance?",
         "speaking_completion_evidence": [
           "asks_event_venue",
@@ -519,7 +519,7 @@
             "stage_one_domain": "imperatives"
           }
         ],
-        "speaking_prompt": "Explain to Gabroo how to save a file in a familiar app. Give three steps in order and include one useful caution.",
+        "speaking_prompt": "Ask the learner to explain how to save a file in a familiar app. Gabroo is the listener. Let the learner give one step at a time; after each step, ask a short natural question such as 'What happens next?' only when needed. Check that the learner orders opening the app, choosing Save and checking the saved file, and includes one useful caution. If a step is missing or out of order, give one small sequencing hint and let the learner repair it. Do not provide the full three-step answer before the learner tries.",
         "speaking_sentence_frame": "First, ___. Next, ___. Finally, ___. Be careful because ___.",
         "speaking_completion_evidence": [
           "orders_three_steps_logically",
