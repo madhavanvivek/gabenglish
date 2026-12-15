@@ -12,7 +12,7 @@ import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabr
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
-import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
+import {getDailySpeakingPrompt,getDailySpeakingUiCopy} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -222,6 +222,7 @@ export default function GabrooScreen(){
   };
  },[load]));
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learnerTimeZone);
+ const dailySpeakingUiCopy=getDailySpeakingUiCopy(learningDirection);
  const companionCopy=getGabrooCompanionCopy(learningDirection);
  const exerciseCoachUiCopy=getExerciseCoachUiCopy(learningDirection);
  const gabrooConversationUiCopy=getGabrooConversationUiCopy(learningDirection);
@@ -781,11 +782,11 @@ export default function GabrooScreen(){
   <View style={s.top}><Link href="/home" style={s.back}>‹ Learning home</Link><BrandMark size={46}/><Text style={s.brand}>Gabroo</Text><Text style={s.subtitle}>{companionCopy.subtitle}</Text></View>
   {loading?<ActivityIndicator size="large" color={colors.primary} style={{marginTop:40}}/>:!subscription?.active?<View style={s.panel}><Text style={s.title}>{companionCopy.unavailableTitle}</Text><Text style={s.copy}>Open conversations with Gabroo are included with an active Gabenglish subscription. Your free English analysis remains available in your account.</Text><Link href="/account" style={s.action}>Go to your account</Link></View>:<>
    {!active?<><View style={s.panel}><Text style={s.title}>Talk about anything suitable for practice.</Text><Text style={s.copy}>{initialVocabularyChallenge?"Your selected words are ready as an editable multi-word role-play. Start the conversation, review the prompt, then send it when you are ready. Gabroo will invite you to use the words naturally across the conversation.":vocabularyPracticePrompt?"Your selected vocabulary word is ready as an editable message. Start a conversation, review the prompt, then send it when you are ready. Gabroo will ask you to use the word in your own everyday sentence.":isLessonTransfer?"Your lesson is complete. Now use its ideas in a fresh everyday situation. Gabroo will ask one question at a time, let you answer first, and offer gentle feedback. You can edit the prompt before sending.":currentExerciseId?"This is a focused revision session for the exercise you selected. Ask Gabroo for a hint, explain what you found difficult, and practise a fresh retry. Your revision attempts remain separate from the original lesson record.":currentLessonId?"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.":"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience."}</Text>{!currentLessonId&&!initialVocabularyChallenge&&!vocabularyPracticePrompt?<View style={s.dailyPromptCard}>
-    <Text style={s.dailyPromptEyebrow}>TODAY’S SPEAKING PRACTICE</Text>
-    <Text style={s.dailyPromptTitle}>{dailyPrompt.title}</Text>
+    <Text style={s.dailyPromptEyebrow}>{dailySpeakingUiCopy.eyebrow}</Text>
+    <Text style={s.dailyPromptTitle}>{dailySpeakingUiCopy.title(dailyPrompt.title)}</Text>
     <Text style={s.copy}>{dailyPrompt.prompt}</Text>
-    <Text style={s.dailyPromptHint}>{dailyPrompt.practiceHint}</Text>
-    <Pressable disabled={busy} accessibilityRole="button" accessibilityLabel="Start today's speaking practice" onPress={()=>{setMode("topic_practice");setDraft(dailyPrompt.prompt);void start("topic_practice");}} style={[s.dailyPromptButton,busy&&s.disabled]}><Text style={s.buttonText}>Practise with Gabroo</Text></Pressable>
+    <Text style={s.dailyPromptHint}>{dailySpeakingUiCopy.practiceHint(dailyPrompt.practiceHint)}</Text>
+    <Pressable disabled={busy} accessibilityRole="button" accessibilityLabel={dailySpeakingUiCopy.accessibilityLabel} onPress={()=>{setMode("topic_practice");setDraft(dailyPrompt.prompt);void start("topic_practice");}} style={[s.dailyPromptButton,busy&&s.disabled]}><Text style={s.buttonText}>{dailySpeakingUiCopy.startButton}</Text></Pressable>
    </View>:currentLessonId?<View style={s.dailyPromptCard}>
     <Text style={s.dailyPromptEyebrow}>{currentExerciseId?(isRevisionSession?"REVISION PRACTICE":"EXERCISE PRACTICE"):"LESSON SUPPORT"}</Text>
     <Text style={s.dailyPromptTitle}>{currentExerciseId?(isRevisionSession?"Build confidence with a fresh retry":"Work through the exercise together"):"Explore this lesson with Gabroo"}</Text>
