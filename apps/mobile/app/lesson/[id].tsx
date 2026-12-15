@@ -51,7 +51,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    const result=await getLearningListeningTranscript(lessonId,activityId);
    if(mountedRef.current)setTranscript(result.transcript);
   }catch(error){
-   if(mountedRef.current)setTranscriptError(error instanceof Error?error.message:"Transcript is not available yet.");
+   if(mountedRef.current)setTranscriptError(error instanceof Error?error.message:copy.transcriptUnavailable);
   }finally{
    transcriptRequestInFlightRef.current=false;
    if(mountedRef.current)setTranscriptLoading(false);
