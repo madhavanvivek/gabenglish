@@ -6,6 +6,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { containsMalayalamScript, validateVocabularyEntry } from "./curriculum-validation.mjs";
+import { isIsoTimestamp } from "./iso-timestamp.mjs";
 
 const root = process.cwd();
 const seedDirectory = join(root, "content", "seed");
@@ -465,8 +466,8 @@ try {
           if (typeof review.reviewer !== "string" || !review.reviewer.trim()) {
             errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires reviewer identity");
           }
-          if (typeof review.reviewed_at !== "string" || Number.isNaN(Date.parse(review.reviewed_at))) {
-            errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires an ISO-compatible reviewed_at timestamp");
+          if (!isIsoTimestamp(review.reviewed_at)) {
+            errors.push("stage-one-review-register.json " + item.id + ": approved " + role + " requires a real ISO-8601 reviewed_at timestamp with an explicit timezone");
           }
         }
       }
