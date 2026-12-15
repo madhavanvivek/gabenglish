@@ -582,8 +582,18 @@ try {
     }
     for (const slot of manifest.assets) {
       if (!slot || typeof slot !== "object") continue;
+      const slotLabel = "stage-one-listening-recording-manifest.json " + slot.id;
+      const expectedProfile = typeof slot.id === "string" ? slot.id.slice(slot.id.lastIndexOf(".") + 1) : "";
+      const sourceAsset = listeningAssets.find(asset => asset.id === slot.listening_script_id);
       if (!["slow_clear", "natural_paced"].includes(slot.profile)) {
-        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": invalid playback profile");
+        errors.push(slotLabel + ": invalid playback profile");
+      } else if (slot.profile !== expectedProfile) {
+        errors.push(slotLabel + ": profile must match the recording slot id suffix");
+      }
+      if (!sourceAsset) {
+        errors.push(slotLabel + ": listening_script_id must reference a validated Stage 1 listening script");
+      } else if (slot.lesson_id !== sourceAsset.lesson_id) {
+        errors.push(slotLabel + ": lesson_id must match the referenced listening script");
       }
       if (slot.status !== "blocked_pending_script_approval" || slot.qa_status !== "not_started") {
         errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
