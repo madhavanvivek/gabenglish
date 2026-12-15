@@ -321,6 +321,7 @@ for (const id of byId.keys()) visit(id);
 // Validate every authoring-only enrichment batch without importing it into learner content.
 const enrichmentDirectory = join(root, "content", "editorial");
 const enrichedLessonIds = new Set();
+const enrichmentContentIds = new Set();
 const enrichmentErrorPatterns = new Map();
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
@@ -333,12 +334,37 @@ for (const enrichmentFile of enrichmentFiles) {
   try {
     const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
     const prefix = enrichmentFile + ":";
+    if (enrichment.schema_version !== "1.0") errors.push(prefix + " unsupported schema_version");
+    if (typeof enrichment.content_id !== "string" || !/^ml-en-stage1-enrichment-batch-\\d{2}$/.test(enrichment.content_id)) {
+      errors.push(prefix + " content_id must be a unique Stage 1 enrichment identifier");
+    } else if (enrichmentContentIds.has(enrichment.content_id)) {
+      errors.push(prefix + " duplicate content_id " + enrichment.content_id);
+    } else {
+      enrichmentContentIds.add(enrichment.content_id);
+    }
+    if (typeof enrichment.version !== "string" || !/^\\d+\\.\\d+\\.\\d+$/.test(enrichment.version)) {
+      errors.push(prefix + " version must be a semantic version");
+    }
+    if (enrichment.locale !== "ml-IN" || !Array.isArray(enrichment.language_pair)
+      || enrichment.language_pair.length !== 2 || enrichment.language_pair[0] !== "ml" || enrichment.language_pair[1] !== "en"
+      || enrichment.direction !== "ml_to_en" || enrichment.stage !== 1) {
+      errors.push(prefix + " language pair, locale, direction and stage must match Malayalam-to-English Stage 1");
+    }
+    if (typeof enrichment.purpose !== "string" || !enrichment.purpose.trim()) {
+      errors.push(prefix + " purpose must explain the editorial supplement");
+    }
     if (enrichment.status !== "draft") errors.push(prefix + " enrichment must remain draft");
     if (enrichment.import_policy !== "do_not_import_until_editorial_approval_and_schema_integration") {
       errors.push(prefix + " learner import must remain blocked pending editorial approval and schema integration");
     }
     if (enrichment.editorial?.review_status !== "pending") {
       errors.push(prefix + " editorial review must remain pending");
+    }
+    const requiredReviewerRoles = ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"];
+    if (!Array.isArray(enrichment.editorial?.reviewer_roles)
+      || requiredReviewerRoles.some(role => !enrichment.editorial.reviewer_roles.includes(role))
+      || typeof enrichment.editorial?.review_note !== "string" || !enrichment.editorial.review_note.trim()) {
+      errors.push(prefix + " editorial metadata must name all required reviewer roles and include a review note");
     }
     if (!Array.isArray(enrichment.lessons) || enrichment.lessons.length === 0) {
       errors.push(prefix + " lessons must be a non-empty array");
