@@ -342,3 +342,30 @@ test("curriculum validator rejects recording slots with unknown listening script
     assert.match(result.stderr,/listening_script_id must reference a validated Stage 1 listening script/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects a missing required audio QA check",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    delete manifest.assets[0].checks.pronunciation_checked;
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/pronunciation_checked must remain pending before recording and QA/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an audio QA check marked complete before review",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.assets[0].checks.pronunciation_checked="passed";
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/pronunciation_checked must remain pending before recording and QA/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
