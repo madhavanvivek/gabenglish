@@ -66,12 +66,6 @@
           "correction_en": "How many days a week are the classes?",
           "explanation_ml": "ആഴ്ചയിലെ ക്ലാസ് ദിവസങ്ങൾ ചോദിക്കുമ്പോൾ How many days a week are the classes? എന്ന് പറയാം. A week എന്നതിനു പകരം a week എന്ന പ്രയോഗം days-നൊപ്പം ഉപയോഗിക്കുക; are the classes എന്ന ക്രമം ശ്രദ്ധിക്കുക.",
           "retry_prompt_ml": "ആഴ്ചയിൽ എത്ര ദിവസമാണ് കമ്പ്യൂട്ടർ ക്ലാസ് നടക്കുന്നതെന്ന് ചോദിക്കൂ."
-        },
-        {
-          "learner_pattern": "Could you tell me when does the course start?",
-          "correction_en": "Could you tell me when the course starts?",
-          "explanation_ml": "Could you tell me എന്ന വിനയമുള്ള തുടക്കത്തിന് ശേഷം നേരിട്ടുള്ള ചോദ്യത്തിന്റെ വാക്യക്രമം ഉപയോഗിക്കരുത്. when the course starts എന്ന സാധാരണ subject-verb ക്രമമാണ് വേണ്ടത്.",
-          "retry_prompt_ml": "കോഴ്സ് എപ്പോഴാണ് തുടങ്ങുന്നതെന്ന് വിനയത്തോടെ ചോദിക്കൂ."
         }
       ],
       "spaced_review": {
@@ -130,12 +124,6 @@
           "correction_en": "There is no entry fee, but I need to register in advance.",
           "explanation_ml": "പ്രവേശന ഫീസ് ഇല്ലാത്തത് രജിസ്ട്രേഷൻ വേണ്ടെന്നർത്ഥമല്ല. പണം നൽകേണ്ടതില്ലെങ്കിലും മുൻകൂട്ടി പേര് നൽകേണ്ടിവരാം. ഈ വ്യത്യാസം കാണിക്കാൻ but ഉപയോഗിക്കുക.",
           "retry_prompt_ml": "ഒരു പരിപാടി സൗജന്യമാണ്, പക്ഷേ മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണം എന്ന് ഇംഗ്ലീഷിൽ പറയൂ."
-        },
-        {
-          "learner_pattern": "Is there registration fee?",
-          "correction_en": "Is there an entry fee? Do I need to register?",
-          "explanation_ml": "Entry fee എന്നത് പ്രവേശനത്തിന് നൽകുന്ന പണമാണ്; registration എന്നത് മുൻകൂട്ടി പേര് വിവരങ്ങൾ നൽകുന്നതാണ്. രണ്ടും വ്യത്യസ്ത ചോദ്യങ്ങളാണ്.",
-          "retry_prompt_ml": "പ്രവേശന ഫീസ് ഉണ്ടോ എന്നും മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്യണോ എന്നും രണ്ടു ചോദ്യങ്ങളായി ചോദിക്കൂ."
         }
       ],
       "spaced_review": {
@@ -192,12 +180,6 @@
           "correction_en": "First, open the app. Next, choose Save. Finally, check the file.",
           "explanation_ml": "First, Next, Finally എന്നീ വാക്കുകൾ പ്രവൃത്തികളുടെ യഥാർത്ഥ ക്രമം കാണിക്കണം. രണ്ടാമത്തെ ഘട്ടത്തിന് Finally ഉപയോഗിക്കരുത്; അവസാന ഘട്ടത്തിന് മാത്രം Finally ഉപയോഗിക്കുക.",
           "retry_prompt_ml": "ഒരു ഫയൽ സേവ് ചെയ്യാനുള്ള മൂന്ന് ഘട്ടങ്ങൾ ശരിയായ ക്രമത്തിൽ വീണ്ടും പറയൂ."
-        },
-        {
-          "learner_pattern": "Before closing the app, I am checking the file is saved.",
-          "correction_en": "Before closing the app, check that the file is saved.",
-          "explanation_ml": "നിർദ്ദേശം നൽകുമ്പോൾ check എന്ന അടിസ്ഥാന ക്രിയാരൂപം ഉപയോഗിക്കാം. Before closing എന്നതിന് ശേഷം നിർദ്ദേശം നേരിട്ട് പറയാം.",
-          "retry_prompt_ml": "ആപ്പ് അടയ്ക്കുന്നതിന് മുമ്പ് ഫയൽ സേവ് ചെയ്തിട്ടുണ്ടെന്ന് പരിശോധിക്കാൻ ഒരു നിർദ്ദേശം നൽകൂ."
         }
       ],
       "spaced_review": {
