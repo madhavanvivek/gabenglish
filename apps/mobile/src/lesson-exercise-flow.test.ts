@@ -126,6 +126,13 @@ describe("safe exercise attempt ordering",()=>{
   ];
   expect(getSafeExerciseAttempts(attempts).map(item=>item.response)).toEqual(["Newest","Middle","Older"]);
  });
+ it("orders sub-millisecond timestamps without collapsing them to JavaScript millisecond precision",()=>{
+  const attempts=[
+   {response:"Earlier",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00.000100Z"},
+   {response:"Later",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00.000200Z"}
+  ];
+  expect(getSafeExerciseAttempts(attempts).map(item=>item.response)).toEqual(["Later","Earlier"]);
+ });
  it("leaves equal-time attempts stable",()=>{
   const attempts=[
    {response:"First",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
