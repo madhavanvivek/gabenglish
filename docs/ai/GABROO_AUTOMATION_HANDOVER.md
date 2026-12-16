@@ -1438,3 +1438,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
  
 ### Single next implementation step
 - Verify the corrected PR #288 exact-head CI; then inspect the lesson-history refresh/sort path for any UI assumptions about array order and add a focused regression only if a real inconsistency is found.
+
+
+## Night automation continuation — 2026-12-16 (sub-millisecond exercise-history ordering)
+
+- Re-inspected the live repository: 100 branch records were available from the branches endpoint; the open PR inventory currently runs through #288. The newest learner-flow stack is #286 → #287 → #288, all open, draft and unmerged. PR #288 head before this change was `35700801a8f3937aefcdab80a905c5a179d96edd`; its base is PR #287 head `d2e10aa9fe3dcd695c47cd929ff68d34df4c741d`. PR #288 has no submitted reviews.
+- Verified exact-head CI for `35700801a8f3937aefcdab80a905c5a179d96edd`: push run `49719264528` and pull-request run `49719269120` both completed successfully; API and mobile jobs passed in both.
+- Reviewed the safe exercise-history ordering helper. It used JavaScript `Date.parse` directly in the sort comparator. JavaScript date parsing has millisecond precision, while accepted API timestamps may contain finer fractional seconds. Two valid attempts within the same millisecond could therefore compare equal and preserve API order rather than true chronology.
+- Fixed ordering by comparing the timezone-adjusted whole-second instant first, then comparing the fractional-second decimal strings without rounding to milliseconds. Equal instants remain stable. Timestamp strings are bounded to 128 characters to keep this validation/comparison path bounded.
+- Added a regression where `.000200Z` must sort ahead of `.000100Z` even though both collapse to the same JavaScript millisecond. Existing timezone-offset and equal-instant tests remain.
+- Implementation commit: `2e917e92c7a1edb1714ad98d9bbc37c74f6d6369`. Regression test commit: `97c30b379034144fe604eb9a56ddb6bff1c3d61f`.
+- New exact-head push and pull-request CI for the resulting branch head must be checked before claiming this fix passes. PR #288 remains open/draft/unmerged; no other PR was modified, merged or deployed.
+- No learner data, answer keys, curriculum, API, database schema, provider credentials, paid services, provider/voice selection or production configuration changed. Physical Android acceptance, educator review and audio QA remain separate release gates. Cloudflare R2 reminder was already delivered; do not repeat it.
+
+### Single next implementation step
+- Verify exact-head API/mobile push and pull-request CI for the current PR #288 head; if green, continue the lesson exercise-history UI review, especially ensuring the latest attempt shown to the learner agrees with the precise timestamp ordering.
