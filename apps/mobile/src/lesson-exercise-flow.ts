@@ -20,7 +20,7 @@ function hasVerifiedLocalSuccess(value:unknown):boolean{
 export type SafeExerciseAttempt={response:string;is_correct:boolean;feedback:string|null;feedback_category?:"grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";attempted_at:string};
 
 function isValidAttemptTimestamp(value:unknown):value is string{
- if(typeof value!=="string")return false;
+ if(typeof value!=="string"||value.length>128)return false;
  const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
  if(!match)return false;
  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
@@ -34,6 +34,16 @@ function isValidAttemptTimestamp(value:unknown):value is string{
  return day>=1&&day<=daysInMonth&&Number.isFinite(Date.parse(value));
 }
 
+function compareAttemptInstants(left:string,right:string):number{
+ const withoutFraction=(value:string)=>value.replace(/\\.\\d+(?=Z|[+-]\\d{2}:\\d{2}$)/,"");
+ const fraction=(value:string)=>/\\.(\\d+)(?=Z|[+-]\\d{2}:\\d{2}$)/.exec(value)?.[1].replace(/0+$/,"")??"";
+ const seconds=Date.parse(withoutFraction(left))-Date.parse(withoutFraction(right));
+ if(seconds!==0)return seconds;
+ const leftFraction=fraction(left),rightFraction=fraction(right);
+ const width=Math.max(leftFraction.length,rightFraction.length);
+ return leftFraction.padEnd(width,"0").localeCompare(rightFraction.padEnd(width,"0"));
+}
+
 export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
  if(!Array.isArray(value))return [];
  return value.filter((attempt):attempt is SafeExerciseAttempt=>{
@@ -44,7 +54,7 @@ export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
    (typeof item.feedback==="string"||item.feedback===null)&&
    isValidAttemptTimestamp(item.attempted_at)&&
    (item.feedback_category===undefined||["grammar","vocabulary","spelling","meaning","word_order","other"].includes(String(item.feedback_category)));
- }).sort((left,right)=>Date.parse(right.attempted_at)-Date.parse(left.attempted_at));
+ }).sort((left,right)=>compareAttemptInstants(right.attempted_at,left.attempted_at));
 }
 
 /** Keep the learner on the first exercise without a correct server or current-session result. */
