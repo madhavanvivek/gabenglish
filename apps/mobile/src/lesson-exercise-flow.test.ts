@@ -121,7 +121,7 @@ describe("safe exercise attempt ordering",()=>{
  it("sorts valid attempts newest first by actual time across timezone offsets",()=>{
   const attempts=[
    {response:"Older",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
-   {response:"Newest",is_correct:true,feedback:null,attempted_at:"2026-12-01T16:00:00+05:30"},
+   {response:"Newest",is_correct:true,feedback:null,attempted_at:"2026-12-01T17:00:00+05:30"},
    {response:"Middle",is_correct:false,feedback:null,attempted_at:"2026-12-01T11:00:00Z"}
   ];
   expect(getSafeExerciseAttempts(attempts).map(item=>item.response)).toEqual(["Newest","Middle","Older"]);

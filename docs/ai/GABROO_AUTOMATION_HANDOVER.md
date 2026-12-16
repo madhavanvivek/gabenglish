@@ -1425,3 +1425,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head push and PR CI for `ab530aff0c67975c4cc19deb0dbe090a58db6ddd`; fix any real failures, then continue reviewing the bilingual listening learner flow for untranslated interface states without altering educator-authored lesson content.
+
+
+## Automation continuation — 2026-12-16 (exercise history chronology regression)
+
+- Re-inspected the live repository. The learner exercise-history stack is now PR #286–#288; all three are open drafts, and their base chain is #286 → #287 → #288. The latest PR #288 head before this fix was `e86f0af4f9bdd8ca937ffb3692bccf2bc9babdfb`, based on `fix/lesson-load-independent-of-session-tracking`. No submitted reviews were found for PRs #286, #287 or #288.
+- PR #288 sorts validated learner exercise attempts newest-first using their parsed instants, preserving stable order for equal timestamps. Its API job passed, but mobile tests failed: the test fixture labelled `16:00+05:30` as newer than `11:00Z`, although it represents `10:30Z` and is therefore older. The implementation ordering was correct; the fixture's expected chronology was wrong.
+- Corrected the fixture to `17:00+05:30` (`11:30Z`), which is genuinely newer than `11:00Z`. Equal-instant stability coverage remains unchanged.
+- Regression-fixture correction commit is recorded by the following commit; exact-head push and pull-request CI must both be checked before marking it verified.
+- The PR stack remains unmerged and no deployment was performed. Physical Android acceptance, Kerala Malayalam/English/pedagogy review, listening script/audio review, and provider/voice authorization remain independent release gates. No paid provider calls or curriculum publication occurred.
+- Repository review also confirms the default branch is `main`; the handover file is maintained on the active feature branch, not the default branch. The latest branch/PR inventory should be refreshed on the next continuation.
+ 
+### Single next implementation step
+- Verify the corrected PR #288 exact-head CI; then inspect the lesson-history refresh/sort path for any UI assumptions about array order and add a focused regression only if a real inconsistency is found.
