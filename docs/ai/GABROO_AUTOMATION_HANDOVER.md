@@ -1521,3 +1521,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - New branch `fix/revision-screen-load-before-history` sets page loading complete immediately after the lesson and target exercise are validated and stored. The history panel retains its own loading state and retry/error behavior; submission remains guarded until history is restored.
 - Implementation commit: `826de139ad1f8df92c936165fa1f9e6e21c71495`. Exact-head CI pending.
 - No API, schema, learner data, curriculum, scoring, progression, voice-provider, paid-service, or deployment changes. Human Malayalam review and physical Android acceptance remain release gates.
+
+
+## Development continuation — 2026-12-17 (Gabroo revision entry localization)
+
+- Verified PR #296 exact-head CI run `49984520474`: API and mobile jobs passed. PR #296 remains draft, open, unmerged.
+- Reviewed the revision-practice route into Gabroo. The focused-practice screen and coaching prompts were bilingual, but the initial revision entry panel still used hard-coded English title, explanation, and context notice for Malayalam-to-English learners.
+- New branch `fix/gabroo-revision-entry-localization` moves the revision eyebrow, title, explanation, and lesson-context notice into the existing direction-aware Gabroo entry copy. Malayalam-to-English learners now receive Malayalam entry guidance; English-to-Malayalam learners retain English guidance. The revision context and safeguard that the original answer is not sent automatically remain explicit.
+- Added unit assertions for both language directions in `exercise-coach-prompts.test.ts`.
+- Exact-head CI pending. No API, schema, learner data, curriculum, scoring, progression, voice-provider, paid-service, or deployment changes. Malayalam strings are still pending human editorial review.
