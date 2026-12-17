@@ -10,7 +10,7 @@ export type NextLearningStep = {
  href: "/vocabulary" | `/lesson/${string}` | "/gabroo";
 };
 export function getNextLearningStep(input: NextLearningStepInput): NextLearningStep {
- const dueCount = Math.max(0, Math.floor(input.dueVocabularyCount));
+ const dueCount = Number.isFinite(input.dueVocabularyCount) ? Math.max(0, Math.floor(input.dueVocabularyCount)) : 0;
  if (dueCount > 0) {
   return {
    kind: "vocabulary",
