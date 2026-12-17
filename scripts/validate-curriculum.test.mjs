@@ -410,3 +410,16 @@ test("curriculum validator rejects an oversized Malayalam speaking instruction",
     assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 starter pack contains Malayalam speaking guidance for all 19 lessons",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(pack.items.length,19);
+    for(const lesson of pack.items){
+      assert.match(lesson.body.speaking_prompt_ml,/[ഀ-ൿ]/u,lesson.id);
+      assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
+    }
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
