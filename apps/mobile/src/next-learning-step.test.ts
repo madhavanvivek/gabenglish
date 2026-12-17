@@ -14,6 +14,11 @@ describe("getNextLearningStep",()=>{
  it("offers conversation practice when no lesson or review is waiting",()=>{
   expect(getNextLearningStep({dueVocabularyCount:0,nextLesson:null})).toMatchObject({kind:"conversation",href:"/gabroo"});
  });
+ it("treats non-finite vocabulary review counts as zero",()=>{
+  expect(getNextLearningStep({dueVocabularyCount:Number.NaN,nextLesson:null}).kind).toBe("conversation");
+  expect(getNextLearningStep({dueVocabularyCount:Number.POSITIVE_INFINITY,nextLesson:null}).kind).toBe("conversation");
+  expect(getNextLearningStep({dueVocabularyCount:Number.NEGATIVE_INFINITY,nextLesson:null}).kind).toBe("conversation");
+ });
  it("treats malformed negative review counts as zero",()=>{
   expect(getNextLearningStep({dueVocabularyCount:-4,nextLesson:null}).kind).toBe("conversation");
  });
