@@ -820,7 +820,7 @@ export default function GabrooScreen(){
       {transcriptionRecording?<Text style={s.permissionGranted}>{gabrooVoiceControlsUiCopy.recordingStatus}</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>{gabrooVoiceControlsUiCopy.stopRecording}</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>{gabrooVoiceControlsUiCopy.startRecording}</Text></Pressable>:null}
-      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>{gabrooVoiceControlsUiCopy.reviewTranscribe}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
+      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>{gabrooVoiceControlsUiCopy.reviewTranscribe}</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>{gabrooVoiceControlsUiCopy.discardRecording}</Text></Pressable></>:null}
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>{gabrooTranscriptReviewUiCopy.reviewTitle}</Text>
        <Text style={s.captureConsentCopy}>{gabrooTranscriptReviewUiCopy.editHint}</Text>
@@ -837,14 +837,14 @@ export default function GabrooScreen(){
        <View style={[s.consentBox,voiceCaptureConsent&&s.consentBoxChecked]}>{voiceCaptureConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
        <Text style={s.consentText}>{gabrooVoiceConsentUiCopy.localTestConsent}</Text>
       </Pressable>
-      {recordingActive?<Text style={s.permissionGranted}>Microphone is recording. Select Stop & delete recording when finished.</Text>:null}
+      {recordingActive?<Text style={s.permissionGranted}>{gabrooVoiceControlsUiCopy.microphoneRecordingStatus}</Text>:null}
       <Pressable disabled={recordingBusy||(!recordingActive&&(!voiceCaptureConsent||voiceSessionState!=="ready"))} onPress={()=>void(recordingActive?stopAndDiscardLocalCapture():startLocalCapture())} style={[s.captureButton,recordingBusy&&s.disabled,recordingActive&&s.captureStopButton]}>
-       {recordingBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{recordingActive?"Stop & delete recording":"Start local microphone test"}</Text>}
+       {recordingBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{recordingActive?gabrooVoiceControlsUiCopy.stopAndDeleteRecording:gabrooVoiceControlsUiCopy.startLocalMicrophoneTest}</Text>}
       </Pressable>
      </View>:null}
      <View style={s.permissionActions}>
       <Pressable disabled={!voiceConsent||voicePermissionBusy||(voicePermissionStatus==="granted"&&voiceSessionState!=="interrupted")} onPress={()=>void requestVoicePermission()} style={[s.permissionButton,(!voiceConsent||voicePermissionBusy||(voicePermissionStatus==="granted"&&voiceSessionState!=="interrupted"))&&s.disabled]}>
-       {voicePermissionBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{voiceSessionState==="interrupted"?"Resume voice session":voicePermissionStatus==="denied"?"Try permission again":"Continue to microphone permission"}</Text>}
+       {voicePermissionBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{voiceSessionState==="interrupted"?gabrooVoiceControlsUiCopy.resumeVoiceSession:voicePermissionStatus==="denied"?gabrooVoiceControlsUiCopy.retryPermission:gabrooVoiceControlsUiCopy.continueMicrophonePermission}</Text>}
       </Pressable>
       {voicePermissionStatus!=="not_requested"?<Pressable disabled={recordingActive||recordingBusy} onPress={resetVoiceConsent} style={s.permissionReset}><Text style={s.permissionResetText}>{gabrooVoiceControlsUiCopy.clearConsent}</Text></Pressable>:null}
      </View>
@@ -856,7 +856,7 @@ export default function GabrooScreen(){
       <View style={[s.consentBox,transcriptionConsent&&s.consentBoxChecked]}>{transcriptionConsent?<Text style={s.consentCheck}>✓</Text>:null}</View>
       <Text style={s.consentText}>{gabrooVoiceControlsUiCopy.reviewedTranscriptConsent}</Text>
      </Pressable>
-     <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy} style={s.input} placeholder="Review your saved words…"/>
+     <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy} style={s.input} placeholder={gabrooTranscriptReviewUiCopy.transcriptPlaceholder}/>
      <Pressable disabled={!voiceConsent||!transcriptionConsent||!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!voiceConsent||!transcriptionConsent||!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>{gabrooTranscriptReviewUiCopy.retrySaved}</Text></Pressable>
     </View>:null}
     <Text style={s.modeLabel}>{gabrooConversationUiCopy.conversationStyle}</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{gabrooConversationUiCopy.modeLabels[item.value]}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>{gabrooConversationUiCopy.greeting}</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?gabrooHeaderUiCopy.userSpeaker:gabrooHeaderUiCopy.gabrooSpeaker}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?gabrooConversationUiCopy.stopSpeaking:gabrooConversationUiCopy.listen}</Text></Pressable>:null}</View>)}
@@ -922,7 +922,7 @@ export default function GabrooScreen(){
     </View>:null}
     <TextInput value={draft} onChangeText={setDraft} placeholder={conversationStarterCopy.placeholder} multiline style={s.input} editable={!busy&&!pendingMessageRequestRef.current}/>
     <Pressable disabled={!draft.trim()||busy} onPress={send} style={[s.button,(!draft.trim()||busy)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{gabrooConversationUiCopy.sendMessage}</Text>}</Pressable>
-    <Text style={s.hint}>You can ask for gentle corrections, detailed explanations or just a natural chat. Listen uses the voice installed on your device; Gabroo’s final character voice and live voice conversations are still being developed.</Text>{speechNotice?<Text style={s.speechNotice}>{speechNotice}</Text>:null}
+    <Text style={s.hint}>{gabrooConversationUiCopy.conversationHint}</Text>{speechNotice?<Text style={s.speechNotice}>{speechNotice}</Text>:null}
    </>}
   </>}
   {!!error&&<View style={s.error}><Text style={s.errorText}>{error}</Text>{!active?<Pressable accessibilityRole="button" disabled={loading} onPress={()=>void load()} style={s.retryButton}>{loading?<ActivityIndicator color={colors.primary}/>:<Text style={s.retryButtonText}>Reload Gabroo</Text>}</Pressable>:null}</View>}
