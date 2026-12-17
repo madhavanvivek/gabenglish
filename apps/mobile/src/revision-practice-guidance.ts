@@ -14,3 +14,8 @@ export function getRevisionRetryGuidance(direction:RevisionPracticeDirection,cat
  const selected=category&&Object.prototype.hasOwnProperty.call(guidance,category)?guidance[category]!:guidance.other;
  return direction==="ml_to_en"?selected.ml:selected.en;
 }
+
+/** Accept only feedback categories supported by Gabroo's revision-coaching route. */
+export function getRevisionFocusRouteParam(value:unknown):RevisionPracticeCategory|undefined{
+ return value==="grammar"||value==="vocabulary"||value==="spelling"||value==="meaning"||value==="word_order"||value==="other"?value:undefined;
+}
