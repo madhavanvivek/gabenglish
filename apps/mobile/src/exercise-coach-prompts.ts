@@ -72,7 +72,7 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   revisionEyebrow:"ആവർത്തന പരിശീലനം",
   revisionTitle:"ഗബ്രൂവിനൊപ്പം വീണ്ടും പരിശീലിക്കാം",
   revisionDescription:"ബുദ്ധിമുട്ടിയത് ഗബ്രൂവിനോട് പറയൂ. ഒരു ചെറിയ സൂചന ചോദിക്കാം, നിങ്ങളുടെ ചിന്ത വിശദീകരിക്കാം, പുതിയൊരു വാക്യത്തിൽ ആശയം പരിശീലിക്കാം. ശേഷം സ്വന്തം ഉത്തരം സമർപ്പിക്കാൻ പരിശീലനത്തിലേക്ക് മടങ്ങൂ.",
-  lessonContextNotice:"ഈ പാഠം സംഭാഷണത്തിന്റെ പശ്ചാത്തലമായി ചേർത്തിട്ടുണ്ട്. നിങ്ങളുടെ വ്യായാമ ഉത്തരം സ്വയം അയയ്ക്കുന്നതല്ല."
+  lessonContextNotice:"ഈ പാഠം സംഭാഷണത്തിന്റെ പശ്ചാത്തലമായി ചേർത്തിട്ടുണ്ട്. നിങ്ങളുടെ വ്യായാമ ഉത്തരം സ്വയം അയയ്ക്കുന്നതല്ല.",
   lessonDescription:"നിങ്ങൾ എത്തിയ പ്രസിദ്ധീകരിച്ച പാഠം ഈ സംഭാഷണത്തിൽ ഉൾപ്പെടും. അതിലെ ഉദാഹരണങ്ങളും വാക്കുകളും വ്യായാമങ്ങളും ഗബ്രൂ വിശദീകരിക്കും.",
   defaultDescription:"ജോലി, യാത്ര, ദൈനംദിന ജീവിതം, വിനോദങ്ങൾ, അല്ലെങ്കിൽ നിങ്ങൾക്ക് കൗതുകമുള്ള വിഷയം തിരഞ്ഞെടുക്കൂ. എത്രത്തോളം തിരുത്തൽ വേണമെന്ന് തീരുമാനിച്ച് സംഭാഷണം തുടങ്ങാം.",
   startChallenge:"ഗബ്രൂവിനൊപ്പം വാക്കുകളുടെ പരിശീലനം തുടങ്ങാം",
@@ -96,7 +96,7 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   revisionEyebrow:"REVISION PRACTICE",
   revisionTitle:"Build confidence with a fresh retry",
   revisionDescription:"Tell Gabroo which part felt difficult. Ask for a small hint, explain your thinking, then try the idea in a fresh sentence before returning to focused practice.",
-  lessonContextNotice:"The lesson is attached as context. Your exercise answer is not sent automatically."
+  lessonContextNotice:"The lesson is attached as context. Your exercise answer is not sent automatically.",
   lessonDescription:"This conversation will include the published lesson you came from, so Gabroo can explain its examples, vocabulary and exercises.",
   defaultDescription:"Work, travel, daily life, hobbies or a topic you are curious about. Choose how much correction you want as we build out the conversation experience.",
   startChallenge:"Start multi-word challenge with Gabroo",
