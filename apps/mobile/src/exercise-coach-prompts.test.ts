@@ -117,6 +117,7 @@ describe("exercise coach prompts",()=>{
   expect(ml.dateLocale).toBe("ml-IN");
  });
  it("keeps the English Gabroo entry screen copy for Malayalam learners studying Malayalam",()=>{
+  const ml=getGabrooEntryUiCopy("ml_to_en");
   const en=getGabrooEntryUiCopy("en_to_ml");
   expect(en.intro).toContain("Talk about any topic");
   expect(en.startConversation).toBe("Start a conversation");
