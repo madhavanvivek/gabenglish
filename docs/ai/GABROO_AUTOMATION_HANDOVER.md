@@ -1546,3 +1546,9 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact-head mobile CI for initial PR #298 commit `a39babcb4483f34ca40246d2f6196c7ac0e4bc0e` failed typecheck because the new lesson-support copy duplicated the existing `lessonContextNotice` key in both language-direction objects.
 - Corrected by giving the general lesson-support notice its own `lessonSupportContextNotice` key, retaining `lessonContextNotice` for the revision safety notice, and selecting the appropriate notice in the Gabroo entry panel.
 - Updated unit assertions to cover the distinct notice keys. New exact-head checks pending on the latest branch head.
+
+
+### Gabroo return-navigation localization — 2026-12-17
+
+- Extended the bilingual entry work to the active conversation return action. The exercise-specific action now uses direction-aware Malayalam/English copy and preserves the explicit independent-retry meaning; the lesson return action uses the existing localized lesson label.
+- Added tests for both directions. Exact-head CI is running on the current PR #298 head; the earlier duplicate-key typecheck failure was addressed by separating `lessonSupportContextNotice` from the revision-only `lessonContextNotice`.
