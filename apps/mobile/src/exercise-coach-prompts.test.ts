@@ -10,6 +10,8 @@ describe("exercise coach prompts",()=>{
   expect(ml.modeLabels.gentle_correction).toContain("തിരുത്തൽ");
   expect(en.modeLabels.gentle_correction).toBe("Gentle correction");
   expect(Object.keys(ml.modeLabels).sort()).toEqual(Object.keys(en.modeLabels).sort());
+  expect(ml.conversationHint).toContain("സ്വാഭാവിക സംഭാഷണം");
+  expect(en.conversationHint).toContain("natural chat");
  });
  it("localizes learner-facing coach stage labels and guidance",()=>{
   const ml=getExerciseCoachUiCopy("ml_to_en");
@@ -163,9 +165,17 @@ describe("exercise coach prompts",()=>{
   expect(ml.playbackSpeed).toContain("വേഗം");
   expect(ml.reviewTranscribe).toContain("പരിശോധിച്ച്");
   expect(ml.reviewedTranscriptConsent).toContain("സമ്മതിക്കുന്നു");
+  expect(ml.discardRecording).toContain("ഉപേക്ഷിക്കുക");
+  expect(ml.stopAndDeleteRecording).toContain("മായ്ക്കുക");
+  expect(ml.startLocalMicrophoneTest).toContain("മൈക്രോഫോൺ");
+  expect(ml.continueMicrophonePermission).toContain("അനുമതിയിലേക്ക്");
   expect(en.playbackSpeed).toBe("Speech speed");
   expect(en.reviewTranscribe).toBe("Review & transcribe");
   expect(en.reviewedTranscriptConsent).toContain("I consent");
+  expect(en.discardRecording).toBe("Discard recording");
+  expect(en.stopAndDeleteRecording).toBe("Stop & delete recording");
+  expect(en.startLocalMicrophoneTest).toBe("Start local microphone test");
+  expect(en.continueMicrophonePermission).toBe("Continue to microphone permission");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
