@@ -26,7 +26,7 @@ export async function recordVerifiedGabrooSpeakingTurn(client:PoolClient,input:V
   [input.learningSessionId]
  );
  const sequenceNumber=next.rows[0]?.sequence_number;
- if(!Number.isInteger(sequenceNumber)||sequenceNumber!<1)throw new Error("Lesson speaking turn sequence is unavailable");
+ if(typeof sequenceNumber!=="number"||!Number.isInteger(sequenceNumber)||sequenceNumber<1)throw new Error("Lesson speaking turn sequence is unavailable");
  await client.query(
   "INSERT INTO speaking_turns(session_id,sequence_number,input_text,output_text,input_language,output_language) VALUES($1,$2,$3,$4,$5,$6)",
   [input.learningSessionId,sequenceNumber,input.learnerTranscript,input.gabrooReply,input.inputLanguage,input.supportLanguage]
