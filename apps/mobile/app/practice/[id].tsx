@@ -137,6 +137,7 @@ export default function FocusedPracticeScreen(){
    <SurfaceCard>
     <Eyebrow>{ui.historyEyebrow}</Eyebrow><Text style={s.lessonTitle}>{ui.historyTitle}</Text>
     <Text style={s.body}>{ui.historyCount(history.length)} {ui.historyNote}</Text>
+    {historyLoading?<Text accessibilityLiveRegion="polite" style={s.body}>{ui.historyLoading}</Text>:null}
     {historyError?<View><Text style={s.error}>{historyError}</Text><Pressable accessibilityRole="button" disabled={historyLoading||busy} onPress={()=>void retryHistory()} style={s.action}><Text style={s.action}>{historyLoading?ui.historyLoading:ui.historyRetry}</Text></Pressable></View>:null}
     {history.length?history.slice(0,10).map((item,index)=><View key={item.attempted_at+"-"+index} style={s.historyRow}>
      <Text style={item.is_correct?s.correct:s.incorrect}>{item.is_correct?"Correct":"Needs another try"}</Text>
