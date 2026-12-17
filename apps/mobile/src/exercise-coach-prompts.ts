@@ -162,7 +162,14 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   previousMessageAwaitingConfirmation:"മുമ്പത്തെ ഒരു സന്ദേശം ഇപ്പോഴും സ്ഥിരീകരണം കാത്തിരിക്കുന്നു. മറ്റൊരു സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് അതിന്റെ സംഭാഷണത്തിലേക്ക് മടങ്ങി വീണ്ടും ശ്രമിക്കുക.",
   pendingMessageSaveFailed:"കാത്തിരിക്കുന്ന സന്ദേശം സുരക്ഷിതമായി സൂക്ഷിക്കാനായില്ല. അത് അയച്ചിട്ടില്ല; ദയവായി വീണ്ടും ശ്രമിക്കുക.",
   transcriptWrongLesson:"ഈ ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ് മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. അയയ്ക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
-  recoveryCopyClearFailed:"ഗബ്രൂ മറുപടി നൽകി, പക്ഷേ സുരക്ഷിത വീണ്ടെടുക്കൽ പകർപ്പ് നീക്കാനായില്ല. ഈ സംഭാഷണം തുറന്നുവെക്കുക; സന്ദേശം ഇപ്പോഴും കാത്തിരിപ്പിലാണെന്ന് കാണിച്ചാൽ മാത്രം അതേ സന്ദേശം വീണ്ടും ശ്രമിക്കുക."
+  recoveryCopyClearFailed:"ഗബ്രൂ മറുപടി നൽകി, പക്ഷേ സുരക്ഷിത വീണ്ടെടുക്കൽ പകർപ്പ് നീക്കാനായില്ല. ഈ സംഭാഷണം തുറന്നുവെക്കുക; സന്ദേശം ഇപ്പോഴും കാത്തിരിപ്പിലാണെന്ന് കാണിച്ചാൽ മാത്രം അതേ സന്ദേശം വീണ്ടും ശ്രമിക്കുക.",
+  conversationServiceUnavailable:"ഗബ്രൂവിന്റെ സംഭാഷണ സേവനം ഇപ്പോൾ ബന്ധിപ്പിച്ചിട്ടില്ല. നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്ഷനിലും അക്കൗണ്ടിലും മാറ്റമില്ല.",
+  conversationLoadFailed:"ഗബ്രൂ സംഭാഷണം ലോഡ് ചെയ്യാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  conversationOpenFailed:"ഈ സംഭാഷണം തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  conversationModeUpdateFailed:"സംഭാഷണ രീതി മാറ്റാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  conversationConflictReloadFailed:"ഗബ്രൂ മറുപടി നൽകുന്നതിനിടെ സംഭാഷണം മാറി. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് സംഭാഷണം വീണ്ടും ലോഡ് ചെയ്യുക.",
+  gabrooReplyUnavailable:"ഗബ്രൂക്ക് ഇപ്പോൾ മറുപടി നൽകാനായില്ല. നിങ്ങളുടെ സന്ദേശം സുരക്ഷിതമായി ഈ ഉപകരണത്തിൽ വീണ്ടും ശ്രമിക്കാനായി സൂക്ഷിച്ചിട്ടുണ്ട്. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  messageSendFailed:"നിങ്ങളുടെ സന്ദേശം അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക."
  };
  return {
   intro:"Talk about any topic that helps you practise.",
@@ -213,7 +220,14 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   previousMessageAwaitingConfirmation:"A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.",
   pendingMessageSaveFailed:"Could not securely save this pending message. It has not been sent; please try again.",
   transcriptWrongLesson:"This voice transcript belongs to a different lesson context. Return to its original lesson before sending it.",
-  recoveryCopyClearFailed:"Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending."
+  recoveryCopyClearFailed:"Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.",
+  conversationServiceUnavailable:"Gabroo’s conversation service is not connected yet. Your subscription and account are unchanged.",
+  conversationLoadFailed:"Could not load Gabroo. Check your connection and try again.",
+  conversationOpenFailed:"Could not open this conversation. Please try again.",
+  conversationModeUpdateFailed:"Could not update the conversation mode. Please try again.",
+  conversationConflictReloadFailed:"This conversation changed while Gabroo was replying. Reload the conversation before retrying.",
+  gabrooReplyUnavailable:"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.",
+  messageSendFailed:"Could not send your message. Please try again."
  };
 }
 
