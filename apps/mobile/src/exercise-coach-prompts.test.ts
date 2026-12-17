@@ -173,6 +173,9 @@ describe("exercise coach prompts",()=>{
   expect(ml.stopAndDeleteRecording).toContain("മായ്ക്കുക");
   expect(ml.startLocalMicrophoneTest).toContain("മൈക്രോഫോൺ");
   expect(ml.continueMicrophonePermission).toContain("അനുമതിയിലേക്ക്");
+  expect(ml.reviewedTranscriptRenewConsent).toContain("വീണ്ടും");
+  expect(ml.playbackStopFailed).toContain("നിർത്താനായില്ല");
+  expect(ml.malayalamVoiceMissing).toContain("മലയാളം");
   expect(en.playbackSpeed).toBe("Speech speed");
   expect(en.reviewTranscribe).toBe("Review & transcribe");
   expect(en.reviewedTranscriptConsent).toContain("I consent");
@@ -180,6 +183,9 @@ describe("exercise coach prompts",()=>{
   expect(en.stopAndDeleteRecording).toBe("Stop & delete recording");
   expect(en.startLocalMicrophoneTest).toBe("Start local microphone test");
   expect(en.continueMicrophonePermission).toBe("Continue to microphone permission");
+  expect(en.reviewedTranscriptRenewConsent).toContain("renewed consent");
+  expect(en.playbackStopFailed).toContain("could not stop");
+  expect(en.malayalamVoiceMissing).toContain("Malayalam device voice");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
@@ -189,12 +195,21 @@ describe("exercise coach prompts",()=>{
   expect(copy.recoveryDescription).toContain("പുതിയ ഓഡിയോ അപ്‌ലോഡ് ചെയ്യില്ല");
   expect(copy.confirmSend).toContain("സ്ഥിരീകരിച്ച്");
   expect(copy.discardTranscript).toContain("ഉപേക്ഷിക്കുക");
+  expect(copy.recordingReady).toContain("അപ്‌ലോഡ്");
+  expect(copy.recordingLessonMismatch).toContain("യഥാർത്ഥ പാഠം");
+  expect(copy.transcriptReady).toContain("ഒന്നും അയച്ചിട്ടില്ല");
+  expect(copy.recordingInterrupted).toContain("വീണ്ടും റെക്കോർഡ്");
+  expect(Object.keys(copy).sort()).toEqual(Object.keys(getGabrooTranscriptReviewUiCopy("en_to_ml")).sort());
  });
  it("keeps English transcript review copy for English-to-Malayalam learners",()=>{
   const copy=getGabrooTranscriptReviewUiCopy("en_to_ml");
   expect(copy.editHint).toContain("only the text you confirm");
   expect(copy.recoveryDescription).toContain("No new audio");
   expect(copy.retrySaved).toBe("Confirm & retry saved message");
+  expect(copy.recordingReady).toContain("not been uploaded");
+  expect(copy.recordingLessonMismatch).toContain("original lesson");
+  expect(copy.transcriptReady).toContain("Nothing has been sent");
+  expect(copy.recordingInterrupted).toContain("record again");
  });
  it("keeps Gabroo revision coaching focused on the learner's latest feedback category",()=>{
   const ml=getExerciseCoachPrompts("ml_to_en","grammar");
