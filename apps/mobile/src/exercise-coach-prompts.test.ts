@@ -108,6 +108,8 @@ describe("exercise coach prompts",()=>{
   expect(ml.lessonContextNotice).toContain("സ്വയം അയയ്ക്കുന്നതല്ല");
   expect(ml.startConversation).toContain("സംഭാഷണം");
   expect(ml.savedConversations).toContain("സംഭാഷണങ്ങൾ");
+  expect(ml.savedConversationExchanges).toBe("മറുപടികൾ");
+  expect(ml.dateLocale).toBe("ml-IN");
  });
  it("keeps the English Gabroo entry screen copy for Malayalam learners studying Malayalam",()=>{
   const en=getGabrooEntryUiCopy("en_to_ml");
@@ -125,6 +127,8 @@ describe("exercise coach prompts",()=>{
   expect(en.revisionDescription).toContain("Tell Gabroo which part felt difficult");
   expect(en.lessonContextNotice).toContain("not sent automatically");
   expect(en.emptyConversations).toContain("saved conversations");
+  expect(en.savedConversationExchanges).toBe("exchanges");
+  expect(en.dateLocale).toBe("en-IN");
  });
 
 
