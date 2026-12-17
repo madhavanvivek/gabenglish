@@ -866,7 +866,7 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(playbackUsage.elapsedPlaybackMs)} playback elapsed · {playbackUsage.completedText.wordCount} completed words · {playbackUsage.completedSegmentCount} completed segments</Text>
      {playbackUsage.interruptedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.interruptedSegmentCount} interrupted segment(s) · interrupted text is excluded from the spoken-word estimate</Text>:null}
      {playbackUsage.failedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.failedSegmentCount} failed segment(s) excluded</Text>:null}
-     <Text style={s.challengeProgressDisclaimer}>Device playback elapsed is measured from speech callbacks. Completed words are estimates, not provider billing units; interrupted segments are not counted as fully spoken.</Text>
+     <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.playbackDisclaimer}</Text>
     </View>:null}
     {active&&(learnerSpeechUsage.submittedTurnCount>0||playbackUsage.elapsedPlaybackMs>0)?(()=>{const estimate=estimateGabrooConversationSpeech(learnerSpeechUsage,playbackUsage);return <View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.voiceUsageTitle}</Text>
@@ -876,27 +876,27 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressCopy}>{estimate.estimatedWordsPerHour===null?"Hourly estimate appears after at least one minute of recorded learner audio + completed Gabroo playback.":"Recorded-audio pace projects to approximately "+estimate.estimatedWordsPerHour.toLocaleString()+" combined words per hour of recorded audio + completed playback."}</Text>
      <Text style={s.challengeProgressCopy}>{estimate.estimatedLearnerWordsPerHour===null?"Learner pace estimate appears after one minute of recorded learner audio.":"Learner pace: approximately "+estimate.estimatedLearnerWordsPerHour.toLocaleString()+" words per hour of recorded audio."}</Text>
      <Text style={s.challengeProgressCopy}>{estimate.estimatedGabrooWordsPerHour===null?"Gabroo pace estimate appears after one minute of completed device playback.":"Gabroo pace: approximately "+estimate.estimatedGabrooWordsPerHour.toLocaleString()+" words per hour of completed playback."}</Text>
-     <Text style={s.challengeProgressDisclaimer}>This combines reviewed learner text with recorded learner-audio duration and completed device playback duration. Recording time may include pauses, so the hourly figure is an approximate audio-time rate, not actual speaking time, conversation wall time, transcription-provider billing, or paid TTS usage. Interrupted and failed Gabroo segments are excluded from completed word totals.</Text>
+     <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.voiceUsageDisclaimer}</Text>
     </View>;})():null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.learnerWordsTitle}</Text>
      {challengeProgress?<>
       <Text style={s.challengeProgressCopy}>{challengeProgress.used_word_count} of {challengeProgress.selected_word_count} selected words detected so far</Text>
       {challengeProgress.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeWordRow}>
-       <View style={s.challengeWordHeader}><Text style={s.challengeWordTerm}>{word.source_term}</Text><Text style={s.challengeWordStatus}>{word.status==="used_in_conversation"?"Detected":"Not yet detected"}</Text></View>
+       <View style={s.challengeWordHeader}><Text style={s.challengeWordTerm}>{word.source_term}</Text><Text style={s.challengeWordStatus}>{word.status==="used_in_conversation"?gabrooProgressUiCopy.detected:gabrooProgressUiCopy.notYetDetected}</Text></View>
        <Text style={s.challengeProgressCopy}>{word.detected_use_count} occurrence(s) · {word.sentence_attempt_count} sentence-context attempt(s) · {word.feedback_count} feedback note(s)</Text>
-       {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>Latest Gabroo note — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
+       {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>{gabrooProgressUiCopy.latestGabrooNote} — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
        {word.latest_feedback?<Text style={s.challengeProgressFeedback}>{word.latest_feedback}</Text>:null}
       </View>)}
-     </>:<Text style={s.challengeProgressCopy}>{challengeProgressError?"Challenge progress is temporarily unavailable.":"Tracking selected words…"}</Text>}
+     </>:<Text style={s.challengeProgressCopy}>{challengeProgressError?gabrooProgressUiCopy.progressUnavailable:gabrooProgressUiCopy.trackingSelectedWords}</Text>}
      {challengeProgressError?<Text style={s.challengeProgressError}>{challengeProgressError}</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.detectedUseDisclaimer} {gabrooProgressUiCopy.aiFeedbackDisclaimer}</Text>
     </View>:null}
     {challengeInsight?<View style={s.challengeInsightPanel}>
      <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.nextSpeakingTitle}</Text>
-     <Text style={s.challengeInsightHeadline}>{challengeInsight.recurring_focus.length?"A useful area to revisit":"Keep building confidence through fresh situations"}</Text>
+     <Text style={s.challengeInsightHeadline}>{challengeInsight.recurring_focus.length?gabrooProgressUiCopy.usefulAreaToRevisit:gabrooProgressUiCopy.buildConfidence}</Text>
      <Text style={s.challengeProgressCopy}>{challengeInsight.recurring_focus.length?"Recent sentence attempts and Gabroo notes point to practising "+challengeInsight.recurring_focus.map(item=>item==="meaning_fit"?"meaning":item==="grammar"?"sentence building":"natural context").join(" and ")+".":"Try using saved words in a new everyday situation. Words not detected in more than one challenge can be revisited gently."}</Text>
-     {challengeInsight.words_to_revisit.length>0?<Text style={s.challengeProgressCopy}>Words to try again: {challengeInsight.words_to_revisit.map(word=>word.target_term).join(", ")}</Text>:null}
+     {challengeInsight.words_to_revisit.length>0?<Text style={s.challengeProgressCopy}>{gabrooProgressUiCopy.tryAgain}: {challengeInsight.words_to_revisit.map(word=>word.target_term).join(", ")}</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>{challengeInsight.explanation}</Text>
      <Pressable accessibilityRole="button" onPress={()=>{setDraft(challengeInsight.prompt);setMode("vocabulary_building");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>{gabrooProgressUiCopy.tryWithGabroo}</Text></Pressable>
      <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.editableDraftNotice}</Text>
@@ -909,7 +909,7 @@ export default function GabrooScreen(){
       {session.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeHistoryWord}>
        <Text style={s.challengeHistoryTerm}>{word.source_term} · {word.target_term}</Text>
        <Text style={s.challengeProgressCopy}>{word.status==="used_in_conversation"?"Detected":"Not yet detected"} · {word.detected_use_count} occurrence(s) · {word.sentence_attempt_count} sentence-context attempt(s)</Text>
-       {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>Gabroo — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
+       {word.latest_dimensions.meaning_fit||word.latest_dimensions.grammar||word.latest_dimensions.context_naturalness?<Text style={s.challengeProgressCopy}>{gabrooProgressUiCopy.latestGabrooNote} — meaning: {word.latest_dimensions.meaning_fit??"—"} · grammar: {word.latest_dimensions.grammar??"—"} · context: {word.latest_dimensions.context_naturalness??"—"}</Text>:null}
        {word.latest_feedback?<Text style={s.challengeProgressFeedback}>{word.latest_feedback}</Text>:null}
       </View>)}
      </View>)}
