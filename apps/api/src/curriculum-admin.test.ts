@@ -32,4 +32,14 @@ describe("educator curriculum approval gate",()=>{
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
  });
+ it("rejects duplicate prerequisites before educator approval",()=>{
+  const content=mapStageOneSeedItem(item);
+  content.authoring.prerequisites=["ml-en.stage1.introductions","ml-en.stage1.introductions"];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"Duplicate lesson prerequisites must be resolved before educator approval."});
+ });
+ it("rejects missing prerequisite metadata before educator approval",()=>{
+  const content=mapStageOneSeedItem(item);
+  delete (content as {authoring?:unknown}).authoring;
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
+ });
 });
