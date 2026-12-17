@@ -49,6 +49,12 @@ describe("latest saved revision focus category",()=>{
   expect(getLatestRevisionFocusCategory(undefined)).toBeUndefined();
   expect(getLatestRevisionFocusCategory([savedAttempt("grammar","not-a-date")])).toBeUndefined();
  });
+ it("orders valid attempts by absolute time across timezone offsets",()=>{
+  expect(getLatestRevisionFocusCategory([
+   savedAttempt("spelling","2026-12-16T10:00:00+05:30"),
+   savedAttempt("meaning","2026-12-16T06:00:00Z")
+  ])).toBe("meaning");
+ });
  it("rejects impossible dates and incomplete saved-attempt records",()=>{
   expect(getLatestRevisionFocusCategory([
    savedAttempt("grammar","2026-02-30T10:00:00Z"),
