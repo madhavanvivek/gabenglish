@@ -1500,3 +1500,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head API and mobile CI for the revision exercise loading resilience change, then open a draft PR if checks pass.
+
+
+## Development continuation — 2026-12-17 (revision history loading feedback)
+
+- Verified PR #294 exact-head workflow run `49984015064`: API and mobile jobs passed. PR #294 remains open, draft, unmerged and mergeable.
+- Reviewed the new independent revision-history loading flow. While history is being restored, the answer controls are intentionally disabled to prevent submissions without the prior-attempt state, but the history panel previously showed only the saved-attempt count. This made the disabled state look unexplained.
+- New branch `ui/show-revision-history-loading-state` is based on PR #294 head. It now displays the existing localized history-loading copy as an accessibility live region while the history request is in flight, for both Malayalam-to-English and English-to-Malayalam learners.
+- Implementation commit: `2cdc8ee87c324050359cbf9e04d7840c30f231fc`. Exact-head CI pending.
+- No API, schema, learner data, curriculum, scoring, progression, voice provider, paid service, or deployment changes. Human Malayalam editorial review and physical Android acceptance remain separate release gates.
+
+### Single next step
+- Verify exact-head API and mobile CI for the revision-history loading feedback and open a draft PR if green.
