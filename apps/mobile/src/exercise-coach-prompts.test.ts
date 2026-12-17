@@ -98,7 +98,7 @@ describe("exercise coach prompts",()=>{
   expect(ml.exerciseEntryDescription).toContain("ഉത്തരം സ്വയം");
   expect(ml.lessonEyebrow).toContain("പാഠ");
   expect(ml.lessonTitle).toContain("ഗബ്രൂവിനൊപ്പം");
-  expect(ml.lessonContextNotice).toContain("പശ്ചാത്തലമാകും");
+  expect(ml.lessonSupportContextNotice).toContain("പശ്ചാത്തലമാകും");
   expect(ml.revisionEyebrow).toContain("ആവർത്തന");
   expect(ml.revisionTitle).toContain("ഗബ്രൂവിനൊപ്പം");
   expect(ml.revisionDescription).toContain("ഒരു ചെറിയ സൂചന");
@@ -115,7 +115,7 @@ describe("exercise coach prompts",()=>{
   expect(en.exerciseEntryDescription).toContain("submit it in the lesson exercise");
   expect(en.lessonEyebrow).toBe("LESSON SUPPORT");
   expect(en.lessonTitle).toBe("Explore this lesson with Gabroo");
-  expect(en.lessonContextNotice).toContain("conversation context");
+  expect(en.lessonSupportContextNotice).toContain("conversation context");
   expect(en.revisionEyebrow).toBe("REVISION PRACTICE");
   expect(en.revisionTitle).toBe("Build confidence with a fresh retry");
   expect(en.revisionDescription).toContain("Tell Gabroo which part felt difficult");
