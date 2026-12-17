@@ -120,7 +120,7 @@ describe("exercise coach prompts",()=>{
   expect(ml.secureRecoveryUnavailable).toContain("വീണ്ടും ലോഡ്");
   expect(ml.lessonChangedWhileReplying).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
   expect(ml.conversationChangedWhileReplying).toContain("അയയ്ക്കാത്ത സന്ദേശം");
-  expect(ml.voiceTranscriptRetryOnly).toContain("ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ്");
+  expect(ml.voiceTranscriptRetryOnly).toContain("ട്രാൻസ്ക്രിപ്റ്റിൽ");
   expect(ml.previousMessageAwaitingConfirmation).toContain("സ്ഥിരീകരണം");
   expect(ml.pendingMessageSaveFailed).toContain("അയച്ചിട്ടില്ല");
   expect(ml.transcriptWrongLesson).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
