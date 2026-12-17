@@ -214,8 +214,8 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
-   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId}]};
    if(sql.includes("CROSS JOIN LATERAL jsonb_array_elements")&&sql.includes("exercise_block.value->>'type'='exercise'"))return {rows:values?.[2]===exerciseId?[{exercise_id:exerciseId}]:[]};
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId}]};
    if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,status:"open",turn_count:0}]};}
    return {rows:[]};
   }} as any;
