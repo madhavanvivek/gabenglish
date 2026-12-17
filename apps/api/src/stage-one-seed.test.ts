@@ -18,6 +18,10 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(32);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(96);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
+  expect(seed.items.every(item=>/[\\u0D00-\\u0D7F]/u.test(item.body.speaking_prompt_ml))).toBe(true);
+  expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(32);
+
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(96);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
   const ids=new Set(seed.items.map(item=>item.id));
@@ -74,6 +78,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(vocabulary?.type==="vocabulary"?vocabulary.items:[]).toHaveLength(3);
   expect(vocabulary?.type==="vocabulary"?vocabulary.items[0]:null).toMatchObject({term:"name",meaning:"പേര്",example:"My name is Anu.",example_translation:"എന്റെ പേര് അനു ആണ്."});
   expect(seed.items[0].body.vocabulary[0]).toMatchObject({en:"name",ml:"പേര്",example:"My name is Anu.",example_ml:"എന്റെ പേര് അനു ആണ്."});
+  const speaking=content.blocks.find((block)=>block.type==="speaking");
+  expect(speaking).toMatchObject({type:"speaking",title:"Speak with Gabroo",instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(3);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
