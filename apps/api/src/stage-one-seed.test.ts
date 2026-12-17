@@ -18,7 +18,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(32);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(96);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
-  expect(seed.items.every(item=>/[\\u0D00-\\u0D7F]/u.test(item.body.speaking_prompt_ml))).toBe(true);
+  expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
   expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(32);
 
