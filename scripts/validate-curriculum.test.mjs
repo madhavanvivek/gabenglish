@@ -371,7 +371,7 @@ test("curriculum validator rejects an audio QA check marked complete before revi
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("curriculum validator warns when a Stage 1 speaking instruction is English-only",()=>{
+test("curriculum validator rejects a Stage 1 lesson without Malayalam speaking guidance",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
@@ -380,8 +380,8 @@ test("curriculum validator warns when a Stage 1 speaking instruction is English-
     delete pack.items[0].body.speaking_prompt_ml;
     writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
-    assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/ml-en-stage1-starter-pack\.json items\[0\]: speaking prompt has no Malayalam learner instruction/);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
