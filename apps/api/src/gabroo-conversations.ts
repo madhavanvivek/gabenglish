@@ -9,6 +9,7 @@ import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teac
 import {buildGabrooCurriculumContext,selectGabrooRoleplayCurriculumContext,type GabrooCurriculumContextItem} from "./gabroo-curriculum.js";
 import {buildVocabularyTransferEvaluationGuidance,buildVocabularyUsageCoaching,detectVocabularyUsage} from "./vocabulary-usage.js";
 import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
+import {recordVerifiedGabrooSpeakingTurn} from "./gabroo-speaking-activity.js";
 
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
@@ -520,19 +521,11 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     }
    }
    if(voiceReceipt&&userMessage&&snapshot!.learning_session_id){
-    const speakingSession=await writeClient.query<{id:string}>(
-     "SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='speaking' AND status='active' FOR UPDATE",
-     [snapshot!.learning_session_id,learner.id]
-    );
-    if(!speakingSession.rows[0])throw new Error("Lesson speaking session is not active");
-    const sequence=await writeClient.query<{sequence_number:number}>(
-     "SELECT COALESCE(MAX(sequence_number),0)+1 AS sequence_number FROM speaking_turns WHERE session_id=$1",
-     [snapshot!.learning_session_id]
-    );
-    await writeClient.query(
-     "INSERT INTO speaking_turns(session_id,sequence_number,input_text,output_text,input_language,output_language) VALUES($1,$2,$3,$4,$5,$6)",
-     [snapshot!.learning_session_id,sequence.rows[0].sequence_number,parsedBody.data.message,answer,voiceReceipt.language_detected,snapshot!.support_language]
-    );
+    await recordVerifiedGabrooSpeakingTurn(writeClient,{
+     learnerId:learner.id,learningSessionId:snapshot!.learning_session_id,
+     learnerTranscript:parsedBody.data.message,gabrooReply:answer,
+     inputLanguage:voiceReceipt.language_detected,supportLanguage:snapshot!.support_language
+    });
    }
    if(voiceReceipt&&userMessage){
     const reviewedHash=createHash("sha256").update(parsedBody.data.message).digest("hex");
