@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {stageOneSeedSchema,mapStageOneSeedItem,canonicalJson} from "./stage-one-seed.js";
 import {stageOneModuleDescription} from "./stage-one-seed-importer.js";
+import {buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
 import {learnerLessonContentSchema,projectLearnerLessonContent,evaluateAuthoredExercise} from "@gabenglish/contracts";
 
 describe("Stage 1 seed import mapping",()=>{
@@ -21,6 +22,15 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
   expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(32);
+  const roleplayFocus=seed.items.map(item=>{
+   const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
+   expect(projected).not.toBeNull();
+   return buildGabrooLessonRoleplayFocus(projected!,"ml_to_en");
+  });
+  expect(roleplayFocus).toHaveLength(32);
+  expect(roleplayFocus.every(focus=>focus.length>0&&focus.length<=3)).toBe(true);
+  expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
+
 
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(96);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
