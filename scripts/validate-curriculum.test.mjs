@@ -376,9 +376,23 @@ test("curriculum validator warns when a Stage 1 speaking instruction is English-
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
     pack.items[0].body.speaking_prompt="Tell Gabroo about your family.";
+    delete pack.items[0].body.speaking_prompt_ml;
     writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/ml-en-stage1-starter-pack\.json items\[0\]: speaking prompt is English-only; add a Malayalam learner instruction/);
+    assert.match(result.stderr,/ml-en-stage1-starter-pack\.json items\[0\]: speaking prompt has no Malayalam learner instruction/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects a non-Malayalam supplemental speaking instruction",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt_ml="Tell me your name.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt_ml must contain Malayalam-script learner instructions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
