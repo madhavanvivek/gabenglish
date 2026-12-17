@@ -47,4 +47,11 @@ describe("educator curriculum approval gate",()=>{
   content.authoring.prerequisites=[item.id];
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"A lesson cannot require itself before educator approval."});
  });
+ it("rejects blank and malformed prerequisite identifiers",()=>{
+  const content=mapStageOneSeedItem(item);
+  content.authoring.prerequisites=["   "];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."});
+  content.authoring.prerequisites=["invalid prerequisite id"];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."});
+ });
 });
