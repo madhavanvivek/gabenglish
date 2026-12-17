@@ -315,7 +315,11 @@ export function getGabrooTranscriptReviewUiCopy(direction:"ml_to_en"|"en_to_ml")
   switchedConversation:"നിങ്ങൾ സംഭാഷണം മാറ്റിയതിനാൽ ശബ്ദ റെക്കോർഡിംഗ് ഉപേക്ഷിച്ചു. ഈ സംഭാഷണത്തിൽ വീണ്ടും റെക്കോർഡ് ചെയ്യുക.",
   backgroundInterrupted:"ആപ്പ് പശ്ചാത്തലത്തിലായപ്പോൾ റെക്കോർഡിംഗ് തടസ്സപ്പെട്ടു. താൽക്കാലിക ഓഡിയോ മായ്ച്ചു; തിരികെ വന്ന ശേഷം വീണ്ടും റെക്കോർഡ് ചെയ്യുക.",
   playbackUnavailable:"ഈ മറുപടി ഉപകരണത്തിൽ പ്ലേ ചെയ്യാനായില്ല. ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ശബ്ദ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക.",
-  localTestComplete:"മൈക്രോഫോൺ പരിശോധന പൂർത്തിയായി. താൽക്കാലിക റെക്കോർഡിംഗ് ഉപകരണത്തിൽ നിന്ന് മായ്ച്ചു. ഓഡിയോ അപ്‌ലോഡ് ചെയ്യുകയോ ട്രാൻസ്ക്രൈബ് ചെയ്യുകയോ ചെയ്തിട്ടില്ല."
+  localTestComplete:"മൈക്രോഫോൺ പരിശോധന പൂർത്തിയായി. താൽക്കാലിക റെക്കോർഡിംഗ് ഉപകരണത്തിൽ നിന്ന് മായ്ച്ചു. ഓഡിയോ അപ്‌ലോഡ് ചെയ്യുകയോ ട്രാൻസ്ക്രൈബ് ചെയ്യുകയോ ചെയ്തിട്ടില്ല.",
+  recordingReady:"റെക്കോർഡിംഗ് തയ്യാറാണ്. ഇത് അപ്‌ലോഡ് ചെയ്തിട്ടില്ല. തയ്യാറാകുമ്പോൾ പരിശോധിച്ച് എഴുത്താക്കുക തിരഞ്ഞെടുക്കുക.",
+  recordingLessonMismatch:"ഈ റെക്കോർഡിംഗ് മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ട്രാൻസ്ക്രൈബ് ചെയ്യുന്നതിന് മുമ്പ് അതിന്റെ യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  transcriptReady:"ട്രാൻസ്ക്രിപ്റ്റ് തയ്യാറാണ്. താഴെ പരിശോധിക്കുകയോ തിരുത്തുകയോ ചെയ്യാം. ഇതുവരെ ഗബ്രൂവിന് ഒന്നും അയച്ചിട്ടില്ല.",
+  recordingInterrupted:"ശബ്ദ ട്രാൻസ്ക്രിപ്ഷൻ തടസ്സപ്പെട്ടു. ദയവായി വീണ്ടും റെക്കോർഡ് ചെയ്യുക."
  };
  return {
   reviewTitle:"Review your words",
@@ -334,6 +338,10 @@ export function getGabrooTranscriptReviewUiCopy(direction:"ml_to_en"|"en_to_ml")
   switchedConversation:"Voice recording was discarded because you switched conversations. Record again in this conversation.",
   backgroundInterrupted:"Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.",
   playbackUnavailable:"Your device could not play this reply. Check its text-to-speech voice settings.",
-  localTestComplete:"Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed."
+  localTestComplete:"Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.",
+  recordingReady:"Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.",
+  recordingLessonMismatch:"This recording belongs to a different lesson context. Return to its original lesson before transcribing it.",
+  transcriptReady:"Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.",
+  recordingInterrupted:"Voice transcription was interrupted. Please record again when you return."
  };
 }
