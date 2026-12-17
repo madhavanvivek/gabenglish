@@ -1539,3 +1539,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - New branch `fix/localize-gabroo-lesson-support-entry` adds direction-aware copy for exercise-practice eyebrow/title/instructions and lesson-support eyebrow/title/context. The screen now uses the copy helper for all lesson-linked entry variants (revision, ordinary exercise, lesson support).
 - Added unit assertions for Malayalam-to-English and English-to-Malayalam copy, including the learner-answer responsibility and contextual lesson notice.
 - Exact-head CI pending. No API, schema, learner data, curriculum, scoring, progression, voice-provider, paid-service, or deployment changes. Malayalam strings remain pending human editorial review.
+
+
+### PR #298 CI correction — 2026-12-17
+
+- Exact-head mobile CI for initial PR #298 commit `a39babcb4483f34ca40246d2f6196c7ac0e4bc0e` failed typecheck because the new lesson-support copy duplicated the existing `lessonContextNotice` key in both language-direction objects.
+- Corrected by giving the general lesson-support notice its own `lessonSupportContextNotice` key, retaining `lessonContextNotice` for the revision safety notice, and selecting the appropriate notice in the Gabroo entry panel.
+- Updated unit assertions to cover the distinct notice keys. New exact-head checks pending on the latest branch head.
