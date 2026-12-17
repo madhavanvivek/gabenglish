@@ -1253,17 +1253,21 @@ integration("PostgreSQL placement session integration",()=>{
     "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",
     [email]
    );
-   const createSession=async(courseId:string,versionId:string)=>{
+   const otherLearner=await client.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",
+    ["gabroo-speaking-other-"+suffix+"@example.test"]
+   );
+   const createSession=async(courseId:string,versionId:string,userId=learner.rows[0]!.id,activityType="speaking")=>{
     const result=await client.query<{id:string}>(
-     "INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id) VALUES($1,'lesson_practice','speaking',$2,$3,$4) RETURNING id",
-     [learner.rows[0]!.id,courseId,lesson.rows[0]!.id,versionId]
+     "INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id) VALUES($1,'lesson_practice',$5,$2,$3,$4) RETURNING id",
+     [userId,courseId,lesson.rows[0]!.id,versionId,activityType]
     );
     return result.rows[0]!.id;
    };
-   const insertConversation=async(sessionId:string)=>{
+   const insertConversation=async(sessionId:string,userId=learner.rows[0]!.id,direction="ml_to_en",targetLanguage="en")=>{
     return client.query(
-     "INSERT INTO gabroo_conversations(user_id,mode,support_language,learning_direction,target_language,current_lesson_id,learning_session_id) VALUES($1,'role_play','ml','ml_to_en','en',$2,$3)",
-     [learner.rows[0]!.id,lesson.rows[0]!.id,sessionId]
+     "INSERT INTO gabroo_conversations(user_id,mode,support_language,learning_direction,target_language,current_lesson_id,learning_session_id) VALUES($1,'role_play','ml',$2,$3,$4,$5)",
+     [userId,direction,targetLanguage,lesson.rows[0]!.id,sessionId]
     );
    };
    const validSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
@@ -1302,6 +1306,24 @@ integration("PostgreSQL placement session integration",()=>{
    await expect(insertConversation(unpublishedVersionSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
    await client.query("ROLLBACK TO SAVEPOINT unpublished_version");
    await client.query("RELEASE SAVEPOINT unpublished_version");
+
+   const otherOwnerSession=await createSession(course.rows[0]!.id,version.rows[0]!.id,otherLearner.rows[0]!.id);
+   await client.query("SAVEPOINT wrong_session_owner");
+   await expect(insertConversation(otherOwnerSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_session_owner");
+   await client.query("RELEASE SAVEPOINT wrong_session_owner");
+
+   const listeningSession=await createSession(course.rows[0]!.id,version.rows[0]!.id,learner.rows[0]!.id,"listening");
+   await client.query("SAVEPOINT wrong_activity_type");
+   await expect(insertConversation(listeningSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_activity_type");
+   await client.query("RELEASE SAVEPOINT wrong_activity_type");
+
+   const wrongDirectionSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await client.query("SAVEPOINT wrong_learning_direction");
+   await expect(insertConversation(wrongDirectionSession,learner.rows[0]!.id,"en_to_ml","ml")).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_learning_direction");
+   await client.query("RELEASE SAVEPOINT wrong_learning_direction");
    await client.query("ROLLBACK");
   }catch(error){
    await client.query("ROLLBACK").catch(()=>undefined);
