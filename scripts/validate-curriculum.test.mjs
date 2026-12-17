@@ -33,6 +33,7 @@ test("curriculum validator accepts the current draft seed and listening pack",()
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
     assert.match(result.stdout,/64 lessons and 33 listening scripts/);
+    assert.doesNotMatch(result.stderr,/speaking prompt has no Malayalam learner instruction/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -66,6 +67,22 @@ test("curriculum validator rejects duplicate listening choice identifiers",()=>{
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+function editFirstEnrichment(directory,edit){
+  const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+  const batch=JSON.parse(readFileSync(path,"utf8"));
+  edit(batch.lessons[0].independent_practice);
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+}
+
+function editEnrichmentLesson(directory,batchNumber,lessonId,edit){
+  const path=join(directory,"content/editorial/stage-one-enrichment-batch-"+String(batchNumber).padStart(2,"0")+".json");
+  const batch=JSON.parse(readFileSync(path,"utf8"));
+  const lesson=batch.lessons.find(item=>item.lesson_id===lessonId);
+  assert.ok(lesson,"expected enrichment lesson fixture");
+  edit(lesson);
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+}
+
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
   const path=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(path,"utf8"));
@@ -94,4 +111,333 @@ test("curriculum validator rejects timezone-less approved reviewer timestamps",(
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/requires a real ISO-8601 reviewed_at timestamp with an explicit timezone/);
   }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an independent practice without learner-facing instructions",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{delete practice.learner_instruction_en;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.learner_instruction_en is required/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate or malformed independent practice evidence tags",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.expected_evidence=["produces_a_name","produces_a_name"];});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/expected_evidence must contain 1–8 unique machine-readable tags/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects empty spaced-review success criteria",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].spaced_review.success_criteria[0]="  ";
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed independent-practice task types",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.task_type="Role Play";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.task_type must be a machine-readable identifier/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects empty independent-practice constraints",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.constraints[1]="  ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.constraints must contain at least two non-empty instructions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator requires an independent-practice feedback policy",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{delete practice.feedback_policy;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.feedback_policy is required/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects array-shaped independent-practice records",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].independent_practice=[];
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice must be an object/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator requires Malayalam-script independent-practice prompts",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstEnrichment(directory,practice=>{practice.prompt_ml="Please introduce yourself";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/independent_practice.prompt_ml must contain Malayalam-script text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator warns when a lesson repeats a common error across enrichment batches",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.common_errors[0].learner_pattern="I am like tea.";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\] common_errors\[0\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator normalizes case and whitespace when detecting repeated learner errors",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.common_errors[0].learner_pattern="  i   am   like   tea.  ";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator scopes repeated learner-error warnings to the same lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editEnrichmentLesson(directory,2,"ml-en.stage1.food-and-drinks",lesson=>{
+      lesson.lesson_id="ml-en.stage1.shopping-and-prices";
+      lesson.common_errors[0].learner_pattern="I am like tea.";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator warns when one lesson repeats a learner-error pattern within the same batch",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=batch.lessons[0];
+    lesson.common_errors[1].learner_pattern="  "+lesson.common_errors[0].learner_pattern.toUpperCase()+"  ";
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[1\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[0\]/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator allows lesson supplements across separate editorial batches",()=>{
+  const directory=makeFixture();
+  try{
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.doesNotMatch(result.stderr,/duplicate enrichment for .* also appears in/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate lesson enrichment within one batch",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[1].lesson_id=batch.lessons[0].lesson_id;
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[1\]: duplicate enrichment for ml-en\.stage1\.introductions within this batch/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects enrichment batches with missing locale metadata",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    delete batch.locale;
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/language pair, locale, direction and stage must match Malayalam-to-English Stage 1/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects content identifiers that do not match their batch filename",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-02.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.content_id="ml-en-stage1-enrichment-batch-03";
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json: content_id must match the batch filename \(ml-en-stage1-enrichment-batch-02\)/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects recording slots whose profile differs from the slot id",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.assets[0].profile="natural_paced";
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/profile must match the recording slot id suffix/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects recording slots linked to the wrong lesson",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.assets[0].lesson_id="ml-en.stage1.asking-directions";
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/lesson_id must match the referenced listening script/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects recording slots with unknown listening script references",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.assets[0].listening_script_id="ml-en.stage1.listen.not-a-real-script";
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/listening_script_id must reference a validated Stage 1 listening script/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects a missing required audio QA check",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    delete manifest.assets[0].checks.pronunciation_checked;
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/pronunciation_checked must remain pending before recording and QA/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an audio QA check marked complete before review",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.assets[0].checks.pronunciation_checked="passed";
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/pronunciation_checked must remain pending before recording and QA/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator warns when a Stage 1 speaking instruction is English-only",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="Tell Gabroo about your family.";
+    delete pack.items[0].body.speaking_prompt_ml;
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/ml-en-stage1-starter-pack\.json items\[0\]: speaking prompt has no Malayalam learner instruction/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects a non-Malayalam supplemental speaking instruction",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt_ml="Tell me your name.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt_ml must contain Malayalam-script learner instructions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an oversized Malayalam speaking instruction",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt_ml="മലയാളം".repeat(100);
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lessons",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(pack.items.length,32);
+    const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
+    assert.equal(enriched.length,32);
+    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,32,"each lesson needs its own speaking instruction");
+    for(const lesson of enriched){
+      assert.ok(/[\u0D00-\u0D7F]/u.test(lesson.body.speaking_prompt_ml),lesson.id);
+      assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
+    }
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects blank or non-text Malayalam speaking instructions",()=>{
+  for(const invalidValue of ["   ",null,42]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+      const pack=JSON.parse(readFileSync(path,"utf8"));
+      pack.items[0].body.speaking_prompt_ml=invalidValue;
+      writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
 });

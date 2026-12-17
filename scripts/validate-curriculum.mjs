@@ -163,6 +163,19 @@ for (const file of files) {
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
       }
+      if (lesson.body?.speaking_prompt_ml !== undefined
+        && (typeof lesson.body.speaking_prompt_ml !== "string"
+          || !lesson.body.speaking_prompt_ml.trim()
+          || lesson.body.speaking_prompt_ml.length > 500)) {
+        errors.push(label + ": speaking_prompt_ml must be non-empty text of at most 500 characters");
+      } else if (lesson.body?.speaking_prompt_ml !== undefined
+        && !containsMalayalamScript(lesson.body.speaking_prompt_ml)) {
+        errors.push(label + ": speaking_prompt_ml must contain Malayalam-script learner instructions");
+      }
+      if (!containsMalayalamScript(lesson.body?.speaking_prompt)
+        && !containsMalayalamScript(lesson.body?.speaking_prompt_ml)) {
+        warnings.push(label + ": speaking prompt has no Malayalam learner instruction");
+      }
       if (typeof lesson.body?.speaking_sentence_frame !== "string" || !lesson.body.speaking_sentence_frame.trim()) {
         errors.push(label + ": Stage 1 requires a speaking sentence frame");
       }
@@ -321,6 +334,8 @@ for (const id of byId.keys()) visit(id);
 // Validate every authoring-only enrichment batch without importing it into learner content.
 const enrichmentDirectory = join(root, "content", "editorial");
 const enrichedLessonIds = new Set();
+const enrichmentContentIds = new Set();
+const enrichmentErrorPatterns = new Map();
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -332,12 +347,40 @@ for (const enrichmentFile of enrichmentFiles) {
   try {
     const enrichment = JSON.parse(await readFile(enrichmentPath, "utf8"));
     const prefix = enrichmentFile + ":";
+    if (enrichment.schema_version !== "1.0") errors.push(prefix + " unsupported schema_version");
+    const expectedContentId = "ml-en-stage1-enrichment-batch-" + enrichmentFile.match(/(\d{2})\.json$/)?.[1];
+    if (typeof enrichment.content_id !== "string" || !/^ml-en-stage1-enrichment-batch-\d{2}$/.test(enrichment.content_id)) {
+      errors.push(prefix + " content_id must be a unique Stage 1 enrichment identifier");
+    } else if (enrichment.content_id !== expectedContentId) {
+      errors.push(prefix + " content_id must match the batch filename (" + expectedContentId + ")");
+    } else if (enrichmentContentIds.has(enrichment.content_id)) {
+      errors.push(prefix + " duplicate content_id " + enrichment.content_id);
+    } else {
+      enrichmentContentIds.add(enrichment.content_id);
+    }
+    if (typeof enrichment.version !== "string" || !/^\d+\.\d+\.\d+$/.test(enrichment.version)) {
+      errors.push(prefix + " version must be a semantic version");
+    }
+    if (enrichment.locale !== "ml-IN" || !Array.isArray(enrichment.language_pair)
+      || enrichment.language_pair.length !== 2 || enrichment.language_pair[0] !== "ml" || enrichment.language_pair[1] !== "en"
+      || enrichment.direction !== "ml_to_en" || enrichment.stage !== 1) {
+      errors.push(prefix + " language pair, locale, direction and stage must match Malayalam-to-English Stage 1");
+    }
+    if (typeof enrichment.purpose !== "string" || !enrichment.purpose.trim()) {
+      errors.push(prefix + " purpose must explain the editorial supplement");
+    }
     if (enrichment.status !== "draft") errors.push(prefix + " enrichment must remain draft");
     if (enrichment.import_policy !== "do_not_import_until_editorial_approval_and_schema_integration") {
       errors.push(prefix + " learner import must remain blocked pending editorial approval and schema integration");
     }
     if (enrichment.editorial?.review_status !== "pending") {
       errors.push(prefix + " editorial review must remain pending");
+    }
+    const requiredReviewerRoles = ["English educator", "Fluent Kerala Malayalam editor", "Learning designer"];
+    if (!Array.isArray(enrichment.editorial?.reviewer_roles)
+      || requiredReviewerRoles.some(role => !enrichment.editorial.reviewer_roles.includes(role))
+      || typeof enrichment.editorial?.review_note !== "string" || !enrichment.editorial.review_note.trim()) {
+      errors.push(prefix + " editorial metadata must name all required reviewer roles and include a review note");
     }
     if (!Array.isArray(enrichment.lessons) || enrichment.lessons.length === 0) {
       errors.push(prefix + " lessons must be a non-empty array");
@@ -360,19 +403,47 @@ for (const enrichmentFile of enrichmentFiles) {
       }
       enrichmentIds.add(item.lesson_id);
       const independent = item.independent_practice;
-      if (!independent || typeof independent !== "object"
-        || !containsMalayalamScript(independent.prompt_ml)
-        || typeof independent.learner_instruction_en !== "string" || !independent.learner_instruction_en.trim()
-        || !Array.isArray(independent.constraints) || independent.constraints.length < 2
-        || !Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
-        || typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
-        errors.push(label + ": independent_practice requires Malayalam prompt, English instruction, constraints, evidence and feedback policy");
+      if (!independent || typeof independent !== "object" || Array.isArray(independent)) {
+        errors.push(label + ": independent_practice must be an object");
+      } else {
+        if (typeof independent.task_type !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(independent.task_type)) {
+          errors.push(label + ": independent_practice.task_type must be a machine-readable identifier");
+        }
+        if (!containsMalayalamScript(independent.prompt_ml)) {
+          errors.push(label + ": independent_practice.prompt_ml must contain Malayalam-script text");
+        }
+        if (typeof independent.learner_instruction_en !== "string" || !independent.learner_instruction_en.trim()) {
+          errors.push(label + ": independent_practice.learner_instruction_en is required");
+        }
+        if (!Array.isArray(independent.constraints) || independent.constraints.length < 2
+          || independent.constraints.some(value => typeof value !== "string" || !value.trim())) {
+          errors.push(label + ": independent_practice.constraints must contain at least two non-empty instructions");
+        }
+        if (!Array.isArray(independent.expected_evidence) || independent.expected_evidence.length < 1
+          || independent.expected_evidence.length > 8
+          || independent.expected_evidence.some(tag => typeof tag !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(tag))
+          || new Set(independent.expected_evidence).size !== independent.expected_evidence.length) {
+          errors.push(label + ": independent_practice.expected_evidence must contain 1–8 unique machine-readable tags");
+        }
+        if (typeof independent.feedback_policy !== "string" || !independent.feedback_policy.trim()) {
+          errors.push(label + ": independent_practice.feedback_policy is required");
+        }
       }
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
         errors.push(label + ": common_errors must contain 2–4 lesson-specific entries");
       } else {
         for (const [errorIndex, error] of item.common_errors.entries()) {
           const errorLabel = label + " common_errors[" + errorIndex + "]";
+          if (typeof error?.learner_pattern === "string" && error.learner_pattern.trim()) {
+            const normalizedPattern = error.learner_pattern.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
+            const patternKey = item.lesson_id + "::" + normalizedPattern;
+            const previous = enrichmentErrorPatterns.get(patternKey);
+            if (previous) {
+              warnings.push(errorLabel + ": repeated learner error pattern also appears in " + previous);
+            } else {
+              enrichmentErrorPatterns.set(patternKey, errorLabel);
+            }
+          }
           if (typeof error?.learner_pattern !== "string" || !error.learner_pattern.trim()
             || typeof error?.correction_en !== "string" || !error.correction_en.trim()
             || !containsMalayalamScript(error?.explanation_ml)
@@ -384,8 +455,9 @@ for (const enrichmentFile of enrichmentFiles) {
       const review = item.spaced_review;
       if (!review || !containsMalayalamScript(review.prompt_ml)
         || typeof review.context !== "string" || !review.context.trim()
-        || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2) {
-        errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two success criteria");
+        || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2
+        || review.success_criteria.some(criterion => typeof criterion !== "string" || !criterion.trim())) {
+        errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria");
       }
     }
   } catch (error) {
@@ -523,14 +595,55 @@ try {
     }
     for (const slot of manifest.assets) {
       if (!slot || typeof slot !== "object") continue;
+      const slotLabel = "stage-one-listening-recording-manifest.json " + slot.id;
+      const expectedProfile = typeof slot.id === "string" ? slot.id.slice(slot.id.lastIndexOf(".") + 1) : "";
+      const sourceAsset = listeningAssets.find(asset => asset.id === slot.listening_script_id);
       if (!["slow_clear", "natural_paced"].includes(slot.profile)) {
-        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": invalid playback profile");
+        errors.push(slotLabel + ": invalid playback profile");
+      } else if (slot.profile !== expectedProfile) {
+        errors.push(slotLabel + ": profile must match the recording slot id suffix");
+      }
+      if (!sourceAsset) {
+        errors.push(slotLabel + ": listening_script_id must reference a validated Stage 1 listening script");
+      } else if (slot.lesson_id !== sourceAsset.lesson_id) {
+        errors.push(slotLabel + ": lesson_id must match the referenced listening script");
       }
       if (slot.status !== "blocked_pending_script_approval" || slot.qa_status !== "not_started") {
         errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
       }
       for (const field of ["audio_file", "checksum_sha256", "duration_ms", "recorded_by", "recorded_at", "qa_reviewer", "qa_reviewed_at"]) {
-        if (slot[field] !== null) errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": " + field + " must remain null before recording");
+        if (slot[field] !== null) errors.push(slotLabel + ": " + field + " must remain null before recording");
+      }
+      const requiredChecks = [
+        "script_approved",
+        "speaker_assignment_confirmed",
+        "wording_matches_approved_script",
+        "pronunciation_checked",
+        "intelligibility_phone_speaker",
+        "intelligibility_headphones",
+        "no_clipping_or_distortion",
+        "noise_floor_acceptable",
+        "leading_trailing_silence_checked",
+        "loudness_consistent",
+        "playback_profile_verified",
+        "transcript_timing_verified"
+      ];
+      if (!slot.checks || typeof slot.checks !== "object" || Array.isArray(slot.checks)) {
+        errors.push(slotLabel + ": checks must be an object containing every audio QA gate");
+      } else {
+        for (const check of requiredChecks) {
+          if (slot.checks[check] !== "pending") {
+            errors.push(slotLabel + ": " + check + " must remain pending before recording and QA");
+          }
+        }
+        for (const check of Object.keys(slot.checks)) {
+          if (!requiredChecks.includes(check)) {
+            errors.push(slotLabel + ": unknown audio QA check " + check);
+          }
+        }
+      }
+      if (!Array.isArray(slot.notes)) {
+        errors.push(slotLabel + ": notes must be an array");
       }
     }
   }
