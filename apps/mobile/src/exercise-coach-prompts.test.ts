@@ -205,5 +205,19 @@ describe("exercise coach prompts",()=>{
   expect(normalizeExerciseCoachFocusCategory("unknown")).toBeUndefined();
   expect(normalizeExerciseCoachFocusCategory(undefined)).toBeUndefined();
  });
+ it("localizes Gabroo progress panel headings and learner-safety notes",()=>{
+  const ml=getGabrooProgressUiCopy("ml_to_en");
+  const en=getGabrooProgressUiCopy("en_to_ml");
+  expect(ml.devicePlaybackTitle).toContain("ശബ്ദ പ്ലേബാക്ക്");
+  expect(ml.voiceUsageTitle).toContain("ശബ്ദ ഉപയോഗം");
+  expect(ml.learnerWordsTitle).toContain("നിങ്ങളുടെ വാക്കുകൾ");
+  expect(ml.tryWithGabroo).toContain("ഗബ്രൂവിനൊപ്പം");
+  expect(ml.detectedUseDisclaimer).toContain("തെളിയിക്കുന്നില്ല");
+  expect(en.devicePlaybackTitle).toContain("DEVICE PLAYBACK");
+  expect(en.previousChallengesTitle).toBe("PREVIOUS WORD CHALLENGES");
+  expect(en.editableDraftNotice).toContain("review it before sending");
+  expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
+ });
+
 });
 
