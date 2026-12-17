@@ -231,6 +231,7 @@ describe("API foundation",()=>{
    expect(inserts).toHaveLength(1);
    expect(inserts[0]?.[6]).toBe(lessonId);
    expect(inserts[0]?.[7]).toBe(exerciseId);
+   expect(inserts[0]?.[8]).toBe("00000000-0000-4000-8000-000000000023");
    const invalid=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId,current_exercise_id:"not-in-this-lesson"}});
    expect(invalid.statusCode).toBe(404);
    expect(invalid.json().error.code).toBe("LESSON_EXERCISE_UNAVAILABLE");
@@ -261,7 +262,7 @@ describe("API foundation",()=>{
   try{
    const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId}});
    expect(created.statusCode).toBe(201);
-   expect(created.json().conversation).toMatchObject({current_lesson_id:lessonId,mode:"role_play",learning_direction:"ml_to_en",target_language:"en"});
+   expect(created.json().conversation).toMatchObject({current_lesson_id:lessonId,mode:"role_play",learning_direction:"ml_to_en",target_language:"en",learning_session_id:"00000000-0000-4000-8000-000000000023"});
    expect(inserts).toHaveLength(1);
    expect(inserts[0]?.[6]).toBe(lessonId);
    lessonAvailable=false;
