@@ -83,7 +83,10 @@ export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startLocalMicrophoneTest:"പ്രാദേശിക മൈക്രോഫോൺ പരിശോധന തുടങ്ങുക",
   resumeVoiceSession:"ശബ്ദ സെഷൻ പുനരാരംഭിക്കുക",
   retryPermission:"അനുമതി വീണ്ടും ശ്രമിക്കുക",
-  continueMicrophonePermission:"മൈക്രോഫോൺ അനുമതിയിലേക്ക് തുടരുക"
+  continueMicrophonePermission:"മൈക്രോഫോൺ അനുമതിയിലേക്ക് തുടരുക",
+  reviewedTranscriptRenewConsent:"മുമ്പ് പരിശോധിച്ച ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ് വീണ്ടും സമ്മതം കാത്തിരിക്കുന്നു. സംരക്ഷിച്ച വാക്കുകൾ പരിശോധിച്ച് ഗബ്രൂവിനൊപ്പം പങ്കിടാൻ വീണ്ടും വ്യക്തമായി സ്ഥിരീകരിക്കുക.",
+  playbackStopFailed:"ഉപകരണത്തിന് ശബ്ദ പ്ലേബാക്ക് നിർത്താനായില്ല. നിലവിലെ ഭാഗം പൂർത്തിയാകാം.",
+  malayalamVoiceMissing:"ഉപകരണത്തിൽ മലയാളം ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ഈ മറുപടി കേൾക്കാൻ ഉപകരണ ക്രമീകരണങ്ങളിൽ മലയാളം ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്യുക."
  };
  return {
   playbackSpeed:"Speech speed",
@@ -102,7 +105,10 @@ export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startLocalMicrophoneTest:"Start local microphone test",
   resumeVoiceSession:"Resume voice session",
   retryPermission:"Try permission again",
-  continueMicrophonePermission:"Continue to microphone permission"
+  continueMicrophonePermission:"Continue to microphone permission",
+  reviewedTranscriptRenewConsent:"A previously reviewed voice transcript is waiting for your renewed consent. Review the saved words and explicitly confirm again before sharing them with Gabroo.",
+  playbackStopFailed:"Your device could not stop speech playback. The current segment may finish.",
+  malayalamVoiceMissing:"A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply."
  };
 }
 
