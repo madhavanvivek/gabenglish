@@ -1425,3 +1425,41 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head push and PR CI for `ab530aff0c67975c4cc19deb0dbe090a58db6ddd`; fix any real failures, then continue reviewing the bilingual listening learner flow for untranslated interface states without altering educator-authored lesson content.
+
+
+## Automation continuation — 2026-12-16 (exercise history chronology regression)
+
+- Re-inspected the live repository. The learner exercise-history stack is now PR #286–#288; all three are open drafts, and their base chain is #286 → #287 → #288. The latest PR #288 head before this fix was `e86f0af4f9bdd8ca937ffb3692bccf2bc9babdfb`, based on `fix/lesson-load-independent-of-session-tracking`. No submitted reviews were found for PRs #286, #287 or #288.
+- PR #288 sorts validated learner exercise attempts newest-first using their parsed instants, preserving stable order for equal timestamps. Its API job passed, but mobile tests failed: the test fixture labelled `16:00+05:30` as newer than `11:00Z`, although it represents `10:30Z` and is therefore older. The implementation ordering was correct; the fixture's expected chronology was wrong.
+- Corrected the fixture to `17:00+05:30` (`11:30Z`), which is genuinely newer than `11:00Z`. Equal-instant stability coverage remains unchanged.
+- Regression-fixture correction commit is recorded by the following commit; exact-head push and pull-request CI must both be checked before marking it verified.
+- The PR stack remains unmerged and no deployment was performed. Physical Android acceptance, Kerala Malayalam/English/pedagogy review, listening script/audio review, and provider/voice authorization remain independent release gates. No paid provider calls or curriculum publication occurred.
+- Repository review also confirms the default branch is `main`; the handover file is maintained on the active feature branch, not the default branch. The latest branch/PR inventory should be refreshed on the next continuation.
+ 
+### Single next implementation step
+- Verify the corrected PR #288 exact-head CI; then inspect the lesson-history refresh/sort path for any UI assumptions about array order and add a focused regression only if a real inconsistency is found.
+
+
+## Night automation continuation — 2026-12-16 (sub-millisecond exercise-history ordering)
+
+- Re-inspected the live repository: 100 branch records were available from the branches endpoint; the open PR inventory currently runs through #288. The newest learner-flow stack is #286 → #287 → #288, all open, draft and unmerged. PR #288 head before this change was `35700801a8f3937aefcdab80a905c5a179d96edd`; its base is PR #287 head `d2e10aa9fe3dcd695c47cd929ff68d34df4c741d`. PR #288 has no submitted reviews.
+- Verified exact-head CI for `35700801a8f3937aefcdab80a905c5a179d96edd`: push run `49719264528` and pull-request run `49719269120` both completed successfully; API and mobile jobs passed in both.
+- Reviewed the safe exercise-history ordering helper. It used JavaScript `Date.parse` directly in the sort comparator. JavaScript date parsing has millisecond precision, while accepted API timestamps may contain finer fractional seconds. Two valid attempts within the same millisecond could therefore compare equal and preserve API order rather than true chronology.
+- Fixed ordering by comparing the timezone-adjusted whole-second instant first, then comparing the fractional-second decimal strings without rounding to milliseconds. Equal instants remain stable. Timestamp strings are bounded to 128 characters to keep this validation/comparison path bounded.
+- Added a regression where `.000200Z` must sort ahead of `.000100Z` even though both collapse to the same JavaScript millisecond. Existing timezone-offset and equal-instant tests remain.
+- Implementation commit: `2e917e92c7a1edb1714ad98d9bbc37c74f6d6369`. Regression test commit: `97c30b379034144fe604eb9a56ddb6bff1c3d61f`.
+- New exact-head push and pull-request CI for the resulting branch head must be checked before claiming this fix passes. PR #288 remains open/draft/unmerged; no other PR was modified, merged or deployed.
+- No learner data, answer keys, curriculum, API, database schema, provider credentials, paid services, provider/voice selection or production configuration changed. Physical Android acceptance, educator review and audio QA remain separate release gates. Cloudflare R2 reminder was already delivered; do not repeat it.
+
+### Single next implementation step
+- Verify exact-head API/mobile push and pull-request CI for the current PR #288 head; if green, continue the lesson exercise-history UI review, especially ensuring the latest attempt shown to the learner agrees with the precise timestamp ordering.
+## Daily automation continuation — 2026-12-17 (sub-millisecond ordering regression fix)
+
+- Re-inspected repository state on 2026-12-17. Default branch is main; the latest learner-history stack remains PR #286 → #287 → #288. PRs #286 and #287 are open drafts and mergeable. PR #288 is open, draft and mergeable, branch fix/sort-exercise-history-newest-first, exact inspected head 48a0caac594ccea223e586dc746600c0c74945ae, base PR #287 head d2e10aa9fe3dcd695c47cd929ff68d34df4c741d. PR #288 has no requested reviewers; no submitted review was included in the PR snapshot.
+- Verified workflows on exact head 48a0caac594ccea223e586dc746600c0c74945ae: push run 49832922615 and PR run 49832934281 both failed only in mobile unit tests; API jobs passed. Failure: the fractional timestamp parser used over-escaped regular expressions (\\. and \\d), so it did not remove or extract the fractional component. The sub-millisecond ordering regression consequently retained input order (Earlier, Later) rather than ordering by the fractional part. Mobile typecheck passed; Android bundle export was skipped because tests failed.
+- Corrected the regexes to match a literal decimal point and fractional digits. The timezone-adjusted whole-second comparison and stable equal-instant behavior are otherwise unchanged. No learner data, answer keys, curriculum, API, schema, provider configuration or paid services changed.
+- Fix commit and new exact-head CI are pending. PR remains draft/unmerged; no deployment, curriculum publication, educator approval, provider or voice selection occurred.
+- Outstanding gates: human Kerala Malayalam, English and learning-design review; physical Android acceptance; listening-script and audio QA; explicit provider/voice and paid-service approval.
+
+### Single next implementation step
+- Verify the comparator regex fix on exact-head push and PR CI; then continue the learner exercise-history display review, checking that the newest attempt shown to learners is the actual newest attempt after timezone and fractional-second normalization.

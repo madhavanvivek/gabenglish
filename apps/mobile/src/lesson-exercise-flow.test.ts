@@ -116,3 +116,28 @@ describe("exercise sequence identifier validation",()=>{
   expect(getLessonExerciseSequence(["one"," one ","one  "],{one:[{response:"Ready",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00Z"}]},{})).toEqual({completedIds:["one"],activeId:null});
  });
 });
+
+describe("safe exercise attempt ordering",()=>{
+ it("sorts valid attempts newest first by actual time across timezone offsets",()=>{
+  const attempts=[
+   {response:"Older",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
+   {response:"Newest",is_correct:true,feedback:null,attempted_at:"2026-12-01T17:00:00+05:30"},
+   {response:"Middle",is_correct:false,feedback:null,attempted_at:"2026-12-01T11:00:00Z"}
+  ];
+  expect(getSafeExerciseAttempts(attempts).map(item=>item.response)).toEqual(["Newest","Middle","Older"]);
+ });
+ it("orders sub-millisecond timestamps without collapsing them to JavaScript millisecond precision",()=>{
+  const attempts=[
+   {response:"Earlier",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00.000100Z"},
+   {response:"Later",is_correct:true,feedback:null,attempted_at:"2026-12-01T10:00:00.000200Z"}
+  ];
+  expect(getSafeExerciseAttempts(attempts).map(item=>item.response)).toEqual(["Later","Earlier"]);
+ });
+ it("leaves equal-time attempts stable",()=>{
+  const attempts=[
+   {response:"First",is_correct:false,feedback:null,attempted_at:"2026-12-01T10:00:00Z"},
+   {response:"Second",is_correct:true,feedback:null,attempted_at:"2026-12-01T15:30:00+05:30"}
+  ];
+  expect(getSafeExerciseAttempts(attempts).map(item=>item.response)).toEqual(["First","Second"]);
+ });
+});
