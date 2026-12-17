@@ -114,7 +114,7 @@ describe("exercise coach prompts",()=>{
   expect(ml.lessonContextBeforeSending).toContain("പാഠത്തിലേക്ക്");
   expect(ml.lessonContextBeforeDeleting).toContain("ഇല്ലാതാക്കുന്നതിന്");
   expect(ml.pendingMessageWrongLesson).toContain("സുരക്ഷിതമായി");
-  expect(ml.recoveredVoiceNeedsConsent).toContain("സമ്മതം");
+  expect(ml.recoveredVoiceNeedsConsent).toContain("ട്രാൻസ്ക്രിപ്ഷൻ");
   expect(ml.pendingMessageNeedsReview).toContain("വീണ്ടും അയയ്ക്കുക");
   expect(ml.pendingRecoveryFailed).toContain("സുരക്ഷിതമായി");
   expect(ml.secureRecoveryUnavailable).toContain("വീണ്ടും ലോഡ്");
