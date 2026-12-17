@@ -379,6 +379,6 @@ test("curriculum validator warns when a Stage 1 speaking instruction is English-
     writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/ml-en-stage1-starter-pack\\.json items\\[0\\]: speaking prompt is English-only; add a Malayalam learner instruction/);
+    assert.match(result.stderr,/ml-en-stage1-starter-pack\.json items\[0\]: speaking prompt is English-only; add a Malayalam learner instruction/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
