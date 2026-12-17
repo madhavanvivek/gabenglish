@@ -1530,3 +1530,32 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - New branch `fix/gabroo-revision-entry-localization` moves the revision eyebrow, title, explanation, and lesson-context notice into the existing direction-aware Gabroo entry copy. Malayalam-to-English learners now receive Malayalam entry guidance; English-to-Malayalam learners retain English guidance. The revision context and safeguard that the original answer is not sent automatically remain explicit.
 - Added unit assertions for both language directions in `exercise-coach-prompts.test.ts`.
 - Exact-head CI pending. No API, schema, learner data, curriculum, scoring, progression, voice-provider, paid-service, or deployment changes. Malayalam strings are still pending human editorial review.
+
+
+## Development continuation — 2026-12-17 (complete contextual Gabroo entry localization)
+
+- PR #297 exact-head CI verified green after syntax correction: API and mobile jobs passed on commit `cef8f1d90540cad3d4b18c6efc7c2ada2ad88f80`. PR #297 remains draft/open/unmerged.
+- Follow-up review found the same entry panel still contained hard-coded English text for ordinary exercise practice and lesson support, even though the revision-specific path was localized.
+- New branch `fix/localize-gabroo-lesson-support-entry` adds direction-aware copy for exercise-practice eyebrow/title/instructions and lesson-support eyebrow/title/context. The screen now uses the copy helper for all lesson-linked entry variants (revision, ordinary exercise, lesson support).
+- Added unit assertions for Malayalam-to-English and English-to-Malayalam copy, including the learner-answer responsibility and contextual lesson notice.
+- Exact-head CI pending. No API, schema, learner data, curriculum, scoring, progression, voice-provider, paid-service, or deployment changes. Malayalam strings remain pending human editorial review.
+
+
+### PR #298 CI correction — 2026-12-17
+
+- Exact-head mobile CI for initial PR #298 commit `a39babcb4483f34ca40246d2f6196c7ac0e4bc0e` failed typecheck because the new lesson-support copy duplicated the existing `lessonContextNotice` key in both language-direction objects.
+- Corrected by giving the general lesson-support notice its own `lessonSupportContextNotice` key, retaining `lessonContextNotice` for the revision safety notice, and selecting the appropriate notice in the Gabroo entry panel.
+- Updated unit assertions to cover the distinct notice keys. New exact-head checks pending on the latest branch head.
+
+
+### Gabroo return-navigation localization — 2026-12-17
+
+- Extended the bilingual entry work to the active conversation return action. The exercise-specific action now uses direction-aware Malayalam/English copy and preserves the explicit independent-retry meaning; the lesson return action uses the existing localized lesson label.
+- Added tests for both directions. Exact-head CI is running on the current PR #298 head; the earlier duplicate-key typecheck failure was addressed by separating `lessonSupportContextNotice` from the revision-only `lessonContextNotice`.
+
+
+### Bilingual Gabroo voice controls — 2026-12-17
+
+- Added direction-aware labels for speech speed, accessible slow/speed-up actions, next-listen guidance, recording status, stop/start recording, review-and-transcribe, in-app consent reset, and saved reviewed-transcript sharing consent.
+- Wired the new copy into the active Gabroo conversation UI and added tests asserting both learning directions expose matching keys and expected language-specific labels.
+- These are presentation-only changes; microphone consent, upload boundaries, transcript confirmation, recording limits, and voice-provider behavior remain unchanged. Malayalam copy still needs human editorial review.

@@ -54,11 +54,55 @@ export function getExerciseCoachUiCopy(direction:"ml_to_en"|"en_to_ml"){
 export function getGabrooConversationUiCopy(direction:"ml_to_en"|"en_to_ml"){
  if(direction==="ml_to_en")return {
   conversationStyle:"സംഭാഷണ രീതി",sendMessage:"സന്ദേശം അയയ്ക്കുക",greeting:"ഹായ്! ഞാൻ ഗബ്രൂ.",listen:"കേൾക്കുക · ഉപകരണ ശബ്ദം",stopSpeaking:"സംസാരം നിർത്തുക",
-  modeLabels:{free_flow:"സ്വതന്ത്ര സംഭാഷണം",gentle_correction:"സൗമ്യമായ തിരുത്തൽ",detailed_correction:"വിശദമായ തിരുത്തൽ",topic_practice:"വിഷയ പരിശീലനം",role_play:"അഭിനയ സംഭാഷണം",vocabulary_building:"പദസമ്പത്ത്",confidence_practice:"ആത്മവിശ്വാസ പരിശീലനം"}
+  modeLabels:{free_flow:"സ്വതന്ത്ര സംഭാഷണം",gentle_correction:"സൗമ്യമായ തിരുത്തൽ",detailed_correction:"വിശദമായ തിരുത്തൽ",topic_practice:"വിഷയ പരിശീലനം",role_play:"അഭിനയ സംഭാഷണം",vocabulary_building:"പദസമ്പത്ത്",confidence_practice:"ആത്മവിശ്വാസ പരിശീലനം"},
+  conversationHint:"സൗമ്യമായ തിരുത്തലുകളോ വിശദമായ വിശദീകരണങ്ങളോ സ്വാഭാവിക സംഭാഷണമോ ചോദിക്കാം. കേൾക്കുക എന്നത് നിങ്ങളുടെ ഉപകരണത്തിൽ ഇൻസ്റ്റാൾ ചെയ്ത ശബ്ദമാണ് ഉപയോഗിക്കുന്നത്; ഗബ്രൂവിന്റെ അന്തിമ കഥാപാത്ര ശബ്ദവും തത്സമയ ശബ്ദ സംഭാഷണങ്ങളും ഇപ്പോഴും വികസനത്തിലാണ്."
  };
  return {
   conversationStyle:"Conversation style",sendMessage:"Send message",greeting:"Hi! Gabroo here.",listen:"Listen · device voice",stopSpeaking:"Stop speaking",
-  modeLabels:{free_flow:"Free flow",gentle_correction:"Gentle correction",detailed_correction:"Detailed correction",topic_practice:"Topic practice",role_play:"Role-play",vocabulary_building:"Vocabulary",confidence_practice:"Confidence"}
+  modeLabels:{free_flow:"Free flow",gentle_correction:"Gentle correction",detailed_correction:"Detailed correction",topic_practice:"Topic practice",role_play:"Role-play",vocabulary_building:"Vocabulary",confidence_practice:"Confidence"},
+  conversationHint:"Ask for gentle corrections, detailed explanations or a natural chat. Listen uses the voice installed on your device; Gabroo’s final character voice and live voice conversations are still being developed."
+ };
+}
+
+
+export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  playbackSpeed:"സംസാര വേഗം",
+  slowSpeech:"ഗബ്രൂവിന്റെ സംസാരം പതുക്കെയാക്കുക",
+  speedUpSpeech:"ഗബ്രൂവിന്റെ സംസാരം വേഗത്തിലാക്കുക",
+  nextListen:"അടുത്ത തവണ കേൾക്കുമ്പോഴോ വീണ്ടും പ്ലേ ചെയ്യുമ്പോഴോ പ്രാബല്യത്തിൽ വരും",
+  recordingStatus:"റെക്കോർഡിംഗ് നടക്കുന്നു… 15 സെക്കൻഡിന് ശേഷം സ്വയം നിർത്തും.",
+  stopRecording:"റെക്കോർഡിംഗ് നിർത്തുക",
+  startRecording:"ശബ്ദ റെക്കോർഡിംഗ് തുടങ്ങുക",
+  reviewTranscribe:"പരിശോധിച്ച് എഴുത്താക്കുക",
+  clearConsent:"ആപ്പിലെ സമ്മതം പിൻവലിക്കുക",
+  reviewedTranscriptConsent:"സംരക്ഷിച്ചും പരിശോധിച്ചും ഉറപ്പാക്കിയ ഈ ട്രാൻസ്ക്രിപ്റ്റ് ഗബ്രൂവിനൊപ്പം പങ്കിടാൻ ഞാൻ സമ്മതിക്കുന്നു.",
+  discardRecording:"റെക്കോർഡിംഗ് ഉപേക്ഷിക്കുക",
+  microphoneRecordingStatus:"മൈക്രോഫോണിൽ റെക്കോർഡിംഗ് നടക്കുന്നു. പൂർത്തിയായാൽ റെക്കോർഡിംഗ് നിർത്തി മായ്ക്കുക.",
+  stopAndDeleteRecording:"നിർത്തി റെക്കോർഡിംഗ് മായ്ക്കുക",
+  startLocalMicrophoneTest:"പ്രാദേശിക മൈക്രോഫോൺ പരിശോധന തുടങ്ങുക",
+  resumeVoiceSession:"ശബ്ദ സെഷൻ പുനരാരംഭിക്കുക",
+  retryPermission:"അനുമതി വീണ്ടും ശ്രമിക്കുക",
+  continueMicrophonePermission:"മൈക്രോഫോൺ അനുമതിയിലേക്ക് തുടരുക"
+ };
+ return {
+  playbackSpeed:"Speech speed",
+  slowSpeech:"Slow Gabroo speech",
+  speedUpSpeech:"Speed up Gabroo speech",
+  nextListen:"Applies to the next listen or replay",
+  recordingStatus:"Recording… it will stop automatically after 15 seconds.",
+  stopRecording:"Stop recording",
+  startRecording:"Start voice recording",
+  reviewTranscribe:"Review & transcribe",
+  clearConsent:"Clear in-app consent",
+  reviewedTranscriptConsent:"I consent to share this saved, reviewed transcript with Gabroo.",
+  discardRecording:"Discard recording",
+  microphoneRecordingStatus:"Microphone is recording. Select Stop & delete recording when finished.",
+  stopAndDeleteRecording:"Stop & delete recording",
+  startLocalMicrophoneTest:"Start local microphone test",
+  resumeVoiceSession:"Resume voice session",
+  retryPermission:"Try permission again",
+  continueMicrophonePermission:"Continue to microphone permission"
  };
 }
 
@@ -70,6 +114,12 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   transferDescription:"പാഠം പൂർത്തിയായി. ഇനി അതിലെ ആശയങ്ങൾ പുതിയൊരു ദൈനംദിന സാഹചര്യത്തിൽ ഉപയോഗിക്കാം. ഗബ്രൂ ഒരേസമയം ഒരു ചോദ്യം ചോദിക്കും, ആദ്യം നിങ്ങളുടെ മറുപടി കാത്തിരിക്കും, സൗമ്യമായി സഹായിക്കുകയും ചെയ്യും. അയയ്ക്കുന്നതിന് മുമ്പ് നിർദ്ദേശം തിരുത്താം.",
   exerciseDescription:"തിരഞ്ഞെടുത്ത വ്യായാമത്തിനുള്ള ആവർത്തന പരിശീലനമാണിത്. ഒരു സൂചന ചോദിക്കാം, ബുദ്ധിമുട്ടിയത് വിശദീകരിക്കാം, പുതിയൊരു ശ്രമം നടത്താം. ഈ ശ്രമങ്ങൾ യഥാർത്ഥ പാഠത്തിലെ ഉത്തരരേഖയിൽ നിന്ന് വേറിട്ടതായിരിക്കും.",
   revisionEyebrow:"ആവർത്തന പരിശീലനം",
+  exerciseEyebrow:"വ്യായാമ പരിശീലനം",
+  exerciseTitle:"വ്യായാമം ഘട്ടംഘട്ടമായി പരിശീലിക്കാം",
+  exerciseEntryDescription:"ഒരു സൂചനയോ വിശദീകരണമോ ഗബ്രൂവിനോട് ചോദിക്കാം. ഉത്തരം സ്വയം ചിന്തിച്ച് പാഠത്തിലെ വ്യായാമത്തിൽ സമർപ്പിക്കുക.",
+  lessonEyebrow:"പാഠ സഹായം",
+  lessonTitle:"ഈ പാഠം ഗബ്രൂവിനൊപ്പം പഠിക്കാം",
+  lessonSupportContextNotice:"ഈ പ്രസിദ്ധീകരിച്ച പാഠത്തിലെ ഉദാഹരണങ്ങളും വാക്കുകളും വ്യായാമങ്ങളും സംഭാഷണത്തിന് പശ്ചാത്തലമാകും.",
   revisionTitle:"ഗബ്രൂവിനൊപ്പം വീണ്ടും പരിശീലിക്കാം",
   revisionDescription:"ബുദ്ധിമുട്ടിയത് ഗബ്രൂവിനോട് പറയൂ. ഒരു ചെറിയ സൂചന ചോദിക്കാം, നിങ്ങളുടെ ചിന്ത വിശദീകരിക്കാം, പുതിയൊരു വാക്യത്തിൽ ആശയം പരിശീലിക്കാം. ശേഷം സ്വന്തം ഉത്തരം സമർപ്പിക്കാൻ പരിശീലനത്തിലേക്ക് മടങ്ങൂ.",
   lessonContextNotice:"ഈ പാഠം സംഭാഷണത്തിന്റെ പശ്ചാത്തലമായി ചേർത്തിട്ടുണ്ട്. നിങ്ങളുടെ വ്യായാമ ഉത്തരം സ്വയം അയയ്ക്കുന്നതല്ല.",
@@ -85,6 +135,7 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   emptyConversations:"സംരക്ഷിച്ച സംഭാഷണങ്ങൾ ഇവിടെ കാണാം.",
   allConversations:"എല്ലാ സംഭാഷണങ്ങളും",
   returnToLesson:"പാഠത്തിലേക്ക് മടങ്ങുക",
+  returnToExercise:"സ്വതന്ത്രമായി വീണ്ടും ശ്രമിക്കാൻ ഈ വ്യായാമത്തിലേക്ക് മടങ്ങുക",
   delete:"ഇല്ലാതാക്കുക"
  };
  return {
@@ -94,6 +145,12 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   transferDescription:"Your lesson is complete. Now use its ideas in a fresh everyday situation. Gabroo will ask one question at a time, let you answer first, and offer gentle feedback. You can edit the prompt before sending.",
   exerciseDescription:"This is a focused revision session for the exercise you selected. Ask Gabroo for a hint, explain what you found difficult, and practise a fresh retry. Your revision attempts remain separate from the original lesson record.",
   revisionEyebrow:"REVISION PRACTICE",
+  exerciseEyebrow:"EXERCISE PRACTICE",
+  exerciseTitle:"Work through the exercise together",
+  exerciseEntryDescription:"Ask Gabroo for an explanation or a hint. Think through the answer yourself and submit it in the lesson exercise.",
+  lessonEyebrow:"LESSON SUPPORT",
+  lessonTitle:"Explore this lesson with Gabroo",
+  lessonSupportContextNotice:"The published lesson examples, vocabulary and exercises are included as conversation context.",
   revisionTitle:"Build confidence with a fresh retry",
   revisionDescription:"Tell Gabroo which part felt difficult. Ask for a small hint, explain your thinking, then try the idea in a fresh sentence before returning to focused practice.",
   lessonContextNotice:"The lesson is attached as context. Your exercise answer is not sent automatically.",
@@ -109,6 +166,7 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   emptyConversations:"Your saved conversations will appear here.",
   allConversations:"All conversations",
   returnToLesson:"Return to lesson",
+  returnToExercise:"Return to this exercise for an independent retry",
   delete:"Delete"
  };
 }

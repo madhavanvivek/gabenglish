@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy} from "./exercise-coach-prompts.js";
+import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -10,6 +10,8 @@ describe("exercise coach prompts",()=>{
   expect(ml.modeLabels.gentle_correction).toContain("തിരുത്തൽ");
   expect(en.modeLabels.gentle_correction).toBe("Gentle correction");
   expect(Object.keys(ml.modeLabels).sort()).toEqual(Object.keys(en.modeLabels).sort());
+  expect(ml.conversationHint).toContain("സ്വാഭാവിക സംഭാഷണമോ");
+  expect(en.conversationHint).toContain("natural chat");
  });
  it("localizes learner-facing coach stage labels and guidance",()=>{
   const ml=getExerciseCoachUiCopy("ml_to_en");
@@ -93,6 +95,13 @@ describe("exercise coach prompts",()=>{
   const ml=getGabrooEntryUiCopy("ml_to_en");
   expect(ml.intro).toContain("പരിശീലിക്കാൻ");
   expect(ml.transferDescription).toContain("പുതിയൊരു");
+  expect(ml.exerciseEyebrow).toContain("വ്യായാമ");
+  expect(ml.exerciseTitle).toContain("വ്യായാമം");
+  expect(ml.exerciseEntryDescription).toContain("ഉത്തരം സ്വയം");
+  expect(ml.lessonEyebrow).toContain("പാഠ");
+  expect(ml.lessonTitle).toContain("ഗബ്രൂവിനൊപ്പം");
+  expect(ml.lessonSupportContextNotice).toContain("പശ്ചാത്തലമാകും");
+  expect(ml.returnToExercise).toContain("വ്യായാമത്തിലേക്ക്");
   expect(ml.revisionEyebrow).toContain("ആവർത്തന");
   expect(ml.revisionTitle).toContain("ഗബ്രൂവിനൊപ്പം");
   expect(ml.revisionDescription).toContain("ഒരു ചെറിയ സൂചന");
@@ -104,6 +113,13 @@ describe("exercise coach prompts",()=>{
   const en=getGabrooEntryUiCopy("en_to_ml");
   expect(en.intro).toContain("Talk about any topic");
   expect(en.startConversation).toBe("Start a conversation");
+  expect(en.exerciseEyebrow).toBe("EXERCISE PRACTICE");
+  expect(en.exerciseTitle).toBe("Work through the exercise together");
+  expect(en.exerciseEntryDescription).toContain("submit it in the lesson exercise");
+  expect(en.lessonEyebrow).toBe("LESSON SUPPORT");
+  expect(en.lessonTitle).toBe("Explore this lesson with Gabroo");
+  expect(en.lessonSupportContextNotice).toContain("conversation context");
+  expect(en.returnToExercise).toContain("independent retry");
   expect(en.revisionEyebrow).toBe("REVISION PRACTICE");
   expect(en.revisionTitle).toBe("Build confidence with a fresh retry");
   expect(en.revisionDescription).toContain("Tell Gabroo which part felt difficult");
@@ -140,6 +156,27 @@ describe("exercise coach prompts",()=>{
   expect(copy.permissionConsent).toContain("microphone permission");
   expect(copy.transcriptionDescription).toContain("Review & transcribe");
   expect(copy.localTestDescription).toContain("not uploaded");
+ });
+
+
+ it("localizes Gabroo voice controls and consent actions in both directions",()=>{
+  const ml=getGabrooVoiceControlsUiCopy("ml_to_en");
+  const en=getGabrooVoiceControlsUiCopy("en_to_ml");
+  expect(ml.playbackSpeed).toContain("വേഗം");
+  expect(ml.reviewTranscribe).toContain("പരിശോധിച്ച്");
+  expect(ml.reviewedTranscriptConsent).toContain("സമ്മതിക്കുന്നു");
+  expect(ml.discardRecording).toContain("ഉപേക്ഷിക്കുക");
+  expect(ml.stopAndDeleteRecording).toContain("മായ്ക്കുക");
+  expect(ml.startLocalMicrophoneTest).toContain("മൈക്രോഫോൺ");
+  expect(ml.continueMicrophonePermission).toContain("അനുമതിയിലേക്ക്");
+  expect(en.playbackSpeed).toBe("Speech speed");
+  expect(en.reviewTranscribe).toBe("Review & transcribe");
+  expect(en.reviewedTranscriptConsent).toContain("I consent");
+  expect(en.discardRecording).toBe("Discard recording");
+  expect(en.stopAndDeleteRecording).toBe("Stop & delete recording");
+  expect(en.startLocalMicrophoneTest).toBe("Start local microphone test");
+  expect(en.continueMicrophonePermission).toBe("Continue to microphone permission");
+  expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
  it("localizes transcript review and recovery without weakening confirmation",()=>{
