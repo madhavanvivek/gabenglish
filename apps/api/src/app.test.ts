@@ -854,7 +854,8 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   const versionId="00000000-0000-4000-8000-000000000021";
   let completedExerciseCount=0;
   const clientQueries:string[]=[];
-  const client={query:async(sql:string)=>{
+  let requiredExerciseIds:string[]=[];
+  const client={query:async(sql:string,values?:unknown[])=>{
    clientQueries.push(sql);
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
     return {rows:[{course_id:"00000000-0000-4000-8000-000000000010",direction:"ml_to_en",version_id:versionId,content:{schema_version:1,blocks:[
