@@ -369,3 +369,16 @@ test("curriculum validator rejects an audio QA check marked complete before revi
     assert.match(result.stderr,/pronunciation_checked must remain pending before recording and QA/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator warns when a Stage 1 speaking instruction is English-only",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="Tell Gabroo about your family.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/ml-en-stage1-starter-pack\\.json items\\[0\\]: speaking prompt is English-only; add a Malayalam learner instruction/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
