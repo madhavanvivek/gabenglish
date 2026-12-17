@@ -12,6 +12,7 @@ import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
 import {getLessonGabrooHandoffCopy} from "../../src/lesson-gabroo-handoff-copy";
 import {getLatestRevisionFocusCategory,getRevisionFocusRouteParam} from "../../src/revision-practice-guidance";
+import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/focused-practice-copy";
 import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningUiCopy} from "../../src/listening-ui-copy";
 import {getListeningReviewCopy} from "../../src/listening-review-copy";
@@ -234,6 +235,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
  const listeningReviewCopy=getListeningReviewCopy(learningDirection);
  const gabrooHandoffCopy=getLessonGabrooHandoffCopy(learningDirection);
  const listeningUiCopy=getListeningUiCopy(learningDirection);
+ const focusedPracticeCopy=getFocusedPracticeCopy(learningDirection);
  return <View style={{gap:12}}>
   {content.blocks.map((block,index)=>{
    const linkedListeningExercise=block.type==="listening"?content.blocks.find(candidate=>candidate.type==="exercise"&&candidate.listening_activity_id===block.id):undefined;
@@ -246,6 +248,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
      <Text style={s.completedExercise}>✓ {block.prompt} — {block.listening_activity_id?listeningReviewCopy.completedSuffix:"Completed"}</Text>
      {latestAttempt?<Text style={s.detail}>{block.listening_activity_id?listeningReviewCopy.latestAnswer:"Your latest answer:"} {latestAttempt.response}</Text>:null}
      {feedback?<Text style={s.detail}>{feedback}</Text>:null}
+     {revisionFocus?<Text style={s.detail}>{focusedPracticeCopy.practiceFocus}: {getFocusedPracticeCategoryLabel(learningDirection,revisionFocus)}</Text>:null}
      {attempts.length>0?<View style={s.attemptHistory}>
       <Text style={s.attemptHeading}>{block.listening_activity_id?listeningReviewCopy.recentAttempts+" · "+attempts.length+" "+listeningReviewCopy.recentAttemptsCount:"RECENT ATTEMPTS · "+attempts.length+" saved"}</Text>
       {attempts.slice(0,3).map((attempt,attemptIndex)=><View key={attempt.attempted_at+"-"+attemptIndex} style={s.attemptRow}>
