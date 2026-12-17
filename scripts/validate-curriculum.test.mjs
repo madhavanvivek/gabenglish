@@ -420,7 +420,7 @@ test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lesso
     const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
     assert.equal(enriched.length,32);
     for(const lesson of enriched){
-      assert.match(lesson.body.speaking_prompt_ml,/[\\u0D00-\\u0D7F]/u,lesson.id);
+      assert.match(lesson.body.speaking_prompt_ml,/[\u0D00-\u0D7F]/u,lesson.id);
       assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
     }
   }finally{rmSync(directory,{recursive:true,force:true});}
