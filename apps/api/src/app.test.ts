@@ -215,10 +215,14 @@ describe("API foundation",()=>{
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
    if(sql.includes("CROSS JOIN LATERAL jsonb_array_elements")&&sql.includes("exercise_block.value->>'type'='exercise'"))return {rows:values?.[2]===exerciseId?[{exercise_id:exerciseId}]:[]};
-   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId}]};
-   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,status:"open",turn_count:0}]};}
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId,course_id:"00000000-0000-4000-8000-000000000021",lesson_version_id:"00000000-0000-4000-8000-000000000022"}]};
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({query:async(sql:string,values?:unknown[])=>{
+   if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+   if(sql.includes("INSERT INTO speaking_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000023"}]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,learning_session_id:"00000000-0000-4000-8000-000000000023",status:"open",turn_count:0}]};}
+   throw new Error("Unexpected query in lesson exercise conversation test: "+sql);
+  },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -244,10 +248,14 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
-   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:lessonAvailable?[{id:lessonId}]:[]};
-   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:null,status:"open",turn_count:0}]};}
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:lessonAvailable?[{id:lessonId,course_id:"00000000-0000-4000-8000-000000000021",lesson_version_id:"00000000-0000-4000-8000-000000000022"}]:[]};
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({query:async(sql:string,values?:unknown[])=>{
+   if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+   if(sql.includes("INSERT INTO speaking_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000023"}]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:null,learning_session_id:"00000000-0000-4000-8000-000000000023",status:"open",turn_count:0}]};}
+   throw new Error("Unexpected query in lesson context conversation test: "+sql);
+  },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
