@@ -1213,6 +1213,83 @@ integration("PostgreSQL placement session integration",()=>{
   }finally{client.release();}
  });
 
+ it("enforces exact published lesson context for Gabroo speaking sessions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const client=await pool.connect();
+  const suffix=randomUUID();
+  const email="gabroo-speaking-guard-"+suffix+"@example.test";
+  try{
+   await client.query("BEGIN");
+   const stage=await client.query<{id:string}>(
+    "INSERT INTO learning_stages(code,name,sort_order) VALUES($1,'Trigger test stage',(SELECT COALESCE(MAX(sort_order),0)+1 FROM learning_stages)) RETURNING id",
+    ["gabroo-speaking-guard-"+suffix]
+   );
+   const course=await client.query<{id:string}>(
+    "INSERT INTO courses(learning_stage_id,code,title,status) VALUES($1,$2,'Trigger test course','published') RETURNING id",
+    [stage.rows[0]!.id,"gabroo-speaking-guard-course-"+suffix]
+   );
+   const wrongCourse=await client.query<{id:string}>(
+    "INSERT INTO courses(learning_stage_id,code,title,status) VALUES($1,$2,'Wrong context course','published') RETURNING id",
+    [stage.rows[0]!.id,"gabroo-speaking-guard-wrong-"+suffix]
+   );
+   const module=await client.query<{id:string}>(
+    "INSERT INTO modules(course_id,title,sort_order) VALUES($1,'Trigger test module',1) RETURNING id",
+    [course.rows[0]!.id]
+   );
+   const lesson=await client.query<{id:string}>(
+    "INSERT INTO lessons(module_id,slug,title,status) VALUES($1,$2,'Published trigger test lesson','published') RETURNING id",
+    [module.rows[0]!.id,"gabroo-speaking-guard-"+suffix]
+   );
+   const version=await client.query<{id:string}>(
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at) VALUES($1,1,'{}'::jsonb,'published',now()) RETURNING id",
+    [lesson.rows[0]!.id]
+   );
+   await client.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[lesson.rows[0]!.id,version.rows[0]!.id]);
+   const staleVersion=await client.query<{id:string}>(
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at) VALUES($1,2,'{}'::jsonb,'published',now()) RETURNING id",
+    [lesson.rows[0]!.id]
+   );
+   const learner=await client.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",
+    [email]
+   );
+   const createSession=async(courseId:string,versionId:string)=>{
+    const result=await client.query<{id:string}>(
+     "INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id) VALUES($1,'lesson_practice','speaking',$2,$3,$4) RETURNING id",
+     [learner.rows[0]!.id,courseId,lesson.rows[0]!.id,versionId]
+    );
+    return result.rows[0]!.id;
+   };
+   const insertConversation=async(sessionId:string)=>{
+    return client.query(
+     "INSERT INTO gabroo_conversations(user_id,mode,support_language,learning_direction,target_language,current_lesson_id,learning_session_id) VALUES($1,'role_play','ml','ml_to_en','en',$2,$3)",
+     [learner.rows[0]!.id,lesson.rows[0]!.id,sessionId]
+    );
+   };
+   const validSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(validSession);
+   expect((await client.query("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[validSession])).rows).toHaveLength(1);
+
+   const wrongCourseSession=await createSession(wrongCourse.rows[0]!.id,version.rows[0]!.id);
+   await client.query("SAVEPOINT wrong_course_context");
+   await expect(insertConversation(wrongCourseSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_course_context");
+   await client.query("RELEASE SAVEPOINT wrong_course_context");
+
+   const staleSession=await createSession(course.rows[0]!.id,staleVersion.rows[0]!.id);
+   await client.query("SAVEPOINT stale_lesson_version");
+   await expect(insertConversation(staleSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT stale_lesson_version");
+   await client.query("RELEASE SAVEPOINT stale_lesson_version");
+   await client.query("ROLLBACK");
+  }catch(error){
+   await client.query("ROLLBACK").catch(()=>undefined);
+   throw error;
+  }finally{
+   client.release();
+  }
+ });
+
  it("publishes the whole Stage 1 course only through a superadmin after every lesson is educator-approved",async()=>{
   if(!pool||!migrationApplied)return;
   const client=await pool.connect();
