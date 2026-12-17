@@ -1488,3 +1488,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head API and mobile CI for the revision-history ordering change; if green, open a draft PR stacked on #290.
+
+
+## Development continuation — 2026-12-17 (revision exercise availability)
+
+- Verified PR #292 exact-head workflow run `49983491925`: API and mobile jobs both passed. PR #292 remains open, draft, unmerged and mergeable.
+- Continued the lesson → focused revision journey review. The focused revision screen fetched the lesson, located the exercise, then awaited revision-attempt history before setting the lesson/exercise state. A temporary history endpoint failure therefore hid an otherwise available exercise behind the page-level error, even though the screen already has a dedicated history error and retry UI.
+- New branch `fix/revision-practice-load-without-history` is based on PR #292 head. It now sets the lesson and target exercise as soon as the lesson payload is available, then loads saved history separately. If history fails, the exercise remains visible and the dedicated history error/retry state is shown; the existing submission guard remains in place until history can be restored.
+- Implementation commit: `46ef173bbf85644c0b8dbb7b5ad470bc55c46248`. Exact-head API/mobile CI pending.
+- No API, schema, learner data, curriculum, scoring, progression, paid voice, or deployment changes. PRs remain drafts/unmerged. Human Malayalam/editorial review and physical Android acceptance remain outstanding.
+
+### Single next step
+- Verify exact-head API and mobile CI for the revision exercise loading resilience change, then open a draft PR if checks pass.
