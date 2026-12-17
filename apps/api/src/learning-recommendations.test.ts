@@ -48,11 +48,47 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("advanced");
  });
+ it("rejects duplicate prerequisites after slug normalization",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"intro",lesson_slug:"ml-en-stage1-introductions",progress_status:"completed",progress_percent:100}),
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,prerequisites:["ml-en.stage1.introductions","ml-en-stage1-introductions"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
+ it("does not resume an in-progress lesson while its prerequisite is incomplete",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,progress_status:"in_progress",progress_percent:65,prerequisites:["ml-en.stage1.introductions"]}),
+   lesson({lesson_id:"intro",lesson_slug:"ml-en-stage1-introductions",lesson_sort:1,progress_status:"not_started"})
+  ],"ml_to_en");
+  expect(result?.lesson.id).toBe("intro");
+  expect(result?.kind).toBe("next");
+ });
+ it("does not satisfy a prerequisite using a completed lesson from another course",()=>{
+  const result=selectLearningRecommendation([
+   lesson({course_id:"course-other",lesson_id:"other-intro",lesson_slug:"ml-en-stage1-introductions",progress_status:"completed",progress_percent:100}),
+   lesson({course_id:"course-1",lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,prerequisites:["ml-en.stage1.introductions"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
  it("keeps lessons with unavailable prerequisites locked",()=>{
   const result=selectLearningRecommendation([
    lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["ml-en.stage1.missing"]})
   ],"ml_to_en");
   expect(result).toBeNull();
+ });
+ it("fails closed when prerequisite metadata is malformed",()=>{
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:"ml-en.stage1.introductions" as unknown as string[]})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:[" "]})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["invalid prerequisite id"]})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:[null] as unknown as string[]})
+  ],"ml_to_en")).toBeNull();
  });
  it("clamps malformed stored progress to a safe display range",()=>{
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:140})],"ml_to_en")?.lesson.progress_percent).toBe(100);

@@ -11,11 +11,16 @@ export type LearningMilestone = {
  achieved: boolean;
  progressLabel: string;
 };
+function safeCount(value: number, maximum = Number.MAX_SAFE_INTEGER): number {
+ if (!Number.isFinite(value)) return 0;
+ return Math.max(0, Math.min(maximum, Math.floor(value)));
+}
 export function getLearningMilestones(input: LearningMilestoneInput): LearningMilestone[] {
- const completedLessons = Math.max(0, Math.floor(input.completedLessons));
- const reviews = Math.max(0, Math.floor(input.vocabularyReviewsLast7Days));
- const practiceDays = Math.max(0, Math.min(7, Math.floor(input.vocabularyPracticeDaysLast7Days)));
+ const completedLessons = safeCount(input.completedLessons);
+ const reviews = safeCount(input.vocabularyReviewsLast7Days);
+ const practiceDays = safeCount(input.vocabularyPracticeDaysLast7Days, 7);
  const completedCourse = input.courses.some(course =>
+  Number.isFinite(course.totalLessons) && Number.isFinite(course.completedLessons) &&
   course.totalLessons > 0 && course.completedLessons >= course.totalLessons
  );
  return [

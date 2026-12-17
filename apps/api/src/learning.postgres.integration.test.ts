@@ -524,6 +524,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(completion.statusCode).toBe(200);
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
+  const attemptedRegression=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}
+  });
+  expect(attemptedRegression.statusCode).toBe(200);
+  expect(attemptedRegression.json().progress).toMatchObject({status:"completed",progress_percent:100});
+  expect(attemptedRegression.json().course_progress).toMatchObject({completed_lessons:1});
+  expect(attemptedRegression.json().course_progress).toMatchObject({progress_percent:100,total_started_lessons:1});
+  expect(attemptedRegression.json().course_progress.progress_percent).toBe(completion.json().course_progress.progress_percent);
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
@@ -575,6 +583,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const newVersionRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(newVersionRecommendation.statusCode).toBe(200);
   expect(newVersionRecommendation.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson,progress_percent:0}});
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',jsonb_build_array('invalid prerequisite')),true) WHERE id=$1",
+   [ids.version2]
+  );
+  const malformedPrerequisiteRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(malformedPrerequisiteRecommendation.statusCode).toBe(200);
+  expect(malformedPrerequisiteRecommendation.json()).toMatchObject({
+   recommendation:null,
+   availability:"prerequisites_incomplete"
+  });
+  await pool.query("UPDATE lesson_versions SET content=content-'authoring' WHERE id=$1",[ids.version2]);
 
   const otherLearnerId=randomUUID();
   const otherSessionId=randomUUID();
@@ -845,11 +864,27 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const current=await pool.query<{version_id:string}>(
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  for(const malformed of [[""],["invalid prerequisite"],["prereq-lesson","prereq.lesson"]]){
+   await pool.query(
+    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',$2::jsonb),true) WHERE id=$1",
+    [current.rows[0]!.version_id,JSON.stringify(malformed)]
+   );
+   const rejected=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+   expect(rejected.statusCode).toBe(409);
+   expect(rejected.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
+  }
   await pool.query(
-   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['missing-prerequisite']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
   );
-  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const unknownPrerequisite=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(unknownPrerequisite.statusCode).toBe(409);
+  expect(unknownPrerequisite.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq-lesson']::text[])),true) WHERE id=$1",
+   [current.rows[0]!.version_id]
+  );
   const blockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(blockedLesson.statusCode).toBe(409);
   expect(blockedLesson.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");

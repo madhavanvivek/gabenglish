@@ -32,4 +32,26 @@ describe("educator curriculum approval gate",()=>{
   delete exercise.accepted_answers;
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
  });
+ it("rejects duplicate prerequisites before educator approval",()=>{
+  const content=mapStageOneSeedItem(item);
+  content.authoring.prerequisites=["ml-en.stage1.introductions","ml-en.stage1.introductions"];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"Duplicate lesson prerequisites must be resolved before educator approval."});
+ });
+ it("rejects missing prerequisite metadata before educator approval",()=>{
+  const content=mapStageOneSeedItem(item);
+  delete (content as {authoring?:unknown}).authoring;
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
+ });
+ it("rejects a lesson that lists itself as a prerequisite",()=>{
+  const content=mapStageOneSeedItem(item);
+  content.authoring.prerequisites=[item.id];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"A lesson cannot require itself before educator approval."});
+ });
+ it("rejects blank and malformed prerequisite identifiers",()=>{
+  const content=mapStageOneSeedItem(item);
+  content.authoring.prerequisites=["   "];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."});
+  content.authoring.prerequisites=["invalid prerequisite id"];
+  expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."});
+ });
 });
