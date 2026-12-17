@@ -171,7 +171,7 @@ export default function GabrooScreen(){
     setRecognitionStatus(null);
     setConversations([]);setActive(null);setMessages([]);setDueVocabularyCount(0);setInProgressLessonCount(0);
    }
-  }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
+  }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:gabrooEntryUiCopy.conversationLoadFailed);}
   finally{if(requestId===loadRequestId.current)setLoading(false);}
  },[currentLessonId,isLessonTransfer]);
  useFocusEffect(useCallback(()=>{
@@ -259,7 +259,7 @@ export default function GabrooScreen(){
    }
    setActive(conversation);setMode(conversation.mode);setMessages(result.messages);setConversations(current=>current.map(existing=>existing.id===conversation.id?conversation:existing));challengeProgressConversationIdRef.current=conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(conversation.id);
   }
-  catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
+  catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:gabrooEntryUiCopy.conversationOpenFailed);}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const refreshChallengeProgress=async(conversationId:string)=>{
@@ -282,7 +282,7 @@ export default function GabrooScreen(){
    if(requestId!==conversationActionRequestId.current)return;
    if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError(gabrooEntryUiCopy.lessonChangedWhileStarting);return;}
    setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");setConversations(current=>[result.conversation,...current]);if(challengeItemIds.length>=2){try{await registerLearnerVocabularyChallenge(result.conversation.id,challengeItemIds);await refreshChallengeProgress(result.conversation.id);await refreshChallengeHistory();}catch(reason){if(challengeProgressConversationIdRef.current===result.conversation.id)setChallengeProgressError(reason instanceof Error?reason.message:"Could not register this vocabulary challenge.");}}
-  }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
+  }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? gabrooEntryUiCopy.conversationServiceUnavailable:reason instanceof Error?reason.message:gabrooEntryUiCopy.conversationOpenFailed);}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const changeMode=async(next:GabrooConversationMode)=>{
@@ -296,7 +296,7 @@ export default function GabrooScreen(){
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{const result=await updateGabrooConversation(conversationId,{mode:next});if(requestId!==conversationActionRequestId.current)return;setActive(current=>current?.id===conversationId?result.conversation:current);}
-  catch(reason){if(requestId===conversationActionRequestId.current){setMode(previousMode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}}
+  catch(reason){if(requestId===conversationActionRequestId.current){setMode(previousMode);setError(reason instanceof Error?reason.message:gabrooEntryUiCopy.conversationModeUpdateFailed);}}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const refreshConversationAfterConflict=async(conversationId:string,requestId:number)=>{
@@ -330,8 +330,8 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
   catch(reason){if(requestId===conversationActionRequestId.current){
-   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
-   else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
+   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError(gabrooEntryUiCopy.conversationConflictReloadFailed);}}
+   else setError(reason instanceof AuthApiError&&reason.status===503?gabrooEntryUiCopy.gabrooReplyUnavailable:reason instanceof Error?reason.message:gabrooEntryUiCopy.messageSendFailed);
   }}
   finally{messagePersistenceRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
@@ -569,7 +569,7 @@ export default function GabrooScreen(){
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
   }catch(reason){if(requestId===conversationActionRequestId.current){
-   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
+   if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError(gabrooEntryUiCopy.conversationConflictReloadFailed);}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
   }}
   finally{if(pendingMessageRequestRef.current?.requestId!==messageRequest.requestId)voiceMessageDispatchedRef.current=false;messagePersistenceRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
