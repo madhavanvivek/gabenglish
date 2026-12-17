@@ -46,9 +46,21 @@ export default function FocusedPracticeScreen(){
     const detail=await getLearningLesson(id);
     const target=detail.lesson.content.blocks.find((block):block is Exercise=>block.type==="exercise"&&block.id===exerciseId);
     if(!target)throw new Error(getFocusedPracticeCopy(detail.lesson.learning_direction).unavailable);
-    const saved=await getLearningRevisionAttempts(id,exerciseId);
     if(!active||!isRequestGenerationCurrent(loadGeneration,generation))return;
-    setLesson(detail);setExercise(target);setHistory(getSafeExerciseAttempts(saved.attempts));
+    // Render the exercise independently of the optional saved-history request.
+    setLesson(detail);setExercise(target);
+    setHistoryLoading(true);
+    try{
+     const saved=await getLearningRevisionAttempts(id,exerciseId);
+     if(active&&isRequestGenerationCurrent(loadGeneration,generation))setHistory(getSafeExerciseAttempts(saved.attempts));
+    }catch(reason){
+     if(active&&isRequestGenerationCurrent(loadGeneration,generation)){
+      setHistory(createRevisionHistorySnapshot(null));
+      setHistoryError(reason instanceof Error?reason.message:"Revision history is temporarily unavailable. Restore it before submitting another answer.");
+     }
+    }finally{
+     if(active&&isRequestGenerationCurrent(loadGeneration,generation))setHistoryLoading(false);
+    }
    }catch(reason){if(active&&isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:ui.openError);}
    finally{if(active&&isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
   })();
