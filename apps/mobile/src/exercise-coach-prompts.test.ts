@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy} from "./exercise-coach-prompts.js";
+import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -154,6 +154,19 @@ describe("exercise coach prompts",()=>{
   expect(copy.permissionConsent).toContain("microphone permission");
   expect(copy.transcriptionDescription).toContain("Review & transcribe");
   expect(copy.localTestDescription).toContain("not uploaded");
+ });
+
+
+ it("localizes Gabroo voice controls and consent actions in both directions",()=>{
+  const ml=getGabrooVoiceControlsUiCopy("ml_to_en");
+  const en=getGabrooVoiceControlsUiCopy("en_to_ml");
+  expect(ml.playbackSpeed).toContain("വേഗം");
+  expect(ml.reviewTranscribe).toContain("പരിശോധിച്ച്");
+  expect(ml.reviewedTranscriptConsent).toContain("സമ്മതിക്കുന്നു");
+  expect(en.playbackSpeed).toBe("Speech speed");
+  expect(en.reviewTranscribe).toBe("Review & transcribe");
+  expect(en.reviewedTranscriptConsent).toContain("I consent");
+  expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
  it("localizes transcript review and recovery without weakening confirmation",()=>{
