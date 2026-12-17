@@ -290,7 +290,13 @@ for (const lesson of stageOneLessons) {
 }
 
 for (const lesson of lessons) {
+  const seenPrerequisites = new Set();
   for (const prerequisite of lesson.prerequisites ?? []) {
+    if (seenPrerequisites.has(prerequisite)) {
+      errors.push(`${lesson.id}: duplicate prerequisite ${prerequisite}`);
+      continue;
+    }
+    seenPrerequisites.add(prerequisite);
     if (!byId.has(prerequisite)) {
       errors.push(`${lesson.id}: unresolved prerequisite ${prerequisite}`);
     } else if (byId.get(prerequisite).stage > lesson.stage) {
