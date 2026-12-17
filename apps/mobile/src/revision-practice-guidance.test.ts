@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getRevisionRetryGuidance} from "./revision-practice-guidance.js";
+import {getRevisionFocusRouteParam,getRevisionRetryGuidance} from "./revision-practice-guidance.js";
 
 describe("direction-aware revision retry guidance",()=>{
  it("guides Malayalam-to-English learners in Malayalam without giving an answer",()=>{
@@ -15,5 +15,16 @@ describe("direction-aware revision retry guidance",()=>{
  it("does not include a model answer or exercise-specific content",()=>{
   const value=getRevisionRetryGuidance("ml_to_en","vocabulary");
   expect(value).not.toMatch(/\bI am\b|\bYou are\b|\bmodel answer\b/i);
+ });
+});
+
+describe("revision focus route parameter",()=>{
+ it("preserves each supported feedback category for Gabroo",()=>{
+  for(const category of ["grammar","vocabulary","spelling","meaning","word_order","other"] as const){expect(getRevisionFocusRouteParam(category)).toBe(category);}
+ });
+ it("omits missing or unknown feedback categories",()=>{
+  expect(getRevisionFocusRouteParam(undefined)).toBeUndefined();
+  expect(getRevisionFocusRouteParam(null)).toBeUndefined();
+  expect(getRevisionFocusRouteParam("unsupported")).toBeUndefined();
  });
 });
