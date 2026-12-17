@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {canAttemptListeningComprehension} from "./listening-practice-flow.js";
+import {canAttemptListeningComprehension,getListeningPlaybackStatus} from "./listening-practice-flow.js";
 
 describe("listening comprehension gate",()=>{
  it("keeps the first question locked before a complete listen",()=>{
@@ -21,5 +21,24 @@ describe("listening comprehension gate",()=>{
  });
  it("requires an explicit completed-playback state",()=>{
   expect(canAttemptListeningComprehension({playbackCompleted:1 as unknown as boolean,priorAttempts:0})).toBe(false);
+ });
+});
+
+describe("listening playback status",()=>{
+ it("explains that audio is being prepared",()=>{
+  expect(getListeningPlaybackStatus({loading:true,playing:false,finished:false})).toContain("Preparing");
+ });
+ it("shows that the learner is listening and the question is still locked",()=>{
+  const status=getListeningPlaybackStatus({loading:false,playing:true,finished:false});
+  expect(status).toContain("Listening now");
+  expect(status).toContain("finishes");
+ });
+ it("confirms completion and that the question is unlocked",()=>{
+  const status=getListeningPlaybackStatus({loading:false,playing:false,finished:true});
+  expect(status).toContain("Listening complete");
+  expect(status).toContain("unlocked");
+ });
+ it("explains the first-listen requirement before playback",()=>{
+  expect(getListeningPlaybackStatus({loading:false,playing:false,finished:false})).toContain("full audio once");
  });
 });
