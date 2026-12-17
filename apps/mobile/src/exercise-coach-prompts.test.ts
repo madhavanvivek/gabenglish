@@ -10,7 +10,7 @@ describe("exercise coach prompts",()=>{
   expect(ml.modeLabels.gentle_correction).toContain("തിരുത്തൽ");
   expect(en.modeLabels.gentle_correction).toBe("Gentle correction");
   expect(Object.keys(ml.modeLabels).sort()).toEqual(Object.keys(en.modeLabels).sort());
-  expect(ml.conversationHint).toContain("സ്വാഭാവിക സംഭാഷണം");
+  expect(ml.conversationHint).toContain("സ്വാഭാവിക സംഭാഷണമോ");
   expect(en.conversationHint).toContain("natural chat");
  });
  it("localizes learner-facing coach stage labels and guidance",()=>{
