@@ -204,6 +204,36 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("anchors Gabroo exercise practice only to an exercise in the selected approved lesson",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const exerciseId="greeting-speaking-check";
+  const inserts:unknown[][]=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId}]};
+   if(sql.includes("CROSS JOIN LATERAL jsonb_array_elements")&&sql.includes("exercise_block.value->>'type'='exercise'"))return {rows:values?.[2]===exerciseId?[{exercise_id:exerciseId}]:[]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,status:"open",turn_count:0}]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const valid=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId,current_exercise_id:exerciseId}});
+   expect(valid.statusCode).toBe(201);
+   expect(inserts).toHaveLength(1);
+   expect(inserts[0]?.[6]).toBe(lessonId);
+   expect(inserts[0]?.[7]).toBe(exerciseId);
+   const invalid=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId,current_exercise_id:"not-in-this-lesson"}});
+   expect(invalid.statusCode).toBe(404);
+   expect(invalid.json().error.code).toBe("LESSON_EXERCISE_UNAVAILABLE");
+   expect(inserts).toHaveLength(1);
+  }finally{await app.close();}
+ });
+
  it("creates Gabroo lesson-transfer conversations only for approved published lesson context",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
