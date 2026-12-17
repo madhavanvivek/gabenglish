@@ -122,21 +122,19 @@ test("curriculum validator rejects timezone-less approved reviewer timestamps",(
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-function duplicateEnrichmentAcrossBatches(directory){
-  const firstPath=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
-  const secondPath=join(directory,"content/editorial/stage-one-enrichment-batch-02.json");
-  const first=JSON.parse(readFileSync(firstPath,"utf8"));
-  const second=JSON.parse(readFileSync(secondPath,"utf8"));
-  second.lessons.push(JSON.parse(JSON.stringify(first.lessons[0])));
-  writeFileSync(secondPath,JSON.stringify(second,null,2)+"\n");
+function duplicateEnrichmentWithinBatch(directory){
+  const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+  const batch=JSON.parse(readFileSync(path,"utf8"));
+  batch.lessons.push(JSON.parse(JSON.stringify(batch.lessons[0])));
+  writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
 }
-test("curriculum validator rejects duplicate lesson enrichment across batches",()=>{
+test("curriculum validator rejects duplicate lesson enrichment within a batch",()=>{
   const directory=makeFixture();
   try{
-    duplicateEnrichmentAcrossBatches(directory);
+    duplicateEnrichmentWithinBatch(directory);
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/duplicate enrichment across editorial batches/);
+    assert.match(result.stderr,/duplicate enrichment for .* within this batch/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
