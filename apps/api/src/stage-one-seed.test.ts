@@ -96,6 +96,13 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
  });
+ it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const missing=structuredClone(raw);delete missing.items[0].body.speaking_prompt_ml;
+  expect(stageOneSeedSchema.safeParse(missing).success).toBe(false);
+  const untranslated=structuredClone(raw);untranslated.items[0].body.speaking_prompt_ml="Tell me your name.";
+  expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
+ });
  it("rejects missing or non-bilingual Stage 1 teaching points at import schema level",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const missing=structuredClone(raw);
