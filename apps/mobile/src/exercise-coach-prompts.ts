@@ -183,7 +183,12 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   tryWithGabroo:"ഗബ്രൂവിനൊപ്പം ഇത് പരിശീലിക്കുക",
   editableDraftNotice:"ഇത് തിരുത്താവുന്ന സന്ദേശമായി ചേർക്കും. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.",
   detectedUseDisclaimer:"ഒരു വാക്ക് സന്ദേശത്തിൽ പ്രത്യക്ഷപ്പെട്ടുവെന്നത് മാത്രമാണ് കണ്ടെത്തിയ ഉപയോഗം സൂചിപ്പിക്കുന്നത്. അത് ശരിയായ ഉപയോഗമോ പൂർണ്ണമായ പഠനമോ തെളിയിക്കുന്നില്ല.",
-  aiFeedbackDisclaimer:"ഗബ്രൂവിന്റെ കുറിപ്പുകളും പ്രതികരണങ്ങളും AI സൃഷ്ടിച്ചതാണ്; സ്വതന്ത്രമായി സ്ഥിരീകരിച്ചിട്ടില്ല."
+  aiFeedbackDisclaimer:"ഗബ്രൂവിന്റെ കുറിപ്പുകളും പ്രതികരണങ്ങളും AI സൃഷ്ടിച്ചതാണ്; സ്വതന്ത്രമായി സ്ഥിരീകരിച്ചിട്ടില്ല.",
+  detected:"കണ്ടെത്തി",notYetDetected:"ഇതുവരെ കണ്ടെത്തിയിട്ടില്ല",trackingSelectedWords:"തിരഞ്ഞെടുത്ത വാക്കുകൾ പരിശോധിക്കുന്നു…",progressUnavailable:"പുരോഗതി ഇപ്പോൾ ലഭ്യമല്ല.",
+  usefulAreaToRevisit:"വീണ്ടും പരിശീലിക്കാവുന്ന ഒരു ഭാഗം",buildConfidence:"പുതിയ സാഹചര്യങ്ങളിലൂടെ ആത്മവിശ്വാസം വളർത്താം",
+  tryAgain:"വീണ്ടും ശ്രമിക്കേണ്ട വാക്കുകൾ",latestGabrooNote:"ഗബ്രൂവിന്റെ പുതിയ കുറിപ്പ്",
+  playbackDisclaimer:"ശബ്ദ പ്ലേബാക്ക് സമയം ഉപകരണത്തിലെ ശബ്ദ സൂചനകളിൽ നിന്നാണ് കണക്കാക്കുന്നത്. പൂർത്തിയായ വാക്കുകളുടെ എണ്ണം ഏകദേശമാണ്; ഇത് സേവനദാതാവിന്റെ ബില്ലിംഗ് അളവല്ല.",
+  voiceUsageDisclaimer:"ഇതിൽ പരിശോധിച്ച പഠിതൃ എഴുത്തും റെക്കോർഡ് ചെയ്ത ശബ്ദ സമയവും പൂർത്തിയായ ഉപകരണ പ്ലേബാക്കും ഉൾപ്പെടുന്നു. റെക്കോർഡിംഗിൽ ഇടവേളകൾ ഉണ്ടായേക്കാം; അതിനാൽ മണിക്കൂർ നിരക്ക് ഏകദേശമാണ്, യഥാർത്ഥ സംസാരസമയമോ സേവന ബില്ലിംഗോ അല്ല."
  };
  return {
   devicePlaybackTitle:"GABROO DEVICE PLAYBACK · THIS CONVERSATION",
@@ -195,7 +200,12 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   tryWithGabroo:"Try this with Gabroo",
   editableDraftNotice:"This fills an editable message draft; review it before sending.",
   detectedUseDisclaimer:"Detected use shows that a word appeared in your message. It does not prove correct use or mastery.",
-  aiFeedbackDisclaimer:"Gabroo's notes and feedback are AI-generated and not independently verified."
+  aiFeedbackDisclaimer:"Gabroo's notes and feedback are AI-generated and not independently verified.",
+  detected:"Detected",notYetDetected:"Not yet detected",trackingSelectedWords:"Tracking selected words…",progressUnavailable:"Progress is temporarily unavailable.",
+  usefulAreaToRevisit:"A useful area to revisit",buildConfidence:"Keep building confidence through fresh situations",
+  tryAgain:"Words to try again",latestGabrooNote:"Latest Gabroo note",
+  playbackDisclaimer:"Device playback time is measured from speech callbacks. Completed word totals are estimates, not provider billing units; interrupted segments are not counted as fully spoken.",
+  voiceUsageDisclaimer:"This combines reviewed learner text with recorded learner-audio duration and completed device playback. Recording time may include pauses, so hourly rates are approximate and are not actual speaking time or provider billing."
  };
 }
 
