@@ -91,6 +91,7 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   emptyConversations:"സംരക്ഷിച്ച സംഭാഷണങ്ങൾ ഇവിടെ കാണാം.",
   allConversations:"എല്ലാ സംഭാഷണങ്ങളും",
   returnToLesson:"പാഠത്തിലേക്ക് മടങ്ങുക",
+  returnToExercise:"സ്വതന്ത്രമായി വീണ്ടും ശ്രമിക്കാൻ ഈ വ്യായാമത്തിലേക്ക് മടങ്ങുക",
   delete:"ഇല്ലാതാക്കുക"
  };
  return {
@@ -121,6 +122,7 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   emptyConversations:"Your saved conversations will appear here.",
   allConversations:"All conversations",
   returnToLesson:"Return to lesson",
+  returnToExercise:"Return to this exercise for an independent retry",
   delete:"Delete"
  };
 }
