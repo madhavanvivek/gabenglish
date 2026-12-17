@@ -150,7 +150,12 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   lessonChangedWhileStarting:"ഗബ്രൂ സംഭാഷണം തുടങ്ങുന്നതിനിടെ തിരഞ്ഞെടുത്ത പാഠം മാറി. യഥാർത്ഥ പാഠത്തിൽ നിന്ന് സംഭാഷണം തുറക്കുക.",
   lessonContextChanged:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ക്രമീകരണങ്ങൾ മാറ്റുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
   lessonContextBeforeSending:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. മറ്റൊരു സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
-  lessonContextBeforeDeleting:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ഇല്ലാതാക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക."
+  lessonContextBeforeDeleting:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ഇല്ലാതാക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  pendingMessageWrongLesson:"കാത്തിരിക്കുന്ന സന്ദേശം മറ്റൊരു പാഠത്തിലെ സംഭാഷണത്തിനുള്ളതാണ്. അത് സുരക്ഷിതമായി സൂക്ഷിച്ചിട്ടുണ്ട്; വീണ്ടെടുക്കാൻ യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക, അല്ലെങ്കിൽ പാഠമില്ലാതെ ഗബ്രൂ തുറക്കുക.",
+  recoveredVoiceNeedsConsent:"പരിശോധിച്ച ശബ്ദ സന്ദേശം വീണ്ടെടുത്തു. അത് സ്വയം അയയ്ക്കില്ല. ശബ്ദവും ട്രാൻസ്ക്രിപ്ഷൻ സമ്മതവും വീണ്ടും നൽകുക, വാക്കുകൾ പരിശോധിച്ച് അയയ്ക്കുന്നത് സ്ഥിരീകരിക്കുക.",
+  pendingMessageNeedsReview:"ഗബ്രൂവിനുള്ള ഒരു സന്ദേശം വീണ്ടെടുത്തു. വീണ്ടും അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിച്ച് അയയ്ക്കുക അമർത്തുക; ആവർത്തിച്ച സന്ദേശം ഒഴിവാക്കാൻ അതേ അഭ്യർത്ഥന ഐഡി ഉപയോഗിക്കും.",
+  pendingRecoveryFailed:"സംരക്ഷിച്ച ഗബ്രൂ സന്ദേശം വീണ്ടെടുക്കേണ്ടതുണ്ട്, പക്ഷേ സംഭാഷണം തുറക്കാനായില്ല. സന്ദേശം സുരക്ഷിതമായി സൂക്ഷിച്ചിട്ടുണ്ട്. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ലോഡ് ചെയ്യുക.",
+  secureRecoveryUnavailable:"സുരക്ഷിത സന്ദേശ വീണ്ടെടുക്കൽ തയ്യാറായിട്ടില്ല. അയയ്ക്കുന്നതിന് മുമ്പ് ഗബ്രൂ വീണ്ടും ലോഡ് ചെയ്യുക."
  };
  return {
   intro:"Talk about any topic that helps you practise.",
@@ -189,7 +194,12 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   lessonChangedWhileStarting:"The selected lesson changed while Gabroo was starting. Open the conversation from its original lesson.",
   lessonContextChanged:"This conversation belongs to a different lesson context. Return to its original lesson before changing its settings.",
   lessonContextBeforeSending:"This conversation belongs to a different lesson context. Return to its original lesson before sending another message.",
-  lessonContextBeforeDeleting:"This conversation belongs to a different lesson context. Return to its original lesson before deleting it."
+  lessonContextBeforeDeleting:"This conversation belongs to a different lesson context. Return to its original lesson before deleting it.",
+  pendingMessageWrongLesson:"A pending message belongs to a different lesson conversation. It remains safely stored; return to that lesson or open Gabroo without a lesson to recover it.",
+  recoveredVoiceNeedsConsent:"A reviewed voice message was recovered. It is not sent automatically; re-enable voice and transcription consent, review the words, and confirm to retry safely.",
+  pendingMessageNeedsReview:"A pending Gabroo message was restored. Review it and tap Send to safely retry; the same request ID prevents duplicate turns.",
+  pendingRecoveryFailed:"A saved Gabroo message is waiting for recovery, but its conversation could not be reopened. The message remains securely stored. Check your connection and reload Gabroo.",
+  secureRecoveryUnavailable:"Secure message recovery is not ready. Reload Gabroo before sending."
  };
 }
 
