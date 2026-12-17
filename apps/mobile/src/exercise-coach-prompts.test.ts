@@ -111,7 +111,7 @@ describe("exercise coach prompts",()=>{
   expect(ml.lessonTransferWrongConversation).toContain("ഈ പാഠത്തിൽ");
   expect(ml.lessonChangedWhileLoading).toContain("തിരഞ്ഞെടുത്ത പാഠം");
   expect(ml.lessonTransferRolePlayOnly).toContain("റോൾ-പ്ലേ");
-  expect(ml.lessonContextBeforeSending).toContain("യഥാർത്ഥ പാഠം");
+  expect(ml.lessonContextBeforeSending).toContain("പാഠത്തിലേക്ക്");
   expect(ml.lessonContextBeforeDeleting).toContain("ഇല്ലാതാക്കുന്നതിന്");
   expect(ml.pendingMessageWrongLesson).toContain("സുരക്ഷിതമായി");
   expect(ml.recoveredVoiceNeedsConsent).toContain("സമ്മതം");
