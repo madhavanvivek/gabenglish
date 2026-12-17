@@ -204,6 +204,35 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("creates Gabroo lesson-transfer conversations only for approved published lesson context",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  let lessonAvailable=true;
+  const inserts:unknown[][]=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:lessonAvailable?[{id:lessonId}]:[]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:null,status:"open",turn_count:0}]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId}});
+   expect(created.statusCode).toBe(201);
+   expect(created.json().conversation).toMatchObject({current_lesson_id:lessonId,mode:"role_play",learning_direction:"ml_to_en",target_language:"en"});
+   expect(inserts).toHaveLength(1);
+   expect(inserts[0]?.[6]).toBe(lessonId);
+   lessonAvailable=false;
+   const rejected=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId}});
+   expect(rejected.statusCode).toBe(404);
+   expect(rejected.json().error.code).toBe("LESSON_CONTEXT_UNAVAILABLE");
+   expect(inserts).toHaveLength(1);
+  }finally{await app.close();}
+ });
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
  it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
