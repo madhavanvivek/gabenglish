@@ -419,10 +419,25 @@ test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lesso
     assert.equal(pack.items.length,32);
     const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
     assert.equal(enriched.length,32);
-    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim().replace(/\\s+/g," "))).size,32,"each lesson needs its own speaking instruction");
+    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,32,"each lesson needs its own speaking instruction");
     for(const lesson of enriched){
       assert.ok(/[\u0D00-\u0D7F]/u.test(lesson.body.speaking_prompt_ml),lesson.id);
       assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
     }
   }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects blank or non-text Malayalam speaking instructions",()=>{
+  for(const invalidValue of ["   ",null,42]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+      const pack=JSON.parse(readFileSync(path,"utf8"));
+      pack.items[0].body.speaking_prompt_ml=invalidValue;
+      writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
 });
