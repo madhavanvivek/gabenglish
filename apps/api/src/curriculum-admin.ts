@@ -22,7 +22,7 @@ export function validateCurriculumVersionForApproval(content:unknown){
  const authoring=(content as {authoring?:unknown}).authoring;
  if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return {ok:false,reason:"Curriculum authoring metadata is required before educator approval."};
  const prerequisites=(authoring as {prerequisites?:unknown}).prerequisites;
- if(!Array.isArray(prerequisites)||prerequisites.some(value=>typeof value!=="string"||!value.trim()))return {ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."};
+ if(!Array.isArray(prerequisites)||prerequisites.some(value=>typeof value!=="string"||!value.trim()||value.trim().length>100||!/^[a-z0-9._-]+$/i.test(value.trim())))return {ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."};
  const normalizedPrerequisites=prerequisites.map(value=>value.trim().toLowerCase());
  if(new Set(normalizedPrerequisites).size!==normalizedPrerequisites.length)return {ok:false,reason:"Duplicate lesson prerequisites must be resolved before educator approval."};
  const sourceContentId=(content as {source_content_id?:unknown}).source_content_id;
