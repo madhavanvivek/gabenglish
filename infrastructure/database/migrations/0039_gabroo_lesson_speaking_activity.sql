@@ -31,21 +31,36 @@ DECLARE
   session_lesson uuid;
   session_version uuid;
   lesson_direction text;
+  lesson_course uuid;
+  lesson_current_version uuid;
+  lesson_status text;
+  course_status text;
+  version_status text;
 BEGIN
   IF NEW.learning_session_id IS NULL THEN
     RETURN NEW;
   END IF;
-  SELECT s.user_id,s.activity_type,s.course_id,s.lesson_id,s.lesson_version_id,c.learning_direction
-    INTO session_owner,session_activity,session_course,session_lesson,session_version,lesson_direction
+  SELECT s.user_id,s.activity_type,s.course_id,s.lesson_id,s.lesson_version_id,
+         c.learning_direction,m.course_id,l.current_published_version_id,
+         l.status,c.status,lv.status
+    INTO session_owner,session_activity,session_course,session_lesson,session_version,
+         lesson_direction,lesson_course,lesson_current_version,lesson_status,course_status,version_status
     FROM speaking_sessions s
     JOIN courses c ON c.id=s.course_id
+    JOIN lessons l ON l.id=s.lesson_id
+    JOIN modules m ON m.id=l.module_id
+    JOIN lesson_versions lv ON lv.id=s.lesson_version_id AND lv.lesson_id=l.id
     WHERE s.id=NEW.learning_session_id;
   IF session_owner IS DISTINCT FROM NEW.user_id
     OR session_activity<>'speaking'
     OR NEW.current_lesson_id IS NULL
     OR session_lesson IS DISTINCT FROM NEW.current_lesson_id
-    OR lesson_direction IS DISTINCT FROM NEW.learning_direction
-    OR session_course IS NULL OR session_version IS NULL THEN
+    OR session_course IS DISTINCT FROM lesson_course
+    OR session_version IS DISTINCT FROM lesson_current_version
+    OR lesson_status IS DISTINCT FROM 'published'
+    OR course_status IS DISTINCT FROM 'published'
+    OR version_status IS DISTINCT FROM 'published'
+    OR lesson_direction IS DISTINCT FROM NEW.learning_direction THEN
     RAISE EXCEPTION 'Gabroo speaking session owner or lesson context mismatch';
   END IF;
   RETURN NEW;
