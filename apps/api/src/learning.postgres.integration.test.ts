@@ -845,11 +845,18 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const current=await pool.query<{version_id:string}>(
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['missing-prerequisite']::text[])),true) WHERE id=$1",
+   [current.rows[0]!.version_id]
+  );
+  const unknownPrerequisite=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(unknownPrerequisite.statusCode).toBe(409);
+  expect(unknownPrerequisite.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq-lesson']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
   );
-  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const blockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(blockedLesson.statusCode).toBe(409);
   expect(blockedLesson.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
