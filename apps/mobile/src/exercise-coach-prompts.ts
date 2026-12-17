@@ -54,11 +54,13 @@ export function getExerciseCoachUiCopy(direction:"ml_to_en"|"en_to_ml"){
 export function getGabrooConversationUiCopy(direction:"ml_to_en"|"en_to_ml"){
  if(direction==="ml_to_en")return {
   conversationStyle:"സംഭാഷണ രീതി",sendMessage:"സന്ദേശം അയയ്ക്കുക",greeting:"ഹായ്! ഞാൻ ഗബ്രൂ.",listen:"കേൾക്കുക · ഉപകരണ ശബ്ദം",stopSpeaking:"സംസാരം നിർത്തുക",
-  modeLabels:{free_flow:"സ്വതന്ത്ര സംഭാഷണം",gentle_correction:"സൗമ്യമായ തിരുത്തൽ",detailed_correction:"വിശദമായ തിരുത്തൽ",topic_practice:"വിഷയ പരിശീലനം",role_play:"അഭിനയ സംഭാഷണം",vocabulary_building:"പദസമ്പത്ത്",confidence_practice:"ആത്മവിശ്വാസ പരിശീലനം"}
+  modeLabels:{free_flow:"സ്വതന്ത്ര സംഭാഷണം",gentle_correction:"സൗമ്യമായ തിരുത്തൽ",detailed_correction:"വിശദമായ തിരുത്തൽ",topic_practice:"വിഷയ പരിശീലനം",role_play:"അഭിനയ സംഭാഷണം",vocabulary_building:"പദസമ്പത്ത്",confidence_practice:"ആത്മവിശ്വാസ പരിശീലനം"},
+  conversationHint:"സൗമ്യമായ തിരുത്തലുകളോ വിശദമായ വിശദീകരണങ്ങളോ സ്വാഭാവിക സംഭാഷണമോ ചോദിക്കാം. കേൾക്കുക എന്നത് നിങ്ങളുടെ ഉപകരണത്തിൽ ഇൻസ്റ്റാൾ ചെയ്ത ശബ്ദമാണ് ഉപയോഗിക്കുന്നത്; ഗബ്രൂവിന്റെ അന്തിമ കഥാപാത്ര ശബ്ദവും തത്സമയ ശബ്ദ സംഭാഷണങ്ങളും ഇപ്പോഴും വികസനത്തിലാണ്."
  };
  return {
   conversationStyle:"Conversation style",sendMessage:"Send message",greeting:"Hi! Gabroo here.",listen:"Listen · device voice",stopSpeaking:"Stop speaking",
-  modeLabels:{free_flow:"Free flow",gentle_correction:"Gentle correction",detailed_correction:"Detailed correction",topic_practice:"Topic practice",role_play:"Role-play",vocabulary_building:"Vocabulary",confidence_practice:"Confidence"}
+  modeLabels:{free_flow:"Free flow",gentle_correction:"Gentle correction",detailed_correction:"Detailed correction",topic_practice:"Topic practice",role_play:"Role-play",vocabulary_building:"Vocabulary",confidence_practice:"Confidence"},
+  conversationHint:"Ask for gentle corrections, detailed explanations or a natural chat. Listen uses the voice installed on your device; Gabroo’s final character voice and live voice conversations are still being developed."
  };
 }
 
@@ -74,7 +76,14 @@ export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startRecording:"ശബ്ദ റെക്കോർഡിംഗ് തുടങ്ങുക",
   reviewTranscribe:"പരിശോധിച്ച് എഴുത്താക്കുക",
   clearConsent:"ആപ്പിലെ സമ്മതം പിൻവലിക്കുക",
-  reviewedTranscriptConsent:"സംരക്ഷിച്ചും പരിശോധിച്ചും ഉറപ്പാക്കിയ ഈ ട്രാൻസ്ക്രിപ്റ്റ് ഗബ്രൂവിനൊപ്പം പങ്കിടാൻ ഞാൻ സമ്മതിക്കുന്നു."
+  reviewedTranscriptConsent:"സംരക്ഷിച്ചും പരിശോധിച്ചും ഉറപ്പാക്കിയ ഈ ട്രാൻസ്ക്രിപ്റ്റ് ഗബ്രൂവിനൊപ്പം പങ്കിടാൻ ഞാൻ സമ്മതിക്കുന്നു.",
+  discardRecording:"റെക്കോർഡിംഗ് ഉപേക്ഷിക്കുക",
+  microphoneRecordingStatus:"മൈക്രോഫോണിൽ റെക്കോർഡിംഗ് നടക്കുന്നു. പൂർത്തിയായാൽ റെക്കോർഡിംഗ് നിർത്തി മായ്ക്കുക.",
+  stopAndDeleteRecording:"നിർത്തി റെക്കോർഡിംഗ് മായ്ക്കുക",
+  startLocalMicrophoneTest:"പ്രാദേശിക മൈക്രോഫോൺ പരിശോധന തുടങ്ങുക",
+  resumeVoiceSession:"ശബ്ദ സെഷൻ പുനരാരംഭിക്കുക",
+  retryPermission:"അനുമതി വീണ്ടും ശ്രമിക്കുക",
+  continueMicrophonePermission:"മൈക്രോഫോൺ അനുമതിയിലേക്ക് തുടരുക"
  };
  return {
   playbackSpeed:"Speech speed",
@@ -86,7 +95,14 @@ export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startRecording:"Start voice recording",
   reviewTranscribe:"Review & transcribe",
   clearConsent:"Clear in-app consent",
-  reviewedTranscriptConsent:"I consent to share this saved, reviewed transcript with Gabroo."
+  reviewedTranscriptConsent:"I consent to share this saved, reviewed transcript with Gabroo.",
+  discardRecording:"Discard recording",
+  microphoneRecordingStatus:"Microphone is recording. Select Stop & delete recording when finished.",
+  stopAndDeleteRecording:"Stop & delete recording",
+  startLocalMicrophoneTest:"Start local microphone test",
+  resumeVoiceSession:"Resume voice session",
+  retryPermission:"Try permission again",
+  continueMicrophonePermission:"Continue to microphone permission"
  };
 }
 
