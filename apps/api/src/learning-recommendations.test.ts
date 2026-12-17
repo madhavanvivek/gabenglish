@@ -48,6 +48,13 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("advanced");
  });
+ it("rejects duplicate prerequisites after slug normalization",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"intro",lesson_slug:"ml-en-stage1-introductions",progress_status:"completed",progress_percent:100}),
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,prerequisites:["ml-en.stage1.introductions","ml-en-stage1-introductions"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
  it("does not satisfy a prerequisite using a completed lesson from another course",()=>{
   const result=selectLearningRecommendation([
    lesson({course_id:"course-other",lesson_id:"other-intro",lesson_slug:"ml-en-stage1-introductions",progress_status:"completed",progress_percent:100}),
