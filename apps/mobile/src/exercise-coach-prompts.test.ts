@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy} from "./exercise-coach-prompts.js";
+import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy,getGabrooProgressUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -108,8 +108,35 @@ describe("exercise coach prompts",()=>{
   expect(ml.lessonContextNotice).toContain("സ്വയം അയയ്ക്കുന്നതല്ല");
   expect(ml.startConversation).toContain("സംഭാഷണം");
   expect(ml.savedConversations).toContain("സംഭാഷണങ്ങൾ");
+  expect(ml.lessonTransferWrongConversation).toContain("ഈ പാഠത്തിൽ");
+  expect(ml.lessonChangedWhileLoading).toContain("തിരഞ്ഞെടുത്ത പാഠം");
+  expect(ml.lessonTransferRolePlayOnly).toContain("റോൾ-പ്ലേ");
+  expect(ml.lessonContextBeforeSending).toContain("പാഠത്തിലേക്ക്");
+  expect(ml.lessonContextBeforeDeleting).toContain("ഇല്ലാതാക്കുന്നതിന്");
+  expect(ml.pendingMessageWrongLesson).toContain("സുരക്ഷിതമായി");
+  expect(ml.recoveredVoiceNeedsConsent).toContain("ട്രാൻസ്ക്രിപ്ഷൻ");
+  expect(ml.pendingMessageNeedsReview).toContain("അയയ്ക്കുക അമർത്തുക");
+  expect(ml.pendingRecoveryFailed).toContain("സുരക്ഷിതമായി");
+  expect(ml.secureRecoveryUnavailable).toContain("വീണ്ടും ലോഡ്");
+  expect(ml.lessonChangedWhileReplying).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
+  expect(ml.conversationChangedWhileReplying).toContain("അയയ്ക്കാത്ത സന്ദേശം");
+  expect(ml.voiceTranscriptRetryOnly).toContain("ട്രാൻസ്ക്രിപ്റ്റിൽ");
+  expect(ml.previousMessageAwaitingConfirmation).toContain("സ്ഥിരീകരണം");
+  expect(ml.pendingMessageSaveFailed).toContain("അയച്ചിട്ടില്ല");
+  expect(ml.transcriptWrongLesson).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
+  expect(ml.recoveryCopyClearFailed).toContain("വീണ്ടെടുക്കൽ പകർപ്പ്");
+  expect(ml.conversationServiceUnavailable).toContain("സബ്‌സ്‌ക്രിപ്ഷനിലും");
+  expect(ml.conversationLoadFailed).toContain("വീണ്ടും ശ്രമിക്കുക");
+  expect(ml.conversationOpenFailed).toContain("തുറക്കാനായില്ല");
+  expect(ml.conversationModeUpdateFailed).toContain("സംഭാഷണ രീതി");
+  expect(ml.conversationConflictReloadFailed).toContain("വീണ്ടും ലോഡ്");
+  expect(ml.gabrooReplyUnavailable).toContain("സുരക്ഷിതമായി");
+  expect(ml.messageSendFailed).toContain("അയയ്ക്കാനായില്ല");
+  expect(ml.savedConversationExchanges).toBe("മറുപടികൾ");
+  expect(ml.dateLocale).toBe("ml-IN");
  });
  it("keeps the English Gabroo entry screen copy for Malayalam learners studying Malayalam",()=>{
+  const ml=getGabrooEntryUiCopy("ml_to_en");
   const en=getGabrooEntryUiCopy("en_to_ml");
   expect(en.intro).toContain("Talk about any topic");
   expect(en.startConversation).toBe("Start a conversation");
@@ -125,6 +152,33 @@ describe("exercise coach prompts",()=>{
   expect(en.revisionDescription).toContain("Tell Gabroo which part felt difficult");
   expect(en.lessonContextNotice).toContain("not sent automatically");
   expect(en.emptyConversations).toContain("saved conversations");
+  expect(en.lessonTransferWrongConversation).toContain("same lesson");
+  expect(en.lessonChangedWhileLoading).toContain("original lesson");
+  expect(en.lessonTransferRolePlayOnly).toContain("Role-play");
+  expect(en.lessonContextBeforeSending).toContain("sending another message");
+  expect(en.lessonContextBeforeDeleting).toContain("deleting it");
+  expect(en.pendingMessageWrongLesson).toContain("safely stored");
+  expect(en.recoveredVoiceNeedsConsent).toContain("not sent automatically");
+  expect(en.pendingMessageNeedsReview).toContain("duplicate turns");
+  expect(en.pendingRecoveryFailed).toContain("securely stored");
+  expect(en.secureRecoveryUnavailable).toContain("Reload Gabroo");
+  expect(en.lessonChangedWhileReplying).toContain("original lesson");
+  expect(en.conversationChangedWhileReplying).toContain("unsent message");
+  expect(en.voiceTranscriptRetryOnly).toContain("voice transcript");
+  expect(en.previousMessageAwaitingConfirmation).toContain("awaiting confirmation");
+  expect(en.pendingMessageSaveFailed).toContain("has not been sent");
+  expect(en.transcriptWrongLesson).toContain("original lesson");
+  expect(en.recoveryCopyClearFailed).toContain("secure recovery copy");
+  expect(en.conversationServiceUnavailable).toContain("subscription and account");
+  expect(en.conversationLoadFailed).toContain("Check your connection");
+  expect(en.conversationOpenFailed).toContain("open this conversation");
+  expect(en.conversationModeUpdateFailed).toContain("conversation mode");
+  expect(en.conversationConflictReloadFailed).toContain("Reload the conversation");
+  expect(en.gabrooReplyUnavailable).toContain("saved securely");
+  expect(en.messageSendFailed).toContain("send your message");
+  expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
+  expect(en.savedConversationExchanges).toBe("exchanges");
+  expect(en.dateLocale).toBe("en-IN");
  });
 
 
@@ -169,6 +223,9 @@ describe("exercise coach prompts",()=>{
   expect(ml.stopAndDeleteRecording).toContain("മായ്ക്കുക");
   expect(ml.startLocalMicrophoneTest).toContain("മൈക്രോഫോൺ");
   expect(ml.continueMicrophonePermission).toContain("അനുമതിയിലേക്ക്");
+  expect(ml.reviewedTranscriptRenewConsent).toContain("വീണ്ടും");
+  expect(ml.playbackStopFailed).toContain("നിർത്താനായില്ല");
+  expect(ml.malayalamVoiceMissing).toContain("മലയാളം");
   expect(en.playbackSpeed).toBe("Speech speed");
   expect(en.reviewTranscribe).toBe("Review & transcribe");
   expect(en.reviewedTranscriptConsent).toContain("I consent");
@@ -176,6 +233,9 @@ describe("exercise coach prompts",()=>{
   expect(en.stopAndDeleteRecording).toBe("Stop & delete recording");
   expect(en.startLocalMicrophoneTest).toBe("Start local microphone test");
   expect(en.continueMicrophonePermission).toBe("Continue to microphone permission");
+  expect(en.reviewedTranscriptRenewConsent).toContain("renewed consent");
+  expect(en.playbackStopFailed).toContain("could not stop");
+  expect(en.malayalamVoiceMissing).toContain("Malayalam device voice");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
@@ -185,12 +245,21 @@ describe("exercise coach prompts",()=>{
   expect(copy.recoveryDescription).toContain("പുതിയ ഓഡിയോ അപ്‌ലോഡ് ചെയ്യില്ല");
   expect(copy.confirmSend).toContain("സ്ഥിരീകരിച്ച്");
   expect(copy.discardTranscript).toContain("ഉപേക്ഷിക്കുക");
+  expect(copy.recordingReady).toContain("അപ്‌ലോഡ്");
+  expect(copy.recordingLessonMismatch).toContain("പാഠത്തിലേക്ക്");
+  expect(copy.transcriptReady).toContain("ഒന്നും അയച്ചിട്ടില്ല");
+  expect(copy.recordingInterrupted).toContain("വീണ്ടും റെക്കോർഡ്");
+  expect(Object.keys(copy).sort()).toEqual(Object.keys(getGabrooTranscriptReviewUiCopy("en_to_ml")).sort());
  });
  it("keeps English transcript review copy for English-to-Malayalam learners",()=>{
   const copy=getGabrooTranscriptReviewUiCopy("en_to_ml");
   expect(copy.editHint).toContain("only the text you confirm");
   expect(copy.recoveryDescription).toContain("No new audio");
   expect(copy.retrySaved).toBe("Confirm & retry saved message");
+  expect(copy.recordingReady).toContain("not been uploaded");
+  expect(copy.recordingLessonMismatch).toContain("original lesson");
+  expect(copy.transcriptReady).toContain("Nothing has been sent");
+  expect(copy.recordingInterrupted).toContain("record again");
  });
  it("keeps Gabroo revision coaching focused on the learner's latest feedback category",()=>{
   const ml=getExerciseCoachPrompts("ml_to_en","grammar");
@@ -205,4 +274,31 @@ describe("exercise coach prompts",()=>{
   expect(normalizeExerciseCoachFocusCategory("unknown")).toBeUndefined();
   expect(normalizeExerciseCoachFocusCategory(undefined)).toBeUndefined();
  });
+ it("localizes Gabroo progress panel headings and learner-safety notes",()=>{
+  const ml=getGabrooProgressUiCopy("ml_to_en");
+  const en=getGabrooProgressUiCopy("en_to_ml");
+  expect(ml.devicePlaybackTitle).toContain("ശബ്ദ പ്ലേബാക്ക്");
+  expect(ml.voiceUsageTitle).toContain("ശബ്ദ ഉപയോഗം");
+  expect(ml.learnerWordsTitle).toContain("നിങ്ങളുടെ വാക്കുകൾ");
+  expect(ml.tryWithGabroo).toContain("ഗബ്രൂവിനൊപ്പം");
+  expect(ml.detectedUseDisclaimer).toContain("തെളിയിക്കുന്നില്ല");
+  expect(ml.detected).toBe("കണ്ടെത്തി");
+  expect(ml.notYetDetected).toContain("ഇതുവരെ");
+  expect(ml.progressUnavailable).toContain("ലഭ്യമല്ല");
+  expect(ml.playbackDisclaimer).toContain("ബില്ലിംഗ്");
+  expect(en.detected).toBe("Detected");
+  expect(en.voiceUsageDisclaimer).toContain("approximate");
+  expect(en.devicePlaybackTitle).toContain("DEVICE PLAYBACK");
+  expect(en.previousChallengesTitle).toBe("PREVIOUS WORD CHALLENGES");
+  expect(en.editableDraftNotice).toContain("review it before sending");
+  expect(ml.dateLocale).toBe("ml-IN");
+  expect(en.dateLocale).toBe("en-IN");
+  expect(ml.insightTrySavedWords).toContain("സംരക്ഷിച്ച വാക്കുകൾ");
+  expect(en.insightTrySavedWords).toContain("saved words");
+  expect(ml.insightSentenceBuilding).toContain("വാക്യ");
+  expect(en.insightNaturalContext).toBe("natural context");
+  expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
+ });
+
 });
+

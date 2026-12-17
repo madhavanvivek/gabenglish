@@ -83,7 +83,10 @@ export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startLocalMicrophoneTest:"പ്രാദേശിക മൈക്രോഫോൺ പരിശോധന തുടങ്ങുക",
   resumeVoiceSession:"ശബ്ദ സെഷൻ പുനരാരംഭിക്കുക",
   retryPermission:"അനുമതി വീണ്ടും ശ്രമിക്കുക",
-  continueMicrophonePermission:"മൈക്രോഫോൺ അനുമതിയിലേക്ക് തുടരുക"
+  continueMicrophonePermission:"മൈക്രോഫോൺ അനുമതിയിലേക്ക് തുടരുക",
+  reviewedTranscriptRenewConsent:"മുമ്പ് പരിശോധിച്ച ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ് വീണ്ടും സമ്മതം കാത്തിരിക്കുന്നു. സംരക്ഷിച്ച വാക്കുകൾ പരിശോധിച്ച് ഗബ്രൂവിനൊപ്പം പങ്കിടാൻ വീണ്ടും വ്യക്തമായി സ്ഥിരീകരിക്കുക.",
+  playbackStopFailed:"ഉപകരണത്തിന് ശബ്ദ പ്ലേബാക്ക് നിർത്താനായില്ല. നിലവിലെ ഭാഗം പൂർത്തിയാകാം.",
+  malayalamVoiceMissing:"ഉപകരണത്തിൽ മലയാളം ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ഈ മറുപടി കേൾക്കാൻ ഉപകരണ ക്രമീകരണങ്ങളിൽ മലയാളം ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്യുക."
  };
  return {
   playbackSpeed:"Speech speed",
@@ -102,7 +105,10 @@ export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startLocalMicrophoneTest:"Start local microphone test",
   resumeVoiceSession:"Resume voice session",
   retryPermission:"Try permission again",
-  continueMicrophonePermission:"Continue to microphone permission"
+  continueMicrophonePermission:"Continue to microphone permission",
+  reviewedTranscriptRenewConsent:"A previously reviewed voice transcript is waiting for your renewed consent. Review the saved words and explicitly confirm again before sharing them with Gabroo.",
+  playbackStopFailed:"Your device could not stop speech playback. The current segment may finish.",
+  malayalamVoiceMissing:"A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply."
  };
 }
 
@@ -132,11 +138,38 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startLesson:"ഈ പാഠത്തെക്കുറിച്ച് ഗബ്രൂവിനോട് ചോദിക്കാം",
   startConversation:"സംഭാഷണം തുടങ്ങാം",
   savedConversations:"നിങ്ങളുടെ സംഭാഷണങ്ങൾ",
+  savedConversationExchanges:"മറുപടികൾ",dateLocale:"ml-IN",
   emptyConversations:"സംരക്ഷിച്ച സംഭാഷണങ്ങൾ ഇവിടെ കാണാം.",
   allConversations:"എല്ലാ സംഭാഷണങ്ങളും",
   returnToLesson:"പാഠത്തിലേക്ക് മടങ്ങുക",
   returnToExercise:"സ്വതന്ത്രമായി വീണ്ടും ശ്രമിക്കാൻ ഈ വ്യായാമത്തിലേക്ക് മടങ്ങുക",
-  delete:"ഇല്ലാതാക്കുക"
+  delete:"ഇല്ലാതാക്കുക",
+  lessonTransferWrongConversation:"ഈ പാഠത്തിൽ നിന്ന് ആരംഭിച്ച ഗബ്രൂ സംഭാഷണം മാത്രമേ ഇവിടെ വീണ്ടും തുറക്കാനാകൂ. ഈ പാഠത്തിൽ നിന്ന് പുതിയൊരു രംഗം തുടങ്ങുക.",
+  lessonChangedWhileLoading:"ഈ സംഭാഷണം ലോഡ് ചെയ്യുമ്പോൾ തിരഞ്ഞെടുത്ത പാഠം മാറി. യഥാർത്ഥ പാഠത്തിൽ നിന്ന് വീണ്ടും തുറക്കുക.",
+  lessonTransferRolePlayOnly:"പാഠ കൈമാറ്റ പരിശീലനത്തിൽ ഓരോ രംഗവും പഠിതാവിന്റെ മറുപടിയോടെ മുന്നോട്ട് പോകാൻ റോൾ-പ്ലേ മോഡ് തുടരും.",
+  lessonChangedWhileStarting:"ഗബ്രൂ സംഭാഷണം തുടങ്ങുന്നതിനിടെ തിരഞ്ഞെടുത്ത പാഠം മാറി. യഥാർത്ഥ പാഠത്തിൽ നിന്ന് സംഭാഷണം തുറക്കുക.",
+  lessonContextChanged:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ക്രമീകരണങ്ങൾ മാറ്റുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  lessonContextBeforeSending:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. മറ്റൊരു സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  lessonContextBeforeDeleting:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ഇല്ലാതാക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  pendingMessageWrongLesson:"കാത്തിരിക്കുന്ന സന്ദേശം മറ്റൊരു പാഠത്തിലെ സംഭാഷണത്തിനുള്ളതാണ്. അത് സുരക്ഷിതമായി സൂക്ഷിച്ചിട്ടുണ്ട്; വീണ്ടെടുക്കാൻ യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക, അല്ലെങ്കിൽ പാഠമില്ലാതെ ഗബ്രൂ തുറക്കുക.",
+  recoveredVoiceNeedsConsent:"പരിശോധിച്ച ശബ്ദ സന്ദേശം വീണ്ടെടുത്തു. അത് സ്വയം അയയ്ക്കില്ല. ശബ്ദവും ട്രാൻസ്ക്രിപ്ഷൻ സമ്മതവും വീണ്ടും നൽകുക, വാക്കുകൾ പരിശോധിച്ച് അയയ്ക്കുന്നത് സ്ഥിരീകരിക്കുക.",
+  pendingMessageNeedsReview:"ഗബ്രൂവിനുള്ള ഒരു സന്ദേശം വീണ്ടെടുത്തു. വീണ്ടും അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിച്ച് അയയ്ക്കുക അമർത്തുക; ആവർത്തിച്ച സന്ദേശം ഒഴിവാക്കാൻ അതേ അഭ്യർത്ഥന ഐഡി ഉപയോഗിക്കും.",
+  pendingRecoveryFailed:"സംരക്ഷിച്ച ഗബ്രൂ സന്ദേശം വീണ്ടെടുക്കേണ്ടതുണ്ട്, പക്ഷേ സംഭാഷണം തുറക്കാനായില്ല. സന്ദേശം സുരക്ഷിതമായി സൂക്ഷിച്ചിട്ടുണ്ട്. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ലോഡ് ചെയ്യുക.",
+  secureRecoveryUnavailable:"സുരക്ഷിത സന്ദേശ വീണ്ടെടുക്കൽ തയ്യാറായിട്ടില്ല. അയയ്ക്കുന്നതിന് മുമ്പ് ഗബ്രൂ വീണ്ടും ലോഡ് ചെയ്യുക.",
+  lessonChangedWhileReplying:"ഗബ്രൂ മറുപടി നൽകുന്നതിനിടെ തിരഞ്ഞെടുത്ത പാഠം മാറി. ഏറ്റവും പുതിയ സംഭാഷണം വീണ്ടെടുക്കാൻ യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  conversationChangedWhileReplying:"ഗബ്രൂ മറുപടി നൽകുന്നതിനിടെ സംഭാഷണം മാറി. ഏറ്റവും പുതിയ ചരിത്രം ലോഡ് ചെയ്തിട്ടുണ്ട്. അയയ്ക്കാത്ത സന്ദേശം ഇവിടെ തന്നെയുണ്ട്; പരിശോധിച്ച് വീണ്ടും അയയ്ക്കുക.",
+  voiceTranscriptRetryOnly:"ഈ സംരക്ഷിച്ച സന്ദേശം ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്നുള്ളതാണ്. ടെക്സ്റ്റ് ബോക്സിൽ നിന്ന് വീണ്ടും അയയ്ക്കാനാവില്ല. ശബ്ദ സമ്മതം നൽകി വീണ്ടും റെക്കോർഡ് ചെയ്ത് പരിശോധിക്കുക.",
+  previousMessageAwaitingConfirmation:"മുമ്പത്തെ ഒരു സന്ദേശം ഇപ്പോഴും സ്ഥിരീകരണം കാത്തിരിക്കുന്നു. മറ്റൊരു സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് അതിന്റെ സംഭാഷണത്തിലേക്ക് മടങ്ങി വീണ്ടും ശ്രമിക്കുക.",
+  pendingMessageSaveFailed:"കാത്തിരിക്കുന്ന സന്ദേശം സുരക്ഷിതമായി സൂക്ഷിക്കാനായില്ല. അത് അയച്ചിട്ടില്ല; ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  transcriptWrongLesson:"ഈ ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ് മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. അയയ്ക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  recoveryCopyClearFailed:"ഗബ്രൂ മറുപടി നൽകി, പക്ഷേ സുരക്ഷിത വീണ്ടെടുക്കൽ പകർപ്പ് നീക്കാനായില്ല. ഈ സംഭാഷണം തുറന്നുവെക്കുക; സന്ദേശം ഇപ്പോഴും കാത്തിരിപ്പിലാണെന്ന് കാണിച്ചാൽ മാത്രം അതേ സന്ദേശം വീണ്ടും ശ്രമിക്കുക.",
+  conversationServiceUnavailable:"ഗബ്രൂവിന്റെ സംഭാഷണ സേവനം ഇപ്പോൾ ബന്ധിപ്പിച്ചിട്ടില്ല. നിങ്ങളുടെ സബ്‌സ്‌ക്രിപ്ഷനിലും അക്കൗണ്ടിലും മാറ്റമില്ല.",
+  conversationLoadFailed:"ഗബ്രൂ സംഭാഷണം ലോഡ് ചെയ്യാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+  conversationOpenFailed:"ഈ സംഭാഷണം തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  conversationModeUpdateFailed:"സംഭാഷണ രീതി മാറ്റാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  conversationConflictReloadFailed:"ഗബ്രൂ മറുപടി നൽകുന്നതിനിടെ സംഭാഷണം മാറി. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് സംഭാഷണം വീണ്ടും ലോഡ് ചെയ്യുക.",
+  gabrooReplyUnavailable:"ഗബ്രൂക്ക് ഇപ്പോൾ മറുപടി നൽകാനായില്ല. നിങ്ങളുടെ സന്ദേശം സുരക്ഷിതമായി ഈ ഉപകരണത്തിൽ വീണ്ടും ശ്രമിക്കാനായി സൂക്ഷിച്ചിട്ടുണ്ട്. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  messageSendFailed:"നിങ്ങളുടെ സന്ദേശം അയയ്ക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക."
  };
  return {
   intro:"Talk about any topic that helps you practise.",
@@ -163,11 +196,96 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   startLesson:"Ask Gabroo about this lesson",
   startConversation:"Start a conversation",
   savedConversations:"Your conversations",
+  savedConversationExchanges:"exchanges",dateLocale:"en-IN",
   emptyConversations:"Your saved conversations will appear here.",
   allConversations:"All conversations",
   returnToLesson:"Return to lesson",
   returnToExercise:"Return to this exercise for an independent retry",
-  delete:"Delete"
+  delete:"Delete",
+  lessonTransferWrongConversation:"A lesson-transfer session can only reopen a Gabroo conversation started from the same lesson. Start a new scene from this lesson instead.",
+  lessonChangedWhileLoading:"The selected lesson changed while this conversation was loading. Open it from its original lesson.",
+  lessonChangedWhileStarting:"The selected lesson changed while Gabroo was starting. Open the conversation from its original lesson.",
+  lessonContextChanged:"This conversation belongs to a different lesson context. Return to its original lesson before changing its settings.",
+  lessonContextBeforeSending:"This conversation belongs to a different lesson context. Return to its original lesson before sending another message.",
+  lessonContextBeforeDeleting:"This conversation belongs to a different lesson context. Return to its original lesson before deleting it.",
+  pendingMessageWrongLesson:"A pending message belongs to a different lesson conversation. It remains safely stored; return to that lesson or open Gabroo without a lesson to recover it.",
+  recoveredVoiceNeedsConsent:"A reviewed voice message was recovered. It is not sent automatically; re-enable voice and transcription consent, review the words, and confirm to retry safely.",
+  pendingMessageNeedsReview:"A pending Gabroo message was restored. Review it and tap Send to safely retry; the same request ID prevents duplicate turns.",
+  pendingRecoveryFailed:"A saved Gabroo message is waiting for recovery, but its conversation could not be reopened. The message remains securely stored. Check your connection and reload Gabroo.",
+  secureRecoveryUnavailable:"Secure message recovery is not ready. Reload Gabroo before sending.",
+  lessonTransferRolePlayOnly:"Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.",
+  lessonChangedWhileReplying:"The selected lesson changed while Gabroo was replying. Return to the conversation’s original lesson to recover its latest history.",
+  conversationChangedWhileReplying:"This conversation changed while Gabroo was replying. The latest history is loaded. Your unsent message is still here; review it and send again.",
+  voiceTranscriptRetryOnly:"This saved message came from a voice transcript. It can only be retried from the transcript review flow, not the text composer. Re-record and review again after enabling voice consent.",
+  previousMessageAwaitingConfirmation:"A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.",
+  pendingMessageSaveFailed:"Could not securely save this pending message. It has not been sent; please try again.",
+  transcriptWrongLesson:"This voice transcript belongs to a different lesson context. Return to its original lesson before sending it.",
+  recoveryCopyClearFailed:"Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.",
+  conversationServiceUnavailable:"Gabroo’s conversation service is not connected yet. Your subscription and account are unchanged.",
+  conversationLoadFailed:"Could not load Gabroo. Check your connection and try again.",
+  conversationOpenFailed:"Could not open this conversation. Please try again.",
+  conversationModeUpdateFailed:"Could not update the conversation mode. Please try again.",
+  conversationConflictReloadFailed:"This conversation changed while Gabroo was replying. Reload the conversation before retrying.",
+  gabrooReplyUnavailable:"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.",
+  messageSendFailed:"Could not send your message. Please try again."
+ };
+}
+
+
+export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  devicePlaybackTitle:"ഈ സംഭാഷണത്തിലെ ഗബ്രൂവിന്റെ ശബ്ദ പ്ലേബാക്ക്",
+  voiceUsageTitle:"ഈ സംഭാഷണത്തിലെ ശബ്ദ ഉപയോഗം",
+  learnerWordsTitle:"ഈ സംഭാഷണത്തിലെ നിങ്ങളുടെ വാക്കുകൾ",
+  nextSpeakingTitle:"അടുത്ത സംസാര പരിശീലനം",
+  previousChallengesTitle:"മുമ്പത്തെ പദ വെല്ലുവിളികൾ",
+  previousChallengesDescription:"തിരഞ്ഞെടുത്ത വാക്കുകളും കണ്ടെത്തിയ ഉപയോഗശ്രമങ്ങളും ഉൾപ്പെട്ട സമീപകാല റോൾ പ്ലേകൾ",
+  tryWithGabroo:"ഗബ്രൂവിനൊപ്പം ഇത് പരിശീലിക്കുക",
+  editableDraftNotice:"ഇത് തിരുത്താവുന്ന സന്ദേശമായി ചേർക്കും. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.",
+  detectedUseDisclaimer:"ഒരു വാക്ക് സന്ദേശത്തിൽ പ്രത്യക്ഷപ്പെട്ടുവെന്നത് മാത്രമാണ് കണ്ടെത്തിയ ഉപയോഗം സൂചിപ്പിക്കുന്നത്. അത് ശരിയായ ഉപയോഗമോ പൂർണ്ണമായ പഠനമോ തെളിയിക്കുന്നില്ല.",
+  aiFeedbackDisclaimer:"ഗബ്രൂവിന്റെ കുറിപ്പുകളും പ്രതികരണങ്ങളും AI സൃഷ്ടിച്ചതാണ്; സ്വതന്ത്രമായി സ്ഥിരീകരിച്ചിട്ടില്ല.",
+  detected:"കണ്ടെത്തി",notYetDetected:"ഇതുവരെ കണ്ടെത്തിയിട്ടില്ല",trackingSelectedWords:"തിരഞ്ഞെടുത്ത വാക്കുകൾ പരിശോധിക്കുന്നു…",progressUnavailable:"പുരോഗതി ഇപ്പോൾ ലഭ്യമല്ല.",
+  usefulAreaToRevisit:"വീണ്ടും പരിശീലിക്കാവുന്ന ഒരു ഭാഗം",buildConfidence:"പുതിയ സാഹചര്യങ്ങളിലൂടെ ആത്മവിശ്വാസം വളർത്താം",
+  tryAgain:"വീണ്ടും ശ്രമിക്കേണ്ട വാക്കുകൾ",latestGabrooNote:"ഗബ്രൂവിന്റെ പുതിയ കുറിപ്പ്",
+  playbackDisclaimer:"ശബ്ദ പ്ലേബാക്ക് സമയം ഉപകരണത്തിലെ ശബ്ദ സൂചനകളിൽ നിന്നാണ് കണക്കാക്കുന്നത്. പൂർത്തിയായ വാക്കുകളുടെ എണ്ണം ഏകദേശമാണ്; ഇത് സേവനദാതാവിന്റെ ബില്ലിംഗ് അളവല്ല.",
+  voiceUsageDisclaimer:"ഇതിൽ പരിശോധിച്ച പഠിതൃ എഴുത്തും റെക്കോർഡ് ചെയ്ത ശബ്ദ സമയവും പൂർത്തിയായ ഉപകരണ പ്ലേബാക്കും ഉൾപ്പെടുന്നു. റെക്കോർഡിംഗിൽ ഇടവേളകൾ ഉണ്ടായേക്കാം; അതിനാൽ മണിക്കൂർ നിരക്ക് ഏകദേശമാണ്, യഥാർത്ഥ സംസാരസമയമോ സേവന ബില്ലിംഗോ അല്ല.",
+  selectedWordsDetected:"തിരഞ്ഞെടുത്ത വാക്കുകളിൽ കണ്ടെത്തിയത്",occurrences:"തവണ",sentenceAttempts:"വാക്യ ശ്രമങ്ങൾ",feedbackNotes:"പ്രതികരണ കുറിപ്പുകൾ",
+  interruptedSegments:"തടസ്സപ്പെട്ട ഭാഗങ്ങൾ",interruptedExcluded:"തടസ്സപ്പെട്ട എഴുത്ത് സംസാരിച്ച വാക്കുകളുടെ കണക്കിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല",failedSegmentsExcluded:"പരാജയപ്പെട്ട ഭാഗങ്ങൾ ഒഴിവാക്കി",
+  learnerVoiceTurns:"പഠിതാവിന്റെ ശബ്ദ മറുപടികൾ",learnerAudio:"പഠിതാവിന്റെ ശബ്ദം",reviewedLearnerWords:"പരിശോധിച്ച പഠിതൃ വാക്കുകൾ",
+  gabrooPlayback:"ഗബ്രൂവിന്റെ ഉപകരണ പ്ലേബാക്ക്",completedGabrooWords:"പൂർത്തിയായ ഗബ്രൂ വാക്കുകൾ",combinedWords:"ആകെ വാക്കുകൾ",recordedAudioAndPlayback:"റെക്കോർഡ് ചെയ്ത ശബ്ദവും പൂർത്തിയായ പ്ലേബാക്കും",
+  hourlyEstimateWait:"റെക്കോർഡ് ചെയ്ത പഠിതൃ ശബ്ദവും ഗബ്രൂ പ്ലേബാക്കും കുറഞ്ഞത് ഒരു മിനിറ്റെങ്കിലും ഉണ്ടായാൽ മണിക്കൂർ കണക്ക് കാണിക്കും.",
+  learnerPaceWait:"പഠിതാവിന്റെ ശബ്ദം ഒരു മിനിറ്റെങ്കിലും റെക്കോർഡ് ചെയ്താൽ പഠിതാവിന്റെ വേഗം കാണിക്കും.",
+  gabrooPaceWait:"ഗബ്രൂവിന്റെ പ്ലേബാക്ക് ഒരു മിനിറ്റെങ്കിലും പൂർത്തിയായാൽ ഗബ്രൂവിന്റെ വേഗം കാണിക്കും.",
+  recordedAudioPace:"റെക്കോർഡ് ചെയ്ത ശബ്ദത്തിന്റെ അടിസ്ഥാനത്തിൽ മണിക്കൂറിൽ ഏകദേശം",combinedWordsPerHour:"ആകെ വാക്കുകൾ",learnerPace:"പഠിതാവിന്റെ വേഗം",gabrooPace:"ഗബ്രൂവിന്റെ വേഗം",
+  dateLocale:"ml-IN",insightRecentPrefix:"സമീപകാല വാക്യ ശ്രമങ്ങളും ഗബ്രൂവിന്റെ കുറിപ്പുകളും വീണ്ടും പരിശീലിക്കാൻ നിർദ്ദേശിക്കുന്നത്",insightTrySavedWords:"സംരക്ഷിച്ച വാക്കുകൾ പുതിയൊരു ദൈനംദിന സാഹചര്യത്തിൽ ഉപയോഗിച്ച് നോക്കൂ.",insightUndetectedRevisit:"ഒന്നിലധികം വെല്ലുവിളികളിൽ കണ്ടെത്താത്ത വാക്കുകൾ സൗമ്യമായി വീണ്ടും പരിശീലിക്കാം.",insightSentenceBuilding:"വാക്യ നിർമ്മാണം",insightNaturalContext:"സ്വാഭാവിക സന്ദർഭം",playbackElapsed:"പ്ലേബാക്ക് സമയം",completedWords:"പൂർത്തിയായ വാക്കുകൾ",completedSegments:"പൂർത്തിയായ ഭാഗങ്ങൾ",meaning:"അർത്ഥം",grammar:"വ്യാകരണം",context:"സന്ദർഭം",latestNote:"ഏറ്റവും പുതിയ കുറിപ്പ്",detectedInHistory:"കണ്ടെത്തി"
+
+ };
+ return {
+  devicePlaybackTitle:"GABROO DEVICE PLAYBACK · THIS CONVERSATION",
+  voiceUsageTitle:"VOICE USAGE · THIS CONVERSATION",
+  learnerWordsTitle:"YOUR WORDS IN THIS CONVERSATION",
+  nextSpeakingTitle:"YOUR NEXT SPEAKING OPPORTUNITY",
+  previousChallengesTitle:"PREVIOUS WORD CHALLENGES",
+  previousChallengesDescription:"Your recent role-plays, with selected words and detected attempts",
+  tryWithGabroo:"Try this with Gabroo",
+  editableDraftNotice:"This fills an editable message draft; review it before sending.",
+  detectedUseDisclaimer:"Detected use shows that a word appeared in your message. It does not prove correct use or mastery.",
+  aiFeedbackDisclaimer:"Gabroo's notes and feedback are AI-generated and not independently verified.",
+  detected:"Detected",notYetDetected:"Not yet detected",trackingSelectedWords:"Tracking selected words…",progressUnavailable:"Progress is temporarily unavailable.",
+  usefulAreaToRevisit:"A useful area to revisit",buildConfidence:"Keep building confidence through fresh situations",
+  tryAgain:"Words to try again",latestGabrooNote:"Latest Gabroo note",
+  playbackDisclaimer:"Device playback time is measured from speech callbacks. Completed word totals are estimates, not provider billing units; interrupted segments are not counted as fully spoken.",
+  voiceUsageDisclaimer:"This combines reviewed learner text with recorded learner-audio duration and completed device playback. Recording time may include pauses, so hourly rates are approximate and are not actual speaking time or provider billing.",
+  selectedWordsDetected:"selected words detected so far",occurrences:"occurrence(s)",sentenceAttempts:"sentence-context attempt(s)",feedbackNotes:"feedback note(s)",
+  interruptedSegments:"interrupted segment(s)",interruptedExcluded:"interrupted text is excluded from the spoken-word estimate",failedSegmentsExcluded:"failed segment(s) excluded",
+  learnerVoiceTurns:"learner voice turn(s)",learnerAudio:"learner audio",reviewedLearnerWords:"reviewed learner words",
+  gabrooPlayback:"Gabroo device playback",completedGabrooWords:"completed Gabroo words",combinedWords:"combined words",recordedAudioAndPlayback:"recorded audio + completed playback",
+  hourlyEstimateWait:"Hourly estimate appears after at least one minute of recorded learner audio + completed Gabroo playback.",
+  learnerPaceWait:"Learner pace estimate appears after one minute of recorded learner audio.",
+  gabrooPaceWait:"Gabroo pace estimate appears after one minute of completed device playback.",
+  recordedAudioPace:"Recorded-audio pace projects to approximately",combinedWordsPerHour:"combined words per hour of recorded audio + completed playback",learnerPace:"Learner pace",gabrooPace:"Gabroo pace",
+  dateLocale:"en-IN",insightRecentPrefix:"Recent sentence attempts and Gabroo notes point to practising",insightTrySavedWords:"Try using saved words in a new everyday situation.",insightUndetectedRevisit:"Words not detected in more than one challenge can be revisited gently.",insightSentenceBuilding:"sentence building",insightNaturalContext:"natural context",playbackElapsed:"playback elapsed",completedWords:"completed words",completedSegments:"completed segments",meaning:"meaning",grammar:"grammar",context:"context",latestNote:"Latest note",detectedInHistory:"detected"
+
  };
 }
 
@@ -249,7 +367,11 @@ export function getGabrooTranscriptReviewUiCopy(direction:"ml_to_en"|"en_to_ml")
   switchedConversation:"നിങ്ങൾ സംഭാഷണം മാറ്റിയതിനാൽ ശബ്ദ റെക്കോർഡിംഗ് ഉപേക്ഷിച്ചു. ഈ സംഭാഷണത്തിൽ വീണ്ടും റെക്കോർഡ് ചെയ്യുക.",
   backgroundInterrupted:"ആപ്പ് പശ്ചാത്തലത്തിലായപ്പോൾ റെക്കോർഡിംഗ് തടസ്സപ്പെട്ടു. താൽക്കാലിക ഓഡിയോ മായ്ച്ചു; തിരികെ വന്ന ശേഷം വീണ്ടും റെക്കോർഡ് ചെയ്യുക.",
   playbackUnavailable:"ഈ മറുപടി ഉപകരണത്തിൽ പ്ലേ ചെയ്യാനായില്ല. ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ശബ്ദ ക്രമീകരണങ്ങൾ പരിശോധിക്കുക.",
-  localTestComplete:"മൈക്രോഫോൺ പരിശോധന പൂർത്തിയായി. താൽക്കാലിക റെക്കോർഡിംഗ് ഉപകരണത്തിൽ നിന്ന് മായ്ച്ചു. ഓഡിയോ അപ്‌ലോഡ് ചെയ്യുകയോ ട്രാൻസ്ക്രൈബ് ചെയ്യുകയോ ചെയ്തിട്ടില്ല."
+  localTestComplete:"മൈക്രോഫോൺ പരിശോധന പൂർത്തിയായി. താൽക്കാലിക റെക്കോർഡിംഗ് ഉപകരണത്തിൽ നിന്ന് മായ്ച്ചു. ഓഡിയോ അപ്‌ലോഡ് ചെയ്യുകയോ ട്രാൻസ്ക്രൈബ് ചെയ്യുകയോ ചെയ്തിട്ടില്ല.",
+  recordingReady:"റെക്കോർഡിംഗ് തയ്യാറാണ്. ഇത് അപ്‌ലോഡ് ചെയ്തിട്ടില്ല. തയ്യാറാകുമ്പോൾ പരിശോധിച്ച് എഴുത്താക്കുക തിരഞ്ഞെടുക്കുക.",
+  recordingLessonMismatch:"ഈ റെക്കോർഡിംഗ് മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ട്രാൻസ്ക്രൈബ് ചെയ്യുന്നതിന് മുമ്പ് അതിന്റെ യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  transcriptReady:"ട്രാൻസ്ക്രിപ്റ്റ് തയ്യാറാണ്. താഴെ പരിശോധിക്കുകയോ തിരുത്തുകയോ ചെയ്യാം. ഇതുവരെ ഗബ്രൂവിന് ഒന്നും അയച്ചിട്ടില്ല.",
+  recordingInterrupted:"ശബ്ദ ട്രാൻസ്ക്രിപ്ഷൻ തടസ്സപ്പെട്ടു. ദയവായി വീണ്ടും റെക്കോർഡ് ചെയ്യുക."
  };
  return {
   reviewTitle:"Review your words",
@@ -268,6 +390,10 @@ export function getGabrooTranscriptReviewUiCopy(direction:"ml_to_en"|"en_to_ml")
   switchedConversation:"Voice recording was discarded because you switched conversations. Record again in this conversation.",
   backgroundInterrupted:"Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.",
   playbackUnavailable:"Your device could not play this reply. Check its text-to-speech voice settings.",
-  localTestComplete:"Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed."
+  localTestComplete:"Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.",
+  recordingReady:"Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.",
+  recordingLessonMismatch:"This recording belongs to a different lesson context. Return to its original lesson before transcribing it.",
+  transcriptReady:"Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.",
+  recordingInterrupted:"Voice transcription was interrupted. Please record again when you return."
  };
 }
