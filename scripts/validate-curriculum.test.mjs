@@ -33,6 +33,7 @@ test("curriculum validator accepts the current draft seed and listening pack",()
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
     assert.match(result.stdout,/64 lessons and 33 listening scripts/);
+    assert.doesNotMatch(result.stderr,/speaking prompt has no Malayalam learner instruction/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
