@@ -207,7 +207,7 @@ describe("exercise coach prompts",()=>{
   expect(copy.confirmSend).toContain("സ്ഥിരീകരിച്ച്");
   expect(copy.discardTranscript).toContain("ഉപേക്ഷിക്കുക");
   expect(copy.recordingReady).toContain("അപ്‌ലോഡ്");
-  expect(copy.recordingLessonMismatch).toContain("യഥാർത്ഥ പാഠം");
+  expect(copy.recordingLessonMismatch).toContain("പാഠത്തിലേക്ക്");
   expect(copy.transcriptReady).toContain("ഒന്നും അയച്ചിട്ടില്ല");
   expect(copy.recordingInterrupted).toContain("വീണ്ടും റെക്കോർഡ്");
   expect(Object.keys(copy).sort()).toEqual(Object.keys(getGabrooTranscriptReviewUiCopy("en_to_ml")).sort());
