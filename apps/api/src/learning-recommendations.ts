@@ -34,7 +34,9 @@ export function selectLearningRecommendation(
   if(item.prerequisites===undefined||item.prerequisites===null)return true;
   if(!Array.isArray(item.prerequisites)||item.prerequisites.some(id=>typeof id!=="string"||!id.trim()||id.trim().length>100||!/^[a-z0-9._-]+$/i.test(id.trim())))return false;
   const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
-  return item.prerequisites.every(id=>completed.has(id.trim().replace(/[^a-z0-9_-]/gi,"-").toLowerCase()));
+  const normalized=item.prerequisites.map(id=>id.trim().replace(/[^a-z0-9_-]/gi,"-").toLowerCase());
+  if(new Set(normalized).size!==normalized.length)return false;
+  return normalized.every(id=>completed.has(id));
  };
  const ordered=[...candidates].filter(prerequisitesAreSatisfied).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
