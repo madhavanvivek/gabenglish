@@ -529,6 +529,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(attemptedRegression.statusCode).toBe(200);
   expect(attemptedRegression.json().progress).toMatchObject({status:"completed",progress_percent:100});
+  expect(attemptedRegression.json().course_progress).toMatchObject({completed_lessons:1});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
