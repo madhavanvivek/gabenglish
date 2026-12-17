@@ -27,8 +27,11 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return false;
  const raw=(authoring as {prerequisites?:unknown}).prerequisites;
  if(raw===undefined)return true;
- if(!Array.isArray(raw)||raw.some(value=>typeof value!=="string"))return false;
- const slugs=[...new Set((raw as string[]).map(id=>id.replace(/[^a-z0-9_-]/gi,"-").toLowerCase()))];
+ if(!Array.isArray(raw)||raw.some(value=>typeof value!=="string"||!value.trim()||value.trim().length>100||!/^[a-z0-9._-]+$/i.test(value.trim())))return false;
+ const normalized=(raw as string[]).map(id=>id.trim().replace(/[^a-z0-9_-]/gi,"-").toLowerCase());
+ // Published content should never bypass the same uniqueness rule enforced at approval.
+ if(new Set(normalized).size!==normalized.length)return false;
+ const slugs=normalized;
  if(slugs.length===0)return true;
  const result=await pool.query<{slug:string;completed:boolean}>(
   `SELECT required.slug,COALESCE(p.status='completed',false) AS completed
