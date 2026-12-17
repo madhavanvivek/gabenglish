@@ -11,7 +11,7 @@ import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
 import {getLessonGabrooHandoffCopy} from "../../src/lesson-gabroo-handoff-copy";
-import {getRevisionFocusRouteParam} from "../../src/revision-practice-guidance";
+import {getLatestRevisionFocusCategory,getRevisionFocusRouteParam} from "../../src/revision-practice-guidance";
 import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningUiCopy} from "../../src/listening-ui-copy";
 import {getListeningReviewCopy} from "../../src/listening-review-copy";
@@ -254,7 +254,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
        <Text style={s.attemptDate}>{new Date(attempt.attempted_at).toLocaleDateString()}</Text>
       </View>)}
      </View>:null}
-     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id,...(getRevisionFocusRouteParam(results[block.id]?.feedback_category??latestAttempt?.feedback_category)?{practiceMode:"revision",revisionFocus:getRevisionFocusRouteParam(results[block.id]?.feedback_category??latestAttempt?.feedback_category)}:{})}}} style={s.saveWordText}>{block.listening_activity_id?gabrooHandoffCopy.reviewListening:gabrooHandoffCopy.reviewExercise}</Link>
+     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id,...(getRevisionFocusRouteParam(results[block.id]?.feedback_category)??getLatestRevisionFocusCategory(attempts)?{practiceMode:"revision",revisionFocus:getRevisionFocusRouteParam(results[block.id]?.feedback_category)??getLatestRevisionFocusCategory(attempts)}:{})}}} style={s.saveWordText}>{block.listening_activity_id?gabrooHandoffCopy.reviewListening:gabrooHandoffCopy.reviewExercise}</Link>
      <Text style={s.detail}>{gabrooHandoffCopy.reviewContext}</Text><Pressable accessibilityRole="button" onPress={()=>onReviewExercise(block.id)} style={s.saveWord}><Text style={s.saveWordText}>{gabrooHandoffCopy.practiseAgain}</Text></Pressable>
     </View>;
    }
