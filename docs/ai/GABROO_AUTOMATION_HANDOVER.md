@@ -1476,3 +1476,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Run exact-head CI for the attempt timestamp display change, then open a draft PR if API/mobile checks pass.
+
+
+## Development continuation — 2026-12-17 (revision history chronology)
+
+- Verified PR #290 exact-head CI for `f4579f7db40c1d4e1e57aa706cf45823dd9320d3`: workflow run `49983158550` completed successfully; API and mobile jobs passed. PR #290 remains draft, open, unmerged and mergeable.
+- Continued reviewing the lesson-to-revision practice journey. Lesson exercise history now sorts validated attempts newest-first, but the focused revision screen displayed the revision API array directly and used its first item to restore Gabroo's most recent feedback category. This left the revision screen dependent on backend response ordering.
+- Follow-up branch `fix/sort-revision-attempt-history` is based on PR #290 head. It now applies the existing tested `getSafeExerciseAttempts` validator/sorter when loading revision history, after successful post-submit refresh, and after manual history retry. This aligns revision history display and Gabroo focus restoration with actual timestamp chronology; malformed records are excluded by the same existing safe-attempt contract.
+- Implementation commit: `68801e3dc08b7ff8c2d2e23d24aa2bb471853068`. Exact-head API/mobile CI pending; no PR merge or deployment.
+- No API, schema, learner data, curriculum, scoring, progression, provider, paid voice, or production configuration changed. Human Malayalam/editorial review, physical Android acceptance and audio QA remain release gates.
+
+### Single next step
+- Verify exact-head API and mobile CI for the revision-history ordering change; if green, open a draft PR stacked on #290.
