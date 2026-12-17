@@ -35,8 +35,8 @@ function isValidAttemptTimestamp(value:unknown):value is string{
 }
 
 function compareAttemptInstants(left:string,right:string):number{
- const withoutFraction=(value:string)=>value.replace(/\\.\\d+(?=Z|[+-]\\d{2}:\\d{2}$)/,"");
- const fraction=(value:string)=>/\\.(\\d+)(?=Z|[+-]\\d{2}:\\d{2}$)/.exec(value)?.[1].replace(/0+$/,"")??"";
+  const withoutFraction=(value:string)=>value.replace(/\.\d+(?=Z|[+-]\d{2}:\d{2}$)/,"");
+  const fraction=(value:string)=>/\.(\d+)(?=Z|[+-]\d{2}:\d{2}$)/.exec(value)?.[1].replace(/0+$/,"")??"";
  const seconds=Date.parse(withoutFraction(left))-Date.parse(withoutFraction(right));
  if(seconds!==0)return seconds;
  const leftFraction=fraction(left),rightFraction=fraction(right);

@@ -1453,3 +1453,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify exact-head API/mobile push and pull-request CI for the current PR #288 head; if green, continue the lesson exercise-history UI review, especially ensuring the latest attempt shown to the learner agrees with the precise timestamp ordering.
+## Daily automation continuation — 2026-12-17 (sub-millisecond ordering regression fix)
+
+- Re-inspected repository state on 2026-12-17. Default branch is main; the latest learner-history stack remains PR #286 → #287 → #288. PRs #286 and #287 are open drafts and mergeable. PR #288 is open, draft and mergeable, branch fix/sort-exercise-history-newest-first, exact inspected head 48a0caac594ccea223e586dc746600c0c74945ae, base PR #287 head d2e10aa9fe3dcd695c47cd929ff68d34df4c741d. PR #288 has no requested reviewers; no submitted review was included in the PR snapshot.
+- Verified workflows on exact head 48a0caac594ccea223e586dc746600c0c74945ae: push run 49832922615 and PR run 49832934281 both failed only in mobile unit tests; API jobs passed. Failure: the fractional timestamp parser used over-escaped regular expressions (\\. and \\d), so it did not remove or extract the fractional component. The sub-millisecond ordering regression consequently retained input order (Earlier, Later) rather than ordering by the fractional part. Mobile typecheck passed; Android bundle export was skipped because tests failed.
+- Corrected the regexes to match a literal decimal point and fractional digits. The timezone-adjusted whole-second comparison and stable equal-instant behavior are otherwise unchanged. No learner data, answer keys, curriculum, API, schema, provider configuration or paid services changed.
+- Fix commit and new exact-head CI are pending. PR remains draft/unmerged; no deployment, curriculum publication, educator approval, provider or voice selection occurred.
+- Outstanding gates: human Kerala Malayalam, English and learning-design review; physical Android acceptance; listening-script and audio QA; explicit provider/voice and paid-service approval.
+
+### Single next implementation step
+- Verify the comparator regex fix on exact-head push and PR CI; then continue the learner exercise-history display review, checking that the newest attempt shown to learners is the actual newest attempt after timezone and fractional-second normalization.
