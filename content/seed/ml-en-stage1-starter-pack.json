@@ -174,7 +174,8 @@
             "example": "I learn English every day.",
             "example_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ പേര്, നിങ്ങൾ എവിടെ നിന്നാണ്, എന്താണ് പഠിക്കുന്നത് എന്നിവ ഗബ്രൂവിനോട് പറയൂ."
       },
       "accepted_alternatives": [
         "I'm Anu.",
@@ -338,7 +339,8 @@
             "example": "I usually walk to work.",
             "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "രാവിലെ നിങ്ങൾ സാധാരണയായി ചെയ്യുന്ന കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ."
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
@@ -502,7 +504,8 @@
             "example": "I need your help.",
             "example_ml": "എനിക്ക് നിങ്ങളുടെ സഹായം വേണം."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ക്ലാസ് മുറിയിലോ കടയിലോ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് എന്താണ് വേണ്ടതെന്നും എന്താണ് മനസ്സിലാകാത്തതെന്നും ഗബ്രൂവിനോട് പറയൂ."
       },
       "accepted_alternatives": [
         "I want some water.",
@@ -660,7 +663,8 @@
             "example": "Why are you late?",
             "example_ml": "നിങ്ങൾ എന്തുകൊണ്ടാണ് വൈകിയത്?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു ചെറിയ കടസംഭാഷണം അഭിനയിക്കൂ. ഒരു സാധനത്തിന്റെ വില ചോദിക്കുകയും അതുമായി ബന്ധപ്പെട്ട മറ്റൊരു ചോദ്യം ചോദിക്കുകയും ചെയ്യൂ."
       },
       "accepted_alternatives": [
         "Are you doing well?"
@@ -825,7 +829,8 @@
             "example": "Can I borrow your pen?",
             "example_ml": "നിങ്ങളുടെ പേന എനിക്ക് കടം തരാമോ?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ. മനസ്സിലാകാത്ത കാര്യം ചോദിച്ച് വ്യക്തമാക്കുന്നതും നല്ല ആശയവിനിമയമാണ്."
       },
       "accepted_alternatives": [
         "Please speak slowly.",
@@ -993,7 +998,8 @@
             "example": "I would like to order tea.",
             "example_ml": "എനിക്ക് ചായ ഓർഡർ ചെയ്യണം."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭക്ഷണവും പാനീയങ്ങളും എന്തൊക്കെയാണെന്ന് പറയൂ. നിങ്ങൾ എന്താണ് ഓർഡർ ചെയ്യാൻ ആഗ്രഹിക്കുന്നതെന്നും പറയൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1151,7 +1157,8 @@
             "example": "Please give me the change.",
             "example_ml": "ദയവായി ബാക്കി പണം തരൂ."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു സാധനം വാങ്ങുന്നതായി കരുതൂ. അതിന്റെ വില ചോദിക്കുകയും ആവശ്യമെങ്കിൽ മറ്റൊരു വലുപ്പം ആവശ്യപ്പെടുകയും ചെയ്യൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1306,7 +1313,8 @@
             "example": "Is the bank near here?",
             "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. ദിശകൾ സൂചിപ്പിക്കുന്ന ലളിതമായ വാക്കുകളും പരിശീലിക്കൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1456,7 +1464,8 @@
             "example": "We have dinner together.",
             "example_ml": "ഞങ്ങൾ ഒരുമിച്ച് അത്താഴം കഴിക്കുന്നു."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിലെ രണ്ട് പേരെ ഗബ്രൂവിന് പരിചയപ്പെടുത്തൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1611,7 +1620,8 @@
             "example": "I bought some fruit.",
             "example_ml": "ഞാൻ കുറച്ച് പഴങ്ങൾ വാങ്ങി."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -3614,7 +3624,8 @@
             "example": "What time is check-out?",
             "example_ml": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ഹോട്ടലിൽ എത്തിയെന്ന് കരുതൂ. ബുക്കിംഗ് ഉണ്ടെന്ന് റിസപ്ഷനിൽ പറയൂ, ബുക്കിംഗ് പേര് അറിയിക്കൂ, ചെക്ക്-ഔട്ട് സമയം ചോദിക്കൂ, വൈ-ഫൈ ലഭ്യമാണോ എന്നും ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "The reservation is under Anu Nair.",
@@ -3785,7 +3796,8 @@
             "example": "Could you check it, please?",
             "example_ml": "ദയവായി അത് പരിശോധിക്കാമോ?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ ഫോൺ ചാർജ് ആകുന്നില്ലെന്നോ ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്നോ കരുതൂ. പ്രശ്നം എന്താണെന്ന് വിശദീകരിച്ച് അത് പരിശോധിക്കാൻ വിനയത്തോടെ സഹായം ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "My phone is not charging.",
@@ -3953,7 +3965,8 @@
             "example": "Could I exchange it?",
             "example_ml": "എനിക്ക് ഇത് മാറ്റി വാങ്ങാമോ?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഷർട്ട് വളരെ വലുതാണെന്ന് കരുതൂ. അത് എപ്പോൾ വാങ്ങിയെന്ന് പറയൂ, പ്രശ്നം വിശദീകരിക്കൂ, ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റിത്തരാമോ എന്ന് ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "I purchased this shirt yesterday.",
@@ -4120,7 +4133,8 @@
             "example": "I last had it at home.",
             "example_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ വീട്ടിലായിരുന്നു."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ താക്കോലോ ബാഗോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയാണ് ഉണ്ടായിരുന്നതെന്നും പറയൂ."
       },
       "accepted_alternatives": [
         "I cannot find my keys.",
@@ -4289,7 +4303,8 @@
             "example": "I need to get to the station.",
             "example_ml": "എനിക്ക് സ്റ്റേഷനിൽ എത്തണം."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുകയാണെന്ന് കരുതൂ. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കൂ, വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കൂ, നിങ്ങൾക്ക് എവിടേക്കാണ് പോകേണ്ടതെന്നും പറയൂ."
       },
       "accepted_alternatives": [
         "When is the next bus coming?",
@@ -4458,7 +4473,8 @@
             "example": "I am waiting for my order.",
             "example_ml": "ഞാൻ എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ ഓർഡർ ഇതുവരെ എത്തിയിട്ടില്ലെന്ന് കരുതൂ. കടയുടെ ഉപഭോക്തൃസേവന വിഭാഗവുമായി സംസാരിക്കുമ്പോൾ ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിച്ച്, നിങ്ങൾ ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് പറയൂ."
       },
       "accepted_alternatives": [
         "Can you tell me where my order is?",
@@ -4627,7 +4643,8 @@
             "example": "Are you open on Sundays?",
             "example_ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു കടയിലോ ഓഫീസിലോ പോകാൻ പദ്ധതിയിടുകയാണെന്ന് കരുതൂ. അത് എപ്പോൾ തുറക്കുമെന്നും അടയ്ക്കുമെന്നും ഞായറാഴ്ച തുറക്കുമോ എന്നും ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "When do you open?",
@@ -4795,7 +4812,8 @@
             "example": "Where is the fitting room?",
             "example_ml": "വസ്ത്രം ഇട്ടുനോക്കുന്ന മുറി എവിടെയാണ്?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു വസ്ത്രക്കടയിൽ ഷർട്ട് തിരഞ്ഞെടുക്കുന്നതായി അഭിനയിക്കൂ. മറ്റൊരു വലുപ്പം ചോദിക്കൂ, വേറൊരു നിറം ഉണ്ടോ എന്ന് അന്വേഷിക്കൂ, ഇട്ടുനോക്കാമോ എന്നും ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "Have you got this in a medium?",
@@ -4966,7 +4984,8 @@
             "example": "Please keep the receipt.",
             "example_ml": "ദയവായി രസീത് സൂക്ഷിക്കുക."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു കടയിൽ സാധനത്തിന് പണം നൽകുന്നതായി അഭിനയിക്കൂ. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കൂ, പണമായി നൽകാമോ എന്ന് അന്വേഷിക്കൂ, രസീത് ആവശ്യപ്പെടൂ."
       },
       "accepted_alternatives": [
         "Do you take cards?",
