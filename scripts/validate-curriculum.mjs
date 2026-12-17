@@ -163,7 +163,13 @@ for (const file of files) {
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
       }
-      if (lesson.body?.speaking_prompt_ml !== undefined && !containsMalayalamScript(lesson.body.speaking_prompt_ml)) {
+      if (lesson.body?.speaking_prompt_ml !== undefined
+        && (typeof lesson.body.speaking_prompt_ml !== "string"
+          || !lesson.body.speaking_prompt_ml.trim()
+          || lesson.body.speaking_prompt_ml.length > 500)) {
+        errors.push(label + ": speaking_prompt_ml must be non-empty text of at most 500 characters");
+      } else if (lesson.body?.speaking_prompt_ml !== undefined
+        && !containsMalayalamScript(lesson.body.speaking_prompt_ml)) {
         errors.push(label + ": speaking_prompt_ml must contain Malayalam-script learner instructions");
       }
       if (!containsMalayalamScript(lesson.body?.speaking_prompt)
