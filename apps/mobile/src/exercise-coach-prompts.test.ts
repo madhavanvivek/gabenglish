@@ -222,6 +222,12 @@ describe("exercise coach prompts",()=>{
   expect(en.devicePlaybackTitle).toContain("DEVICE PLAYBACK");
   expect(en.previousChallengesTitle).toBe("PREVIOUS WORD CHALLENGES");
   expect(en.editableDraftNotice).toContain("review it before sending");
+  expect(ml.dateLocale).toBe("ml-IN");
+  expect(en.dateLocale).toBe("en-IN");
+  expect(ml.insightTrySavedWords).toContain("സംരക്ഷിച്ച വാക്കുകൾ");
+  expect(en.insightTrySavedWords).toContain("saved words");
+  expect(ml.insightSentenceBuilding).toContain("വാക്യ");
+  expect(en.insightNaturalContext).toBe("natural context");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
