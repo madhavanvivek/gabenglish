@@ -197,7 +197,7 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   learnerPaceWait:"പഠിതാവിന്റെ ശബ്ദം ഒരു മിനിറ്റെങ്കിലും റെക്കോർഡ് ചെയ്താൽ പഠിതാവിന്റെ വേഗം കാണിക്കും.",
   gabrooPaceWait:"ഗബ്രൂവിന്റെ പ്ലേബാക്ക് ഒരു മിനിറ്റെങ്കിലും പൂർത്തിയായാൽ ഗബ്രൂവിന്റെ വേഗം കാണിക്കും.",
   recordedAudioPace:"റെക്കോർഡ് ചെയ്ത ശബ്ദത്തിന്റെ അടിസ്ഥാനത്തിൽ മണിക്കൂറിൽ ഏകദേശം",combinedWordsPerHour:"ആകെ വാക്കുകൾ",learnerPace:"പഠിതാവിന്റെ വേഗം",gabrooPace:"ഗബ്രൂവിന്റെ വേഗം",
-  playbackElapsed:"പ്ലേബാക്ക് സമയം",completedWords:"പൂർത്തിയായ വാക്കുകൾ",completedSegments:"പൂർത്തിയായ ഭാഗങ്ങൾ",meaning:"അർത്ഥം",grammar:"വ്യാകരണം",context:"സന്ദർഭം",latestNote:"ഏറ്റവും പുതിയ കുറിപ്പ്",detectedInHistory:"കണ്ടെത്തി"
+  dateLocale:"ml-IN",insightRecentPrefix:"സമീപകാല വാക്യ ശ്രമങ്ങളും ഗബ്രൂവിന്റെ കുറിപ്പുകളും വീണ്ടും പരിശീലിക്കാൻ നിർദ്ദേശിക്കുന്നത്",insightTrySavedWords:"സംരക്ഷിച്ച വാക്കുകൾ പുതിയൊരു ദൈനംദിന സാഹചര്യത്തിൽ ഉപയോഗിച്ച് നോക്കൂ.",insightUndetectedRevisit:"ഒന്നിലധികം വെല്ലുവിളികളിൽ കണ്ടെത്താത്ത വാക്കുകൾ സൗമ്യമായി വീണ്ടും പരിശീലിക്കാം.",insightSentenceBuilding:"വാക്യ നിർമ്മാണം",insightNaturalContext:"സ്വാഭാവിക സന്ദർഭം",playbackElapsed:"പ്ലേബാക്ക് സമയം",completedWords:"പൂർത്തിയായ വാക്കുകൾ",completedSegments:"പൂർത്തിയായ ഭാഗങ്ങൾ",meaning:"അർത്ഥം",grammar:"വ്യാകരണം",context:"സന്ദർഭം",latestNote:"ഏറ്റവും പുതിയ കുറിപ്പ്",detectedInHistory:"കണ്ടെത്തി"
 
  };
  return {
@@ -224,7 +224,7 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   learnerPaceWait:"Learner pace estimate appears after one minute of recorded learner audio.",
   gabrooPaceWait:"Gabroo pace estimate appears after one minute of completed device playback.",
   recordedAudioPace:"Recorded-audio pace projects to approximately",combinedWordsPerHour:"combined words per hour of recorded audio + completed playback",learnerPace:"Learner pace",gabrooPace:"Gabroo pace",
-  playbackElapsed:"playback elapsed",completedWords:"completed words",completedSegments:"completed segments",meaning:"meaning",grammar:"grammar",context:"context",latestNote:"Latest note",detectedInHistory:"detected"
+  dateLocale:"en-IN",insightRecentPrefix:"Recent sentence attempts and Gabroo notes point to practising",insightTrySavedWords:"Try using saved words in a new everyday situation.",insightUndetectedRevisit:"Words not detected in more than one challenge can be revisited gently.",insightSentenceBuilding:"sentence building",insightNaturalContext:"natural context",playbackElapsed:"playback elapsed",completedWords:"completed words",completedSegments:"completed segments",meaning:"meaning",grammar:"grammar",context:"context",latestNote:"Latest note",detectedInHistory:"detected"
 
  };
 }
