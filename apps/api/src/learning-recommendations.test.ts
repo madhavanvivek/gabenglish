@@ -54,6 +54,20 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result).toBeNull();
  });
+ it("fails closed when prerequisite metadata is malformed",()=>{
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:"ml-en.stage1.introductions" as unknown as string[]})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:[" "]})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["invalid prerequisite id"]})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:[null] as unknown as string[]})
+  ],"ml_to_en")).toBeNull();
+ });
  it("clamps malformed stored progress to a safe display range",()=>{
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:140})],"ml_to_en")?.lesson.progress_percent).toBe(100);
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:-3})],"ml_to_en")?.lesson.progress_percent).toBe(0);
