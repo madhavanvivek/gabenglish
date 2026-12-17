@@ -62,6 +62,34 @@ export function getGabrooConversationUiCopy(direction:"ml_to_en"|"en_to_ml"){
  };
 }
 
+
+export function getGabrooVoiceControlsUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  playbackSpeed:"സംസാര വേഗം",
+  slowSpeech:"ഗബ്രൂവിന്റെ സംസാരം പതുക്കെയാക്കുക",
+  speedUpSpeech:"ഗബ്രൂവിന്റെ സംസാരം വേഗത്തിലാക്കുക",
+  nextListen:"അടുത്ത തവണ കേൾക്കുമ്പോഴോ വീണ്ടും പ്ലേ ചെയ്യുമ്പോഴോ പ്രാബല്യത്തിൽ വരും",
+  recordingStatus:"റെക്കോർഡിംഗ് നടക്കുന്നു… 15 സെക്കൻഡിന് ശേഷം സ്വയം നിർത്തും.",
+  stopRecording:"റെക്കോർഡിംഗ് നിർത്തുക",
+  startRecording:"ശബ്ദ റെക്കോർഡിംഗ് തുടങ്ങുക",
+  reviewTranscribe:"പരിശോധിച്ച് എഴുത്താക്കുക",
+  clearConsent:"ആപ്പിലെ സമ്മതം പിൻവലിക്കുക",
+  reviewedTranscriptConsent:"സംരക്ഷിച്ചും പരിശോധിച്ചും ഉറപ്പാക്കിയ ഈ ട്രാൻസ്ക്രിപ്റ്റ് ഗബ്രൂവിനൊപ്പം പങ്കിടാൻ ഞാൻ സമ്മതിക്കുന്നു."
+ };
+ return {
+  playbackSpeed:"Speech speed",
+  slowSpeech:"Slow Gabroo speech",
+  speedUpSpeech:"Speed up Gabroo speech",
+  nextListen:"Applies to the next listen or replay",
+  recordingStatus:"Recording… it will stop automatically after 15 seconds.",
+  stopRecording:"Stop recording",
+  startRecording:"Start voice recording",
+  reviewTranscribe:"Review & transcribe",
+  clearConsent:"Clear in-app consent",
+  reviewedTranscriptConsent:"I consent to share this saved, reviewed transcript with Gabroo."
+ };
+}
+
 export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
  if(direction==="ml_to_en")return {
   intro:"പരിശീലിക്കാൻ അനുയോജ്യമായ ഏത് വിഷയത്തെക്കുറിച്ചും സംസാരിക്കാം.",
