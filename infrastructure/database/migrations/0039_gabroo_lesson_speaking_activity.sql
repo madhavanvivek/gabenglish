@@ -18,6 +18,10 @@ ALTER TABLE gabroo_conversations
   ADD COLUMN learning_session_id uuid UNIQUE
     REFERENCES speaking_sessions(id) ON DELETE CASCADE;
 
+CREATE INDEX speaking_sessions_gabroo_lesson_activity_idx
+  ON speaking_sessions(user_id,lesson_id,lesson_version_id,started_at DESC)
+  WHERE activity_type='speaking';
+
 CREATE FUNCTION enforce_gabroo_conversation_learning_session()
 RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
