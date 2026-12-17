@@ -427,6 +427,19 @@ test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lesso
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator requires Malayalam speaking instructions",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    delete pack.items[0].body.speaking_prompt_ml;
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("curriculum validator rejects blank or non-text Malayalam speaking instructions",()=>{
   for(const invalidValue of ["   ",null,42]){
     const directory=makeFixture();
