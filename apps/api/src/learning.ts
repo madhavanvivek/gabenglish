@@ -242,11 +242,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
    [learner.id,direction]
   );
+  // Preserve the raw authored value: the selector must fail closed on malformed
+  // metadata rather than silently dropping invalid entries and unlocking a lesson.
   const recommendation=selectLearningRecommendation(candidates.rows.map(candidate=>({
    ...candidate,
-   prerequisites:Array.isArray(candidate.prerequisites)
-    ?candidate.prerequisites.filter((value):value is string=>typeof value==="string")
-    :[]
+   prerequisites:candidate.prerequisites
   })),direction);
   const hasUnfinished=candidates.rows.some(candidate=>candidate.progress_status!=="completed");
   return {
