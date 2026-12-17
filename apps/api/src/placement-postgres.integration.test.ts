@@ -1281,6 +1281,27 @@ integration("PostgreSQL placement session integration",()=>{
    await expect(insertConversation(staleSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
    await client.query("ROLLBACK TO SAVEPOINT stale_lesson_version");
    await client.query("RELEASE SAVEPOINT stale_lesson_version");
+
+   await client.query("SAVEPOINT unpublished_course");
+   await client.query("UPDATE courses SET status='draft' WHERE id=$1",[course.rows[0]!.id]);
+   const unpublishedCourseSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await expect(insertConversation(unpublishedCourseSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT unpublished_course");
+   await client.query("RELEASE SAVEPOINT unpublished_course");
+
+   await client.query("SAVEPOINT unpublished_lesson");
+   await client.query("UPDATE lessons SET status='draft' WHERE id=$1",[lesson.rows[0]!.id]);
+   const unpublishedLessonSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await expect(insertConversation(unpublishedLessonSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT unpublished_lesson");
+   await client.query("RELEASE SAVEPOINT unpublished_lesson");
+
+   await client.query("SAVEPOINT unpublished_version");
+   await client.query("UPDATE lesson_versions SET status='draft' WHERE id=$1",[version.rows[0]!.id]);
+   const unpublishedVersionSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await expect(insertConversation(unpublishedVersionSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT unpublished_version");
+   await client.query("RELEASE SAVEPOINT unpublished_version");
    await client.query("ROLLBACK");
   }catch(error){
    await client.query("ROLLBACK").catch(()=>undefined);
