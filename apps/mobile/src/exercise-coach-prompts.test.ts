@@ -176,6 +176,12 @@ describe("exercise coach prompts",()=>{
   expect(en.stopAndDeleteRecording).toBe("Stop & delete recording");
   expect(en.startLocalMicrophoneTest).toBe("Start local microphone test");
   expect(en.continueMicrophonePermission).toBe("Continue to microphone permission");
+  expect(ml.detected).toBe("കണ്ടെത്തി");
+  expect(ml.notYetDetected).toContain("ഇതുവരെ");
+  expect(ml.progressUnavailable).toContain("ലഭ്യമല്ല");
+  expect(ml.playbackDisclaimer).toContain("ബില്ലിംഗ്");
+  expect(en.detected).toBe("Detected");
+  expect(en.voiceUsageDisclaimer).toContain("approximate");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
  });
 
