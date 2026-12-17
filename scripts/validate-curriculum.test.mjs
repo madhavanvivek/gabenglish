@@ -411,14 +411,14 @@ test("curriculum validator rejects an oversized Malayalam speaking instruction",
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("Stage 1 starter pack contains Malayalam speaking guidance for the 19 enriched lessons",()=>{
+test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lessons",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
     assert.equal(pack.items.length,32);
     const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
-    assert.equal(enriched.length,19);
+    assert.equal(enriched.length,32);
     for(const lesson of enriched){
       assert.match(lesson.body.speaking_prompt_ml,/[\\u0D00-\\u0D7F]/u,lesson.id);
       assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
