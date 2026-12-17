@@ -1552,3 +1552,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - Extended the bilingual entry work to the active conversation return action. The exercise-specific action now uses direction-aware Malayalam/English copy and preserves the explicit independent-retry meaning; the lesson return action uses the existing localized lesson label.
 - Added tests for both directions. Exact-head CI is running on the current PR #298 head; the earlier duplicate-key typecheck failure was addressed by separating `lessonSupportContextNotice` from the revision-only `lessonContextNotice`.
+
+
+### Bilingual Gabroo voice controls — 2026-12-17
+
+- Added direction-aware labels for speech speed, accessible slow/speed-up actions, next-listen guidance, recording status, stop/start recording, review-and-transcribe, in-app consent reset, and saved reviewed-transcript sharing consent.
+- Wired the new copy into the active Gabroo conversation UI and added tests asserting both learning directions expose matching keys and expected language-specific labels.
+- These are presentation-only changes; microphone consent, upload boundaries, transcript confirmation, recording limits, and voice-provider behavior remain unchanged. Malayalam copy still needs human editorial review.
