@@ -13,7 +13,7 @@ import {getLessonExerciseSequence} from "../../src/lesson-exercise-flow";
 import {canAttemptListeningComprehension,getListeningPlaybackStatus} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
-import {canRevealListeningTranscript} from "../../src/listening-transcript-access";
+import {canRevealListeningTranscript,getListeningTranscriptGuidance} from "../../src/listening-transcript-access";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
 
 const milestones=[25,50,75,100];
@@ -81,20 +81,20 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="natural"}} onPress={()=>void selectSpeed("natural")} style={[s.option,{flex:1,backgroundColor:speed==="natural"?colors.surfaceSoft:colors.surface,borderColor:speed==="natural"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Natural pace</Text></Pressable>
    <Pressable accessibilityRole="button" accessibilityState={{selected:speed==="slow"}} onPress={()=>void selectSpeed("slow")} style={[s.option,{flex:1,backgroundColor:speed==="slow"?colors.surfaceSoft:colors.surface,borderColor:speed==="slow"?colors.primary:colors.border}]}><Text style={s.saveWordText}>Slow practice</Text></Pressable>
   </View>
-  <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
+  <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":finished?"Replay listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
    <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
-  <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.detail}>{getListeningPlaybackStatus({loading,playing,finished})} The transcript stays hidden until you submit the linked comprehension question.</Text>
+  <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.detail}>{getListeningPlaybackStatus({loading,playing,finished})}</Text>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
-   <View style={{gap:7,marginTop:6}}>
+   <View style={{gap:7,marginTop:6}}><Text style={s.detail}>{getListeningTranscriptGuidance(true)}</Text>
     <Pressable accessibilityRole="button" accessibilityState={{disabled:transcriptLoading}} disabled={transcriptLoading} onPress={()=>void revealTranscript()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
      <Text style={s.saveWordText}>{transcriptLoading?"Loading transcript…":transcript?"Transcript available":"Show listening transcript"}</Text>
     </Pressable>
     {transcript?<View style={[s.feedback,{marginTop:2}]}><Text style={s.historyHeading}>LISTENING TRANSCRIPT</Text><Text selectable style={s.blockBody}>{transcript}</Text></View>:null}
     {transcriptError?<Text style={s.error}>{transcriptError}</Text>:null}
    </View>
-  ):<Text style={s.detail}>Submit the listening question below to unlock transcript review.</Text>}
+   ):<Text style={s.detail}>{getListeningTranscriptGuidance(false)}</Text>}
  </View>;
 }
 
