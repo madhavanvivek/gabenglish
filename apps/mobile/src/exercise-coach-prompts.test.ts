@@ -93,6 +93,12 @@ describe("exercise coach prompts",()=>{
   const ml=getGabrooEntryUiCopy("ml_to_en");
   expect(ml.intro).toContain("പരിശീലിക്കാൻ");
   expect(ml.transferDescription).toContain("പുതിയൊരു");
+  expect(ml.exerciseEyebrow).toContain("വ്യായാമ");
+  expect(ml.exerciseTitle).toContain("വ്യായാമം");
+  expect(ml.exerciseEntryDescription).toContain("ഉത്തരം സ്വയം");
+  expect(ml.lessonEyebrow).toContain("പാഠ");
+  expect(ml.lessonTitle).toContain("ഗബ്രൂവിനൊപ്പം");
+  expect(ml.lessonContextNotice).toContain("പശ്ചാത്തലമാകും");
   expect(ml.revisionEyebrow).toContain("ആവർത്തന");
   expect(ml.revisionTitle).toContain("ഗബ്രൂവിനൊപ്പം");
   expect(ml.revisionDescription).toContain("ഒരു ചെറിയ സൂചന");
@@ -104,6 +110,12 @@ describe("exercise coach prompts",()=>{
   const en=getGabrooEntryUiCopy("en_to_ml");
   expect(en.intro).toContain("Talk about any topic");
   expect(en.startConversation).toBe("Start a conversation");
+  expect(en.exerciseEyebrow).toBe("EXERCISE PRACTICE");
+  expect(en.exerciseTitle).toBe("Work through the exercise together");
+  expect(en.exerciseEntryDescription).toContain("submit it in the lesson exercise");
+  expect(en.lessonEyebrow).toBe("LESSON SUPPORT");
+  expect(en.lessonTitle).toBe("Explore this lesson with Gabroo");
+  expect(en.lessonContextNotice).toContain("conversation context");
   expect(en.revisionEyebrow).toBe("REVISION PRACTICE");
   expect(en.revisionTitle).toBe("Build confidence with a fresh retry");
   expect(en.revisionDescription).toContain("Tell Gabroo which part felt difficult");
