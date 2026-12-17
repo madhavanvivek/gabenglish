@@ -49,6 +49,9 @@ export default function FocusedPracticeScreen(){
     if(!active||!isRequestGenerationCurrent(loadGeneration,generation))return;
     // Render the exercise independently of the optional saved-history request.
     setLesson(detail);setExercise(target);
+    // The exercise is ready now; do not keep the page-level loading state
+    // active while the separate history request is still in flight.
+    setLoading(false);
     setHistoryLoading(true);
     try{
      const saved=await getLearningRevisionAttempts(id,exerciseId);

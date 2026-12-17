@@ -1512,3 +1512,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify exact-head API and mobile CI for the revision-history loading feedback and open a draft PR if green.
+
+
+## Development continuation — 2026-12-17 (separate exercise and history loading states)
+
+- Verified PR #295 exact-head workflow run `49984264237`: API and mobile jobs passed.
+- Follow-up review found that PR #294 displayed the exercise before fetching revision history, but kept the page-level `loading` flag active until the history request finished. That left the page-level preparation indicator visible alongside the already-rendered exercise, weakening the intended separation.
+- New branch `fix/revision-screen-load-before-history` sets page loading complete immediately after the lesson and target exercise are validated and stored. The history panel retains its own loading state and retry/error behavior; submission remains guarded until history is restored.
+- Implementation commit: `826de139ad1f8df92c936165fa1f9e6e21c71495`. Exact-head CI pending.
+- No API, schema, learner data, curriculum, scoring, progression, voice-provider, paid-service, or deployment changes. Human Malayalam review and physical Android acceptance remain release gates.
