@@ -113,6 +113,11 @@ describe("exercise coach prompts",()=>{
   expect(ml.lessonTransferRolePlayOnly).toContain("റോൾ-പ്ലേ");
   expect(ml.lessonContextBeforeSending).toContain("യഥാർത്ഥ പാഠം");
   expect(ml.lessonContextBeforeDeleting).toContain("ഇല്ലാതാക്കുന്നതിന്");
+  expect(ml.pendingMessageWrongLesson).toContain("സുരക്ഷിതമായി");
+  expect(ml.recoveredVoiceNeedsConsent).toContain("സമ്മതം");
+  expect(ml.pendingMessageNeedsReview).toContain("വീണ്ടും അയയ്ക്കുക");
+  expect(ml.pendingRecoveryFailed).toContain("സുരക്ഷിതമായി");
+  expect(ml.secureRecoveryUnavailable).toContain("വീണ്ടും ലോഡ്");
   expect(ml.savedConversationExchanges).toBe("മറുപടികൾ");
   expect(ml.dateLocale).toBe("ml-IN");
  });
@@ -138,6 +143,11 @@ describe("exercise coach prompts",()=>{
   expect(en.lessonTransferRolePlayOnly).toContain("Role-play");
   expect(en.lessonContextBeforeSending).toContain("sending another message");
   expect(en.lessonContextBeforeDeleting).toContain("deleting it");
+  expect(en.pendingMessageWrongLesson).toContain("safely stored");
+  expect(en.recoveredVoiceNeedsConsent).toContain("not sent automatically");
+  expect(en.pendingMessageNeedsReview).toContain("duplicate turns");
+  expect(en.pendingRecoveryFailed).toContain("securely stored");
+  expect(en.secureRecoveryUnavailable).toContain("Reload Gabroo");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
   expect(en.savedConversationExchanges).toBe("exchanges");
   expect(en.dateLocale).toBe("en-IN");
