@@ -125,6 +125,13 @@ describe("exercise coach prompts",()=>{
   expect(ml.pendingMessageSaveFailed).toContain("അയച്ചിട്ടില്ല");
   expect(ml.transcriptWrongLesson).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
   expect(ml.recoveryCopyClearFailed).toContain("വീണ്ടെടുക്കൽ പകർപ്പ്");
+  expect(ml.conversationServiceUnavailable).toContain("സബ്‌സ്‌ക്രിപ്ഷനിലും");
+  expect(ml.conversationLoadFailed).toContain("വീണ്ടും ശ്രമിക്കുക");
+  expect(ml.conversationOpenFailed).toContain("തുറക്കാനായില്ല");
+  expect(ml.conversationModeUpdateFailed).toContain("സംഭാഷണ രീതി");
+  expect(ml.conversationConflictReloadFailed).toContain("വീണ്ടും ലോഡ്");
+  expect(ml.gabrooReplyUnavailable).toContain("സുരക്ഷിതമായി");
+  expect(ml.messageSendFailed).toContain("അയയ്ക്കാനായില്ല");
   expect(ml.savedConversationExchanges).toBe("മറുപടികൾ");
   expect(ml.dateLocale).toBe("ml-IN");
  });
@@ -162,6 +169,13 @@ describe("exercise coach prompts",()=>{
   expect(en.pendingMessageSaveFailed).toContain("has not been sent");
   expect(en.transcriptWrongLesson).toContain("original lesson");
   expect(en.recoveryCopyClearFailed).toContain("secure recovery copy");
+  expect(en.conversationServiceUnavailable).toContain("subscription and account");
+  expect(en.conversationLoadFailed).toContain("Check your connection");
+  expect(en.conversationOpenFailed).toContain("open this conversation");
+  expect(en.conversationModeUpdateFailed).toContain("conversation mode");
+  expect(en.conversationConflictReloadFailed).toContain("Reload the conversation");
+  expect(en.gabrooReplyUnavailable).toContain("saved securely");
+  expect(en.messageSendFailed).toContain("send your message");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
   expect(en.savedConversationExchanges).toBe("exchanges");
   expect(en.dateLocale).toBe("en-IN");
