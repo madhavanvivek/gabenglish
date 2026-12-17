@@ -53,9 +53,6 @@ CREATE TRIGGER gabroo_conversation_learning_session_guard
   ON gabroo_conversations
   FOR EACH ROW EXECUTE FUNCTION enforce_gabroo_conversation_learning_session();
 
-CREATE INDEX gabroo_conversations_learning_session_idx
-  ON gabroo_conversations(learning_session_id)
-  WHERE learning_session_id IS NOT NULL;
 
 COMMENT ON COLUMN gabroo_conversations.learning_session_id IS
   'Learner-owned speaking activity session for verified voice turns in a lesson-bound Gabroo conversation; not assessment approval.';
