@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getRevisionFocusRouteParam,getRevisionRetryGuidance} from "./revision-practice-guidance.js";
+import {getLatestRevisionFocusCategory,getRevisionFocusRouteParam,getRevisionRetryGuidance} from "./revision-practice-guidance.js";
 
 describe("direction-aware revision retry guidance",()=>{
  it("guides Malayalam-to-English learners in Malayalam without giving an answer",()=>{
@@ -26,5 +26,25 @@ describe("revision focus route parameter",()=>{
   expect(getRevisionFocusRouteParam(undefined)).toBeUndefined();
   expect(getRevisionFocusRouteParam(null)).toBeUndefined();
   expect(getRevisionFocusRouteParam("unsupported")).toBeUndefined();
+ });
+});
+
+describe("latest saved revision focus category",()=>{
+ it("uses the newest categorized attempt rather than an older array entry",()=>{
+  expect(getLatestRevisionFocusCategory([
+   {feedback_category:"grammar",attempted_at:"2026-12-15T10:00:00Z"},
+   {feedback_category:"spelling",attempted_at:"2026-12-16T10:00:00Z"}
+  ])).toBe("spelling");
+ });
+ it("skips newer attempts without a supported category",()=>{
+  expect(getLatestRevisionFocusCategory([
+   {feedback_category:"unsupported",attempted_at:"2026-12-17T10:00:00Z"},
+   {feedback_category:"meaning",attempted_at:"2026-12-16T10:00:00Z"},
+   {attempted_at:"2026-12-15T10:00:00Z"}
+  ])).toBe("meaning");
+ });
+ it("returns no category for malformed or empty history",()=>{
+  expect(getLatestRevisionFocusCategory(undefined)).toBeUndefined();
+  expect(getLatestRevisionFocusCategory([{feedback_category:"grammar",attempted_at:"not-a-date"}])).toBeUndefined();
  });
 });
