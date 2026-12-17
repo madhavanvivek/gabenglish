@@ -118,6 +118,13 @@ describe("exercise coach prompts",()=>{
   expect(ml.pendingMessageNeedsReview).toContain("വീണ്ടും അയയ്ക്കുക");
   expect(ml.pendingRecoveryFailed).toContain("സുരക്ഷിതമായി");
   expect(ml.secureRecoveryUnavailable).toContain("വീണ്ടും ലോഡ്");
+  expect(ml.lessonChangedWhileReplying).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
+  expect(ml.conversationChangedWhileReplying).toContain("അയയ്ക്കാത്ത സന്ദേശം");
+  expect(ml.voiceTranscriptRetryOnly).toContain("ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ്");
+  expect(ml.previousMessageAwaitingConfirmation).toContain("സ്ഥിരീകരണം");
+  expect(ml.pendingMessageSaveFailed).toContain("അയച്ചിട്ടില്ല");
+  expect(ml.transcriptWrongLesson).toContain("യഥാർത്ഥ പാഠത്തിലേക്ക്");
+  expect(ml.recoveryCopyClearFailed).toContain("വീണ്ടെടുക്കൽ പകർപ്പ്");
   expect(ml.savedConversationExchanges).toBe("മറുപടികൾ");
   expect(ml.dateLocale).toBe("ml-IN");
  });
@@ -148,6 +155,13 @@ describe("exercise coach prompts",()=>{
   expect(en.pendingMessageNeedsReview).toContain("duplicate turns");
   expect(en.pendingRecoveryFailed).toContain("securely stored");
   expect(en.secureRecoveryUnavailable).toContain("Reload Gabroo");
+  expect(en.lessonChangedWhileReplying).toContain("original lesson");
+  expect(en.conversationChangedWhileReplying).toContain("unsent message");
+  expect(en.voiceTranscriptRetryOnly).toContain("voice transcript");
+  expect(en.previousMessageAwaitingConfirmation).toContain("awaiting confirmation");
+  expect(en.pendingMessageSaveFailed).toContain("has not been sent");
+  expect(en.transcriptWrongLesson).toContain("original lesson");
+  expect(en.recoveryCopyClearFailed).toContain("secure recovery copy");
   expect(Object.keys(ml).sort()).toEqual(Object.keys(en).sort());
   expect(en.savedConversationExchanges).toBe("exchanges");
   expect(en.dateLocale).toBe("en-IN");
