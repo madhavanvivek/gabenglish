@@ -1,3 +1,5 @@
+import {getSafeExerciseAttempts} from "./lesson-exercise-flow.js";
+
 export type RevisionPracticeDirection="ml_to_en"|"en_to_ml";
 export type RevisionPracticeCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";
 
@@ -22,13 +24,9 @@ export function getRevisionFocusRouteParam(value:unknown):RevisionPracticeCatego
 
 /** Find the newest supported category even when a newer saved attempt has no category. */
 export function getLatestRevisionFocusCategory(attempts:unknown):RevisionPracticeCategory|undefined{
- if(!Array.isArray(attempts))return undefined;
- const categorized=attempts.flatMap(item=>{
-  if(typeof item!=="object"||item===null)return [];
-  const record=item as Record<string,unknown>;
-  const category=getRevisionFocusRouteParam(record.feedback_category);
-  const timestamp=typeof record.attempted_at==="string"?Date.parse(record.attempted_at):Number.NaN;
-  return category&&Number.isFinite(timestamp)?[{category,timestamp}]:[];
+ const categorized=getSafeExerciseAttempts(attempts).flatMap(attempt=>{
+  const category=getRevisionFocusRouteParam(attempt.feedback_category);
+  return category?[{category,timestamp:Date.parse(attempt.attempted_at)}]:[];
  });
  categorized.sort((a,b)=>b.timestamp-a.timestamp);
  return categorized[0]?.category;
