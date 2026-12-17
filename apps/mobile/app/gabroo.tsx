@@ -149,7 +149,7 @@ export default function GabrooScreen(){
         setTranscript({text:saved.text,languageDetected:"unknown"});
         setReviewedTranscript(saved.text);setVoiceReceiptId(saved.voiceReceiptId);setTranscriptionDurationMs(0);
         setTranscriptionConsent(false);setVoiceConsent(false);
-        setSpeechNotice("A previously reviewed voice transcript is waiting for your renewed consent. Review the saved words and explicitly confirm again before sharing them with Gabroo.");
+        setSpeechNotice(gabrooVoiceControlsUiCopy.reviewedTranscriptRenewConsent);
         setError("A reviewed voice message was recovered. It is not sent automatically; re-enable voice and transcription consent, review the words, and confirm to retry safely.");
        }else{
         setDraft(saved.text);
@@ -343,7 +343,7 @@ export default function GabrooScreen(){
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
-    setSpeechNotice("Your device could not stop speech playback. The current segment may finish.");
+    setSpeechNotice(gabrooVoiceControlsUiCopy.playbackStopFailed);
    }
   }
  };
@@ -378,7 +378,7 @@ export default function GabrooScreen(){
    const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
    const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
-    setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
+    setSpeechNotice(gabrooVoiceControlsUiCopy.malayalamVoiceMissing);
     return;
    }
    setSpeakingMessageId(message.id);
