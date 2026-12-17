@@ -326,6 +326,7 @@ for (const id of byId.keys()) visit(id);
 
 // Validate every authoring-only enrichment batch without importing it into learner content.
 const enrichmentDirectory = join(root, "content", "editorial");
+const enrichedLessonIds = new Set();
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -357,10 +358,13 @@ for (const enrichmentFile of enrichmentFiles) {
       }
       if (typeof item.lesson_id !== "string" || !byId.has(item.lesson_id)) {
         errors.push(label + ": lesson_id must reference a lesson in the validated seed");
-      } else if (enrichmentIds.has(item.lesson_id)) {
-        errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
       } else {
-        enrichmentIds.add(item.lesson_id);
+        enrichedLessonIds.add(item.lesson_id);
+        if (enrichmentIds.has(item.lesson_id)) {
+          errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
+        } else {
+          enrichmentIds.add(item.lesson_id);
+        }
       }
       const independent = item.independent_practice;
       if (!independent || typeof independent !== "object" || Array.isArray(independent)) {
