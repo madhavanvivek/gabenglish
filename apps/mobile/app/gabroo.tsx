@@ -895,7 +895,7 @@ export default function GabrooScreen(){
     {challengeInsight?<View style={s.challengeInsightPanel}>
      <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.nextSpeakingTitle}</Text>
      <Text style={s.challengeInsightHeadline}>{challengeInsight.recurring_focus.length?gabrooProgressUiCopy.usefulAreaToRevisit:gabrooProgressUiCopy.buildConfidence}</Text>
-     <Text style={s.challengeProgressCopy}>{challengeInsight.recurring_focus.length?"Recent sentence attempts and Gabroo notes point to practising "+challengeInsight.recurring_focus.map(item=>item==="meaning_fit"?"meaning":item==="grammar"?"sentence building":"natural context").join(" and ")+".":"Try using saved words in a new everyday situation. Words not detected in more than one challenge can be revisited gently."}</Text>
+     <Text style={s.challengeProgressCopy}>{challengeInsight.recurring_focus.length?gabrooProgressUiCopy.insightRecentPrefix+" "+challengeInsight.recurring_focus.map(item=>item==="meaning_fit"?gabrooProgressUiCopy.meaning:item==="grammar"?gabrooProgressUiCopy.insightSentenceBuilding:gabrooProgressUiCopy.insightNaturalContext).join(" and ")+".":gabrooProgressUiCopy.insightTrySavedWords+" "+gabrooProgressUiCopy.insightUndetectedRevisit}</Text>
      {challengeInsight.words_to_revisit.length>0?<Text style={s.challengeProgressCopy}>{gabrooProgressUiCopy.tryAgain}: {challengeInsight.words_to_revisit.map(word=>word.target_term).join(", ")}</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>{challengeInsight.explanation}</Text>
      <Pressable accessibilityRole="button" onPress={()=>{setDraft(challengeInsight.prompt);setMode("vocabulary_building");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>{gabrooProgressUiCopy.tryWithGabroo}</Text></Pressable>
@@ -905,7 +905,7 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.previousChallengesTitle}</Text>
      <Text style={s.challengeProgressCopy}>{gabrooProgressUiCopy.previousChallengesDescription}</Text>
      {challengeHistory.slice(0,5).map(session=><View key={session.conversation_id} style={s.challengeHistorySession}>
-      <View style={s.challengeWordHeader}><Text style={s.challengeHistoryDate}>{new Date(session.updated_at).toLocaleDateString()}</Text><Text style={s.challengeWordStatus}>{session.used_word_count}/{session.selected_word_count} {gabrooProgressUiCopy.detectedInHistory}</Text></View>
+      <View style={s.challengeWordHeader}><Text style={s.challengeHistoryDate}>{new Date(session.updated_at).toLocaleDateString(gabrooProgressUiCopy.dateLocale)}</Text><Text style={s.challengeWordStatus}>{session.used_word_count}/{session.selected_word_count} {gabrooProgressUiCopy.detectedInHistory}</Text></View>
       {session.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeHistoryWord}>
        <Text style={s.challengeHistoryTerm}>{word.source_term} · {word.target_term}</Text>
        <Text style={s.challengeProgressCopy}>{word.status==="used_in_conversation"?gabrooProgressUiCopy.detected:gabrooProgressUiCopy.notYetDetected} · {word.detected_use_count} {gabrooProgressUiCopy.occurrences} · {word.sentence_attempt_count} {gabrooProgressUiCopy.sentenceAttempts}</Text>
