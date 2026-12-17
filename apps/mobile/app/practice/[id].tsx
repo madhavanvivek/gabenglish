@@ -10,6 +10,7 @@ import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCu
 import {getRevisionFocusCategory,getRevisionRetryGuidance} from "../../src/revision-practice-guidance";
 import {getFocusedPracticeCategoryLabel,getFocusedPracticeCopy} from "../../src/focused-practice-copy";
 import {createRevisionHistorySnapshot} from "../../src/lesson-exercise-history";
+import {getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
 import {claimRevisionSubmission,releaseRevisionSubmission} from "../../src/revision-submission-guard";
 
 type Exercise=Extract<LearnerLessonContent["blocks"][number],{type:"exercise"}>;
@@ -47,7 +48,7 @@ export default function FocusedPracticeScreen(){
     if(!target)throw new Error(getFocusedPracticeCopy(detail.lesson.learning_direction).unavailable);
     const saved=await getLearningRevisionAttempts(id,exerciseId);
     if(!active||!isRequestGenerationCurrent(loadGeneration,generation))return;
-    setLesson(detail);setExercise(target);setHistory(saved.attempts);
+    setLesson(detail);setExercise(target);setHistory(getSafeExerciseAttempts(saved.attempts));
    }catch(reason){if(active&&isRequestGenerationCurrent(loadGeneration,generation))setError(reason instanceof Error?reason.message:ui.openError);}
    finally{if(active&&isRequestGenerationCurrent(loadGeneration,generation))setLoading(false);}
   })();
@@ -77,7 +78,7 @@ export default function FocusedPracticeScreen(){
    setAnswer("");
    try{
     const saved=await getLearningRevisionAttempts(id,exerciseId);
-    if(isCurrent())setHistory(saved.attempts);
+    if(isCurrent())setHistory(getSafeExerciseAttempts(saved.attempts));
    }catch(reason){
     if(isCurrent()){setHistory(createRevisionHistorySnapshot(null));setHistoryError(reason instanceof Error?reason.message:"Your answer was saved, but revision history could not refresh.");}
    }
@@ -97,7 +98,7 @@ export default function FocusedPracticeScreen(){
   setHistoryLoading(true);
   try{
    const saved=await getLearningRevisionAttempts(id,exerciseId);
-   if(isCurrent()){setHistory(saved.attempts);setHistoryError("");}
+   if(isCurrent()){setHistory(getSafeExerciseAttempts(saved.attempts));setHistoryError("");}
   }catch(reason){
    if(isCurrent()){setHistory(createRevisionHistorySnapshot(null));setHistoryError(reason instanceof Error?reason.message:"Could not restore saved revision history. Please retry.");}
   }finally{
