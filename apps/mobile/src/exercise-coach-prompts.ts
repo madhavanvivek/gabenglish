@@ -143,7 +143,14 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   allConversations:"എല്ലാ സംഭാഷണങ്ങളും",
   returnToLesson:"പാഠത്തിലേക്ക് മടങ്ങുക",
   returnToExercise:"സ്വതന്ത്രമായി വീണ്ടും ശ്രമിക്കാൻ ഈ വ്യായാമത്തിലേക്ക് മടങ്ങുക",
-  delete:"ഇല്ലാതാക്കുക"
+  delete:"ഇല്ലാതാക്കുക",
+  lessonTransferWrongConversation:"ഈ പാഠത്തിൽ നിന്ന് ആരംഭിച്ച ഗബ്രൂ സംഭാഷണം മാത്രമേ ഇവിടെ വീണ്ടും തുറക്കാനാകൂ. ഈ പാഠത്തിൽ നിന്ന് പുതിയൊരു രംഗം തുടങ്ങുക.",
+  lessonChangedWhileLoading:"ഈ സംഭാഷണം ലോഡ് ചെയ്യുമ്പോൾ തിരഞ്ഞെടുത്ത പാഠം മാറി. യഥാർത്ഥ പാഠത്തിൽ നിന്ന് വീണ്ടും തുറക്കുക.",
+  lessonTransferRolePlayOnly:"പാഠ കൈമാറ്റ പരിശീലനത്തിൽ ഓരോ രംഗവും പഠിതാവിന്റെ മറുപടിയോടെ മുന്നോട്ട് പോകാൻ റോൾ-പ്ലേ മോഡ് തുടരും.",
+  lessonChangedWhileStarting:"ഗബ്രൂ സംഭാഷണം തുടങ്ങുന്നതിനിടെ തിരഞ്ഞെടുത്ത പാഠം മാറി. യഥാർത്ഥ പാഠത്തിൽ നിന്ന് സംഭാഷണം തുറക്കുക.",
+  lessonContextChanged:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ക്രമീകരണങ്ങൾ മാറ്റുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  lessonContextBeforeSending:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. മറ്റൊരു സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  lessonContextBeforeDeleting:"ഈ സംഭാഷണം മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. ഇല്ലാതാക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക."
  };
  return {
   intro:"Talk about any topic that helps you practise.",
@@ -175,7 +182,14 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   allConversations:"All conversations",
   returnToLesson:"Return to lesson",
   returnToExercise:"Return to this exercise for an independent retry",
-  delete:"Delete"
+  delete:"Delete",
+  lessonTransferWrongConversation:"A lesson-transfer session can only reopen a Gabroo conversation started from the same lesson. Start a new scene from this lesson instead.",
+  lessonChangedWhileLoading:"The selected lesson changed while this conversation was loading. Open it from its original lesson.",
+  lessonTransferRolePlayOnly:"Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.",
+  lessonChangedWhileStarting:"The selected lesson changed while Gabroo was starting. Open the conversation from its original lesson.",
+  lessonContextChanged:"This conversation belongs to a different lesson context. Return to its original lesson before changing its settings.",
+  lessonContextBeforeSending:"This conversation belongs to a different lesson context. Return to its original lesson before sending another message.",
+  lessonContextBeforeDeleting:"This conversation belongs to a different lesson context. Return to its original lesson before deleting it."
  };
 }
 
