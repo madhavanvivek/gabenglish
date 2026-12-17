@@ -251,7 +251,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
        <Text style={[s.attemptResult,attempt.is_correct&&s.attemptCorrect]}>{attempt.is_correct?"✓ "+(block.listening_activity_id?listeningReviewCopy.correctStatus:"Correct"):"↻ "+(block.listening_activity_id?listeningReviewCopy.retryStatus:"Needs practice")}</Text>
        <Text style={s.attemptResponse}>{attempt.response}</Text>
        {attempt.feedback?<Text style={s.detail}>{attempt.feedback}</Text>:null}
-       <Text style={s.attemptDate}>{new Date(attempt.attempted_at).toLocaleDateString()}</Text>
+       <Text style={s.attemptDate}>{new Date(attempt.attempted_at).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</Text>
       </View>)}
      </View>:null}
      <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id}}} style={s.saveWordText}>{block.listening_activity_id?gabrooHandoffCopy.reviewListening:gabrooHandoffCopy.reviewExercise}</Link>

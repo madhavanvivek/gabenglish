@@ -1463,3 +1463,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify the comparator regex fix on exact-head push and PR CI; then continue the learner exercise-history display review, checking that the newest attempt shown to learners is the actual newest attempt after timezone and fractional-second normalization.
+
+
+## Daily automation continuation — 2026-12-17 (attempt chronology visibility)
+
+- Re-checked PR #288 on exact head `c2ab4e017ce07205996293c8858d80e07817ade9`. Its PR workflow run `49976624505` completed successfully; both API and mobile jobs passed. PR #288 remains open, draft, unmerged and mergeable.
+- The mobile failure on older head `e86f0af4f9bdd8ca937ffb3692bccf2bc9babdfb` was a chronology fixture whose expected order did not match the actual UTC instants. The current head contains the corrected fixture and fractional-second comparator; current exact-head CI is green.
+- Reviewed the completed lesson-attempt history UI. Attempts are now sorted newest-first, but the timestamp label displayed only the calendar date. Multiple attempts on the same day therefore appeared indistinguishable even though their order was corrected.
+- Started a small follow-up draft branch from PR #288 head and changed the attempt timestamp display to include localized year, month, day, hour and minute. This uses the learner device locale/timezone and does not alter stored timestamps or ordering.
+- Follow-up commit: `7e6b87bb5bef8cd6a78e9b5bf52ff9d42de4cfd3`. Exact-head CI is pending; no PR created until validation of the branch change.
+- No API, schema, learner data, curriculum, scoring, progression, voice provider, paid service, or deployment changes. Existing draft stack remains unmerged. Human Malayalam/editorial review and physical Android acceptance remain separate release gates.
+
+### Single next step
+- Run exact-head CI for the attempt timestamp display change, then open a draft PR if API/mobile checks pass.
