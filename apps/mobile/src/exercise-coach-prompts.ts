@@ -155,7 +155,15 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   recoveredVoiceNeedsConsent:"പരിശോധിച്ച ശബ്ദ സന്ദേശം വീണ്ടെടുത്തു. അത് സ്വയം അയയ്ക്കില്ല. ശബ്ദവും ട്രാൻസ്ക്രിപ്ഷൻ സമ്മതവും വീണ്ടും നൽകുക, വാക്കുകൾ പരിശോധിച്ച് അയയ്ക്കുന്നത് സ്ഥിരീകരിക്കുക.",
   pendingMessageNeedsReview:"ഗബ്രൂവിനുള്ള ഒരു സന്ദേശം വീണ്ടെടുത്തു. വീണ്ടും അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിച്ച് അയയ്ക്കുക അമർത്തുക; ആവർത്തിച്ച സന്ദേശം ഒഴിവാക്കാൻ അതേ അഭ്യർത്ഥന ഐഡി ഉപയോഗിക്കും.",
   pendingRecoveryFailed:"സംരക്ഷിച്ച ഗബ്രൂ സന്ദേശം വീണ്ടെടുക്കേണ്ടതുണ്ട്, പക്ഷേ സംഭാഷണം തുറക്കാനായില്ല. സന്ദേശം സുരക്ഷിതമായി സൂക്ഷിച്ചിട്ടുണ്ട്. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ലോഡ് ചെയ്യുക.",
-  secureRecoveryUnavailable:"സുരക്ഷിത സന്ദേശ വീണ്ടെടുക്കൽ തയ്യാറായിട്ടില്ല. അയയ്ക്കുന്നതിന് മുമ്പ് ഗബ്രൂ വീണ്ടും ലോഡ് ചെയ്യുക."
+  secureRecoveryUnavailable:"സുരക്ഷിത സന്ദേശ വീണ്ടെടുക്കൽ തയ്യാറായിട്ടില്ല. അയയ്ക്കുന്നതിന് മുമ്പ് ഗബ്രൂ വീണ്ടും ലോഡ് ചെയ്യുക.",
+  lessonTransferRolePlayOnly:"ഓരോ രംഗവും പഠിതാവിന്റെ ഒരു മറുപടിയിലൂടെ മുന്നോട്ട് പോകുന്നതിനാൽ പാഠമാറ്റ പരിശീലനം റോൾ-പ്ലേയിൽ തന്നെ തുടരണം.",
+  lessonChangedWhileReplying:"ഗബ്രൂ മറുപടി നൽകുന്നതിനിടെ തിരഞ്ഞെടുത്ത പാഠം മാറി. ഏറ്റവും പുതിയ സംഭാഷണം വീണ്ടെടുക്കാൻ യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  conversationChangedWhileReplying:"ഗബ്രൂ മറുപടി നൽകുന്നതിനിടെ സംഭാഷണം മാറി. ഏറ്റവും പുതിയ ചരിത്രം ലോഡ് ചെയ്തിട്ടുണ്ട്. അയയ്ക്കാത്ത സന്ദേശം ഇവിടെ തന്നെയുണ്ട്; പരിശോധിച്ച് വീണ്ടും അയയ്ക്കുക.",
+  voiceTranscriptRetryOnly:"ഈ സംരക്ഷിച്ച സന്ദേശം ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റിൽ നിന്നുള്ളതാണ്. ടെക്സ്റ്റ് ബോക്സിൽ നിന്ന് വീണ്ടും അയയ്ക്കാനാവില്ല. ശബ്ദ സമ്മതം നൽകി വീണ്ടും റെക്കോർഡ് ചെയ്ത് പരിശോധിക്കുക.",
+  previousMessageAwaitingConfirmation:"മുമ്പത്തെ ഒരു സന്ദേശം ഇപ്പോഴും സ്ഥിരീകരണം കാത്തിരിക്കുന്നു. മറ്റൊരു സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് അതിന്റെ സംഭാഷണത്തിലേക്ക് മടങ്ങി വീണ്ടും ശ്രമിക്കുക.",
+  pendingMessageSaveFailed:"കാത്തിരിക്കുന്ന സന്ദേശം സുരക്ഷിതമായി സൂക്ഷിക്കാനായില്ല. അത് അയച്ചിട്ടില്ല; ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+  transcriptWrongLesson:"ഈ ശബ്ദ ട്രാൻസ്ക്രിപ്റ്റ് മറ്റൊരു പാഠവുമായി ബന്ധപ്പെട്ടതാണ്. അയയ്ക്കുന്നതിന് മുമ്പ് യഥാർത്ഥ പാഠത്തിലേക്ക് മടങ്ങുക.",
+  recoveryCopyClearFailed:"ഗബ്രൂ മറുപടി നൽകി, പക്ഷേ സുരക്ഷിത വീണ്ടെടുക്കൽ പകർപ്പ് നീക്കാനായില്ല. ഈ സംഭാഷണം തുറന്നുവെക്കുക; സന്ദേശം ഇപ്പോഴും കാത്തിരിപ്പിലാണെന്ന് കാണിച്ചാൽ മാത്രം അതേ സന്ദേശം വീണ്ടും ശ്രമിക്കുക."
  };
  return {
   intro:"Talk about any topic that helps you practise.",
@@ -199,7 +207,15 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
   recoveredVoiceNeedsConsent:"A reviewed voice message was recovered. It is not sent automatically; re-enable voice and transcription consent, review the words, and confirm to retry safely.",
   pendingMessageNeedsReview:"A pending Gabroo message was restored. Review it and tap Send to safely retry; the same request ID prevents duplicate turns.",
   pendingRecoveryFailed:"A saved Gabroo message is waiting for recovery, but its conversation could not be reopened. The message remains securely stored. Check your connection and reload Gabroo.",
-  secureRecoveryUnavailable:"Secure message recovery is not ready. Reload Gabroo before sending."
+  secureRecoveryUnavailable:"Secure message recovery is not ready. Reload Gabroo before sending.",
+  lessonTransferRolePlayOnly:"Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.",
+  lessonChangedWhileReplying:"The selected lesson changed while Gabroo was replying. Return to the conversation’s original lesson to recover its latest history.",
+  conversationChangedWhileReplying:"This conversation changed while Gabroo was replying. The latest history is loaded. Your unsent message is still here; review it and send again.",
+  voiceTranscriptRetryOnly:"This saved message came from a voice transcript. It can only be retried from the transcript review flow, not the text composer. Re-record and review again after enabling voice consent.",
+  previousMessageAwaitingConfirmation:"A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.",
+  pendingMessageSaveFailed:"Could not securely save this pending message. It has not been sent; please try again.",
+  transcriptWrongLesson:"This voice transcript belongs to a different lesson context. Return to its original lesson before sending it.",
+  recoveryCopyClearFailed:"Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending."
  };
 }
 
