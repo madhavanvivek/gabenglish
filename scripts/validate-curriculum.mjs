@@ -163,8 +163,12 @@ for (const file of files) {
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
       }
-      else if (!containsMalayalamScript(lesson.body.speaking_prompt)) {
-        warnings.push(label + ": speaking prompt is English-only; add a Malayalam learner instruction for the Malayalam-to-English course");
+      if (lesson.body?.speaking_prompt_ml !== undefined && !containsMalayalamScript(lesson.body.speaking_prompt_ml)) {
+        errors.push(label + ": speaking_prompt_ml must contain Malayalam-script learner instructions");
+      }
+      if (!containsMalayalamScript(lesson.body?.speaking_prompt)
+        && !containsMalayalamScript(lesson.body?.speaking_prompt_ml)) {
+        warnings.push(label + ": speaking prompt has no Malayalam learner instruction");
       }
       if (typeof lesson.body?.speaking_sentence_frame !== "string" || !lesson.body.speaking_sentence_frame.trim()) {
         errors.push(label + ": Stage 1 requires a speaking sentence frame");
