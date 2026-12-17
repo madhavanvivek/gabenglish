@@ -23,11 +23,18 @@ export function selectLearningRecommendation(
  candidates:LearningRecommendationCandidate[],
  direction:"ml_to_en"|"en_to_ml"
 ):LearningRecommendation|null{
- const completedSlugs=new Set(candidates.filter(item=>item.progress_status==="completed"&&item.lesson_slug).map(item=>item.lesson_slug!));
+ const completedSlugsByCourse=new Map<string,Set<string>>();
+ for(const item of candidates){
+  if(item.progress_status!=="completed"||!item.lesson_slug)continue;
+  const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+  completed.add(item.lesson_slug);
+  completedSlugsByCourse.set(item.course_id,completed);
+ }
  const prerequisitesAreSatisfied=(item:LearningRecommendationCandidate)=>{
   if(item.prerequisites===undefined||item.prerequisites===null)return true;
   if(!Array.isArray(item.prerequisites)||item.prerequisites.some(id=>typeof id!=="string"||!id.trim()||id.trim().length>100||!/^[a-z0-9._-]+$/i.test(id.trim())))return false;
-  return item.prerequisites.every(id=>completedSlugs.has(id.trim().replace(/[^a-z0-9_-]/gi,"-").toLowerCase()));
+  const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+  return item.prerequisites.every(id=>completed.has(id.trim().replace(/[^a-z0-9_-]/gi,"-").toLowerCase()));
  };
  const ordered=[...candidates].filter(prerequisitesAreSatisfied).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
