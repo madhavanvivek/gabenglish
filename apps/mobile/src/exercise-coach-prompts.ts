@@ -197,7 +197,7 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   learnerPaceWait:"പഠിതാവിന്റെ ശബ്ദം ഒരു മിനിറ്റെങ്കിലും റെക്കോർഡ് ചെയ്താൽ പഠിതാവിന്റെ വേഗം കാണിക്കും.",
   gabrooPaceWait:"ഗബ്രൂവിന്റെ പ്ലേബാക്ക് ഒരു മിനിറ്റെങ്കിലും പൂർത്തിയായാൽ ഗബ്രൂവിന്റെ വേഗം കാണിക്കും.",
   recordedAudioPace:"റെക്കോർഡ് ചെയ്ത ശബ്ദത്തിന്റെ അടിസ്ഥാനത്തിൽ മണിക്കൂറിൽ ഏകദേശം",combinedWordsPerHour:"ആകെ വാക്കുകൾ",learnerPace:"പഠിതാവിന്റെ വേഗം",gabrooPace:"ഗബ്രൂവിന്റെ വേഗം",
-  meaning:"അർത്ഥം",grammar:"വ്യാകരണം",context:"സന്ദർഭം",latestNote:"ഏറ്റവും പുതിയ കുറിപ്പ്",detectedInHistory:"കണ്ടെത്തി"
+  playbackElapsed:"പ്ലേബാക്ക് സമയം",completedWords:"പൂർത്തിയായ വാക്കുകൾ",completedSegments:"പൂർത്തിയായ ഭാഗങ്ങൾ",meaning:"അർത്ഥം",grammar:"വ്യാകരണം",context:"സന്ദർഭം",latestNote:"ഏറ്റവും പുതിയ കുറിപ്പ്",detectedInHistory:"കണ്ടെത്തി"
 
  };
  return {
@@ -224,7 +224,7 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   learnerPaceWait:"Learner pace estimate appears after one minute of recorded learner audio.",
   gabrooPaceWait:"Gabroo pace estimate appears after one minute of completed device playback.",
   recordedAudioPace:"Recorded-audio pace projects to approximately",combinedWordsPerHour:"combined words per hour of recorded audio + completed playback",learnerPace:"Learner pace",gabrooPace:"Gabroo pace",
-  meaning:"meaning",grammar:"grammar",context:"context",latestNote:"Latest note",detectedInHistory:"detected"
+  playbackElapsed:"playback elapsed",completedWords:"completed words",completedSegments:"completed segments",meaning:"meaning",grammar:"grammar",context:"context",latestNote:"Latest note",detectedInHistory:"detected"
 
  };
 }
