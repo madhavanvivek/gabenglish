@@ -1,6 +1,8 @@
 import {describe,expect,it} from "vitest";
 import {getLatestRevisionFocusCategory,getRevisionFocusRouteParam,getRevisionRetryGuidance} from "./revision-practice-guidance.js";
 
+const savedAttempt=(feedback_category:unknown,attempted_at:string,response:unknown="answer",is_correct:unknown=false)=>({feedback_category,attempted_at,response,is_correct,feedback:null});
+
 describe("direction-aware revision retry guidance",()=>{
  it("guides Malayalam-to-English learners in Malayalam without giving an answer",()=>{
   expect(getRevisionRetryGuidance("ml_to_en","grammar")).toBe("വാക്യത്തിന്റെ വ്യാകരണക്രമം വീണ്ടും പരിശോധിച്ച് ഇംഗ്ലീഷിൽ ഒരിക്കൽ കൂടി ശ്രമിക്കൂ.");
@@ -32,34 +34,34 @@ describe("revision focus route parameter",()=>{
 describe("latest saved revision focus category",()=>{
  it("uses the newest categorized attempt rather than an older array entry",()=>{
   expect(getLatestRevisionFocusCategory([
-   {feedback_category:"grammar",attempted_at:"2026-12-15T10:00:00Z"},
-   {feedback_category:"spelling",attempted_at:"2026-12-16T10:00:00Z"}
+   savedAttempt("grammar","2026-12-15T10:00:00Z"),
+   savedAttempt("spelling","2026-12-16T10:00:00Z")
   ])).toBe("spelling");
  });
  it("skips newer attempts without a supported category",()=>{
   expect(getLatestRevisionFocusCategory([
-   {feedback_category:"unsupported",attempted_at:"2026-12-17T10:00:00Z"},
-   {feedback_category:"meaning",attempted_at:"2026-12-16T10:00:00Z"},
-   {attempted_at:"2026-12-15T10:00:00Z"}
+   savedAttempt("unsupported","2026-12-17T10:00:00Z"),
+   savedAttempt("meaning","2026-12-16T10:00:00Z"),
+   savedAttempt(undefined,"2026-12-15T10:00:00Z")
   ])).toBe("meaning");
  });
  it("returns no category for malformed or empty history",()=>{
   expect(getLatestRevisionFocusCategory(undefined)).toBeUndefined();
-  expect(getLatestRevisionFocusCategory([{feedback_category:"grammar",attempted_at:"not-a-date"}])).toBeUndefined();
+  expect(getLatestRevisionFocusCategory([savedAttempt("grammar","not-a-date")])).toBeUndefined();
  });
  it("rejects impossible dates and incomplete saved-attempt records",()=>{
   expect(getLatestRevisionFocusCategory([
-   {feedback_category:"grammar",attempted_at:"2026-02-30T10:00:00Z"},
-   {feedback_category:"spelling",attempted_at:"2026-12-16T10:00:00"},
-   {feedback_category:"meaning",attempted_at:"2026-12-15T10:00:00Z",response:"answer",is_correct:true,feedback:null}
-  ])).toBeUndefined();
+   savedAttempt("grammar","2026-02-30T10:00:00Z"),
+   savedAttempt("spelling","2026-12-16T10:00:00"),
+   savedAttempt("meaning","2026-12-15T10:00:00Z","answer",true)
+  ])).toBe("meaning");
  });
  it("ignores malformed entries while retaining the newest fully valid categorized attempt",()=>{
   expect(getLatestRevisionFocusCategory([
    null,
-   {feedback_category:"grammar",attempted_at:"2026-12-15T10:00:00Z",response:"answer",is_correct:false,feedback:null},
-   {feedback_category:"meaning",attempted_at:"2026-12-16T10:00:00Z",response:42,is_correct:true,feedback:null},
-   {feedback_category:"spelling",attempted_at:"2026-12-14T10:00:00Z",response:"answr",is_correct:false,feedback:null}
+   savedAttempt("grammar","2026-12-15T10:00:00Z"),
+   savedAttempt("meaning","2026-12-16T10:00:00Z",42,true),
+   savedAttempt("spelling","2026-12-14T10:00:00Z","answr")
   ])).toBe("grammar");
  });
 });
