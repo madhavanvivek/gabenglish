@@ -14,7 +14,7 @@ import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooC
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt,getDailySpeakingUiCopy} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
-import {getExerciseCoachPrompts,getExerciseCoachUiCopy,normalizeExerciseCoachFocusCategory,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy} from "../src/exercise-coach-prompts";
+import {getExerciseCoachPrompts,getExerciseCoachUiCopy,normalizeExerciseCoachFocusCategory,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy,getGabrooProgressUiCopy} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
@@ -232,6 +232,7 @@ export default function GabrooScreen(){
  const gabrooVoiceConsentUiCopy=getGabrooVoiceConsentUiCopy(learningDirection);
  const gabrooTranscriptReviewUiCopy=getGabrooTranscriptReviewUiCopy(learningDirection);
  const gabrooVoiceControlsUiCopy=getGabrooVoiceControlsUiCopy(learningDirection);
+  const gabrooProgressUiCopy=getGabrooProgressUiCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
@@ -861,14 +862,14 @@ export default function GabrooScreen(){
     </View>:null}
     <Text style={s.modeLabel}>{gabrooConversationUiCopy.conversationStyle}</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{gabrooConversationUiCopy.modeLabels[item.value]}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>{gabrooConversationUiCopy.greeting}</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?gabrooHeaderUiCopy.userSpeaker:gabrooHeaderUiCopy.gabrooSpeaker}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?gabrooConversationUiCopy.stopSpeaking:gabrooConversationUiCopy.listen}</Text></Pressable>:null}</View>)}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
-     <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
+     <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.devicePlaybackTitle}</Text>
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(playbackUsage.elapsedPlaybackMs)} playback elapsed · {playbackUsage.completedText.wordCount} completed words · {playbackUsage.completedSegmentCount} completed segments</Text>
      {playbackUsage.interruptedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.interruptedSegmentCount} interrupted segment(s) · interrupted text is excluded from the spoken-word estimate</Text>:null}
      {playbackUsage.failedSegmentCount>0?<Text style={s.challengeProgressCopy}>{playbackUsage.failedSegmentCount} failed segment(s) excluded</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>Device playback elapsed is measured from speech callbacks. Completed words are estimates, not provider billing units; interrupted segments are not counted as fully spoken.</Text>
     </View>:null}
     {active&&(learnerSpeechUsage.submittedTurnCount>0||playbackUsage.elapsedPlaybackMs>0)?(()=>{const estimate=estimateGabrooConversationSpeech(learnerSpeechUsage,playbackUsage);return <View style={s.challengeProgressPanel}>
-     <Text style={s.challengeProgressTitle}>VOICE USAGE · THIS CONVERSATION</Text>
+     <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.voiceUsageTitle}</Text>
      <Text style={s.challengeProgressCopy}>{learnerSpeechUsage.submittedTurnCount} learner voice turn(s) · {formatGabrooRecordingDuration(estimate.learnerRecordingMs)} learner audio · {estimate.learnerWordCount} reviewed learner words</Text>
      <Text style={s.challengeProgressCopy}>{formatGabrooRecordingDuration(estimate.gabrooPlaybackMs)} Gabroo device playback · {estimate.gabrooWordCount} completed Gabroo words</Text>
      <Text style={s.challengeProgressCopy}>{estimate.combinedWordCount} combined words across {formatGabrooRecordingDuration(estimate.measuredAudioPlaybackMs)} recorded audio + completed playback</Text>
@@ -878,7 +879,7 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressDisclaimer}>This combines reviewed learner text with recorded learner-audio duration and completed device playback duration. Recording time may include pauses, so the hourly figure is an approximate audio-time rate, not actual speaking time, conversation wall time, transcription-provider billing, or paid TTS usage. Interrupted and failed Gabroo segments are excluded from completed word totals.</Text>
     </View>;})():null}
     {active&&(challengeProgress!==null||challengeProgressError!=="")?<View style={s.challengeProgressPanel}>
-     <Text style={s.challengeProgressTitle}>YOUR WORDS IN THIS CONVERSATION</Text>
+     <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.learnerWordsTitle}</Text>
      {challengeProgress?<>
       <Text style={s.challengeProgressCopy}>{challengeProgress.used_word_count} of {challengeProgress.selected_word_count} selected words detected so far</Text>
       {challengeProgress.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeWordRow}>
@@ -889,20 +890,20 @@ export default function GabrooScreen(){
       </View>)}
      </>:<Text style={s.challengeProgressCopy}>{challengeProgressError?"Challenge progress is temporarily unavailable.":"Tracking selected words…"}</Text>}
      {challengeProgressError?<Text style={s.challengeProgressError}>{challengeProgressError}</Text>:null}
-     <Text style={s.challengeProgressDisclaimer}>Detected use shows that a word appeared in your message. It does not prove correct use or mastery. Gabroo's notes are AI-generated and not independently verified.</Text>
+     <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.detectedUseDisclaimer} {gabrooProgressUiCopy.aiFeedbackDisclaimer}</Text>
     </View>:null}
     {challengeInsight?<View style={s.challengeInsightPanel}>
-     <Text style={s.challengeProgressTitle}>YOUR NEXT SPEAKING OPPORTUNITY</Text>
+     <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.nextSpeakingTitle}</Text>
      <Text style={s.challengeInsightHeadline}>{challengeInsight.recurring_focus.length?"A useful area to revisit":"Keep building confidence through fresh situations"}</Text>
      <Text style={s.challengeProgressCopy}>{challengeInsight.recurring_focus.length?"Recent sentence attempts and Gabroo notes point to practising "+challengeInsight.recurring_focus.map(item=>item==="meaning_fit"?"meaning":item==="grammar"?"sentence building":"natural context").join(" and ")+".":"Try using saved words in a new everyday situation. Words not detected in more than one challenge can be revisited gently."}</Text>
      {challengeInsight.words_to_revisit.length>0?<Text style={s.challengeProgressCopy}>Words to try again: {challengeInsight.words_to_revisit.map(word=>word.target_term).join(", ")}</Text>:null}
      <Text style={s.challengeProgressDisclaimer}>{challengeInsight.explanation}</Text>
-     <Pressable accessibilityRole="button" onPress={()=>{setDraft(challengeInsight.prompt);setMode("vocabulary_building");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>Try this with Gabroo</Text></Pressable>
-     <Text style={s.challengeProgressDisclaimer}>This fills an editable message draft; review it before sending.</Text>
+     <Pressable accessibilityRole="button" onPress={()=>{setDraft(challengeInsight.prompt);setMode("vocabulary_building");}} style={s.challengeInsightButton}><Text style={s.challengeInsightButtonText}>{gabrooProgressUiCopy.tryWithGabroo}</Text></Pressable>
+     <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.editableDraftNotice}</Text>
     </View>:null}
     {challengeHistory.length>0||challengeHistoryError?<View style={s.challengeHistoryPanel}>
-     <Text style={s.challengeProgressTitle}>PREVIOUS WORD CHALLENGES</Text>
-     <Text style={s.challengeProgressCopy}>Your recent role-plays, with selected words and detected attempts</Text>
+     <Text style={s.challengeProgressTitle}>{gabrooProgressUiCopy.previousChallengesTitle}</Text>
+     <Text style={s.challengeProgressCopy}>{gabrooProgressUiCopy.previousChallengesDescription}</Text>
      {challengeHistory.slice(0,5).map(session=><View key={session.conversation_id} style={s.challengeHistorySession}>
       <View style={s.challengeWordHeader}><Text style={s.challengeHistoryDate}>{new Date(session.updated_at).toLocaleDateString()}</Text><Text style={s.challengeWordStatus}>{session.used_word_count}/{session.selected_word_count} detected</Text></View>
       {session.words.map(word=><View key={word.vocabulary_item_id} style={s.challengeHistoryWord}>
@@ -913,7 +914,7 @@ export default function GabrooScreen(){
       </View>)}
      </View>)}
      {challengeHistoryError?<Text style={s.challengeProgressError}>{challengeHistoryError}</Text>:null}
-     <Text style={s.challengeProgressDisclaimer}>A detected word is not proof of correct use or mastery. Gabroo's feedback is AI-generated and not independently verified.</Text>
+     <Text style={s.challengeProgressDisclaimer}>{gabrooProgressUiCopy.detectedUseDisclaimer} {gabrooProgressUiCopy.aiFeedbackDisclaimer}</Text>
     </View>:null}
     {active.current_exercise_id?<View style={s.exerciseCoachPanel}>
      <Text style={s.exerciseCoachTitle}>{isRevisionSession?exerciseCoachUiCopy.revisionTitle:exerciseCoachUiCopy.title}</Text>
