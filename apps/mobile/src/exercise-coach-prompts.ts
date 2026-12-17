@@ -171,6 +171,34 @@ export function getGabrooEntryUiCopy(direction:"ml_to_en"|"en_to_ml"){
  };
 }
 
+
+export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
+ if(direction==="ml_to_en")return {
+  devicePlaybackTitle:"ഈ സംഭാഷണത്തിലെ ഗബ്രൂവിന്റെ ശബ്ദ പ്ലേബാക്ക്",
+  voiceUsageTitle:"ഈ സംഭാഷണത്തിലെ ശബ്ദ ഉപയോഗം",
+  learnerWordsTitle:"ഈ സംഭാഷണത്തിലെ നിങ്ങളുടെ വാക്കുകൾ",
+  nextSpeakingTitle:"അടുത്ത സംസാര പരിശീലനം",
+  previousChallengesTitle:"മുമ്പത്തെ പദ വെല്ലുവിളികൾ",
+  previousChallengesDescription:"തിരഞ്ഞെടുത്ത വാക്കുകളും കണ്ടെത്തിയ ഉപയോഗശ്രമങ്ങളും ഉൾപ്പെട്ട സമീപകാല റോൾ പ്ലേകൾ",
+  tryWithGabroo:"ഗബ്രൂവിനൊപ്പം ഇത് പരിശീലിക്കുക",
+  editableDraftNotice:"ഇത് തിരുത്താവുന്ന സന്ദേശമായി ചേർക്കും. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.",
+  detectedUseDisclaimer:"ഒരു വാക്ക് സന്ദേശത്തിൽ പ്രത്യക്ഷപ്പെട്ടുവെന്നത് മാത്രമാണ് കണ്ടെത്തിയ ഉപയോഗം സൂചിപ്പിക്കുന്നത്. അത് ശരിയായ ഉപയോഗമോ പൂർണ്ണമായ പഠനമോ തെളിയിക്കുന്നില്ല.",
+  aiFeedbackDisclaimer:"ഗബ്രൂവിന്റെ കുറിപ്പുകളും പ്രതികരണങ്ങളും AI സൃഷ്ടിച്ചതാണ്; സ്വതന്ത്രമായി സ്ഥിരീകരിച്ചിട്ടില്ല."
+ };
+ return {
+  devicePlaybackTitle:"GABROO DEVICE PLAYBACK · THIS CONVERSATION",
+  voiceUsageTitle:"VOICE USAGE · THIS CONVERSATION",
+  learnerWordsTitle:"YOUR WORDS IN THIS CONVERSATION",
+  nextSpeakingTitle:"YOUR NEXT SPEAKING OPPORTUNITY",
+  previousChallengesTitle:"PREVIOUS WORD CHALLENGES",
+  previousChallengesDescription:"Your recent role-plays, with selected words and detected attempts",
+  tryWithGabroo:"Try this with Gabroo",
+  editableDraftNotice:"This fills an editable message draft; review it before sending.",
+  detectedUseDisclaimer:"Detected use shows that a word appeared in your message. It does not prove correct use or mastery.",
+  aiFeedbackDisclaimer:"Gabroo's notes and feedback are AI-generated and not independently verified."
+ };
+}
+
 export function getGabrooHeaderUiCopy(direction:"ml_to_en"|"en_to_ml"){
  if(direction==="ml_to_en")return {
   subtitle:"നിങ്ങളുടെ ദൈനംദിന ഇംഗ്ലീഷ് കൂട്ടുകാരൻ",
