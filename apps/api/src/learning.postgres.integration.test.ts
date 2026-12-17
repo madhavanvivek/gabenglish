@@ -846,7 +846,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
   await pool.query(
-   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq-lesson']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
   );
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
