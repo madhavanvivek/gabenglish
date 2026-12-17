@@ -19,6 +19,12 @@ function error(reply:any,requestId:string,status:number,code:string,message:stri
 export function validateCurriculumVersionForApproval(content:unknown){
  const parsed=learnerLessonContentSchema.safeParse(content);
  if(!parsed.success)return {ok:false,reason:"The lesson content does not match the learner-safe lesson schema."};
+ const authoring=(content as {authoring?:unknown}).authoring;
+ if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return {ok:false,reason:"Curriculum authoring metadata is required before educator approval."};
+ const prerequisites=(authoring as {prerequisites?:unknown}).prerequisites;
+ if(!Array.isArray(prerequisites)||prerequisites.some(value=>typeof value!=="string"||!value.trim()))return {ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."};
+ const normalizedPrerequisites=prerequisites.map(value=>value.trim().toLowerCase());
+ if(new Set(normalizedPrerequisites).size!==normalizedPrerequisites.length)return {ok:false,reason:"Duplicate lesson prerequisites must be resolved before educator approval."};
  const exercises=(content as {blocks:Array<Record<string,unknown>>}).blocks.filter(block=>block.type==="exercise");
  if(exercises.length===0)return {ok:false,reason:"At least one guided exercise is required before educator approval."};
  for(const exercise of exercises){
