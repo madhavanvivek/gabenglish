@@ -159,7 +159,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   let recentExerciseFocus:Array<{category:string;affectedExercises:number}>=[];
   try{
    await client.query("BEGIN");
-   const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;status:string;turn_count:number}>(
+   const found=await client.query<{id:string;mode:GabrooConversationMode;support_language:"ml"|"en";learning_direction:"ml_to_en"|"en_to_ml";target_language:"ml"|"en";current_lesson_id:string|null;current_exercise_id:string|null;learning_session_id:string|null;status:string;turn_count:number}>(
     "SELECT id,mode,support_language,learning_direction,target_language,current_lesson_id,current_exercise_id,learning_session_id,status,turn_count FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE",[parsedId.data,learner.id]);
    snapshot=found.rows[0];
    if(!snapshot){await client.query("ROLLBACK");return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");}
@@ -486,7 +486,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    if(!active.rows[0]){await writeClient.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[parsedId.data,parsedBody.data.request_id]);await writeClient.query("COMMIT");return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","Your Gabroo subscription is no longer active. Your conversation remains saved.");}
    let voiceReceipt:{id:string;provider_transcript_hash:string;language_detected:"ml"|"en"|"mixed"|"unknown"}|undefined;
    if(parsedBody.data.voice_receipt_id){
-    const receipt=await writeClient.query<{id:string;provider_transcript_hash:string}>(
+    const receipt=await writeClient.query<{id:string;provider_transcript_hash:string;language_detected:"ml"|"en"|"mixed"|"unknown"}>(
      "SELECT id,provider_transcript_hash,language_detected FROM gabroo_voice_recognition_receipts WHERE id=$1 AND user_id=$2 AND conversation_id=$3 AND consumed_at IS NULL AND expires_at>now() FOR UPDATE",
      [parsedBody.data.voice_receipt_id,learner.id,parsedId.data]
     );
