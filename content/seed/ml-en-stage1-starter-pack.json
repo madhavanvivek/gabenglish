@@ -1771,7 +1771,8 @@
         "speaking_completion_evidence": [
           "identifies_the_object_being_described",
           "uses_two_appropriate_describing_words"
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ സുഹൃത്തിനെയോ പരിചയമുള്ള ഒരാളെയോ കുറിച്ച് ഗബ്രൂവിനോട് വിവരിക്കൂ. അവരുടെ രൂപവും സ്വഭാവവും പറയാൻ ലളിതമായ ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -1919,7 +1920,8 @@
         "speaking_completion_evidence": [
           "identifies_a_nearby_place",
           "describes_current_weather"
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ താമസിക്കുന്ന സ്ഥലത്തെ കുറിച്ചും അവിടത്തെ ഇന്നത്തെ കാലാവസ്ഥയെ കുറിച്ചും ഗബ്രൂവിനോട് പറയൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2068,7 +2070,8 @@
         "speaking_completion_evidence": [
           "communicates_a_current_feeling",
           "expresses_a_simple_need"
-        ]
+        ],
+        "speaking_prompt_ml": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ അത് ഗബ്രൂവിനോട് ലളിതമായി വിശദീകരിക്കൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2218,7 +2221,8 @@
         "speaking_completion_evidence": [
           "makes_a_clear_invitation",
           "suggests_a_shared_activity"
-        ]
+        ],
+        "speaking_prompt_ml": "നാളെയോ ഈ വാരാന്ത്യത്തിലോ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന കാര്യം ഗബ്രൂവിനോട് പറയൂ. ഒരു സുഹൃത്തിനെ കൂടെ വരാൻ ക്ഷണിക്കുന്നതും പരിശീലിക്കൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2366,7 +2370,8 @@
         "speaking_completion_evidence": [
           "states_a_personal_preference",
           "gives_a_simple_reason"
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ സിനിമയോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. അത് ഇഷ്ടപ്പെടാനുള്ള കാരണം ഗബ്രൂവിനോട് പറയൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2520,7 +2525,8 @@
         "speaking_completion_evidence": [
           "states_a_mode_of_transport",
           "communicates_a_journey_duration"
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2672,7 +2678,8 @@
         "speaking_completion_evidence": [
           "describes_work_or_study",
           "adds_a_routine_activity"
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ കുറിച്ച് ഗബ്രൂവിനോട് പറയൂ. ദിവസവും ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ വിവരിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2826,7 +2833,8 @@
         "speaking_completion_evidence": [
           "opens_a_phone_conversation",
           "makes_a_clear_callback_or_wait_request"
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനെ ഫോണിൽ വിളിക്കുകയോ സന്ദേശം അയക്കുകയോ ചെയ്യുന്നതായി കരുതൂ. നിങ്ങൾക്ക് പറയാനുള്ള കാര്യം ഇംഗ്ലീഷിൽ ഗബ്രൂവിനോട് പരിശീലിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2980,7 +2988,8 @@
         "speaking_completion_evidence": [
           "asks_about_availability",
           "suggests_an_alternative_time"
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു സ്ഥലത്ത് എന്തെങ്കിലും ചെയ്യാൻ അനുവാദം ചോദിക്കുകയോ ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് അന്വേഷിക്കുകയോ ചെയ്യൂ. വിനയമുള്ള ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3134,7 +3143,8 @@
         "speaking_completion_evidence": [
           "apologises_for_missing_information",
           "requests_repetition_politely"
-        ]
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ വൈകിയെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് കാരണം ചുരുക്കത്തിൽ പറയൂ. മനസ്സിലാകാത്ത കാര്യം വീണ്ടും വിശദീകരിക്കാനും ആവശ്യപ്പെടൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3295,7 +3305,8 @@
             "example": "I need to change the time.",
             "example_ml": "എനിക്ക് സമയം മാറ്റണം."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു ഡോക്ടറെയോ സേവനദാതാവിനെയോ കാണാൻ സമയം നിശ്ചയിക്കുന്നതായി അഭിനയിക്കൂ. നിങ്ങൾക്ക് അനുയോജ്യമായ ദിവസവും സമയവും പറയൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -3458,7 +3469,8 @@
             "example": "Could we have the bill, please?",
             "example_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?"
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനുവിനെ കുറിച്ച് ചോദിക്കൂ, നിങ്ങൾക്ക് വേണ്ട ഭക്ഷണം പറയൂ, ബിൽ ആവശ്യപ്പെടൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -5157,7 +5169,8 @@
             "example": "The train is on platform two.",
             "example_ml": "ട്രെയിൻ രണ്ടാം പ്ലാറ്റ്ഫോമിലാണ്."
           }
-        ]
+        ],
+        "speaking_prompt_ml": "ട്രെയിൻ യാത്രയ്ക്ക് ടിക്കറ്റ് എടുക്കുന്നതായി കരുതൂ. ലക്ഷ്യസ്ഥാനം, ട്രെയിൻ സമയം, പ്ലാറ്റ്ഫോം എന്നിവയെ കുറിച്ച് ഗബ്രൂവിനോട് ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "I would like a ticket to Kannur, please.",
