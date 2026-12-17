@@ -1241,12 +1241,12 @@ integration("PostgreSQL placement session integration",()=>{
     [module.rows[0]!.id,"gabroo-speaking-guard-"+suffix]
    );
    const version=await client.query<{id:string}>(
-    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at) VALUES($1,1,'{}'::jsonb,'published',now()) RETURNING id",
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,1,'{}'::jsonb,'published',now(),'approved','automated-test-fixture',now()) RETURNING id",
     [lesson.rows[0]!.id]
    );
    await client.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[lesson.rows[0]!.id,version.rows[0]!.id]);
    const staleVersion=await client.query<{id:string}>(
-    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at) VALUES($1,2,'{}'::jsonb,'published',now()) RETURNING id",
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,2,'{}'::jsonb,'published',now(),'approved','automated-test-fixture',now()) RETURNING id",
     [lesson.rows[0]!.id]
    );
    const learner=await client.query<{id:string}>(
