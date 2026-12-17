@@ -397,3 +397,16 @@ test("curriculum validator rejects a non-Malayalam supplemental speaking instruc
     assert.match(result.stderr,/speaking_prompt_ml must contain Malayalam-script learner instructions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator rejects an oversized Malayalam speaking instruction",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt_ml="മലയാളം".repeat(100);
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
