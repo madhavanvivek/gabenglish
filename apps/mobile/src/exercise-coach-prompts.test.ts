@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy} from "./exercise-coach-prompts.js";
+import {normalizeExerciseCoachFocusCategory,getExerciseCoachPrompts,getExerciseCoachUiCopy,getGabrooConversationUiCopy,getGabrooEntryUiCopy,getGabrooHeaderUiCopy,getGabrooVoiceConsentUiCopy,getGabrooTranscriptReviewUiCopy,getGabrooVoiceControlsUiCopy,getGabrooProgressUiCopy} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("localizes Gabroo conversation controls and styles",()=>{
@@ -206,3 +206,4 @@ describe("exercise coach prompts",()=>{
   expect(normalizeExerciseCoachFocusCategory(undefined)).toBeUndefined();
  });
 });
+
