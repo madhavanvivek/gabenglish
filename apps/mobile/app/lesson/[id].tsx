@@ -241,6 +241,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
    if(block.type==="exercise"&&completedExerciseIds.includes(block.id)&&reviewingExerciseId!==block.id){
     const latestAttempt=attempts[0];
     const feedback=results[block.id]?.feedback??latestAttempt?.feedback;
+    const revisionFocus=getRevisionFocusRouteParam(results[block.id]?.feedback_category)??getLatestRevisionFocusCategory(attempts);
     return <View key={"block-"+index} style={s.contentBlock}>
      <Text style={s.completedExercise}>✓ {block.prompt} — {block.listening_activity_id?listeningReviewCopy.completedSuffix:"Completed"}</Text>
      {latestAttempt?<Text style={s.detail}>{block.listening_activity_id?listeningReviewCopy.latestAnswer:"Your latest answer:"} {latestAttempt.response}</Text>:null}
@@ -254,7 +255,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
        <Text style={s.attemptDate}>{new Date(attempt.attempted_at).toLocaleDateString()}</Text>
       </View>)}
      </View>:null}
-     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id,...(getRevisionFocusRouteParam(results[block.id]?.feedback_category)??getLatestRevisionFocusCategory(attempts)?{practiceMode:"revision",revisionFocus:getRevisionFocusRouteParam(results[block.id]?.feedback_category)??getLatestRevisionFocusCategory(attempts)}:{})}}} style={s.saveWordText}>{block.listening_activity_id?gabrooHandoffCopy.reviewListening:gabrooHandoffCopy.reviewExercise}</Link>
+     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id,...(revisionFocus?{practiceMode:"revision",revisionFocus}:{})}}} style={s.saveWordText}>{block.listening_activity_id?gabrooHandoffCopy.reviewListening:gabrooHandoffCopy.reviewExercise}</Link>
      <Text style={s.detail}>{gabrooHandoffCopy.reviewContext}</Text><Pressable accessibilityRole="button" onPress={()=>onReviewExercise(block.id)} style={s.saveWord}><Text style={s.saveWordText}>{gabrooHandoffCopy.practiseAgain}</Text></Pressable>
     </View>;
    }
