@@ -20,13 +20,18 @@ export function getNextLearningStep(input: NextLearningStepInput): NextLearningS
    href: "/vocabulary"
   };
  }
- if (input.nextLesson) {
+ const lesson = input.nextLesson;
+ const hasValidLesson = lesson !== null &&
+  typeof lesson.id === "string" && lesson.id.trim().length > 0 &&
+  typeof lesson.title === "string" && lesson.title.trim().length > 0 &&
+  (lesson.kind === "resume" || lesson.kind === "next");
+ if (hasValidLesson) {
   return {
    kind: "lesson",
-   title: input.nextLesson.kind === "resume" ? "Pick up your lesson" : "Continue your learning path",
-   description: input.nextLesson.title,
-   actionLabel: input.nextLesson.kind === "resume" ? "Resume lesson" : "Start next lesson",
-   href: `/lesson/${encodeURIComponent(input.nextLesson.id)}`
+   title: lesson.kind === "resume" ? "Pick up your lesson" : "Continue your learning path",
+   description: lesson.title.trim(),
+   actionLabel: lesson.kind === "resume" ? "Resume lesson" : "Start next lesson",
+   href: `/lesson/${encodeURIComponent(lesson.id.trim())}`
   };
  }
  return {
