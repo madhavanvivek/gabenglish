@@ -10,7 +10,7 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence} from "../../src/lesson-exercise-flow";
-import {canAttemptListeningComprehension} from "../../src/listening-practice-flow";
+import {canAttemptListeningComprehension,getListeningPlaybackStatus} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {canRevealListeningTranscript} from "../../src/listening-transcript-access";
@@ -84,7 +84,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
   <Pressable accessibilityRole="button" accessibilityLabel={playing?"Pause listening audio":"Play listening audio"} accessibilityState={{disabled:loading}} disabled={loading} onPress={()=>void togglePlayback()} style={[s.option,{backgroundColor:colors.surfaceSoft,borderColor:colors.primary}]}>
    <Text style={s.saveWordText}>{loading?"Loading audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
-  <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
+  <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.detail}>{getListeningPlaybackStatus({loading,playing,finished})} The transcript stays hidden until you submit the linked comprehension question.</Text>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
    <View style={{gap:7,marginTop:6}}>
