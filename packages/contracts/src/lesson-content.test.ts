@@ -16,6 +16,13 @@ describe("learner-safe lesson content",()=>{
   const examples=projectLearnerLessonContent(content)?.blocks.find(block=>block.type==="examples");
   expect(examples).toMatchObject({items:[{target:"My name is Anu.",alternatives:["I'm Anu."]}]});
  });
+ it("projects bilingual speaking tasks as learner-safe Gabroo handoffs",()=>{
+  const speaking={type:"speaking",id:"intro-speaking",title:"Speak with Gabroo",instruction:"നിങ്ങളുടെ പേര്, സ്ഥലം, പഠിക്കുന്ന കാര്യം എന്നിവ മലയാളത്തിൽ മനസ്സിലാക്കി ഇംഗ്ലീഷിൽ പറയുക.",prompt:"Tell Gabroo your name and where you are from.",sentence_frame:"My name is ___. I am from ___."};
+  const projected=projectLearnerLessonContent({schema_version:1,blocks:[speaking]});
+  expect(projected?.blocks[0]).toEqual(speaking);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...speaking,instruction:"Say your name."}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[speaking,{...speaking,title:"Duplicate"}]}).success).toBe(false);
+ });
  it("accepts HTTPS listening activities without exposing transcripts or answer keys",()=>{
   const activity={type:"listening",id:"listen-1",title:"At the station",instruction:"Listen and identify the platform.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt",transcript:"Platform number two",correct_option_id:"b"};
   const projected=projectLearnerLessonContent({schema_version:1,blocks:[activity]});

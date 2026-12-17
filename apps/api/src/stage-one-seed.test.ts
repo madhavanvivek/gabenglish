@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {stageOneSeedSchema,mapStageOneSeedItem,canonicalJson} from "./stage-one-seed.js";
 import {stageOneModuleDescription} from "./stage-one-seed-importer.js";
+import {buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
 import {learnerLessonContentSchema,projectLearnerLessonContent,evaluateAuthoredExercise} from "@gabenglish/contracts";
 
 describe("Stage 1 seed import mapping",()=>{
@@ -18,6 +19,19 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(32);
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(96);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
+  expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
+  expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(32);
+  const roleplayFocus=seed.items.map(item=>{
+   const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
+   expect(projected).not.toBeNull();
+   return buildGabrooLessonRoleplayFocus(projected!,"ml_to_en");
+  });
+  expect(roleplayFocus).toHaveLength(32);
+  expect(roleplayFocus.every(focus=>focus.length>0&&focus.length<=3)).toBe(true);
+  expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
+
+
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(96);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
   const ids=new Set(seed.items.map(item=>item.id));
@@ -63,6 +77,11 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
+  expect(seed.items.every(item=>{
+   const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
+   return projected?.blocks.some(block=>block.type==="speaking"&&block.instruction===item.body.speaking_prompt_ml);
+  })).toBe(true);
+
   const content=mapStageOneSeedItem(seed.items[0]);
   expect(learnerLessonContentSchema.safeParse(content).success).toBe(true);
   const firstAlternativePoint=seed.items.flatMap(item=>item.body.teaching_points.map(point=>({lesson:item,point}))).find(entry=>entry.point.accepted_alternatives.length>0);
@@ -74,6 +93,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(vocabulary?.type==="vocabulary"?vocabulary.items:[]).toHaveLength(3);
   expect(vocabulary?.type==="vocabulary"?vocabulary.items[0]:null).toMatchObject({term:"name",meaning:"പേര്",example:"My name is Anu.",example_translation:"എന്റെ പേര് അനു ആണ്."});
   expect(seed.items[0].body.vocabulary[0]).toMatchObject({en:"name",ml:"പേര്",example:"My name is Anu.",example_ml:"എന്റെ പേര് അനു ആണ്."});
+  const speaking=content.blocks.find((block)=>block.type==="speaking");
+  expect(speaking).toMatchObject({type:"speaking",title:"Speak with Gabroo",instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(3);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
@@ -83,12 +104,20 @@ describe("Stage 1 seed import mapping",()=>{
   expect(projectedExamples?.type==="examples"?projectedExamples.items[0]:null).toMatchObject({target:firstAlternativePoint!.point.target_en,alternatives:firstAlternativePoint!.point.accepted_alternatives});
   expect(content).toHaveProperty("authoring.prerequisites");
   expect(projected).not.toHaveProperty("authoring");
+  expect(projected!.blocks.find(block=>block.type==="speaking")).toMatchObject({instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
   const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
   expect(quickCheck).toHaveProperty("reference_answer");
   expect(projected!.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check")).not.toHaveProperty("reference_answer");
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
+ });
+ it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const missing=structuredClone(raw);delete missing.items[0].body.speaking_prompt_ml;
+  expect(stageOneSeedSchema.safeParse(missing).success).toBe(false);
+  const untranslated=structuredClone(raw);untranslated.items[0].body.speaking_prompt_ml="Tell me your name.";
+  expect(stageOneSeedSchema.safeParse(untranslated).success).toBe(false);
  });
  it("rejects missing or non-bilingual Stage 1 teaching points at import schema level",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));

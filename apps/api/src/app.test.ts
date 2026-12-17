@@ -204,6 +204,65 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("anchors Gabroo exercise practice only to an exercise in the selected approved lesson",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const exerciseId="greeting-speaking-check";
+  const inserts:unknown[][]=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
+   if(sql.includes("CROSS JOIN LATERAL jsonb_array_elements")&&sql.includes("exercise_block.value->>'type'='exercise'"))return {rows:values?.[2]===exerciseId?[{exercise_id:exerciseId}]:[]};
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId}]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,status:"open",turn_count:0}]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const valid=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId,current_exercise_id:exerciseId}});
+   expect(valid.statusCode).toBe(201);
+   expect(inserts).toHaveLength(1);
+   expect(inserts[0]?.[6]).toBe(lessonId);
+   expect(inserts[0]?.[7]).toBe(exerciseId);
+   const invalid=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId,current_exercise_id:"not-in-this-lesson"}});
+   expect(invalid.statusCode).toBe(404);
+   expect(invalid.json().error.code).toBe("LESSON_EXERCISE_UNAVAILABLE");
+   expect(inserts).toHaveLength(1);
+  }finally{await app.close();}
+ });
+
+ it("creates Gabroo lesson-transfer conversations only for approved published lesson context",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  let lessonAvailable=true;
+  const inserts:unknown[][]=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:lessonAvailable?[{id:lessonId}]:[]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:null,status:"open",turn_count:0}]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId}});
+   expect(created.statusCode).toBe(201);
+   expect(created.json().conversation).toMatchObject({current_lesson_id:lessonId,mode:"role_play",learning_direction:"ml_to_en",target_language:"en"});
+   expect(inserts).toHaveLength(1);
+   expect(inserts[0]?.[6]).toBe(lessonId);
+   lessonAvailable=false;
+   const rejected=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId}});
+   expect(rejected.statusCode).toBe(404);
+   expect(rejected.json().error.code).toBe("LESSON_CONTEXT_UNAVAILABLE");
+   expect(inserts).toHaveLength(1);
+  }finally{await app.close();}
+ });
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
  it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
@@ -324,6 +383,8 @@ describe("API foundation",()=>{
  it("serves a published lesson without leaking authoring answer keys",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const authoredContent={schema_version:1,blocks:[{
+   type:"speaking",id:"intro-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ ചിന്തിച്ച് നിങ്ങളെക്കുറിച്ച് ഒരു കാര്യം ഇംഗ്ലീഷിൽ പറയുക.",prompt:"Tell Gabroo one thing about yourself.",sentence_frame:"I am ___."
+  },{
    type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"You meet someone in the morning.",
    response_type:"single_choice",options:[{id:"morning",label:"Good morning"},{id:"night",label:"Good night"}],
    correct_option_id:"morning",correct_feedback:"Exactly right.",rubric:{internal_note:"not for learners"}
@@ -344,6 +405,9 @@ describe("API foundation",()=>{
   const response=await app.inject({method:"GET",url:"/api/v1/learning/lessons/00000000-0000-4000-8000-000000000020",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(200);
   expect(response.json().lesson.content.blocks[0]).toEqual({
+   type:"speaking",id:"intro-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ ചിന്തിച്ച് നിങ്ങളെക്കുറിച്ച് ഒരു കാര്യം ഇംഗ്ലീഷിൽ പറയുക.",prompt:"Tell Gabroo one thing about yourself.",sentence_frame:"I am ___."
+  });
+  expect(response.json().lesson.content.blocks[1]).toEqual({
    type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"You meet someone in the morning.",
    response_type:"single_choice",options:[{id:"morning",label:"Good morning"},{id:"night",label:"Good night"}]
   });
@@ -665,7 +729,8 @@ describe("API foundation",()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
   const clientQueries:string[]=[];
-  const client={query:async(sql:string)=>{clientQueries.push(sql);if(sql.includes("SELECT interval_days"))return {rows:[]};return {rows:[]};},release:()=>{}};
+  let requiredExerciseIds:string[]=[];
+  const client={query:async(sql:string,values?:unknown[])=>{clientQueries.push(sql);if(sql.includes("SELECT interval_days"))return {rows:[]};return {rows:[]};},release:()=>{}};
   const pool={query:async(sql:string)=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
@@ -819,15 +884,17 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   const versionId="00000000-0000-4000-8000-000000000021";
   let completedExerciseCount=0;
   const clientQueries:string[]=[];
-  const client={query:async(sql:string)=>{
+  let requiredExerciseIds:string[]=[];
+  const client={query:async(sql:string,values?:unknown[])=>{
    clientQueries.push(sql);
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
     return {rows:[{course_id:"00000000-0000-4000-8000-000000000010",direction:"ml_to_en",version_id:versionId,content:{schema_version:1,blocks:[
      {type:"text",body:"Practise the greeting."},
+     {type:"speaking",id:"greeting-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ ചിന്തിച്ച് ഇംഗ്ലീഷിൽ പറയുക.",prompt:"Tell Gabroo your name.",sentence_frame:"My name is ___."},
      {type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"Say hello",response_type:"single_choice",options:[{id:"hello",label:"Hello"},{id:"bye",label:"Goodbye"}]}
     ]}}]};
    }
-   if(sql.includes("COUNT(DISTINCT exercise_id)"))return {rows:[{completed:completedExerciseCount}]};
+   if(sql.includes("COUNT(DISTINCT exercise_id)")){requiredExerciseIds=(values?.[4] as string[])??[];return {rows:[{completed:completedExerciseCount}]};}
    if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"completed",progress_percent:"100",updated_at:new Date("2026-12-01T12:00:00Z")}]};
    if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"100.00",total:1,started:1,completed:1}]};
    return {rows:[]};
@@ -844,6 +911,8 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
    expect(blocked.statusCode).toBe(409);
    expect(blocked.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
    expect(clientQueries).toContain("ROLLBACK");
+   expect(requiredExerciseIds).toEqual(["greeting"]);
+   expect(requiredExerciseIds).not.toContain("greeting-speaking");
    expect(clientQueries.some(sql=>sql.includes("INSERT INTO learner_lesson_progress"))).toBe(false);
 
    completedExerciseCount=1;

@@ -26,7 +26,7 @@ const conversationModes:{value:GabrooConversationMode;label:string}[]=[{value:"f
 
 
 export default function GabrooScreen(){
- const {lessonId,exerciseId,practiceMode,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
+ const {lessonId,exerciseId,practiceMode,lessonPrompt,vocabularyTerm,vocabularyMeaning,vocabularyExample,vocabularyDirection,vocabularyRating,vocabularySignal,vocabularyFocus,vocabularyChallengePrompt,vocabularyChallengeItemIds}=useLocalSearchParams<{lessonId?:string;exerciseId?:string;practiceMode?:string;lessonPrompt?:string;vocabularyTerm?:string;vocabularyMeaning?:string;vocabularyExample?:string;vocabularyDirection?:string;vocabularyRating?:string;vocabularySignal?:string;vocabularyFocus?:string;vocabularyChallengePrompt?:string;vocabularyChallengeItemIds?:string}>();
  const isRevisionSession=practiceMode==="revision";
  const currentLessonId=typeof lessonId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(lessonId)?lessonId:undefined;
  // Update during render so async completions cannot reattach an old lesson
@@ -37,6 +37,7 @@ export default function GabrooScreen(){
  const currentExerciseId=currentLessonId&&typeof exerciseId==="string"&&/^[a-z0-9_-]{1,64}$/i.test(exerciseId)?exerciseId:undefined;
  const vocabularyPracticePrompt=createVocabularyPracticePrompt({direction:vocabularyDirection==="en_to_ml"?"en_to_ml":"ml_to_en",term:typeof vocabularyTerm==="string"?vocabularyTerm:undefined,meaning:typeof vocabularyMeaning==="string"?vocabularyMeaning:undefined,example:typeof vocabularyExample==="string"?vocabularyExample:undefined,latestRating:vocabularyRating==="again"||vocabularyRating==="hard"||vocabularyRating==="good"||vocabularyRating==="easy"?vocabularyRating:null,recallSignal:vocabularySignal==="insufficient_history"||vocabularySignal==="needs_revisit"||vocabularySignal==="early_practice"||vocabularySignal==="effortful_recall"||vocabularySignal==="recalled_after_interval"?vocabularySignal:undefined,recurringFocus:typeof vocabularyFocus==="string"?vocabularyFocus.split(","):[]});
  const initialVocabularyChallenge=typeof vocabularyChallengePrompt==="string"?vocabularyChallengePrompt.slice(0,6000):"";
+ const initialLessonPrompt=typeof lessonPrompt==="string"?lessonPrompt.trim().slice(0,1200):"";
  const challengeItemIds=typeof vocabularyChallengeItemIds==="string"?[...new Set(vocabularyChallengeItemIds.split(",").filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)))].slice(0,3):[];
  const [subscription,setSubscription]=useState<SubscriptionStatus|null>(null);
  const [recognitionStatus,setRecognitionStatus]=useState<GabrooRecognitionStatus|null>(null);
@@ -49,14 +50,14 @@ export default function GabrooScreen(){
  const [challengeProgressError,setChallengeProgressError]=useState("");
  const challengeProgressConversationIdRef=useRef<string|null>(null);
  const [selectedLessonTransferScenarioId,setSelectedLessonTransferScenarioId]=useState<"lesson_focus"|"home"|"work_study"|"shopping"|"travel"|"restaurant">("lesson_focus");
- const [draft,setDraft]=useState(initialVocabularyChallenge||vocabularyPracticePrompt||(isLessonTransfer?getLessonTransferScenarios("ml_to_en")[0]?.prompt??"":""));
+ const [draft,setDraft]=useState(initialVocabularyChallenge||initialLessonPrompt||vocabularyPracticePrompt||(isLessonTransfer?getLessonTransferScenarios("ml_to_en")[0]?.prompt??"":""));
  const [mode,setMode]=useState<GabrooConversationMode>(getGabrooInitialMode({isLessonTransfer,hasLessonContext:!!currentLessonId,hasVocabularyPrompt:!!(initialVocabularyChallenge||vocabularyPracticePrompt)}));
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [speechRate,setSpeechRate]=useState(1);
  const [learningDirection,setLearningDirection]=useState<GabenglishLearningDirection>("ml_to_en");
- useEffect(()=>{if(isLessonTransfer&&!active){const selected=getLessonTransferScenarios(learningDirection).find(item=>item.id===selectedLessonTransferScenarioId);if(selected)setDraft(selected.prompt);}},[learningDirection,isLessonTransfer,active,selectedLessonTransferScenarioId]);
+ useEffect(()=>{if(isLessonTransfer&&!active&&!initialLessonPrompt){const selected=getLessonTransferScenarios(learningDirection).find(item=>item.id===selectedLessonTransferScenarioId);if(selected)setDraft(selected.prompt);}},[learningDirection,isLessonTransfer,active,selectedLessonTransferScenarioId,initialLessonPrompt]);
  const [learnerTimeZone,setLearnerTimeZone]=useState("");
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
