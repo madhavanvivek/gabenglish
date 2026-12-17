@@ -242,7 +242,7 @@ export default function GabrooScreen(){
  const openConversation=async(item:GabrooConversation)=>{
   if(conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
   if(!canOpenGabrooConversationForLessonTransfer({isLessonTransfer,selectedLessonId:currentLessonId,conversationLessonId:item.current_lesson_id})){
-   setError("This lesson-transfer session can only reopen a Gabroo conversation started from the same lesson. Start a new scene from this lesson instead.");
+   setError(gabrooEntryUiCopy.lessonTransferWrongConversation);
    return;
   }
   conversationWriteInFlightRef.current=true;
@@ -250,7 +250,7 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   try{
    const result=await getGabrooConversation(item.id);if(requestId!==conversationActionRequestId.current)return;
-   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError("The selected lesson changed while this conversation was loading. Open it from its original lesson.");return;}
+   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError(gabrooEntryUiCopy.lessonChangedWhileLoading);return;}
    let conversation=result.conversation;
    if(isLessonTransfer&&currentLessonId&&conversation.current_lesson_id===currentLessonId&&conversation.mode!=="role_play"){
     const corrected=await updateGabrooConversation(conversation.id,{mode:"role_play"});
@@ -273,21 +273,21 @@ export default function GabrooScreen(){
  const refreshChallengeHistory=async()=>{try{const result=await getLearnerVocabularyChallengeHistory();setChallengeHistory(result.sessions);setChallengeHistoryError("");}catch(reason){setChallengeHistoryError(reason instanceof Error?reason.message:"Could not refresh previous challenges.");}};
  const start=async(nextMode:GabrooConversationMode=mode)=>{
   if(conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
-  if(!isGabrooModeAllowed(nextMode,isLessonTransfer)){setError("Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.");return;}
+  if(!isGabrooModeAllowed(nextMode,isLessonTransfer)){setError(gabrooEntryUiCopy.lessonTransferRolePlayOnly);return;}
   conversationWriteInFlightRef.current=true;
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
    const result=await createGabrooConversation({mode:nextMode,support_language:learningDirection==="ml_to_en"?"ml":"en",...(currentLessonId?{current_lesson_id:currentLessonId}:{}),...(currentExerciseId?{current_exercise_id:currentExerciseId}:{})});
    if(requestId!==conversationActionRequestId.current)return;
-   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError("The selected lesson changed while Gabroo was starting. Open the conversation from its original lesson.");return;}
+   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError(gabrooEntryUiCopy.lessonChangedWhileStarting);return;}
    setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");setConversations(current=>[result.conversation,...current]);if(challengeItemIds.length>=2){try{await registerLearnerVocabularyChallenge(result.conversation.id,challengeItemIds);await refreshChallengeProgress(result.conversation.id);await refreshChallengeHistory();}catch(reason){if(challengeProgressConversationIdRef.current===result.conversation.id)setChallengeProgressError(reason instanceof Error?reason.message:"Could not register this vocabulary challenge.");}}
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
  };
  const changeMode=async(next:GabrooConversationMode)=>{
   if(!active||conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
-  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This conversation belongs to a different lesson context. Return to its original lesson before changing its settings.");return;}
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.lessonContextChanged);return;}
   if(!isGabrooModeAllowed(next,isLessonTransfer)){setError("Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.");return;}
   conversationWriteInFlightRef.current=true;
   setMode(next);
@@ -312,7 +312,7 @@ export default function GabrooScreen(){
  };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy||messagePersistenceRef.current||conversationWriteInFlightRef.current)return;
-  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This conversation belongs to a different lesson context. Return to its original lesson before sending another message.");return;}
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.lessonContextBeforeSending);return;}
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
@@ -775,7 +775,7 @@ export default function GabrooScreen(){
  };
  const remove=async()=>{
   if(!active||conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
-  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This conversation belongs to a different lesson context. Return to its original lesson before deleting it.");return;}
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.lessonContextBeforeDeleting);return;}
   conversationWriteInFlightRef.current=true;
   const conversationId=active.id;
   const requestId=++conversationActionRequestId.current;
