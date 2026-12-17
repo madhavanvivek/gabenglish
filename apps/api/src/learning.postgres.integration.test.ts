@@ -846,6 +846,15 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  for(const malformed of [[""],["invalid prerequisite"],["prereq-lesson","prereq.lesson"]]){
+   await pool.query(
+    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',$2::jsonb),true) WHERE id=$1",
+    [current.rows[0]!.version_id,JSON.stringify(malformed)]
+   );
+   const rejected=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+   expect(rejected.statusCode).toBe(409);
+   expect(rejected.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
+  }
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['missing-prerequisite']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
