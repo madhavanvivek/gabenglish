@@ -324,6 +324,8 @@ describe("API foundation",()=>{
  it("serves a published lesson without leaking authoring answer keys",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const authoredContent={schema_version:1,blocks:[{
+   type:"speaking",id:"intro-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ ചിന്തിച്ച് നിങ്ങളെക്കുറിച്ച് ഒരു കാര്യം ഇംഗ്ലീഷിൽ പറയുക.",prompt:"Tell Gabroo one thing about yourself.",sentence_frame:"I am ___."
+  },{
    type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"You meet someone in the morning.",
    response_type:"single_choice",options:[{id:"morning",label:"Good morning"},{id:"night",label:"Good night"}],
    correct_option_id:"morning",correct_feedback:"Exactly right.",rubric:{internal_note:"not for learners"}
@@ -344,6 +346,9 @@ describe("API foundation",()=>{
   const response=await app.inject({method:"GET",url:"/api/v1/learning/lessons/00000000-0000-4000-8000-000000000020",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
   expect(response.statusCode).toBe(200);
   expect(response.json().lesson.content.blocks[0]).toEqual({
+   type:"speaking",id:"intro-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ ചിന്തിച്ച് നിങ്ങളെക്കുറിച്ച് ഒരു കാര്യം ഇംഗ്ലീഷിൽ പറയുക.",prompt:"Tell Gabroo one thing about yourself.",sentence_frame:"I am ___."
+  });
+  expect(response.json().lesson.content.blocks[1]).toEqual({
    type:"exercise",id:"greeting",instruction:"Choose a greeting",prompt:"You meet someone in the morning.",
    response_type:"single_choice",options:[{id:"morning",label:"Good morning"},{id:"night",label:"Good night"}]
   });
