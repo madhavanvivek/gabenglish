@@ -47,4 +47,19 @@ describe("latest saved revision focus category",()=>{
   expect(getLatestRevisionFocusCategory(undefined)).toBeUndefined();
   expect(getLatestRevisionFocusCategory([{feedback_category:"grammar",attempted_at:"not-a-date"}])).toBeUndefined();
  });
+ it("rejects impossible dates and incomplete saved-attempt records",()=>{
+  expect(getLatestRevisionFocusCategory([
+   {feedback_category:"grammar",attempted_at:"2026-02-30T10:00:00Z"},
+   {feedback_category:"spelling",attempted_at:"2026-12-16T10:00:00"},
+   {feedback_category:"meaning",attempted_at:"2026-12-15T10:00:00Z",response:"answer",is_correct:true,feedback:null}
+  ])).toBeUndefined();
+ });
+ it("ignores malformed entries while retaining the newest fully valid categorized attempt",()=>{
+  expect(getLatestRevisionFocusCategory([
+   null,
+   {feedback_category:"grammar",attempted_at:"2026-12-15T10:00:00Z",response:"answer",is_correct:false,feedback:null},
+   {feedback_category:"meaning",attempted_at:"2026-12-16T10:00:00Z",response:42,is_correct:true,feedback:null},
+   {feedback_category:"spelling",attempted_at:"2026-12-14T10:00:00Z",response:"answr",is_correct:false,feedback:null}
+  ])).toBe("grammar");
+ });
 });
