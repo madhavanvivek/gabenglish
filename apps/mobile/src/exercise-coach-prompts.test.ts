@@ -93,6 +93,10 @@ describe("exercise coach prompts",()=>{
   const ml=getGabrooEntryUiCopy("ml_to_en");
   expect(ml.intro).toContain("പരിശീലിക്കാൻ");
   expect(ml.transferDescription).toContain("പുതിയൊരു");
+  expect(ml.revisionEyebrow).toContain("ആവർത്തന");
+  expect(ml.revisionTitle).toContain("ഗബ്രൂവിനൊപ്പം");
+  expect(ml.revisionDescription).toContain("ഒരു ചെറിയ സൂചന");
+  expect(ml.lessonContextNotice).toContain("സ്വയം അയയ്ക്കുന്നതല്ല");
   expect(ml.startConversation).toContain("സംഭാഷണം");
   expect(ml.savedConversations).toContain("സംഭാഷണങ്ങൾ");
  });
@@ -100,6 +104,10 @@ describe("exercise coach prompts",()=>{
   const en=getGabrooEntryUiCopy("en_to_ml");
   expect(en.intro).toContain("Talk about any topic");
   expect(en.startConversation).toBe("Start a conversation");
+  expect(en.revisionEyebrow).toBe("REVISION PRACTICE");
+  expect(en.revisionTitle).toBe("Build confidence with a fresh retry");
+  expect(en.revisionDescription).toContain("Tell Gabroo which part felt difficult");
+  expect(en.lessonContextNotice).toContain("not sent automatically");
   expect(en.emptyConversations).toContain("saved conversations");
  });
 
