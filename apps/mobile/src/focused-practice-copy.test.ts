@@ -16,6 +16,15 @@ describe("focused practice interface copy",()=>{
   expect(value.placeholder).toBe("Write your answer…");
   expect(getFocusedPracticeCategoryLabel("en_to_ml","word_order")).toBe("Word order");
  });
+ it("localizes every supported feedback focus for both learning directions",()=>{
+  const categories=["grammar","vocabulary","spelling","meaning","word_order","other"] as const;
+  const malayalam=["വ്യാകരണം","പദസമ്പത്ത്","അക്ഷരവിന്യാസം","അർത്ഥം","വാക്കുകളുടെ ക്രമം","പൊതുപരിശീലനം"];
+  const english=["Grammar","Vocabulary","Spelling","Meaning","Word order","General practice"];
+  categories.forEach((category,index)=>{
+   expect(getFocusedPracticeCategoryLabel("ml_to_en",category)).toBe(malayalam[index]);
+   expect(getFocusedPracticeCategoryLabel("en_to_ml",category)).toBe(english[index]);
+  });
+ });
  it("formats saved-attempt counts in the learner interface language",()=>{
   expect(getFocusedPracticeCopy("ml_to_en").historyCount(2)).toContain("2");
   expect(getFocusedPracticeCopy("en_to_ml").historyCount(1)).toBe("1 saved revision attempt.");
