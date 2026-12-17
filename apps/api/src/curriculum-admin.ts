@@ -25,6 +25,8 @@ export function validateCurriculumVersionForApproval(content:unknown){
  if(!Array.isArray(prerequisites)||prerequisites.some(value=>typeof value!=="string"||!value.trim()))return {ok:false,reason:"Every lesson must have a valid prerequisite list before educator approval."};
  const normalizedPrerequisites=prerequisites.map(value=>value.trim().toLowerCase());
  if(new Set(normalizedPrerequisites).size!==normalizedPrerequisites.length)return {ok:false,reason:"Duplicate lesson prerequisites must be resolved before educator approval."};
+ const sourceContentId=(content as {source_content_id?:unknown}).source_content_id;
+ if(typeof sourceContentId==="string"&&normalizedPrerequisites.includes(sourceContentId.trim().toLowerCase()))return {ok:false,reason:"A lesson cannot require itself before educator approval."};
  const exercises=(content as {blocks:Array<Record<string,unknown>>}).blocks.filter(block=>block.type==="exercise");
  if(exercises.length===0)return {ok:false,reason:"At least one guided exercise is required before educator approval."};
  for(const exercise of exercises){
