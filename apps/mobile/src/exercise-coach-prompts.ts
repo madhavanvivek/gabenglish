@@ -188,7 +188,17 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   usefulAreaToRevisit:"വീണ്ടും പരിശീലിക്കാവുന്ന ഒരു ഭാഗം",buildConfidence:"പുതിയ സാഹചര്യങ്ങളിലൂടെ ആത്മവിശ്വാസം വളർത്താം",
   tryAgain:"വീണ്ടും ശ്രമിക്കേണ്ട വാക്കുകൾ",latestGabrooNote:"ഗബ്രൂവിന്റെ പുതിയ കുറിപ്പ്",
   playbackDisclaimer:"ശബ്ദ പ്ലേബാക്ക് സമയം ഉപകരണത്തിലെ ശബ്ദ സൂചനകളിൽ നിന്നാണ് കണക്കാക്കുന്നത്. പൂർത്തിയായ വാക്കുകളുടെ എണ്ണം ഏകദേശമാണ്; ഇത് സേവനദാതാവിന്റെ ബില്ലിംഗ് അളവല്ല.",
-  voiceUsageDisclaimer:"ഇതിൽ പരിശോധിച്ച പഠിതൃ എഴുത്തും റെക്കോർഡ് ചെയ്ത ശബ്ദ സമയവും പൂർത്തിയായ ഉപകരണ പ്ലേബാക്കും ഉൾപ്പെടുന്നു. റെക്കോർഡിംഗിൽ ഇടവേളകൾ ഉണ്ടായേക്കാം; അതിനാൽ മണിക്കൂർ നിരക്ക് ഏകദേശമാണ്, യഥാർത്ഥ സംസാരസമയമോ സേവന ബില്ലിംഗോ അല്ല."
+  voiceUsageDisclaimer:"ഇതിൽ പരിശോധിച്ച പഠിതൃ എഴുത്തും റെക്കോർഡ് ചെയ്ത ശബ്ദ സമയവും പൂർത്തിയായ ഉപകരണ പ്ലേബാക്കും ഉൾപ്പെടുന്നു. റെക്കോർഡിംഗിൽ ഇടവേളകൾ ഉണ്ടായേക്കാം; അതിനാൽ മണിക്കൂർ നിരക്ക് ഏകദേശമാണ്, യഥാർത്ഥ സംസാരസമയമോ സേവന ബില്ലിംഗോ അല്ല.",
+  selectedWordsDetected:"തിരഞ്ഞെടുത്ത വാക്കുകളിൽ കണ്ടെത്തിയത്",occurrences:"തവണ",sentenceAttempts:"വാക്യ ശ്രമങ്ങൾ",feedbackNotes:"പ്രതികരണ കുറിപ്പുകൾ",
+  interruptedSegments:"തടസ്സപ്പെട്ട ഭാഗങ്ങൾ",interruptedExcluded:"തടസ്സപ്പെട്ട എഴുത്ത് സംസാരിച്ച വാക്കുകളുടെ കണക്കിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല",failedSegmentsExcluded:"പരാജയപ്പെട്ട ഭാഗങ്ങൾ ഒഴിവാക്കി",
+  learnerVoiceTurns:"പഠിതാവിന്റെ ശബ്ദ മറുപടികൾ",learnerAudio:"പഠിതാവിന്റെ ശബ്ദം",reviewedLearnerWords:"പരിശോധിച്ച പഠിതൃ വാക്കുകൾ",
+  gabrooPlayback:"ഗബ്രൂവിന്റെ ഉപകരണ പ്ലേബാക്ക്",completedGabrooWords:"പൂർത്തിയായ ഗബ്രൂ വാക്കുകൾ",combinedWords:"ആകെ വാക്കുകൾ",recordedAudioAndPlayback:"റെക്കോർഡ് ചെയ്ത ശബ്ദവും പൂർത്തിയായ പ്ലേബാക്കും",
+  hourlyEstimateWait:"റെക്കോർഡ് ചെയ്ത പഠിതൃ ശബ്ദവും ഗബ്രൂ പ്ലേബാക്കും കുറഞ്ഞത് ഒരു മിനിറ്റെങ്കിലും ഉണ്ടായാൽ മണിക്കൂർ കണക്ക് കാണിക്കും.",
+  learnerPaceWait:"പഠിതാവിന്റെ ശബ്ദം ഒരു മിനിറ്റെങ്കിലും റെക്കോർഡ് ചെയ്താൽ പഠിതാവിന്റെ വേഗം കാണിക്കും.",
+  gabrooPaceWait:"ഗബ്രൂവിന്റെ പ്ലേബാക്ക് ഒരു മിനിറ്റെങ്കിലും പൂർത്തിയായാൽ ഗബ്രൂവിന്റെ വേഗം കാണിക്കും.",
+  recordedAudioPace:"റെക്കോർഡ് ചെയ്ത ശബ്ദത്തിന്റെ അടിസ്ഥാനത്തിൽ മണിക്കൂറിൽ ഏകദേശം",combinedWordsPerHour:"ആകെ വാക്കുകൾ",learnerPace:"പഠിതാവിന്റെ വേഗം",gabrooPace:"ഗബ്രൂവിന്റെ വേഗം",
+  meaning:"അർത്ഥം",grammar:"വ്യാകരണം",context:"സന്ദർഭം",latestNote:"ഏറ്റവും പുതിയ കുറിപ്പ്",detectedInHistory:"കണ്ടെത്തി"
+
  };
  return {
   devicePlaybackTitle:"GABROO DEVICE PLAYBACK · THIS CONVERSATION",
@@ -205,7 +215,17 @@ export function getGabrooProgressUiCopy(direction:"ml_to_en"|"en_to_ml"){
   usefulAreaToRevisit:"A useful area to revisit",buildConfidence:"Keep building confidence through fresh situations",
   tryAgain:"Words to try again",latestGabrooNote:"Latest Gabroo note",
   playbackDisclaimer:"Device playback time is measured from speech callbacks. Completed word totals are estimates, not provider billing units; interrupted segments are not counted as fully spoken.",
-  voiceUsageDisclaimer:"This combines reviewed learner text with recorded learner-audio duration and completed device playback. Recording time may include pauses, so hourly rates are approximate and are not actual speaking time or provider billing."
+  voiceUsageDisclaimer:"This combines reviewed learner text with recorded learner-audio duration and completed device playback. Recording time may include pauses, so hourly rates are approximate and are not actual speaking time or provider billing.",
+  selectedWordsDetected:"selected words detected so far",occurrences:"occurrence(s)",sentenceAttempts:"sentence-context attempt(s)",feedbackNotes:"feedback note(s)",
+  interruptedSegments:"interrupted segment(s)",interruptedExcluded:"interrupted text is excluded from the spoken-word estimate",failedSegmentsExcluded:"failed segment(s) excluded",
+  learnerVoiceTurns:"learner voice turn(s)",learnerAudio:"learner audio",reviewedLearnerWords:"reviewed learner words",
+  gabrooPlayback:"Gabroo device playback",completedGabrooWords:"completed Gabroo words",combinedWords:"combined words",recordedAudioAndPlayback:"recorded audio + completed playback",
+  hourlyEstimateWait:"Hourly estimate appears after at least one minute of recorded learner audio + completed Gabroo playback.",
+  learnerPaceWait:"Learner pace estimate appears after one minute of recorded learner audio.",
+  gabrooPaceWait:"Gabroo pace estimate appears after one minute of completed device playback.",
+  recordedAudioPace:"Recorded-audio pace projects to approximately",combinedWordsPerHour:"combined words per hour of recorded audio + completed playback",learnerPace:"Learner pace",gabrooPace:"Gabroo pace",
+  meaning:"meaning",grammar:"grammar",context:"context",latestNote:"Latest note",detectedInHistory:"detected"
+
  };
 }
 
