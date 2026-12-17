@@ -288,7 +288,7 @@ export default function GabrooScreen(){
  const changeMode=async(next:GabrooConversationMode)=>{
   if(!active||conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.lessonContextChanged);return;}
-  if(!isGabrooModeAllowed(next,isLessonTransfer)){setError("Lesson-transfer practice stays in Role-play so each scene can progress one learner response at a time.");return;}
+  if(!isGabrooModeAllowed(next,isLessonTransfer)){setError(gabrooEntryUiCopy.lessonTransferRolePlayOnly);return;}
   conversationWriteInFlightRef.current=true;
   setMode(next);
   const conversationId=active.id;
@@ -303,12 +303,12 @@ export default function GabrooScreen(){
   const result=await getGabrooConversation(conversationId);
   if(requestId!==conversationActionRequestId.current)return;
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){
-   setError("The selected lesson changed while Gabroo was replying. Return to the conversation’s original lesson to recover its latest history.");
+   setError(gabrooEntryUiCopy.lessonChangedWhileReplying);
    return;
   }
   setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);
   setConversations(current=>current.map(item=>item.id===conversationId?result.conversation:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
-  setError("This conversation changed while Gabroo was replying. The latest history is loaded. Your unsent message is still here; review it and send again.");
+  setError(gabrooEntryUiCopy.conversationChangedWhileReplying);
  };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy||messagePersistenceRef.current||conversationWriteInFlightRef.current)return;
@@ -318,12 +318,12 @@ export default function GabrooScreen(){
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
   const pending=pendingMessageRequestRef.current;
-  if(isPendingGabrooVoiceMessage(pending)){messagePersistenceRef.current=false;setError("This saved message came from a voice transcript. It can only be retried from the transcript review flow, not the text composer. Re-record and review again after enabling voice consent.");return;}
-  if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  if(isPendingGabrooVoiceMessage(pending)){messagePersistenceRef.current=false;setError(gabrooEntryUiCopy.voiceTranscriptRetryOnly);return;}
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==text)){messagePersistenceRef.current=false;setError(gabrooEntryUiCopy.previousMessageAwaitingConfirmation);return;}
   const messageRequest=pending??{conversationId,text,requestId:createGabrooMessageRequestId()};
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError(gabrooEntryUiCopy.secureRecoveryUnavailable);return;}
-  try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
+  try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError(gabrooEntryUiCopy.pendingMessageSaveFailed);return;}
   pendingMessageRequestRef.current=messageRequest;
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
@@ -523,7 +523,7 @@ export default function GabrooScreen(){
  };
  const sendReviewedTranscript=async()=>{
   if(!voiceConsent||!transcriptionConsent||!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
-  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This voice transcript belongs to a different lesson context. Return to its original lesson before sending it.");return;}
+  if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.transcriptWrongLesson);return;}
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
@@ -531,11 +531,11 @@ export default function GabrooScreen(){
   const consentGeneration=transcriptionRequestId.current;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
   const pending=pendingMessageRequestRef.current;
-  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){messagePersistenceRef.current=false;setError(gabrooEntryUiCopy.previousMessageAwaitingConfirmation);return;}
   const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId(),...(voiceReceiptId?{voiceReceiptId}:{})};
   const storageKey=pendingMessageStorageKeyRef.current;
   if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
-  try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
+  try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError(gabrooEntryUiCopy.pendingMessageSaveFailed);return;}
   if(consentGeneration!==transcriptionRequestId.current){
    let recoveryCopyCleared=true;
    try{await clearPendingGabrooMessage(storageKey,messageRequest.requestId);}catch{
@@ -563,7 +563,7 @@ export default function GabrooScreen(){
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
      pendingMessageRequestRef.current=null;
     }catch{
-     setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
+     setError(gabrooEntryUiCopy.recoveryCopyClearFailed);
     }
    }
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
