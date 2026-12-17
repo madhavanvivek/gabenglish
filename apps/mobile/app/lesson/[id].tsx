@@ -253,7 +253,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
    if(block.type==="exercise"&&block.id!==(reviewingExerciseId??activeExerciseId))return null;
    return <View key={"block-"+index} style={s.contentBlock}>
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text></>:null}
-   {block.type==="speaking"?<><Text style={s.blockHeading}>{block.title}</Text><Text style={s.blockBody}>{block.instruction}</Text><Text style={s.example}>{block.prompt}</Text><Text style={s.detail}>{block.sentence_frame}</Text><Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:"Practise this speaking task: "+block.prompt+" Sentence frame: "+block.sentence_frame}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link></>:null}
+   {block.type==="speaking"?<><Text style={s.blockHeading}>{block.title}</Text><Text style={s.blockBody}>{block.instruction}</Text><Text style={s.example}>{block.prompt}</Text><Text style={s.detail}>{block.sentence_frame}</Text><Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:"Learner guidance: "+block.instruction+" Task: "+block.prompt+" Sentence frame: "+block.sentence_frame}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link></>:null}
    {block.type==="vocabulary"?(
     <>
      {block.items.map((item,i)=>(
