@@ -31,8 +31,9 @@ const seedItemSchema=z.object({
   vocabulary:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English term"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam meaning"),example:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English example"),example_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam example translation")})).min(3).max(12),
   teaching_points:z.array(z.object({prompt_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script text"),target_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English text"),accepted_alternatives:z.array(z.string().trim().min(1)),note_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script teaching note")})).min(2),
   guided_practice:z.array(seedExerciseSchema).min(1),
-  speaking_prompt:z.string().min(1),
-  speaking_sentence_frame:z.string().min(1),
+  speaking_prompt:z.string().trim().min(1).max(500),
+  speaking_prompt_ml:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script learner guidance"),
+  speaking_sentence_frame:z.string().trim().min(1).max(500),
   quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
@@ -112,7 +113,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
    incorrect_feedback:exercise.hint??"സാരമില്ല. സൂചന നോക്കി വീണ്ടും ശ്രമിക്കൂ.",
    incorrect_feedback_category:"other" as const
   })),
-  {type:"text" as const,heading:"Speak with Gabroo",body:item.body.speaking_prompt+" "+item.body.speaking_sentence_frame},
+  {type:"speaking" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-speaking",title:"Speak with Gabroo",instruction:item.body.speaking_prompt_ml,prompt:item.body.speaking_prompt,sentence_frame:item.body.speaking_sentence_frame},
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer}
  ];
  return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
