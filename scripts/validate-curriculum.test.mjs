@@ -20,6 +20,25 @@ function runValidator(directory){
     cwd:directory,encoding:"utf8"
   });
 }
+
+function duplicateFirstPrerequisite(directory){
+  const path=join(directory,"content/seed/gabroo-beginner-teaching-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  const prerequisites=pack.items[0].prerequisites;
+  assert.ok(prerequisites.length>0,"fixture lesson must have a prerequisite");
+  prerequisites.push(prerequisites[0]);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+}
+
+test("curriculum validator rejects duplicate prerequisites in every seed pack",()=>{
+  const directory=makeFixture();
+  try{
+    duplicateFirstPrerequisite(directory);
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate prerequisite/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
 function editFirstChoice(directory,edit){
   const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
   const pack=JSON.parse(readFileSync(path,"utf8"));
