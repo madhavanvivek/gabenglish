@@ -21,7 +21,7 @@ import {buildGabrooContextualConversationPrompt,getGabrooContextualConversations
 import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptions} from "../src/gabroo-conversation-progression";
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
-import {selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
+import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -410,6 +410,11 @@ export default function GabrooScreen(){
     setSpeechNotice(getGabrooVoiceUnavailableCopy(learningDirection,["en"]));
     return;
    }
+   const voiceDiagnostic=getGabrooDeviceVoiceDiagnostic({
+    ...(segments.some(segment=>segment.language==="ml")&&malayalamVoice?{ml:malayalamVoice}:{}),
+    ...(segments.some(segment=>segment.language==="en")&&englishVoice?{en:englishVoice}:{})
+   },learningDirection);
+   setSpeechNotice(voiceDiagnostic);
    setSpeakingMessageId(message.id);
    await playGabrooSpeechSegments(segments,{
     speak:async(segment,rate)=>{
