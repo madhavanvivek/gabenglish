@@ -676,3 +676,45 @@ test("review validator accepts a recorded asset with a valid SHA-256 and positiv
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("review validator rejects temporary, credentialed, or unsupported recording URLs",()=>{
+  for(const url of [
+    "http://cdn.example.test/audio/test.wav",
+    "https://user:secret@cdn.example.test/audio/test.wav",
+    "https://cdn.example.test/audio/test.wav?token=temporary",
+    "ftp://cdn.example.test/audio/test.wav",
+    "https://cdn.example.test/"
+  ]){
+    const directory=makeFixture();
+    try{
+      editFirstRecordingSlot(directory,slot=>{
+        slot.audio_file=url;
+        slot.checksum_sha256="a".repeat(64);
+        slot.duration_ms=42000;
+        slot.recorded_by="Recorder";
+        slot.recorded_at="2026-12-18T12:00:00.000Z";
+      });
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0,url);
+      assert.match(result.stderr,/durable HTTPS\/S3\/GS asset reference/,url);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("review validator accepts stable object-storage references",()=>{
+  for(const url of ["s3://gabenglish-audio/stage1/test.wav","gs://gabenglish-audio/stage1/test.wav"]){
+    const directory=makeFixture();
+    try{
+      editFirstRecordingSlot(directory,slot=>{
+        slot.audio_file=url;
+        slot.checksum_sha256="a".repeat(64);
+        slot.duration_ms=42000;
+        slot.recorded_by="Recorder";
+        slot.recorded_at="2026-12-18T12:00:00.000Z";
+      });
+      const result=runValidator(directory);
+      assert.equal(result.status,0,result.stderr);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
