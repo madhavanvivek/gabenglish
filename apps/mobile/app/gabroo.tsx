@@ -600,16 +600,15 @@ export default function GabrooScreen(){
     setError("Gabroo replied to the previous lesson conversation. Your reviewed voice message remains safely saved for recovery; return to that lesson to restore its history.");
     return;
    }
-   setMessages(current=>[...current,...result.messages]);
-   // Refresh the learner-owned speaking history after the server confirms the
-   // voice message. Guard the follow-up read so it cannot overwrite a newer
-   // conversation selection or a screen transition.
+   // Refresh the learner-owned speaking history before attaching the reply
+   // to screen state. The selected conversation may change during this await.
+   let refreshedSpeakingActivity:GabrooSpeakingActivity|null=null;
+   let speakingActivityRefreshCompleted=false;
    if(messageRequest.voiceReceiptId&&active?.learning_session_id){
     try{
      const detail=await getGabrooConversation(conversationId);
-     if(requestId===conversationActionRequestId.current&&screenFocusedRef.current&&focusGeneration===screenFocusGeneration.current){
-      setSpeakingActivity(detail.speaking_activity);
-     }
+     refreshedSpeakingActivity=detail.speaking_activity;
+     speakingActivityRefreshCompleted=true;
     }catch{
      // The confirmed message remains saved; history can be refreshed on reopen.
     }
@@ -618,6 +617,8 @@ export default function GabrooScreen(){
     setError("Gabroo confirmed the voice message, but the selected lesson or conversation changed before history could refresh. Its secure recovery copy has been retained; reopen the original lesson to restore the conversation.");
     return;
    }
+   setMessages(current=>[...current,...result.messages]);
+   if(speakingActivityRefreshCompleted)setSpeakingActivity(refreshedSpeakingActivity);
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
     try{
