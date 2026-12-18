@@ -114,6 +114,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(projected!.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check")).not.toHaveProperty("reference_answer");
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
+  expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer)).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
