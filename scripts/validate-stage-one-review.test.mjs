@@ -263,3 +263,30 @@ test("review validator requires reviewer provenance while recording QA is in pro
     assert.match(result.stderr,/missing QA reviewer identity and ISO-8601 timestamp/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("review validator requires reviewer notes for a recording QA change request",()=>{
+  const directory=makeFixture();
+  try{
+    prepareApprovedScriptWithRecordingEvidence(directory);
+    const registerPath=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(registerPath,"utf8"));
+    const review=register.listening_reviews[0];
+    review.reviewers.audio_qa.status="changes_requested";
+    review.reviewers.audio_qa.reviewer="Audio QA reviewer";
+    review.reviewers.audio_qa.reviewed_at="2026-12-18T12:00:00.000Z";
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
+    const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+    const second=manifest.assets.find(slot=>slot.listening_script_id===review.id&&slot.profile==="natural_paced");
+    second.status="qa_changes_requested";
+    second.qa_status="changes_requested";
+    second.qa_reviewer="Audio QA reviewer";
+    second.qa_reviewed_at="2026-12-18T12:00:00.000Z";
+    second.checks.pronunciation_checked="failed";
+    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must include a reviewer note when QA changes are requested/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
