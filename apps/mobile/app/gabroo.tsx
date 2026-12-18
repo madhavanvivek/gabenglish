@@ -258,12 +258,13 @@ export default function GabrooScreen(){
  const loadOlderSpeakingHistory=async()=>{
   const conversationId=active?.id;
   const cursor=speakingActivity?.next_before;
-  if(!conversationId||!speakingActivity?.has_more||cursor===null||cursor===undefined||speakingHistoryLoading)return;
+  const actionGeneration=conversationActionRequestId.current;
+  if(!conversationId||!speakingActivity?.has_more||cursor===null||cursor===undefined||speakingHistoryLoading||busy)return;
   setSpeakingHistoryLoading(true);
   try{
    const result=await getGabrooConversation(conversationId,cursor);
    const olderActivity=result.speaking_activity;
-   if(active?.id!==conversationId||!olderActivity)return;
+   if(active?.id!==conversationId||actionGeneration!==conversationActionRequestId.current||!olderActivity)return;
    setSpeakingActivity(current=>{
     if(!current)return olderActivity;
     const merged=[...olderActivity.turns,...current.turns];
