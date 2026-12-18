@@ -1437,3 +1437,32 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run a PostgreSQL-backed route integration test that forces the speaking-turn write to fail after the conversation messages have been inserted, assert message rows, receipt consumption, turn count and idempotency reservation all roll back, then retry and verify exactly one persisted speaking turn.
+
+
+## Automation continuation — 2026-12-18 night (due-revision editorial hold and speaking transaction verification)
+
+### Repository and exact-head inspection
+- Re-enumerated repository branches and searched open PRs. The repository now has active stacks through PR #335. The newest learner-facing revision work is PR #335, “Schedule due revisions for completed lessons”, branch `feat/lesson-revision-due-queue`, based on PR #326's head `34b7faf6db8bf098be0c600f3742f052f76f68dc`.
+- PR #335 exact pre-change head `2142d1705261b263db991943c0c5ba1514993412`; open, draft, unmerged and mergeable. No submitted reviews or inline review threads were returned.
+- PR #335 push run [50321864201](https://github.com/madhavanvivek/gabenglish/actions/runs/50321864201) and PR run [50321875073](https://github.com/madhavanvivek/gabenglish/actions/runs/50321875073) completed successfully on that exact pre-change head. API and mobile jobs passed in both workflows.
+- The handover is maintained on active feature branches and is not present on the default branch. The branch-local handover was read before this update.
+
+### Speaking-session transaction work reconciled
+- Re-inspected PR #303, “Track verified Gabroo speaking practice in Stage 1 lessons”, current exact head `005fec130cddb032079c4dcaea7b55af44ed02bd`, based on `f026ba3e269e14d68515732f99c8a37862617d3e`. It remains open/draft/unmerged, with no submitted reviews or inline threads.
+- The previously identified PostgreSQL failure-injection/retry test is already present in `apps/api/src/learning.postgres.integration.test.ts` on this current PR #303 head. It creates a failing speaking-turn trigger, asserts message rows, speaking turns, receipt consumption, conversation turn count and idempotency state all roll back, expires the reservation lease, retries with the same request/receipt, and verifies exactly one turn is stored. Duplicate request replay is also checked.
+- Exact current-head PR #303 push run [50252771177] and PR run [50252038715] both completed successfully; API and mobile jobs passed in both. This closes the earlier handover's proposed transaction-level test step; do not duplicate it.
+
+### New regression coverage on PR #335
+- Reviewed the due-revision endpoint and its published-current-version and educator-review filters.
+- Added a PostgreSQL integration regression to the existing lesson exercise flow: after a Malayalam-to-English lesson becomes due, temporarily revoke its educator approval and assert that the due queue returns no lesson; restore approval and assert the due lesson becomes visible again.
+- This protects the editorial hold from being bypassed by a previously created learner schedule. No lesson content or learner production data was changed.
+- Implementation/test commit: `d3e9edc665b0d4bc713138f8a9315806a5a520c5`.
+- Exact-head push/PR workflow lookup currently returns no runs for this new commit. The successful parent runs above do not validate this change; wait for and inspect new exact-head API and mobile CI before marking it green.
+
+### Release gates and safety
+- PRs #303 and #335 remain draft/unmerged; no merge or deployment.
+- Beginner curriculum remains unpublished pending fluent Kerala Malayalam editor, English educator and learning-design approval. The new regression specifically prevents a held Malayalam-to-English version from appearing in due revisions.
+- Physical Android acceptance remains outstanding. Provider/voice selection and paid API usage remain unapproved. No paid provider call or production database access was performed.
+
+### Single next implementation step
+- Verify push and PR API/mobile workflows for exact commit `d3e9edc665b0d4bc713138f8a9315806a5a520c5`; inspect and fix any failure, then continue with the next learner-visible due-revision retry/error state only if the current code review identifies a concrete gap.
