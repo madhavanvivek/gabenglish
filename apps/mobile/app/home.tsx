@@ -1,4 +1,4 @@
-import {useCallback,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import {colors,radius,space} from "../src/theme";
 import {adjustGabrooSpeechRate,resolveLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {getNextLearningStep,normalizeNonNegativeCount,normalizePercentage} from "../src/next-learning-step";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function HomeScreen(){
  const [learner,setLearner]=useState<LearnerMe|null>(null);
@@ -28,16 +29,23 @@ export default function HomeScreen(){
  const [learningDirection,setLearningDirection]=useState<"ml_to_en"|"en_to_ml">("ml_to_en");
  const [savingDirection,setSavingDirection]=useState(false);
  const [refreshKey,setRefreshKey]=useState(0);
+ const loadGeneration=useRef(0);
  const load=useCallback(async()=>{
+  const generation=beginRequestGeneration(loadGeneration);
+  const isCurrent=()=>isRequestGenerationCurrent(loadGeneration,generation);
   setLoading(true);setError("");setNotice("");setDueVocabularyCount(0);setNextLesson(null);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);setCourseProgress([]);setCourseProgress([]);
   try{
    const me=await getLearnerMe();
+   if(!isCurrent())return;
    setLearner(me);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
-   const status=await getSubscriptionStatus();setSubscription(status);
+   const status=await getSubscriptionStatus();
+   if(!isCurrent())return;
+   setSubscription(status);
    if(status.active){
     const [conversationResult,vocabularyResult,progressResult,recommendationResult]=await Promise.allSettled([
      listGabrooConversations(),getLearnerVocabularyStats(),getLearningProgressOverview(),getNextLearningRecommendation()
     ]);
+    if(!isCurrent())return;
     if(conversationResult.status==="fulfilled")setConversations(conversationResult.value.conversations);
     else if(!(conversationResult.reason instanceof AuthApiError&&conversationResult.reason.status===403))setConversations([]);
     const recommendation=recommendationResult.status==="fulfilled"?recommendationResult.value.recommendation:null;
@@ -53,10 +61,10 @@ export default function HomeScreen(){
     setPracticeDaysLast7(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.practice_days_last_7_days:0,7));
    }else{setConversations([]);setDueVocabularyCount(0);setNextLesson(null);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);}
   }catch(reason){
-   setError(reason instanceof Error?reason.message:"Could not load your learning home.");
-  }finally{setLoading(false);}
+   if(isCurrent())setError(reason instanceof Error?reason.message:"Could not load your learning home.");
+  }finally{if(isCurrent())setLoading(false);}
  },[]);
- useFocusEffect(useCallback(()=>{void load();},[load,refreshKey]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  const saveDirection=async(next:"ml_to_en"|"en_to_ml")=>{
   if(next===learningDirection||savingDirection)return;
   const previous=learningDirection;setLearningDirection(next);setSavingDirection(true);setError("");setNotice("");
