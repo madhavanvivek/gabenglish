@@ -283,7 +283,7 @@ export default function GabrooScreen(){
    if(!isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})||!olderActivity)return;
    setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,()=>isGabrooSpeakingHistoryRequestCurrent({activeConversationId:activeConversationIdRef.current,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})));
   }catch(reason){
-   if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
+   if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setError(speakingHistoryCopy.loadOlderError);
   }finally{
    if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setSpeakingHistoryLoading(false);
   }
