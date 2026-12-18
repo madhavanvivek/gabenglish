@@ -1,5 +1,5 @@
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
-import {dirname,resolve} from "node:path";
+import {dirname,relative,resolve,sep,isAbsolute} from "node:path";
 import {spawnSync} from "node:child_process";
 
 const args=process.argv.slice(2);
@@ -31,9 +31,10 @@ const inputPaths=[
  "scripts/generate-stage-one-review-packet.mjs"
 ];
 const destination=resolve(root,outputPath);
-const protectedPaths=inputPaths.map(path=>resolve(root,path));
-if(protectedPaths.includes(destination)){
- throw new Error("--out must not target a curriculum source, review register, or packet generator file.");
+const relativeDestination=relative(resolve(root),destination);
+const writesInsideRepository=relativeDestination===""||relativeDestination===".."||relativeDestination.startsWith(`..${sep}`)||isAbsolute(relativeDestination)===false;
+if(writesInsideRepository){
+ throw new Error("--out must resolve outside the repository; use a temporary or external review-output directory.");
 }
 const readJson=path=>JSON.parse(readFileSync(resolve(root,path),"utf8"));
 const pack=kind==="lesson"
