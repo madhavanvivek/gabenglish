@@ -6,7 +6,11 @@ describe("formatVocabularyNextReview", () => {
   it("shows short relearning intervals in minutes", () => {
     expect(formatVocabularyNextReview("2026-12-04T10:10:00.000Z", now)).toBe("in about 10 minutes");
   });
-  it("rounds partial hours up", () => {
+  it("describes a review less than a minute away accurately", () => {
+    expect(formatVocabularyNextReview("2026-12-04T10:00:30.000Z", now)).toBe("in less than a minute");
+  });
+  it("rounds partial minutes and hours up", () => {
+    expect(formatVocabularyNextReview("2026-12-04T10:01:01.000Z", now)).toBe("in about 2 minutes");
     expect(formatVocabularyNextReview("2026-12-04T11:01:00.000Z", now)).toBe("in about 2 hours");
   });
   it("shows longer intervals in days", () => {
@@ -18,14 +22,14 @@ describe("formatVocabularyNextReview", () => {
   it("labels a review due at the current instant", () => {
     expect(formatVocabularyNextReview("2026-12-04T10:00:00.000Z", now)).toBe("due now");
   });
+  it("describes a review that has just become overdue without rounding it to a minute", () => {
+    expect(formatVocabularyNextReview("2026-12-04T09:59:30.000Z", now)).toBe("just overdue");
+  });
   it("describes overdue reviews in minutes", () => {
     expect(formatVocabularyNextReview("2026-12-04T09:50:00.000Z", now)).toBe("overdue by about 10 minutes");
   });
   it("describes overdue reviews in hours and days", () => {
     expect(formatVocabularyNextReview("2026-12-04T07:00:00.000Z", now)).toBe("overdue by about 3 hours");
     expect(formatVocabularyNextReview("2026-12-02T10:00:00.000Z", now)).toBe("overdue by about 2 days");
-  });
-  it("avoids saying a review is overdue when it is slightly in the future", () => {
-    expect(formatVocabularyNextReview("2026-12-04T10:00:30.000Z", now)).toBe("in about 1 minute");
   });
 });
