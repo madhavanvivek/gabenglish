@@ -365,7 +365,7 @@ export default function GabrooScreen(){
   const run=++speechRunRef.current;
   try{
    await Speech.stop();
-   if(run===speechRunRef.current){setSpeakingMessageId(null);if(allSegmentsCompleted)setHiddenListenFirstMessageId(current=>current===message.id?null:current);}
+   if(run===speechRunRef.current)setSpeakingMessageId(null);
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
@@ -431,7 +431,7 @@ export default function GabrooScreen(){
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
-   if(run===speechRunRef.current)setSpeakingMessageId(null);
+   if(run===speechRunRef.current){setSpeakingMessageId(null);if(allSegmentsCompleted)setHiddenListenFirstMessageId(current=>current===message.id?null:current);}
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
