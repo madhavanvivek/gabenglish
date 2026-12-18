@@ -24,12 +24,6 @@ if(!role)throw new Error("--role is required.");
 if(!outputPath)throw new Error("--out is required; bundle generation never overwrites review-register data.");
 
 const root=process.cwd();
-const inputPaths=[
- "content/seed/ml-en-stage1-starter-pack.json",
- "content/seed/stage-one-listening-script-pack.json",
- "content/review/stage-one-review-register.json",
- "scripts/generate-stage-one-review-packet.mjs"
-];
 const destination=resolve(root,outputPath);
 const relativeDestination=relative(resolve(root),destination);
 const writesInsideRepository=relativeDestination===""||!(relativeDestination===".."||relativeDestination.startsWith(`..${sep}`)||isAbsolute(relativeDestination));
