@@ -112,7 +112,22 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   if(!found.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
   const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);if(!entitlement)return error(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to view conversations.");
   const messages=await pool.query("SELECT id,sequence_number,role,content,created_at FROM gabroo_conversation_messages WHERE conversation_id=$1 ORDER BY sequence_number",[idSchemaResult.data]);
-  return {conversation:found.rows[0],messages:messages.rows};
+  let speakingActivity:null|{started_at:Date;status:"active"|"completed"|"abandoned";turns:Array<{id:string;sequence_number:number;input_text:string|null;output_text:string|null;input_language:string|null;output_language:string|null;created_at:Date}>}=null;
+  const learningSessionId=(found.rows[0] as {learning_session_id?:string|null}).learning_session_id;
+  if(learningSessionId){
+   const session=await pool.query<{started_at:Date;status:"active"|"completed"|"abandoned"}>(
+    "SELECT started_at,status FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='speaking'",
+    [learningSessionId,learner.id]
+   );
+   if(session.rows[0]){
+    const turns=await pool.query(
+     "SELECT id,sequence_number,input_text,output_text,input_language,output_language,created_at FROM speaking_turns WHERE session_id=$1 ORDER BY sequence_number",
+     [learningSessionId]
+    );
+    speakingActivity={...session.rows[0],turns:turns.rows};
+   }
+  }
+  return {conversation:found.rows[0],messages:messages.rows,speaking_activity:speakingActivity};
  });
 
  app.patch("/api/v1/gabroo/conversations/:id",async(request,reply)=>{
