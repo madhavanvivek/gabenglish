@@ -176,6 +176,11 @@ describe("Stage 1 seed import mapping",()=>{
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
  });
+ it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);duplicate.items[0].body.quick_check.accepted_answers=["my name is meera. i am from kerala!!!"];
+  expect(stageOneSeedSchema.safeParse(duplicate).success).toBe(false);
+ });
  it("rejects Malayalam-script quick-check answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const invalidReference=structuredClone(raw);invalidReference.items[0].body.quick_check.reference_answer="മലയാളം";
