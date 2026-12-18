@@ -4,7 +4,7 @@ export function stageOneModuleDescription(lessonCount:number):string{
  if(!Number.isSafeInteger(lessonCount)||lessonCount<1)throw new Error("Stage 1 module requires at least one lesson.");
  return `${lessonCount} beginner lessons for everyday communication`;
 }
-import {learnerLessonContentSchema} from "@gabenglish/contracts";
+import {learnerLessonContentSchema,type LearnerLessonContent} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed,type StageOneSeedItem} from "./stage-one-seed.js";
 import {appendApprovedStageOneIndependentPracticeForLesson,getApprovedStageOneTutorCoachingForLesson,type StageOneTutorCoachingError} from "./stage-one-enrichment.js";
 
@@ -12,7 +12,7 @@ import {appendApprovedStageOneIndependentPracticeForLesson,getApprovedStageOneTu
 export type StageOneEnrichmentImport={sources:readonly {sourcePath:string;batch:unknown}[];register:unknown};
 
 
-type StageOneProjectedContent=ReturnType<typeof mapStageOneSeedItem>&{authoring:ReturnType<typeof mapStageOneSeedItem>["authoring"]&{tutor_coaching?:{common_errors:StageOneTutorCoachingError[]}}};
+type StageOneProjectedContent=Omit<ReturnType<typeof mapStageOneSeedItem>,"blocks"|"authoring">&{blocks:LearnerLessonContent["blocks"];authoring:ReturnType<typeof mapStageOneSeedItem>["authoring"]&{tutor_coaching?:{common_errors:StageOneTutorCoachingError[]}}};
 
 export function projectStageOneSeedLessonContent(item:StageOneSeedItem,enrichment?:StageOneEnrichmentImport):StageOneProjectedContent{
  const baseContent=mapStageOneSeedItem(item);
