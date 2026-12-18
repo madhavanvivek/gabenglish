@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange} from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -98,5 +98,18 @@ describe("shouldResetGabrooConversationForLessonChange",()=>{
   expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-a",activeConversationLessonId:"lesson-a"})).toBe(false);
   expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:undefined,activeConversationLessonId:"lesson-a"})).toBe(false);
   expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:undefined,activeConversationLessonId:null})).toBe(false);
+ });
+});
+
+describe("isGabrooMessageResponseCurrent",()=>{
+ it("accepts a reply only for the active conversation in the selected lesson",()=>{
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(true);
+ });
+ it("rejects a reply after lesson navigation or conversation replacement",()=>{
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(false);
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",activeConversationId:"conversation-b",responseConversationId:"conversation-a"})).toBe(false);
+ });
+ it("keeps unscoped Gabroo replies valid for the active conversation",()=>{
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(true);
  });
 });
