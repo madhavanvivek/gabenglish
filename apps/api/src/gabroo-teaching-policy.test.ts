@@ -354,7 +354,7 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("one actionable difference");
   expect(guidance).toContain("invite one retry");
   expect(guidance).toContain("Do not label the learner or their ability");
-  expect(guidance).toContain("do not disclose the hidden accepted answer");
+  expect(guidance).toMatch(/do not disclose the hidden accepted answer/i);
   expect(policy.exercisePracticeContext.hintLevel).toBe(1);
  });
  it("gives English learners a concise correction pattern with Malayalam explanation",()=>{
