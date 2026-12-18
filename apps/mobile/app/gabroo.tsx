@@ -11,7 +11,7 @@ import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
-import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooAdaptiveSentencePrompt,getGabrooCorrectionPrompts,getGabrooSpeakingHistoryCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
+import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooAdaptiveSentencePrompt,getGabrooCorrectionPrompts,getGabrooSpeakingHistoryCopy,getGabrooVoiceUnavailableCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {getStageOneSentenceBuildingExercises} from "../src/stage-one-sentence-exercises";
 import {getSentenceBuildingSupportPrompt,type SentenceBuildingSupportChoice} from "../src/sentence-building-support";
@@ -403,11 +403,11 @@ export default function GabrooScreen(){
    const malayalamVoice=selectGabrooDeviceVoice(voices,"ml");
    const englishVoice=selectGabrooDeviceVoice(voices,"en");
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
-    setSpeechNotice("No installed offline Malayalam voice is available. Install an offline Malayalam text-to-speech voice in your device settings, then try again. Network-only voices are not selected.");
+    setSpeechNotice(getGabrooVoiceUnavailableCopy(learningDirection,["ml"]));
     return;
    }
    if(segments.some(segment=>segment.language==="en")&&!englishVoice){
-    setSpeechNotice("No installed offline English voice is available. Install an offline English text-to-speech voice in your device settings, then try again.");
+    setSpeechNotice(getGabrooVoiceUnavailableCopy(learningDirection,["en"]));
     return;
    }
    setSpeakingMessageId(message.id);
