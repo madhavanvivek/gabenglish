@@ -68,6 +68,16 @@ test("rejected in-repository output does not create directories",()=>{
  assert.match(result.stderr,/must resolve outside the repository/);
  assert.equal(existsSync(rejectedDirectory),false);
 });
+test("bundle export refuses dangling output symlinks targeting repository files",()=>{
+ const target=resolve("tmp-stage1-review-dangling-target.md");
+ const link=join(tempDir,"dangling-review-output.md");
+ rmSync(target,{force:true});
+ symlinkSync(target,link);
+ const result=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",link]);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/must resolve outside the repository/);
+ assert.equal(existsSync(target),false);
+});
 test("bundle export refuses output files and parent directories that symlink into the repository",()=>{
  const linkedFile=join(tempDir,"linked-package.json");
  const linkedDirectory=join(tempDir,"linked-scripts");
