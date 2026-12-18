@@ -25,7 +25,7 @@ describe("Stage 1 importer lesson projection",()=>{
   const item=seed.items.find(entry=>entry.id==="ml-en.stage1.introductions")!;
   const projected=projectStageOneSeedLessonContent(item);
   expect(projected).toHaveProperty("authoring.prerequisites");
-  expect(projected.blocks.some(block=>block.type==="independent_practice")).toBe(false);
+  expect((projected.blocks as unknown as Array<{type:string}>).some(block=>block.type==="independent_practice")).toBe(false);
  });
  it("adds only approved learner-safe practice while preserving seed authoring metadata",async()=>{
   const [raw,batchRaw]=await Promise.all([
@@ -45,11 +45,12 @@ describe("Stage 1 importer lesson projection",()=>{
   };
   const projected=projectStageOneSeedLessonContent(item,enrichment);
   expect(projected).toHaveProperty("authoring.prerequisites");
-  const practice=projected.blocks.find(block=>block.type==="independent_practice");
+  const learnerBlocks=projected.blocks as unknown as Array<{type:string;[key:string]:unknown}>;
+  const practice=learnerBlocks.find(block=>block.type==="independent_practice");
   expect(practice).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).independent_practice.prompt_ml});
   expect(practice).not.toHaveProperty("common_errors");
   expect(projected.authoring.tutor_coaching?.common_errors).toEqual(batch.lessons.find((entry:any)=>entry.lesson_id===item.id).common_errors);
-  const spacedReview=projected.blocks.find(block=>block.type==="spaced_review");
+  const spacedReview=learnerBlocks.find(block=>block.type==="spaced_review");
   expect(spacedReview).toMatchObject({type:"spaced_review",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).spaced_review.prompt_ml});
   expect(JSON.stringify(practice)).not.toMatch(/expected_evidence|reviewer|accepted_answers|reference_answer/);
   expect(JSON.stringify(spacedReview)).not.toMatch(/success_criteria|assessment_score|mastery/);
