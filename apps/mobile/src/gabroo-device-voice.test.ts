@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { selectGabrooDeviceVoice, type GabrooDeviceVoice } from "./gabroo-device-voice";
+import { getGabrooDeviceVoiceDiagnostic, selectGabrooDeviceVoice, type GabrooDeviceVoice } from "./gabroo-device-voice";
 
 const voices: GabrooDeviceVoice[] = [
   { identifier: "en-us-default", language: "en-US", name: "English US", quality: "Default" },
@@ -38,5 +38,41 @@ describe("Gabroo device voice selection", () => {
       { identifier: "a", language: "en-IN", name: "Alpha", quality: "Default" },
     ];
     expect(selectGabrooDeviceVoice(choices, "en")?.identifier).toBe("a");
+  });
+});
+
+
+describe("Gabroo device voice diagnostics", () => {
+  it("identifies the exact installed voice and locale for both directions", () => {
+    const ml = { identifier: "ml.voice.1", language: "ml-IN", name: "Malayalam Voice", quality: "Default" };
+    const en = { identifier: "en.voice.2", language: "en-IN", name: "Indian English", quality: "Enhanced" };
+    const malayalamCopy = getGabrooDeviceVoiceDiagnostic({ ml, en }, "ml_to_en");
+    const englishCopy = getGabrooDeviceVoiceDiagnostic({ ml, en }, "en_to_ml");
+    expect(malayalamCopy).toContain("Malayalam Voice (ml-IN; default)");
+    expect(malayalamCopy).toContain("Indian English (en-IN; enhanced)");
+    expect(malayalamCopy).toContain("ഉച്ചാരണ ഗുണനിലവാര പരിശോധനയല്ല");
+    expect(englishCopy).toContain("Malayalam voice: Malayalam Voice");
+    expect(englishCopy).toContain("English voice: Indian English");
+  });
+
+  it("falls back to the identifier when the device does not provide a name", () => {
+    const copy = getGabrooDeviceVoiceDiagnostic({
+      en: { identifier: "en.device.voice", language: "en-US" },
+    }, "en_to_ml");
+    expect(copy).toContain("en.device.voice (en-US; quality not reported)");
+  });
+
+  it("limits device-provided voice names and removes control characters", () => {
+    const longName = "A".repeat(120) + "\\nInjected line";
+    const copy = getGabrooDeviceVoiceDiagnostic({
+      ml: { identifier: "ml.id", language: "ml-IN", name: longName },
+    }, "en_to_ml");
+    expect(copy).not.toContain("\\nInjected");
+    expect(copy).toContain("A".repeat(80));
+    expect(copy).not.toContain("A".repeat(81));
+  });
+
+  it("returns an empty diagnostic when no voice is selected", () => {
+    expect(getGabrooDeviceVoiceDiagnostic({}, "ml_to_en")).toBe("");
   });
 });
