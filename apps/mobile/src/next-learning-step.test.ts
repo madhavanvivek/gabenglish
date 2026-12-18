@@ -33,4 +33,8 @@ describe("getNextLearningStep",()=>{
  it("trims surrounding whitespace from valid lesson context",()=>{
   expect(getNextLearningStep({dueVocabularyCount:0,nextLesson:{id:" lesson-6 ",title:" At home ",kind:"resume"}})).toMatchObject({kind:"lesson",description:"At home",href:"/lesson/lesson-6"});
  });
+ it("falls back to Gabroo when the lesson action is unknown at runtime",()=>{
+  const malformedLesson={id:"lesson-7",title:"Shopping",kind:"unexpected"} as unknown as {id:string;title:string;kind:"resume"|"next"};
+  expect(getNextLearningStep({dueVocabularyCount:0,nextLesson:malformedLesson}).kind).toBe("conversation");
+ });
 });
