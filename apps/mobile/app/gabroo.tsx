@@ -9,6 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
+import {canSubmitGabrooReviewedTranscript} from "../src/gabroo-transcript-submission";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -522,7 +523,7 @@ export default function GabrooScreen(){
   }
  };
  const sendReviewedTranscript=async()=>{
-  if(!voiceConsent||!transcriptionConsent||!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
+  if(!canSubmitGabrooReviewedTranscript({voiceConsent,transcriptionConsent,conversationActive:!!active&&transcriptionConversationIdRef.current===active.id,transcriptVerified:!!transcript,voiceReceiptAvailable:!!voiceReceiptId,reviewedText:reviewedTranscript,busy,persistenceInFlight:messagePersistenceRef.current}))return;
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.transcriptWrongLesson);return;}
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
@@ -827,7 +828,7 @@ export default function GabrooScreen(){
        <Text style={s.captureConsentCopy}>{gabrooTranscriptReviewUiCopy.editHint}</Text>
        <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder={gabrooTranscriptReviewUiCopy.transcriptPlaceholder}/>
        <Text style={s.captureConsentCopy}>{gabrooTranscriptReviewUiCopy.estimateLabel}: {formatGabrooRecordingDuration(transcriptionDurationMs)} {gabrooTranscriptReviewUiCopy.estimateAudio} · {measureGabrooSpeechText(reviewedTranscript).wordCount} {gabrooTranscriptReviewUiCopy.estimateWords} · {measureGabrooSpeechText(reviewedTranscript).utf8ByteCount} {gabrooTranscriptReviewUiCopy.estimateBytes}. {gabrooTranscriptReviewUiCopy.estimateDisclaimer}</Text>
-       <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>{gabrooTranscriptReviewUiCopy.confirmSend}</Text></Pressable>
+       <Pressable disabled={!canSubmitGabrooReviewedTranscript({voiceConsent,transcriptionConsent,conversationActive:!!active&&transcriptionConversationIdRef.current===active.id,transcriptVerified:!!transcript,voiceReceiptAvailable:!!voiceReceiptId,reviewedText:reviewedTranscript,busy,persistenceInFlight:messagePersistenceRef.current})} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,!canSubmitGabrooReviewedTranscript({voiceConsent,transcriptionConsent,conversationActive:!!active&&transcriptionConversationIdRef.current===active.id,transcriptVerified:!!transcript,voiceReceiptAvailable:!!voiceReceiptId,reviewedText:reviewedTranscript,busy,persistenceInFlight:messagePersistenceRef.current})&&s.disabled]}><Text style={s.buttonText}>{gabrooTranscriptReviewUiCopy.confirmSend}</Text></Pressable>
        <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);}} style={s.permissionReset}><Text style={s.permissionResetText}>{gabrooTranscriptReviewUiCopy.discardTranscript}</Text></Pressable>
       </View>:null}
      </View>:null}
