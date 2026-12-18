@@ -23,14 +23,18 @@ export default function RevisionScreen(){
   const generation=beginRequestGeneration(catalogGeneration);
   const isCurrent=()=>isRequestGenerationCurrent(catalogGeneration,generation);
   setLoading(true);setError("");
-  try{
-   const value=await getPublishedLearningCatalog();
-   if(isCurrent())setCatalog(value);
-  }catch(reason){
-   if(!isCurrent())return;
+  const [catalogResult,dueResult]=await Promise.allSettled([
+   getPublishedLearningCatalog(),getDueLessonRevisions()
+  ]);
+  if(!isCurrent())return;
+  if(catalogResult.status==="fulfilled")setCatalog(catalogResult.value);
+  else{
    setCatalog(null);
+   const reason=catalogResult.reason;
    if(!(reason instanceof AuthApiError&&[401,403].includes(reason.status??0)))setError(reason instanceof Error?reason.message:"Could not load your revision library.");
-  }finally{if(isCurrent())setLoading(false);}
+  }
+  setDueRevisions(dueResult.status==="fulfilled"?dueResult.value.revisions:[]);
+  setLoading(false);
  },[]);
  useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(catalogGeneration);invalidateRequestGeneration(historyGeneration);};},[load]));
  async function toggleLesson(lessonId:string,force=false){
