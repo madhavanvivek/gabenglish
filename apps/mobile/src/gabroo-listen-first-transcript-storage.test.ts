@@ -37,13 +37,27 @@ describe("Gabroo listen-first playback receipts",()=>{
     );
   });
 
-  it("does not read secure storage for an invalid conversation ID",async()=>{
-    await expect(getGabrooListenFirstReplyHeard("not-a-uuid")).resolves.toBeNull();
+  it("does not read secure storage for malformed conversation IDs",async()=>{
+    for(const invalidId of [
+      "not-a-uuid",
+      "------------------------------------",
+      "123e4567-e89b-12d3-a456-42661417400z",
+      "123e4567-e89b12d3-a456-426614174000",
+      " 123e4567-e89b-12d3-a456-426614174000",
+    ]){
+      await expect(getGabrooListenFirstReplyHeard(invalidId)).resolves.toBeNull();
+    }
     expect(secureStore.getItemAsync).not.toHaveBeenCalled();
   });
 
   it("rejects invalid conversation IDs and empty message IDs before writing",async()=>{
     await expect(markGabrooListenFirstReplyHeard("not-a-uuid","reply")).rejects.toThrow(
+      "Invalid Gabroo listening receipt.",
+    );
+    await expect(markGabrooListenFirstReplyHeard("------------------------------------","reply")).rejects.toThrow(
+      "Invalid Gabroo listening receipt.",
+    );
+    await expect(markGabrooListenFirstReplyHeard("123e4567-e89b12d3-a456-426614174000","reply")).rejects.toThrow(
       "Invalid Gabroo listening receipt.",
     );
     await expect(markGabrooListenFirstReplyHeard(conversationId,"   ")).rejects.toThrow(
