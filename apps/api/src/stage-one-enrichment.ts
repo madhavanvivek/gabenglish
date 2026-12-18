@@ -39,7 +39,7 @@ export function mapApprovedStageOneIndependentPractice(batchInput:unknown,lesson
  if(review.id!==expectedId||batch.content_id!==expectedContentId||review.source!==expectedSource)throw new Error("Editorial review record does not match the source batch identity.");
  const practice=entry.independent_practice;
  const lessonSlug=lessonId.replace(/^ml-en\.stage1\./u,"").replace(/[^a-z0-9_-]/giu,"-");
- const block={type:"independent_practice" as const,id:"s1p-"+batchNumber+"-"+lessonSlug,title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy,common_errors:entry.common_errors};
+ const block={type:"independent_practice" as const,id:"s1p-"+batchNumber+"-"+lessonSlug,title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy,common_errors:practice.common_errors};
  const parsed=learnerLessonContentSchema.safeParse({schema_version:1,blocks:[block]});
  if(!parsed.success)throw new Error("Approved independent practice does not satisfy the learner content contract.");
  return parsed.data.blocks[0] as Extract<LearnerLessonContent["blocks"][number],{type:"independent_practice"}>;
