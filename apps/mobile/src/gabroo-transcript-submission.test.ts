@@ -12,20 +12,22 @@ const ready={
  persistenceInFlight:false,
 };
 
-describe("Gabroo transcript submission",()=>{\n it("requires all explicit consent and verification gates",()=>{
- expect(canSubmitGabrooReviewedTranscript(ready)).toBe(true);
- for(const key of ["voiceConsent","transcriptionConsent","conversationActive","transcriptVerified","voiceReceiptAvailable"] as const){
-  expect(canSubmitGabrooReviewedTranscript({...ready,[key]:false}),key).toBe(false);
- }
-});
+describe("Gabroo transcript submission",()=>{
+ it("requires all explicit consent and verification gates",()=>{
+  expect(canSubmitGabrooReviewedTranscript(ready)).toBe(true);
+  for(const key of ["voiceConsent","transcriptionConsent","conversationActive","transcriptVerified","voiceReceiptAvailable"] as const){
+   expect(canSubmitGabrooReviewedTranscript({...ready,[key]:false}),key).toBe(false);
+  }
+ });
 
  it("rejects blank reviewed text",()=>{
- for(const reviewedText of ["","   ","\n\t"]){
-  expect(canSubmitGabrooReviewedTranscript({...ready,reviewedText})).toBe(false);
- }
-});
+  for(const reviewedText of ["","   ","\n\t"]){
+   expect(canSubmitGabrooReviewedTranscript({...ready,reviewedText})).toBe(false);
+  }
+ });
 
  it("rejects in-flight or busy states",()=>{
- expect(canSubmitGabrooReviewedTranscript({...ready,busy:true})).toBe(false);
- expect(canSubmitGabrooReviewedTranscript({...ready,persistenceInFlight:true})).toBe(false);
+  expect(canSubmitGabrooReviewedTranscript({...ready,busy:true})).toBe(false);
+  expect(canSubmitGabrooReviewedTranscript({...ready,persistenceInFlight:true})).toBe(false);
+ });
 });
