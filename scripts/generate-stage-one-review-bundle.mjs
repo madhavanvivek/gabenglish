@@ -31,7 +31,11 @@ const destination=resolve(root,outputPath);
 const realRoot=realpathSync(root);
 let existingAncestor=destination;
 const missingSegments=[];
+const visitedSymlinks=new Set();
 while(true){
+ if(visitedSymlinks.has(existingAncestor)){
+  throw new Error(`--out contains a symbolic-link cycle at: ${existingAncestor}`);
+ }
  let stat;
  try{stat=lstatSync(existingAncestor);}catch(error){
   if(error?.code!=="ENOENT"&&error?.code!=="ENOTDIR")throw error;
@@ -39,6 +43,7 @@ while(true){
  if(stat?.isSymbolicLink()){
   // Follow even dangling links: writeFile would follow one and could create a
   // target inside the repository despite existsSync reporting it as absent.
+  visitedSymlinks.add(existingAncestor);
   existingAncestor=resolve(dirname(existingAncestor),readlinkSync(existingAncestor));
   continue;
  }
