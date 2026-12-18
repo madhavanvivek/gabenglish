@@ -22,6 +22,7 @@ const roles={
   learning_designer:"Check observable objectives, prerequisite fit, progression, cognitive load, practice opportunities, feedback quality and assessment fairness."
  },
  listening_script:{
+  audio_qa:"Check each slow-clear and natural-paced recording against the approved script: exact wording, complete turns, intelligibility, speaker consistency, pronunciation, pacing, clipping, noise, silence, level balance and playback on target devices. Record objective evidence for each profile; do not infer audio approval from a script-only asset.",
   kerala_malayalam_editor:"Check every Malayalam comprehension prompt and learner-facing instruction for clarity, naturalness and unambiguous meaning.",
   english_language_editor:"Check spoken dialogue for natural everyday English, pragmatic intent, pronunciation-sensitive contrasts and beginner-level suitability.",
   listening_assessment_designer:"Check that each question is answerable from the spoken turns, evidence tags identify the right turn, distractors are plausible but unambiguous, and answer keys are correct."
