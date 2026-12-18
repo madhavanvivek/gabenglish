@@ -321,7 +321,7 @@ test("review validator accepts a recorded asset with a valid SHA-256 and positiv
     }
     review.status="approved";review.decision="approved";review.updated_at="2026-12-18T12:00:00.000Z";
     register.summary.approved_listening_scripts=1;
-    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
     const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
     const slots=manifest.assets.filter(slot=>slot.listening_script_id===review.id);
@@ -332,7 +332,7 @@ test("review validator accepts a recorded asset with a valid SHA-256 and positiv
     slots[0].recorded_by="Recorder";
     slots[0].recorded_at="2026-12-18T12:00:00.000Z";
     slots[1].status="ready_to_record";
-    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
