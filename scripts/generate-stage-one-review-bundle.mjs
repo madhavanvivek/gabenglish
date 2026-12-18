@@ -32,7 +32,7 @@ const inputPaths=[
 ];
 const destination=resolve(root,outputPath);
 const relativeDestination=relative(resolve(root),destination);
-const writesInsideRepository=relativeDestination===""||relativeDestination===".."||relativeDestination.startsWith(`..${sep}`)||isAbsolute(relativeDestination)===false;
+const writesInsideRepository=relativeDestination===""||!(relativeDestination===".."||relativeDestination.startsWith(`..${sep}`)||isAbsolute(relativeDestination));
 if(writesInsideRepository){
  throw new Error("--out must resolve outside the repository; use a temporary or external review-output directory.");
 }
