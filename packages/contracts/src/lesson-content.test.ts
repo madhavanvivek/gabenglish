@@ -73,4 +73,13 @@ describe("learner-safe lesson content",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...exercise,listening_activity_id:"listen-1"},listening]}).success).toBe(false);
  });
 
+ it("accepts learner-safe independent practice and keeps it separate from auto-graded exercises",()=>{
+  const practice={type:"independent_practice",id:"intro-independent",title:"Try it independently",prompt_ml:"നിങ്ങളെക്കുറിച്ച് മൂന്ന് വാക്യങ്ങൾ ഇംഗ്ലീഷിൽ പറയൂ.",learner_instruction_en:"Without looking at the examples, say three sentences about yourself.",constraints:["Use your own details.","Do not show a model answer before the first attempt."],feedback_policy:"Respond to meaning first and offer at most one useful correction."};
+  const projected=projectLearnerLessonContent({schema_version:1,blocks:[practice]});
+  expect(projected?.blocks[0]).toEqual(practice);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...practice,prompt_ml:"Say three sentences."}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[practice,{...practice,title:"Duplicate task"}]}).success).toBe(false);
+  expect(JSON.stringify(projected)).not.toMatch(/accepted_answers|correct_option_id|assessment_score|expected_evidence/);
+ });
+
 });
