@@ -188,4 +188,28 @@ describe("Gabroo response-led adaptive sentence building", () => {
     expect(prompt.message).toContain("Accept natural Malayalam-English code-switching");
     expect(prompt.message).toContain("Never assign a level, score, streak");
   });
+
+describe("Gabroo offline voice availability guidance", () => {
+  it("explains missing English voice setup in Malayalam for Malayalam-first learners", () => {
+    const copy = getGabrooVoiceUnavailableCopy("ml_to_en", ["en"]);
+    expect(copy).toContain("ഇംഗ്ലീഷ്");
+    expect(copy).toContain("ഓഫ്‌ലൈൻ ശബ്ദം");
+    expect(copy).toContain("ക്രമീകരണങ്ങളിൽ");
+  });
+
+  it("explains missing Malayalam voice setup in English for Malayalam learners", () => {
+    const copy = getGabrooVoiceUnavailableCopy("en_to_ml", ["ml"]);
+    expect(copy).toContain("Malayalam");
+    expect(copy).toContain("offline");
+  });
+
+  it("describes both missing voices without selecting network-only voices", () => {
+    expect(getGabrooVoiceUnavailableCopy("ml_to_en", ["ml", "en"])).toContain("മലയാളവും ഇംഗ്ലീഷും");
+    expect(getGabrooVoiceUnavailableCopy("en_to_ml", ["ml", "en"])).toContain("Network-only voices are not selected");
+  });
+
+  it("returns no warning when every required voice is available", () => {
+    expect(getGabrooVoiceUnavailableCopy("ml_to_en", [])).toBe("");
+  });
+});
 });
