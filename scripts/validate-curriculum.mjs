@@ -488,7 +488,10 @@ try {
       if (!set.expected.includes(id)) errors.push("stage-one-review-register.json: " + set.name + " has unknown id " + id);
     }
     for (const item of set.actual) {
-      if (!item || typeof item !== "object") continue;
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      if (typeof item.id !== "string" || !item.id.trim() || item.id !== item.id.trim()) {
+        errors.push("stage-one-review-register.json: " + set.name + " entries require a non-empty, trimmed string id");
+      }
       if (!validItemStatuses.has(item.status)) {
         errors.push("stage-one-review-register.json " + item.id + ": invalid item status");
       }
@@ -510,6 +513,15 @@ try {
         }
         if (!validRoleStatuses.has(review.status)) {
           errors.push("stage-one-review-register.json " + item.id + ": invalid status for " + role);
+        }
+        if (!Array.isArray(review.notes) || review.notes.some(note => typeof note !== "string")) {
+          errors.push("stage-one-review-register.json " + item.id + ": notes for " + role + " must be an array of strings");
+        }
+        if (review.reviewer !== null && typeof review.reviewer !== "string") {
+          errors.push("stage-one-review-register.json " + item.id + ": reviewer for " + role + " must be a string or null");
+        }
+        if (review.reviewed_at !== null && typeof review.reviewed_at !== "string") {
+          errors.push("stage-one-review-register.json " + item.id + ": reviewed_at for " + role + " must be a string or null");
         }
         if (review.status === "approved") {
           if (typeof review.reviewer !== "string" || !review.reviewer.trim()) {
