@@ -6,7 +6,7 @@ import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,get
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
-import {getNextLearningStep} from "../src/next-learning-step";
+import {getNextLearningStep,normalizeNonNegativeCount,normalizePercentage} from "../src/next-learning-step";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function ProgressScreen(){
@@ -156,13 +156,13 @@ export default function ProgressScreen(){
   {learningProgress?<SurfaceCard>
    <Eyebrow>COURSE PROGRESS</Eyebrow>
    <Text style={s.cardTitle}>Your learning journey</Text>
-   <Text style={s.courseOverall}>{learningProgress.summary.progress_percent}%</Text>
-   <View style={s.courseTrack}><View style={[s.courseFill,{width:`${learningProgress.summary.progress_percent}%` as `${number}%`}]}/></View>
-   <Text style={s.body}>{learningProgress.summary.completed_lessons} of {learningProgress.summary.total_lessons} lessons completed · {learningProgress.summary.started_lessons} started</Text>
+   <Text style={s.courseOverall}>{normalizePercentage(learningProgress.summary.progress_percent)}%</Text>
+   <View style={s.courseTrack}><View style={[s.courseFill,{width:`${normalizePercentage(learningProgress.summary.progress_percent)}%` as `${number}%`}]}/></View>
+   <Text style={s.body}>{normalizeNonNegativeCount(learningProgress.summary.completed_lessons)} of {normalizeNonNegativeCount(learningProgress.summary.total_lessons)} lessons completed · {normalizeNonNegativeCount(learningProgress.summary.started_lessons)} started</Text>
    {learningProgress.courses.length?learningProgress.courses.map(course=><View key={course.id} style={s.courseRow}>
-    <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{course.progress_percent}%</Text></View>
-    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${course.progress_percent}%` as `${number}%`}]}/></View>
-    <Text style={s.courseMeta}>{course.completed_lessons}/{course.total_lessons} lessons completed · {course.started_lessons} started</Text>
+    <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{normalizePercentage(course.progress_percent)}%</Text></View>
+    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${normalizePercentage(course.progress_percent)}%` as `${number}%`}]}/></View>
+    <Text style={s.courseMeta}>{normalizeNonNegativeCount(course.completed_lessons)}/{normalizeNonNegativeCount(course.total_lessons)} lessons completed · {normalizeNonNegativeCount(course.started_lessons)} started</Text>
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
   </SurfaceCard>:null}
@@ -180,7 +180,7 @@ export default function ProgressScreen(){
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
    <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
    <Text style={s.body}>{nextRecommendation.recommendation.course.title} · {nextRecommendation.recommendation.module.title}</Text>
-   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{nextRecommendation.recommendation.lesson.progress_percent}% completed</Text>:null}
+   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{normalizePercentage(nextRecommendation.recommendation.lesson.progress_percent)}% completed</Text>:null}
    <Text style={s.body}>{nextRecommendation.recommendation.reason}</Text>
    <Link href={{pathname:"/lesson/[id]",params:{id:nextRecommendation.recommendation.lesson.id}}} style={s.action}> {nextRecommendation.recommendation.kind==="resume"?"Resume lesson":"Start next lesson"} →</Link>
   </SurfaceCard>:null}
@@ -200,7 +200,7 @@ export default function ProgressScreen(){
    <Eyebrow>LEARNING MILESTONES</Eyebrow>
    <Text style={s.cardTitle}>Celebrate the progress you can verify</Text>
    <Text style={s.body}>Milestones are based on completed published lessons and recorded vocabulary reviews — not logins or unverified activity.</Text>
-   {getLearningMilestones({completedLessons:learningProgress.summary.completed_lessons,courses:learningProgress.courses.map(course=>({totalLessons:course.total_lessons,completedLessons:course.completed_lessons})),vocabularyReviewsLast7Days:vocabularyStats?.reviewed_last_7_days??0,vocabularyPracticeDaysLast7Days:vocabularyStats?.practice_days_last_7_days??0}).map(item=><View key={item.id} style={s.milestoneRow}><View style={s.milestoneCopy}><Text style={s.milestoneTitle}>{item.title}</Text><Text style={s.milestoneDescription}>{item.description}</Text><Text style={s.milestoneProgress}>{item.progressLabel}</Text></View><Text accessibilityLabel={item.achieved?"Milestone achieved":"Milestone not yet achieved"} style={[s.milestoneMark,item.achieved&&s.milestoneAchieved]}>{item.achieved?"✓":"○"}</Text></View>)}
+   {getLearningMilestones({completedLessons:normalizeNonNegativeCount(learningProgress.summary.completed_lessons),courses:learningProgress.courses.map(course=>({totalLessons:normalizeNonNegativeCount(course.total_lessons),completedLessons:normalizeNonNegativeCount(course.completed_lessons)})),vocabularyReviewsLast7Days:vocabularyStats?.reviewed_last_7_days??0,vocabularyPracticeDaysLast7Days:vocabularyStats?.practice_days_last_7_days??0}).map(item=><View key={item.id} style={s.milestoneRow}><View style={s.milestoneCopy}><Text style={s.milestoneTitle}>{item.title}</Text><Text style={s.milestoneDescription}>{item.description}</Text><Text style={s.milestoneProgress}>{item.progressLabel}</Text></View><Text accessibilityLabel={item.achieved?"Milestone achieved":"Milestone not yet achieved"} style={[s.milestoneMark,item.achieved&&s.milestoneAchieved]}>{item.achieved?"✓":"○"}</Text></View>)}
   </SurfaceCard>:null}
   {learningProgress&&((vocabularyStats?.due_items??0)>0||!nextRecommendation?.recommendation)?<SurfaceCard soft>
    <Eyebrow>YOUR NEXT SMALL STEP</Eyebrow>
