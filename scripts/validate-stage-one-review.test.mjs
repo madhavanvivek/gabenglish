@@ -126,3 +126,19 @@ test("review validator requires both recording profiles to pass before audio QA 
     assert.match(result.stderr,/cannot record audio_qa approval until both recording profiles pass QA with evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("review validator prevents audio QA review from starting before both recordings exist",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    const review=register.listening_reviews[0].reviewers.audio_qa;
+    review.status="in_review";
+    review.reviewer="Audio QA reviewer";
+    review.reviewed_at="2026-12-18T12:00:00.000Z";
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot enter audio_qa review until both recording profiles have real audio files/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
