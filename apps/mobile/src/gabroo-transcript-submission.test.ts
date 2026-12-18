@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import {describe,it,expect} from "vitest";
 import {canSubmitGabrooReviewedTranscript} from "./gabroo-transcript-submission";
 
 const ready={
@@ -13,20 +12,20 @@ const ready={
  persistenceInFlight:false,
 };
 
-test("Gabroo transcript submission requires all explicit consent and verification gates",()=>{
- assert.equal(canSubmitGabrooReviewedTranscript(ready),true);
+describe("Gabroo transcript submission",()=>{\n it("requires all explicit consent and verification gates",()=>{
+ expect(canSubmitGabrooReviewedTranscript(ready)).toBe(true);
  for(const key of ["voiceConsent","transcriptionConsent","conversationActive","transcriptVerified","voiceReceiptAvailable"] as const){
-  assert.equal(canSubmitGabrooReviewedTranscript({...ready,[key]:false}),false,key);
+  expect(canSubmitGabrooReviewedTranscript({...ready,[key]:false}),key).toBe(false);
  }
 });
 
-test("Gabroo transcript submission rejects blank reviewed text",()=>{
+ it("rejects blank reviewed text",()=>{
  for(const reviewedText of ["","   ","\n\t"]){
-  assert.equal(canSubmitGabrooReviewedTranscript({...ready,reviewedText}),false);
+  expect(canSubmitGabrooReviewedTranscript({...ready,reviewedText})).toBe(false);
  }
 });
 
-test("Gabroo transcript submission rejects in-flight or busy states",()=>{
- assert.equal(canSubmitGabrooReviewedTranscript({...ready,busy:true}),false);
- assert.equal(canSubmitGabrooReviewedTranscript({...ready,persistenceInFlight:true}),false);
+ it("rejects in-flight or busy states",()=>{
+ expect(canSubmitGabrooReviewedTranscript({...ready,busy:true})).toBe(false);
+ expect(canSubmitGabrooReviewedTranscript({...ready,persistenceInFlight:true})).toBe(false);
 });
