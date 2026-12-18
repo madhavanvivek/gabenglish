@@ -107,3 +107,28 @@ test("audio QA recorder dry-run does not change either review file",()=>{
   assert.deepEqual(readFileSync(manifestPath),beforeManifest);assert.deepEqual(readFileSync(registerPath),beforeRegister);
  }finally{clean(dir);}
 });
+
+
+test("audio QA recorder blocks scripts without all editorial sign-offs",()=>{
+ const dir=fixture();
+ try{
+  const registerPath=join(dir,"content/review/stage-one-review-register.json");
+  const register=JSON.parse(readFileSync(registerPath,"utf8"));
+  register.listening_reviews.find(item=>item.id===scriptId).reviewers.english_language_editor.status="pending";
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
+  const result=run(dir,["--script-id",scriptId,"--profile","slow_clear","--status","in_progress","--reviewer","QA reviewer"]);
+  assert.notEqual(result.status,0);assert.match(result.stderr,/cannot begin until all three listening-script editorial roles are approved/);
+ }finally{clean(dir);}
+});
+test("audio QA recorder blocks review until both recording profiles have provenance",()=>{
+ const dir=fixture();
+ try{
+  const manifestPath=join(dir,"content/review/stage-one-listening-recording-manifest.json");
+  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+  const other=manifest.assets.find(item=>item.listening_script_id===scriptId&&item.profile==="natural_paced");
+  other.audio_file=null;
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
+  const result=run(dir,["--script-id",scriptId,"--profile","slow_clear","--status","in_progress","--reviewer","QA reviewer"]);
+  assert.notEqual(result.status,0);assert.match(result.stderr,/Both recording profiles need real audio files/);
+ }finally{clean(dir);}
+});
