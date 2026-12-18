@@ -97,7 +97,7 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
   if(!content)return [];
   return [{
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
-   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),content
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),tutorCoaching:item.tutorCoaching??null,content
   }];
  });
  // A role-play session is anchored to one selected lesson. Keep related lessons
