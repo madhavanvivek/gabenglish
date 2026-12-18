@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,readFileSync,rmSync,symlinkSync} from "node:fs";
+import {existsSync,mkdtempSync,readFileSync,rmSync,symlinkSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -59,6 +59,14 @@ test("bundle export refuses every output path inside the repository",()=>{
   assert.match(result.stderr,/must resolve outside the repository/);
  }
  protectedPaths.forEach((path,index)=>assert.deepEqual(readFileSync(path),before[index]));
+});
+test("rejected in-repository output does not create directories",()=>{
+ const rejectedDirectory=resolve("tmp-stage1-review-output-must-not-exist");
+ rmSync(rejectedDirectory,{recursive:true,force:true});
+ const result=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",join(rejectedDirectory,"nested","bundle.md")]);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/must resolve outside the repository/);
+ assert.equal(existsSync(rejectedDirectory),false);
 });
 test("bundle export refuses output files and parent directories that symlink into the repository",()=>{
  const linkedFile=join(tempDir,"linked-package.json");
