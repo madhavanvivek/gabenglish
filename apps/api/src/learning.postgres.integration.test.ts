@@ -912,7 +912,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
 
 
- it("prevents linked Gabroo speaking-session context changes and detachment",async()=>{
+ it("prevents every linked Gabroo speaking-session identity change and detachment",async()=>{
   await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.gabrooLesson]);
   const created=await app.inject({
    method:"POST",url:"/api/v1/gabroo/conversations",headers,
@@ -922,10 +922,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const conversation=created.json().conversation as {id:string;learning_session_id:string};
   expect(conversation.learning_session_id).toBeTruthy();
 
-  await expect(pool.query(
+  const contextMutations=[
+   "UPDATE speaking_sessions SET user_id=$2 WHERE id=$1",
    "UPDATE speaking_sessions SET activity_type='lesson' WHERE id=$1",
-   [conversation.learning_session_id]
-  )).rejects.toThrow("Linked Gabroo speaking session context is immutable");
+   "UPDATE speaking_sessions SET course_id=$2 WHERE id=$1",
+   "UPDATE speaking_sessions SET lesson_id=$2 WHERE id=$1",
+   "UPDATE speaking_sessions SET lesson_version_id=$2 WHERE id=$1"
+  ];
+  for(const sql of contextMutations){
+   await expect(pool.query(sql,[conversation.learning_session_id,randomUUID()]))
+    .rejects.toThrow("Linked Gabroo speaking session context is immutable");
+  }
 
   await expect(pool.query(
    "UPDATE gabroo_conversations SET learning_session_id=NULL WHERE id=$1",
@@ -933,13 +940,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   )).rejects.toThrow("A lesson-bound Gabroo speaking session cannot be detached");
 
   const unchanged=await pool.query(
-   "SELECT c.learning_session_id,s.activity_type,s.user_id,s.lesson_id,s.lesson_version_id FROM gabroo_conversations c JOIN speaking_sessions s ON s.id=c.learning_session_id WHERE c.id=$1",
+   "SELECT c.learning_session_id,s.activity_type,s.user_id,s.course_id,s.lesson_id,s.lesson_version_id FROM gabroo_conversations c JOIN speaking_sessions s ON s.id=c.learning_session_id WHERE c.id=$1",
    [conversation.id]
   );
   expect(unchanged.rows[0]).toMatchObject({
    learning_session_id:conversation.learning_session_id,
-   activity_type:"speaking",user_id:ids.user,lesson_id:ids.gabrooLesson
+   activity_type:"speaking",user_id:ids.user,course_id:ids.course,
+   lesson_id:ids.gabrooLesson
   });
- });
+ });;
 
 });
