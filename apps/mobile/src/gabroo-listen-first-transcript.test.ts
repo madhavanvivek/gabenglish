@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "./gabroo-listen-first-transcript";
+import {findPendingGabrooListenFirstReply,isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "./gabroo-listen-first-transcript";
 
 describe("Gabroo listen-first transcript gate",()=>{
  it("recognizes listen-first exercise prompts",()=>{
@@ -10,5 +10,16 @@ describe("Gabroo listen-first transcript gate",()=>{
   expect(shouldConcealGabrooListenFirstTranscript("reply-1","reply-1")).toBe(true);
   expect(shouldConcealGabrooListenFirstTranscript("reply-2","reply-1")).toBe(false);
   expect(shouldConcealGabrooListenFirstTranscript("reply-1",null)).toBe(false);
+ });
+ it("restores only the tutor reply after the latest listen-first prompt",()=>{
+  const messages=[
+   {id:"u1",role:"user",content:"LISTEN FIRST, THEN SPEAK. exercise one"},
+   {id:"a1",role:"assistant",content:"First spoken line"},
+   {id:"u2",role:"user",content:"A normal follow-up"},
+   {id:"a2",role:"assistant",content:"Follow-up reply"},
+  ];
+  expect(findPendingGabrooListenFirstReply(messages)).toBe("a1");
+  expect(findPendingGabrooListenFirstReply([{id:"u",role:"user",content:"LISTEN FIRST, THEN SPEAK"}])).toBe(null);
+  expect(findPendingGabrooListenFirstReply([{id:"u",role:"user",content:"Normal chat"}])).toBe(null);
  });
 });
