@@ -549,6 +549,19 @@ export default function GabrooScreen(){
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
    setMessages(current=>[...current,...result.messages]);
+   // Refresh the learner-owned speaking history after the server confirms the
+   // voice message. Guard the follow-up read so it cannot overwrite a newer
+   // conversation selection or a screen transition.
+   if(messageRequest.voiceReceiptId&&active?.learning_session_id){
+    try{
+     const detail=await getGabrooConversation(conversationId);
+     if(requestId===conversationActionRequestId.current&&screenFocusedRef.current&&focusGeneration===screenFocusGeneration.current){
+      setSpeakingActivity(detail.speaking_activity);
+     }
+    }catch{
+     // The confirmed message remains saved; history can be refreshed on reopen.
+    }
+   }
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
     try{
