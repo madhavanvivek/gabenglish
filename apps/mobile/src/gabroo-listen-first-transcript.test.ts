@@ -35,16 +35,23 @@ describe("Gabroo listen-first transcript gate",()=>{
 
 describe("Gabroo listen-first playback receipt completion gate",()=>{
  it("records only the fully completed reply that is currently concealed",()=>{
-  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,true)).toBe(true);
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,true,"conversation-1","conversation-1")).toBe(true);
  });
  it("does not record a receipt when playback was interrupted or a segment failed",()=>{
-  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",false,true)).toBe(false);
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",false,true,"conversation-1","conversation-1")).toBe(false);
  });
  it("does not record a receipt after the playback run has been superseded",()=>{
-  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,false)).toBe(false);
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,false,"conversation-1","conversation-1")).toBe(false);
  });
  it("does not record receipts for replies outside the active listen-first gate",()=>{
-  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-2","reply-1",true,true)).toBe(false);
-  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1",null,true,true)).toBe(false);
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-2","reply-1",true,true,"conversation-1","conversation-1")).toBe(false);
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1",null,true,true,"conversation-1","conversation-1")).toBe(false);
  });
 });
+
+ it("does not record playback completed in a conversation that is no longer active",()=>{
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,true,"conversation-1","conversation-2")).toBe(false);
+ });
+ it("does not record a receipt without a valid conversation owner",()=>{
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,true,null,"conversation-1")).toBe(false);
+ });
