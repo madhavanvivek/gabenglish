@@ -547,6 +547,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(dueNow.statusCode).toBe(200);
   expect(dueNow.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson,lesson_title:"Integration lesson",course_id:ids.course})]});
 
+  // A scheduled revision must disappear if its current Malayalam-to-English
+  // lesson version loses educator approval, even when the schedule is due.
+  await pool.query("UPDATE lesson_versions SET educator_review_status='pending',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
+  const heldLessonDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(heldLessonDue.statusCode).toBe(200);
+  expect(heldLessonDue.json()).toMatchObject({due_count:0,revisions:[]});
+  await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by='integration-test',educator_reviewed_at=now() WHERE id=$1",[ids.version]);
+  const restoredLessonDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(restoredLessonDue.statusCode).toBe(200);
+  expect(restoredLessonDue.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
+
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
   expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
