@@ -156,7 +156,7 @@ function makeBlockedReviewFixture(){
   const item=register.lesson_reviews.find(entry=>entry.id==="ml-en.stage1.introductions");
   item.status="blocked";
   item.decision=null;
-  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
   return {directory,registerPath};
 }
 
@@ -205,7 +205,7 @@ test("review recorder rejects an unblock action for an item that is not blocked"
     const registerPath=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(registerPath,"utf8"));
     register.lesson_reviews[0].status="pending_review";
-    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
     const result=spawnSync(process.execPath,[script,
       "--kind","lesson","--id","ml-en.stage1.introductions","--unblock","--dry-run"
     ],{cwd:directory,encoding:"utf8"});
