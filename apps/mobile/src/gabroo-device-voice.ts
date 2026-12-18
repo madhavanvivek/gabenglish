@@ -37,14 +37,15 @@ export function selectGabrooDeviceVoice<T extends GabrooDeviceVoice>(
     )[0]?.voice;
 }
 
-
 /** Build a local-only diagnostic so testers can identify the installed voice used. */
 export function getGabrooDeviceVoiceDiagnostic(
   selected: { ml?: GabrooDeviceVoice; en?: GabrooDeviceVoice },
   direction: "ml_to_en" | "en_to_ml",
 ): string {
   const describe = (label: string, voice: GabrooDeviceVoice) => {
-    const name = (voice.name?.trim() || voice.identifier).replace(/[\\u0000-\\u001f\\u007f]/gu, "").slice(0, 80);
+    const name = (voice.name?.trim() || voice.identifier)
+      .replace(/[\u0000-\u001f\u007f]/gu, "")
+      .slice(0, 80);
     const quality = voice.quality?.toLowerCase() === "enhanced" ? "enhanced"
       : voice.quality?.toLowerCase() === "default" ? "default"
       : "quality not reported";
