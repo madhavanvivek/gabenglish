@@ -293,11 +293,11 @@ describe("API foundation",()=>{
    const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
    expect(response.statusCode).toBe(200);
    expect(response.json().speaking_activity).toMatchObject({
-    status:"active",total_turns:73,
+    status:"active",total_turns:73,has_more:true,next_before:24,
     turns:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?"}]
    });
    expect(queries.some(sql=>sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))).toBe(true);
-   expect(queries.some(sql=>sql.includes("FROM speaking_turns")&&sql.includes("ORDER BY sequence_number DESC LIMIT 50"))).toBe(true);
+   expect(queries.some(sql=>sql.includes("FROM speaking_turns")&&sql.includes("sequence_number<$2")&&sql.includes("LIMIT $3"))).toBe(true);
   }finally{await app.close();}
  });
 
