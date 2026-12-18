@@ -1,19 +1,21 @@
-import {useCallback,useState} from "react";
+import {useCallback,useRef,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLearnerMe,getSubscriptionStatus,listGabrooConversations,getLearnerVocabularyStats,getLearningProgressOverview,updateLearnerPreferences,type LearnerMe,type SubscriptionStatus,type GabrooConversation,type LearningProgressOverview} from "../src/auth-api";
+import {AuthApiError,getLearnerMe,getSubscriptionStatus,listGabrooConversations,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,updateLearnerPreferences,type LearnerMe,type SubscriptionStatus,type GabrooConversation,type LearningProgressOverview} from "../src/auth-api";
 import {BrandMark,SurfaceCard,Eyebrow} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {adjustGabrooSpeechRate,resolveLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {getNextLearningStep,normalizeNonNegativeCount,normalizePercentage} from "../src/next-learning-step";
+import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function HomeScreen(){
  const [learner,setLearner]=useState<LearnerMe|null>(null);
  const [subscription,setSubscription]=useState<SubscriptionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
+ const [nextLesson,setNextLesson]=useState<{id:string;title:string;kind:"resume"|"next"}|null>(null);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [completedLessons,setCompletedLessons]=useState(0);
  const [totalLessons,setTotalLessons]=useState(0);
@@ -27,18 +29,27 @@ export default function HomeScreen(){
  const [learningDirection,setLearningDirection]=useState<"ml_to_en"|"en_to_ml">("ml_to_en");
  const [savingDirection,setSavingDirection]=useState(false);
  const [refreshKey,setRefreshKey]=useState(0);
+ const loadGeneration=useRef(0);
  const load=useCallback(async()=>{
-  setLoading(true);setError("");setNotice("");setDueVocabularyCount(0);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);setCourseProgress([]);setCourseProgress([]);
+  const generation=beginRequestGeneration(loadGeneration);
+  const isCurrent=()=>isRequestGenerationCurrent(loadGeneration,generation);
+  setLoading(true);setError("");setNotice("");setDueVocabularyCount(0);setNextLesson(null);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);setCourseProgress([]);setCourseProgress([]);
   try{
    const me=await getLearnerMe();
+   if(!isCurrent())return;
    setLearner(me);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
-   const status=await getSubscriptionStatus();setSubscription(status);
+   const status=await getSubscriptionStatus();
+   if(!isCurrent())return;
+   setSubscription(status);
    if(status.active){
-    const [conversationResult,vocabularyResult,progressResult]=await Promise.allSettled([
-     listGabrooConversations(),getLearnerVocabularyStats(),getLearningProgressOverview()
+    const [conversationResult,vocabularyResult,progressResult,recommendationResult]=await Promise.allSettled([
+     listGabrooConversations(),getLearnerVocabularyStats(),getLearningProgressOverview(),getNextLearningRecommendation()
     ]);
+    if(!isCurrent())return;
     if(conversationResult.status==="fulfilled")setConversations(conversationResult.value.conversations);
     else if(!(conversationResult.reason instanceof AuthApiError&&conversationResult.reason.status===403))setConversations([]);
+    const recommendation=recommendationResult.status==="fulfilled"?recommendationResult.value.recommendation:null;
+    setNextLesson(recommendation?{id:recommendation.lesson.id,title:recommendation.lesson.title,kind:recommendation.kind}:null);
     const progressSummary=progressResult.status==="fulfilled"?progressResult.value.summary:null;
     const startedCount=normalizeNonNegativeCount(progressSummary?.started_lessons);
     const completedCount=normalizeNonNegativeCount(progressSummary?.completed_lessons);
@@ -48,12 +59,12 @@ export default function HomeScreen(){
     setTotalLessons(normalizeNonNegativeCount(progressSummary?.total_lessons));
     setCourseProgress(progressResult.status==="fulfilled"?progressResult.value.courses:[]);
     setPracticeDaysLast7(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.practice_days_last_7_days:0,7));
-   }else{setConversations([]);setDueVocabularyCount(0);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);}
+   }else{setConversations([]);setDueVocabularyCount(0);setNextLesson(null);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);}
   }catch(reason){
-   setError(reason instanceof Error?reason.message:"Could not load your learning home.");
-  }finally{setLoading(false);}
+   if(isCurrent())setError(reason instanceof Error?reason.message:"Could not load your learning home.");
+  }finally{if(isCurrent())setLoading(false);}
  },[]);
- useFocusEffect(useCallback(()=>{void load();},[load,refreshKey]));
+ useFocusEffect(useCallback(()=>{void load();return ()=>{invalidateRequestGeneration(loadGeneration);};},[load,refreshKey]));
  const saveDirection=async(next:"ml_to_en"|"en_to_ml")=>{
   if(next===learningDirection||savingDirection)return;
   const previous=learningDirection;setLearningDirection(next);setSavingDirection(true);setError("");setNotice("");
@@ -75,12 +86,12 @@ export default function HomeScreen(){
  const firstName=learner?.user.display_name?.trim().split(/\s+/)[0];
  const active=subscription?.active===true;
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learner?.user.timezone);
- const nextStep=getNextLearningStep({dueVocabularyCount,nextLesson:null});
+ const nextStep=getNextLearningStep({dueVocabularyCount,nextLesson});
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <View style={s.header}><View style={s.brandRow}><BrandMark size={42}/><View><Text style={s.brand}>Gabenglish</Text><Text style={s.tagline}>YOUR ENGLISH, YOUR PACE</Text></View></View><Link href="/account" asChild><Pressable accessibilityRole="button" style={s.profile}><Text style={s.profileText}>Profile</Text></Pressable></Link></View>
   {loading?<View style={s.loading}><ActivityIndicator size="large" color={colors.primary}/><Text style={s.muted}>Getting your learning space ready…</Text></View>:<>
    <View style={s.welcome}><Eyebrow>YOUR LEARNING SPACE</Eyebrow><Text style={s.greeting}>Hello{firstName?" "+firstName:""}! 👋</Text><Text style={s.intro}>{learningDirection==="ml_to_en"?"A little English, a little confidence — and Gabroo whenever you need a conversation.":"Learn Malayalam at your pace, with English explanations and Gabroo as your conversation buddy."}</Text></View>
-   {active&&learningDirection==="ml_to_en"&&nextStep.kind==="vocabulary"?<Link href={nextStep.href} asChild><Pressable accessibilityRole="button" accessibilityLabel={nextStep.actionLabel} style={s.nextStep}><View style={s.nextStepCopy}><Text style={s.nextStepEyebrow}>YOUR NEXT LEARNING STEP</Text><Text style={s.nextStepTitle}>{nextStep.title}</Text><Text style={s.nextStepDescription}>{nextStep.description}</Text></View><Text style={s.nextStepArrow}>→</Text></Pressable></Link>:null}
+   {active&&learningDirection==="ml_to_en"&&nextStep.kind!=="conversation"?<Link href={nextStep.href} asChild><Pressable accessibilityRole="button" accessibilityLabel={nextStep.actionLabel} style={s.nextStep}><View style={s.nextStepCopy}><Text style={s.nextStepEyebrow}>YOUR NEXT LEARNING STEP</Text><Text style={s.nextStepTitle}>{nextStep.title}</Text><Text style={s.nextStepDescription}>{nextStep.description}</Text></View><Text style={s.nextStepArrow}>→</Text></Pressable></Link>:null}
    {active&&learningDirection==="ml_to_en"?<Link href="/gabroo" asChild><Pressable accessibilityRole="button" accessibilityLabel="Open today's speaking practice with Gabroo" style={s.dailyPractice}><View style={s.dailyPracticeTop}><Text style={s.dailyPracticeEyebrow}>TODAY’S SPEAKING PRACTICE</Text><Text style={s.dailyPracticeArrow}>→</Text></View><Text style={s.dailyPracticeTitle}>{dailyPrompt.title}</Text><Text style={s.dailyPracticePrompt}>{dailyPrompt.prompt}</Text><Text style={s.dailyPracticeHint}>{dailyPrompt.practiceHint}</Text><Text style={s.dailyPracticeAction}>Open Gabroo’s practice prompt</Text></Pressable></Link>:<SurfaceCard soft><Eyebrow>{learningDirection==="en_to_ml"?"MALAYALAM LEARNING PATH":"YOUR DAILY PRACTICE"}</Eyebrow><Text style={s.cardTitle}>{learningDirection==="en_to_ml"?"Malayalam lessons are being prepared":"Unlock daily speaking practice"}</Text><Text style={s.body}>{learningDirection==="en_to_ml"?"Your Malayalam learning preference is saved. Reviewed lessons and Gabroo’s Malayalam teaching experience will appear here when they are ready.":"An active subscription unlocks daily speaking practice with Gabroo. Your learning progress and free analysis remain available."}</Text>{!active?<Link href="/account" style={s.textLink}>View subscription options →</Link>:null}</SurfaceCard>}
    <SurfaceCard soft><Eyebrow>YOUR LEARNING DIRECTION</Eyebrow><Text style={s.cardTitle}>What would you like to learn?</Text><Text style={s.body}>Choose the language you want to learn. Your selection is saved to your account. The Malayalam course is still being prepared.</Text><Pressable accessibilityRole="button" accessibilityState={{selected:learningDirection==="ml_to_en"}} disabled={savingDirection} onPress={()=>void saveDirection("ml_to_en")} style={[s.directionOption,learningDirection==="ml_to_en"&&s.directionSelected]}><View style={s.directionCopy}><Text style={s.directionTitle}>English through Malayalam</Text><Text style={s.directionSub}>Learn English with Malayalam support</Text></View><Text style={s.directionMark}>{learningDirection==="ml_to_en"?"✓":"○"}</Text></Pressable><Pressable accessibilityRole="button" accessibilityState={{selected:learningDirection==="en_to_ml"}} disabled={savingDirection} onPress={()=>void saveDirection("en_to_ml")} style={[s.directionOption,learningDirection==="en_to_ml"&&s.directionSelected]}><View style={s.directionCopy}><Text style={s.directionTitle}>Malayalam through English</Text><Text style={s.directionSub}>Learn Malayalam with English explanations</Text></View><Text style={s.directionMark}>{learningDirection==="en_to_ml"?"✓":"○"}</Text></Pressable><Text style={s.directionNote}>{learningDirection==="ml_to_en"?"Your current English-learning journey remains selected.":"Malayalam learning is being prepared. Your selection is saved, but its reviewed lessons and full learning experience are not yet available."}</Text></SurfaceCard>
    <View style={s.hero}><View style={s.heroTop}><View style={s.avatar}><Text style={s.avatarText}>G</Text></View><View style={s.heroCopy}><Text style={s.heroEyebrow}>YOUR EVERYDAY LEARNING BUDDY</Text><Text style={s.heroTitle}>Talk to Gabroo</Text></View></View><Text style={s.heroBody}>{learningDirection==="ml_to_en"?"Start with any topic. Ask a question, practise a real-life situation, or simply say hello. You don't need to choose a lesson first.":"Start a conversation with Gabroo. Malayalam-specific teaching and reviewed lessons are still being prepared."}</Text>{active?<Link href="/gabroo" asChild><Pressable style={s.heroButton}><Text style={s.heroButtonText}>Start talking with Gabroo  →</Text></Pressable></Link>:<Link href="/account" asChild><Pressable style={s.heroButton}><Text style={s.heroButtonText}>View account and subscription  →</Text></Pressable></Link>}<Text style={s.heroFoot}>{active?"Included in your active Gabenglish subscription.":"An active subscription is required for open conversations."}</Text></View>
