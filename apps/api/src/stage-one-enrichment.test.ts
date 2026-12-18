@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {appendAllApprovedStageOneIndependentPractices,appendApprovedStageOneIndependentPractice,appendApprovedStageOneIndependentPracticeForLesson,mapApprovedStageOneIndependentPractice} from "./stage-one-enrichment.js";
+import {appendAllApprovedStageOneIndependentPractices,appendApprovedStageOneIndependentPractice,appendApprovedStageOneIndependentPracticeForLesson,getApprovedStageOneTutorCoachingForLesson,mapApprovedStageOneIndependentPractice} from "./stage-one-enrichment.js";
 
 const batch={schema_version:"1.0",content_id:"ml-en-stage1-enrichment-batch-01",locale:"ml-IN",language_pair:["ml","en"],direction:"ml_to_en",stage:1,import_policy:"do_not_import_until_editorial_approval_and_schema_integration",lessons:[{lesson_id:"ml-en.stage1.introductions",independent_practice:{task_type:"personalised_sentence_production",prompt_ml:"ഒരു പുതിയ സഹപാഠിയെ പരിചയപ്പെടുമ്പോൾ നിങ്ങളുടെ പേര്, സ്വദേശം, ഇപ്പോൾ പഠിക്കുന്ന കാര്യം എന്നിവ ഇംഗ്ലീഷിൽ പറയുക.",learner_instruction_en:"Without looking at the model sentences, write or say three sentences about yourself.",constraints:["Use your own details.","Include a name, a place and something you are learning.","Do not display a sentence frame before the first attempt."],expected_evidence:["communicates_name","communicates_origin"],feedback_policy:"Respond to meaning first. Correct one high-value pattern at a time."},common_errors:[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode. / I come from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ ഈ രണ്ട് രൂപങ്ങളും ഉപയോഗിക്കാം.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}],spaced_review:{prompt_ml:"മുമ്പ് പഠിച്ച കാര്യം വീണ്ടും ഓർത്ത് ഇംഗ്ലീഷിൽ പറയൂ.",context:"Return to the introductions task after a short delay.",success_criteria:["Communicates name","Communicates origin"]}}]};
 const approvedReview={id:"ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions",kind:"enrichment",lesson_id:"ml-en.stage1.introductions",source:"content/editorial/stage-one-enrichment-batch-01.json",status:"approved",decision:"approved",reviewers:{kerala_malayalam_editor:{status:"approved",reviewer:"Malayalam editor",reviewed_at:"2026-12-18T08:00:00Z"},english_language_editor:{status:"approved",reviewer:"English editor",reviewed_at:"2026-12-18T08:01:00Z"},learning_designer:{status:"approved",reviewer:"Learning designer",reviewed_at:"2026-12-18T08:02:00Z"}}};
@@ -7,8 +7,15 @@ const approvedReview={id:"ml-en-stage1-enrichment-batch-01::ml-en.stage1.introdu
 describe("approved Stage 1 enrichment mapping",()=>{
  it("maps only learner-safe independent-practice fields after all editorial sign-offs",()=>{
   const block=mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",approvedReview);
-  expect(block).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons[0].independent_practice.prompt_ml,constraints:batch.lessons[0].independent_practice.constraints,common_errors:[{learner_pattern:"I am come from Kozhikode."}]});
+  expect(block).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons[0].independent_practice.prompt_ml,constraints:batch.lessons[0].independent_practice.constraints});
+  expect(block).not.toHaveProperty("common_errors");
   expect(JSON.stringify(block)).not.toMatch(/expected_evidence|success_criteria|reviewer|reviewed_at|decision|task_type/);
+ });
+ it("returns approved correction notes only as separate tutor coaching metadata",()=>{
+  const sources=[{sourcePath:approvedReview.source,batch}];
+  const register={policy:{learner_import_blocked_until_all_required_reviews_approved:true},summary:{enrichment_entry_count:1},enrichment_reviews:[approvedReview]};
+  expect(getApprovedStageOneTutorCoachingForLesson("ml-en.stage1.introductions",sources,register)).toEqual(batch.lessons[0].common_errors);
+  expect(()=>getApprovedStageOneTutorCoachingForLesson("ml-en.stage1.introductions",sources,{...register,enrichment_reviews:[{...approvedReview,status:"pending_review",decision:null}]})).toThrow(/until every required enrichment entry is approved/);
  });
  it("rejects pending, incomplete, mismatched or absent editorial approvals",()=>{
   expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",{...approvedReview,status:"pending_review",decision:null})).toThrow();
