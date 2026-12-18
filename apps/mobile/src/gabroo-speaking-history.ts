@@ -1,0 +1,18 @@
+import type {GabrooSpeakingActivity} from "./auth-api";
+
+/**
+ * Merge a cursor page of older speaking turns into the currently displayed
+ * activity. Prefer the already-visible copy when a turn appears in both pages,
+ * keep turns in chronological order, and take pagination metadata from the
+ * newly fetched (older) page.
+ */
+export function mergeGabrooSpeakingHistoryPages(
+ current:GabrooSpeakingActivity,
+ older:GabrooSpeakingActivity
+):GabrooSpeakingActivity {
+ const byId=new Map<string,GabrooSpeakingActivity["turns"][number]>();
+ for(const turn of older.turns)byId.set(turn.id,turn);
+ for(const turn of current.turns)byId.set(turn.id,turn);
+ const turns=[...byId.values()].sort((a,b)=>a.sequence_number-b.sequence_number);
+ return {...older,turns};
+}
