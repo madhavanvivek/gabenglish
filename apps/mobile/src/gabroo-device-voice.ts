@@ -19,6 +19,17 @@ function safeVoiceLabel(value: string, maximum = 80): string {
   return safe.trim().slice(0, maximum);
 }
 
+function safeVoiceLocale(value: string, maximum = 24): string {
+  let safe = "";
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    if (code <= 31 || (code >= 127 && code <= 159)) break;
+    safe += character;
+    if (safe.length >= maximum) break;
+  }
+  return safe.trim().slice(0, maximum);
+}
+
 /**
  * Select an installed Indian English/Malayalam device voice deterministically.
  * Prefer the requested locale and enhanced local voice metadata when available;
@@ -60,7 +71,7 @@ export function getGabrooDeviceVoiceDiagnostic(
     const rawName = typeof voice.name === "string" && voice.name.trim()
       ? voice.name : voice.identifier;
     const name = safeVoiceLabel(rawName) || "Unnamed device voice";
-    const locale = safeVoiceLabel(voice.language, 24) || "locale unavailable";
+    const locale = safeVoiceLocale(voice.language) || "locale unavailable";
     const qualityValue = normalized(voice.quality);
     const quality = qualityValue === "enhanced" ? "enhanced"
       : qualityValue === "default" ? "default"
