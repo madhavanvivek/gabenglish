@@ -39,3 +39,10 @@ export function isGabrooConversationContextCurrent(input:{selectedLessonId:strin
  if(input.selectedLessonId===undefined)return true;
  return input.conversationLessonId===input.selectedLessonId;
 }
+
+/** Re-apply a lesson handoff prompt when route params change before a conversation is opened. */
+export function getGabrooLessonPromptToApply(input:{isLessonTransfer:boolean;hasActiveConversation:boolean;isLoading:boolean;lessonPrompt:string}):string|null{
+ if(!input.isLessonTransfer||input.hasActiveConversation||input.isLoading)return null;
+ const prompt=input.lessonPrompt.trim();
+ return prompt?prompt.slice(0,1200):null;
+}
