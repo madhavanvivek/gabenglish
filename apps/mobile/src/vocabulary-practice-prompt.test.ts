@@ -162,6 +162,9 @@ describe("createVocabularyConversationChallengePrompt", () => {
     });
     expect(prompt).not.toContain("   ");
     expect(prompt).not.toContain("natural context and phrasing");
-    expect(prompt.length).toBeLessThan(1800);
+    expect(prompt).toContain("word ".repeat(20));
+    expect(prompt).not.toContain("word ".repeat(21));
+    expect(prompt).toContain("context ".repeat(22));
+    expect(prompt).not.toContain("context ".repeat(23));
   });
 });
