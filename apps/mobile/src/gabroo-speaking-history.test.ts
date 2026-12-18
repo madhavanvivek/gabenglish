@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {mergeGabrooSpeakingHistoryPages} from "./gabroo-speaking-history";
+import {isGabrooSpeakingHistoryRequestCurrent,mergeGabrooSpeakingHistoryPages} from "./gabroo-speaking-history";
 import type {GabrooSpeakingActivity} from "./auth-api";
 
 function activity(overrides:Partial<GabrooSpeakingActivity>={}):GabrooSpeakingActivity{
@@ -39,5 +39,21 @@ describe("Gabroo speaking-history page merge",()=>{
   mergeGabrooSpeakingHistoryPages(current,older);
   expect(current).toEqual(currentSnapshot);
   expect(older).toEqual(olderSnapshot);
+ });
+});
+
+describe("Gabroo speaking-history request identity",()=>{
+ const request={activeConversationId:"conversation-a",requestedConversationId:"conversation-a",actionGeneration:4,currentActionGeneration:4};
+ it("accepts a response while its conversation and action generation are current",()=>{
+  expect(isGabrooSpeakingHistoryRequestCurrent(request)).toBe(true);
+ });
+ it("rejects a response after the learner switches conversations",()=>{
+  expect(isGabrooSpeakingHistoryRequestCurrent({...request,activeConversationId:"conversation-b"})).toBe(false);
+ });
+ it("rejects a response after a newer conversation action starts",()=>{
+  expect(isGabrooSpeakingHistoryRequestCurrent({...request,currentActionGeneration:5})).toBe(false);
+ });
+ it("rejects a response when no conversation is active",()=>{
+  expect(isGabrooSpeakingHistoryRequestCurrent({...request,activeConversationId:null})).toBe(false);
  });
 });
