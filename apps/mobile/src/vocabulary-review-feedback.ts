@@ -5,10 +5,14 @@ export function formatVocabularyNextReview(dueAt: string, now = new Date()): str
   const difference = due.getTime() - now.getTime();
   if (difference === 0) return "due now";
 
-  const minutes = Math.ceil(Math.abs(difference) / 60_000);
+  const absoluteDifference = Math.abs(difference);
+  if (absoluteDifference < 60_000) {
+    return difference < 0 ? "just overdue" : "in less than a minute";
+  }
+
+  const minutes = Math.ceil(absoluteDifference / 60_000);
   const prefix = difference < 0 ? "overdue by about " : "in about ";
 
-  if (minutes < 1) return difference < 0 ? "just overdue" : "in less than a minute";
   if (minutes < 60) return prefix + minutes + " minute" + (minutes === 1 ? "" : "s");
 
   const hours = Math.ceil(minutes / 60);
