@@ -26,6 +26,18 @@ describe("approved Stage 1 enrichment mapping",()=>{
   expect(()=>appendAllApprovedStageOneIndependentPractices(base,sources,{...register,policy:{learner_import_blocked_until_all_required_reviews_approved:false}})).toThrow();
   expect(()=>appendAllApprovedStageOneIndependentPractices(base,[],register)).toThrow(/no matching source batch/);
  });
+ it("keeps separately reviewed enrichment supplements for the same lesson",()=>{
+  const batchTwo={...batch,content_id:"ml-en-stage1-enrichment-batch-02",lessons:[{...batch.lessons[0],independent_practice:{...batch.lessons[0].independent_practice,prompt_ml:"ഒരു പുതിയ സാഹചര്യത്തിൽ നിങ്ങളുടെ പേര്, സ്വദേശം, പഠിക്കുന്ന കാര്യം എന്നിവ ഇംഗ്ലീഷിൽ പറയുക."}}]};
+  const reviewTwo={...approvedReview,id:"ml-en-stage1-enrichment-batch-02::ml-en.stage1.introductions",source:"content/editorial/stage-one-enrichment-batch-02.json"};
+  const register={policy:{learner_import_blocked_until_all_required_reviews_approved:true},summary:{enrichment_entry_count:2},enrichment_reviews:[reviewTwo,approvedReview]};
+  const sources=[{sourcePath:"content/editorial/stage-one-enrichment-batch-01.json",batch},{sourcePath:"content/editorial/stage-one-enrichment-batch-02.json",batch:batchTwo}];
+  const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
+  const result=appendApprovedStageOneIndependentPracticeForLesson(base,"ml-en.stage1.introductions",sources,register);
+  expect(result.blocks).toHaveLength(3);
+  const practiceBlocks=result.blocks.filter(block=>block.type==="independent_practice");
+  expect(practiceBlocks).toHaveLength(2);
+  expect(new Set(practiceBlocks.map(block=>block.id)).size).toBe(2);
+ });
  it("appends to valid lesson content without duplicating an existing practice block",()=>{
   const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
   const appended=appendApprovedStageOneIndependentPractice(base,batch,"ml-en.stage1.introductions",approvedReview);
