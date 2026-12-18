@@ -62,6 +62,9 @@ describe("Gabroo listen-first speaking loop", () => {
         expect(prompt).toContain("Focus feedback on the target-language listening-and-speaking practice");
         expect(prompt).toContain("preserve natural expressions in the other language");
         expect(prompt).toContain("do not force word-for-word translation");
+        expect(prompt).toContain("Separate listening comprehension from sentence accuracy");
+        expect(prompt).toContain("at most one useful target-language improvement");
+        expect(prompt).toContain("Do not mark a correctly understood detail as wrong");
       }
     }
   });
