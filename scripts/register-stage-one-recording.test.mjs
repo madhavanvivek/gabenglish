@@ -24,7 +24,7 @@ function fixture(){
  const source=join(dir,"recording.wav");writeFileSync(source,Buffer.from("test-audio-content"));
  return {dir,source};
 }
-function run(dir,source,args=[]){return spawnSync(process.execPath,[join(dir,"scripts/register-stage-one-recording.mjs"),"--script-id",scriptId,"--profile","slow_clear","--audio-file","https://cdn.example.test/gabenglish/slow-clear.wav","--source-file",source,"--duration-ms","42000","--recorded-by","Recorder","--recorded-at","2026-12-18T12:00:00.000Z",...args],{cwd:dir,encoding:"utf8",timeout:30000});}
+function run(dir,source,overrides=[]){const base=["--script-id",scriptId,"--profile","slow_clear","--audio-file","https://cdn.example.test/gabenglish/slow-clear.wav","--source-file",source,"--duration-ms","42000","--recorded-by","Recorder","--recorded-at","2026-12-18T12:00:00.000Z"];for(let i=0;i<overrides.length;i++){const flag=overrides[i];if(flag.startsWith("--")&&flag!=="--dry-run"){const index=base.indexOf(flag);if(index>=0)base.splice(index,2);if(i+1<overrides.length)i++;}}return spawnSync(process.execPath,[join(dir,"scripts/register-stage-one-recording.mjs"),...base,...overrides],{cwd:dir,encoding:"utf8",timeout:30000});}
 function clean(dir){rmSync(dir,{recursive:true,force:true});}
 
 test("recording registration hashes the actual source and stores provenance without starting QA",()=>{
