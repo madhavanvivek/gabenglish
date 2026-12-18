@@ -203,3 +203,17 @@ test("curriculum validator rejects malformed prerequisite identifiers",()=>{
     assert.match(result.stderr,/prerequisite identifiers must be non-empty, trimmed/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator rejects non-string and overlong prerequisite identifiers",()=>{
+  for(const invalidPrerequisite of [42,"a".repeat(101)]){
+    const directory=makeFixture();
+    try{
+      mutateFirstPrerequisite(directory,prerequisites=>{
+        prerequisites[0]=invalidPrerequisite;
+      });
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/prerequisite identifiers must be non-empty, trimmed/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
