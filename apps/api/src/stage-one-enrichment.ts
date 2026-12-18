@@ -59,14 +59,15 @@ export function appendAllApprovedStageOneIndependentPractices(
 ):LearnerLessonContent{
  const content=projectLearnerLessonContent(contentInput);
  if(!content)throw new Error("Existing learner lesson content is invalid.");
- const register=z.object({enrichment_reviews:z.array(z.unknown())}).parse(registerInput);
+ const register=z.object({
+  policy:z.object({learner_import_blocked_until_all_required_reviews_approved:z.literal(true)}),
+  enrichment_reviews:z.array(z.unknown()).min(1)
+ }).parse(registerInput);
+ // The review register policy is global: do not partially import a batch while any required enrichment review remains open.
+ const parsedReviews=register.enrichment_reviews.map(candidate=>enrichmentReviewSchema.parse(candidate));
+ if(parsedReviews.some(review=>review.status!=="approved"||review.decision!=="approved"))throw new Error("Stage 1 enrichment import is blocked until every required enrichment entry is approved.");
  let projected=content;
- for(const candidate of register.enrichment_reviews){
-  if(!candidate||typeof candidate!=="object")continue;
-  const record=candidate as Record<string,unknown>;
-  // Pending and changes-requested editorial work must never reach learner content.
-  if(record.status!=="approved"||record.decision!=="approved")continue;
-  const review=enrichmentReviewSchema.parse(candidate);
+ for(const review of parsedReviews){
   const source=sources.find(item=>item.sourcePath===review.source);
   if(!source)throw new Error("Approved enrichment review has no matching source batch.");
   projected=appendApprovedStageOneIndependentPractice(projected,source.batch,review.lesson_id,review);
