@@ -63,17 +63,17 @@ describe("Gabroo speaking-history deferred state updates",()=>{
  it("merges a page when the request is still current at update time",()=>{
   const current=activity({turns:[turn("t2",2,"second")]});
   const older=activity({turns:[turn("t1",1,"first")]});
-  expect(mergeGabrooSpeakingHistoryPageForRequest(current,older,request)?.turns.map(item=>item.id)).toEqual(["t1","t2"]);
+  expect(mergeGabrooSpeakingHistoryPageForRequest(current,older,()=>isGabrooSpeakingHistoryRequestCurrent(request))?.turns.map(item=>item.id)).toEqual(["t1","t2"]);
  });
  it("keeps the newly selected conversation state when the request becomes stale before update",()=>{
   const current=activity({turns:[turn("new",1,"new conversation")]});
   const older=activity({turns:[turn("old",1,"old conversation")]});
   const stale={...request,currentActionGeneration:5};
-  expect(mergeGabrooSpeakingHistoryPageForRequest(current,older,stale)).toBe(current);
+  expect(mergeGabrooSpeakingHistoryPageForRequest(current,older,()=>isGabrooSpeakingHistoryRequestCurrent(stale))).toBe(current);
  });
  it("does not repopulate a cleared history after the conversation changes",()=>{
   const older=activity({turns:[turn("old",1,"old conversation")]});
   const stale={...request,activeConversationId:"conversation-b"};
-  expect(mergeGabrooSpeakingHistoryPageForRequest(null,older,stale)).toBeNull();
+  expect(mergeGabrooSpeakingHistoryPageForRequest(null,older,()=>isGabrooSpeakingHistoryRequestCurrent(stale))).toBeNull();
  });
 });
