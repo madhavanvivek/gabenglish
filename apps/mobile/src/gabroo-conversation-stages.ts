@@ -69,6 +69,8 @@ export function buildGabrooConversationStagePrompt(
     stage.prompt,
     "When I naturally mix Malayalam and English, understand my intended meaning and do not treat ordinary code-switching as an error.",
     "Focus feedback on the target-language practice for this learning direction, preserve natural expressions in the other language, and do not force word-for-word translation or monolingual sentences.",
+    "Maintain the existing conversational thread: retain the situation and relevant details, acknowledge the learner’s latest answer, and carry forward any unanswered request. Never repeat a question already answered or abruptly restart the role-play.",
+    "Adapt only the next turn. Change at most one difficulty dimension at a time (vocabulary, sentence length, or amount of detail); keep the others steady. Increase challenge only when the learner clearly handles the current step or explicitly asks for it. If they need help, simplify without labelling their ability.",
     "This stage is a practice structure, not a learner level or assessment. Respond to the learner's actual messages and wait for their next turn.",
   ].join("\n");
 }
