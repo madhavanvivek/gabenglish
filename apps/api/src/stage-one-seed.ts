@@ -1,6 +1,7 @@
 import {z} from "zod";
 
-const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
+const hasMalayalam=(value:string)=>/[\\u0D00-\\u0D7F]/u.test(value);
+const normaliseQuickCheckAnswer=(value:string)=>value.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
 const seedExerciseSchema=z.object({
  prompt:z.string().trim().min(1),
  answers:z.array(z.string().trim().min(1)).min(1),
@@ -34,7 +35,10 @@ const seedItemSchema=z.object({
   speaking_prompt:z.string().trim().min(1).max(500),
   speaking_prompt_ml:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script learner guidance"),
   speaking_sentence_frame:z.string().trim().min(1).max(500),
-  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()})
+  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()}).superRefine((value,ctx)=>{
+   const answers=[value.reference_answer,...(value.accepted_answers??[])].map(normaliseQuickCheckAnswer);
+   if(new Set(answers).size!==answers.length)ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Quick-check answers must be unique after answer normalisation."});
+  })
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
  status:z.literal("draft")
