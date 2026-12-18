@@ -29,7 +29,12 @@ Each bundle contains all 33 listening-script packets. The `audio_qa` role is spe
 
 1. Assign each bundle to the named reviewer role. Reviewers must assess the source item, not only the generated packet.
 2. Record the three editorial sign-offs with `pnpm stage1:record-review`. This command is only for `kerala_malayalam_editor`, `english_language_editor`, and `listening_assessment_designer`; it deliberately does not record audio QA decisions.
-3. After all three editorial roles approve a listening script, record both playback profiles and their provenance in the recording manifest through the approved recording workflow. Do not start QA until both files, SHA-256 checksums, durations, and recording identities/timestamps are present.
+3. After all three editorial roles approve a listening script, register each real recording with the dedicated command below. It hashes the supplied local source file and stores a durable HTTPS/S3/GS asset reference plus duration and recording provenance. The source file is never copied into the repository. The command does not create or generate audio.
+   ```bash
+   pnpm stage1:register-recording -- --script-id ml-en.stage1.listen.shop-purchase --profile slow_clear --audio-file https://YOUR-ASSET-HOST/path/slow-clear.wav --source-file /path/to/slow-clear.wav --duration-ms 42000 --recorded-by "RECORDER NAME"
+   pnpm stage1:register-recording -- --script-id ml-en.stage1.listen.shop-purchase --profile natural_paced --audio-file https://YOUR-ASSET-HOST/path/natural-paced.wav --source-file /path/to/natural-paced.wav --duration-ms 31000 --recorded-by "RECORDER NAME"
+   ```
+   The source file must exist and be non-empty; its SHA-256 is computed locally. Use a stable asset URL without credentials or signed query parameters. The script must have its three editorial approvals before registration. Run with `--dry-run` to preview the computed checksum and metadata. Registration sets `recorded_pending_qa`; it does not approve QA or enable learner playback.
 4. Record audio QA separately for each profile with the dedicated command. For example:
    ```bash
    pnpm stage1:record-audio-qa -- --script-id ml-en.stage1.listen.shop-purchase --profile slow_clear --status in_progress --reviewer "REVIEWER NAME"
