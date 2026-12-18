@@ -306,7 +306,7 @@ test("curriculum validator requires declared review roles to match the review re
     writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/review_required must exactly match the reviewer roles/);
+    assert.match(result.stderr,/review_required must contain each required reviewer role exactly once/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
