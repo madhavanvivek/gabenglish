@@ -557,6 +557,20 @@ try {
       if (!expectedSlots.includes(id)) errors.push("stage-one-listening-recording-manifest.json: unknown recording slot " + id);
     }
     const listeningAssetById = new Map(listeningAssets.map(asset => [asset.id, asset]));
+    const requiredRecordingChecks = [
+      "script_approved",
+      "speaker_assignment_confirmed",
+      "wording_matches_approved_script",
+      "pronunciation_checked",
+      "intelligibility_phone_speaker",
+      "intelligibility_headphones",
+      "no_clipping_or_distortion",
+      "noise_floor_acceptable",
+      "leading_trailing_silence_checked",
+      "loudness_consistent",
+      "playback_profile_verified",
+      "transcript_timing_verified",
+    ];
     for (const slot of manifest.assets) {
       if (!slot || typeof slot !== "object") continue;
       const sourceAsset = listeningAssetById.get(slot.listening_script_id);
@@ -572,6 +586,18 @@ try {
       }
       if (slot.status !== "blocked_pending_script_approval" || slot.qa_status !== "not_started") {
         errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
+      }
+      if (!slot.checks || typeof slot.checks !== "object" || Array.isArray(slot.checks)) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": recording QA checks must be an object");
+      } else {
+        for (const check of requiredRecordingChecks) {
+          if (slot.checks[check] !== "pending") {
+            errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": " + check + " must remain pending before recording and QA approval");
+          }
+        }
+      }
+      if (!Array.isArray(slot.notes) || slot.notes.some(note => typeof note !== "string")) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": notes must be an array of strings");
       }
       for (const field of ["audio_file", "checksum_sha256", "duration_ms", "recorded_by", "recorded_at", "qa_reviewer", "qa_reviewed_at"]) {
         if (slot[field] !== null) errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": " + field + " must remain null before recording");

@@ -260,3 +260,39 @@ test("curriculum validator rejects recording slot ids inconsistent with their pr
     assert.match(result.stderr,/recording slot id does not match its script and playback profile/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator rejects a recording slot with a missing QA gate",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      delete slot.checks.pronunciation_checked;
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/pronunciation_checked must remain pending/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects a pre-approved recording QA check",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.checks.intelligibility_phone_speaker="approved";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/intelligibility_phone_speaker must remain pending/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed recording notes",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.notes="no notes";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/notes must be an array of strings/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
