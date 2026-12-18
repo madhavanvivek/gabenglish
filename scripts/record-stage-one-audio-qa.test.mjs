@@ -32,7 +32,7 @@ function fixture(){
  const manifestPath=join(dir,"content/review/stage-one-listening-recording-manifest.json");
  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
  for(const slot of manifest.assets.filter(item=>item.listening_script_id===scriptId)){
-  slot.status="recorded_pending_qa";slot.audio_file="audio/"+slot.id+".wav";slot.checksum_sha256="a".repeat(64);
+  slot.status="recorded_pending_qa";slot.audio_file="https://cdn.example.test/audio/"+slot.id+".wav";slot.checksum_sha256="a".repeat(64);
   slot.duration_ms=42000;slot.recorded_by="Audio recorder";slot.recorded_at="2026-12-18T12:00:00.000Z";
  }
  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
