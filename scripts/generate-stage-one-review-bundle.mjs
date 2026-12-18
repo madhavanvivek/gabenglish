@@ -1,4 +1,4 @@
-import {existsSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from "node:fs";
+import {lstatSync,mkdirSync,readFileSync,realpathSync,readlinkSync,writeFileSync} from "node:fs";
 import {basename,dirname,relative,resolve,sep,isAbsolute} from "node:path";
 import {spawnSync} from "node:child_process";
 
@@ -31,7 +31,18 @@ const destination=resolve(root,outputPath);
 const realRoot=realpathSync(root);
 let existingAncestor=destination;
 const missingSegments=[];
-while(!existsSync(existingAncestor)){
+while(true){
+ let stat;
+ try{stat=lstatSync(existingAncestor);}catch(error){
+  if(error?.code!=="ENOENT"&&error?.code!=="ENOTDIR")throw error;
+ }
+ if(stat?.isSymbolicLink()){
+  // Follow even dangling links: writeFile would follow one and could create a
+  // target inside the repository despite existsSync reporting it as absent.
+  existingAncestor=resolve(dirname(existingAncestor),readlinkSync(existingAncestor));
+  continue;
+ }
+ if(stat)break;
  missingSegments.unshift(basename(existingAncestor));
  const parent=dirname(existingAncestor);
  if(parent===existingAncestor)throw new Error("Could not resolve the requested output path.");
