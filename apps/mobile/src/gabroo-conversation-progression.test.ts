@@ -50,6 +50,19 @@ describe("Gabroo learner-controlled conversation progression", () => {
     }
   });
 
+  it("accepts natural Malayalam-English code-switching in every learner-selected next step", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      for (const option of getGabrooConversationNextStepOptions(direction)) {
+        const prompt = buildGabrooConversationNextStepPrompt(option);
+        expect(prompt).toContain("naturally mix Malayalam and English");
+        expect(prompt).toContain("do not treat ordinary code-switching as an error");
+        expect(prompt).toContain("Keep feedback focused on the target-language practice");
+        expect(prompt).toContain("preserve natural expressions in the other language");
+        expect(prompt).toContain("do not force word-for-word translation");
+      }
+    }
+  });
+
   it("returns independent option objects", () => {
     const first = getGabrooConversationNextStepOptions("ml_to_en");
     first[0].label = "changed";
