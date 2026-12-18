@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -69,5 +69,47 @@ describe("isGabrooConversationContextCurrent",()=>{
  it("rejects stale lesson conversations when another lesson is selected",()=>{
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
+ });
+});
+
+describe("getGabrooLessonPromptToApply",()=>{
+ it("applies the current lesson prompt after loading when no conversation is open",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"  Practise introducing yourself.  "})).toBe("Practise introducing yourself.");
+ });
+ it("does not replace a draft while a conversation is active or loading",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:true,isLoading:false,lessonPrompt:"new lesson prompt"})).toBeNull();
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:true,lessonPrompt:"new lesson prompt"})).toBeNull();
+ });
+ it("ignores non-lesson routes and empty prompts",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:false,hasActiveConversation:false,isLoading:false,lessonPrompt:"prompt"})).toBeNull();
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"   "})).toBeNull();
+ });
+ it("caps route prompts at 1200 characters",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"x".repeat(1400)})).toHaveLength(1200);
+ });
+});
+
+describe("shouldResetGabrooConversationForLessonChange",()=>{
+ it("resets a conversation attached to a different lesson",()=>{
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-b",activeConversationLessonId:"lesson-a"})).toBe(true);
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-b",activeConversationLessonId:null})).toBe(true);
+ });
+ it("keeps a matching lesson conversation and unscoped history",()=>{
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-a",activeConversationLessonId:"lesson-a"})).toBe(false);
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:undefined,activeConversationLessonId:"lesson-a"})).toBe(false);
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:undefined,activeConversationLessonId:null})).toBe(false);
+ });
+});
+
+describe("isGabrooMessageResponseCurrent",()=>{
+ it("accepts a reply only for the active conversation in the selected lesson",()=>{
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(true);
+ });
+ it("rejects a reply after lesson navigation or conversation replacement",()=>{
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(false);
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",activeConversationId:"conversation-b",responseConversationId:"conversation-a"})).toBe(false);
+ });
+ it("keeps unscoped Gabroo replies valid for the active conversation",()=>{
+  expect(isGabrooMessageResponseCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(true);
  });
 });

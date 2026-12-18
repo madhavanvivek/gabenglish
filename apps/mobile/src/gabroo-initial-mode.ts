@@ -39,3 +39,20 @@ export function isGabrooConversationContextCurrent(input:{selectedLessonId:strin
  if(input.selectedLessonId===undefined)return true;
  return input.conversationLessonId===input.selectedLessonId;
 }
+
+/** Re-apply a lesson handoff prompt when route params change before a conversation is opened. */
+export function getGabrooLessonPromptToApply(input:{isLessonTransfer:boolean;hasActiveConversation:boolean;isLoading:boolean;lessonPrompt:string}):string|null{
+ if(!input.isLessonTransfer||input.hasActiveConversation||input.isLoading)return null;
+ const prompt=input.lessonPrompt.trim();
+ return prompt?prompt.slice(0,1200):null;
+}
+
+/** Clear a stale conversation when navigating directly from one lesson to another. */
+export function shouldResetGabrooConversationForLessonChange(input:{selectedLessonId:string|undefined;activeConversationLessonId:string|null|undefined}):boolean{
+ return input.selectedLessonId!==undefined&&input.activeConversationLessonId!==input.selectedLessonId;
+}
+
+/** A message reply may update the screen only while its original conversation and lesson remain active. */
+export function isGabrooMessageResponseCurrent(input:{selectedLessonId:string|undefined;conversationLessonId:string|null|undefined;activeConversationId:string|null|undefined;responseConversationId:string}):boolean{
+ return input.activeConversationId===input.responseConversationId&&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
+}
