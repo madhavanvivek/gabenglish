@@ -893,7 +893,7 @@ export default function GabrooScreen(){
      {speakingActivity?<>
       <Text style={s.challengeProgressCopy}>{speakingActivity.total_turns} verified voice turn(s) · started {new Date(speakingActivity.started_at).toLocaleDateString()} · {speakingActivity.status}</Text>
       {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>Showing the latest {speakingActivity.turns.length} turns.</Text>:null}
-      {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>No confirmed voice turns have been saved in this lesson conversation yet.</Text>:speakingActivity.turns.slice(-8).map(turn=><View key={turn.id} style={s.challengeWordRow}>
+      {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>No confirmed voice turns have been saved in this lesson conversation yet.</Text>:speakingActivity.turns.map(turn=><View key={turn.id} style={s.challengeWordRow}>
        <Text style={s.challengeProgressCopy}>Turn {turn.sequence_number} · {new Date(turn.created_at).toLocaleString()}</Text>
        {turn.input_text?<Text style={s.challengeProgressCopy}>You · {turn.input_text}</Text>:null}
        {turn.output_text?<Text style={s.challengeProgressCopy}>Gabroo · {turn.output_text}</Text>:null}
