@@ -25,14 +25,19 @@ if(!outputPath)throw new Error("--out is required; bundle generation never overw
 
 const root=process.cwd();
 const destination=resolve(root,outputPath);
-// Resolve existing symlinks in both the repository root and output path before
-// enforcing the boundary. A lexical path check alone can be bypassed by a
-// symlinked output file or parent directory.
-mkdirSync(dirname(destination),{recursive:true});
+// Resolve existing symlinks in both the repository root and output path
+// before enforcing the boundary. Find the nearest existing ancestor without
+// creating directories: even a rejected path must not mutate the repository.
 const realRoot=realpathSync(root);
-const realDestination=existsSync(destination)
- ?realpathSync(destination)
- :resolve(realpathSync(dirname(destination)),basename(destination));
+let existingAncestor=destination;
+const missingSegments=[];
+while(!existsSync(existingAncestor)){
+ missingSegments.unshift(basename(existingAncestor));
+ const parent=dirname(existingAncestor);
+ if(parent===existingAncestor)throw new Error("Could not resolve the requested output path.");
+ existingAncestor=parent;
+}
+const realDestination=resolve(realpathSync(existingAncestor),...missingSegments);
 const relativeDestination=relative(realRoot,realDestination);
 const writesInsideRepository=relativeDestination===""||!(relativeDestination===".."||relativeDestination.startsWith(`..${sep}`)||isAbsolute(relativeDestination));
 if(writesInsideRepository){
