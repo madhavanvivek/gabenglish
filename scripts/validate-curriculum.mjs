@@ -332,7 +332,7 @@ const enrichmentContentIds = new Set();
 const enrichmentErrorPatterns = new Map();
 const enrichmentPracticePrompts = new Map();
 const enrichmentSpacedReviewPrompts = new Map();
-const normaliseEnrichmentPrompt = value => value.normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("en-US");
+const normaliseEnrichmentPrompt = value => value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en-US");
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
