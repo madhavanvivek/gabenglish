@@ -147,11 +147,22 @@ const exercises: Record<GabenglishLearningDirection, SentenceBuildingExercise[]>
 export function getStageOneSentenceBuildingExercises(
   direction: GabenglishLearningDirection,
 ): SentenceBuildingExercise[] {
+  const targetLanguage = direction === "ml_to_en" ? "English" : "Malayalam";
+  const supportLanguage = direction === "ml_to_en" ? "Malayalam" : "English";
   const attemptFirstGuidance = direction === "ml_to_en"
     ? "Do not give me a completed English sentence before I try. Wait for my attempt; offer the frame only as an optional hint."
     : "Do not give me a completed Malayalam sentence before I try. Wait for my attempt; offer the frame only as an optional hint.";
+  const adaptiveGuidance = [
+    "Adapt your next response to my actual sentence, not an assumed ability level.",
+    "If my meaning is clear, acknowledge one specific thing I expressed and invite one small addition, such as a reason, time, or detail.",
+    "If my meaning is unclear or I leave the sentence unfinished, simplify the task to one short step or offer one optional " + supportLanguage + " hint; do not call my attempt wrong.",
+    "If I ask for an example, help, repetition, or slower speech, provide that support and let me try again before moving on.",
+    "Accept understandable meaning and natural alternatives. Give at most one useful " + targetLanguage + " improvement, explaining it in " + supportLanguage + ".",
+    "Do not reveal a complete model sentence before I attempt it unless I explicitly ask for the answer.",
+    "Never infer a score, CEFR level, mastery, memory ability, or lasting learner profile from this exercise. Keep feedback warm, brief, and focused on one next step.",
+  ].join(" ");
   return exercises[direction].map((exercise) => ({
     ...exercise,
-    coachMessage: `${exercise.coachMessage} ${attemptFirstGuidance}`,
+    coachMessage: `${exercise.coachMessage} ${attemptFirstGuidance} ${adaptiveGuidance}`,
   }));
 }
