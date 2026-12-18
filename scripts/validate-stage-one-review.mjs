@@ -133,6 +133,9 @@ for(const review of scripts){
     fail(`Listening script ${review.id} cannot record audio_qa approval until both recording profiles pass QA with evidence.`);
    }
   }
+  if(audioQaReview.status==="changes_requested"&&!assets.some(asset=>asset.listening_script_id===review.id&&asset.status==="qa_changes_requested"&&asset.qa_status==="changes_requested")){
+   fail(`Listening script ${review.id} cannot record audio_qa changes_requested without a recording profile marked qa_changes_requested.`);
+  }
  }
 }
 if(errors.length){for(const error of errors)console.error(`FAIL: ${error}`);process.exitCode=1;}
