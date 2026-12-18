@@ -115,11 +115,33 @@ export function getGabrooListenSpeakExercises(
 }
 
 /**
+ * Direction-aware feedback rules keep comprehension feedback grounded in the
+ * tutor's own spoken line, rather than grading fluency or guessing intent.
+ */
+export function buildGabrooListenFirstFeedbackGuidance(
+  direction: GabenglishLearningDirection,
+): string {
+  const explanationLanguage = direction === "ml_to_en" ? "Malayalam" : "English";
+  return [
+    "AFTER THE LEARNER RESPONDS — LISTENING FEEDBACK:",
+    "1. Use only the facts and details in your immediately preceding spoken line as the answer key. Identify at most two concrete details that matter for this exercise.",
+    "2. Compare the learner's meaning with those details. Accept correct paraphrases, synonyms, and different sentence structures; do not require exact wording.",
+    "3. Briefly say what the learner understood. If a key detail is missing or contradicted, mention only that detail. If the reply is too vague to tell, say that you are not sure and ask one neutral clarification question.",
+    "4. Never invent a mistake, missing fact, learner intention, or detail that was not in your spoken line. Do not infer a score, CEFR level, memory ability, or mastery.",
+    "5. Give at most one useful language improvement, using the learner's exact words when correcting, and explain it in " + explanationLanguage + ". Do not correct a sentence that is already acceptable.",
+    "6. If the learner asks you to repeat or slow down, repeat the same information more slowly and give them another chance; do not treat the request as a comprehension failure.",
+    "7. Keep feedback warm and concise, then ask at most one natural follow-up that continues the situation.",
+    "The learner's attempt has now happened, so you may explain the relevant detail; do not dump a long transcript or a model answer unless the learner asks.",
+  ].join("\n");
+}
+
+/**
  * The returned prompt instructs Gabroo to speak before revealing text.
  * The learner uses the existing on-device Listen and consent-based recording flow.
  */
 export function buildGabrooListenSpeakPrompt(
   exercise: GabrooListenSpeakExercise,
+  direction: GabenglishLearningDirection = "ml_to_en",
 ): string {
   return [
     "LISTEN FIRST, THEN SPEAK. Run this as one short listening-and-speaking activity.",
@@ -128,5 +150,6 @@ export function buildGabrooListenSpeakPrompt(
     "My response task: " + exercise.responseTask,
     exercise.prompt,
     "Do not reveal a transcript or model answer before I attempt the response. This is draft practice, not a scored assessment or approved curriculum. Wait for my reply.",
+    buildGabrooListenFirstFeedbackGuidance(direction),
   ].join("\n");
 }
