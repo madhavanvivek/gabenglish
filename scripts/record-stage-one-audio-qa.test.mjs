@@ -15,7 +15,7 @@ const requiredChecks=[
 ];
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),"gabenglish-audio-qa-"));
- for(const path of ["scripts/record-stage-one-audio-qa.mjs","scripts/iso-timestamp.mjs","content/review/stage-one-review-register.json","content/review/stage-one-listening-recording-manifest.json"]){
+ for(const path of ["scripts/record-stage-one-audio-qa.mjs","scripts/iso-timestamp.mjs","scripts/validate-stage-one-review.mjs","content/review/stage-one-review-register.json","content/review/stage-one-listening-recording-manifest.json","content/seed/ml-en-stage1-starter-pack.json","content/seed/stage-one-listening-script-pack.json"]){
   const target=join(dir,path);mkdirSync(join(target,".."),{recursive:true});cpSync(join(root,path),target);
  }
  const registerPath=join(dir,"content/review/stage-one-review-register.json");
@@ -27,6 +27,7 @@ function fixture(){
   review.reviewers[role].reviewed_at="2026-12-18T12:00:00.000Z";
  }
  review.status="approved";review.decision="approved";review.updated_at="2026-12-18T12:00:00.000Z";
+ register.summary.approved_listening_scripts=1;
  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
  const manifestPath=join(dir,"content/review/stage-one-listening-recording-manifest.json");
  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
@@ -90,6 +91,9 @@ test("audio QA recorder approves the reviewer role only after both profiles pass
   assert.equal(register.listening_reviews.find(item=>item.id===scriptId).reviewers.audio_qa.status,"approved");
   const manifest=JSON.parse(readFileSync(join(dir,"content/review/stage-one-listening-recording-manifest.json"),"utf8"));
   assert.ok(manifest.assets.filter(item=>item.listening_script_id===scriptId).every(item=>item.status==="qa_approved"&&item.qa_status==="approved"));
+  const validation=spawnSync(process.execPath,[join(dir,"scripts/validate-stage-one-review.mjs")],{cwd:dir,encoding:"utf8",timeout:30000});
+  assert.equal(validation.status,0,validation.stderr);
+  assert.match(validation.stdout,/1 scripts approved/);
  }finally{clean(dir);}
 });
 test("audio QA recorder dry-run does not change either review file",()=>{
