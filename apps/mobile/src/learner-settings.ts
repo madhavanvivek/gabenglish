@@ -91,6 +91,7 @@ export function getGabrooSpeakingHistoryCopy(direction: GabenglishLearningDirect
         empty: "No confirmed voice turns have been saved in this conversation yet.",
         loadOlder: "Load older speaking turns",
         loadingOlder: "Loading older turns…",
+        loadOlderError: "Could not load older speaking turns. Please try again.",
         disclaimer: "This is a record of voice practice you confirmed. It is not a score, educator approval, or proof that a lesson is complete.",
       }
     : {
@@ -108,6 +109,7 @@ export function getGabrooSpeakingHistoryCopy(direction: GabenglishLearningDirect
         empty: "ഈ സംഭാഷണത്തിൽ ഇതുവരെ സ്ഥിരീകരിച്ച ശബ്ദ പരിശീലനങ്ങൾ സൂക്ഷിച്ചിട്ടില്ല.",
         loadOlder: "പഴയ സംസാര പരിശീലനങ്ങൾ കാണുക",
         loadingOlder: "പഴയ ശ്രമങ്ങൾ തുറക്കുന്നു…",
+        loadOlderError: "പഴയ സംസാര പരിശീലനങ്ങൾ തുറക്കാനായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
         disclaimer: "നിങ്ങൾ സ്ഥിരീകരിച്ച ശബ്ദ പരിശീലനങ്ങളുടെ വിവരമാണിത്. ഇത് പരീക്ഷാ മാർക്കോ അധ്യാപകന്റെ അംഗീകാരമോ പാഠം പൂർത്തിയായതിന്റെ തെളിവോ അല്ല.",
       };
 }
