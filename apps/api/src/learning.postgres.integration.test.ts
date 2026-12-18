@@ -65,14 +65,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
    [ids.session,ids.user,suffix]
   );
-  await pool.query(
-   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
-   [ids.otherUser,"other-owner-"+suffix+"@example.test"]
-  );
-  await pool.query(
-   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
-   [ids.otherSession,ids.otherUser,"other-owner-"+suffix]
-  );
+
   await pool.query(
    "INSERT INTO subscription_plans(id,code,name) VALUES($1,'monthly',$2)",
    [ids.plan,"Integration plan "+suffix]
@@ -635,12 +628,22 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(revisionHistory.json()).toMatchObject({attempt_mode:"revision",attempts:[expect.objectContaining({response:"Good afternoon",is_correct:false,feedback_category:"grammar"})]});
 
   // A separate subscribed learner must not see this learner's revision attempts or due queue.
+  const revisionIsolatedLearnerId=randomUUID();
+  const revisionIsolatedSessionId=randomUUID();
   const isolationSubscriptionId=randomUUID();
   const isolationPaymentId=randomUUID();
   const isolationEventId=randomUUID();
   await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [revisionIsolatedLearnerId,"revision-isolation-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [revisionIsolatedSessionId,revisionIsolatedLearnerId,"revision-isolation-"+suffix]
+  );
+  await pool.query(
    "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
-   [isolationSubscriptionId,ids.otherUser,ids.plan]
+   [isolationSubscriptionId,revisionIsolatedLearnerId,ids.plan]
   );
   await pool.query(
    "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
@@ -648,17 +651,17 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   await pool.query(
    "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
-   [randomUUID(),ids.otherUser,isolationSubscriptionId,isolationPaymentId,isolationEventId]
+   [randomUUID(),revisionIsolatedLearnerId,isolationSubscriptionId,isolationPaymentId,isolationEventId]
   );
   const otherLearnerRevisionHistory=await app.inject({
    method:"GET",url:lessonUrl+"/exercises/greeting/revision-attempts",
-   headers:{authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)}
+   headers:{authorization:"Bearer "+accessToken(revisionIsolatedLearnerId,revisionIsolatedSessionId,config.AUTH_TOKEN_SECRET)}
   });
   expect(otherLearnerRevisionHistory.statusCode).toBe(200);
   expect(otherLearnerRevisionHistory.json()).toMatchObject({attempt_mode:"revision",attempts:[]});
   const otherLearnerDueQueue=await app.inject({
    method:"GET",url:"/api/v1/revision/due",
-   headers:{authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)}
+   headers:{authorization:"Bearer "+accessToken(revisionIsolatedLearnerId,revisionIsolatedSessionId,config.AUTH_TOKEN_SECRET)}
   });
   expect(otherLearnerDueQueue.statusCode).toBe(200);
   expect(otherLearnerDueQueue.json()).toMatchObject({due_count:0,revisions:[]});
@@ -943,20 +946,31 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   // A different authenticated learner with an active subscription cannot reuse this learner's attempt.
   const otherSuffix=randomUUID();
-
+  const transcriptOtherLearnerId=randomUUID();
+  const transcriptOtherSessionId=randomUUID();
+  const transcriptOtherSubscriptionId=randomUUID();
+  const transcriptOtherPaymentId=randomUUID();
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [transcriptOtherLearnerId,"transcript-other-"+otherSuffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [transcriptOtherSessionId,transcriptOtherLearnerId,"transcript-other-"+otherSuffix]
+  );
   await pool.query(
    "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
-   [ids.otherSubscription,ids.otherUser,ids.plan]
+   [transcriptOtherSubscriptionId,transcriptOtherLearnerId,ids.plan]
   );
   await pool.query(
    "INSERT INTO payment_transactions(id,subscription_id,provider_code,provider_payment_ref,amount_minor,currency,status,verified_at) VALUES($1,$2,'integration',$3,9900,'INR','succeeded',now())",
-   [ids.otherPayment,ids.otherSubscription,otherSuffix]
+   [transcriptOtherPaymentId,transcriptOtherSubscriptionId,otherSuffix]
   );
   await pool.query(
    "INSERT INTO subscription_entitlements(id,user_id,subscription_id,payment_transaction_id,provider_code,provider_event_id,plan_code,currency,standard_amount_minor,discount_amount_minor,paid_amount_minor,period_start,period_end,verified_payment_at) VALUES($1,$2,$3,$4,'integration',$5,'monthly','INR',9900,0,9900,now()-interval '1 day',now()+interval '29 days',now())",
-   [randomUUID(),ids.otherUser,ids.otherSubscription,ids.otherPayment,otherSuffix]
+   [randomUUID(),transcriptOtherLearnerId,transcriptOtherSubscriptionId,transcriptOtherPaymentId,otherSuffix]
   );
-  const otherHeaders={authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)};
+  const otherHeaders={authorization:"Bearer "+accessToken(transcriptOtherLearnerId,transcriptOtherSessionId,config.AUTH_TOKEN_SECRET)};
   const otherLearnerTranscript=await app.inject({method:"GET",url:transcriptUrl,headers:otherHeaders});
   expect(otherLearnerTranscript.statusCode).toBe(403);
   expect(otherLearnerTranscript.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
