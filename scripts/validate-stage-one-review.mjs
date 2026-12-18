@@ -110,6 +110,9 @@ for(const asset of assets){
  if(asset.qa_status==="approved"&&asset.status!=="qa_approved")fail(`Slot ${asset.id} cannot record approved QA while its recording status is not qa_approved.`);
  if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
  if(asset.status==="qa_approved"&&requiredQaChecks.some(key=>asset.checks?.[key]!=="passed"))fail(`QA-approved slot ${asset.id} must pass every required audio QA check.`);
+ if(asset.qa_notes!==undefined&&!Array.isArray(asset.qa_notes))fail(`Recording slot ${asset.id} has an invalid QA notes collection.`);
+ if(Array.isArray(asset.qa_notes))for(const note of asset.qa_notes){if(!note||typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!isIso(note.reviewed_at))fail(`Recording slot ${asset.id} has an incomplete or invalid QA note.`);}
+ if(asset.status==="qa_changes_requested"&&(!Array.isArray(asset.qa_notes)||!asset.qa_notes.some(note=>typeof note?.text==="string"&&note.text.trim())))fail(`Recording slot ${asset.id} must include a reviewer note when QA changes are requested.`);
  if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before QA can start or be completed.`);
  if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&(!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`Recording slot ${asset.id} is missing QA reviewer identity and ISO-8601 timestamp.`);
  if(["recorded_pending_qa","qa_changes_requested","qa_approved"].includes(asset.status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before audio QA can proceed.`);
