@@ -374,3 +374,16 @@ test("curriculum validator rejects malformed reviewer notes and identities",()=>
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+test("curriculum validator rejects array-shaped reviewer role metadata",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.lesson_reviews[0].reviewers.kerala_malayalam_editor=[];
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/reviewer role kerala_malayalam_editor must be an object/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
