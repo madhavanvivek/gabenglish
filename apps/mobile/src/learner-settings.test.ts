@@ -12,6 +12,7 @@ import {
   getGabrooAdaptiveSentencePrompt,
   getGabrooCorrectionPrompts,
   getGabrooSpeakingHistoryCopy,
+  getGabrooVoiceUnavailableCopy,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
