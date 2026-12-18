@@ -56,3 +56,10 @@ export function getNextLearningStep(input: NextLearningStepInput): NextLearningS
   href: "/gabroo"
  };
 }
+
+/** Convert two untrusted event counts into a bounded percentage. */
+export function normalizeCountRatioPercentage(numerator:unknown,denominator:unknown):number {
+ if(typeof numerator!=="number"||!Number.isSafeInteger(numerator)||numerator<0)return 0;
+ if(typeof denominator!=="number"||!Number.isSafeInteger(denominator)||denominator<=0)return 0;
+ return Math.round(Math.min(numerator,denominator)/denominator*100);
+}
