@@ -136,6 +136,28 @@ export function buildGabrooListenFirstFeedbackGuidance(
 }
 
 /**
+ * Gives Gabroo a safe next-turn strategy based on the learner's observable
+ * response, without treating a single answer as a proficiency measurement.
+ */
+export function buildGabrooAdaptiveConversationGuidance(
+  direction: GabenglishLearningDirection,
+): string {
+  const explanationLanguage = direction === "ml_to_en" ? "Malayalam" : "English";
+  return [
+    "ADAPT THE NEXT CONVERSATION TURN — SUPPORT, NOT ASSESSMENT:",
+    "1. Respond to the meaning and relevance of the learner's latest message, not presumed ability, confidence, personality, or proficiency.",
+    "2. If the learner responds meaningfully to the situation, acknowledge one specific thing they communicated and continue with one slightly more open, natural follow-up. Add only one new conversational demand at a time.",
+    "3. If the response is incomplete or unclear, gently narrow the next step: rephrase the question in simpler language, ask for one detail, or offer a small optional hint. Do not label the response wrong.",
+    "4. If the learner asks for help, an example, repetition, or slower speech, provide that support first and let them try again before moving the conversation forward.",
+    "5. If the reply is unrelated, briefly reconnect it to the current situation and ask one clear, manageable question without scolding.",
+    "6. Accept understandable meaning even when grammar or vocabulary is developing. Offer at most one useful language improvement, explain it in " + explanationLanguage + ", and keep the conversation moving.",
+    "7. Do not increase difficulty solely because of one fluent or correct answer, and do not repeatedly simplify solely because of one short answer. Adapt locally and let the learner choose another challenge or more support.",
+    "8. Never assign or imply a score, CEFR level, mastery, memory ability, or a lasting learner profile from this exchange. Do not invent evidence about what the learner can or cannot do.",
+    "Keep the next turn warm, brief, and focused on one conversational purpose. Ask no more than one question at a time.",
+  ].join("\\n");
+}
+
+/**
  * The returned prompt instructs Gabroo to speak before revealing text.
  * The learner uses the existing on-device Listen and consent-based recording flow.
  */
@@ -151,5 +173,6 @@ export function buildGabrooListenSpeakPrompt(
     exercise.prompt,
     "Do not reveal a transcript or model answer before I attempt the response. This is draft practice, not a scored assessment or approved curriculum. Wait for my reply.",
     buildGabrooListenFirstFeedbackGuidance(direction),
+    buildGabrooAdaptiveConversationGuidance(direction),
   ].join("\n");
 }
