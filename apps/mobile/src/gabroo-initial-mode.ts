@@ -51,3 +51,8 @@ export function getGabrooLessonPromptToApply(input:{isLessonTransfer:boolean;has
 export function shouldResetGabrooConversationForLessonChange(input:{selectedLessonId:string|undefined;activeConversationLessonId:string|null|undefined}):boolean{
  return input.selectedLessonId!==undefined&&input.activeConversationLessonId!==input.selectedLessonId;
 }
+
+/** A message reply may update the screen only while its original conversation and lesson remain active. */
+export function isGabrooMessageResponseCurrent(input:{selectedLessonId:string|undefined;conversationLessonId:string|null|undefined;activeConversationId:string|null|undefined;responseConversationId:string}):boolean{
+ return input.activeConversationId===input.responseConversationId&&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
+}
