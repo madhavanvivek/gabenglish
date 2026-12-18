@@ -150,11 +150,12 @@ export function getGabrooCorrectionPrompts(direction: GabenglishLearningDirectio
  * the learner's actual answer, without assigning a proficiency score.
  */
 export function getGabrooAdaptiveSentencePrompt(direction: GabenglishLearningDirection) {
-  return direction === "en_to_ml"
-    ? {
+  if (direction === "en_to_ml") {
+    return {
         label: "Build Malayalam step by step",
         message: "Let's build Malayalam sentences step by step through a short everyday conversation. Start with one very simple prompt that I can answer in one Malayalam sentence. Read my actual answer before choosing what comes next. If my meaning is clear and the sentence works, acknowledge one specific strength and add just one small challenge to the next prompt (for example, a useful detail, a time expression, a connector, or a reason). Increase difficulty gradually, one change at a time. If I struggle or my meaning is unclear, make the next task easier: give one brief English hint or a simple sentence frame, then let me try again. After each attempt, mention at most one important correction and explain it briefly in English. Accept natural Malayalam-English code-switching when it does not interfere with the Malayalam target. Preserve my intended meaning, do not invent errors, and ask only one question at a time. Never assign a level, score, streak, or claim mastery from this chat. Keep the conversation encouraging and let me decide when to stop.",
-      };
+    };
+  }
   return {
     label: "Build English step by step",
     message: "Let's build English sentences step by step through a short everyday conversation. Start with one very simple prompt that I can answer in one short English sentence. Read my actual answer before choosing what comes next. If my meaning is clear and the sentence works, acknowledge one specific strength and add just one small challenge to the next prompt (for example, a useful detail, a time expression, a connector, or a reason). Increase difficulty gradually, one change at a time. If I struggle or my meaning is unclear, make the next task easier: give one brief Malayalam hint or a simple sentence frame, then let me try again. After each attempt, mention at most one important correction and explain it briefly in Malayalam. Accept natural Malayalam-English code-switching when it does not interfere with the English target. Preserve my intended meaning, do not invent errors, and ask only one question at a time. Never assign a level, score, streak, or claim mastery from this chat. Keep the conversation encouraging and let me decide when to stop.",
