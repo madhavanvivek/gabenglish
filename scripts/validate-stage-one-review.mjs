@@ -118,7 +118,16 @@ for(const asset of assets){
  if(["recorded_pending_qa","qa_changes_requested","qa_approved"].includes(asset.status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before audio QA can proceed.`);
  if(asset.status==="qa_changes_requested"&&asset.qa_status!=="changes_requested")fail(`Slot ${asset.id} with requested QA changes must use changes_requested QA status.`);
  if(asset.qa_status==="changes_requested"&&!qaCheckValues.some(([key,value])=>requiredQaChecks.includes(key)&&value==="failed"))fail(`Slot ${asset.id} must record at least one failed check when QA changes are requested.`);
- if(asset.audio_file&&(typeof asset.audio_file!=="string"||!asset.audio_file.trim()||typeof asset.checksum_sha256!=="string"||!/^[a-f0-9]{64}$/i.test(asset.checksum_sha256)||!Number.isSafeInteger(asset.duration_ms)||asset.duration_ms<=0||typeof asset.recorded_by!=="string"||!asset.recorded_by.trim()||!isIso(asset.recorded_at)))fail(`Recorded slot ${asset.id} is missing valid recording provenance (asset reference, 64-character SHA-256, positive integer duration, recorder identity, and ISO-8601 timestamp).`);
+ if(asset.audio_file){
+  let assetReferenceValid=false;
+  if(typeof asset.audio_file==="string"&&asset.audio_file.trim()){
+   try{
+    const reference=new URL(asset.audio_file);
+    assetReferenceValid=["https:","s3:","gs:"].includes(reference.protocol)&&Boolean(reference.hostname)&&Boolean(reference.pathname&&reference.pathname!=="/")&&!reference.username&&!reference.password&&!reference.search&&!reference.hash;
+   }catch{}
+  }
+  if(!assetReferenceValid||typeof asset.checksum_sha256!=="string"||!/^[a-f0-9]{64}$/i.test(asset.checksum_sha256)||!Number.isSafeInteger(asset.duration_ms)||asset.duration_ms<=0||typeof asset.recorded_by!=="string"||!asset.recorded_by.trim()||!isIso(asset.recorded_at))fail(`Recorded slot ${asset.id} is missing valid recording provenance (durable HTTPS/S3/GS asset reference, 64-character SHA-256, positive integer duration, recorder identity, and ISO-8601 timestamp).`);
+ }
  const review=scripts.find(x=>x.id===asset.listening_script_id);
  const scriptApproved=review?.status==="approved"&&review.decision==="approved"&&requiredListeningRoles.every(role=>review.reviewers?.[role]?.status==="approved");
  if(!scriptApproved&&asset.audio_file)fail(`Recording slot ${asset.id} cannot contain a recording before its script receives all editorial approvals.`);
