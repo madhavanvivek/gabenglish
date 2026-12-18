@@ -22,6 +22,8 @@ import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptio
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
 import {isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "../src/gabroo-listen-first-transcript";
+import {findPendingGabrooListenFirstReply} from "../src/gabroo-listen-first-transcript";
+import {getGabrooListenFirstReplyHeard,markGabrooListenFirstReplyHeard} from "../src/gabroo-listen-first-transcript-storage";
 import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
 import {mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
 import {BrandMark} from "../src/ui";
@@ -95,6 +97,16 @@ export default function GabrooScreen(){
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
  useEffect(()=>{const nextConversationId=active?.id??null;setHiddenListenFirstMessageId(null);if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop().catch(()=>undefined);setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current!==nextConversationId){if(transcriptionConversationIdRef.current){transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();if(!transcriptionOperationRef.current)void discardTranscriptionAudio();setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}transcriptionConversationIdRef.current=null;setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);}setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
+ useEffect(()=>{
+  const conversationId=active?.id;
+  const replyId=findPendingGabrooListenFirstReply(messages);
+  let cancelled=false;
+  if(!conversationId||!replyId){setHiddenListenFirstMessageId(null);return;}
+  void getGabrooListenFirstReplyHeard(conversationId).then(heardId=>{
+   if(!cancelled)setHiddenListenFirstMessageId(heardId===replyId?null:replyId);
+  }).catch(()=>{if(!cancelled)setHiddenListenFirstMessageId(replyId);});
+  return()=>{cancelled=true;};
+ },[active?.id,messages]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionConversationIdRef=useRef<string|null>(null);
@@ -431,7 +443,7 @@ export default function GabrooScreen(){
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
-   if(run===speechRunRef.current){setSpeakingMessageId(null);if(allSegmentsCompleted)setHiddenListenFirstMessageId(current=>current===message.id?null:current);}
+   if(run===speechRunRef.current){setSpeakingMessageId(null);if(allSegmentsCompleted&&shouldConcealGabrooListenFirstTranscript(message.id,hiddenListenFirstMessageId)){void markGabrooListenFirstReplyHeard(playbackConversationId??"",message.id).then(()=>setHiddenListenFirstMessageId(current=>current===message.id?null:current)).catch(()=>setSpeechNotice("You finished listening, but this device could not save that progress. Replay the line to complete the listen-first step."));}}
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
