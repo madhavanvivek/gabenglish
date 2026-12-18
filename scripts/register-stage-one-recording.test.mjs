@@ -10,7 +10,7 @@ const root=resolve(".");
 const scriptId="ml-en.stage1.listen.shop-purchase";
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),"gabenglish-recording-register-"));
- for(const path of ["scripts/register-stage-one-recording.mjs","scripts/iso-timestamp.mjs","content/review/stage-one-review-register.json","content/review/stage-one-listening-recording-manifest.json"]){
+ for(const path of ["scripts/register-stage-one-recording.mjs","scripts/iso-timestamp.mjs","scripts/validate-stage-one-review.mjs","content/review/stage-one-review-register.json","content/review/stage-one-listening-recording-manifest.json","content/seed/ml-en-stage1-starter-pack.json","content/seed/stage-one-listening-script-pack.json"]){
   const target=join(dir,path);mkdirSync(join(target,".."),{recursive:true});writeFileSync(target,readFileSync(join(root,path)));
  }
  const registerPath=join(dir,"content/review/stage-one-review-register.json");
@@ -19,7 +19,7 @@ function fixture(){
  for(const role of ["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"]){
   review.reviewers[role].status="approved";review.reviewers[role].reviewer="Editor";review.reviewers[role].reviewed_at="2026-12-18T12:00:00.000Z";
  }
- review.status="approved";review.decision="approved";review.updated_at="2026-12-18T12:00:00.000Z";
+ review.status="approved";review.decision="approved";review.updated_at="2026-12-18T12:00:00.000Z";register.summary.approved_listening_scripts=1;
  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
  const source=join(dir,"recording.wav");writeFileSync(source,Buffer.from("test-audio-content"));
  return {dir,source};
