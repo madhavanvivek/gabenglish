@@ -89,11 +89,12 @@ describe("Gabroo device voice diagnostics", () => {
 
 
   it("sanitizes control characters and bounds device-provided locale metadata", () => {
+    const control = String.fromCharCode(10);
     const copy = getGabrooDeviceVoiceDiagnostic({
-      en: { identifier: "id", language: "en-IN\u000aInjected + "x".repeat(40), name: "Voice\u000d\u000aName },
+      en: { identifier: "id", language: "en-IN" + control + "Injected" + "x".repeat(40), name: "Voice" + String.fromCharCode(13) + control + "Name" },
     }, "en_to_ml");
     expect(copy).not.toContain("Injected");
-    expect(copy).not.toContain("Voice\n");
+    expect(copy).not.toContain(control);
     expect(copy).toContain("VoiceName");
     expect(copy).toContain("en-IN");
     expect(copy.length).toBeLessThan(180);
