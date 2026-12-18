@@ -1113,4 +1113,72 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
  });
 
 
+ it("rolls back Gabroo messages and voice receipt consumption when the speaking-turn write fails",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const requestId="00000000-0000-4000-8000-000000000020";
+  const receiptId="00000000-0000-4000-8000-000000000040";
+  const sessionId="00000000-0000-4000-8000-000000000050";
+  const message="I go to school.";
+  const snapshot={id:conversationId,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:"00000000-0000-4000-8000-000000000060",current_exercise_id:null,learning_session_id:sessionId,status:"open",turn_count:0};
+  const contextQueries:string[]=[];
+  const writeQueries:string[]=[];
+  let connection=0;
+  const pool={
+   query:async(sql:string)=>{
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+    if(sql.includes("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId}]};
+    return {rows:[]};
+   },
+   connect:async()=>{
+    const index=connection++;
+    return {
+     query:async(sql:string,values?:unknown[])=>{
+      (index===0?contextQueries:writeQueries).push(sql);
+      if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+      if(index===0){
+       if(sql.includes("SELECT id,mode,support_language"))return {rows:[snapshot]};
+       if(sql.includes("FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE"))return {rows:[]};
+       if(sql.includes("FROM gabroo_voice_recognition_receipts")&&sql.includes("consumed_at IS NULL"))return {rows:[{id:receiptId}]};
+       return {rows:[]};
+      }
+      if(sql.includes("SELECT status,turn_count FROM gabroo_conversations"))return {rows:[{status:"open",turn_count:0}]};
+      if(sql.includes("SELECT user_id FROM active_subscription_entitlements"))return {rows:[{user_id:learnerId}]};
+      if(sql.includes("SELECT id,provider_transcript_hash,language_detected FROM gabroo_voice_recognition_receipts"))return {rows:[{id:receiptId,provider_transcript_hash:"a".repeat(64),language_detected:"en"}]};
+      if(sql.includes("INSERT INTO gabroo_conversation_messages"))return {rows:[
+       {id:"message-user",sequence_number:1,role:"user",content:message,created_at:new Date()},
+       {id:"message-assistant",sequence_number:2,role:"assistant",content:"Good! Where do you go?",created_at:new Date()}
+      ]};
+      if(sql.includes("SELECT id FROM speaking_sessions"))return {rows:[{id:sessionId}]};
+      if(sql.includes("MAX(sequence_number)"))return {rows:[{sequence_number:1}]};
+      if(sql.includes("INSERT INTO speaking_turns"))throw new Error("synthetic speaking-turn persistence failure");
+      throw new Error("Unexpected write transaction query: "+sql+" values="+JSON.stringify(values));
+     },
+     release:()=>undefined
+    };
+   }
+  } as any;
+  const provider={reply:async()=>({content:"Good! Where do you go?"})};
+  const app=await buildApp(config,async()=>true,pool,undefined,provider);
+  try{
+   const response=await app.inject({
+    method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+    payload:{message,request_id:requestId,voice_receipt_id:receiptId}
+   });
+   expect(response.statusCode).toBe(503);
+   expect(response.json().error.code).toBe("GABROO_REPLY_UNAVAILABLE");
+   expect(writeQueries.some(sql=>sql.includes("INSERT INTO gabroo_conversation_messages"))).toBe(true);
+   expect(writeQueries.some(sql=>sql.includes("INSERT INTO speaking_turns"))).toBe(true);
+   expect(writeQueries.some(sql=>sql.includes("UPDATE gabroo_voice_recognition_receipts SET"))).toBe(false);
+   expect(writeQueries.some(sql=>sql.includes("UPDATE gabroo_conversations SET turn_count"))).toBe(false);
+   expect(writeQueries.some(sql=>sql.includes("UPDATE gabroo_message_requests SET state='completed'"))).toBe(false);
+   expect(writeQueries).toContain("ROLLBACK");
+   expect(writeQueries).not.toContain("COMMIT");
+   expect(contextQueries).toContain("COMMIT");
+  }finally{await app.close();}
+ });
+
 });
