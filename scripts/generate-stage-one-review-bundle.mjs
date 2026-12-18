@@ -1,5 +1,5 @@
-import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
-import {dirname,relative,resolve,sep,isAbsolute} from "node:path";
+import {existsSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from "node:fs";
+import {basename,dirname,relative,resolve,sep,isAbsolute} from "node:path";
 import {spawnSync} from "node:child_process";
 
 const args=process.argv.slice(2);
@@ -25,10 +25,18 @@ if(!outputPath)throw new Error("--out is required; bundle generation never overw
 
 const root=process.cwd();
 const destination=resolve(root,outputPath);
-const relativeDestination=relative(resolve(root),destination);
+// Resolve existing symlinks in both the repository root and output path before
+// enforcing the boundary. A lexical path check alone can be bypassed by a
+// symlinked output file or parent directory.
+mkdirSync(dirname(destination),{recursive:true});
+const realRoot=realpathSync(root);
+const realDestination=existsSync(destination)
+ ?realpathSync(destination)
+ :resolve(realpathSync(dirname(destination)),basename(destination));
+const relativeDestination=relative(realRoot,realDestination);
 const writesInsideRepository=relativeDestination===""||!(relativeDestination===".."||relativeDestination.startsWith(`..${sep}`)||isAbsolute(relativeDestination));
 if(writesInsideRepository){
- throw new Error("--out must resolve outside the repository; use a temporary or external review-output directory.");
+ throw new Error("--out must resolve outside the repository, including through symlinks; use a temporary or external review-output directory.");
 }
 const readJson=path=>JSON.parse(readFileSync(resolve(root,path),"utf8"));
 const pack=kind==="lesson"
