@@ -40,10 +40,11 @@ for(const item of scripts){
  if(!scriptIds.has(item.id))fail(`Unknown listening script review ID: ${item.id}`);
  if(item.kind!=="listening_script")fail(`Listening item ${item.id} has invalid kind.`);
 }
-function validateReviewItems(items,requiredRoles,label){
+function validateReviewItems(items,requiredRoles,label,additionalRoles=[]){
+ const rolesToValidate=[...requiredRoles,...additionalRoles];
  for(const item of items){
   if(!itemStatuses.has(item.status))fail(`${label} ${item.id} has invalid item status: ${item.status}`);
-  for(const role of requiredRoles){
+  for(const role of rolesToValidate){
    const review=item.reviewers?.[role];
    if(!review){fail(`${label} ${item.id} is missing required reviewer role ${role}.`);continue;}
    if(!reviewStatuses.has(review.status))fail(`${label} ${item.id} has invalid ${role} status.`);
@@ -73,7 +74,7 @@ function validateReviewItems(items,requiredRoles,label){
  }
 }
 validateReviewItems(lessons,requiredLessonRoles,"Lesson");
-validateReviewItems(scripts,requiredListeningRoles,"Listening script");
+validateReviewItems(scripts,requiredListeningRoles,"Listening script",["audio_qa"]);
 const approvedLessons=lessons.filter(x=>x.status==="approved"&&x.decision==="approved").length;
 const approvedScripts=scripts.filter(x=>x.status==="approved"&&x.decision==="approved").length;
 if(register.summary?.lesson_count!==seed.items.length||register.summary?.listening_script_count!==listening.audio_assets.length)fail("Review register summary counts do not match source packs.");
@@ -120,5 +121,16 @@ for(const asset of assets){
  if(scriptApproved&&asset.status==="blocked_pending_script_approval")fail(`Recording slot ${asset.id} must be advanced from the script-approval block after all script sign-offs are complete.`);
 }
 for(const id of scriptIds){const slots=slotsByScript.get(id);if(!slots||slots.size!==2||![...profiles].every(profile=>slots.has(profile)))fail(`Listening script ${id} must have exactly one slot for each playback profile.`);}
+for(const review of scripts){
+ const audioQaReview=review.reviewers?.audio_qa;
+ if(audioQaReview?.status==="approved"){
+  for(const profile of profiles){
+   const slot=assets.find(asset=>asset.listening_script_id===review.id&&asset.profile===profile);
+   if(!slot||slot.status!=="qa_approved"||slot.qa_status!=="approved"){
+    fail(`Listening script ${review.id} cannot record audio_qa approval until both recording profiles pass QA with evidence.`);
+   }
+  }
+ }
+}
 if(errors.length){for(const error of errors)console.error(`FAIL: ${error}`);process.exitCode=1;}
 else console.log(`Stage 1 editorial review valid: ${lessons.length} lessons, ${scripts.length} listening scripts, ${assets.length} recording slots; ${approvedLessons} lessons and ${approvedScripts} scripts approved.`);
