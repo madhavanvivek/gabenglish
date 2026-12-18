@@ -15,6 +15,7 @@ export default function HomeScreen(){
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
  const [dueLessonRevisions,setDueLessonRevisions]=useState<DueLessonRevision[]>([]);
+ const [dueRevisionCount,setDueRevisionCount]=useState(0);
  const [dueRevisionError,setDueRevisionError]=useState("");
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [completedLessons,setCompletedLessons]=useState(0);
@@ -30,7 +31,7 @@ export default function HomeScreen(){
  const [savingDirection,setSavingDirection]=useState(false);
  const [refreshKey,setRefreshKey]=useState(0);
  const load=useCallback(async()=>{
-  setLoading(true);setError("");setNotice("");setDueVocabularyCount(0);setDueLessonRevisions([]);setDueRevisionError("");setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);setCourseProgress([]);setCourseProgress([]);
+  setLoading(true);setError("");setNotice("");setDueVocabularyCount(0);setDueLessonRevisions([]);setDueRevisionCount(0);setDueRevisionError("");setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);setCourseProgress([]);setCourseProgress([]);
   try{
    const me=await getLearnerMe();
    setLearner(me);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
@@ -46,9 +47,9 @@ export default function HomeScreen(){
     const completedCount=normalizeNonNegativeCount(progressSummary?.completed_lessons);
     setDueVocabularyCount(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.due_items:0));
     if(dueRevisionResult.status==="fulfilled"){
-     setDueLessonRevisions(dueRevisionResult.value.revisions);setDueRevisionError("");
+     setDueLessonRevisions(dueRevisionResult.value.revisions);setDueRevisionCount(normalizeNonNegativeCount(dueRevisionResult.value.due_count));setDueRevisionError("");
     }else{
-     setDueLessonRevisions([]);
+     setDueLessonRevisions([]);setDueRevisionCount(0);
      const reason=dueRevisionResult.reason;
      setDueRevisionError(reason instanceof AuthApiError&&reason.status===403
       ?"Scheduled lesson reviews need an active subscription. Your published lessons are still available below."
@@ -61,7 +62,7 @@ export default function HomeScreen(){
     setTotalLessons(normalizeNonNegativeCount(progressSummary?.total_lessons));
     setCourseProgress(progressResult.status==="fulfilled"?progressResult.value.courses:[]);
     setPracticeDaysLast7(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.practice_days_last_7_days:0,7));
-   }else{setConversations([]);setDueVocabularyCount(0);setDueLessonRevisions([]);setDueRevisionError("");setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);}
+   }else{setConversations([]);setDueVocabularyCount(0);setDueLessonRevisions([]);setDueRevisionCount(0);setDueRevisionError("");setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);}
   }catch(reason){
    setError(reason instanceof Error?reason.message:"Could not load your learning home.");
   }finally{setLoading(false);}
@@ -94,7 +95,7 @@ export default function HomeScreen(){
   {loading?<View style={s.loading}><ActivityIndicator size="large" color={colors.primary}/><Text style={s.muted}>Getting your learning space ready…</Text></View>:<>
    <View style={s.welcome}><Eyebrow>YOUR LEARNING SPACE</Eyebrow><Text style={s.greeting}>Hello{firstName?" "+firstName:""}! 👋</Text><Text style={s.intro}>{learningDirection==="ml_to_en"?"A little English, a little confidence — and Gabroo whenever you need a conversation.":"Learn Malayalam at your pace, with English explanations and Gabroo as your conversation buddy."}</Text></View>
    {active&&dueRevisionError?<Pressable accessibilityRole="button" accessibilityLabel="Scheduled lesson reviews could not be loaded. Retry." onPress={()=>setRefreshKey(value=>value+1)} style={s.dueRevision}><Text style={s.dueRevisionEyebrow}>SCHEDULED REVIEWS</Text><Text style={s.dueRevisionBody}>{dueRevisionError}</Text><Text style={s.dueRevisionAction}>Retry loading reviews →</Text></Pressable>:null}
-   {active&&dueLessonRevisions.length>0?<Link href="/revision" asChild><Pressable accessibilityRole="button" accessibilityLabel={dueLessonRevisions.length+" lessons are ready for revision"} style={s.dueRevision}><View style={s.dueRevisionTop}><Text style={s.dueRevisionEyebrow}>LESSONS READY TO REVISIT</Text><Text style={s.dueRevisionCount}>{dueLessonRevisions.length}</Text></View><Text style={s.dueRevisionTitle}>A little review goes a long way</Text><Text style={s.dueRevisionBody}>{dueLessonRevisions.slice(0,2).map(item=>item.lesson_title).join(" · ")}{dueLessonRevisions.length>2?" and more":""}</Text><Text style={s.dueRevisionAction}>Open your revision queue →</Text></Pressable></Link>:null}
+   {active&&dueRevisionCount>0?<Link href="/revision" asChild><Pressable accessibilityRole="button" accessibilityLabel={dueRevisionCount+" lessons are ready for revision"} style={s.dueRevision}><View style={s.dueRevisionTop}><Text style={s.dueRevisionEyebrow}>LESSONS READY TO REVISIT</Text><Text style={s.dueRevisionCount}>{dueRevisionCount}</Text></View><Text style={s.dueRevisionTitle}>A little review goes a long way</Text><Text style={s.dueRevisionBody}>{dueLessonRevisions.slice(0,2).map(item=>item.lesson_title).join(" · ")}{dueRevisionCount>dueLessonRevisions.length?" · Showing the next "+dueLessonRevisions.length:""}{dueRevisionCount>2&&dueRevisionCount<=dueLessonRevisions.length?" and more":""}</Text><Text style={s.dueRevisionAction}>Open your revision queue →</Text></Pressable></Link>:null}
    {active&&learningDirection==="ml_to_en"&&nextStep.kind==="vocabulary"?<Link href={nextStep.href} asChild><Pressable accessibilityRole="button" accessibilityLabel={nextStep.actionLabel} style={s.nextStep}><View style={s.nextStepCopy}><Text style={s.nextStepEyebrow}>YOUR NEXT LEARNING STEP</Text><Text style={s.nextStepTitle}>{nextStep.title}</Text><Text style={s.nextStepDescription}>{nextStep.description}</Text></View><Text style={s.nextStepArrow}>→</Text></Pressable></Link>:null}
    {active&&learningDirection==="ml_to_en"?<Link href="/gabroo" asChild><Pressable accessibilityRole="button" accessibilityLabel="Open today's speaking practice with Gabroo" style={s.dailyPractice}><View style={s.dailyPracticeTop}><Text style={s.dailyPracticeEyebrow}>TODAY’S SPEAKING PRACTICE</Text><Text style={s.dailyPracticeArrow}>→</Text></View><Text style={s.dailyPracticeTitle}>{dailyPrompt.title}</Text><Text style={s.dailyPracticePrompt}>{dailyPrompt.prompt}</Text><Text style={s.dailyPracticeHint}>{dailyPrompt.practiceHint}</Text><Text style={s.dailyPracticeAction}>Open Gabroo’s practice prompt</Text></Pressable></Link>:<SurfaceCard soft><Eyebrow>{learningDirection==="en_to_ml"?"MALAYALAM LEARNING PATH":"YOUR DAILY PRACTICE"}</Eyebrow><Text style={s.cardTitle}>{learningDirection==="en_to_ml"?"Malayalam lessons are being prepared":"Unlock daily speaking practice"}</Text><Text style={s.body}>{learningDirection==="en_to_ml"?"Your Malayalam learning preference is saved. Reviewed lessons and Gabroo’s Malayalam teaching experience will appear here when they are ready.":"An active subscription unlocks daily speaking practice with Gabroo. Your learning progress and free analysis remain available."}</Text>{!active?<Link href="/account" style={s.textLink}>View subscription options →</Link>:null}</SurfaceCard>}
    <SurfaceCard soft><Eyebrow>YOUR LEARNING DIRECTION</Eyebrow><Text style={s.cardTitle}>What would you like to learn?</Text><Text style={s.body}>Choose the language you want to learn. Your selection is saved to your account. The Malayalam course is still being prepared.</Text><Pressable accessibilityRole="button" accessibilityState={{selected:learningDirection==="ml_to_en"}} disabled={savingDirection} onPress={()=>void saveDirection("ml_to_en")} style={[s.directionOption,learningDirection==="ml_to_en"&&s.directionSelected]}><View style={s.directionCopy}><Text style={s.directionTitle}>English through Malayalam</Text><Text style={s.directionSub}>Learn English with Malayalam support</Text></View><Text style={s.directionMark}>{learningDirection==="ml_to_en"?"✓":"○"}</Text></Pressable><Pressable accessibilityRole="button" accessibilityState={{selected:learningDirection==="en_to_ml"}} disabled={savingDirection} onPress={()=>void saveDirection("en_to_ml")} style={[s.directionOption,learningDirection==="en_to_ml"&&s.directionSelected]}><View style={s.directionCopy}><Text style={s.directionTitle}>Malayalam through English</Text><Text style={s.directionSub}>Learn Malayalam with English explanations</Text></View><Text style={s.directionMark}>{learningDirection==="en_to_ml"?"✓":"○"}</Text></Pressable><Text style={s.directionNote}>{learningDirection==="ml_to_en"?"Your current English-learning journey remains selected.":"Malayalam learning is being prepared. Your selection is saved, but its reviewed lessons and full learning experience are not yet available."}</Text></SurfaceCard>
