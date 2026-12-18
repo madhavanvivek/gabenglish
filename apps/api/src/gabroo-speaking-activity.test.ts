@@ -65,4 +65,27 @@ describe("verified Gabroo lesson speaking activity",()=>{
   expect(calls[2]).toContain("INSERT INTO speaking_turns");
  });
 
+ it("rejects blank learner or tutor text before touching the database",async()=>{
+  let queries=0;
+  const client={query:async()=>{queries++;return {rows:[{id:"session-1"}]};}} as any;
+  await expect(recordVerifiedGabrooSpeakingTurn(client,{
+   learnerId:"learner-1",learningSessionId:"session-1",
+   learnerTranscript:"   ",gabrooReply:"Hi!",inputLanguage:"en",supportLanguage:"ml"
+  })).rejects.toThrow("Lesson speaking turn text is unavailable");
+  await expect(recordVerifiedGabrooSpeakingTurn(client,{
+   learnerId:"learner-1",learningSessionId:"session-1",
+   learnerTranscript:"Hello.",gabrooReply:"  ",inputLanguage:"en",supportLanguage:"ml"
+  })).rejects.toThrow("Lesson speaking turn text is unavailable");
+  expect(queries).toBe(0);
+ });
+ it("rejects unsupported runtime language values before touching the database",async()=>{
+  let queries=0;
+  const client={query:async()=>{queries++;return {rows:[{id:"session-1"}]};}} as any;
+  await expect(recordVerifiedGabrooSpeakingTurn(client,{
+   learnerId:"learner-1",learningSessionId:"session-1",
+   learnerTranscript:"Hello.",gabrooReply:"Hi!",inputLanguage:"fr",supportLanguage:"ml"
+  } as any)).rejects.toThrow("Lesson speaking turn language is unsupported");
+  expect(queries).toBe(0);
+ });
+
 });
