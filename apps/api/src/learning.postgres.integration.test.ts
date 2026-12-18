@@ -836,4 +836,79 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(otherLearnerTranscript.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
  });
 
+
+ it("rolls back a verified voice message, receipt and speaking turn together, then retries exactly once",async()=>{
+  providerInputs.length=0;
+  await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.gabrooLesson]);
+  const created=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations",headers,
+   payload:{mode:"topic_practice",current_lesson_id:ids.gabrooLesson,current_exercise_id:"greeting"}
+  });
+  expect(created.statusCode).toBe(201);
+  const conversationId=created.json().conversation.id as string;
+  const learningSessionId=created.json().conversation.learning_session_id as string;
+  expect(learningSessionId).toBeTruthy();
+  const receiptId=randomUUID();
+  await pool.query(
+   "INSERT INTO gabroo_voice_recognition_receipts(id,user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,$4,'en')",
+   [receiptId,ids.user,conversationId,"0".repeat(64)]
+  );
+  await pool.query(`CREATE FUNCTION fail_gabroo_speaking_turn_for_test()
+   RETURNS trigger LANGUAGE plpgsql AS $$
+   BEGIN RAISE EXCEPTION 'forced speaking-turn failure'; END;
+   $$`);
+  await pool.query("CREATE TRIGGER fail_gabroo_speaking_turn_for_test BEFORE INSERT ON speaking_turns FOR EACH ROW EXECUTE FUNCTION fail_gabroo_speaking_turn_for_test()");
+  const requestId=randomUUID();
+  const payload={message:"I would like to practise speaking.",request_id:requestId,voice_receipt_id:receiptId};
+  const failed=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(failed.statusCode).toBe(503);
+  const afterFailure=await pool.query(
+   `SELECT
+     (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,
+     (SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count,
+     (SELECT consumed_at IS NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_unused,
+     (SELECT turn_count FROM gabroo_conversations WHERE id=$1) AS conversation_turn_count,
+     (SELECT state FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$4) AS request_state`,
+   [conversationId,learningSessionId,receiptId,requestId]
+  );
+  expect(afterFailure.rows[0]).toEqual({
+   message_count:0,speaking_turn_count:0,receipt_unused:true,conversation_turn_count:0,request_state:"processing"
+  });
+
+  await pool.query("DROP TRIGGER fail_gabroo_speaking_turn_for_test ON speaking_turns");
+  await pool.query("DROP FUNCTION fail_gabroo_speaking_turn_for_test()");
+  await pool.query(
+   "UPDATE gabroo_message_requests SET lease_expires_at=now()-interval '1 second' WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",
+   [conversationId,requestId]
+  );
+  const retried=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(retried.statusCode).toBe(200);
+  expect(retried.json().messages).toHaveLength(2);
+  const afterRetry=await pool.query(
+   `SELECT
+     (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,
+     (SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count,
+     (SELECT consumed_at IS NOT NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_consumed,
+     (SELECT consumed_message_id IS NOT NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_linked,
+     (SELECT turn_count FROM gabroo_conversations WHERE id=$1) AS conversation_turn_count,
+     (SELECT state FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$4) AS request_state,
+     (SELECT sequence_number FROM speaking_turns WHERE session_id=$2) AS speaking_sequence`,
+   [conversationId,learningSessionId,receiptId,requestId]
+  );
+  expect(afterRetry.rows[0]).toEqual({
+   message_count:2,speaking_turn_count:1,receipt_consumed:true,receipt_linked:true,
+   conversation_turn_count:1,request_state:"completed",speaking_sequence:1
+  });
+
+  const duplicate=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(duplicate.statusCode).toBe(200);
+  expect(duplicate.json()).toEqual(retried.json());
+  const afterDuplicate=await pool.query(
+   "SELECT (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,(SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count",
+   [conversationId,learningSessionId]
+  );
+  expect(afterDuplicate.rows[0]).toEqual({message_count:2,speaking_turn_count:1});
+  expect(providerInputs).toHaveLength(2);
+ });
+
 });
