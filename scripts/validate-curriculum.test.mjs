@@ -296,3 +296,16 @@ test("curriculum validator rejects malformed recording notes",()=>{
     assert.match(result.stderr,/notes must be an array of strings/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator requires declared review roles to match the review register",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.review_required=pack.review_required.filter(role=>role!=="learning_designer");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/review_required must exactly match the reviewer roles/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
