@@ -45,6 +45,7 @@ export default function GabrooScreen(){
  const [active,setActive]=useState<GabrooConversation|null>(null);
  const [messages,setMessages]=useState<GabrooConversationMessage[]>([]);
  const [speakingActivity,setSpeakingActivity]=useState<GabrooSpeakingActivity|null>(null);
+ const [speakingHistoryLoading,setSpeakingHistoryLoading]=useState(false);
  const [challengeProgress,setChallengeProgress]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeReport>>|null>(null);
  const [challengeHistory,setChallengeHistory]=useState<Awaited<ReturnType<typeof getLearnerVocabularyChallengeHistory>>["sessions"]>([]);
  const [challengeHistoryError,setChallengeHistoryError]=useState("");
@@ -253,6 +254,26 @@ export default function GabrooScreen(){
   }
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
+ };
+ const loadOlderSpeakingHistory=async()=>{
+  const conversationId=active?.id;
+  const cursor=speakingActivity?.next_before;
+  if(!conversationId||!speakingActivity?.has_more||cursor===null||cursor===undefined||speakingHistoryLoading)return;
+  setSpeakingHistoryLoading(true);
+  try{
+   const result=await getGabrooConversation(conversationId,cursor);
+   if(active?.id!==conversationId||!result.speaking_activity)return;
+   setSpeakingActivity(current=>{
+    if(!current)return result.speaking_activity;
+    const merged=[...result.speaking_activity.turns,...current.turns];
+    const unique=Array.from(new Map(merged.map(turn=>[turn.id,turn])).values()).sort((a,b)=>a.sequence_number-b.sequence_number);
+    return {...result.speaking_activity,turns:unique};
+   });
+  }catch(reason){
+   setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
+  }finally{
+   setSpeakingHistoryLoading(false);
+  }
  };
  const refreshChallengeProgress=async(conversationId:string)=>{
   try{
@@ -876,6 +897,7 @@ export default function GabrooScreen(){
        {turn.input_text?<Text style={s.challengeProgressCopy}>You · {turn.input_text}</Text>:null}
        {turn.output_text?<Text style={s.challengeProgressCopy}>Gabroo · {turn.output_text}</Text>:null}
       </View>)}
+      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityState={{disabled:speakingHistoryLoading}} disabled={speakingHistoryLoading} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?"Loading older turns…":"Load older speaking turns"}</Text></Pressable>:null}
      </>:<Text style={s.challengeProgressCopy}>Verified lesson speaking history will appear when this conversation is reopened.</Text>}
      <Text style={s.challengeProgressDisclaimer}>This is practice history from learner-confirmed voice transcripts. It is not an assessment score, educator approval, or proof of lesson completion.</Text>
     </View>:null}
