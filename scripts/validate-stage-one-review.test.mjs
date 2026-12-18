@@ -96,3 +96,23 @@ test("review validator rejects an audio QA approval without real recording and r
     assert.match(result.stderr,/missing real recording or QA evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("review validator allows an explicit operational block to remain after all editorial sign-offs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstLesson(directory,item=>{
+      item.status="blocked";
+      item.decision=null;
+      item.updated_at="2026-12-18T10:00:00Z";
+      for(const review of Object.values(item.reviewers)){
+        review.status="approved";
+        review.reviewer="Test reviewer";
+        review.reviewed_at="2026-12-18T10:00:00Z";
+      }
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stdout,/0 lessons and 0 scripts approved/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
