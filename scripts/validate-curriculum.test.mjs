@@ -342,3 +342,35 @@ test("curriculum validator rejects undeclared reviewer roles in the review regis
     assert.match(result.stderr,/unknown reviewer role unapproved_role/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator rejects malformed editorial review item identifiers",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.lesson_reviews[0].id=" ";
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/entries require a non-empty, trimmed string id/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed reviewer notes and identities",()=>{
+  for(const mutate of [
+    review=>{review.notes="reviewed";},
+    review=>{review.reviewer=42;},
+    review=>{review.reviewed_at=42;},
+  ]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/review/stage-one-review-register.json");
+      const register=JSON.parse(readFileSync(path,"utf8"));
+      mutate(register.lesson_reviews[0].reviewers.kerala_malayalam_editor);
+      writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/notes for kerala_malayalam_editor must be an array|reviewer for kerala_malayalam_editor must be a string or null|reviewed_at for kerala_malayalam_editor must be a string or null/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
