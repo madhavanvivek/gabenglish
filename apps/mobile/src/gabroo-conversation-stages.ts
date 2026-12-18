@@ -67,6 +67,8 @@ export function buildGabrooConversationStagePrompt(
     "Conversation stage: " + stage.id,
     "Purpose: " + stage.purpose,
     stage.prompt,
+    "When I naturally mix Malayalam and English, understand my intended meaning and do not treat ordinary code-switching as an error.",
+    "Focus feedback on the target-language practice for this learning direction, preserve natural expressions in the other language, and do not force word-for-word translation or monolingual sentences.",
     "This stage is a practice structure, not a learner level or assessment. Respond to the learner's actual messages and wait for their next turn.",
   ].join("\n");
 }
