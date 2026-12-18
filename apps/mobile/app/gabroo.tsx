@@ -21,7 +21,7 @@ import {buildGabrooContextualConversationPrompt,getGabrooContextualConversations
 import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptions} from "../src/gabroo-conversation-progression";
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
-import {findPendingGabrooListenFirstReply,isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "../src/gabroo-listen-first-transcript";
+import {findPendingGabrooListenFirstReply,isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript,shouldRecordGabrooListenFirstPlaybackReceipt} from "../src/gabroo-listen-first-transcript";
 import {getGabrooListenFirstReplyHeard,markGabrooListenFirstReplyHeard} from "../src/gabroo-listen-first-transcript-storage";
 import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
 import {mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
@@ -442,7 +442,7 @@ export default function GabrooScreen(){
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
-   if(run===speechRunRef.current){setSpeakingMessageId(null);if(allSegmentsCompleted&&shouldConcealGabrooListenFirstTranscript(message.id,hiddenListenFirstMessageId)){void markGabrooListenFirstReplyHeard(playbackConversationId??"",message.id).then(()=>setHiddenListenFirstMessageId(current=>current===message.id?null:current)).catch(()=>setSpeechNotice("You finished listening, but this device could not save that progress. Replay the line to complete the listen-first step."));}}
+   const playbackStillCurrent=run===speechRunRef.current;if(playbackStillCurrent)setSpeakingMessageId(null);if(shouldRecordGabrooListenFirstPlaybackReceipt(message.id,hiddenListenFirstMessageId,allSegmentsCompleted,playbackStillCurrent)){void markGabrooListenFirstReplyHeard(playbackConversationId??"",message.id).then(()=>setHiddenListenFirstMessageId(current=>current===message.id?null:current)).catch(()=>setSpeechNotice("You finished listening, but this device could not save that progress. Replay the line to complete the listen-first step."));}
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
