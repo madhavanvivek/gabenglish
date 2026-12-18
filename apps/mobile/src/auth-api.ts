@@ -254,22 +254,6 @@ export async function startStageOneReassessment(){
  return await authorized("/api/v1/stage-one/assessments/reassessment","POST",{}) as StageOneReassessment;
 }
 
-export type LearningNextRecommendation={
- learning_direction:"ml_to_en"|"en_to_ml";
- recommendation:null|{
-  kind:"resume"|"next";
-  learning_direction:"ml_to_en"|"en_to_ml";
-  course:{id:string;code:string;title:string;description:string|null};
-  module:{id:string;title:string};
-  lesson:{id:string;slug:string|null;title:string;progress_percent:number};
-  reason:string;
- };
- availability:"available"|"prerequisites_incomplete"|"no_unfinished_published_lessons";
-};
-export async function getNextLearningRecommendation(){
- return await authorized("/api/v1/learning/recommendations/next","GET") as LearningNextRecommendation;
-}
-
 export type LearningProgressOverview={
  learning_direction:"ml_to_en"|"en_to_ml";
  summary:{total_courses:number;total_lessons:number;started_lessons:number;completed_lessons:number;progress_percent:number};
@@ -475,7 +459,7 @@ export type NextLearningRecommendation={
   lesson:{id:string;slug:string|null;title:string;progress_percent:number};
   reason:string;
  };
- availability:"available"|"no_unfinished_published_lessons";
+ availability:"available"|"prerequisites_incomplete"|"no_unfinished_published_lessons";
 };
 export async function getNextLearningRecommendation(){
  return await authorized("/api/v1/learning/recommendations/next","GET") as NextLearningRecommendation;
