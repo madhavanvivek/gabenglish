@@ -45,4 +45,24 @@ describe("verified Gabroo lesson speaking activity",()=>{
   })).rejects.toThrow("Lesson speaking turn sequence is unavailable");
   expect(inserts).toBe(0);
  });
+
+ it("propagates a speaking-turn insert failure so the enclosing message transaction can roll back",async()=>{
+  const failure=new Error("speaking turn insert failed");
+  const calls:string[]=[];
+  const client={query:async(sql:string)=>{
+   calls.push(sql);
+   if(sql.includes("SELECT id FROM speaking_sessions"))return {rows:[{id:"session-1"}]};
+   if(sql.includes("MAX(sequence_number)"))return {rows:[{sequence_number:1}]};
+   if(sql.includes("INSERT INTO speaking_turns"))throw failure;
+   throw new Error("Unexpected query: "+sql);
+  }} as any;
+  await expect(recordVerifiedGabrooSpeakingTurn(client,{
+   learnerId:"learner-1",learningSessionId:"session-1",
+   learnerTranscript:"I am practising.",gabrooReply:"Good work!",
+   inputLanguage:"en",supportLanguage:"ml"
+  })).rejects.toBe(failure);
+  expect(calls).toHaveLength(3);
+  expect(calls[2]).toContain("INSERT INTO speaking_turns");
+ });
+
 });

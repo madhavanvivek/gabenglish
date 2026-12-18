@@ -1425,3 +1425,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Add focused transaction-level regression coverage for retry/rollback around the voice-receipt → saved message → speaking-turn atomic write path on PR #303's existing branch, then verify exact-head API and mobile CI.
+
+
+## Automation continuation — 2026-12-18 (speaking-turn failure propagation)
+- Re-inspected repository state. Default-branch recent commit is `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Open draft PR #303 remains the active learner-to-Gabroo speaking-history vertical slice at head `332d7d5a6ea1f81dedbaa9970f230b593060dd11`, based on `feat/stage1-malayalam-speaking-handoff` (`f026ba3e269e14d68515732f99c8a37862617d3e`). Its latest exact-head push run [50225465904](https://github.com/madhavanvivek/gabenglish/actions/runs/50225465904) and PR run [50225472375](https://github.com/madhavanvivek/gabenglish/actions/runs/50225472375) both passed API and mobile jobs. No submitted review or requested reviewer was recorded; PR remains draft/unmerged.
+- Added a focused failure-path regression in `apps/api/src/gabroo-speaking-activity.test.ts`: if the speaking-turn insert fails after the session lock and sequence allocation, the helper propagates the original database error. This is required for the enclosing conversation-message transaction to roll back instead of reporting success with a partial practice-history write.
+- This unit test does not replace a real PostgreSQL transaction rollback/retry integration test. The route already wraps message rows, speaking-turn persistence, receipt consumption, conversation turn count and idempotency completion in one transaction; the remaining verification is a DB-backed failure injection proving all of those writes roll back together and a retry consumes the same receipt only once.
+- Also inspected PR #305: its latest head `bfc636e236f681bfd32f29ac6243105aa9f765bc` has failed API timestamp validation (run [50225502733](https://github.com/madhavanvivek/gabenglish/actions/runs/50225502733)); mobile passed. This is a separate curriculum-validation stack and was not changed while prioritizing the learner speaking path.
+- The handover remains on the active feature branch; it is absent from default branch `main`. No paid provider calls, provider/voice selection, learner data access, curriculum publication, merge or deployment occurred.
+- Release gates remain: real Android acceptance; Kerala Malayalam editor, English educator and learning-design approval; listening/audio QA; explicit provider/voice and paid-service authorization.
+
+### Single next implementation step
+- Run a PostgreSQL-backed route integration test that forces the speaking-turn write to fail after the conversation messages have been inserted, assert message rows, receipt consumption, turn count and idempotency reservation all roll back, then retry and verify exactly one persisted speaking turn.
