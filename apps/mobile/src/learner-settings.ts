@@ -118,7 +118,7 @@ export function getGabrooCorrectionPrompts(direction: GabenglishLearningDirectio
     ? [
         {
           label: "Correct my Malayalam gently",
-          message: "Please correct my Malayalam sentence gently. Explain the main change in simple English, then show me a natural Malayalam version.",
+          message: "Please review the Malayalam sentence I share. First say what is already clear or good. If a change is needed, identify the single most important category (grammar, word order, vocabulary, or natural phrasing), explain why in simple English, and show one natural Malayalam version that preserves my meaning. Distinguish a true mistake from an optional style improvement. Do not invent errors or correct everything.",
         },
         {
           label: "Explain the sentence",
@@ -132,7 +132,7 @@ export function getGabrooCorrectionPrompts(direction: GabenglishLearningDirectio
     : [
         {
           label: "വാക്യം സൗമ്യമായി തിരുത്തൂ",
-          message: "എന്റെ ഇംഗ്ലീഷ് വാക്യം സൗമ്യമായി തിരുത്തി തരാമോ? പ്രധാന മാറ്റം ലളിതമായ മലയാളത്തിൽ വിശദീകരിച്ച്, സ്വാഭാവികമായ ഇംഗ്ലീഷ് വാക്യവും കാണിക്കൂ.",
+          message: "ഞാൻ എഴുതിയ ഇംഗ്ലീഷ് വാക്യം പരിശോധിക്കൂ. ആദ്യം ശരിയായതോ വ്യക്തമായതോ ആയ ഭാഗം പറയൂ. മാറ്റം ആവശ്യമെങ്കിൽ ഏറ്റവും പ്രധാനപ്പെട്ട ഒരു വിഭാഗം മാത്രം തിരഞ്ഞെടുക്കൂ: വ്യാകരണം, വാക്കുകളുടെ ക്രമം, പദപ്രയോഗം, അല്ലെങ്കിൽ സ്വാഭാവികത. എന്തുകൊണ്ടെന്ന് ലളിതമായ മലയാളത്തിൽ വിശദീകരിച്ച്, എന്റെ അർത്ഥം നിലനിർത്തുന്ന സ്വാഭാവികമായ ഇംഗ്ലീഷ് വാക്യം കാണിക്കൂ. യഥാർത്ഥ പിശകും ഐച്ഛികമായ ശൈലി മെച്ചപ്പെടുത്തലും വേർതിരിക്കണം. ഇല്ലാത്ത പിശക് കണ്ടെത്തുകയോ എല്ലാം തിരുത്തുകയോ വേണ്ട.",
         },
         {
           label: "മലയാളത്തിൽ വിശദീകരിക്കൂ",
