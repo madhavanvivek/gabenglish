@@ -161,3 +161,18 @@ export function getGabrooAdaptiveSentencePrompt(direction: GabenglishLearningDir
     message: "Let's build English sentences step by step through a short everyday conversation. Start with one very simple prompt that I can answer in one short English sentence. Read my actual answer before choosing what comes next. If my meaning is clear and the sentence works, acknowledge one specific strength and add just one small challenge to the next prompt (for example, a useful detail, a time expression, a connector, or a reason). Increase difficulty gradually, one change at a time. If I struggle or my meaning is unclear, make the next task easier: give one brief Malayalam hint or a simple sentence frame, then let me try again. After each attempt, mention at most one important correction and explain it briefly in Malayalam. Accept natural Malayalam-English code-switching when it does not interfere with the English target. Preserve my intended meaning, do not invent errors, and ask only one question at a time. Never assign a level, score, streak, or claim mastery from this chat. Keep the conversation encouraging and let me decide when to stop.",
   };
 }
+
+/** Explain missing offline device voices in the learner's support language. */
+export function getGabrooVoiceUnavailableCopy(
+ direction: GabenglishLearningDirection,
+ missingLanguages: readonly ("ml"|"en")[]
+): string {
+ const missing = new Set(missingLanguages);
+ if (missing.size === 0) return "";
+ if (direction === "ml_to_en") {
+  const languages = [missing.has("ml") ? "മലയാളം" : "", missing.has("en") ? "ഇംഗ്ലീഷ്" : ""].filter(Boolean).join("യും ");
+  return `നിങ്ങളുടെ ഉപകരണത്തിൽ ${languages} ഓഫ്‌ലൈൻ ശബ്ദം ലഭ്യമല്ല. ഉപകരണത്തിലെ ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ക്രമീകരണങ്ങളിൽ ആവശ്യമായ ഭാഷാ ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്ത് വീണ്ടും ശ്രമിക്കൂ. നെറ്റ്‌വർക്ക് മാത്രം ഉപയോഗിക്കുന്ന ശബ്ദങ്ങൾ തിരഞ്ഞെടുക്കില്ല.`;
+ }
+ const languages = [missing.has("ml") ? "Malayalam" : "", missing.has("en") ? "English" : ""].filter(Boolean).join(" and ");
+ return `No installed offline ${languages} voice is available. Install the required language voice in your device's text-to-speech settings, then try again. Network-only voices are not selected.`;
+}
