@@ -277,8 +277,10 @@ describe("API foundation",()=>{
   const conversationId="00000000-0000-4000-8000-000000000010";
   const sessionId="00000000-0000-4000-8000-000000000011";
   const queries:string[]=[];
+  let speakingPageValues:unknown[]|undefined;
   const pool={query:async(sql:string,values?:unknown[])=>{
    queries.push(sql);
+   if(sql.includes("FROM speaking_turns")&&!sql.includes("COUNT(*)::int AS total_turns"))speakingPageValues=values;
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId,learning_session_id:sessionId,current_lesson_id:"00000000-0000-4000-8000-000000000012"}]};
@@ -290,7 +292,7 @@ describe("API foundation",()=>{
   }} as any;
   const app=await buildApp(config,async()=>true,pool);
   try{
-   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=25&speaking_limit=10",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
    expect(response.statusCode).toBe(200);
    expect(response.json().speaking_activity).toMatchObject({
     status:"active",total_turns:73,has_more:true,next_before:24,
@@ -298,6 +300,7 @@ describe("API foundation",()=>{
    });
    expect(queries.some(sql=>sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))).toBe(true);
    expect(queries.some(sql=>sql.includes("FROM speaking_turns")&&sql.includes("sequence_number<$2")&&sql.includes("LIMIT $3"))).toBe(true);
+   expect(speakingPageValues).toEqual([sessionId,25,11]);
   }finally{await app.close();}
  });
 
