@@ -22,10 +22,11 @@ export async function registerLessonRevisionScheduleRoutes(app:FastifyInstance,p
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
   const result=await pool.query<{
    lesson_id:string;lesson_title:string;course_id:string;course_title:string;module_title:string;
-   due_at:Date;last_reviewed_at:Date|null;revision_attempts:number;last_outcome:"again"|"good"|null;
+   due_at:Date;last_reviewed_at:Date|null;revision_attempts:number;last_outcome:"again"|"good"|null;total_due_count:number;
   }>(
    `SELECT l.id AS lesson_id,l.title AS lesson_title,c.id AS course_id,c.title AS course_title,
-     m.title AS module_title,s.due_at,s.last_reviewed_at,s.revision_attempts,s.last_outcome
+     m.title AS module_title,s.due_at,s.last_reviewed_at,s.revision_attempts,s.last_outcome,
+     count(*) OVER()::integer AS total_due_count
     FROM learner_lesson_revision_schedule s
     JOIN lessons l ON l.id=s.lesson_id AND l.status='published'
       AND l.current_published_version_id=s.lesson_version_id
@@ -41,7 +42,7 @@ export async function registerLessonRevisionScheduleRoutes(app:FastifyInstance,p
   );
   return {
    learning_direction:direction,
-   due_count:result.rows.length,
+   due_count:result.rows[0]?.total_due_count??0,
    revisions:result.rows.map(item=>({
     lesson_id:item.lesson_id,lesson_title:item.lesson_title,course_id:item.course_id,
     course_title:item.course_title,module_title:item.module_title,due_at:item.due_at,
