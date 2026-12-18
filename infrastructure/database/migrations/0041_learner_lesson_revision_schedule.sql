@@ -88,12 +88,16 @@ CREATE TRIGGER learner_revision_attempt_schedule_update
 
 CREATE FUNCTION enforce_learner_lesson_revision_direction()
 RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE course_direction text; version_direction text; version_lesson uuid;
+DECLARE course_direction text; version_direction text; version_lesson uuid; lesson_course uuid;
 BEGIN
-  SELECT learning_direction INTO course_direction FROM courses WHERE id=NEW.course_id;
+  SELECT c.learning_direction,m.course_id INTO course_direction,lesson_course
+    FROM courses c JOIN modules m ON m.course_id=c.id
+    JOIN lessons l ON l.module_id=m.id
+    WHERE c.id=NEW.course_id AND l.id=NEW.lesson_id;
   SELECT learning_direction,lesson_id INTO version_direction,version_lesson
     FROM lesson_versions WHERE id=NEW.lesson_version_id;
   IF course_direction IS DISTINCT FROM NEW.learning_direction
+    OR lesson_course IS DISTINCT FROM NEW.course_id
     OR version_direction IS DISTINCT FROM NEW.learning_direction
     OR version_lesson IS DISTINCT FROM NEW.lesson_id THEN
     RAISE EXCEPTION 'Lesson revision schedule direction/course/version mismatch';
