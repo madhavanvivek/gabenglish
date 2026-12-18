@@ -19,7 +19,7 @@ describe("approved Stage 1 enrichment mapping",()=>{
  });
  it("blocks register-wide projection until every required enrichment entry is approved",()=>{
   const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
-  const register={policy:{learner_import_blocked_until_all_required_reviews_approved:true},enrichment_reviews:[approvedReview]};
+  const register={policy:{learner_import_blocked_until_all_required_reviews_approved:true},summary:{enrichment_entry_count:1},enrichment_reviews:[approvedReview]};
   const sources=[{sourcePath:"content/editorial/stage-one-enrichment-batch-01.json",batch}];
   expect(appendAllApprovedStageOneIndependentPractices(base,sources,register).blocks).toHaveLength(2);
   expect(()=>appendAllApprovedStageOneIndependentPractices(base,sources,{...register,enrichment_reviews:[{...approvedReview,status:"pending_review",decision:null}]})).toThrow(/until every required enrichment entry is approved/);
