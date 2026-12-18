@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs";
+import {readFileSync,readdirSync} from "node:fs";
 import {resolve} from "node:path";
 import {isIsoTimestamp} from "./iso-timestamp.mjs";
 
@@ -8,6 +8,12 @@ const register=readJson("content/review/stage-one-review-register.json");
 const manifest=readJson("content/review/stage-one-listening-recording-manifest.json");
 const seed=readJson("content/seed/ml-en-stage1-starter-pack.json");
 const listening=readJson("content/seed/stage-one-listening-script-pack.json");
+const enrichmentDirectory=resolve(root,"content/editorial");
+const enrichmentFiles=readdirSync(enrichmentDirectory).filter(name=>/^stage-one-enrichment-batch-\d{2}\.json$/.test(name)).sort();
+const enrichmentEntries=enrichmentFiles.flatMap(file=>{
+ const batch=JSON.parse(readFileSync(resolve(enrichmentDirectory,file),"utf8"));
+ return (batch.lessons??[]).map(item=>({id:batch.content_id+"::"+item.lesson_id,lesson_id:item.lesson_id,source:"content/editorial/"+file}));
+});
 const errors=[];
 const fail=message=>errors.push(message);
 const isIso=isIsoTimestamp;
@@ -19,6 +25,7 @@ const lessonIds=new Set(seed.items.map(item=>item.id));
 const scriptIds=new Set(listening.audio_assets.map(item=>item.id));
 const requiredLessonRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
 const requiredListeningRoles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"];
+const requiredEnrichmentRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
 const reviewStatuses=new Set(["pending","in_review","changes_requested","approved","not_applicable"]);
 const itemStatuses=new Set(["pending_review","in_review","changes_requested","approved","blocked"]);
 
@@ -28,10 +35,13 @@ if(!register.policy?.learner_import_blocked_until_all_required_reviews_approved)
 if(register.policy?.reviewer_identity_required!==true||register.policy?.reviewed_at_must_be_iso_8601!==true)fail("Reviewer identity and ISO-8601 review timestamps must be mandatory.");
 const lessons=register.lesson_reviews??[];
 const scripts=register.listening_reviews??[];
+const enrichments=register.enrichment_reviews??[];
 if(lessons.length!==seed.items.length)fail(`Lesson review count ${lessons.length} does not match seed count ${seed.items.length}.`);
 if(scripts.length!==listening.audio_assets.length)fail(`Listening review count ${scripts.length} does not match script pack count ${listening.audio_assets.length}.`);
+if(enrichments.length!==enrichmentEntries.length)fail(`Enrichment review count ${enrichments.length} does not match enrichment entry count ${enrichmentEntries.length}.`);
 unique(lessons.map(x=>x.id),"Lesson review register");
 unique(scripts.map(x=>x.id),"Listening review register");
+unique(enrichments.map(x=>x.id),"Enrichment review register");
 for(const item of lessons){
  if(!lessonIds.has(item.id))fail(`Unknown lesson review ID: ${item.id}`);
  if(item.kind!=="lesson")fail(`Lesson item ${item.id} has invalid kind.`);
@@ -39,6 +49,13 @@ for(const item of lessons){
 for(const item of scripts){
  if(!scriptIds.has(item.id))fail(`Unknown listening script review ID: ${item.id}`);
  if(item.kind!=="listening_script")fail(`Listening item ${item.id} has invalid kind.`);
+}
+for(const item of enrichments){
+ const expected=enrichmentEntries.find(entry=>entry.id===item.id);
+ if(!expected)fail(`Unknown enrichment review ID: ${item.id}`);
+ if(item.kind!=="enrichment")fail(`Enrichment item ${item.id} has invalid kind.`);
+ if(expected&&item.lesson_id!==expected.lesson_id)fail(`Enrichment item ${item.id} has an incorrect lesson reference.`);
+ if(expected&&item.source!==expected.source)fail(`Enrichment item ${item.id} has an incorrect source reference.`);
 }
 function validateReviewItems(items,requiredRoles,label){
  for(const item of items){
@@ -74,12 +91,15 @@ function validateReviewItems(items,requiredRoles,label){
 }
 validateReviewItems(lessons,requiredLessonRoles,"Lesson");
 validateReviewItems(scripts,requiredListeningRoles,"Listening script");
+validateReviewItems(enrichments,requiredEnrichmentRoles,"Enrichment");
 const approvedLessons=lessons.filter(x=>x.status==="approved"&&x.decision==="approved").length;
 const approvedScripts=scripts.filter(x=>x.status==="approved"&&x.decision==="approved").length;
-if(register.summary?.lesson_count!==seed.items.length||register.summary?.listening_script_count!==listening.audio_assets.length)fail("Review register summary counts do not match source packs.");
+const approvedEnrichments=enrichments.filter(x=>x.status==="approved"&&x.decision==="approved").length;
+if(register.summary?.lesson_count!==seed.items.length||register.summary?.listening_script_count!==listening.audio_assets.length||register.summary?.enrichment_entry_count!==enrichmentEntries.length)fail("Review register summary counts do not match source packs.");
 if(register.summary?.lesson_items!==lessons.length)fail("Review register lesson_items summary is stale.");
 if(register.summary?.approved_lessons!==approvedLessons)fail("Review register approved_lessons summary is stale.");
 if(register.summary?.approved_listening_scripts!==approvedScripts)fail("Review register approved_listening_scripts summary is stale.");
+if(register.summary?.approved_enrichment_entries!==approvedEnrichments)fail("Review register approved_enrichment_entries summary is stale.");
 
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")fail("Unsupported listening recording manifest schema_version.");
 if(manifest.status!=="planning_only")fail("Listening recording manifest must remain planning_only until a separately approved production workflow exists.");
@@ -121,4 +141,4 @@ for(const asset of assets){
 }
 for(const id of scriptIds){const slots=slotsByScript.get(id);if(!slots||slots.size!==2||![...profiles].every(profile=>slots.has(profile)))fail(`Listening script ${id} must have exactly one slot for each playback profile.`);}
 if(errors.length){for(const error of errors)console.error(`FAIL: ${error}`);process.exitCode=1;}
-else console.log(`Stage 1 editorial review valid: ${lessons.length} lessons, ${scripts.length} listening scripts, ${assets.length} recording slots; ${approvedLessons} lessons and ${approvedScripts} scripts approved.`);
+else console.log(`Stage 1 editorial review valid: ${lessons.length} lessons, ${scripts.length} listening scripts, ${enrichments.length} enrichment entries, ${assets.length} recording slots; ${approvedLessons} lessons, ${approvedScripts} scripts and ${approvedEnrichments} enrichments approved.`);
