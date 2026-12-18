@@ -1,0 +1,26 @@
+import {describe,expect,it} from "vitest";
+import {appendApprovedStageOneIndependentPractice,mapApprovedStageOneIndependentPractice} from "./stage-one-enrichment.js";
+
+const batch={schema_version:"1.0",content_id:"ml-en-stage1-enrichment-batch-01",locale:"ml-IN",language_pair:["ml","en"],direction:"ml_to_en",stage:1,import_policy:"do_not_import_until_editorial_approval_and_schema_integration",lessons:[{lesson_id:"ml-en.stage1.introductions",independent_practice:{task_type:"personalised_sentence_production",prompt_ml:"ഒരു പുതിയ സഹപാഠിയെ പരിചയപ്പെടുമ്പോൾ നിങ്ങളുടെ പേര്, സ്വദേശം, ഇപ്പോൾ പഠിക്കുന്ന കാര്യം എന്നിവ ഇംഗ്ലീഷിൽ പറയുക.",learner_instruction_en:"Without looking at the model sentences, write or say three sentences about yourself.",constraints:["Use your own details.","Include a name, a place and something you are learning.","Do not display a sentence frame before the first attempt."],expected_evidence:["communicates_name","communicates_origin"],feedback_policy:"Respond to meaning first. Correct one high-value pattern at a time."}}]};
+const approvedReview={id:"ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions",kind:"enrichment",lesson_id:"ml-en.stage1.introductions",source:"content/editorial/stage-one-enrichment-batch-01.json",status:"approved",decision:"approved",reviewers:{kerala_malayalam_editor:{status:"approved",reviewer:"Malayalam editor",reviewed_at:"2026-12-18T08:00:00Z"},english_language_editor:{status:"approved",reviewer:"English editor",reviewed_at:"2026-12-18T08:01:00Z"},learning_designer:{status:"approved",reviewer:"Learning designer",reviewed_at:"2026-12-18T08:02:00Z"}}};
+
+describe("approved Stage 1 enrichment mapping",()=>{
+ it("maps only learner-safe independent-practice fields after all editorial sign-offs",()=>{
+  const block=mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",approvedReview);
+  expect(block).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons[0].independent_practice.prompt_ml,constraints:batch.lessons[0].independent_practice.constraints});
+  expect(JSON.stringify(block)).not.toMatch(/expected_evidence|reviewer|reviewed_at|decision|task_type/);
+ });
+ it("rejects pending, incomplete, mismatched or absent editorial approvals",()=>{
+  expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",{...approvedReview,status:"pending_review",decision:null})).toThrow();
+  expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",{...approvedReview,reviewers:{...approvedReview.reviewers,learning_designer:{status:"pending",reviewer:null,reviewed_at:null}}})).toThrow();
+  expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",{...approvedReview,lesson_id:"ml-en.stage1.daily-routine"})).toThrow(/does not match/);
+  expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.daily-routine",approvedReview)).toThrow(/not present/);
+ });
+ it("appends to valid lesson content without duplicating an existing practice block",()=>{
+  const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
+  const appended=appendApprovedStageOneIndependentPractice(base,batch,"ml-en.stage1.introductions",approvedReview);
+  expect(appended.blocks).toHaveLength(2);
+  expect(appended.blocks[1]).toMatchObject({type:"independent_practice",title:"Try it independently"});
+  expect(()=>appendApprovedStageOneIndependentPractice(appended,batch,"ml-en.stage1.introductions",approvedReview)).toThrow(/already exists/);
+ });
+});
