@@ -19,6 +19,7 @@ import {getEvidenceBasedSentenceReviewPrompt} from "../src/evidence-based-senten
 import {buildGabrooReviewExamplePrompt,getGabrooEnglishReviewExamples} from "../src/gabroo-english-review-examples";
 import {buildGabrooContextualConversationPrompt,getGabrooContextualConversations} from "../src/gabroo-contextual-conversations";
 import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptions} from "../src/gabroo-conversation-progression";
+import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -994,6 +995,9 @@ export default function GabrooScreen(){
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"CHOOSE YOUR NEXT STEP":"CHOOSE YOUR NEXT STEP"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"നിങ്ങളുടെ മറുപടിക്ക് അനുസരിച്ച് അടുത്ത പരിശീലനം തിരഞ്ഞെടുക്കാം.":"Choose how Gabroo should guide the next turn. You can change this at any time."}</Text>
      <View style={s.exerciseCoachOptions}>{getGabrooConversationNextStepOptions(learningDirection).map(option=><Pressable key={option.id} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(buildGabrooConversationNextStepPrompt(option))} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{option.label}</Text></Pressable>)}</View>
+     <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"CONVERSATION PATHWAY":"CONVERSATION PATHWAY"}</Text>
+     <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"സംഭാഷണം അഞ്ച് ചെറിയ ഘട്ടങ്ങളായി പരിശീലിക്കാം. ഓരോ ഘട്ടവും തിരഞ്ഞെടുക്കാം; ഇത് ലെവൽ പരിശോധനയല്ല.":"Practise a conversation in five small stages. Choose a stage whenever you are ready; this is not a level test."}</Text>
+     <View style={s.exerciseCoachOptions}>{getGabrooConversationStageGuides(learningDirection).map(stage=><Pressable key={stage.id} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(buildGabrooConversationStagePrompt(stage))} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{stage.label}</Text></Pressable>)}</View>
      <View style={s.exerciseCoachOptions}><Pressable accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(getGabrooAdaptiveSentencePrompt(learningDirection).message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{getGabrooAdaptiveSentencePrompt(learningDirection).label}</Text></Pressable></View>
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"വാക്യ നിർമ്മാണ പരിശീലനം":"SENTENCE-BUILDING STARTERS"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"ഒരു വിഷയം തിരഞ്ഞെടുക്കൂ. ആദ്യം നിങ്ങളുടെ സ്വന്തം വാക്യം ശ്രമിക്കൂ.":"Choose a topic. Try your own sentence before using the optional frame."}</Text>
