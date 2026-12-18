@@ -9,6 +9,7 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooAdaptiveSentencePrompt,
   getGabrooCorrectionPrompts,
   getGabrooSpeakingHistoryCopy,
 } from "./learner-settings";
@@ -165,5 +166,25 @@ describe("Gabroo bilingual sentence-coaching quick prompts", () => {
     expect(prompts[0].message).toContain("Distinguish a true mistake");
     expect(prompts[0].message).toContain("Do not invent errors");
     expect(prompts[2].message).toContain("Do not give me the answer first");
+  });
+});
+
+describe("Gabroo response-led adaptive sentence building", () => {
+  it("adapts English practice from actual learner answers with Malayalam support", () => {
+    const prompt = getGabrooAdaptiveSentencePrompt("ml_to_en");
+    expect(prompt.label).toContain("English");
+    expect(prompt.message).toContain("Read my actual answer before choosing what comes next");
+    expect(prompt.message).toContain("one small challenge");
+    expect(prompt.message).toContain("make the next task easier");
+    expect(prompt.message).toContain("one brief Malayalam hint");
+    expect(prompt.message).toContain("Never assign a level, score, streak");
+  });
+
+  it("adapts Malayalam practice from actual learner answers with English support", () => {
+    const prompt = getGabrooAdaptiveSentencePrompt("en_to_ml");
+    expect(prompt.label).toContain("Malayalam");
+    expect(prompt.message).toContain("one brief English hint");
+    expect(prompt.message).toContain("Accept natural Malayalam-English code-switching");
+    expect(prompt.message).toContain("Never assign a level, score, streak");
   });
 });
