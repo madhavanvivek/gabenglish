@@ -292,11 +292,20 @@ for (const lesson of stageOneLessons) {
 for (const lesson of lessons) {
   const seenPrerequisites = new Set();
   for (const prerequisite of lesson.prerequisites ?? []) {
-    if (seenPrerequisites.has(prerequisite)) {
-      errors.push(`${lesson.id}: duplicate prerequisite ${prerequisite}`);
+    if (typeof prerequisite !== "string"
+      || !prerequisite.trim()
+      || prerequisite.length > 100
+      || prerequisite !== prerequisite.trim()
+      || !/^[a-z0-9._-]+$/i.test(prerequisite)) {
+      errors.push(`${lesson.id}: prerequisite identifiers must be non-empty, trimmed, and use only letters, numbers, dots, underscores or hyphens (max 100 characters)`);
       continue;
     }
-    seenPrerequisites.add(prerequisite);
+    const normalizedPrerequisite = prerequisite.toLowerCase();
+    if (seenPrerequisites.has(normalizedPrerequisite)) {
+      errors.push(`${lesson.id}: duplicate prerequisite ${prerequisite} after case normalization`);
+      continue;
+    }
+    seenPrerequisites.add(normalizedPrerequisite);
     if (!byId.has(prerequisite)) {
       errors.push(`${lesson.id}: unresolved prerequisite ${prerequisite}`);
     } else if (byId.get(prerequisite).stage > lesson.stage) {
