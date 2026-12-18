@@ -24,7 +24,9 @@ export function getNextLearningStep(input: NextLearningStepInput): NextLearningS
  }
  const lessonId = typeof input.nextLesson?.id === "string" ? input.nextLesson.id.trim() : "";
  const lessonTitle = typeof input.nextLesson?.title === "string" ? input.nextLesson.title.trim() : "";
- const hasUsableLesson = lessonId.length > 0 && lessonTitle.length > 0;
+ const hasUsableLesson = lessonId.length > 0
+  && lessonTitle.length > 0
+  && (input.nextLesson?.kind === "resume" || input.nextLesson?.kind === "next");
  if (hasUsableLesson && input.nextLesson) {
   return {
    kind: "lesson",
