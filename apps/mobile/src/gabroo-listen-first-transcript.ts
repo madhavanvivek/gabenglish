@@ -28,3 +28,13 @@ export function findPendingGabrooListenFirstReply(
  }
  return null;
 }
+
+/** Record a listen-first receipt only after every segment finishes on the active playback run. */
+export function shouldRecordGabrooListenFirstPlaybackReceipt(
+ messageId:string,
+ hiddenMessageId:string|null,
+ allSegmentsCompleted:boolean,
+ playbackStillCurrent:boolean,
+):boolean {
+ return allSegmentsCompleted&&playbackStillCurrent&&shouldConcealGabrooListenFirstTranscript(messageId,hiddenMessageId);
+}
