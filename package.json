@@ -19,4 +19,4 @@
     "stage1:record-review": "node scripts/record-stage-one-review.mjs",
     "stage1:review-packet": "node scripts/generate-stage-one-review-packet.mjs"
   }
-}\n
+}
