@@ -53,7 +53,9 @@ test("recording registration rejects missing or invalid recording evidence",()=>
  const {dir,source}=fixture();
  try{
   let result=run(dir,source,["--duration-ms","0"]);assert.notEqual(result.status,0);assert.match(result.stderr,/positive integer/);
-  result=run(dir,source,["--audio-file","javascript:alert(1)"]);assert.notEqual(result.status,0);assert.match(result.stderr,/durable https/);\n  result=run(dir,source,["--audio-file","https://cdn.example.test/"]);assert.notEqual(result.status,0);assert.match(result.stderr,/durable object path/);\n  result=run(dir,source,["--audio-file","s3://gabenglish-audio/"]);assert.notEqual(result.status,0);assert.match(result.stderr,/durable object path/);
+  result=run(dir,source,["--audio-file","javascript:alert(1)"]);assert.notEqual(result.status,0);assert.match(result.stderr,/durable https/);
+  result=run(dir,source,["--audio-file","https://cdn.example.test/"]);assert.notEqual(result.status,0);assert.match(result.stderr,/durable object path/);
+  result=run(dir,source,["--audio-file","s3://gabenglish-audio/"]);assert.notEqual(result.status,0);assert.match(result.stderr,/durable object path/);
  }finally{clean(dir);}
 });
 test("recording registration dry-run leaves manifest unchanged",()=>{
