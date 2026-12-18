@@ -122,9 +122,12 @@ describe("Stage 1 seed import mapping",()=>{
    const mapped=mapStageOneSeedItem(item);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
    expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"ചോദ്യം വായിച്ച് ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer]});
-   allQuickCheckIds.push(quickCheckExercise!.id);
+   const quickCheckId=quickCheckExercise?.id;
+   expect(quickCheckId).toBeDefined();
+   if(!quickCheckId)throw new Error("Stage 1 quick-check exercise ID is missing.");
+   allQuickCheckIds.push(quickCheckId);
    const learner=projectLearnerLessonContent(mapped);
-   const learnerQuickCheck=learner?.blocks.find(block=>block.type==="exercise"&&block.id===quickCheckExercise!.id);
+   const learnerQuickCheck=learner?.blocks.find(block=>block.type==="exercise"&&block.id===quickCheckId);
    expect(learnerQuickCheck).not.toHaveProperty("accepted_answers");
   }
   expect(allQuickCheckIds).toHaveLength(32);
