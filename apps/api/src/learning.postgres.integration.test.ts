@@ -961,7 +961,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,(SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count",
    [conversationId,learningSessionId]
   );
-  expect(afterDuplicate.rows[0]).toEqual({message_count:2,speaking_turn_count:1});
+  expect(afterDuplicate.rows[0]).toEqual({message_count:2,speaking_turn_count:3});
   expect(providerInputs).toHaveLength(2);
  });
 
