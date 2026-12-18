@@ -17,5 +17,10 @@
     "validate:stage1-review": "node scripts/validate-stage-one-review.mjs",
     "test:review-validation": "node --test scripts/iso-timestamp.test.mjs scripts/record-stage-one-review.test.mjs scripts/validate-stage-one-review.test.mjs scripts/validate-curriculum.test.mjs",
     "stage1:record-review": "node scripts/record-stage-one-review.mjs"
+  },
+  "pnpm": {
+    "overrides": {
+      "ws": "8.23.3"
+    }
   }
 }

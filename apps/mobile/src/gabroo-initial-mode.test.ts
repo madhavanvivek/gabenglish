@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -69,5 +69,22 @@ describe("isGabrooConversationContextCurrent",()=>{
  it("rejects stale lesson conversations when another lesson is selected",()=>{
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
+ });
+});
+
+describe("isGabrooMessageResponseCurrent",()=>{
+ const base={selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"};
+ it("accepts a response for the active conversation and selected lesson",()=>{
+  expect(isGabrooMessageResponseCurrent(base)).toBe(true);
+ });
+ it("rejects a response after the selected lesson changes",()=>{
+  expect(isGabrooMessageResponseCurrent({...base,selectedLessonId:"lesson-b"})).toBe(false);
+ });
+ it("rejects a response after the active conversation changes",()=>{
+  expect(isGabrooMessageResponseCurrent({...base,activeConversationId:"conversation-b"})).toBe(false);
+ });
+ it("allows the unscoped history route only for its still-active conversation",()=>{
+  expect(isGabrooMessageResponseCurrent({...base,selectedLessonId:undefined})).toBe(true);
+  expect(isGabrooMessageResponseCurrent({...base,selectedLessonId:undefined,activeConversationId:"conversation-b"})).toBe(false);
  });
 });

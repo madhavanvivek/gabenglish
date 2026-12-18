@@ -570,6 +570,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
   if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons in your learning path before revising this exercise.");
+  const completedProgress=await pool.query(
+   "SELECT 1 FROM learner_lesson_progress WHERE user_id=$1 AND course_id=$2 AND lesson_id=$3 AND lesson_version_id=$4 AND learning_direction=$5 AND status='completed' LIMIT 1",
+   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
+  );
+  if(completedProgress.rows.length===0)return failure(reply,request.id,409,"LESSON_NOT_COMPLETED","Complete this published lesson before starting a scheduled revision.");
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);

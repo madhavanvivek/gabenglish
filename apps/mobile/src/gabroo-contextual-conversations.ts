@@ -153,8 +153,13 @@ export function getGabrooContextualConversations(
 export function buildGabrooContextualConversationPrompt(
   conversation: GabrooContextualConversation,
 ): string {
+  const targetLanguage = conversation.id.startsWith("en-") ? "English" : "Malayalam";
+  const codeSwitchGuidance =
+    " If I naturally mix Malayalam and English in one sentence, understand my intended meaning and do not treat ordinary code-switching as an error. Focus feedback only on my " +
+    targetLanguage +
+    " practice, preserve natural expressions in the other language, and do not force me to translate every word or make every sentence monolingual.";
   return [
-    conversation.coachPrompt,
+    conversation.coachPrompt + codeSwitchGuidance,
     "Situation: " + conversation.situation,
     "My role: " + conversation.learnerRole,
     "Your role: " + conversation.gabrooRole,
