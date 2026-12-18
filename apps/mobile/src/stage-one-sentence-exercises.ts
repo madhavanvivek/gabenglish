@@ -147,5 +147,11 @@ const exercises: Record<GabenglishLearningDirection, SentenceBuildingExercise[]>
 export function getStageOneSentenceBuildingExercises(
   direction: GabenglishLearningDirection,
 ): SentenceBuildingExercise[] {
-  return exercises[direction].map((exercise) => ({ ...exercise }));
+  const attemptFirstGuidance = direction === "ml_to_en"
+    ? "Do not give me a completed English sentence before I try. Wait for my attempt; offer the frame only as an optional hint."
+    : "Do not give me a completed Malayalam sentence before I try. Wait for my attempt; offer the frame only as an optional hint.";
+  return exercises[direction].map((exercise) => ({
+    ...exercise,
+    coachMessage: `${exercise.coachMessage} ${attemptFirstGuidance}`,
+  }));
 }
