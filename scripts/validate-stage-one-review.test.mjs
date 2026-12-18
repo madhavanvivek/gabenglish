@@ -95,7 +95,7 @@ test("review validator rejects an audio QA approval without real recording and r
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/missing real recording or QA evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
-});\n
+});
 function editFirstListeningReview(directory,edit){
   const path=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(path,"utf8"));
