@@ -1,0 +1,61 @@
+import {beforeEach,describe,expect,it,vi} from "vitest";
+
+const secureStore=vi.hoisted(()=>({
+  getItemAsync:vi.fn(),
+  setItemAsync:vi.fn(),
+}));
+
+vi.mock("expo-secure-store",()=>secureStore);
+
+import {
+  getGabrooListenFirstReplyHeard,
+  markGabrooListenFirstReplyHeard,
+} from "./gabroo-listen-first-transcript-storage";
+
+const conversationId="123e4567-e89b-12d3-a456-426614174000";
+
+describe("Gabroo listen-first playback receipts",()=>{
+  beforeEach(()=>{
+    vi.clearAllMocks();
+    secureStore.getItemAsync.mockResolvedValue(null);
+    secureStore.setItemAsync.mockResolvedValue(undefined);
+  });
+
+  it("stores the heard tutor reply against the conversation on this device",async()=>{
+    await markGabrooListenFirstReplyHeard(conversationId,"assistant-message-7");
+    expect(secureStore.setItemAsync).toHaveBeenCalledWith(
+      "gabroo_listen_first_heard_v1_"+conversationId,
+      "assistant-message-7",
+    );
+  });
+
+  it("returns the stored reply receipt for a valid conversation",async()=>{
+    secureStore.getItemAsync.mockResolvedValue("assistant-message-7");
+    await expect(getGabrooListenFirstReplyHeard(conversationId)).resolves.toBe("assistant-message-7");
+    expect(secureStore.getItemAsync).toHaveBeenCalledWith(
+      "gabroo_listen_first_heard_v1_"+conversationId,
+    );
+  });
+
+  it("does not read secure storage for an invalid conversation ID",async()=>{
+    await expect(getGabrooListenFirstReplyHeard("not-a-uuid")).resolves.toBeNull();
+    expect(secureStore.getItemAsync).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid conversation IDs and empty message IDs before writing",async()=>{
+    await expect(markGabrooListenFirstReplyHeard("not-a-uuid","reply")).rejects.toThrow(
+      "Invalid Gabroo listening receipt.",
+    );
+    await expect(markGabrooListenFirstReplyHeard(conversationId,"   ")).rejects.toThrow(
+      "Invalid Gabroo listening receipt.",
+    );
+    expect(secureStore.setItemAsync).not.toHaveBeenCalled();
+  });
+
+  it("propagates secure storage write failures instead of pretending playback was recorded",async()=>{
+    secureStore.setItemAsync.mockRejectedValue(new Error("secure storage unavailable"));
+    await expect(markGabrooListenFirstReplyHeard(conversationId,"reply")).rejects.toThrow(
+      "secure storage unavailable",
+    );
+  });
+});
