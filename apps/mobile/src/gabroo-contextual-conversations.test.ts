@@ -49,6 +49,23 @@ describe("Gabroo contextual conversation role-plays", () => {
     }
   });
 
+  it("supports natural code-switching while keeping feedback focused on the target language", () => {
+    const englishPractice = buildGabrooContextualConversationPrompt(
+      getGabrooContextualConversations("ml_to_en")[0],
+    );
+    const malayalamPractice = buildGabrooContextualConversationPrompt(
+      getGabrooContextualConversations("en_to_ml")[0],
+    );
+    for (const prompt of [englishPractice, malayalamPractice]) {
+      expect(prompt).toContain("naturally mix Malayalam and English");
+      expect(prompt).toContain("do not treat ordinary code-switching as an error");
+      expect(prompt).toContain("preserve natural expressions in the other language");
+      expect(prompt).toContain("do not force me to translate every word");
+    }
+    expect(englishPractice).toContain("Focus feedback only on my English practice");
+    expect(malayalamPractice).toContain("Focus feedback only on my Malayalam practice");
+  });
+
   it("prevents invented achievements and unsupported outcomes", () => {
     const workplace = getGabrooContextualConversations("ml_to_en")[0];
     const everyday = getGabrooContextualConversations("ml_to_en")[4];
