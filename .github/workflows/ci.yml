@@ -47,6 +47,8 @@ jobs:
         run: pnpm stage1:review-bundle -- --kind listening_script --role audio_qa --out "$RUNNER_TEMP/gabenglish-stage1-audio-qa.md"
       - name: Smoke-test Stage 1 audio QA recorder command
         run: pnpm stage1:record-audio-qa -- --help
+      - name: Smoke-test Stage 1 recording registration command
+        run: pnpm stage1:register-recording -- --help
       - run: pnpm --filter @gabenglish/api typecheck
       - run: pnpm --filter @gabenglish/api test
       - run: pnpm --filter @gabenglish/contracts typecheck
