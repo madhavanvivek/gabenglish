@@ -9,7 +9,8 @@ import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
-import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";\nimport {buildGabrooIndependentPracticePrompt} from "../../src/gabroo-independent-practice";
+import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
+import {buildGabrooIndependentPracticePrompt} from "../../src/gabroo-independent-practice";
 import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
@@ -253,7 +254,8 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
    if(block.type==="exercise"&&block.id!==(reviewingExerciseId??activeExerciseId))return null;
    return <View key={"block-"+index} style={s.contentBlock}>
    {block.type==="text"?<>{block.heading?<Text style={s.blockHeading}>{block.heading}</Text>:null}<Text style={s.blockBody}>{block.body}</Text></>:null}
-   {block.type==="independent_practice"?<><Text style={s.blockHeading}>{block.title}</Text><Text style={s.blockBody}>{block.prompt_ml}</Text><Text style={s.detail}>{block.learner_instruction_en}</Text>{block.constraints.map((constraint,constraintIndex)=><Text key={constraintIndex} style={s.detail}>• {constraint}</Text>)}<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooIndependentPracticePrompt(block)}}} accessibilityRole="link" style={s.saveWordText}>Practise independently with Gabroo →</Link><Text style={s.detail}>This is guided practice, not a scored test.</Text></>:null}\n   {block.type==="speaking"?<><Text style={s.blockHeading}>{block.title}</Text><Text style={s.blockBody}>{block.instruction}</Text><Text style={s.example}>{block.prompt}</Text><Text style={s.detail}>{block.sentence_frame}</Text><Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:"Learner guidance: "+block.instruction+" Task: "+block.prompt+" Sentence frame: "+block.sentence_frame}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link></>:null}
+   {block.type==="independent_practice"?<><Text style={s.blockHeading}>{block.title}</Text><Text style={s.blockBody}>{block.prompt_ml}</Text><Text style={s.detail}>{block.learner_instruction_en}</Text>{block.constraints.map((constraint,constraintIndex)=><Text key={constraintIndex} style={s.detail}>• {constraint}</Text>)}<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooIndependentPracticePrompt(block)}}} accessibilityRole="link" style={s.saveWordText}>Practise independently with Gabroo →</Link><Text style={s.detail}>This is guided practice, not a scored test.</Text></>:null}
+   {block.type==="speaking"?<><Text style={s.blockHeading}>{block.title}</Text><Text style={s.blockBody}>{block.instruction}</Text><Text style={s.example}>{block.prompt}</Text><Text style={s.detail}>{block.sentence_frame}</Text><Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:"Learner guidance: "+block.instruction+" Task: "+block.prompt+" Sentence frame: "+block.sentence_frame}}} accessibilityRole="link" style={s.saveWordText}>Practise speaking with Gabroo →</Link></>:null}
    {block.type==="vocabulary"?(
     <>
      {block.items.map((item,i)=>(
