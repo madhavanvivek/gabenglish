@@ -52,6 +52,29 @@ describe("Gabroo listen-first playback receipts",()=>{
     expect(secureStore.setItemAsync).not.toHaveBeenCalled();
   });
 
+
+  it("propagates secure storage read failures so the caller can avoid revealing the transcript",async()=>{
+    secureStore.getItemAsync.mockRejectedValue(new Error("secure storage unavailable"));
+    await expect(getGabrooListenFirstReplyHeard(conversationId)).rejects.toThrow(
+      "secure storage unavailable",
+    );
+  });
+
+  it("stores a newer heard reply as the current receipt for the same conversation",async()=>{
+    await markGabrooListenFirstReplyHeard(conversationId,"assistant-message-7");
+    await markGabrooListenFirstReplyHeard(conversationId,"assistant-message-8");
+    expect(secureStore.setItemAsync).toHaveBeenNthCalledWith(
+      1,
+      "gabroo_listen_first_heard_v1_"+conversationId,
+      "assistant-message-7",
+    );
+    expect(secureStore.setItemAsync).toHaveBeenNthCalledWith(
+      2,
+      "gabroo_listen_first_heard_v1_"+conversationId,
+      "assistant-message-8",
+    );
+  });
+
   it("propagates secure storage write failures instead of pretending playback was recorded",async()=>{
     secureStore.setItemAsync.mockRejectedValue(new Error("secure storage unavailable"));
     await expect(markGabrooListenFirstReplyHeard(conversationId,"reply")).rejects.toThrow(
