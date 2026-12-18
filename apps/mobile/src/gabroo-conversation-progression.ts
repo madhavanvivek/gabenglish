@@ -59,6 +59,8 @@ export function buildGabrooConversationNextStepPrompt(
     "When I naturally mix Malayalam and English, understand my intended meaning and do not treat ordinary code-switching as an error.",
     "Keep feedback focused on the target-language practice described above, preserve natural expressions in the other language, and do not force word-for-word translation or monolingual sentences.",
     "Use the existing conversation history; do not invent learner responses or facts.",
+    "Maintain a simple conversational thread: remember the current situation, the learner’s latest answer, and any unanswered question or request. Acknowledge the latest answer before moving forward, never ask again for information already supplied, and do not abruptly restart or change the topic.",
+    "Adapt only the next turn. Change at most one difficulty dimension at a time (for example, vocabulary, sentence length, or the amount of detail). Keep other dimensions steady, and do not make the conversation progressively harder unless the learner chooses a challenge or clearly handles the current step.",
     "This is a learner-selected pacing preference, not an assessment result. Keep the next response warm, concise, and focused on one step.",
   ].join("\n");
 }
