@@ -442,7 +442,7 @@ export default function GabrooScreen(){
      if(result.outcome==="failed")throw new Error(result.errorMessage??"Speech playback failed.");
     }
    },speechRate,()=>run!==speechRunRef.current);
-   const playbackStillCurrent=run===speechRunRef.current;if(playbackStillCurrent)setSpeakingMessageId(null);if(shouldRecordGabrooListenFirstPlaybackReceipt(message.id,hiddenListenFirstMessageId,allSegmentsCompleted,playbackStillCurrent)){void markGabrooListenFirstReplyHeard(playbackConversationId??"",message.id).then(()=>setHiddenListenFirstMessageId(current=>current===message.id?null:current)).catch(()=>setSpeechNotice("You finished listening, but this device could not save that progress. Replay the line to complete the listen-first step."));}
+   const playbackStillCurrent=run===speechRunRef.current;if(playbackStillCurrent)setSpeakingMessageId(null);if(shouldRecordGabrooListenFirstPlaybackReceipt(message.id,hiddenListenFirstMessageId,allSegmentsCompleted,playbackStillCurrent,playbackConversationId,playbackConversationIdRef.current)){void markGabrooListenFirstReplyHeard(playbackConversationId??"",message.id).then(()=>setHiddenListenFirstMessageId(current=>current===message.id?null:current)).catch(()=>setSpeechNotice("You finished listening, but this device could not save that progress. Replay the line to complete the listen-first step."));}
   }catch{
    if(run===speechRunRef.current){
     setSpeakingMessageId(null);
