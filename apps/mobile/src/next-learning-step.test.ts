@@ -1,5 +1,20 @@
 import {describe,expect,it} from "vitest";
-import {getNextLearningStep} from "./next-learning-step.js";
+import {getNextLearningStep,normalizeNonNegativeCount} from "./next-learning-step.js";
+
+describe("normalizeNonNegativeCount",()=>{
+ it.each([0,1,12,Number.MAX_SAFE_INTEGER])("preserves valid non-negative safe integer %s",value=>{
+  expect(normalizeNonNegativeCount(value)).toBe(value);
+ });
+ it.each([-1,0.5,1.25,Number.NaN,Number.POSITIVE_INFINITY,Number.MAX_SAFE_INTEGER+1,"4",null])("rejects invalid progress count %s",value=>{
+  expect(normalizeNonNegativeCount(value)).toBe(0);
+ });
+ it("caps valid counts at the supplied maximum",()=>{
+  expect(normalizeNonNegativeCount(9,7)).toBe(7);
+ });
+ it("treats an invalid maximum as no cap",()=>{
+  expect(normalizeNonNegativeCount(9,Number.NaN)).toBe(9);
+ });
+});
 
 describe("getNextLearningStep",()=>{
  it("prioritises vocabulary that is due for review",()=>{
