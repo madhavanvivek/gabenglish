@@ -276,7 +276,7 @@ export default function GabrooScreen(){
    const result=await getGabrooConversation(conversationId,cursor);
    const olderActivity=result.speaking_activity;
    if(!isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})||!olderActivity)return;
-   setSpeakingActivity(current=>current?mergeGabrooSpeakingHistoryPages(current,olderActivity):olderActivity);
+   setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,{activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}));
   }catch(reason){
    if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
   }finally{
