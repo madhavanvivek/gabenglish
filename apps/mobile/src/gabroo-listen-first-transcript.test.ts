@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {findPendingGabrooListenFirstReply,isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "./gabroo-listen-first-transcript";
+import {findPendingGabrooListenFirstReply,isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript,shouldRecordGabrooListenFirstPlaybackReceipt} from "./gabroo-listen-first-transcript";
 
 describe("Gabroo listen-first transcript gate",()=>{
  it("recognizes listen-first exercise prompts",()=>{
@@ -29,5 +29,22 @@ describe("Gabroo listen-first transcript gate",()=>{
   expect(findPendingGabrooListenFirstReply([{id:"u",role:"user",content:"Normal chat"}])).toBe(null);
   expect(findPendingGabrooListenFirstReply([{id:"u1",role:"user",content:"LISTEN FIRST, THEN SPEAK"},{id:"u2",role:"user",content:"I have another question"}])).toBe(null);
   expect(findPendingGabrooListenFirstReply([{id:"u1",role:"user",content:"LISTEN FIRST, THEN SPEAK"},{id:"a1",role:"assistant",content:"Listen to this"},{id:"u2",role:"user",content:"My attempt"},{id:"u3",role:"user",content:"LISTEN FIRST, THEN SPEAK again"},{id:"a2",role:"assistant",content:"New exercise"}])).toBe("a2");
+ });
+});
+
+
+describe("Gabroo listen-first playback receipt completion gate",()=>{
+ it("records only the fully completed reply that is currently concealed",()=>{
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,true)).toBe(true);
+ });
+ it("does not record a receipt when playback was interrupted or a segment failed",()=>{
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",false,true)).toBe(false);
+ });
+ it("does not record a receipt after the playback run has been superseded",()=>{
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1","reply-1",true,false)).toBe(false);
+ });
+ it("does not record receipts for replies outside the active listen-first gate",()=>{
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-2","reply-1",true,true)).toBe(false);
+  expect(shouldRecordGabrooListenFirstPlaybackReceipt("reply-1",null,true,true)).toBe(false);
  });
 });
