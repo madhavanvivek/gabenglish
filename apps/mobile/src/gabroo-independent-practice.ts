@@ -7,7 +7,7 @@ export type GabrooIndependentPractice = {
 };
 
 function clean(value:string,max:number):string{
- return value.replace(/\\s+/gu," ").trim().slice(0,max);
+ return value.replace(/\s+/gu," ").trim().slice(0,max);
 }
 
 /** Build a bounded, formative-only Gabroo handoff. No answer key or assessment evidence is included. */
@@ -21,6 +21,6 @@ export function buildGabrooIndependentPracticePrompt(practice:GabrooIndependentP
   constraints? `Task constraints: ${constraints}`: "",
   `Feedback approach: ${clean(practice.feedback_policy,320)}`,
   "Keep the exchange supportive and conversational. Do not grade, score, claim mastery or CEFR level, or treat this practice as formal assessment evidence."
- ].filter(Boolean).join("\\n");
+ ].filter(Boolean).join("\n");
  return prompt.slice(0,1150);
 }
