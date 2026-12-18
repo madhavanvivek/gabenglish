@@ -121,6 +121,7 @@ for(const asset of assets){
  if(asset.audio_file&&(typeof asset.audio_file!=="string"||!asset.audio_file.trim()||typeof asset.checksum_sha256!=="string"||!/^[a-f0-9]{64}$/i.test(asset.checksum_sha256)||!Number.isSafeInteger(asset.duration_ms)||asset.duration_ms<=0||typeof asset.recorded_by!=="string"||!asset.recorded_by.trim()||!isIso(asset.recorded_at)))fail(`Recorded slot ${asset.id} is missing valid recording provenance (asset reference, 64-character SHA-256, positive integer duration, recorder identity, and ISO-8601 timestamp).`);
  const review=scripts.find(x=>x.id===asset.listening_script_id);
  const scriptApproved=review?.status==="approved"&&review.decision==="approved"&&requiredListeningRoles.every(role=>review.reviewers?.[role]?.status==="approved");
+ if(!scriptApproved&&asset.audio_file)fail(`Recording slot ${asset.id} cannot contain a recording before its script receives all editorial approvals.`);
  if(!scriptApproved&&asset.status!=="blocked_pending_script_approval")fail(`Recording slot ${asset.id} must remain blocked until its script is approved.`);
  if(scriptApproved&&asset.status==="blocked_pending_script_approval")fail(`Recording slot ${asset.id} must be advanced from the script-approval block after all script sign-offs are complete.`);
 }
