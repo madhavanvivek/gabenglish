@@ -226,7 +226,7 @@ test("review validator requires a recording-level QA finding before audio QA req
     audioQa.status="changes_requested";
     audioQa.reviewer="Audio QA reviewer";
     audioQa.reviewed_at="2026-12-18T12:00:00.000Z";
-    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
     const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
     for(const slot of manifest.assets.filter(item=>item.listening_script_id===review.id)){
@@ -238,7 +238,7 @@ test("review validator requires a recording-level QA finding before audio QA req
       slot.status="recorded_pending_qa";
       slot.qa_status="in_progress";
     }
-    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/cannot record audio_qa changes_requested without a recording profile marked qa_changes_requested/);
