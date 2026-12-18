@@ -116,7 +116,7 @@ export function getApprovedStageOneTutorCoachingForLesson(
   if(!source)throw new Error("Approved enrichment review has no matching source batch.");
   const batch=batchSchema.parse(source.batch);
   const entry=batch.lessons.find(item=>item.lesson_id===lessonId);
-  const batchNumber=review.source.match(/batch-(\\d{2})/u)?.[1];
+  const batchNumber=review.source.match(/batch-(\d{2})/u)?.[1];
   if(!entry||!batchNumber||review.id!=="ml-en-stage1-enrichment-batch-"+batchNumber+"::"+lessonId||batch.content_id!=="ml-en-stage1-enrichment-batch-"+batchNumber||review.source!=="content/editorial/stage-one-enrichment-batch-"+batchNumber+".json")throw new Error("Editorial review record does not match the source batch identity.");
   errors.push(...entry.common_errors);
  }
