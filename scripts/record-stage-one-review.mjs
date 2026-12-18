@@ -43,7 +43,7 @@ const register=JSON.parse(readFileSync(registerPath,"utf8"));
 const collection=kind==="lesson"?register.lesson_reviews:register.listening_reviews;
 const item=collection.find(entry=>entry.id===id);
 if(!item)throw new Error(`Unknown ${kind} ID: ${id}`);
-if(!item.reviewers?.[role])throw new Error(`Review role ${role} is not configured for ${id}.`);
+if(!unblockOnly&&!item.reviewers?.[role])throw new Error(`Review role ${role} is not configured for ${id}.`);
 const wasBlocked=item.status==="blocked";
 const unblock=values.get("unblock")==="true";
 if(unblock&&!wasBlocked)throw new Error(`Item ${id} is not blocked; --unblock is only valid for blocked items.`);
