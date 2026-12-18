@@ -46,8 +46,11 @@ describe("Stage 1 importer lesson projection",()=>{
   const projected=projectStageOneSeedLessonContent(item,enrichment);
   expect(projected).toHaveProperty("authoring.prerequisites");
   const practice=projected.blocks.find(block=>block.type==="independent_practice");
-  expect(practice).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).independent_practice.prompt_ml});
+  expect(practice).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).independent_practice.prompt_ml,common_errors:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).common_errors});
+  const spacedReview=projected.blocks.find(block=>block.type==="spaced_review");
+  expect(spacedReview).toMatchObject({type:"spaced_review",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).spaced_review.prompt_ml});
   expect(JSON.stringify(practice)).not.toMatch(/expected_evidence|reviewer|accepted_answers|reference_answer/);
+  expect(JSON.stringify(spacedReview)).not.toMatch(/success_criteria|assessment_score|mastery/);
  });
  it("keeps the real Stage 1 enrichment register locked while reviews are pending",async()=>{
   const register=JSON.parse(await readFile(resolve(process.cwd(),"../../content/review/stage-one-review-register.json"),"utf8"));
