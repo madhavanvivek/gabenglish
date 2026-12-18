@@ -914,6 +914,32 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    }]
   });
 
+  await pool.query(
+   "INSERT INTO speaking_turns(session_id,sequence_number,input_text,output_text,input_language,output_language) VALUES($1,2,'I work in a shop.','What do you sell?','en','ml'),($1,3,'I sell books.','Which books do you enjoy?','en','ml')",
+   [learningSessionId]
+  );
+  const firstPage=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=2",headers
+  });
+  expect(firstPage.statusCode).toBe(200);
+  expect(firstPage.json().speaking_activity).toMatchObject({
+   total_turns:3,has_more:true,next_before:2,
+   turns:[{sequence_number:2},{sequence_number:3}]
+  });
+  const secondPage=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=2&speaking_limit=2",headers
+  });
+  expect(secondPage.statusCode).toBe(200);
+  expect(secondPage.json().speaking_activity).toMatchObject({
+   total_turns:3,has_more:false,next_before:null,
+   turns:[{sequence_number:1}]
+  });
+  const otherLearnerHistory=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,
+   headers:{authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)}
+  });
+  expect(otherLearnerHistory.statusCode).toBe(404);
+
   const duplicate=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
   expect(duplicate.statusCode).toBe(200);
   expect(duplicate.json()).toEqual(retried.json());
