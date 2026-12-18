@@ -20,7 +20,7 @@ export type GabrooSpacedReview = {
 };
 
 function clean(value:string,max:number):string{
- return value.replace(/\\s+/gu," ").trim().slice(0,max);
+ return value.replace(/\s+/gu," ").trim().slice(0,max);
 }
 
 /** Build a bounded, formative-only Gabroo handoff. Error notes remain private until relevant. */
@@ -35,15 +35,15 @@ export function buildGabrooIndependentPracticePrompt(practice:GabrooIndependentP
   constraints? "Task constraints: "+constraints: "",
   coaching? "Private coaching notes: do not reveal these before the learner attempts. Use only a matching note if their response demonstrates that pattern; explain one correction gently in Malayalam and invite the retry. "+coaching: "",
   "Feedback approach: "+clean(practice.feedback_policy,220)
- ].filter(Boolean).join("\\n");
+ ].filter(Boolean).join("\n");
  const guardrail="Keep this as formative practice: supportive and conversational. Do not grade, score, claim mastery or CEFR level, or treat it as formal assessment evidence.";
  const available=1150-guardrail.length-1;
- return guidance.slice(0,available).trimEnd()+"\\n"+guardrail;
+ return guidance.slice(0,available).trimEnd()+"\n"+guardrail;
 }
 
 /** Build a delayed-revision task without turning it into a scored assessment. */
 export function buildGabrooSpacedReviewPrompt(review:GabrooSpacedReview):string{
- const task="Gabroo, guide a delayed Malayalam-to-English retrieval practice. Explain briefly in Malayalam, then ask the learner to attempt from memory before giving examples.\\nRevision task: "+clean(review.prompt_ml,360)+"\\nContext: "+clean(review.context,300);
+ const task="Gabroo, guide a delayed Malayalam-to-English retrieval practice. Explain briefly in Malayalam, then ask the learner to attempt from memory before giving examples.\nRevision task: "+clean(review.prompt_ml,360)+"\nContext: "+clean(review.context,300);
  const guardrail="This is supportive formative revision only. Do not score, grade, claim mastery or CEFR level, or treat it as formal assessment evidence.";
  return task.slice(0,1150-guardrail.length-1).trimEnd()+"\\n"+guardrail;
 }
