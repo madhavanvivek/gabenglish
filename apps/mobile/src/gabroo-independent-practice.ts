@@ -45,5 +45,5 @@ export function buildGabrooIndependentPracticePrompt(practice:GabrooIndependentP
 export function buildGabrooSpacedReviewPrompt(review:GabrooSpacedReview):string{
  const task="Gabroo, guide a delayed Malayalam-to-English retrieval practice. Explain briefly in Malayalam, then ask the learner to attempt from memory before giving examples.\nRevision task: "+clean(review.prompt_ml,360)+"\nContext: "+clean(review.context,300);
  const guardrail="This is supportive formative revision only. Do not score, grade, claim mastery or CEFR level, or treat it as formal assessment evidence.";
- return task.slice(0,1150-guardrail.length-1).trimEnd()+"\\n"+guardrail;
+ return task.slice(0,1150-guardrail.length-1).trimEnd()+"\n"+guardrail;
 }
