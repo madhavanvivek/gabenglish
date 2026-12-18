@@ -26,7 +26,7 @@ const promptsByDirection:Record<GabenglishLearningDirection,DailySpeakingPrompt[
 
 /** Treat malformed progress values as absent instead of accidentally activating adaptive prompts. */
 function hasPositiveCount(value:number|undefined):boolean {
- return typeof value === "number" && Number.isFinite(value) && value > 0;
+ return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
 /** Resolve the calendar date in the learner's saved timezone, falling back safely to device-local time. */
