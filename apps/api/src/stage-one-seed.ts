@@ -115,7 +115,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   })),
   {type:"speaking" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-speaking",title:"Speak with Gabroo",instruction:item.body.speaking_prompt_ml,prompt:item.body.speaking_prompt,sentence_frame:item.body.speaking_sentence_frame},
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer},
-  {type:"exercise" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check",instruction:"Translate the full Malayalam prompt into English.",prompt:item.body.quick_check.prompt,response_type:"text" as const,accepted_answers:[item.body.quick_check.reference_answer],correct_feedback:"ശരി! പഠിച്ച കാര്യങ്ങൾ നന്നായി ഉപയോഗിച്ചു.",incorrect_feedback:"സാരമില്ല. പാഠത്തിലെ ഉദാഹരണങ്ങൾ നോക്കി വീണ്ടും ശ്രമിക്കൂ.",incorrect_feedback_category:"other" as const}
+  {type:"exercise" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check",instruction:"ചോദ്യം വായിച്ച് ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,response_type:"text" as const,accepted_answers:[item.body.quick_check.reference_answer],correct_feedback:"ശരി! പഠിച്ച കാര്യങ്ങൾ നന്നായി ഉപയോഗിച്ചു.",incorrect_feedback:"സാരമില്ല. പാഠത്തിലെ ഉദാഹരണങ്ങൾ നോക്കി വീണ്ടും ശ്രമിക്കൂ.",incorrect_feedback_category:"other" as const}
  ];
  return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }
