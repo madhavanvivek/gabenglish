@@ -284,7 +284,8 @@ describe("API foundation",()=>{
    if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId,learning_session_id:sessionId,current_lesson_id:"00000000-0000-4000-8000-000000000012"}]};
    if(sql.includes("FROM gabroo_conversation_messages"))return {rows:[{id:"message-1",sequence_number:1,role:"user",content:"Hello",created_at:new Date()}]};
    if(sql.includes("FROM speaking_sessions"))return {rows:[{started_at:new Date("2026-12-18T04:00:00Z"),status:"active"}]};
-   if(sql.includes("FROM speaking_turns"))return {rows:[{id:"turn-1",sequence_number:1,input_text:"I go to school.",output_text:"Good! Where is your school?",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:05:00Z")}]};
+   if(sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))return {rows:[{total_turns:73}]};
+   if(sql.includes("FROM speaking_turns"))return {rows:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:05:00Z")}]};
    return {rows:[]};
   }} as any;
   const app=await buildApp(config,async()=>true,pool);
@@ -292,10 +293,11 @@ describe("API foundation",()=>{
    const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
    expect(response.statusCode).toBe(200);
    expect(response.json().speaking_activity).toMatchObject({
-    status:"active",
-    turns:[{id:"turn-1",sequence_number:1,input_text:"I go to school.",output_text:"Good! Where is your school?"}]
+    status:"active",total_turns:73,
+    turns:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?"}]
    });
-   expect(queries.some(sql=>sql.includes("FROM speaking_turns"))).toBe(true);
+   expect(queries.some(sql=>sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))).toBe(true);
+   expect(queries.some(sql=>sql.includes("FROM speaking_turns")&&sql.includes("ORDER BY sequence_number DESC LIMIT 50"))).toBe(true);
   }finally{await app.close();}
  });
 
