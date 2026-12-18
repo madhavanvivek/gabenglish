@@ -111,3 +111,36 @@ export function getGabrooSpeakingHistoryCopy(direction: GabenglishLearningDirect
         disclaimer: "നിങ്ങൾ സ്ഥിരീകരിച്ച ശബ്ദ പരിശീലനങ്ങളുടെ വിവരമാണിത്. ഇത് പരീക്ഷാ മാർക്കോ അധ്യാപകന്റെ അംഗീകാരമോ പാഠം പൂർത്തിയായതിന്റെ തെളിവോ അല്ല.",
       };
 }
+
+/** Editable quick-start prompts for supportive, bilingual sentence feedback. */
+export function getGabrooCorrectionPrompts(direction: GabenglishLearningDirection) {
+  return direction === "en_to_ml"
+    ? [
+        {
+          label: "Correct my Malayalam gently",
+          message: "Please correct my Malayalam sentence gently. Explain the main change in simple English, then show me a natural Malayalam version.",
+        },
+        {
+          label: "Explain the sentence",
+          message: "Please explain how this Malayalam sentence is built, in simple English. Give me one short example I can compare.",
+        },
+        {
+          label: "Let me try again",
+          message: "Please give me a small everyday prompt so I can try writing a new Malayalam sentence myself. Do not give me the answer first.",
+        },
+      ]
+    : [
+        {
+          label: "വാക്യം സൗമ്യമായി തിരുത്തൂ",
+          message: "എന്റെ ഇംഗ്ലീഷ് വാക്യം സൗമ്യമായി തിരുത്തി തരാമോ? പ്രധാന മാറ്റം ലളിതമായ മലയാളത്തിൽ വിശദീകരിച്ച്, സ്വാഭാവികമായ ഇംഗ്ലീഷ് വാക്യവും കാണിക്കൂ.",
+        },
+        {
+          label: "മലയാളത്തിൽ വിശദീകരിക്കൂ",
+          message: "ഈ ഇംഗ്ലീഷ് വാക്യം എങ്ങനെ നിർമ്മിക്കാമെന്ന് ലളിതമായ മലയാളത്തിൽ വിശദീകരിക്കാമോ? താരതമ്യം ചെയ്യാൻ ഒരു ചെറിയ ഉദാഹരണവും തരൂ.",
+        },
+        {
+          label: "ഞാൻ വീണ്ടും ശ്രമിക്കട്ടെ",
+          message: "ദൈനംദിന ജീവിതവുമായി ബന്ധപ്പെട്ട ഒരു ചെറിയ ചോദ്യം ചോദിക്കൂ. ഞാൻ തന്നെ പുതിയൊരു ഇംഗ്ലീഷ് വാക്യം എഴുതട്ടെ; ആദ്യം ഉത്തരം പറഞ്ഞു തരേണ്ട.",
+        },
+      ];
+}
