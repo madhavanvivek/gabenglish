@@ -27,7 +27,7 @@ function duplicateFirstPrerequisite(directory){
   const prerequisites=pack.items[0].prerequisites;
   assert.ok(prerequisites.length>0,"fixture lesson must have a prerequisite");
   prerequisites.push(prerequisites[0]);
-  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
 
 test("curriculum validator rejects duplicate prerequisites in every seed pack",()=>{
@@ -72,6 +72,19 @@ test("curriculum validator rejects malformed or uppercase listening choice ident
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/id must be a lowercase machine-readable identifier/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate listening evidence tags within a script",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.audio_assets[0].checks[1].evidence_tag=pack.audio_assets[0].checks[0].evidence_tag;
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate listening evidence tag/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
