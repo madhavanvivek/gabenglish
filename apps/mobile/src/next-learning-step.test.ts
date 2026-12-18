@@ -17,4 +17,10 @@ describe("getNextLearningStep",()=>{
  it("treats malformed negative review counts as zero",()=>{
   expect(getNextLearningStep({dueVocabularyCount:-4,nextLesson:null}).kind).toBe("conversation");
  });
+ it.each([Number.NaN,Number.POSITIVE_INFINITY,0.5,1.25,Number.MAX_SAFE_INTEGER+1])("ignores invalid review count %s",count=>{
+  expect(getNextLearningStep({dueVocabularyCount:count,nextLesson:null}).kind).toBe("conversation");
+ });
+ it("uses the next lesson when the review count is invalid",()=>{
+  expect(getNextLearningStep({dueVocabularyCount:Number.NaN,nextLesson:{id:"lesson-4",title:"At home",kind:"next"}})).toMatchObject({kind:"lesson",href:"/lesson/lesson-4"});
+ });
 });
