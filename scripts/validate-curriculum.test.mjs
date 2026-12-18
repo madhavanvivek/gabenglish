@@ -27,7 +27,7 @@ function duplicateFirstPrerequisite(directory){
   const prerequisites=pack.items[0].prerequisites;
   assert.ok(prerequisites.length>0,"fixture lesson must have a prerequisite");
   prerequisites.push(prerequisites[0]);
-  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
 
 test("curriculum validator rejects duplicate prerequisites in every seed pack",()=>{
