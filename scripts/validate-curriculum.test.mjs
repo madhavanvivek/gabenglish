@@ -309,3 +309,21 @@ test("curriculum validator requires declared review roles to match the review re
     assert.match(result.stderr,/review_required must exactly match the reviewer roles/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator rejects duplicate and non-string declared review roles",()=>{
+  for(const mutate of [
+    roles=>roles.push(roles[0]),
+    roles=>{roles[0]=42;},
+  ]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+      const pack=JSON.parse(readFileSync(path,"utf8"));
+      mutate(pack.review_required);
+      writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/review_required must contain each required reviewer role exactly once/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
