@@ -109,6 +109,8 @@ export default function GabrooScreen(){
  const conversationActionRequestId=useRef(0);
  const activeConversationIdRef=useRef<string|null>(null);
  activeConversationIdRef.current=active?.id??null;
+ const activeConversationLessonIdRef=useRef<string|null|undefined>(undefined);
+ activeConversationLessonIdRef.current=active?.current_lesson_id;
  const conversationWriteInFlightRef=useRef(false);
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
