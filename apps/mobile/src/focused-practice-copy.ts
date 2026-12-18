@@ -15,6 +15,7 @@ const copy={
   historyLoading:"ചരിത്രം വീണ്ടെടുക്കുന്നു…",historyRetry:"സംരക്ഷിച്ച ചരിത്രം വീണ്ടും നോക്കുക",
   historyEmpty:"ആദ്യ ഉത്തരം പരിശോധിച്ച ശേഷം നിങ്ങളുടെ ശ്രമങ്ങൾ ഇവിടെ കാണാം.",
   gabrooHint:"ഒരു സൂചന വേണോ? ഗാബ്രൂവിനൊപ്പം പരിശീലിക്കൂ →",
+  continueLesson:"പാഠത്തിലേക്ക് മടങ്ങുക →",
   categories:{grammar:"വ്യാകരണം",vocabulary:"പദസമ്പത്ത്",spelling:"അക്ഷരവിന്യാസം",meaning:"അർത്ഥം",word_order:"വാക്കുകളുടെ ക്രമം",other:"പൊതുപരിശീലനം"}
  },
  en_to_ml:{
@@ -30,6 +31,7 @@ const copy={
   historyLoading:"Restoring history…",historyRetry:"Retry saved history",
   historyEmpty:"Your revision attempts will appear here after you check your first answer.",
   gabrooHint:"Need a hint? Practise with Gabroo →",
+  continueLesson:"Return to lesson →",
   categories:{grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"}
  }
 } as const;
