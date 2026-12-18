@@ -262,12 +262,13 @@ export default function GabrooScreen(){
   setSpeakingHistoryLoading(true);
   try{
    const result=await getGabrooConversation(conversationId,cursor);
-   if(active?.id!==conversationId||!result.speaking_activity)return;
+   const olderActivity=result.speaking_activity;
+   if(active?.id!==conversationId||!olderActivity)return;
    setSpeakingActivity(current=>{
-    if(!current)return result.speaking_activity;
-    const merged=[...result.speaking_activity.turns,...current.turns];
+    if(!current)return olderActivity;
+    const merged=[...olderActivity.turns,...current.turns];
     const unique=Array.from(new Map(merged.map(turn=>[turn.id,turn])).values()).sort((a,b)=>a.sequence_number-b.sequence_number);
-    return {...result.speaking_activity,turns:unique};
+    return {...olderActivity,turns:unique};
    });
   }catch(reason){
    setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
