@@ -102,6 +102,8 @@ describe("createVocabularyConversationChallengePrompt", () => {
     expect(prompt).toContain("beautiful = സുന്ദരം");
     expect(prompt).toContain("later turns");
     expect(prompt).toContain("Keep feedback about each word separate");
+    expect(prompt).toContain("never count a meaning-only paraphrase as use of the saved word");
+    expect(prompt).toContain("revisit that phrase in a different everyday turn");
     expect(prompt).toContain("tentative coaching ideas");
   });
 
