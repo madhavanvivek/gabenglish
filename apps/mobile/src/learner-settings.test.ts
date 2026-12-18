@@ -9,6 +9,7 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooCorrectionPrompts,
   getGabrooSpeakingHistoryCopy,
 } from "./learner-settings";
 
@@ -141,5 +142,24 @@ describe("Gabroo speaking-history support-language copy", () => {
     expect(copy.empty).toContain("No confirmed voice turns");
     expect(copy.disclaimer).toContain("not a score");
     expect(copy.loadOlder).toBe("Load older speaking turns");
+  });
+});
+
+describe("Gabroo bilingual sentence-coaching quick prompts", () => {
+  it("offers Malayalam-first correction, explanation, and independent retry prompts", () => {
+    const prompts = getGabrooCorrectionPrompts("ml_to_en");
+    expect(prompts).toHaveLength(3);
+    expect(prompts[0].label).toContain("വാക്യം");
+    expect(prompts[0].message).toContain("ലളിതമായ മലയാളത്തിൽ");
+    expect(prompts[1].message).toContain("ഉദാഹരണവും");
+    expect(prompts[2].message).toContain("ആദ്യം ഉത്തരം പറഞ്ഞു തരേണ്ട");
+  });
+
+  it("offers English-first support for Malayalam sentence practice", () => {
+    const prompts = getGabrooCorrectionPrompts("en_to_ml");
+    expect(prompts).toHaveLength(3);
+    expect(prompts[0].label).toContain("Malayalam");
+    expect(prompts[0].message).toContain("simple English");
+    expect(prompts[2].message).toContain("Do not give me the answer first");
   });
 });
