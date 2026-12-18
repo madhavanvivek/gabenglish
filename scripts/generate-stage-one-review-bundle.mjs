@@ -38,6 +38,9 @@ while(true){
  }
  let stat;
  try{stat=lstatSync(existingAncestor);}catch(error){
+  if(error?.code==="ELOOP"){
+   throw new Error("--out contains a symbolic-link cycle at: "+existingAncestor);
+  }
   if(error?.code!=="ENOENT"&&error?.code!=="ENOTDIR")throw error;
  }
  if(stat?.isSymbolicLink()){
