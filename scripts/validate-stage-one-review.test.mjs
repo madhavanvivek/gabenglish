@@ -100,7 +100,7 @@ function editFirstListeningReview(directory,edit){
   const path=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(path,"utf8"));
   edit(register.listening_reviews[0]);
-  writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(register,null,2)+"\n");
 }
 
 test("review validator validates the separate audio QA reviewer role",()=>{
