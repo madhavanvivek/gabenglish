@@ -13,7 +13,8 @@ export default function HomeScreen(){
  const [learner,setLearner]=useState<LearnerMe|null>(null);
  const [subscription,setSubscription]=useState<SubscriptionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
- const [dueVocabularyCount,setDueVocabularyCount]=useState(0);\n const [dueLessonRevisions,setDueLessonRevisions]=useState<DueLessonRevision[]>([]);
+ const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
+ const [dueLessonRevisions,setDueLessonRevisions]=useState<DueLessonRevision[]>([]);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
  const [completedLessons,setCompletedLessons]=useState(0);
  const [totalLessons,setTotalLessons]=useState(0);
@@ -42,7 +43,8 @@ export default function HomeScreen(){
     const progressSummary=progressResult.status==="fulfilled"?progressResult.value.summary:null;
     const startedCount=normalizeNonNegativeCount(progressSummary?.started_lessons);
     const completedCount=normalizeNonNegativeCount(progressSummary?.completed_lessons);
-    setDueVocabularyCount(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.due_items:0));\n    setDueLessonRevisions(dueRevisionResult.status==="fulfilled"?dueRevisionResult.value.revisions:[]);
+    setDueVocabularyCount(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.due_items:0));
+    setDueLessonRevisions(dueRevisionResult.status==="fulfilled"?dueRevisionResult.value.revisions:[]);
     setInProgressLessonCount(Math.max(0,startedCount-completedCount));
     setCompletedLessons(completedCount);
     setTotalLessons(normalizeNonNegativeCount(progressSummary?.total_lessons));
@@ -98,7 +100,8 @@ export default function HomeScreen(){
  </ScrollView></SafeAreaView>;
 }
 const s=StyleSheet.create({
- safe:{flex:1,backgroundColor:colors.background},\n dueRevision:{padding:16,borderRadius:radius.xl,backgroundColor:"#F1EAFE",borderWidth:1,borderColor:"#D8C6F4",gap:6},dueRevisionTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},dueRevisionEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.primaryStrong},dueRevisionCount:{fontSize:22,fontWeight:"900",color:colors.primaryStrong},dueRevisionTitle:{fontSize:15,fontWeight:"900",color:colors.text},dueRevisionBody:{fontSize:11,lineHeight:16,color:colors.textMuted},dueRevisionAction:{fontSize:11,fontWeight:"900",color:colors.primary,marginTop:3},page:{flexGrow:1,padding:space.xl,paddingBottom:36,gap:space.lg},
+ safe:{flex:1,backgroundColor:colors.background},
+ dueRevision:{padding:16,borderRadius:radius.xl,backgroundColor:"#F1EAFE",borderWidth:1,borderColor:"#D8C6F4",gap:6},dueRevisionTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},dueRevisionEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.primaryStrong},dueRevisionCount:{fontSize:22,fontWeight:"900",color:colors.primaryStrong},dueRevisionTitle:{fontSize:15,fontWeight:"900",color:colors.text},dueRevisionBody:{fontSize:11,lineHeight:16,color:colors.textMuted},dueRevisionAction:{fontSize:11,fontWeight:"900",color:colors.primary,marginTop:3},page:{flexGrow:1,padding:space.xl,paddingBottom:36,gap:space.lg},
  header:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},brandRow:{flexDirection:"row",alignItems:"center",gap:11},brand:{fontSize:20,fontWeight:"900",color:colors.text},tagline:{fontSize:9,fontWeight:"900",letterSpacing:1.1,color:colors.secondary,marginTop:3},profile:{paddingVertical:9,paddingHorizontal:13,borderRadius:radius.pill,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},profileText:{fontSize:12,fontWeight:"800",color:colors.primaryStrong},
  loading:{paddingVertical:70,alignItems:"center",gap:12},muted:{color:colors.textMuted,fontSize:13},welcome:{paddingTop:8,gap:6},nextStep:{flexDirection:"row",alignItems:"center",gap:12,backgroundColor:"#FFF7E8",borderWidth:1,borderColor:"#F0D9A8",borderRadius:radius.xl,padding:space.lg},nextStepCopy:{flex:1,gap:5},nextStepEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1,color:"#8B5A12"},nextStepTitle:{fontSize:15,fontWeight:"900",color:colors.text},nextStepDescription:{fontSize:11,lineHeight:16,color:colors.textMuted},nextStepArrow:{fontSize:20,fontWeight:"900",color:"#8B5A12"},dailyPractice:{backgroundColor:"#F1EAFE",borderWidth:1,borderColor:"#DCCCF1",borderRadius:radius.xl,padding:space.lg,gap:7},dailyPracticeTop:{flexDirection:"row",alignItems:"center",justifyContent:"space-between"},dailyPracticeEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.primaryStrong},dailyPracticeArrow:{fontSize:18,fontWeight:"900",color:colors.primary},dailyPracticeTitle:{fontSize:17,fontWeight:"900",color:colors.primaryStrong},dailyPracticePrompt:{fontSize:12,lineHeight:19,color:colors.text},dailyPracticeHint:{fontSize:10,lineHeight:16,color:colors.textMuted},dailyPracticeAction:{fontSize:11,fontWeight:"900",color:colors.primary,marginTop:4},greeting:{fontSize:30,fontWeight:"900",color:colors.text},intro:{fontSize:14,lineHeight:21,color:colors.textMuted},
  hero:{backgroundColor:colors.primaryStrong,borderRadius:radius.xl,padding:space.xl,gap:13},heroTop:{flexDirection:"row",alignItems:"center",gap:12},avatar:{width:52,height:52,borderRadius:18,backgroundColor:"#FFFFFF",alignItems:"center",justifyContent:"center"},avatarText:{fontSize:31,fontWeight:"900",color:colors.primary},heroCopy:{flex:1},heroEyebrow:{fontSize:9,fontWeight:"900",letterSpacing:1,color:"#D9C5FF"},heroTitle:{fontSize:23,fontWeight:"900",color:"#FFFFFF",marginTop:3},heroBody:{fontSize:13,lineHeight:20,color:"#F1EAFE"},heroButton:{backgroundColor:colors.accent,borderRadius:radius.md,minHeight:50,alignItems:"center",justifyContent:"center",paddingHorizontal:12},heroButtonText:{fontSize:14,fontWeight:"900",color:colors.text},heroFoot:{fontSize:10,lineHeight:15,color:"#E0D1F6"},
