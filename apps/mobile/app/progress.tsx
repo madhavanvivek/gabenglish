@@ -6,7 +6,7 @@ import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,get
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {getLearningMilestones} from "../src/learning-milestones";
-import {getNextLearningStep,normalizeNonNegativeCount,normalizePercentage} from "../src/next-learning-step";
+import {getNextLearningStep,normalizeCountRatioPercentage,normalizeNonNegativeCount,normalizePercentage} from "../src/next-learning-step";
 import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCurrent} from "../src/request-generation";
 
 export default function ProgressScreen(){
@@ -193,7 +193,7 @@ export default function ProgressScreen(){
     <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)}</Text><Text style={s.vocabularyLabel}>Reviews · 7 days</Text></View>
     <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{normalizeNonNegativeCount(vocabularyStats.practice_days_last_7_days)}/7</Text><Text style={s.vocabularyLabel}>Practice days</Text></View>
    </View>
-   <Text style={s.body}>{normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)?normalizePercentage(normalizeNonNegativeCount(vocabularyStats.positive_ratings_last_7_days)/normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)*100)+"% of recent reviews were rated Hard, Good or Easy. These are self-reported recall signals, not a measure of overall English proficiency.":"Your vocabulary review activity will appear here after your first review."}</Text>
+   <Text style={s.body}>{normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)?normalizeCountRatioPercentage(vocabularyStats.positive_ratings_last_7_days,vocabularyStats.reviewed_last_7_days)+"% of recent reviews were rated Hard, Good or Easy. These are self-reported recall signals, not a measure of overall English proficiency.":"Your vocabulary review activity will appear here after your first review."}</Text>
    <Link href="/vocabulary" style={s.action}>Open vocabulary review →</Link>
   </SurfaceCard>:null}
   {learningProgress?<SurfaceCard soft>
