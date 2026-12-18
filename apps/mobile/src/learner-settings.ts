@@ -170,7 +170,7 @@ export function getGabrooVoiceUnavailableCopy(
  const missing = new Set(missingLanguages);
  if (missing.size === 0) return "";
  if (direction === "ml_to_en") {
-  const languages = [missing.has("ml") ? "മലയാളം" : "", missing.has("en") ? "ഇംഗ്ലീഷ്" : ""].filter(Boolean).join("യും ");
+  const languages = missing.has("ml") && missing.has("en") ? "മലയാളവും ഇംഗ്ലീഷും" : missing.has("ml") ? "മലയാളം" : "ഇംഗ്ലീഷ്";
   return `നിങ്ങളുടെ ഉപകരണത്തിൽ ${languages} ഓഫ്‌ലൈൻ ശബ്ദം ലഭ്യമല്ല. ഉപകരണത്തിലെ ടെക്സ്റ്റ്-ടു-സ്പീച്ച് ക്രമീകരണങ്ങളിൽ ആവശ്യമായ ഭാഷാ ശബ്ദം ഇൻസ്റ്റാൾ ചെയ്ത് വീണ്ടും ശ്രമിക്കൂ. നെറ്റ്‌വർക്ക് മാത്രം ഉപയോഗിക്കുന്ന ശബ്ദങ്ങൾ തിരഞ്ഞെടുക്കില്ല.`;
  }
  const languages = [missing.has("ml") ? "Malayalam" : "", missing.has("en") ? "English" : ""].filter(Boolean).join(" and ");
