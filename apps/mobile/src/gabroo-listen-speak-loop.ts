@@ -154,7 +154,7 @@ export function buildGabrooAdaptiveConversationGuidance(
     "7. Do not increase difficulty solely because of one fluent or correct answer, and do not repeatedly simplify solely because of one short answer. Adapt locally and let the learner choose another challenge or more support.",
     "8. Never assign or imply a score, CEFR level, mastery, memory ability, or a lasting learner profile from this exchange. Do not invent evidence about what the learner can or cannot do.",
     "Keep the next turn warm, brief, and focused on one conversational purpose. Ask no more than one question at a time.",
-  ].join("\\n");
+  ].join("\n");
 }
 
 /**

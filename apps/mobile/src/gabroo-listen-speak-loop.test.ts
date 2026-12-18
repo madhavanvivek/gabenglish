@@ -102,4 +102,13 @@ describe("Gabroo adaptive conversation progression", () => {
     expect(englishGuidance).toContain("explain it in English");
     expect(englishGuidance).toContain("Never assign or imply a score, CEFR level, mastery");
   });
+
+  it("separates adaptive guidance instructions with real line breaks", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      const guidance = buildGabrooAdaptiveConversationGuidance(direction);
+      expect(guidance).toContain("\n1. Respond to the meaning");
+      expect(guidance).toContain("\n8. Never assign or imply");
+      expect(guidance).not.toContain("\\n");
+    }
+  });
 });
