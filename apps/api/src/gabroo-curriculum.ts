@@ -14,7 +14,7 @@ export type GabrooCurriculumContextItem={
  roleplayFocusLanguage:"en"|"ml";
  roleplayFocus:string[];
  /** Server-only correction hints; never included in learner-facing content. */
- tutorCoaching:{commonErrors:GabrooTutorCoachingError[]}|null;
+ tutorCoaching?:{commonErrors:GabrooTutorCoachingError[]}|null;
 };
 
 export type GabrooCurriculumCandidate={
