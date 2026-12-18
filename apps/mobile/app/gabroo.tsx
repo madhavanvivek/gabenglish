@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts,getRevisionCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooMessageResponseCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
