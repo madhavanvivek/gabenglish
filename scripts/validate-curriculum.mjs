@@ -556,10 +556,19 @@ try {
     for (const id of idSet) {
       if (!expectedSlots.includes(id)) errors.push("stage-one-listening-recording-manifest.json: unknown recording slot " + id);
     }
+    const listeningAssetById = new Map(listeningAssets.map(asset => [asset.id, asset]));
     for (const slot of manifest.assets) {
       if (!slot || typeof slot !== "object") continue;
+      const sourceAsset = listeningAssetById.get(slot.listening_script_id);
+      if (!sourceAsset) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": unresolved listening_script_id " + slot.listening_script_id);
+      } else if (slot.lesson_id !== sourceAsset.lesson_id) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": lesson_id does not match its listening script");
+      }
       if (!["slow_clear", "natural_paced"].includes(slot.profile)) {
         errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": invalid playback profile");
+      } else if (sourceAsset && slot.id !== sourceAsset.id + "." + slot.profile) {
+        errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": recording slot id does not match its script and playback profile");
       }
       if (slot.status !== "blocked_pending_script_approval" || slot.qa_status !== "not_started") {
         errors.push("stage-one-listening-recording-manifest.json " + slot.id + ": initial recording and QA statuses must remain blocked/not_started");
