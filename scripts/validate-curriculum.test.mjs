@@ -486,3 +486,4 @@ test("curriculum validator keeps enrichment review approvals blocked until all r
     assert.match(result.stderr,/cannot be approved before every required reviewer signs off/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+\ntest("curriculum validator keeps the approved enrichment summary synchronized with review decisions",()=>{\n  const directory=makeFixture();\n  try{\n    const path=join(directory,"content/review/stage-one-review-register.json");\n    const register=JSON.parse(readFileSync(path,"utf8"));\n    register.summary.approved_enrichment_entries=1;\n    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");\n    const result=runValidator(directory);\n    assert.notEqual(result.status,0);\n    assert.match(result.stderr,/approved_enrichment_entries summary does not match enrichment review decisions/);\n  }finally{rmSync(directory,{recursive:true,force:true});}\n});\n
