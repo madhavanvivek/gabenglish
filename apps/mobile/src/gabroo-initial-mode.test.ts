@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply} from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -86,5 +86,17 @@ describe("getGabrooLessonPromptToApply",()=>{
  });
  it("caps route prompts at 1200 characters",()=>{
   expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"x".repeat(1400)})).toHaveLength(1200);
+ });
+});
+
+describe("shouldResetGabrooConversationForLessonChange",()=>{
+ it("resets a conversation attached to a different lesson",()=>{
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-b",activeConversationLessonId:"lesson-a"})).toBe(true);
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-b",activeConversationLessonId:null})).toBe(true);
+ });
+ it("keeps a matching lesson conversation and unscoped history",()=>{
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:"lesson-a",activeConversationLessonId:"lesson-a"})).toBe(false);
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:undefined,activeConversationLessonId:"lesson-a"})).toBe(false);
+  expect(shouldResetGabrooConversationForLessonChange({selectedLessonId:undefined,activeConversationLessonId:null})).toBe(false);
  });
 });
