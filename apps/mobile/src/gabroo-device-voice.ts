@@ -43,8 +43,15 @@ export function getGabrooDeviceVoiceDiagnostic(
   direction: "ml_to_en" | "en_to_ml",
 ): string {
   const describe = (label: string, voice: GabrooDeviceVoice) => {
-    const name = (voice.name?.trim() || voice.identifier)
-      .replace(/[\u0000-\u001f\u007f]/gu, "")
+    const rawName = voice.name?.trim() || voice.identifier;
+    // Filter by code point instead of a regex character class so device text
+    // cannot be accidentally interpreted as a range or strip ordinary letters.
+    const name = Array.from(rawName)
+      .filter((character) => {
+        const codePoint = character.codePointAt(0) ?? 0;
+        return codePoint >= 0x20 && codePoint !== 0x7f;
+      })
+      .join("")
       .slice(0, 80);
     const quality = voice.quality?.toLowerCase() === "enhanced" ? "enhanced"
       : voice.quality?.toLowerCase() === "default" ? "default"
