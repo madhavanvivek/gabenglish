@@ -69,7 +69,7 @@ function validateReviewItems(items,requiredRoles,label){
   if(item.status!=="blocked"&&item.status!==expectedStatus)fail(`${label} ${item.id} status ${item.status} does not match reviewer state ${expectedStatus}.`);
   if(item.status==="blocked"&&item.decision==="approved")fail(`${label} ${item.id} cannot be both blocked and approved.`);
   if(item.decision==="approved"&&!allApproved)fail(`${label} ${item.id} records approval before all required roles are approved.`);
-  if(allApproved&&item.decision!=="approved")fail(`${label} ${item.id} has all reviewer sign-offs but no approved decision.`);
+  if(allApproved&&item.decision!=="approved"&&item.status!=="blocked")fail(`${label} ${item.id} has all reviewer sign-offs but no approved decision.`);
  }
 }
 validateReviewItems(lessons,requiredLessonRoles,"Lesson");
