@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {existsSync,mkdtempSync,readFileSync,rmSync,symlinkSync} from "node:fs";
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -86,6 +86,17 @@ test("bundle export rejects cyclic output symlinks without hanging",()=>{
  const result=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",join(first,"bundle.md")]);
  assert.notEqual(result.status,0);
  assert.match(result.stderr,/symbolic-link cycle/);
+});
+test("bundle export permits an output symlink that resolves outside the repository",()=>{
+ const externalDirectory=join(tempDir,"external-output-target");
+ const linkedDirectory=join(tempDir,"external-output-link");
+ mkdirSync(externalDirectory,{recursive:true});
+ symlinkSync(externalDirectory,linkedDirectory,"dir");
+ const output=join(linkedDirectory,"bundle.md");
+ const result=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",output]);
+ assert.equal(result.status,0,result.stderr);
+ assert.match(result.stdout,/Wrote 32 lesson review packets/);
+ assert.match(readFileSync(join(externalDirectory,"bundle.md"),"utf8"),/Introduce yourself/);
 });
 test("bundle export refuses output files and parent directories that symlink into the repository",()=>{
  const linkedFile=join(tempDir,"linked-package.json");
