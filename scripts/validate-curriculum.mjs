@@ -460,6 +460,15 @@ try {
       roles: ["kerala_malayalam_editor", "english_language_editor", "listening_assessment_designer", "audio_qa"],
     },
   ];
+  const requiredPackRoles = [...new Set(reviewSets.flatMap(set => set.roles))].sort();
+  const starterPack = JSON.parse(await readFile(join(seedDirectory, "ml-en-stage1-starter-pack.json"), "utf8"));
+  const declaredPackRoles = starterPack.review_required;
+  if (!Array.isArray(declaredPackRoles)
+    || declaredPackRoles.some(role => typeof role !== "string" || !role.trim())
+    || new Set(declaredPackRoles).size !== declaredPackRoles.length
+    || declaredPackRoles.slice().sort().join("|") !== requiredPackRoles.join("|")) {
+    errors.push("ml-en-stage1-starter-pack.json: review_required must contain each required reviewer role exactly once");
+  }
   const validRoleStatuses = new Set(["pending", "in_review", "changes_requested", "approved", "not_applicable"]);
   const validItemStatuses = new Set(["pending_review", "in_review", "changes_requested", "approved", "blocked"]);
   for (const set of reviewSets) {
