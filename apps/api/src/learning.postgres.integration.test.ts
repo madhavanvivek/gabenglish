@@ -937,14 +937,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(conversation.learning_session_id).toBeTruthy();
 
   const contextMutations=[
-   "UPDATE speaking_sessions SET user_id=$2 WHERE id=$1",
-   "UPDATE speaking_sessions SET activity_type='lesson' WHERE id=$1",
-   "UPDATE speaking_sessions SET course_id=$2 WHERE id=$1",
-   "UPDATE speaking_sessions SET lesson_id=$2 WHERE id=$1",
-   "UPDATE speaking_sessions SET lesson_version_id=$2 WHERE id=$1"
+   {sql:"UPDATE speaking_sessions SET user_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]},
+   {sql:"UPDATE speaking_sessions SET activity_type='lesson' WHERE id=$1",values:[conversation.learning_session_id]},
+   {sql:"UPDATE speaking_sessions SET course_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]},
+   {sql:"UPDATE speaking_sessions SET lesson_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]},
+   {sql:"UPDATE speaking_sessions SET lesson_version_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]}
   ];
-  for(const sql of contextMutations){
-   await expect(pool.query(sql,[conversation.learning_session_id,randomUUID()]))
+  for(const mutation of contextMutations){
+   await expect(pool.query(mutation.sql,mutation.values))
     .rejects.toThrow("Linked Gabroo speaking session context is immutable");
   }
 
