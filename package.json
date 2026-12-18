@@ -17,6 +17,7 @@
     "validate:stage1-review": "node scripts/validate-stage-one-review.mjs",
     "test:review-validation": "node --test scripts/iso-timestamp.test.mjs scripts/record-stage-one-review.test.mjs scripts/validate-stage-one-review.test.mjs scripts/validate-curriculum.test.mjs scripts/generate-stage-one-review-packet.test.mjs scripts/generate-stage-one-review-bundle.test.mjs",
     "stage1:record-review": "node scripts/record-stage-one-review.mjs",
+    "stage1:record-audio-qa": "node scripts/record-stage-one-audio-qa.mjs",
     "stage1:review-packet": "node scripts/generate-stage-one-review-packet.mjs",
     "stage1:review-bundle": "node scripts/generate-stage-one-review-bundle.mjs"
   }
