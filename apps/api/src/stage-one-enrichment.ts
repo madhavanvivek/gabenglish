@@ -37,7 +37,8 @@ export function mapApprovedStageOneIndependentPractice(batchInput:unknown,lesson
  const expectedSource="content/editorial/stage-one-enrichment-batch-"+batchNumber+".json";
  if(review.id!==expectedId||batch.content_id!==expectedContentId||review.source!==expectedSource)throw new Error("Editorial review record does not match the source batch identity.");
  const practice=entry.independent_practice;
- const block={type:"independent_practice" as const,id:lessonId.replace(/[^a-z0-9_-]/giu,"-")+"-independent-practice",title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy};
+ const lessonSlug=lessonId.replace(/^ml-en\\.stage1\\./u,"").replace(/[^a-z0-9_-]/giu,"-");
+ const block={type:"independent_practice" as const,id:"s1p-"+batchNumber+"-"+lessonSlug,title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy};
  const parsed=learnerLessonContentSchema.safeParse({schema_version:1,blocks:[block]});
  if(!parsed.success)throw new Error("Approved independent practice does not satisfy the learner content contract.");
  return parsed.data.blocks[0] as Extract<LearnerLessonContent["blocks"][number],{type:"independent_practice"}>;
@@ -90,11 +91,13 @@ export function appendApprovedStageOneIndependentPracticeForLesson(
  }).parse(registerInput);
  if(register.summary.enrichment_entry_count!==register.enrichment_reviews.length)throw new Error("Enrichment review register summary does not match its entries.");
  if(register.enrichment_reviews.some(candidate=>!candidate||typeof candidate!=="object"||(candidate as Record<string,unknown>).status!=="approved"||(candidate as Record<string,unknown>).decision!=="approved"))throw new Error("Stage 1 enrichment import is blocked until every required enrichment entry is approved.");
- const matches=register.enrichment_reviews.map(candidate=>enrichmentReviewSchema.parse(candidate)).filter(review=>review.lesson_id===lessonId);
- if(matches.length===0)return projectLearnerLessonContent(contentInput)??(()=>{throw new Error("Existing learner lesson content is invalid.");})();
- if(matches.length!==1)throw new Error("Multiple approved enrichment entries target the same lesson.");
- const review=matches[0];
- const source=sources.find(item=>item.sourcePath===review.source);
- if(!source)throw new Error("Approved enrichment review has no matching source batch.");
- return appendApprovedStageOneIndependentPractice(contentInput,source.batch,lessonId,review);
+ const matches=register.enrichment_reviews.map(candidate=>enrichmentReviewSchema.parse(candidate)).filter(review=>review.lesson_id===lessonId).sort((left,right)=>left.source.localeCompare(right.source));
+ let projected=projectLearnerLessonContent(contentInput);
+ if(!projected)throw new Error("Existing learner lesson content is invalid.");
+ for(const review of matches){
+  const source=sources.find(item=>item.sourcePath===review.source);
+  if(!source)throw new Error("Approved enrichment review has no matching source batch.");
+  projected=appendApprovedStageOneIndependentPractice(projected,source.batch,lessonId,review);
+ }
+ return projected;
 }
