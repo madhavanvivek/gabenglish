@@ -177,7 +177,7 @@ function mutateFirstPrerequisite(directory,mutate){
   const pack=JSON.parse(readFileSync(path,"utf8"));
   assert.ok(pack.items[0].prerequisites.length>0,"fixture lesson must have a prerequisite");
   mutate(pack.items[0].prerequisites);
-  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
 
 test("curriculum validator rejects prerequisites duplicated after case normalization",()=>{
