@@ -19,7 +19,7 @@ function makeFixture(){
   ]){
     const destination=join(directory,path);
     mkdirSync(join(destination,".."),{recursive:true});
-    cpSync(join(root,path),destination);
+    cpSync(join(root,path),destination,{recursive:true});
   }
   return directory;
 }
