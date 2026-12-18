@@ -69,3 +69,40 @@ describe("exercise coach prompts",()=>{
  });
 
 });
+
+
+describe("revision coach prompts",()=>{
+ it("uses recall, reasoning, transfer, then an independent original retry",()=>{
+  expect(getRevisionCoachPrompts("ml_to_en").map(item=>item.stage)).toEqual(["hint","reasoning","correction","independent_retry"]);
+  expect(getRevisionCoachPrompts("ml_to_en").map(item=>item.label)).toEqual(["1 · Recall a small hint","2 · Explain what I remember","3 · Practise in a fresh situation","4 · Retry independently"]);
+ });
+ it("uses a fresh context without disclosing the original exercise answer",()=>{
+  const transfer=getRevisionCoachPrompts("ml_to_en")[2]!.message;
+  expect(transfer).toContain("different everyday situation");
+  expect(transfer).toContain("not the original exercise wording or answer");
+  expect(transfer).toContain("Let me make my own sentence first");
+  expect(transfer).toContain("do not provide a model answer before my attempt");
+ });
+ it("keeps the original retry independent and unassisted",()=>{
+  const retry=getRevisionCoachPrompts("en_to_ml")[3]!.message;
+  expect(retry).toContain("retry the original exercise independently");
+  expect(retry).toContain("Do not provide its answer, choices, translation, or a model response");
+  expect(retry).toContain("Wait for my own attempt before giving feedback");
+ });
+ it("preserves practice-language boundaries and natural code-switching",()=>{
+  const englishLearner=getRevisionCoachPrompts("ml_to_en");
+  const malayalamLearner=getRevisionCoachPrompts("en_to_ml");
+  expect(englishLearner.every(item=>item.message.includes("in Malayalam")&&item.message.includes("in English"))).toBe(true);
+  expect(malayalamLearner.every(item=>item.message.includes("in English")&&item.message.includes("Malayalam in its native script"))).toBe(true);
+  for(const prompt of [...englishLearner,...malayalamLearner]){
+   expect(prompt.message).toContain("do not treat ordinary code-switching as an error");
+   expect(prompt.message).toContain("at most one important correction");
+   expect(prompt.message).toContain("Do not invent errors");
+  }
+ });
+ it("offers four distinct editable revision prompts",()=>{
+  const prompts=getRevisionCoachPrompts("ml_to_en");
+  expect(new Set(prompts.map(item=>item.message)).size).toBe(4);
+  for(const prompt of prompts){expect(prompt.label.length).toBeGreaterThan(0);expect(prompt.message.length).toBeGreaterThan(100);}
+ });
+});

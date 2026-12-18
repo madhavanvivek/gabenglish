@@ -24,7 +24,7 @@ import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src
 import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
 import {isGabrooSpeakingHistoryRequestCurrent,mergeGabrooSpeakingHistoryPageForRequest,mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
 import {BrandMark} from "../src/ui";
-import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
+import {getExerciseCoachPrompts,getRevisionCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
 import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
@@ -996,7 +996,7 @@ export default function GabrooScreen(){
     {active.current_exercise_id?<View style={s.exerciseCoachPanel}>
      <Text style={s.exerciseCoachTitle}>{isRevisionSession?"REVISION COACHING":"HOW WOULD YOU LIKE GABROO TO HELP?"}</Text>
      <Text style={s.exerciseCoachCopy}>{isRevisionSession?"Use a hint, explain your reasoning, or ask for a fresh example. These prompts are editable drafts; your revision answer is not automatically submitted or added to the original lesson history.":"Work through four small stages at your pace. Each prompt is an editable draft; Gabroo should guide you without answering the exercise for you."}</Text>
-     <View style={s.exerciseCoachOptions}>{getExerciseCoachPrompts(learningDirection).map(item=><Pressable key={item.label} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(item.message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{item.label}</Text></Pressable>)}</View>
+     <View style={s.exerciseCoachOptions}>{(isRevisionSession?getRevisionCoachPrompts(learningDirection):getExerciseCoachPrompts(learningDirection)).map(item=><Pressable key={item.label} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(item.message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{item.label}</Text></Pressable>)}</View>
     </View>:null}
     {!active.current_exercise_id?<View style={s.exerciseCoachPanel}>
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"വാക്യ പരിശീലനം":"SENTENCE PRACTICE"}</Text>
