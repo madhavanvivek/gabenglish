@@ -129,7 +129,7 @@ function prepareApprovedScriptWithRecordingEvidence(directory){
   review.status="approved";
   review.decision="approved";
   review.updated_at="2026-12-18T12:00:00.000Z";
-  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
   const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
   const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
   const slots=manifest.assets.filter(slot=>slot.listening_script_id===review.id);
@@ -150,7 +150,7 @@ function prepareApprovedScriptWithRecordingEvidence(directory){
       slot.qa_status="in_progress";
     }
   }
-  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
 }
 test("review validator requires both recording profiles to pass before audio QA role approval",()=>{
   const directory=makeFixture();
