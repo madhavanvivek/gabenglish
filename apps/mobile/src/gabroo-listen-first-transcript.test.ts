@@ -21,5 +21,6 @@ describe("Gabroo listen-first transcript gate",()=>{
   expect(findPendingGabrooListenFirstReply(messages)).toBe("a1");
   expect(findPendingGabrooListenFirstReply([{id:"u",role:"user",content:"LISTEN FIRST, THEN SPEAK"}])).toBe(null);
   expect(findPendingGabrooListenFirstReply([{id:"u",role:"user",content:"Normal chat"}])).toBe(null);
+  expect(findPendingGabrooListenFirstReply([{id:"u1",role:"user",content:"LISTEN FIRST, THEN SPEAK"},{id:"u2",role:"user",content:"I have another question"}])).toBe(null);
  });
 });
