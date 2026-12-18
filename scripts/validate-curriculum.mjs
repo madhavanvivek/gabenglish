@@ -507,8 +507,8 @@ try {
       }
       for (const role of set.roles) {
         const review = reviewerMap[role];
-        if (!review || typeof review !== "object") {
-          errors.push("stage-one-review-register.json " + item.id + ": missing reviewer role " + role);
+        if (!review || typeof review !== "object" || Array.isArray(review)) {
+          errors.push("stage-one-review-register.json " + item.id + ": reviewer role " + role + " must be an object");
           continue;
         }
         if (!validRoleStatuses.has(review.status)) {
