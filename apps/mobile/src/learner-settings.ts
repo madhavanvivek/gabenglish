@@ -72,3 +72,34 @@ export function filterVocabularyItems<T extends SearchableVocabularyItem>(
     return terms.every((term) => searchableText.includes(term));
   });
 }
+
+/** Learner-facing speaking-history guidance in the learner's support language. */
+export function getGabrooSpeakingHistoryCopy(direction: GabenglishLearningDirection) {
+  return direction === "en_to_ml"
+    ? {
+        title: "Speaking practice history",
+        turnCount: (count: number) => `${count} verified speaking turn(s)`,
+        started: "Started",
+        active: "In progress",
+        completed: "Completed",
+        abandoned: "Paused",
+        showingLatest: (count: number) => `Showing the latest ${count} turns.`,
+        empty: "No confirmed voice turns have been saved in this conversation yet.",
+        loadOlder: "Load older speaking turns",
+        loadingOlder: "Loading older turns…",
+        disclaimer: "This is a record of voice practice you confirmed. It is not a score, educator approval, or proof that a lesson is complete.",
+      }
+    : {
+        title: "സംസാര പരിശീലനത്തിന്റെ ചരിത്രം",
+        turnCount: (count: number) => `${count} സ്ഥിരീകരിച്ച സംസാര ശ്രമങ്ങൾ`,
+        started: "ആരംഭിച്ചത്",
+        active: "തുടരുന്നു",
+        completed: "പൂർത്തിയായി",
+        abandoned: "താൽക്കാലികമായി നിർത്തി",
+        showingLatest: (count: number) => `ഏറ്റവും പുതിയ ${count} ശ്രമങ്ങളാണ് കാണിക്കുന്നത്.`,
+        empty: "ഈ സംഭാഷണത്തിൽ ഇതുവരെ സ്ഥിരീകരിച്ച ശബ്ദ പരിശീലനങ്ങൾ സൂക്ഷിച്ചിട്ടില്ല.",
+        loadOlder: "പഴയ സംസാര പരിശീലനങ്ങൾ കാണുക",
+        loadingOlder: "പഴയ ശ്രമങ്ങൾ തുറക്കുന്നു…",
+        disclaimer: "നിങ്ങൾ സ്ഥിരീകരിച്ച ശബ്ദ പരിശീലനങ്ങളുടെ വിവരമാണിത്. ഇത് പരീക്ഷാ മാർക്കോ അധ്യാപകന്റെ അംഗീകാരമോ പാഠം പൂർത്തിയായതിന്റെ തെളിവോ അല്ല.",
+      };
+}
