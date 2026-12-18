@@ -13,5 +13,6 @@ describe("Gabroo independent-practice handoff",()=>{
  it("bounds long authored practice text before it is passed as a route parameter",()=>{
   const prompt=buildGabrooIndependentPracticePrompt({title:"Long task",prompt_ml:"മലയാളം ".repeat(100),learner_instruction_en:"Write ".repeat(100),constraints:Array(6).fill("Use your own words. ".repeat(20)),feedback_policy:"Encourage ".repeat(100)});
   expect(prompt.length).toBeLessThanOrEqual(1150);
+  expect(prompt).toContain("Do not grade, score, claim mastery or CEFR level");
  });
 });
