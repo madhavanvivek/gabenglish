@@ -171,3 +171,35 @@ test("curriculum validator rejects empty spaced-review success criteria",()=>{
     assert.match(result.stderr,/spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+function mutateFirstPrerequisite(directory,mutate){
+  const path=join(directory,"content/seed/gabroo-beginner-teaching-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  assert.ok(pack.items[0].prerequisites.length>0,"fixture lesson must have a prerequisite");
+  mutate(pack.items[0].prerequisites);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+}
+
+test("curriculum validator rejects prerequisites duplicated after case normalization",()=>{
+  const directory=makeFixture();
+  try{
+    mutateFirstPrerequisite(directory,prerequisites=>{
+      prerequisites.push(prerequisites[0].toUpperCase());
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate prerequisite .* after case normalization/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed prerequisite identifiers",()=>{
+  const directory=makeFixture();
+  try{
+    mutateFirstPrerequisite(directory,prerequisites=>{
+      prerequisites[0]=" invalid prerequisite ";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prerequisite identifiers must be non-empty, trimmed/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
