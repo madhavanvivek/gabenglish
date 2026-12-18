@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getExerciseCoachPrompts} from "./exercise-coach-prompts.js";
+import {getExerciseCoachPrompts,getRevisionCoachPrompts} from "./exercise-coach-prompts.js";
 
 describe("exercise coach prompts",()=>{
  it("offers the four guided stages in a deliberate learning order",()=>{
