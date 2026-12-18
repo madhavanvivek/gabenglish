@@ -24,6 +24,17 @@ if(!role)throw new Error("--role is required.");
 if(!outputPath)throw new Error("--out is required; bundle generation never overwrites review-register data.");
 
 const root=process.cwd();
+const inputPaths=[
+ "content/seed/ml-en-stage1-starter-pack.json",
+ "content/seed/stage-one-listening-script-pack.json",
+ "content/review/stage-one-review-register.json",
+ "scripts/generate-stage-one-review-packet.mjs"
+];
+const destination=resolve(root,outputPath);
+const protectedPaths=inputPaths.map(path=>resolve(root,path));
+if(protectedPaths.includes(destination)){
+ throw new Error("--out must not target a curriculum source, review register, or packet generator file.");
+}
 const readJson=path=>JSON.parse(readFileSync(resolve(root,path),"utf8"));
 const pack=kind==="lesson"
  ?readJson("content/seed/ml-en-stage1-starter-pack.json")
@@ -33,13 +44,13 @@ const items=kind==="lesson"?pack.items:pack.audio_assets;
 const reviews=kind==="lesson"?register.lesson_reviews:register.listening_reviews;
 const reviewById=new Map(reviews.map(review=>[review.id,review]));
 if(!Array.isArray(items)||items.length===0)throw new Error(`No ${kind} items were found.`);
-const generator=resolve(root,"scripts/generate-stage-one-review-packet.mjs");
+const packetGenerator=resolve(root,"scripts/generate-stage-one-review-packet.mjs");
 const sections=[];
 const index=[];
 for(const item of items){
  const review=reviewById.get(item.id);
  if(!review)throw new Error(`No review-register entry exists for ${item.id}.`);
- const result=spawnSync(process.execPath,[generator,"--kind",kind,"--id",item.id,"--role",role],{cwd:root,encoding:"utf8"});
+ const result=spawnSync(process.execPath,[packetGenerator,"--kind",kind,"--id",item.id,"--role",role],{cwd:root,encoding:"utf8"});
  if(result.status!==0)throw new Error(`Could not generate packet for ${item.id}: ${(result.stderr||result.stdout||"unknown error").trim()}`);
  const roleStatus=review.reviewers?.[role]?.status??"missing";
  index.push({id:item.id,title:item.title,status:review.status,roleStatus});
@@ -58,7 +69,6 @@ const lines=[
  ...sections.flatMap((section,i)=>[`<a id="item-${i+1}"></a>`,section,""])
 ];
 const output=lines.join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n";
-const destination=resolve(root,outputPath);
 mkdirSync(dirname(destination),{recursive:true});
 writeFileSync(destination,output);
 console.log(`Wrote ${items.length} ${kind} review packets for ${role}: ${outputPath}`);
