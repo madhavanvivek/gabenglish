@@ -148,6 +148,8 @@ function prepareApprovedScriptWithRecordingEvidence(directory){
     }else{
       slot.status="recorded_pending_qa";
       slot.qa_status="in_progress";
+      slot.qa_reviewer="Audio QA reviewer";
+      slot.qa_reviewed_at="2026-12-18T12:00:00.000Z";
     }
   }
   writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
@@ -242,5 +244,22 @@ test("review validator requires a recording-level QA finding before audio QA req
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/cannot record audio_qa changes_requested without a recording profile marked qa_changes_requested/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("review validator requires reviewer provenance while recording QA is in progress",()=>{
+  const directory=makeFixture();
+  try{
+    prepareApprovedScriptWithRecordingEvidence(directory);
+    const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+    const pending=manifest.assets.find(slot=>slot.listening_script_id==="ml-en.stage1.listen.shop-purchase"&&slot.profile==="natural_paced");
+    pending.qa_reviewer=null;
+    pending.qa_reviewed_at=null;
+    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+String.fromCharCode(10));
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing QA reviewer identity and ISO-8601 timestamp/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
