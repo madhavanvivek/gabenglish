@@ -1,6 +1,7 @@
 import {projectLearnerLessonContent} from "@gabenglish/contracts";
 
 export type GabrooLearningDirection="ml_to_en"|"en_to_ml";
+export type GabrooTutorCoachingError={learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string};
 export type GabrooCurriculumContextItem={
  lessonId:string;
  slug:string;
@@ -12,6 +13,8 @@ export type GabrooCurriculumContextItem={
  /** Up to three target-language examples/terms from approved learner-facing blocks only. */
  roleplayFocusLanguage:"en"|"ml";
  roleplayFocus:string[];
+ /** Server-only correction hints; never included in learner-facing content. */
+ tutorCoaching?:{commonErrors:GabrooTutorCoachingError[]}|null;
 };
 
 export type GabrooCurriculumCandidate={
@@ -27,6 +30,28 @@ export type GabrooCurriculumCandidate={
  educator_review_status:unknown;
  content:unknown;
 };
+
+function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError[]}|null{
+ if(!input||typeof input!=="object"||Array.isArray(input))return null;
+ const authoring=(input as Record<string,unknown>).authoring;
+ if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return null;
+ const coaching=(authoring as Record<string,unknown>).tutor_coaching;
+ if(!coaching||typeof coaching!=="object"||Array.isArray(coaching))return null;
+ const raw=(coaching as Record<string,unknown>).common_errors;
+ if(!Array.isArray(raw))return null;
+ const errors:GabrooTutorCoachingError[]=[];
+ for(const candidate of raw.slice(0,18)){
+  if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
+  const item=candidate as Record<string,unknown>;
+  const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
+  if(fields.some(field=>typeof item[field]!=="string"||!(item[field] as string).trim()))continue;
+  const explanation=item.explanation_ml as string;
+  const retry=item.retry_prompt_ml as string;
+  if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
+  errors.push({learner_pattern:(item.learner_pattern as string).trim().slice(0,200),correction_en:(item.correction_en as string).trim().slice(0,300),explanation_ml:explanation.trim().slice(0,400),retry_prompt_ml:retry.trim().slice(0,300)});
+ }
+ return errors.length?{commonErrors:errors}:null;
+}
 
 /** Select a tiny, deterministic role-play focus from approved learner-facing examples and vocabulary. */
 export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<typeof projectLearnerLessonContent>>,learningDirection:GabrooLearningDirection):string[]{
@@ -91,7 +116,8 @@ export function buildGabrooCurriculumContext(
    learningDirection,
    content,
    roleplayFocusLanguage:learningDirection==="ml_to_en"?"en":"ml",
-   roleplayFocus:buildGabrooLessonRoleplayFocus(content,learningDirection)
+   roleplayFocus:buildGabrooLessonRoleplayFocus(content,learningDirection),
+   tutorCoaching:readTutorCoaching(row.content)
   });
   seen.add(row.lesson_id);
   if(selected.length>=limit)break;

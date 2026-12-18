@@ -4,11 +4,24 @@ export function stageOneModuleDescription(lessonCount:number):string{
  if(!Number.isSafeInteger(lessonCount)||lessonCount<1)throw new Error("Stage 1 module requires at least one lesson.");
  return `${lessonCount} beginner lessons for everyday communication`;
 }
-import {learnerLessonContentSchema} from "@gabenglish/contracts";
-import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
+import {learnerLessonContentSchema,type LearnerLessonContent} from "@gabenglish/contracts";
+import {mapStageOneSeedItem,canonicalJson,type StageOneSeed,type StageOneSeedItem} from "./stage-one-seed.js";
+import {appendApprovedStageOneIndependentPracticeForLesson,getApprovedStageOneTutorCoachingForLesson,type StageOneTutorCoachingError} from "./stage-one-enrichment.js";
 
 /** Import the canonical Stage 1 pack inside the caller's transaction. Safe to repeat; never overwrites reviewed or published versions. */
-export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Promise<number>{
+export type StageOneEnrichmentImport={sources:readonly {sourcePath:string;batch:unknown}[];register:unknown};
+
+
+type StageOneProjectedContent=Omit<ReturnType<typeof mapStageOneSeedItem>,"blocks"|"authoring">&{blocks:LearnerLessonContent["blocks"];authoring:ReturnType<typeof mapStageOneSeedItem>["authoring"]&{tutor_coaching?:{common_errors:StageOneTutorCoachingError[]}}};
+
+export function projectStageOneSeedLessonContent(item:StageOneSeedItem,enrichment?:StageOneEnrichmentImport):StageOneProjectedContent{
+ const baseContent=mapStageOneSeedItem(item);
+ const content=enrichment?{...appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register),authoring:{...baseContent.authoring,tutor_coaching:{common_errors:getApprovedStageOneTutorCoachingForLesson(item.id,enrichment.sources,enrichment.register)}}}:baseContent;
+ if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+item.id);
+ return content as StageOneProjectedContent;
+}
+
+export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed,enrichment?:StageOneEnrichmentImport):Promise<number>{
  let imported=0;
  await client.query(
   "INSERT INTO proficiency_levels(code,name,sort_order) SELECT 'gabenglish-beginner','Beginner',COALESCE(MAX(sort_order),0)+1 FROM proficiency_levels ON CONFLICT(code) DO NOTHING"
@@ -48,8 +61,7 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Pr
   if(!lesson||lesson.status!=="draft")throw new Error("Lesson "+slug+" already exists outside draft status; refusing to modify it.");
   const parent=await client.query<{module_id:string}>("SELECT module_id FROM lessons WHERE id=$1",[lesson.id]);
   if(parent.rows[0]?.module_id!==module.id)throw new Error("Lesson "+slug+" belongs to a different module; refusing to reparent it.");
-  const content=mapStageOneSeedItem(item);
-  if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+slug);
+  const content=projectStageOneSeedLessonContent(item,enrichment);
   const insertedVersion=await client.query<{id:string}>(
    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,1,$2::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') ON CONFLICT(lesson_id,version_number) DO NOTHING RETURNING id",
    [lesson.id,JSON.stringify(content)]

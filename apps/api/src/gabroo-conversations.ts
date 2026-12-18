@@ -296,7 +296,9 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     [snapshot.learning_direction,parsedBody.data.message.slice(0,240),snapshot.current_lesson_id]
    );
    const retrievedCurriculum=buildGabrooCurriculumContext(curriculumRows.rows,snapshot.learning_direction,3);
-   curriculumContext=snapshot.mode==="role_play"?selectGabrooRoleplayCurriculumContext(retrievedCurriculum,snapshot.current_lesson_id):retrievedCurriculum;
+   const coachingLessonId=snapshot.current_lesson_id??retrievedCurriculum[0]?.lessonId??null;
+   const scopedCurriculum=retrievedCurriculum.map(item=>item.lessonId===coachingLessonId?item:{...item,tutorCoaching:null});
+   curriculumContext=snapshot.mode==="role_play"?selectGabrooRoleplayCurriculumContext(scopedCurriculum,snapshot.current_lesson_id):scopedCurriculum;
    if(snapshot.current_lesson_id&&snapshot.current_exercise_id){
     const attempts=await client.query<{attempt_count:number;incorrect_attempt_count:number;last_attempt_correct:boolean|null;last_attempt_at:string|null}>(
      `SELECT COUNT(*)::int AS attempt_count,

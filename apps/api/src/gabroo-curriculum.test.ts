@@ -25,6 +25,18 @@ describe("Gabroo approved curriculum context",()=>{
   expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
   expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
  });
+ it("keeps approved tutor correction notes separate from learner-facing curriculum content",()=>{
+  const privateNotes=[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}];
+  const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:privateNotes}}}});
+  const result=buildGabrooCurriculumContext([candidate],"ml_to_en");
+  expect(result[0]?.tutorCoaching?.commonErrors).toEqual(privateNotes);
+  expect(JSON.stringify(result[0]?.content)).not.toContain("I am come from Kozhikode.");
+  expect(JSON.stringify(result[0]?.content)).not.toContain("correction_en");
+ });
+ it("ignores malformed tutor-only coaching metadata",()=>{
+  const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:[{learner_pattern:"broken",correction_en:"I am ready.",explanation_ml:"No Malayalam",retry_prompt_ml:"Retry"}]}}}});
+  expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching).toBeNull();
+ });
  it("marks reverse-direction speaking anchors as Malayalam target language",()=>{
   const reverse=row({learning_direction:"en_to_ml",content:{schema_version:1,blocks:[{type:"examples",items:[{target:"എനിക്ക് വെള്ളം വേണം.",support:"I need water."}]},{type:"vocabulary",items:[{term:"വെള്ളം",meaning:"water"}]}]}});
   const projected=buildGabrooCurriculumContext([reverse],"en_to_ml");
