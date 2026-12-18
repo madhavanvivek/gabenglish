@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getNextLearningStep,normalizeNonNegativeCount,normalizePercentage} from "./next-learning-step.js";
+import {getNextLearningStep,normalizeCountRatioPercentage,normalizeNonNegativeCount,normalizePercentage} from "./next-learning-step.js";
 
 describe("normalizeNonNegativeCount",()=>{
  it.each([0,1,12,Number.MAX_SAFE_INTEGER])("preserves valid non-negative safe integer %s",value=>{
@@ -22,6 +22,20 @@ describe("normalizePercentage",()=>{
  });
  it.each([Number.NaN,Number.POSITIVE_INFINITY,Number.NEGATIVE_INFINITY,"50",null])("replaces invalid percentage %s with zero",value=>{
   expect(normalizePercentage(value)).toBe(0);
+ });
+});
+
+
+describe("normalizeCountRatioPercentage",()=>{
+ it("calculates a rounded percentage from valid counts",()=>{
+  expect(normalizeCountRatioPercentage(3,4)).toBe(75);
+  expect(normalizeCountRatioPercentage(1,3)).toBe(33);
+ });
+ it("does not report more positive signals than total reviews",()=>{
+  expect(normalizeCountRatioPercentage(8,5)).toBe(100);
+ });
+ it.each([[0,0],[-1,4],[1,-4],[1.5,4],[1,2.5],[Number.NaN,4],[2,Number.POSITIVE_INFINITY],["2",4]])("returns zero for invalid counts %s / %s",(numerator,denominator)=>{
+  expect(normalizeCountRatioPercentage(numerator,denominator)).toBe(0);
  });
 });
 
