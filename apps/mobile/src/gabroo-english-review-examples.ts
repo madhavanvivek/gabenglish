@@ -88,3 +88,20 @@ export function getGabrooEnglishReviewExamples(
   if (direction !== "ml_to_en") return [];
   return reviewExamples.map((example) => ({ ...example }));
 }
+
+/** Build an editable teaching request from an example without treating it as learner evidence. */
+export function buildGabrooReviewExamplePrompt(example: GabrooReviewExample): string {
+  const classification = example.classification === "genuine_error"
+    ? "a genuine language error in this stated context"
+    : "an optional style or regional-usage alternative, not automatically an error";
+  return [
+    "Teach me using this draft example from the review library. This is an example, not a sentence I wrote; do not claim I made this mistake.",
+    "Example sentence: " + example.learnerVersion,
+    "Suggested alternative: " + example.suggestedVersion,
+    "Context: " + example.context,
+    "Classification: " + classification,
+    "Explanation: " + example.explanation,
+    "Malayalam explanation: " + example.malayalamExplanation,
+    "Explain why the classification depends on context, give one short additional example, and ask me to create my own sentence. Do not score me.",
+  ].join("\n");
+}
