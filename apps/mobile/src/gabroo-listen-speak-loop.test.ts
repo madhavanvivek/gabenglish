@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildGabrooListenSpeakPrompt,
   buildGabrooListenFirstFeedbackGuidance,
+  buildGabrooAdaptiveConversationGuidance,
   getGabrooListenSpeakExercises,
 } from "./gabroo-listen-speak-loop";
 
@@ -76,5 +77,29 @@ describe("Gabroo listening feedback guidance", () => {
     expect(guidance).toContain("ask one neutral clarification question");
     expect(guidance).toContain("Do not infer a score");
     expect(guidance).toContain("repeat the same information more slowly");
+  });
+});
+
+describe("Gabroo adaptive conversation progression", () => {
+  it("uses a slightly more open follow-up after a meaningful response without jumping levels", () => {
+    const guidance = buildGabrooAdaptiveConversationGuidance("ml_to_en");
+    expect(guidance).toContain("one slightly more open, natural follow-up");
+    expect(guidance).toContain("Add only one new conversational demand at a time");
+    expect(guidance).toContain("Do not increase difficulty solely because of one fluent or correct answer");
+  });
+
+  it("scaffolds unclear, help-seeking, and off-topic replies without shaming", () => {
+    const guidance = buildGabrooAdaptiveConversationGuidance("ml_to_en");
+    expect(guidance).toContain("ask for one detail");
+    expect(guidance).toContain("provide that support first");
+    expect(guidance).toContain("reconnect it to the current situation");
+    expect(guidance).toContain("Do not label the response wrong");
+  });
+
+  it("localizes language support and prohibits unsupported learner profiling", () => {
+    expect(buildGabrooAdaptiveConversationGuidance("ml_to_en")).toContain("explain it in Malayalam");
+    const englishGuidance = buildGabrooAdaptiveConversationGuidance("en_to_ml");
+    expect(englishGuidance).toContain("explain it in English");
+    expect(englishGuidance).toContain("Never assign or imply a score, CEFR level, mastery");
   });
 });
