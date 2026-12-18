@@ -7,7 +7,7 @@ import {BrandMark,SurfaceCard,Eyebrow} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {adjustGabrooSpeechRate,resolveLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
-import {getNextLearningStep} from "../src/next-learning-step";
+import {getNextLearningStep,normalizeNonNegativeCount} from "../src/next-learning-step";
 
 export default function HomeScreen(){
  const [learner,setLearner]=useState<LearnerMe|null>(null);
@@ -39,11 +39,15 @@ export default function HomeScreen(){
     ]);
     if(conversationResult.status==="fulfilled")setConversations(conversationResult.value.conversations);
     else if(!(conversationResult.reason instanceof AuthApiError&&conversationResult.reason.status===403))setConversations([]);
-    setDueVocabularyCount(vocabularyResult.status==="fulfilled"?Math.max(0,vocabularyResult.value.stats.due_items):0);
-    setInProgressLessonCount(progressResult.status==="fulfilled"?Math.max(0,progressResult.value.summary.started_lessons-progressResult.value.summary.completed_lessons):0);
-    setCompletedLessons(progressResult.status==="fulfilled"?Math.max(0,progressResult.value.summary.completed_lessons):0);
-    setTotalLessons(progressResult.status==="fulfilled"?Math.max(0,progressResult.value.summary.total_lessons):0);setCourseProgress(progressResult.status==="fulfilled"?progressResult.value.courses:[]);
-    setPracticeDaysLast7(vocabularyResult.status==="fulfilled"?Math.max(0,Math.min(7,vocabularyResult.value.stats.practice_days_last_7_days)):0);
+    const progressSummary=progressResult.status==="fulfilled"?progressResult.value.summary:null;
+    const startedCount=normalizeNonNegativeCount(progressSummary?.started_lessons);
+    const completedCount=normalizeNonNegativeCount(progressSummary?.completed_lessons);
+    setDueVocabularyCount(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.due_items:0));
+    setInProgressLessonCount(Math.max(0,startedCount-completedCount));
+    setCompletedLessons(completedCount);
+    setTotalLessons(normalizeNonNegativeCount(progressSummary?.total_lessons));
+    setCourseProgress(progressResult.status==="fulfilled"?progressResult.value.courses:[]);
+    setPracticeDaysLast7(normalizeNonNegativeCount(vocabularyResult.status==="fulfilled"?vocabularyResult.value.stats.practice_days_last_7_days:0,7));
    }else{setConversations([]);setDueVocabularyCount(0);setInProgressLessonCount(0);setCompletedLessons(0);setTotalLessons(0);setPracticeDaysLast7(0);}
   }catch(reason){
    setError(reason instanceof Error?reason.message:"Could not load your learning home.");
