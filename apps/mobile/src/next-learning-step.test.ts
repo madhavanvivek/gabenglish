@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {getNextLearningStep,normalizeNonNegativeCount} from "./next-learning-step.js";
+import {getNextLearningStep,normalizeNonNegativeCount,normalizePercentage} from "./next-learning-step.js";
 
 describe("normalizeNonNegativeCount",()=>{
  it.each([0,1,12,Number.MAX_SAFE_INTEGER])("preserves valid non-negative safe integer %s",value=>{
@@ -13,6 +13,15 @@ describe("normalizeNonNegativeCount",()=>{
  });
  it("treats an invalid maximum as no cap",()=>{
   expect(normalizeNonNegativeCount(9,Number.NaN)).toBe(9);
+ });
+});
+
+describe("normalizePercentage",()=>{
+ it.each([[0,0],[42.5,42.5],[100,100],[-5,0],[125,100]])("normalizes %s to %s", (value,expected)=>{
+  expect(normalizePercentage(value)).toBe(expected);
+ });
+ it.each([Number.NaN,Number.POSITIVE_INFINITY,Number.NEGATIVE_INFINITY,"50",null])("replaces invalid percentage %s with zero",value=>{
+  expect(normalizePercentage(value)).toBe(0);
  });
 });
 
