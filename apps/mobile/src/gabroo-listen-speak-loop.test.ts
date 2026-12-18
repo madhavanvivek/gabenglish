@@ -108,7 +108,7 @@ describe("Gabroo adaptive conversation progression", () => {
       const guidance = buildGabrooAdaptiveConversationGuidance(direction);
       expect(guidance).toContain("\n1. Respond to the meaning");
       expect(guidance).toContain("\n8. Never assign or imply");
-      expect(guidance).not.toContain("\\\\n");
+      expect(guidance).not.toContain("\\n");
     }
   });
 });
