@@ -41,7 +41,6 @@ describe("Gabroo device voice selection", () => {
   });
 });
 
-
 describe("Gabroo device voice diagnostics", () => {
   it("identifies the exact installed voice and locale for both directions", () => {
     const ml = { identifier: "ml.voice.1", language: "ml-IN", name: "Malayalam Voice", quality: "Default" };
@@ -63,11 +62,11 @@ describe("Gabroo device voice diagnostics", () => {
   });
 
   it("limits device-provided voice names and removes control characters", () => {
-    const longName = "A".repeat(120) + "\\nInjected line";
+    const longName = "A".repeat(120) + "\nInjected line";
     const copy = getGabrooDeviceVoiceDiagnostic({
       ml: { identifier: "ml.id", language: "ml-IN", name: longName },
     }, "en_to_ml");
-    expect(copy).not.toContain("\\nInjected");
+    expect(copy).not.toContain("\nInjected");
     expect(copy).toContain("A".repeat(80));
     expect(copy).not.toContain("A".repeat(81));
   });
