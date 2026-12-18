@@ -63,6 +63,18 @@ describe("Gabroo learner-controlled conversation progression", () => {
     }
   });
 
+  it("preserves the conversation thread and changes only one difficulty dimension at a time", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      for (const option of getGabrooConversationNextStepOptions(direction)) {
+        const prompt = buildGabrooConversationNextStepPrompt(option);
+        expect(prompt).toContain("Maintain a simple conversational thread");
+        expect(prompt).toContain("never ask again for information already supplied");
+        expect(prompt).toContain("Change at most one difficulty dimension at a time");
+        expect(prompt).toContain("do not make the conversation progressively harder");
+      }
+    }
+  });
+
   it("returns independent option objects", () => {
     const first = getGabrooConversationNextStepOptions("ml_to_en");
     first[0].label = "changed";
