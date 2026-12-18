@@ -108,7 +108,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(projected!.blocks.find(block=>block.type==="speaking")).toMatchObject({instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
   expect(projected!.blocks.filter(block=>block.type==="exercise")).toHaveLength(4);
-  expect(projected!.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en.stage1.introductions-quick-check")).not.toHaveProperty("accepted_answers");
+  expect(projected!.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-quick-check")).not.toHaveProperty("accepted_answers");
   const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
   expect(quickCheck).toHaveProperty("reference_answer");
   expect(projected!.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check")).not.toHaveProperty("reference_answer");
