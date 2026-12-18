@@ -3,7 +3,7 @@ type RecallSignal = "insufficient_history" | "needs_revisit" | "early_practice" 
 type ReviewRating = "again" | "hard" | "good" | "easy";
 
 function clean(value: string | undefined, maxLength: number): string {
-  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength) : "";
+  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength).trim() : "";
 }
 
 export function createVocabularyPracticePrompt(input: {
