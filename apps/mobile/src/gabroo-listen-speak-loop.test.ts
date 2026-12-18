@@ -53,6 +53,19 @@ describe("Gabroo listen-first speaking loop", () => {
     expect(travel.situation).toContain("nearby public place");
   });
 
+  it("accepts natural Malayalam-English code-switching in every listening exercise", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      for (const exercise of getGabrooListenSpeakExercises(direction)) {
+        const prompt = buildGabrooListenSpeakPrompt(exercise);
+        expect(prompt).toContain("naturally mix Malayalam and English");
+        expect(prompt).toContain("do not treat ordinary code-switching as an error");
+        expect(prompt).toContain("Focus feedback on the target-language listening-and-speaking practice");
+        expect(prompt).toContain("preserve natural expressions in the other language");
+        expect(prompt).toContain("do not force word-for-word translation");
+      }
+    }
+  });
+
   it("returns independent exercise objects", () => {
     const first = getGabrooListenSpeakExercises("ml_to_en");
     first[0].title = "changed";
