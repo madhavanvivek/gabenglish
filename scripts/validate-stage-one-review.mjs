@@ -123,10 +123,13 @@ for(const asset of assets){
 for(const id of scriptIds){const slots=slotsByScript.get(id);if(!slots||slots.size!==2||![...profiles].every(profile=>slots.has(profile)))fail(`Listening script ${id} must have exactly one slot for each playback profile.`);}
 for(const review of scripts){
  const audioQaReview=review.reviewers?.audio_qa;
- if(audioQaReview?.status==="approved"){
+ if(["in_review","changes_requested","approved"].includes(audioQaReview?.status)){
   for(const profile of profiles){
    const slot=assets.find(asset=>asset.listening_script_id===review.id&&asset.profile===profile);
-   if(!slot||slot.status!=="qa_approved"||slot.qa_status!=="approved"){
+   if(!slot?.audio_file){
+    fail(`Listening script ${review.id} cannot enter audio_qa review until both recording profiles have real audio files.`);
+   }
+   if(audioQaReview.status==="approved"&&(!slot||slot.status!=="qa_approved"||slot.qa_status!=="approved")){
     fail(`Listening script ${review.id} cannot record audio_qa approval until both recording profiles pass QA with evidence.`);
    }
   }
