@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This register tracks human review for the Malayalam-to-English Stage 1 lesson pack and its listening scripts. It is an editorial control, not a learner-facing content feed.
+This register tracks human review for the Malayalam-to-English Stage 1 lesson pack, its 10 enrichment batches (45 lesson entries), and its listening scripts. It is an editorial control, not a learner-facing content feed.
 
 ## Required sign-offs
 
@@ -11,6 +11,14 @@ This register tracks human review for the Malayalam-to-English Stage 1 lesson pa
 - **Kerala Malayalam editor** — validate Malayalam explanations, translations, register, regional naturalness and learner-friendly phrasing.
 - **English language editor** — validate grammar, naturalness, usage, examples and acceptable alternative answers.
 - **Learning designer** — validate objective-to-activity alignment, progression, cognitive load, practice opportunities and assessment fairness.
+
+### Lesson enrichment entries
+
+Each enrichment entry is reviewed independently, even when multiple batches supplement the same lesson.
+
+- **Kerala Malayalam editor** — validate Malayalam independent-practice and spaced-review prompts, naturalness and learner-friendly phrasing.
+- **English language editor** — validate English learner instructions, common-error corrections and acceptable alternatives.
+- **Learning designer** — validate task intent, expected evidence, feedback policy, review spacing and alignment with the lesson objective.
 
 ### Listening scripts
 
@@ -21,7 +29,7 @@ This register tracks human review for the Malayalam-to-English Stage 1 lesson pa
 
 ## Review sequence
 
-1. Assign a named reviewer to each required role in `content/review/stage-one-review-register.json`.
+1. Assign a named reviewer to each required role in `content/review/stage-one-review-register.json` for lessons, enrichment entries and listening scripts.
 2. Set that role to `in_review` when review starts.
 3. Record actionable findings in the role's `notes` array. Each note should identify the issue, the proposed correction, and severity.
 4. If any blocking issue exists, set the role/item to `changes_requested`; do not approve the item.
@@ -39,6 +47,15 @@ This register tracks human review for the Malayalam-to-English Stage 1 lesson pa
 - Grammar, meaning, register and intelligibility are assessed separately.
 - Valid alternative translations are not rejected merely for differing from the model answer.
 - Feedback is concise, constructive and supports a retry.
+
+### Enrichment entries
+
+- Independent-practice prompt requires transfer to a new or personal context, not copying a model answer.
+- Constraints and expected-evidence tags are observable, non-contradictory and appropriate to the lesson.
+- Feedback policy responds to meaning first and avoids unsupported scoring or proficiency claims.
+- Common-error patterns are lesson-specific, corrections are natural, and Malayalam explanations support a useful retry.
+- Spaced-review prompt uses a fresh context and success criteria that can be observed without exposing answer keys.
+- Repeated entries across batches are reviewed as supplements or revisions; do not auto-merge them.
 
 ### Listening scripts
 
@@ -59,9 +76,15 @@ This register tracks human review for the Malayalam-to-English Stage 1 lesson pa
 - Loudness and pacing are consistent across the pack.
 - Audio QA signs off each asset before any learner playback integration.
 
+## Recording a review decision
+
+Use `pnpm stage1:record-review --` with `--kind lesson`, `--kind enrichment`, or `--kind listening_script`, plus the entry `--id`, reviewer `--role`, `--status`, and named `--reviewer`. Add `--notes` for a `changes_requested` decision. Use `--dry-run` to inspect the updated register without writing it. Enrichment IDs combine the batch content ID and lesson ID, for example `ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions`.
+
+Run `pnpm validate:stage1-review` after recording changes. It checks review coverage and approval integrity for all three content groups as well as the listening recording gates.
+
 ## Release gate
 
-The register starts with every review pending. Do not import or expose an item to learners merely because its structure validates or its PR passes CI. Stage 1 content remains non-learner-facing until the required editorial sign-offs, schema integration, any required audio production/QA, and explicit publication approval are complete.
+The register starts with all 32 lesson reviews, 45 enrichment-entry reviews and 33 listening-script reviews pending. Do not import or expose an item to learners merely because its structure validates or its PR passes CI. Stage 1 content remains non-learner-facing until the required editorial sign-offs, schema integration, any required audio production/QA, and explicit publication approval are complete.
 
 ## Scope and safety
 
