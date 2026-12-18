@@ -39,3 +39,14 @@ export function isGabrooConversationContextCurrent(input:{selectedLessonId:strin
  if(input.selectedLessonId===undefined)return true;
  return input.conversationLessonId===input.selectedLessonId;
 }
+
+/** Reject delayed voice or chat responses after the selected lesson or conversation changes. */
+export function isGabrooMessageResponseCurrent(input:{
+ selectedLessonId:string|undefined;
+ conversationLessonId:string|null|undefined;
+ activeConversationId:string|null|undefined;
+ responseConversationId:string;
+}):boolean{
+ return input.activeConversationId===input.responseConversationId
+  &&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
+}
