@@ -126,7 +126,10 @@
         ],
         "quick_check": {
           "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
-          "reference_answer": "My name is Meera. I am from Kerala."
+          "reference_answer": "My name is Meera. I am from Kerala.",
+          "accepted_answers": [
+            "I’m Meera. I’m from Kerala."
+          ]
         },
         "teaching_points": [
           {
