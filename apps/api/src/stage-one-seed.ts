@@ -34,7 +34,7 @@ const seedItemSchema=z.object({
   speaking_prompt:z.string().trim().min(1).max(500),
   speaking_prompt_ml:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script learner guidance"),
   speaking_sentence_frame:z.string().trim().min(1).max(500),
-  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1),accepted_answers:z.array(z.string().trim().min(1)).optional()})
+  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()})
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
  status:z.literal("draft")
