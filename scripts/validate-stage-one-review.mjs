@@ -111,6 +111,7 @@ for(const asset of assets){
  if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
  if(asset.status==="qa_approved"&&requiredQaChecks.some(key=>asset.checks?.[key]!=="passed"))fail(`QA-approved slot ${asset.id} must pass every required audio QA check.`);
  if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before QA can start or be completed.`);
+ if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&(!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`Recording slot ${asset.id} is missing QA reviewer identity and ISO-8601 timestamp.`);
  if(["recorded_pending_qa","qa_changes_requested","qa_approved"].includes(asset.status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before audio QA can proceed.`);
  if(asset.status==="qa_changes_requested"&&asset.qa_status!=="changes_requested")fail(`Slot ${asset.id} with requested QA changes must use changes_requested QA status.`);
  if(asset.qa_status==="changes_requested"&&!qaCheckValues.some(([key,value])=>requiredQaChecks.includes(key)&&value==="failed"))fail(`Slot ${asset.id} must record at least one failed check when QA changes are requested.`);
