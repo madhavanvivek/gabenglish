@@ -52,3 +52,24 @@ export function appendApprovedStageOneIndependentPractice(contentInput:unknown,b
  if(!combined.success)throw new Error("Combined learner lesson content failed validation.");
  return projectLearnerLessonContent(combined.data)!;
 }
+export function appendAllApprovedStageOneIndependentPractices(
+ contentInput:unknown,
+ sources:readonly {sourcePath:string;batch:unknown}[],
+ registerInput:unknown
+):LearnerLessonContent{
+ const content=projectLearnerLessonContent(contentInput);
+ if(!content)throw new Error("Existing learner lesson content is invalid.");
+ const register=z.object({enrichment_reviews:z.array(z.unknown())}).parse(registerInput);
+ let projected=content;
+ for(const candidate of register.enrichment_reviews){
+  if(!candidate||typeof candidate!=="object")continue;
+  const record=candidate as Record<string,unknown>;
+  // Pending and changes-requested editorial work must never reach learner content.
+  if(record.status!=="approved"||record.decision!=="approved")continue;
+  const review=enrichmentReviewSchema.parse(candidate);
+  const source=sources.find(item=>item.sourcePath===review.source);
+  if(!source)throw new Error("Approved enrichment review has no matching source batch.");
+  projected=appendApprovedStageOneIndependentPractice(projected,source.batch,review.lesson_id,review);
+ }
+ return projected;
+}
