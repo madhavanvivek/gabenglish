@@ -20,7 +20,8 @@ export function selectGabrooDeviceVoice<T extends GabrooDeviceVoice>(
     .filter((voice) => typeof voice.identifier === "string"
       && voice.identifier.length > 0
       && typeof voice.language === "string"
-      && voice.language.toLowerCase().startsWith(prefix + "-"))
+      && voice.language.toLowerCase().startsWith(prefix + "-")
+      && voice.quality?.toLowerCase() !== "network")
     .map((voice) => ({
       voice,
       localeRank: voice.language.toLowerCase() === region ? 0 : 1,
