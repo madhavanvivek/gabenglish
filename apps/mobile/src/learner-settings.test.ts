@@ -125,6 +125,9 @@ describe("Gabroo speaking-history support-language copy", () => {
   it("provides Malayalam guidance for Malayalam-first English learners", () => {
     const copy = getGabrooSpeakingHistoryCopy("ml_to_en");
     expect(copy.title).toBe("സംസാര പരിശീലനത്തിന്റെ ചരിത്രം");
+    expect(copy.turnLabel).toBe("ശ്രമം");
+    expect(copy.learnerLabel).toBe("നിങ്ങൾ");
+    expect(copy.tutorLabel).toBe("ഗബ്രൂ");
     expect(copy.turnCount(3)).toContain("3");
     expect(copy.empty).toContain("ശബ്ദ പരിശീലനങ്ങൾ");
     expect(copy.disclaimer).toContain("അധ്യാപകന്റെ അംഗീകാരമോ");
