@@ -928,13 +928,13 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressTitle}>{speakingHistoryCopy.title}</Text>
      {speakingActivity?<>
       <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnCount(speakingActivity.total_turns)} · {speakingHistoryCopy.started} {new Date(speakingActivity.started_at).toLocaleDateString(learningDirection==="ml_to_en"?"ml-IN":"en-US")} · {speakingActivity.status==="active"?speakingHistoryCopy.active:speakingActivity.status==="completed"?speakingHistoryCopy.completed:speakingHistoryCopy.abandoned}</Text>
-      {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.showingLatest(speakingActivity.turns.length,speakingActivity.total_turns)}</Text>:null}
+      {speakingActivity.total_turns>speakingActivity.turns.length?<Text accessibilityLiveRegion="polite" style={s.challengeProgressCopy}>{speakingHistoryCopy.showingLatest(speakingActivity.turns.length,speakingActivity.total_turns)}</Text>:null}
       {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.empty}</Text>:speakingActivity.turns.map(turn=><View key={turn.id} style={s.challengeWordRow}>
        <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnLabel} {turn.sequence_number} · {new Date(turn.created_at).toLocaleString(learningDirection==="ml_to_en"?"ml-IN":"en-US")}</Text>
        {turn.input_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.learnerLabel} · {turn.input_text}</Text>:null}
        {turn.output_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.tutorLabel} · {turn.output_text}</Text>:null}
       </View>)}
-      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityHint={speakingHistoryCopy.loadOlderHint} accessibilityState={{disabled:speakingHistoryLoading||busy,busy:speakingHistoryLoading}} disabled={speakingHistoryLoading||busy} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?speakingHistoryCopy.loadingOlder:speakingHistoryCopy.loadOlder}</Text></Pressable>:null}
+      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityHint={speakingHistoryCopy.loadOlderHint} accessibilityState={{disabled:speakingHistoryLoading||busy,busy:speakingHistoryLoading}} disabled={speakingHistoryLoading||busy} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text accessibilityLiveRegion="polite" style={s.listenButtonText}>{speakingHistoryLoading?speakingHistoryCopy.loadingOlder:speakingHistoryCopy.loadOlder}</Text></Pressable>:null}
      </>:<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.unavailable}</Text>}
      <Text style={s.challengeProgressDisclaimer}>{speakingHistoryCopy.disclaimer}</Text>
     </View>:null}
