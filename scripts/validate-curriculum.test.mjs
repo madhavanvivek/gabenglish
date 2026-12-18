@@ -327,3 +327,18 @@ test("curriculum validator rejects duplicate and non-string declared review role
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+test("curriculum validator rejects undeclared reviewer roles in the review register",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.lesson_reviews[0].reviewers.unapproved_role={
+      status:"pending",reviewer:null,reviewed_at:null,notes:[]
+    };
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/unknown reviewer role unapproved_role/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
