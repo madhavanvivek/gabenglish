@@ -1016,6 +1016,15 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_offset=1",headers
   });
   expect(unknownPaginationOption.statusCode).toBe(400);
+  const otherLearnerSuffix=randomUUID();
+  await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [ids.otherUser,"other-gabroo-history-"+otherLearnerSuffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [ids.otherSession,ids.otherUser,otherLearnerSuffix]
+  );
   const otherLearnerHistory=await app.inject({
    method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,
    headers:{authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)}
