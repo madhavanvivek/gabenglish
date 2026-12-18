@@ -35,6 +35,8 @@ export function shouldRecordGabrooListenFirstPlaybackReceipt(
  hiddenMessageId:string|null,
  allSegmentsCompleted:boolean,
  playbackStillCurrent:boolean,
+ playbackConversationId:string|null,
+ activeConversationId:string|null,
 ):boolean {
- return allSegmentsCompleted&&playbackStillCurrent&&shouldConcealGabrooListenFirstTranscript(messageId,hiddenMessageId);
+ return allSegmentsCompleted&&playbackStillCurrent&&!!playbackConversationId&&playbackConversationId===activeConversationId&&shouldConcealGabrooListenFirstTranscript(messageId,hiddenMessageId);
 }
