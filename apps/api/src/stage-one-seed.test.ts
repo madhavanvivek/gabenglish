@@ -117,6 +117,18 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer)).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer.toLocaleLowerCase("en").replace(/[.!?]+$/u,""))).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
+  const allQuickCheckIds:string[]=[];
+  for(const item of seed.items){
+   const mapped=mapStageOneSeedItem(item);
+   const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
+   expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"ചോദ്യം വായിച്ച് ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer]});
+   allQuickCheckIds.push(quickCheckExercise!.id);
+   const learner=projectLearnerLessonContent(mapped);
+   const learnerQuickCheck=learner?.blocks.find(block=>block.type==="exercise"&&block.id===quickCheckExercise!.id);
+   expect(learnerQuickCheck).not.toHaveProperty("accepted_answers");
+  }
+  expect(allQuickCheckIds).toHaveLength(32);
+  expect(new Set(allQuickCheckIds).size).toBe(32);
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
