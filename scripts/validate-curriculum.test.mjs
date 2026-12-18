@@ -454,3 +454,35 @@ test("curriculum validator rejects blank or non-text Malayalam speaking instruct
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+
+test("curriculum validator requires a review record for every Stage 1 enrichment entry",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(register.enrichment_reviews.length,45);
+    register.enrichment_reviews.shift();
+    register.summary.enrichment_entry_count=44;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/enrichment_reviews is missing ml-en-stage1-enrichment-batch-01::ml-en\.stage1\.introductions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator keeps enrichment review approvals blocked until all required reviewers sign off",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    const entry=register.enrichment_reviews[0];
+    entry.status="approved";
+    entry.decision="approved";
+    entry.reviewers.kerala_malayalam_editor={status:"approved",reviewer:"Editor A",reviewed_at:"2026-12-18T09:00:00Z",notes:[]};
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot be approved before every required reviewer signs off/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
