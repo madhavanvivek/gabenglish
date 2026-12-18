@@ -78,6 +78,15 @@ test("bundle export refuses dangling output symlinks targeting repository files"
  assert.match(result.stderr,/must resolve outside the repository/);
  assert.equal(existsSync(target),false);
 });
+test("bundle export rejects cyclic output symlinks without hanging",()=>{
+ const first=join(tempDir,"cycle-first");
+ const second=join(tempDir,"cycle-second");
+ symlinkSync(second,first);
+ symlinkSync(first,second);
+ const result=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",join(first,"bundle.md")]);
+ assert.notEqual(result.status,0);
+ assert.match(result.stderr,/symbolic-link cycle/);
+});
 test("bundle export refuses output files and parent directories that symlink into the repository",()=>{
  const linkedFile=join(tempDir,"linked-package.json");
  const linkedDirectory=join(tempDir,"linked-scripts");
