@@ -223,6 +223,7 @@ for (const file of files) {
           errors.push(`${label}: 2–5 listening comprehension checks are required`);
         } else {
           const checkIds = new Set();
+          const evidenceTags = new Set();
           for (const [checkIndex, check] of asset.checks.entries()) {
             const checkLabel = `${label} checks[${checkIndex}]`;
             if (!check || typeof check.id !== "string" || !/^[a-z0-9-]{1,40}$/.test(check.id) || checkIds.has(check.id)) {
@@ -253,6 +254,10 @@ for (const file of files) {
             }
             if (typeof check?.evidence_tag !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(check.evidence_tag)) {
               errors.push(`${checkLabel}: a valid listening evidence tag is required`);
+            } else if (evidenceTags.has(check.evidence_tag)) {
+              errors.push(`${checkLabel}: duplicate listening evidence tag ${check.evidence_tag}`);
+            } else {
+              evidenceTags.add(check.evidence_tag);
             }
           }
         }
