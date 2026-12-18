@@ -530,12 +530,18 @@ export default function GabrooScreen(){
   if(!uri||!active||transcriptionConversationIdRef.current!==active.id||!transcriptionConsent||!recognitionStatus?.available||transcriptionBusy||transcriptionUploadControllerRef.current)return;
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setSpeechNotice("This recording belongs to a different lesson context. Return to its original lesson before transcribing it.");return;}
   const requestId=++transcriptionRequestId.current;
+  const captureConversationId=active.id;
   const controller=new AbortController();
   transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
-   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:active.id,signal:controller.signal});
+   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:captureConversationId,signal:controller.signal});
    if(requestId!==transcriptionRequestId.current)return;
+   if(!isGabrooMessageResponseCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:activeConversationLessonIdRef.current,activeConversationId:activeConversationIdRef.current,responseConversationId:captureConversationId})){
+    await discardTranscriptionAudio();
+    if(screenFocusedRef.current)setSpeechNotice("The selected lesson or conversation changed while your recording was being transcribed. The transcript was discarded; record again in the correct conversation.");
+    return;
+   }
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
