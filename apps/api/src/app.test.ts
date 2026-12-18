@@ -299,6 +299,35 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("does not expose speaking turns when a conversation has no learner-owned speaking session",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const sessionId="00000000-0000-4000-8000-000000000011";
+  for(const linkedSession of [null,sessionId]){
+   const queries:string[]=[];
+   const pool={query:async(sql:string)=>{
+    queries.push(sql);
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+    if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId,learning_session_id:linkedSession,current_lesson_id:null}]};
+    if(sql.includes("FROM gabroo_conversation_messages"))return {rows:[]};
+    // Simulate a missing or non-owned session: the owner-scoped lookup must
+    // return no row, and the route must not query its speaking turns.
+    if(sql.includes("FROM speaking_sessions"))return {rows:[]};
+    if(sql.includes("FROM speaking_turns"))throw new Error("Speaking turns must not be queried without an owned session");
+    return {rows:[]};
+   }} as any;
+   const app=await buildApp(config,async()=>true,pool);
+   try{
+    const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+    expect(response.statusCode).toBe(200);
+    expect(response.json().speaking_activity).toBeNull();
+    expect(queries.some(sql=>sql.includes("FROM speaking_turns"))).toBe(false);
+    expect(queries.some(sql=>sql.includes("FROM speaking_sessions")&&sql.includes("user_id=$2"))).toBe(linkedSession!==null);
+   }finally{await app.close();}
+  }
+ });
+
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
  it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
