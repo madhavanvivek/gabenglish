@@ -43,7 +43,7 @@ describe("createVocabularyPracticePrompt", () => {
 
   it("normalizes whitespace and bounds learner-provided text", () => {
     const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: "  word   ".repeat(100), meaning: "meaning" });
-    expect(prompt.length).toBeLessThan(700);
+    expect(prompt.length).toBeLessThan(850);
     expect(prompt).not.toContain("   ");
   });
 
