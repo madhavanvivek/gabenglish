@@ -49,6 +49,15 @@ describe("Stage 1 importer lesson projection",()=>{
   expect(practice).toMatchObject({type:"independent_practice",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).independent_practice.prompt_ml});
   expect(JSON.stringify(practice)).not.toMatch(/expected_evidence|reviewer|accepted_answers|reference_answer/);
  });
+ it("keeps the real Stage 1 enrichment register locked while reviews are pending",async()=>{
+  const register=JSON.parse(await readFile(resolve(process.cwd(),"../../content/review/stage-one-review-register.json"),"utf8"));
+  expect(register.summary.enrichment_entry_count).toBe(register.enrichment_reviews.length);
+  expect(register.summary.approved_enrichment_entries).toBe(0);
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const item=seed.items.find(entry=>entry.id==="ml-en.stage1.introductions")!;
+  expect(()=>projectStageOneSeedLessonContent(item,{sources:[],register})).toThrow(/until every required enrichment entry is approved/);
+ });
  it("refuses to import enrichment while any required entry remains unapproved",async()=>{
   const [raw,batchRaw]=await Promise.all([
    readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"),
