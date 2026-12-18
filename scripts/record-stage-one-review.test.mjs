@@ -137,3 +137,26 @@ test("changes-requested decisions preserve reviewer and item-level audit notes i
   assert.equal(lesson.decision,"changes_requested");
   assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write reviewer notes");
 });
+
+
+test("enrichment review recorder supports named editorial sign-off in dry-run mode",()=>{
+  const registerPath=resolve("content/review/stage-one-review-register.json");
+  const before=readFileSync(registerPath,"utf8");
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","enrichment",
+    "--id","ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions",
+    "--role","english_language_editor",
+    "--status","approved",
+    "--reviewer","Test reviewer",
+    "--reviewed-at","2026-12-18T09:00:00Z",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);
+  const register=JSON.parse(result.stdout);
+  const entry=register.enrichment_reviews.find(item=>item.id==="ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions");
+  assert.equal(entry.reviewers.english_language_editor.status,"approved");
+  assert.equal(entry.status,"pending_review");
+  assert.equal(entry.decision,null);
+  assert.equal(register.summary.approved_enrichment_entries,0);
+  assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write enrichment reviewer decisions");
+});
