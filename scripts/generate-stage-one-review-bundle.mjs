@@ -55,8 +55,8 @@ const lines=[
  "## Review index",
  ...index.map((entry,i)=>`${i+1}. [${entry.title}](#item-${i+1}) — ${entry.id}; item: ${entry.status}; role: ${entry.roleStatus}`),
  "",
- ...sections.flatMap((section,i)=>[`<a id="item-${i+1}"></a>`,section,""]),
- "";
+ ...sections.flatMap((section,i)=>[`<a id="item-${i+1}"></a>`,section,""])
+];
 const output=lines.join("\n").replace(/\n{3,}/g,"\n\n").trim()+"\n";
 const destination=resolve(root,outputPath);
 mkdirSync(dirname(destination),{recursive:true});
