@@ -16,3 +16,17 @@ export function mergeGabrooSpeakingHistoryPages(
  const turns=[...byId.values()].sort((a,b)=>a.sequence_number-b.sequence_number);
  return {...older,turns};
 }
+
+/**
+ * A page request may update the visible history only while both its
+ * conversation and the action generation that started it remain current.
+ */
+export function isGabrooSpeakingHistoryRequestCurrent(input:{
+ activeConversationId:string|null;
+ requestedConversationId:string;
+ actionGeneration:number;
+ currentActionGeneration:number;
+}):boolean {
+ return input.activeConversationId===input.requestedConversationId&&
+  input.actionGeneration===input.currentActionGeneration;
+}
