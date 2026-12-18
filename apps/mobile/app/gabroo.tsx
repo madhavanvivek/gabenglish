@@ -908,12 +908,12 @@ export default function GabrooScreen(){
       <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnCount(speakingActivity.total_turns)} · {speakingHistoryCopy.started} {new Date(speakingActivity.started_at).toLocaleDateString(learningDirection==="ml_to_en"?"ml-IN":"en-US")} · {speakingActivity.status==="active"?speakingHistoryCopy.active:speakingActivity.status==="completed"?speakingHistoryCopy.completed:speakingHistoryCopy.abandoned}</Text>
       {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.showingLatest(speakingActivity.turns.length)}</Text>:null}
       {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.empty}</Text>:speakingActivity.turns.map(turn=><View key={turn.id} style={s.challengeWordRow}>
-       <Text style={s.challengeProgressCopy}>Turn {turn.sequence_number} · {new Date(turn.created_at).toLocaleString()}</Text>
-       {turn.input_text?<Text style={s.challengeProgressCopy}>You · {turn.input_text}</Text>:null}
-       {turn.output_text?<Text style={s.challengeProgressCopy}>Gabroo · {turn.output_text}</Text>:null}
+       <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnLabel} {turn.sequence_number} · {new Date(turn.created_at).toLocaleString(learningDirection==="ml_to_en"?"ml-IN":"en-US")}</Text>
+       {turn.input_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.learnerLabel} · {turn.input_text}</Text>:null}
+       {turn.output_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.tutorLabel} · {turn.output_text}</Text>:null}
       </View>)}
       {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityState={{disabled:speakingHistoryLoading}} disabled={speakingHistoryLoading} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?speakingHistoryCopy.loadingOlder:speakingHistoryCopy.loadOlder}</Text></Pressable>:null}
-     </>:<Text style={s.challengeProgressCopy}>Verified lesson speaking history will appear when this conversation is reopened.</Text>}
+     </>:<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.unavailable}</Text>}
      <Text style={s.challengeProgressDisclaimer}>{speakingHistoryCopy.disclaimer}</Text>
     </View>:null}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
