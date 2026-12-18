@@ -23,7 +23,12 @@ export function findPendingGabrooListenFirstReply(
  if(latestPromptIndex<0)return null;
  for(let index=latestPromptIndex+1;index<messages.length;index++){
   const message=messages[index];
-  if(message.role==="assistant")return message.id;
+  if(message.role==="assistant"){
+   for(let later=index+1;later<messages.length;later++){
+    if(messages[later].role==="user")return null;
+   }
+   return message.id;
+  }
   if(message.role==="user")return null;
  }
  return null;
