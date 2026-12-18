@@ -233,6 +233,13 @@ test("curriculum validator scopes repeated learner-error warnings to the same le
       lesson.lesson_id="ml-en.stage1.shopping-and-prices";
       lesson.common_errors[0].learner_pattern="I am like tea.";
     });
+    const reviewPath=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(reviewPath,"utf8"));
+    const review=register.enrichment_reviews.find(item=>item.id==="ml-en-stage1-enrichment-batch-02::ml-en.stage1.food-and-drinks");
+    assert.ok(review,"expected matching enrichment review record");
+    review.id="ml-en-stage1-enrichment-batch-02::ml-en.stage1.shopping-and-prices";
+    review.lesson_id="ml-en.stage1.shopping-and-prices";
+    writeFileSync(reviewPath,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
     assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
