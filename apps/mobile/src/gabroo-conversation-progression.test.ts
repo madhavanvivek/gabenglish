@@ -20,7 +20,7 @@ describe("Gabroo learner-controlled conversation progression", () => {
     const up = getGabrooConversationNextStepOptions("ml_to_en").find((item) => item.id === "one_step_up");
     expect(up?.prompt).toContain("If my last response communicated the intended meaning clearly");
     expect(up?.prompt).toContain("If my meaning was unclear or I seemed to need help, do not increase difficulty");
-    expect(up?.prompt).toContain("never infer or announce my proficiency level");
+    expect(up?.prompt).toContain("Never infer or announce my proficiency level");
   });
 
   it("keeps the gentler and explanation choices supportive without giving a full answer", () => {
