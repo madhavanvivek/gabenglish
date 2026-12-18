@@ -22,7 +22,7 @@ import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptio
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
 import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
-import {mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
+import {isGabrooSpeakingHistoryRequestCurrent,mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -275,12 +275,12 @@ export default function GabrooScreen(){
   try{
    const result=await getGabrooConversation(conversationId,cursor);
    const olderActivity=result.speaking_activity;
-   if(active?.id!==conversationId||actionGeneration!==conversationActionRequestId.current||!olderActivity)return;
+   if(!isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})||!olderActivity)return;
    setSpeakingActivity(current=>current?mergeGabrooSpeakingHistoryPages(current,olderActivity):olderActivity);
   }catch(reason){
-   if(active?.id===conversationId&&actionGeneration===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
+   if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
   }finally{
-   if(active?.id===conversationId&&actionGeneration===conversationActionRequestId.current)setSpeakingHistoryLoading(false);
+   if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setSpeakingHistoryLoading(false);
   }
  };
  const refreshChallengeProgress=async(conversationId:string)=>{
