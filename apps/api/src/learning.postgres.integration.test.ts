@@ -521,6 +521,26 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
 
+  const seededSchedule=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string|null}>(
+   "SELECT due_at,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(seededSchedule.rows).toHaveLength(1);
+  expect(seededSchedule.rows[0]).toMatchObject({revision_attempts:0,last_outcome:null});
+  expect(seededSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now());
+
+  const notYetDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(notYetDue.statusCode).toBe(200);
+  expect(notYetDue.json()).toMatchObject({due_count:0,revisions:[]});
+
+  await pool.query(
+   "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  const dueNow=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(dueNow.statusCode).toBe(200);
+  expect(dueNow.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson,lesson_title:"Integration lesson",course_id:ids.course})]});
+
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
   expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
