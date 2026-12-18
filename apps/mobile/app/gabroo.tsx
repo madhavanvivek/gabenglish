@@ -20,6 +20,7 @@ import {buildGabrooReviewExamplePrompt,getGabrooEnglishReviewExamples} from "../
 import {buildGabrooContextualConversationPrompt,getGabrooContextualConversations} from "../src/gabroo-contextual-conversations";
 import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptions} from "../src/gabroo-conversation-progression";
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
+import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -998,6 +999,10 @@ export default function GabrooScreen(){
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"CONVERSATION PATHWAY":"CONVERSATION PATHWAY"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"സംഭാഷണം അഞ്ച് ചെറിയ ഘട്ടങ്ങളായി പരിശീലിക്കാം. ഓരോ ഘട്ടവും തിരഞ്ഞെടുക്കാം; ഇത് ലെവൽ പരിശോധനയല്ല.":"Practise a conversation in five small stages. Choose a stage whenever you are ready; this is not a level test."}</Text>
      <View style={s.exerciseCoachOptions}>{getGabrooConversationStageGuides(learningDirection).map(stage=><Pressable key={stage.id} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(buildGabrooConversationStagePrompt(stage))} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{stage.label}</Text></Pressable>)}</View>
+     <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"LISTEN FIRST, THEN SPEAK":"ആദ്യം കേൾക്കൂ, ശേഷം സംസാരിക്കൂ"}</Text>
+     <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"Gabroo ആദ്യം ചെറിയൊരു വാചകം സംസാരിക്കും. Listen ഉപയോഗിച്ച് കേൾക്കൂ; തുടർന്ന് നിങ്ങളുടെ മറുപടി voice recording വഴി നൽകാം. Transcript നിങ്ങൾ പരിശോധിച്ച് സമ്മതിച്ചാൽ മാത്രമേ അയയ്ക്കൂ.":"Gabroo will say a short line first. Listen to it, then respond using the consent-based voice recording. Review the transcript and confirm before sharing it."}</Text>
+     <View style={s.exerciseCoachOptions}>{getGabrooListenSpeakExercises(learningDirection).map(exercise=><Pressable key={exercise.id} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(buildGabrooListenSpeakPrompt(exercise))} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{exercise.title}</Text></Pressable>)}</View>
+     <Text style={s.challengeProgressDisclaimer}>Practice scenarios are drafts pending editorial review. Audio playback uses the device's installed voice; voice capture and transcription require your separate consent.</Text>
      <View style={s.exerciseCoachOptions}><Pressable accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(getGabrooAdaptiveSentencePrompt(learningDirection).message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{getGabrooAdaptiveSentencePrompt(learningDirection).label}</Text></Pressable></View>
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"വാക്യ നിർമ്മാണ പരിശീലനം":"SENTENCE-BUILDING STARTERS"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"ഒരു വിഷയം തിരഞ്ഞെടുക്കൂ. ആദ്യം നിങ്ങളുടെ സ്വന്തം വാക്യം ശ്രമിക്കൂ.":"Choose a topic. Try your own sentence before using the optional frame."}</Text>
