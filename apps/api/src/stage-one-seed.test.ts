@@ -118,8 +118,12 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer.toLocaleLowerCase("en").replace(/[.!?]+$/u,""))).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
   const allQuickCheckIds:string[]=[];
+  const allMappedExerciseIds:string[]=[];
   for(const item of seed.items){
    const mapped=mapStageOneSeedItem(item);
+   const mappedExercises=mapped.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
+   allMappedExerciseIds.push(...mappedExercises.map(block=>block.id));
+   expect(item.body.quick_check.reference_answer).toMatch(/[A-Za-z]/u);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
    expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"ചോദ്യം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer]});
    const quickCheckId=quickCheckExercise?.id;
@@ -132,6 +136,8 @@ describe("Stage 1 seed import mapping",()=>{
   }
   expect(allQuickCheckIds).toHaveLength(32);
   expect(new Set(allQuickCheckIds).size).toBe(32);
+  expect(allMappedExerciseIds).toHaveLength(128);
+  expect(new Set(allMappedExerciseIds).size).toBe(128);
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
