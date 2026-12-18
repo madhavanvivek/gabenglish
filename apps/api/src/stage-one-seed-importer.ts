@@ -5,11 +5,19 @@ export function stageOneModuleDescription(lessonCount:number):string{
  return `${lessonCount} beginner lessons for everyday communication`;
 }
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
-import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
+import {mapStageOneSeedItem,canonicalJson,type StageOneSeed,type StageOneSeedItem} from "./stage-one-seed.js";
 import {appendApprovedStageOneIndependentPracticeForLesson} from "./stage-one-enrichment.js";
 
 /** Import the canonical Stage 1 pack inside the caller's transaction. Safe to repeat; never overwrites reviewed or published versions. */
 export type StageOneEnrichmentImport={sources:readonly {sourcePath:string;batch:unknown}[];register:unknown};
+
+
+export function projectStageOneSeedLessonContent(item:StageOneSeedItem,enrichment?:StageOneEnrichmentImport){
+ const baseContent=mapStageOneSeedItem(item);
+ const content=enrichment?{...appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register),authoring:baseContent.authoring}:baseContent;
+ if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+item.id);
+ return content;
+}
 
 export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed,enrichment?:StageOneEnrichmentImport):Promise<number>{
  let imported=0;
@@ -51,9 +59,7 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed,enr
   if(!lesson||lesson.status!=="draft")throw new Error("Lesson "+slug+" already exists outside draft status; refusing to modify it.");
   const parent=await client.query<{module_id:string}>("SELECT module_id FROM lessons WHERE id=$1",[lesson.id]);
   if(parent.rows[0]?.module_id!==module.id)throw new Error("Lesson "+slug+" belongs to a different module; refusing to reparent it.");
-  const baseContent=mapStageOneSeedItem(item);
-  const content=enrichment?{...appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register),authoring:baseContent.authoring}:baseContent;
-  if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+slug);
+  const content=projectStageOneSeedLessonContent(item,enrichment);
   const insertedVersion=await client.query<{id:string}>(
    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,1,$2::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') ON CONFLICT(lesson_id,version_number) DO NOTHING RETURNING id",
    [lesson.id,JSON.stringify(content)]
