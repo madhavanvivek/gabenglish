@@ -10,7 +10,13 @@ function normalized(value: string | undefined): string {
 }
 
 function safeVoiceLabel(value: string, maximum = 80): string {
-  return value.split("").filter((character) => { const code = character.charCodeAt(0); return code > 31 && (code < 127 || code > 159); }).join("").trim().slice(0, maximum);
+  let safe = "";
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    if (code > 31 && (code < 127 || code > 159)) safe += character;
+    if (safe.length >= maximum) break;
+  }
+  return safe.trim().slice(0, maximum);
 }
 
 /**
