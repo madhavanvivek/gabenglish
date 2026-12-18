@@ -121,7 +121,7 @@ describe("Stage 1 seed import mapping",()=>{
   const allMappedExerciseIds:string[]=[];
   for(const item of seed.items){
    const mapped=mapStageOneSeedItem(item);
-   const mappedExercises=mapped.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
+   const mappedExercises=mapped.blocks.filter(block=>block.type==="exercise");
    allMappedExerciseIds.push(...mappedExercises.map(block=>block.id));
    expect(item.body.quick_check.reference_answer).toMatch(/[A-Za-z]/u);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
