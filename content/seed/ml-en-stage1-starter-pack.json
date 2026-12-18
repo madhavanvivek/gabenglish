@@ -1745,8 +1745,8 @@
         "speaking_prompt": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ രണ്ട് ലളിതമായ വിശേഷണങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കൂ.",
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
-          "prompt": "ഒരു പഴയ പുസ്തകത്തെ കുറിച്ച് പറയുമ്പോൾ adjective എവിടെ വരും?",
-          "reference_answer": "The book is old."
+          "prompt": "The book is old എന്ന വാക്യത്തിൽ adjective ഏതാണ്?",
+          "reference_answer": "old."
         },
         "vocabulary": [
           {
