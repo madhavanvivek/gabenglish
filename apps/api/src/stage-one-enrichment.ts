@@ -76,3 +76,25 @@ export function appendAllApprovedStageOneIndependentPractices(
  }
  return projected;
 }
+
+export function appendApprovedStageOneIndependentPracticeForLesson(
+ contentInput:unknown,
+ lessonId:string,
+ sources:readonly {sourcePath:string;batch:unknown}[],
+ registerInput:unknown
+):LearnerLessonContent{
+ const register=z.object({
+  policy:z.object({learner_import_blocked_until_all_required_reviews_approved:z.literal(true)}),
+  enrichment_reviews:z.array(z.unknown()).min(1),
+  summary:z.object({enrichment_entry_count:z.number().int().positive()})
+ }).parse(registerInput);
+ if(register.summary.enrichment_entry_count!==register.enrichment_reviews.length)throw new Error("Enrichment review register summary does not match its entries.");
+ if(register.enrichment_reviews.some(candidate=>!candidate||typeof candidate!=="object"||(candidate as Record<string,unknown>).status!=="approved"||(candidate as Record<string,unknown>).decision!=="approved"))throw new Error("Stage 1 enrichment import is blocked until every required enrichment entry is approved.");
+ const matches=register.enrichment_reviews.map(candidate=>enrichmentReviewSchema.parse(candidate)).filter(review=>review.lesson_id===lessonId);
+ if(matches.length===0)return projectLearnerLessonContent(contentInput)??(()=>{throw new Error("Existing learner lesson content is invalid.");})();
+ if(matches.length!==1)throw new Error("Multiple approved enrichment entries target the same lesson.");
+ const review=matches[0];
+ const source=sources.find(item=>item.sourcePath===review.source);
+ if(!source)throw new Error("Approved enrichment review has no matching source batch.");
+ return appendApprovedStageOneIndependentPractice(contentInput,source.batch,lessonId,review);
+}
