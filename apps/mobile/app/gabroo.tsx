@@ -523,7 +523,8 @@ export default function GabrooScreen(){
   }
  };
  const sendReviewedTranscript=async()=>{
-  if(!canSubmitGabrooReviewedTranscript({voiceConsent,transcriptionConsent,conversationActive:!!active&&transcriptionConversationIdRef.current===active.id,transcriptVerified:!!transcript,voiceReceiptAvailable:!!voiceReceiptId,reviewedText:reviewedTranscript,busy,persistenceInFlight:messagePersistenceRef.current}))return;
+  if(!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId)return;
+  if(!canSubmitGabrooReviewedTranscript({voiceConsent,transcriptionConsent,conversationActive:true,transcriptVerified:true,voiceReceiptAvailable:true,reviewedText:reviewedTranscript,busy,persistenceInFlight:messagePersistenceRef.current}))return;
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError(gabrooEntryUiCopy.transcriptWrongLesson);return;}
   messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
