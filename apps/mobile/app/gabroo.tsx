@@ -928,7 +928,7 @@ export default function GabrooScreen(){
      <Text style={s.challengeProgressTitle}>{speakingHistoryCopy.title}</Text>
      {speakingActivity?<>
       <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnCount(speakingActivity.total_turns)} · {speakingHistoryCopy.started} {new Date(speakingActivity.started_at).toLocaleDateString(learningDirection==="ml_to_en"?"ml-IN":"en-US")} · {speakingActivity.status==="active"?speakingHistoryCopy.active:speakingActivity.status==="completed"?speakingHistoryCopy.completed:speakingHistoryCopy.abandoned}</Text>
-      {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.showingLatest(speakingActivity.turns.length)}</Text>:null}
+      {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.showingLatest(speakingActivity.turns.length,speakingActivity.total_turns)}</Text>:null}
       {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.empty}</Text>:speakingActivity.turns.map(turn=><View key={turn.id} style={s.challengeWordRow}>
        <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnLabel} {turn.sequence_number} · {new Date(turn.created_at).toLocaleString(learningDirection==="ml_to_en"?"ml-IN":"en-US")}</Text>
        {turn.input_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.learnerLabel} · {turn.input_text}</Text>:null}
