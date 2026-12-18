@@ -5,6 +5,10 @@ describe("getNextLearningStep",()=>{
  it("prioritises vocabulary that is due for review",()=>{
   expect(getNextLearningStep({dueVocabularyCount:3,nextLesson:{id:"lesson-1",title:"Introductions",kind:"next"}})).toMatchObject({kind:"vocabulary",href:"/vocabulary",actionLabel:"Review saved words"});
  });
+ it("keeps due vocabulary review available even when lesson context is malformed",()=>{
+  const malformedLesson={id:"",title:"",kind:"unknown"} as unknown as {id:string;title:string;kind:"resume"|"next"};
+  expect(getNextLearningStep({dueVocabularyCount:2,nextLesson:malformedLesson})).toMatchObject({kind:"vocabulary",href:"/vocabulary"});
+ });
  it("resumes an in-progress lesson when no vocabulary is due",()=>{
   expect(getNextLearningStep({dueVocabularyCount:0,nextLesson:{id:"lesson-2",title:"At the market",kind:"resume"}})).toMatchObject({kind:"lesson",href:"/lesson/lesson-2",actionLabel:"Resume lesson"});
  });
