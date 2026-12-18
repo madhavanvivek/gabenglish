@@ -9,6 +9,7 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooSpeakingHistoryCopy,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -117,5 +118,25 @@ describe("saved vocabulary search", () => {
   it("normalizes Unicode text and ignores repeated whitespace in the query", () => {
     expect(filterVocabularyItems(words, "  thank   YOU  ").map((word) => word.id)).toEqual(["3"]);
     expect(filterVocabularyItems(words, "  no   match ")).toEqual([]);
+  });
+});
+
+describe("Gabroo speaking-history support-language copy", () => {
+  it("provides Malayalam guidance for Malayalam-first English learners", () => {
+    const copy = getGabrooSpeakingHistoryCopy("ml_to_en");
+    expect(copy.title).toBe("സംസാര പരിശീലനത്തിന്റെ ചരിത്രം");
+    expect(copy.turnCount(3)).toContain("3");
+    expect(copy.empty).toContain("ശബ്ദ പരിശീലനങ്ങൾ");
+    expect(copy.disclaimer).toContain("അധ്യാപകന്റെ അംഗീകാരമോ");
+    expect(copy.loadOlder).toBe("പഴയ സംസാര പരിശീലനങ്ങൾ കാണുക");
+  });
+
+  it("keeps English guidance for English-first Malayalam learners", () => {
+    const copy = getGabrooSpeakingHistoryCopy("en_to_ml");
+    expect(copy.title).toBe("Speaking practice history");
+    expect(copy.turnCount(2)).toBe("2 verified speaking turn(s)");
+    expect(copy.empty).toContain("No confirmed voice turns");
+    expect(copy.disclaimer).toContain("not a score");
+    expect(copy.loadOlder).toBe("Load older speaking turns");
   });
 });
