@@ -56,6 +56,8 @@ export function buildGabrooConversationNextStepPrompt(
 ): string {
   return [
     option.prompt,
+    "When I naturally mix Malayalam and English, understand my intended meaning and do not treat ordinary code-switching as an error.",
+    "Keep feedback focused on the target-language practice described above, preserve natural expressions in the other language, and do not force word-for-word translation or monolingual sentences.",
     "Use the existing conversation history; do not invent learner responses or facts.",
     "This is a learner-selected pacing preference, not an assessment result. Keep the next response warm, concise, and focused on one step.",
   ].join("\n");
