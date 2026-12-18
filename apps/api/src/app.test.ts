@@ -287,12 +287,12 @@ describe("API foundation",()=>{
    if(sql.includes("FROM gabroo_conversation_messages"))return {rows:[{id:"message-1",sequence_number:1,role:"user",content:"Hello",created_at:new Date()}]};
    if(sql.includes("FROM speaking_sessions"))return {rows:[{started_at:new Date("2026-12-18T04:00:00Z"),status:"active"}]};
    if(sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))return {rows:[{total_turns:73}]};
-   if(sql.includes("FROM speaking_turns"))return {rows:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:05:00Z")}]};
+   if(sql.includes("FROM speaking_turns"))return {rows:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:05:00Z")},{id:"turn-2",sequence_number:23,input_text:"Yesterday I go.",output_text:"Try: Yesterday I went.",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:04:00Z")}]};
    return {rows:[]};
   }} as any;
   const app=await buildApp(config,async()=>true,pool);
   try{
-   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=25&speaking_limit=10",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=25&speaking_limit=1",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
    expect(response.statusCode).toBe(200);
    expect(response.json().speaking_activity).toMatchObject({
     status:"active",total_turns:73,has_more:true,next_before:24,
@@ -300,7 +300,7 @@ describe("API foundation",()=>{
    });
    expect(queries.some(sql=>sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))).toBe(true);
    expect(queries.some(sql=>sql.includes("FROM speaking_turns")&&sql.includes("sequence_number<$2")&&sql.includes("LIMIT $3"))).toBe(true);
-   expect(speakingPageValues).toEqual([sessionId,25,11]);
+   expect(speakingPageValues).toEqual([sessionId,25,2]);
   }finally{await app.close();}
  });
 
