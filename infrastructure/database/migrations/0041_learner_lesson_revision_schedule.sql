@@ -109,3 +109,21 @@ $$;
 CREATE TRIGGER learner_lesson_revision_direction_guard
   BEFORE INSERT OR UPDATE ON learner_lesson_revision_schedule
   FOR EACH ROW EXECUTE FUNCTION enforce_learner_lesson_revision_direction();
+
+-- Existing learners may already have completed lessons before this migration.
+-- Backfill only the exact version that is still published and eligible for practice.
+INSERT INTO learner_lesson_revision_schedule(
+  user_id,course_id,lesson_id,lesson_version_id,learning_direction,due_at
+)
+SELECT p.user_id,p.course_id,p.lesson_id,p.lesson_version_id,p.learning_direction,now()+interval '1 day'
+FROM learner_lesson_progress p
+JOIN courses c ON c.id=p.course_id AND c.status='published'
+JOIN modules m ON m.course_id=c.id
+JOIN lessons l ON l.id=p.lesson_id AND l.module_id=m.id AND l.status='published'
+JOIN lesson_versions lv ON lv.id=p.lesson_version_id AND lv.lesson_id=l.id AND lv.status='published'
+WHERE p.status='completed'
+  AND l.current_published_version_id=p.lesson_version_id
+  AND c.learning_direction=p.learning_direction
+  AND lv.learning_direction=p.learning_direction
+  AND (p.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')
+ON CONFLICT(user_id,lesson_id,lesson_version_id,learning_direction) DO NOTHING;
