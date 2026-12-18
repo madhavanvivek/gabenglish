@@ -15,12 +15,7 @@ CREATE TABLE learner_lesson_revision_schedule (
   last_reviewed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE(user_id,lesson_id,lesson_version_id,learning_direction),
-  CONSTRAINT learner_lesson_revision_direction_check CHECK (
-    (learning_direction='ml_to_en' AND EXISTS (
-      SELECT 1 FROM courses c WHERE c.id=course_id AND c.learning_direction='ml_to_en'
-    )) OR learning_direction='en_to_ml'
-  )
+  UNIQUE(user_id,lesson_id,lesson_version_id,learning_direction)
 );
 
 CREATE INDEX learner_lesson_revision_due_idx
@@ -90,3 +85,23 @@ $$;
 CREATE TRIGGER learner_revision_attempt_schedule_update
   AFTER INSERT ON learner_revision_attempts
   FOR EACH ROW EXECUTE FUNCTION update_learner_lesson_revision_schedule();
+
+CREATE FUNCTION enforce_learner_lesson_revision_direction()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE course_direction text; version_direction text; version_lesson uuid;
+BEGIN
+  SELECT learning_direction INTO course_direction FROM courses WHERE id=NEW.course_id;
+  SELECT learning_direction,lesson_id INTO version_direction,version_lesson
+    FROM lesson_versions WHERE id=NEW.lesson_version_id;
+  IF course_direction IS DISTINCT FROM NEW.learning_direction
+    OR version_direction IS DISTINCT FROM NEW.learning_direction
+    OR version_lesson IS DISTINCT FROM NEW.lesson_id THEN
+    RAISE EXCEPTION 'Lesson revision schedule direction/course/version mismatch';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER learner_lesson_revision_direction_guard
+  BEFORE INSERT OR UPDATE ON learner_lesson_revision_schedule
+  FOR EACH ROW EXECUTE FUNCTION enforce_learner_lesson_revision_direction();
