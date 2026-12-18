@@ -166,13 +166,13 @@ export default function ProgressScreen(){
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
   </SurfaceCard>:null}
-  {practiceFocus&&practiceFocus.summary.categorized_incorrect_attempts>0?<SurfaceCard>
+  {practiceFocus&&normalizeNonNegativeCount(practiceFocus.summary.categorized_incorrect_attempts)>0?<SurfaceCard>
    <Eyebrow>AREAS TO PRACTISE</Eyebrow>
    <Text style={s.cardTitle}>Your recorded practice focus</Text>
-   <Text style={s.body}>{practiceFocus.summary.categorized_incorrect_attempts} incorrect attempts across {practiceFocus.summary.categories} educator-labelled focus areas. These are practice signals from checked exercises, not an assessment of your overall English ability.</Text>
+   <Text style={s.body}>{normalizeNonNegativeCount(practiceFocus.summary.categorized_incorrect_attempts)} incorrect attempts across {normalizeNonNegativeCount(practiceFocus.summary.categories)} educator-labelled focus areas. These are practice signals from checked exercises, not an assessment of your overall English ability.</Text>
    {practiceFocus.categories.map(item=><View key={item.category} style={s.courseRow}>
-    <View style={s.courseHeader}><Text style={s.courseTitle}>{({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[item.category]}</Text><Text style={s.coursePercent}>{item.incorrect_attempts} attempts</Text></View>
-    <Text style={s.courseMeta}>{item.lessons_affected} {item.lessons_affected===1?"lesson":"lessons"} · based on educator feedback</Text>
+    <View style={s.courseHeader}><Text style={s.courseTitle}>{({grammar:"Grammar",vocabulary:"Vocabulary",spelling:"Spelling",meaning:"Meaning",word_order:"Word order",other:"General practice"} as const)[item.category]}</Text><Text style={s.coursePercent}>{normalizeNonNegativeCount(item.incorrect_attempts)} attempts</Text></View>
+    <Text style={s.courseMeta}>{normalizeNonNegativeCount(item.lessons_affected)} {normalizeNonNegativeCount(item.lessons_affected)===1?"lesson":"lessons"} · based on educator feedback</Text>
     {item.suggested_lesson_id?<Link href={{pathname:"/practice/[id]",params:{id:item.suggested_lesson_id,exerciseId:item.suggested_exercise_id??undefined}}} style={s.action}>Start focused practice: {item.suggested_lesson_title??"Open lesson"} →</Link>:null}
    </View>)}
   </SurfaceCard>:null}
@@ -188,12 +188,12 @@ export default function ProgressScreen(){
    <Eyebrow>VOCABULARY PRACTICE</Eyebrow>
    <Text style={s.cardTitle}>Words you're building</Text>
    <View style={s.vocabularyStats}>
-    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{vocabularyStats.active_items}</Text><Text style={s.vocabularyLabel}>Saved words</Text></View>
-    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{vocabularyStats.due_items}</Text><Text style={s.vocabularyLabel}>Due for review</Text></View>
-    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{vocabularyStats.reviewed_last_7_days}</Text><Text style={s.vocabularyLabel}>Reviews · 7 days</Text></View>
-    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{vocabularyStats.practice_days_last_7_days}/7</Text><Text style={s.vocabularyLabel}>Practice days</Text></View>
+    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{normalizeNonNegativeCount(vocabularyStats.active_items)}</Text><Text style={s.vocabularyLabel}>Saved words</Text></View>
+    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{normalizeNonNegativeCount(vocabularyStats.due_items)}</Text><Text style={s.vocabularyLabel}>Due for review</Text></View>
+    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)}</Text><Text style={s.vocabularyLabel}>Reviews · 7 days</Text></View>
+    <View style={s.vocabularyStat}><Text style={s.vocabularyValue}>{normalizeNonNegativeCount(vocabularyStats.practice_days_last_7_days)}/7</Text><Text style={s.vocabularyLabel}>Practice days</Text></View>
    </View>
-   <Text style={s.body}>{vocabularyStats.reviewed_last_7_days?Math.round(vocabularyStats.positive_ratings_last_7_days/vocabularyStats.reviewed_last_7_days*100)+"% of recent reviews were rated Hard, Good or Easy. These are self-reported recall signals, not a measure of overall English proficiency.":"Your vocabulary review activity will appear here after your first review."}</Text>
+   <Text style={s.body}>{normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)?Math.round(normalizeNonNegativeCount(vocabularyStats.positive_ratings_last_7_days)/normalizeNonNegativeCount(vocabularyStats.reviewed_last_7_days)*100)+"% of recent reviews were rated Hard, Good or Easy. These are self-reported recall signals, not a measure of overall English proficiency.":"Your vocabulary review activity will appear here after your first review."}</Text>
    <Link href="/vocabulary" style={s.action}>Open vocabulary review →</Link>
   </SurfaceCard>:null}
   {learningProgress?<SurfaceCard soft>
