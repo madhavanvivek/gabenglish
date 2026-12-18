@@ -61,4 +61,17 @@ describe("Gabroo contextual conversation role-plays", () => {
     first[0].title = "mutated";
     expect(getGabrooContextualConversations("ml_to_en")[0].title).toBe("At work: give an update");
   });
+
+  it("adapts role-play turns to the learner's latest response without profiling them", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      const prompt = buildGabrooContextualConversationPrompt(getGabrooContextualConversations(direction)[0]);
+      expect(prompt).toContain("ADAPT EACH NEXT TURN TO THE LEARNER'S ACTUAL RESPONSE");
+      expect(prompt).toContain("one slightly more open follow-up");
+      expect(prompt).toContain("offer a small optional");
+      expect(prompt).toContain("provide that support first");
+      expect(prompt).toContain("gently reconnect it to the current situation");
+      expect(prompt).toContain("Never infer a score, CEFR level, mastery");
+      expect(prompt).toContain("Ask no more than one question at a time");
+    }
+  });
 });
