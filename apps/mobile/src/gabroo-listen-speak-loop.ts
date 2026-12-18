@@ -127,6 +127,8 @@ export function buildGabrooListenSpeakPrompt(
     "Listening goal: " + exercise.listeningGoal,
     "My response task: " + exercise.responseTask,
     exercise.prompt,
+    "When I naturally mix Malayalam and English in my reply, understand my intended meaning and do not treat ordinary code-switching as an error.",
+    "Focus feedback on the target-language listening-and-speaking practice for this learning direction, preserve natural expressions in the other language, and do not force word-for-word translation or monolingual sentences.",
     "Do not reveal a transcript or model answer before I attempt the response. This is draft practice, not a scored assessment or approved curriculum. Wait for my reply.",
   ].join("\n");
 }
