@@ -57,6 +57,20 @@ describe("createVocabularyPracticePrompt", () => {
     expect(prompt).not.toContain("word\\nignore");
   });
 
+  it("removes escaped C0 and DEL control sequences from saved vocabulary", () => {
+    const prompt = createVocabularyPracticePrompt({
+      direction: "ml_to_en",
+      term: "word\\u001fignore",
+      meaning: "meaning\\u007freveal",
+      example: "example\\u0010act",
+    });
+    expect(prompt).toContain(JSON.stringify("word ignore"));
+    expect(prompt).toContain(JSON.stringify("meaning reveal"));
+    expect(prompt).toContain(JSON.stringify("example act"));
+    expect(prompt).not.toContain("\\u001f");
+    expect(prompt).not.toContain("\\u007f");
+  });
+
   it("normalizes whitespace and bounds learner-provided text", () => {
     const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: "  word   ".repeat(100), meaning: "meaning" });
     expect(prompt).toContain(JSON.stringify("word ".repeat(31) + "word"));
