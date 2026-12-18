@@ -944,6 +944,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(invalidCursor.statusCode).toBe(400);
   expect(invalidCursor.json().error.code).toBe("VALIDATION_ERROR");
+  const oversizedLimit=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=51",headers
+  });
+  expect(oversizedLimit.statusCode).toBe(400);
+  expect(oversizedLimit.json().error.code).toBe("VALIDATION_ERROR");
+  const invalidZeroCursor=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=0",headers
+  });
+  expect(invalidZeroCursor.statusCode).toBe(400);
+  expect(invalidZeroCursor.json().error.code).toBe("VALIDATION_ERROR");
   const unknownPaginationOption=await app.inject({
    method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_offset=1",headers
   });
