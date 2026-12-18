@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -70,6 +70,7 @@ export default function GabrooScreen(){
  const [speechRate,setSpeechRate]=useState(1);
  const [learningDirection,setLearningDirection]=useState<GabenglishLearningDirection>("ml_to_en");
  useEffect(()=>{if(isLessonTransfer&&!active&&!initialLessonPrompt){const selected=getLessonTransferScenarios(learningDirection).find(item=>item.id===selectedLessonTransferScenarioId);if(selected)setDraft(selected.prompt);}},[learningDirection,isLessonTransfer,active,selectedLessonTransferScenarioId,initialLessonPrompt]);
+  useEffect(()=>{const prompt=getGabrooLessonPromptToApply({isLessonTransfer,hasActiveConversation:!!active,isLoading:loading,lessonPrompt:initialLessonPrompt});if(prompt!==null)setDraft(prompt);},[isLessonTransfer,active,loading,initialLessonPrompt]);
  const [learnerTimeZone,setLearnerTimeZone]=useState("");
  const [dueVocabularyCount,setDueVocabularyCount]=useState(0);
  const [inProgressLessonCount,setInProgressLessonCount]=useState(0);
