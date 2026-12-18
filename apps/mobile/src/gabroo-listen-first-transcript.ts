@@ -10,3 +10,20 @@ export function shouldConcealGabrooListenFirstTranscript(
 ):boolean {
  return hiddenMessageId!==null&&messageId===hiddenMessageId;
 }
+
+/** Find the tutor reply paired with the latest listen-first learner prompt. */
+export function findPendingGabrooListenFirstReply(
+ messages:ReadonlyArray<{id:string;role:string;content:string}>,
+):string|null {
+ let latestPromptIndex=-1;
+ for(let index=0;index<messages.length;index++){
+  const message=messages[index];
+  if(message.role==="user"&&isGabrooListenFirstPrompt(message.content))latestPromptIndex=index;
+ }
+ if(latestPromptIndex<0)return null;
+ for(let index=latestPromptIndex+1;index<messages.length;index++){
+  const message=messages[index];
+  if(message.role==="assistant")return message.id;
+ }
+ return null;
+}
