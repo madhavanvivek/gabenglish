@@ -46,3 +46,8 @@ export function getGabrooLessonPromptToApply(input:{isLessonTransfer:boolean;has
  const prompt=input.lessonPrompt.trim();
  return prompt?prompt.slice(0,1200):null;
 }
+
+/** Clear a stale conversation when navigating directly from one lesson to another. */
+export function shouldResetGabrooConversationForLessonChange(input:{selectedLessonId:string|undefined;activeConversationLessonId:string|null|undefined}):boolean{
+ return input.selectedLessonId!==undefined&&input.activeConversationLessonId!==input.selectedLessonId;
+}
