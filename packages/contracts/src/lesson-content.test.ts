@@ -81,5 +81,15 @@ describe("learner-safe lesson content",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[practice,{...practice,title:"Duplicate task"}]}).success).toBe(false);
   expect(JSON.stringify(projected)).not.toMatch(/accepted_answers|correct_option_id|assessment_score|expected_evidence/);
  });
+ it("preserves private coaching notes for Gabroo and accepts spaced revision without assessment criteria",()=>{
+  const practice={type:"independent_practice",id:"intro-independent",title:"Try it independently",prompt_ml:"നിങ്ങളുടെ സ്വദേശം ഇംഗ്ലീഷിൽ പറയൂ.",learner_instruction_en:"Say where you are from.",constraints:["Use your own district."],feedback_policy:"Correct one useful pattern at a time.",common_errors:[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}],expected_evidence:["communicates_origin"]};
+  const review={type:"spaced_review",id:"s1r-01-introductions",title:"Review this later",prompt_ml:"നിങ്ങളുടെ പേര്, സ്ഥലം, പഠിക്കുന്ന കാര്യം എന്നിവ വീണ്ടും പറയൂ.",context:"A short introduction in a different setting.",success_criteria:["Produces three understandable sentences."]};
+  const projected=projectLearnerLessonContent({schema_version:1,blocks:[practice,review]});
+  expect(projected?.blocks[0]).toMatchObject({type:"independent_practice",common_errors:[{learner_pattern:"I am come from Kozhikode."}]});
+  expect(projected?.blocks[1]).toMatchObject({type:"spaced_review",context:"A short introduction in a different setting."});
+  expect(JSON.stringify(projected)).not.toMatch(/expected_evidence|success_criteria/);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...review,prompt_ml:"Revise this later."}]}).success).toBe(false);
+ });
+
 
 });
