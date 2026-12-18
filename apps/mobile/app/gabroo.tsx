@@ -15,6 +15,7 @@ import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStart
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {getStageOneSentenceBuildingExercises} from "../src/stage-one-sentence-exercises";
 import {getSentenceBuildingSupportPrompt,type SentenceBuildingSupportChoice} from "../src/sentence-building-support";
+import {getEvidenceBasedSentenceReviewPrompt} from "../src/evidence-based-sentence-review";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -982,6 +983,7 @@ export default function GabrooScreen(){
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"വാക്യ പരിശീലനം":"SENTENCE PRACTICE"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"ഒരു സഹായം തിരഞ്ഞെടുക്കൂ. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് നിങ്ങൾക്ക് തിരുത്താം.":"Choose a little help with your sentence. You can edit the message before sending."}</Text>
      <View style={s.exerciseCoachOptions}>{getGabrooCorrectionPrompts(learningDirection).map(item=><Pressable key={item.label} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(item.message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{item.label}</Text></Pressable>)}</View>
+     <View style={s.exerciseCoachOptions}><Pressable accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(getEvidenceBasedSentenceReviewPrompt(learningDirection).message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{getEvidenceBasedSentenceReviewPrompt(learningDirection).label}</Text></Pressable></View>
      <View style={s.exerciseCoachOptions}><Pressable accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(getGabrooAdaptiveSentencePrompt(learningDirection).message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{getGabrooAdaptiveSentencePrompt(learningDirection).label}</Text></Pressable></View>
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"വാക്യ നിർമ്മാണ പരിശീലനം":"SENTENCE-BUILDING STARTERS"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"ഒരു വിഷയം തിരഞ്ഞെടുക്കൂ. ആദ്യം നിങ്ങളുടെ സ്വന്തം വാക്യം ശ്രമിക്കൂ.":"Choose a topic. Try your own sentence before using the optional frame."}</Text>
