@@ -66,6 +66,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    [ids.session,ids.user,suffix]
   );
   await pool.query(
+   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
+   [ids.otherUser,"other-owner-"+suffix+"@example.test"]
+  );
+  await pool.query(
+   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
+   [ids.otherSession,ids.otherUser,"other-owner-"+suffix]
+  );
+  await pool.query(
    "INSERT INTO subscription_plans(id,code,name) VALUES($1,'monthly',$2)",
    [ids.plan,"Integration plan "+suffix]
   );
@@ -549,7 +557,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   // A scheduled revision must disappear if its current Malayalam-to-English
   // lesson version loses educator approval, even when the schedule is due.
-  await pool.query("UPDATE lesson_versions SET educator_review_status='pending',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
+  await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
   const heldLessonDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
   expect(heldLessonDue.statusCode).toBe(200);
   expect(heldLessonDue.json()).toMatchObject({due_count:0,revisions:[]});
@@ -867,14 +875,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   // A different authenticated learner with an active subscription cannot reuse this learner's attempt.
   const otherSuffix=randomUUID();
-  await pool.query(
-   "INSERT INTO users(id,email,email_normalized,status,email_verified_at) VALUES($1,$2,$2,'active',now())",
-   [ids.otherUser,"other-listening-"+otherSuffix+"@example.test"]
-  );
-  await pool.query(
-   "INSERT INTO refresh_sessions(id,user_id,token_hash,expires_at) VALUES($1,$2,$3,now()+interval '1 day')",
-   [ids.otherSession,ids.otherUser,otherSuffix]
-  );
+
   await pool.query(
    "INSERT INTO subscriptions(id,user_id,plan_id,status,current_period_start,current_period_end) VALUES($1,$2,$3,'active',now()-interval '1 day',now()+interval '29 days')",
    [ids.otherSubscription,ids.otherUser,ids.plan]
