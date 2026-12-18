@@ -3,7 +3,22 @@ import { createVocabularyPracticePrompt, createVocabularyConversationChallengePr
 
 describe("createVocabularyPracticePrompt", () => {
   it("creates a Malayalam-to-English speaking prompt", () => {
-    const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: "സന്തോഷം", meaning: "happiness" });
+    const prompt = createVocabularyPracticePrompt({ direction: "ml_to_en", term: "സന്തോഷം", meaning: "happiness" 
+  it("adapts the next vocabulary turn to actual meaning and context, not only review ratings", () => {
+    const prompt = createVocabularyPracticePrompt({
+      direction: "ml_to_en",
+      term: "സന്തോഷം",
+      meaning: "happiness",
+      latestRating: "easy",
+    });
+    expect(prompt).toContain("ADAPT TO MY ACTUAL WORD USE");
+    expect(prompt).toContain("invite one natural extension");
+    expect(prompt).toContain("ask one neutral clarification");
+    expect(prompt).toContain("current answer should guide the next turn");
+    expect(prompt).toContain("one good answer must not trigger an automatic difficulty jump");
+    expect(prompt).toContain("Do not invent mistakes");
+  });
+});
     expect(prompt).toContain("Malayalam word “സന്തോഷം”");
     expect(prompt).toContain("English meaning “happiness”");
     expect(prompt).toContain("Do not give me the answer before I try.");
@@ -134,5 +149,21 @@ describe("createVocabularyConversationChallengePrompt", () => {
     expect(prompt).not.toContain("   ");
     expect(prompt).not.toContain("natural context and phrasing");
     expect(prompt.length).toBeLessThan(1800);
+  });
+
+  it("responds to actual contextual use in multi-word role-plays without assuming mastery", () => {
+    const prompt = createVocabularyConversationChallengePrompt({
+      direction: "en_to_ml",
+      words: [
+        { term: "beautiful", meaning: "സുന്ദരം", priorChallengeCount: 1, priorChallengeUsageCount: 2 },
+        { term: "happy", meaning: "സന്തോഷം" },
+      ],
+    });
+    expect(prompt).toContain("ADAPT THE ROLE-PLAY TO MY ACTUAL USE OF EACH WORD");
+    expect(prompt).toContain("respond to what I meant in that sentence");
+    expect(prompt).toContain("ask a neutral clarification");
+    expect(prompt).toContain("one small clue in English");
+    expect(prompt).toContain("never as evidence of correct use, recall, or mastery");
+    expect(prompt).toContain("Do not increase difficulty from one successful turn");
   });
 });
