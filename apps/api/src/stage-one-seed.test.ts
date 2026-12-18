@@ -100,7 +100,7 @@ describe("Stage 1 seed import mapping",()=>{
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
   expect(exercises).toHaveLength(4);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
-  expect(exercises[3]).toMatchObject({id:"ml-en-stage1-introductions-quick-check",prompt:seed.items[0].body.quick_check.prompt,accepted_answers:[seed.items[0].body.quick_check.reference_answer]});
+  expect(exercises[3]).toMatchObject({id:"ml-en-stage1-introductions-quick-check",prompt:seed.items[0].body.quick_check.prompt,accepted_answers:[seed.items[0].body.quick_check.reference_answer,"I’m Meera. I’m from Kerala."]});
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
   const projectedExamples=projectLearnerLessonContent(mappedAlternativeContent)?.blocks.find((block)=>block.type==="examples");
@@ -117,6 +117,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer)).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],"I’m Meera. I’m from Kerala.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer.toLocaleLowerCase("en").replace(/[.!?]+$/u,""))).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
   const allQuickCheckIds:string[]=[];
@@ -127,7 +128,7 @@ describe("Stage 1 seed import mapping",()=>{
    allMappedExerciseIds.push(...mappedExercises.map(block=>block.id));
    expect(item.body.quick_check.reference_answer).toMatch(/[A-Za-z]/u);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
-   expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer]});
+   expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]});
    const quickCheckId=quickCheckExercise?.id;
    expect(quickCheckId).toBeDefined();
    if(!quickCheckId)throw new Error("Stage 1 quick-check exercise ID is missing.");
