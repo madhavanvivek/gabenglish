@@ -136,6 +136,9 @@ describe("Stage 1 seed import mapping",()=>{
    const learner=projectLearnerLessonContent(mapped);
    const learnerQuickCheck=learner?.blocks.find(block=>block.type==="exercise"&&block.id===quickCheckId);
    expect(learnerQuickCheck).not.toHaveProperty("accepted_answers");
+   for(const acceptedAnswer of [item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]){
+    expect(evaluateAuthoredExercise(quickCheckExercise!,acceptedAnswer)).toMatchObject({correct:true});
+   }
   }
   expect(allQuickCheckIds).toHaveLength(32);
   expect(new Set(allQuickCheckIds).size).toBe(32);
@@ -172,6 +175,13 @@ describe("Stage 1 seed import mapping",()=>{
   const noEnglishTarget=structuredClone(raw);
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
+ });
+ it("rejects Malayalam-script quick-check answer keys",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const invalidReference=structuredClone(raw);invalidReference.items[0].body.quick_check.reference_answer="മലയാളം";
+  expect(stageOneSeedSchema.safeParse(invalidReference).success).toBe(false);
+  const invalidAlternative=structuredClone(raw);invalidAlternative.items[0].body.quick_check.accepted_answers=["മലയാളം"];
+  expect(stageOneSeedSchema.safeParse(invalidAlternative).success).toBe(false);
  });
  it("rejects incomplete editorial records and invalid evidence domains",()=>{
   const invalid={schema_version:"1.0",locale:"ml-IN",language_pair:["ml","en"],content_id:"x",version:"0.1.0",correction_policy:{},items:[{id:"lesson",version:"0.1.0",type:"lesson",title:"Lesson",summary:"Summary",locale:"ml-IN",language_pair:["ml","en"],stage:1,difficulty:"beginner",learning_objectives:["Speak"],prerequisites:[],body:{explanation_ml:"മലയാളം",explanation_en:"English",examples:[{en:"Hello",ml:"നമസ്കാരം"}],guided_practice:[{prompt:"വാ",answers:["Come."],stage_one_domain:"listening_comprehension"}],speaking_prompt:"Speak",speaking_sentence_frame:"I am ...",quick_check:{prompt:"ചോദ്യം",reference_answer:"Answer"}},editorial:{review_status:"pending",reviewer_roles:["educator"]},status:"draft"}]};
