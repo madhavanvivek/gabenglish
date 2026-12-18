@@ -290,3 +290,35 @@ test("review validator requires reviewer notes for a recording QA change request
     assert.match(result.stderr,/must include a reviewer note when QA changes are requested/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("review validator rejects malformed recording checksums and non-positive durations",()=>{
+  for(const [label,edit] of [
+    ["checksum",slot=>{slot.audio_file="audio/test.wav";slot.checksum_sha256="not-a-sha256";slot.duration_ms=42000;slot.recorded_by="Recorder";slot.recorded_at="2026-12-18T12:00:00.000Z";}],
+    ["duration",slot=>{slot.audio_file="audio/test.wav";slot.checksum_sha256="a".repeat(64);slot.duration_ms=0;slot.recorded_by="Recorder";slot.recorded_at="2026-12-18T12:00:00.000Z";}],
+    ["fractional duration",slot=>{slot.audio_file="audio/test.wav";slot.checksum_sha256="a".repeat(64);slot.duration_ms=42.5;slot.recorded_by="Recorder";slot.recorded_at="2026-12-18T12:00:00.000Z";}]
+  ]){
+    const directory=makeFixture();
+    try{
+      editFirstRecordingSlot(directory,edit);
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0,label);
+      assert.match(result.stderr,/missing valid recording provenance/,label);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("review validator accepts a recorded asset with a valid SHA-256 and positive integer duration",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.audio_file="https://cdn.example.test/audio/test.wav";
+      slot.checksum_sha256="a".repeat(64);
+      slot.duration_ms=42000;
+      slot.recorded_by="Recorder";
+      slot.recorded_at="2026-12-18T12:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
