@@ -113,6 +113,45 @@ test("review validator validates the separate audio QA reviewer role",()=>{
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+
+function prepareApprovedScriptWithRecordingEvidence(directory){
+  const registerPath=join(directory,"content/review/stage-one-review-register.json");
+  const register=JSON.parse(readFileSync(registerPath,"utf8"));
+  const review=register.listening_reviews[0];
+  for(const role of ["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"]){
+    review.reviewers[role].status="approved";
+    review.reviewers[role].reviewer="Editorial reviewer";
+    review.reviewers[role].reviewed_at="2026-12-18T12:00:00.000Z";
+  }
+  review.reviewers.audio_qa.status="approved";
+  review.reviewers.audio_qa.reviewer="Audio QA reviewer";
+  review.reviewers.audio_qa.reviewed_at="2026-12-18T12:00:00.000Z";
+  review.status="approved";
+  review.decision="approved";
+  review.updated_at="2026-12-18T12:00:00.000Z";
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+  const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+  const slots=manifest.assets.filter(slot=>slot.listening_script_id===review.id);
+  for(const [index,slot] of slots.entries()){
+    slot.audio_file=`audio/${slot.id}.wav`;
+    slot.checksum_sha256="a".repeat(64);
+    slot.duration_ms=42000;
+    slot.recorded_by="Audio recorder";
+    slot.recorded_at="2026-12-18T12:00:00.000Z";
+    if(index===0){
+      slot.status="qa_approved";
+      slot.qa_status="approved";
+      slot.qa_reviewer="Audio QA reviewer";
+      slot.qa_reviewed_at="2026-12-18T12:00:00.000Z";
+      for(const key of Object.keys(slot.checks))slot.checks[key]="passed";
+    }else{
+      slot.status="recorded_pending_qa";
+      slot.qa_status="in_progress";
+    }
+  }
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+}
 test("review validator requires both recording profiles to pass before audio QA role approval",()=>{
   const directory=makeFixture();
   try{
@@ -140,5 +179,15 @@ test("review validator prevents audio QA review from starting before both record
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/cannot enter audio_qa review until both recording profiles have real audio files/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects audio QA approval when only one recording profile passed QA",()=>{
+  const directory=makeFixture();
+  try{
+    prepareApprovedScriptWithRecordingEvidence(directory);
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot record audio_qa approval until both recording profiles pass QA with evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
