@@ -497,6 +497,11 @@ try {
         errors.push("stage-one-review-register.json " + item.id + ": reviewers must be an object");
         continue;
       }
+      for (const declaredRole of Object.keys(reviewerMap)) {
+        if (!set.roles.includes(declaredRole)) {
+          errors.push("stage-one-review-register.json " + item.id + ": unknown reviewer role " + declaredRole);
+        }
+      }
       for (const role of set.roles) {
         const review = reviewerMap[role];
         if (!review || typeof review !== "object") {
