@@ -121,7 +121,7 @@ describe("Stage 1 seed import mapping",()=>{
   for(const item of seed.items){
    const mapped=mapStageOneSeedItem(item);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
-   expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"ചോദ്യം വായിച്ച് ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer]});
+   expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"ചോദ്യം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer]});
    const quickCheckId=quickCheckExercise?.id;
    expect(quickCheckId).toBeDefined();
    if(!quickCheckId)throw new Error("Stage 1 quick-check exercise ID is missing.");
