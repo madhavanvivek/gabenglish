@@ -20,7 +20,7 @@ export function buildGabrooIndependentPracticePrompt(practice:GabrooIndependentP
   `Malayalam guidance: ${clean(practice.prompt_ml,320)}`,
   constraints? `Task constraints: ${constraints}`: "",
   `Feedback approach: ${clean(practice.feedback_policy,320)}`,
-  "Keep the exchange supportive and conversational. Do not grade, score, claim mastery or CEFR level, or treat this practice as formal assessment evidence."
+  "Keep this as formative practice: supportive and conversational. Do not grade, score, claim mastery or CEFR level, or treat it as formal assessment evidence."
  ].filter(Boolean).join("\n");
  return prompt.slice(0,1150);
 }
