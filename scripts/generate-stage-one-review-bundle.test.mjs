@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {mkdtempSync,readFileSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join,resolve} from "node:path";
+import {spawnSync} from "node:child_process";
+
+const bundleScript=resolve("scripts/generate-stage-one-review-bundle.mjs");
+const packetScript=resolve("scripts/generate-stage-one-review-packet.mjs");
+const run=(script,args)=>spawnSync(process.execPath,[script,...args],{encoding:"utf8"});
+const tempDir=mkdtempSync(join(tmpdir(),"gabenglish-stage1-review-"));
+test("audio QA is a supported listening-script review role with recording-specific checks",()=>{
+ const result=run(packetScript,["--kind","listening_script","--id","ml-en.stage1.listen.shop-purchase","--role","audio_qa"]);
+ assert.equal(result.status,0,result.stderr);
+ assert.match(result.stdout,/slow-clear and natural-paced audio files/);
+ assert.match(result.stdout,/exact script version/);
+ assert.match(result.stdout,/representative Android devices/);
+ assert.match(result.stdout,/does not approve content/i);
+});
+test("bundle export includes all 33 listening scripts for audio QA without changing review state",()=>{
+ const output=join(tempDir,"listening","audio-qa.md");
+ const result=run(bundleScript,["--kind","listening_script","--role","audio_qa","--out",output]);
+ assert.equal(result.status,0,result.stderr);
+ assert.match(result.stdout,/Wrote 33 listening_script review packets/);
+ const bundle=readFileSync(output,"utf8");
+ assert.match(bundle,/\*\*Items included:\*\* 33/);
+ assert.match(bundle,/Buying a notebook/);
+ assert.match(bundle,/slow-clear and natural-paced audio files/);
+ assert.match(bundle,/role: pending/);
+ assert.doesNotMatch(bundle,/role: approved/);
+});
+test("bundle export includes all 32 lessons for a Malayalam editor",()=>{
+ const output=join(tempDir,"lessons","malayalam-editor.md");
+ const result=run(bundleScript,["--kind","lesson","--role","kerala_malayalam_editor","--out",output]);
+ assert.equal(result.status,0,result.stderr);
+ assert.match(result.stdout,/Wrote 32 lesson review packets/);
+ const bundle=readFileSync(output,"utf8");
+ assert.match(bundle,/\*\*Items included:\*\* 32/);
+ assert.match(bundle,/Introduce yourself/);
+ assert.match(bundle,/My name is Anu/);
+});
+test("bundle export requires an output path and rejects unknown review roles",()=>{
+ const missing=run(bundleScript,["--kind","lesson","--role","learning_designer"]);
+ assert.notEqual(missing.status,0);
+ assert.match(missing.stderr,/--out is required/);
+ const invalid=run(bundleScript,["--kind","listening_script","--role","unknown","--out",join(tempDir,"bad.md")]);
+ assert.notEqual(invalid.status,0);
+ assert.match(invalid.stderr,/not a required review role/);
+});
+test("bundle export does not modify the editorial review register",()=>{
+ const register=JSON.parse(readFileSync(resolve("content/review/stage-one-review-register.json"),"utf8"));
+ assert.equal(register.lesson_reviews.filter(item=>item.status==="approved").length,0);
+ assert.equal(register.listening_reviews.filter(item=>item.status==="approved").length,0);
+});
+test.after(()=>rmSync(tempDir,{recursive:true,force:true}));
