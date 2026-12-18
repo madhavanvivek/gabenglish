@@ -78,6 +78,10 @@ export function getGabrooSpeakingHistoryCopy(direction: GabenglishLearningDirect
   return direction === "en_to_ml"
     ? {
         title: "Speaking practice history",
+        turnLabel: "Turn",
+        learnerLabel: "You",
+        tutorLabel: "Gabroo",
+        unavailable: "Verified lesson speaking history will appear when this conversation is reopened.",
         turnCount: (count: number) => `${count} verified speaking turn(s)`,
         started: "Started",
         active: "In progress",
@@ -91,6 +95,10 @@ export function getGabrooSpeakingHistoryCopy(direction: GabenglishLearningDirect
       }
     : {
         title: "സംസാര പരിശീലനത്തിന്റെ ചരിത്രം",
+        turnLabel: "ശ്രമം",
+        learnerLabel: "നിങ്ങൾ",
+        tutorLabel: "ഗബ്രൂ",
+        unavailable: "ഈ സംഭാഷണം വീണ്ടും തുറക്കുമ്പോൾ സ്ഥിരീകരിച്ച സംസാര പരിശീലന ചരിത്രം ഇവിടെ കാണാം.",
         turnCount: (count: number) => `${count} സ്ഥിരീകരിച്ച സംസാര ശ്രമങ്ങൾ`,
         started: "ആരംഭിച്ചത്",
         active: "തുടരുന്നു",
