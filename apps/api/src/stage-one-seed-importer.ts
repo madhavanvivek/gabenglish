@@ -6,17 +6,19 @@ export function stageOneModuleDescription(lessonCount:number):string{
 }
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed,type StageOneSeedItem} from "./stage-one-seed.js";
-import {appendApprovedStageOneIndependentPracticeForLesson,getApprovedStageOneTutorCoachingForLesson} from "./stage-one-enrichment.js";
+import {appendApprovedStageOneIndependentPracticeForLesson,getApprovedStageOneTutorCoachingForLesson,type StageOneTutorCoachingError} from "./stage-one-enrichment.js";
 
 /** Import the canonical Stage 1 pack inside the caller's transaction. Safe to repeat; never overwrites reviewed or published versions. */
 export type StageOneEnrichmentImport={sources:readonly {sourcePath:string;batch:unknown}[];register:unknown};
 
 
-export function projectStageOneSeedLessonContent(item:StageOneSeedItem,enrichment?:StageOneEnrichmentImport){
+type StageOneProjectedContent=ReturnType<typeof mapStageOneSeedItem>&{authoring:ReturnType<typeof mapStageOneSeedItem>["authoring"]&{tutor_coaching?:{common_errors:StageOneTutorCoachingError[]}}};
+
+export function projectStageOneSeedLessonContent(item:StageOneSeedItem,enrichment?:StageOneEnrichmentImport):StageOneProjectedContent{
  const baseContent=mapStageOneSeedItem(item);
  const content=enrichment?{...appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register),authoring:{...baseContent.authoring,tutor_coaching:{common_errors:getApprovedStageOneTutorCoachingForLesson(item.id,enrichment.sources,enrichment.register)}}}:baseContent;
  if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+item.id);
- return content;
+ return content as StageOneProjectedContent;
 }
 
 export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed,enrichment?:StageOneEnrichmentImport):Promise<number>{
