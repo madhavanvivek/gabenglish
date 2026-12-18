@@ -33,6 +33,6 @@ Each bundle contains all 33 listening-script packets. The `audio_qa` role is spe
    pnpm stage1:record-review -- --kind listening_script --id ml-en.stage1.listen.shop-purchase --role audio_qa --status in_review --reviewer "REVIEWER NAME"
    ```
 3. Use `changes_requested` with specific notes when an item needs correction. Use `approved` only after that reviewer has completed the role's checks and supplied the required evidence.
-4. Do not infer audio approval from a script review. The current script-only assets still need both recording profiles and audio QA evidence before release.
+4. Treat `audio_qa` as a separate post-recording reviewer role, not as a substitute for the three script-editorial sign-offs. The audio QA role may enter review only after both playback profiles have real audio files; it may be approved only after both profiles pass the manifest QA checks with recording and reviewer evidence. Do not infer audio approval from a script review. The current script-only assets still need both recording profiles and audio QA evidence before release.
 
 Bundle generation is read-only with respect to the review register. It reports the status it finds; it never changes it. Editorial approval, publication and production deployment remain separate gates.
