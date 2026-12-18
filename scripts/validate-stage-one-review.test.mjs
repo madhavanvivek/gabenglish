@@ -95,4 +95,34 @@ test("review validator rejects an audio QA approval without real recording and r
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/missing real recording or QA evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
+});\n
+function editFirstListeningReview(directory,edit){
+  const path=join(directory,"content/review/stage-one-review-register.json");
+  const register=JSON.parse(readFileSync(path,"utf8"));
+  edit(register.listening_reviews[0]);
+  writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+}
+
+test("review validator validates the separate audio QA reviewer role",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningReview(directory,item=>{item.reviewers.audio_qa.status="invalid";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/invalid audio_qa status/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator requires both recording profiles to pass before audio QA role approval",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningReview(directory,item=>{
+      item.reviewers.audio_qa.status="approved";
+      item.reviewers.audio_qa.reviewer="Audio QA reviewer";
+      item.reviewers.audio_qa.reviewed_at="2026-12-18T12:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot record audio_qa approval until both recording profiles pass QA with evidence/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
 });
