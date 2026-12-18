@@ -17,6 +17,15 @@ describe("approved Stage 1 enrichment mapping",()=>{
   expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.daily-routine",approvedReview)).toThrow(/not present/);
   expect(()=>mapApprovedStageOneIndependentPractice({...batch,content_id:"ml-en-stage1-enrichment-batch-02"},"ml-en.stage1.introductions",approvedReview)).toThrow(/source batch identity/);
  });
+ it("blocks register-wide projection until every required enrichment entry is approved",()=>{
+  const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
+  const register={policy:{learner_import_blocked_until_all_required_reviews_approved:true},enrichment_reviews:[approvedReview]};
+  const sources=[{sourcePath:"content/editorial/stage-one-enrichment-batch-01.json",batch}];
+  expect(appendAllApprovedStageOneIndependentPractices(base,sources,register).blocks).toHaveLength(2);
+  expect(()=>appendAllApprovedStageOneIndependentPractices(base,sources,{...register,enrichment_reviews:[{...approvedReview,status:"pending_review",decision:null}]})).toThrow(/until every required enrichment entry is approved/);
+  expect(()=>appendAllApprovedStageOneIndependentPractices(base,sources,{...register,policy:{learner_import_blocked_until_all_required_reviews_approved:false}})).toThrow();
+  expect(()=>appendAllApprovedStageOneIndependentPractices(base,[],register)).toThrow(/no matching source batch/);
+ });
  it("appends to valid lesson content without duplicating an existing practice block",()=>{
   const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
   const appended=appendApprovedStageOneIndependentPractice(base,batch,"ml-en.stage1.introductions",approvedReview);
