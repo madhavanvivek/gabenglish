@@ -33,7 +33,9 @@ export function mapApprovedStageOneIndependentPractice(batchInput:unknown,lesson
  const batchNumber=review.source.match(/batch-(\d{2})/u)?.[1];
  if(!batchNumber)throw new Error("Editorial review record has an invalid source batch.");
  const expectedId="ml-en-stage1-enrichment-batch-"+batchNumber+"::"+lessonId;
- if(review.id!==expectedId||batch.content_id!==expectedContentId)throw new Error("Editorial review record does not match the source batch identity.");
+ const expectedContentId="ml-en-stage1-enrichment-batch-"+batchNumber;
+ const expectedSource="content/editorial/stage-one-enrichment-batch-"+batchNumber+".json";
+ if(review.id!==expectedId||batch.content_id!==expectedContentId||review.source!==expectedSource)throw new Error("Editorial review record does not match the source batch identity.");
  const practice=entry.independent_practice;
  const block={type:"independent_practice" as const,id:lessonId.replace(/[^a-z0-9_-]/giu,"-")+"-independent-practice",title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy};
  const parsed=learnerLessonContentSchema.safeParse({schema_version:1,blocks:[block]});
