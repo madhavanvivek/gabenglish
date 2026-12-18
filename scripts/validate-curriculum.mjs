@@ -562,6 +562,12 @@ try {
   }
   const expectedLessonCount = expectedLessons.length;
   const expectedListeningCount = expectedListening.length;
+  const approvedEnrichmentCount = Array.isArray(register.enrichment_reviews)
+    ? register.enrichment_reviews.filter(item => item?.status === "approved").length
+    : 0;
+  if (register.summary?.approved_enrichment_entries !== approvedEnrichmentCount) {
+    errors.push("stage-one-review-register.json: approved_enrichment_entries summary does not match enrichment review decisions");
+  }
   if (register.summary?.lesson_count !== expectedLessonCount
     || register.summary?.listening_script_count !== expectedListeningCount
     || register.summary?.enrichment_entry_count !== expectedEnrichment.length) {
