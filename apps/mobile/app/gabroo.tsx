@@ -933,7 +933,7 @@ export default function GabrooScreen(){
        {turn.input_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.learnerLabel} · {turn.input_text}</Text>:null}
        {turn.output_text?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.tutorLabel} · {turn.output_text}</Text>:null}
       </View>)}
-      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityState={{disabled:speakingHistoryLoading}} disabled={speakingHistoryLoading} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?speakingHistoryCopy.loadingOlder:speakingHistoryCopy.loadOlder}</Text></Pressable>:null}
+      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityState={{disabled:speakingHistoryLoading||busy}} disabled={speakingHistoryLoading||busy} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?speakingHistoryCopy.loadingOlder:speakingHistoryCopy.loadOlder}</Text></Pressable>:null}
      </>:<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.unavailable}</Text>}
      <Text style={s.challengeProgressDisclaimer}>{speakingHistoryCopy.disclaimer}</Text>
     </View>:null}
