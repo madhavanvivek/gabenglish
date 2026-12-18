@@ -14,6 +14,7 @@ import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooC
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooAdaptiveSentencePrompt,getGabrooCorrectionPrompts,getGabrooSpeakingHistoryCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {getStageOneSentenceBuildingExercises} from "../src/stage-one-sentence-exercises";
+import {getSentenceBuildingSupportPrompt,type SentenceBuildingSupportChoice} from "../src/sentence-building-support";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -985,6 +986,8 @@ export default function GabrooScreen(){
      <Text style={s.exerciseCoachTitle}>{learningDirection==="ml_to_en"?"വാക്യ നിർമ്മാണ പരിശീലനം":"SENTENCE-BUILDING STARTERS"}</Text>
      <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"ഒരു വിഷയം തിരഞ്ഞെടുക്കൂ. ആദ്യം നിങ്ങളുടെ സ്വന്തം വാക്യം ശ്രമിക്കൂ.":"Choose a topic. Try your own sentence before using the optional frame."}</Text>
      <View style={s.exerciseCoachOptions}>{getStageOneSentenceBuildingExercises(learningDirection).map(exercise=><Pressable key={exercise.id} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(exercise.coachMessage+" Learner prompt: "+exercise.learnerPrompt+" Optional sentence frame if I need support: "+exercise.sentenceFrame+" This is a draft practice starter, not a scored assessment.")} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{exercise.title}</Text></Pressable>)}</View>
+     <Text style={s.exerciseCoachCopy}>{learningDirection==="ml_to_en"?"നിങ്ങൾക്ക് വേണ്ട സഹായം തിരഞ്ഞെടുക്കാം:":"Choose the kind of support you want next:"}</Text>
+     <View style={s.exerciseCoachOptions}>{(["hint","simpler_retry","next_challenge"] as SentenceBuildingSupportChoice[]).map(choice=>{const prompt=getSentenceBuildingSupportPrompt(learningDirection,choice);return <Pressable key={choice} accessibilityRole="button" disabled={busy||!!pendingMessageRequestRef.current} onPress={()=>setDraft(prompt.message)} style={[s.exerciseCoachChip,(busy||!!pendingMessageRequestRef.current)&&s.disabled]}><Text style={s.exerciseCoachChipText}>{prompt.label}</Text></Pressable>;})}</View>
     </View>:null}
     <TextInput value={draft} onChangeText={setDraft} placeholder={conversationStarterCopy.placeholder} multiline style={s.input} editable={!busy&&!pendingMessageRequestRef.current}/>
     <Pressable disabled={!draft.trim()||busy} onPress={send} style={[s.button,(!draft.trim()||busy)&&s.disabled]}>{busy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>Send message</Text>}</Pressable>
