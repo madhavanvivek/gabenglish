@@ -79,8 +79,18 @@ function editEnrichmentLesson(directory,batchNumber,lessonId,edit){
   const batch=JSON.parse(readFileSync(path,"utf8"));
   const lesson=batch.lessons.find(item=>item.lesson_id===lessonId);
   assert.ok(lesson,"expected enrichment lesson fixture");
+  const previousLessonId=lesson.lesson_id;
   edit(lesson);
   writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+  if(lesson.lesson_id!==previousLessonId){
+    const registerPath=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(registerPath,"utf8"));
+    const review=register.enrichment_reviews.find(item=>item.id===batch.content_id+"::"+previousLessonId);
+    assert.ok(review,"expected enrichment review fixture");
+    review.id=batch.content_id+"::"+lesson.lesson_id;
+    review.lesson_id=lesson.lesson_id;
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
+  }
 }
 
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
