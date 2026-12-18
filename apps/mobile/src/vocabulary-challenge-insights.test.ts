@@ -44,6 +44,23 @@ describe("buildVocabularyChallengeInsight",()=>{
     expect(insight?.recurring_focus).toEqual([]);
   });
 
+
+  it("counts distinct conversations rather than duplicate word rows or repeated session records",()=>{
+    const notDetected={vocabulary_item_id:"word-3",source_term:"വേഗം",target_term:"quickly",sentence_attempt_count:0,status:"not_yet_detected" as const,latest_dimensions:{meaning_fit:null,grammar:null,context_naturalness:null}};
+    const first={...session("conversation-1"),words:[notDetected,{...notDetected}]};
+    const duplicateConversation={...session("conversation-1"),words:[notDetected]};
+    const second={...session("conversation-2"),words:[notDetected]};
+    const insight=buildVocabularyChallengeInsight([first,duplicateConversation,second]);
+    expect(insight?.session_count).toBe(2);
+    expect(insight?.words_to_revisit).toMatchObject([{vocabulary_item_id:"word-3",not_detected_sessions:2}]);
+    const repeatedFocus=buildVocabularyChallengeInsight([
+      session("same-conversation"),
+      session("same-conversation"),
+    ]);
+    expect(repeatedFocus?.session_count).toBe(1);
+    expect(repeatedFocus?.recurring_focus).toEqual([]);
+  });
+
   it("returns null when no challenge history exists",()=>{
     expect(buildVocabularyChallengeInsight([])).toBeNull();
   });
