@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -69,5 +69,22 @@ describe("isGabrooConversationContextCurrent",()=>{
  it("rejects stale lesson conversations when another lesson is selected",()=>{
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-b",conversationLessonId:"lesson-a"})).toBe(false);
   expect(isGabrooConversationContextCurrent({selectedLessonId:"lesson-a",conversationLessonId:null})).toBe(false);
+ });
+});
+
+describe("getGabrooLessonPromptToApply",()=>{
+ it("applies the current lesson prompt after loading when no conversation is open",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"  Practise introducing yourself.  "})).toBe("Practise introducing yourself.");
+ });
+ it("does not replace a draft while a conversation is active or loading",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:true,isLoading:false,lessonPrompt:"new lesson prompt"})).toBeNull();
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:true,lessonPrompt:"new lesson prompt"})).toBeNull();
+ });
+ it("ignores non-lesson routes and empty prompts",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:false,hasActiveConversation:false,isLoading:false,lessonPrompt:"prompt"})).toBeNull();
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"   "})).toBeNull();
+ });
+ it("caps route prompts at 1200 characters",()=>{
+  expect(getGabrooLessonPromptToApply({isLessonTransfer:true,hasActiveConversation:false,isLoading:false,lessonPrompt:"x".repeat(1400)})).toHaveLength(1200);
  });
 });
