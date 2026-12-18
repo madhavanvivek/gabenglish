@@ -52,6 +52,7 @@ describe("API foundation",()=>{
    {id:"00000000-0000-4000-8000-000000000031",sequence_number:2,role:"assistant",content:"Hello! How are you today?",created_at:"2026-12-14T08:00:01.000Z"}
   ]};
   const snapshot={id:conversationId,mode:"gentle_correction",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:"00000000-0000-4000-8000-000000000060",current_exercise_id:null,learning_session_id:"00000000-0000-4000-8000-000000000050",status:"open",turn_count:1};
+  const replayQueries:string[]=[];
   const pool={
    query:async(sql:string)=>{
     if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
@@ -61,6 +62,7 @@ describe("API foundation",()=>{
    },
    connect:async()=>({
     query:async(sql:string)=>{
+     replayQueries.push(sql);
      if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
      if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE"))return {rows:[snapshot]};
      if(sql.includes("FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE"))return {rows:[{request_hash:requestHash,state:"completed",response:savedResponse,lease_expires_at:null}]};
@@ -78,8 +80,9 @@ describe("API foundation",()=>{
   });
   expect(response.statusCode).toBe(200);
   expect(response.json()).toEqual(savedResponse);
-  // A completed idempotent replay must return the stored response without
-  // consuming the voice receipt or inserting another lesson speaking turn.
+  // Replaying a completed request must never mutate the receipt, message log,
+  // conversation count, request lease, or lesson speaking history.
+  expect(replayQueries.some(sql=>/^(INSERT|UPDATE|DELETE)\s/i.test(sql.trim()))).toBe(false);
   await app.close();
  });
 
