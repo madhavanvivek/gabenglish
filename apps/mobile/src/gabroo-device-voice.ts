@@ -5,6 +5,14 @@ export type GabrooDeviceVoice = {
   quality?: string;
 };
 
+function normalized(value: string | undefined): string {
+  return typeof value === "string" ? value.trim().toLowerCase() : "";
+}
+
+function safeVoiceLabel(value: string, maximum = 80): string {
+  return value.replace(/[\\u0000-\\u001f\\u007f-\\u009f]/gu, "").trim().slice(0, maximum);
+}
+
 /**
  * Select an installed Indian English/Malayalam device voice deterministically.
  * Prefer the requested locale and enhanced local voice metadata when available;
@@ -18,16 +26,16 @@ export function selectGabrooDeviceVoice<T extends GabrooDeviceVoice>(
   const region = language === "ml" ? "ml-in" : "en-in";
   return voices
     .filter((voice) => typeof voice.identifier === "string"
-      && voice.identifier.length > 0
+      && voice.identifier.trim().length > 0
       && typeof voice.language === "string"
-      && voice.language.toLowerCase().startsWith(prefix + "-")
-      && voice.quality?.toLowerCase() !== "network")
+      && normalized(voice.language).startsWith(prefix + "-")
+      && normalized(voice.quality) !== "network")
     .map((voice) => ({
       voice,
-      localeRank: voice.language.toLowerCase() === region ? 0 : 1,
-      qualityRank: voice.quality?.toLowerCase() === "enhanced" ? 0
-        : voice.quality?.toLowerCase() === "default" ? 1 : 2,
-      name: (voice.name ?? voice.identifier).toLocaleLowerCase(),
+      localeRank: normalized(voice.language) === region ? 0 : 1,
+      qualityRank: normalized(voice.quality) === "enhanced" ? 0
+        : normalized(voice.quality) === "default" ? 1 : 2,
+      name: normalized(voice.name) || normalized(voice.identifier),
     }))
     .sort((a, b) =>
       a.localeRank - b.localeRank
@@ -37,18 +45,21 @@ export function selectGabrooDeviceVoice<T extends GabrooDeviceVoice>(
     )[0]?.voice;
 }
 
-
 /** Build a local-only diagnostic so testers can identify the installed voice used. */
 export function getGabrooDeviceVoiceDiagnostic(
   selected: { ml?: GabrooDeviceVoice; en?: GabrooDeviceVoice },
   direction: "ml_to_en" | "en_to_ml",
 ): string {
   const describe = (label: string, voice: GabrooDeviceVoice) => {
-    const name = (voice.name?.trim() || voice.identifier).replace(/[\\u0000-\\u001f\\u007f]/gu, "").slice(0, 80);
-    const quality = voice.quality?.toLowerCase() === "enhanced" ? "enhanced"
-      : voice.quality?.toLowerCase() === "default" ? "default"
+    const rawName = typeof voice.name === "string" && voice.name.trim()
+      ? voice.name : voice.identifier;
+    const name = safeVoiceLabel(rawName) || "Unnamed device voice";
+    const locale = safeVoiceLabel(voice.language, 24) || "locale unavailable";
+    const qualityValue = normalized(voice.quality);
+    const quality = qualityValue === "enhanced" ? "enhanced"
+      : qualityValue === "default" ? "default"
       : "quality not reported";
-    return label + ": " + name + " (" + voice.language + "; " + quality + ")";
+    return label + ": " + name + " (" + locale + "; " + quality + ")";
   };
   const entries = [
     selected.ml ? describe(direction === "ml_to_en" ? "മലയാളം ശബ്ദം" : "Malayalam voice", selected.ml) : "",
