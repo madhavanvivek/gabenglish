@@ -135,6 +135,7 @@ describe("Gabroo speaking-history support-language copy", () => {
     expect(copy.empty).toContain("ശബ്ദ പരിശീലനങ്ങൾ");
     expect(copy.disclaimer).toContain("അധ്യാപകന്റെ അംഗീകാരമോ");
     expect(copy.loadOlder).toBe("പഴയ സംസാര പരിശീലനങ്ങൾ കാണുക");
+    expect(copy.loadOlderError).toContain("വീണ്ടും ശ്രമിക്കുക");
   });
 
   it("keeps English guidance for English-first Malayalam learners", () => {
@@ -144,6 +145,7 @@ describe("Gabroo speaking-history support-language copy", () => {
     expect(copy.empty).toContain("No confirmed voice turns");
     expect(copy.disclaimer).toContain("not a score");
     expect(copy.loadOlder).toBe("Load older speaking turns");
+    expect(copy.loadOlderError).toContain("Please try again");
   });
 });
 
