@@ -934,6 +934,20 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    total_turns:3,has_more:false,next_before:null,
    turns:[{sequence_number:1}]
   });
+  const invalidLimit=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=0",headers
+  });
+  expect(invalidLimit.statusCode).toBe(400);
+  expect(invalidLimit.json().error.code).toBe("VALIDATION_ERROR");
+  const invalidCursor=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=not-a-number",headers
+  });
+  expect(invalidCursor.statusCode).toBe(400);
+  expect(invalidCursor.json().error.code).toBe("VALIDATION_ERROR");
+  const unknownPaginationOption=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_offset=1",headers
+  });
+  expect(unknownPaginationOption.statusCode).toBe(400);
   const otherLearnerHistory=await app.inject({
    method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,
    headers:{authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)}
