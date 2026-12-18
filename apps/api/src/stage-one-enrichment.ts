@@ -17,8 +17,9 @@ const batchSchema=z.object({
   learner_instruction_en:z.string().trim().min(1).max(500),
   constraints:z.array(z.string().trim().min(1).max(200)).max(6),
   expected_evidence:z.array(z.string().trim().min(1).max(100)).max(8).optional(),
-  feedback_policy:z.string().trim().min(1).max(500)
- })}))
+  feedback_policy:z.string().trim().min(1).max(500),
+  common_errors:z.array(z.object({learner_pattern:z.string().trim().min(1).max(200),correction_en:z.string().trim().min(1).max(300),explanation_ml:z.string().trim().min(1).max(400).refine(value=>/[ഀ-ൿ]/u.test(value)),retry_prompt_ml:z.string().trim().min(1).max(300).refine(value=>/[ഀ-ൿ]/u.test(value))})).max(6)
+ }),spaced_review:z.object({prompt_ml:z.string().trim().min(1).max(500).refine(value=>/[ഀ-ൿ]/u.test(value)),context:z.string().trim().min(1).max(500),success_criteria:z.array(z.string().trim().min(1).max(200)).max(8)})}))
 });
 export type StageOneEnrichmentBatch=z.infer<typeof batchSchema>;
 export type StageOneEnrichmentReview=z.infer<typeof enrichmentReviewSchema>;
@@ -38,18 +39,34 @@ export function mapApprovedStageOneIndependentPractice(batchInput:unknown,lesson
  if(review.id!==expectedId||batch.content_id!==expectedContentId||review.source!==expectedSource)throw new Error("Editorial review record does not match the source batch identity.");
  const practice=entry.independent_practice;
  const lessonSlug=lessonId.replace(/^ml-en\.stage1\./u,"").replace(/[^a-z0-9_-]/giu,"-");
- const block={type:"independent_practice" as const,id:"s1p-"+batchNumber+"-"+lessonSlug,title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy};
+ const block={type:"independent_practice" as const,id:"s1p-"+batchNumber+"-"+lessonSlug,title:"Try it independently",prompt_ml:practice.prompt_ml,learner_instruction_en:practice.learner_instruction_en,constraints:practice.constraints,feedback_policy:practice.feedback_policy,common_errors:entry.common_errors};
  const parsed=learnerLessonContentSchema.safeParse({schema_version:1,blocks:[block]});
  if(!parsed.success)throw new Error("Approved independent practice does not satisfy the learner content contract.");
  return parsed.data.blocks[0] as Extract<LearnerLessonContent["blocks"][number],{type:"independent_practice"}>;
+}
+
+export function mapApprovedStageOneSpacedReview(batchInput:unknown,lessonId:string,reviewInput:unknown):Extract<LearnerLessonContent["blocks"][number],{type:"spaced_review"}>{
+ const batch=batchSchema.parse(batchInput);
+ const review=enrichmentReviewSchema.parse(reviewInput);
+ const entry=batch.lessons.find(item=>item.lesson_id===lessonId);
+ if(!entry)throw new Error("The requested lesson is not present in this enrichment batch.");
+ if(review.lesson_id!==lessonId)throw new Error("Editorial review record does not match the requested lesson.");
+ const batchNumber=review.source.match(/batch-(\\d{2})/u)?.[1];
+ if(!batchNumber||review.id!=="ml-en-stage1-enrichment-batch-"+batchNumber+"::"+lessonId||batch.content_id!=="ml-en-stage1-enrichment-batch-"+batchNumber||review.source!=="content/editorial/stage-one-enrichment-batch-"+batchNumber+".json")throw new Error("Editorial review record does not match the source batch identity.");
+ const lessonSlug=lessonId.replace(/^ml-en\\.stage1\\./u,"").replace(/[^a-z0-9_-]/giu,"-");
+ const block={type:"spaced_review" as const,id:"s1r-"+batchNumber+"-"+lessonSlug,title:"Review this later",prompt_ml:entry.spaced_review.prompt_ml,context:entry.spaced_review.context};
+ const parsed=learnerLessonContentSchema.safeParse({schema_version:1,blocks:[block]});
+ if(!parsed.success)throw new Error("Approved spaced review does not satisfy the learner content contract.");
+ return parsed.data.blocks[0] as Extract<LearnerLessonContent["blocks"][number],{type:"spaced_review"}>;
 }
 
 export function appendApprovedStageOneIndependentPractice(contentInput:unknown,batchInput:unknown,lessonId:string,reviewInput:unknown):LearnerLessonContent{
  const content=projectLearnerLessonContent(contentInput);
  if(!content)throw new Error("Existing learner lesson content is invalid.");
  const block=mapApprovedStageOneIndependentPractice(batchInput,lessonId,reviewInput);
- if(content.blocks.some(existing=>"id" in existing&&existing.id===block.id))throw new Error("Independent-practice block already exists in this lesson.");
- const combined=learnerLessonContentSchema.safeParse({...content,blocks:[...content.blocks,block]});
+ const reviewBlock=mapApprovedStageOneSpacedReview(batchInput,lessonId,reviewInput);
+ if(content.blocks.some(existing=>"id" in existing&&(existing.id===block.id||existing.id===reviewBlock.id)))throw new Error("Independent-practice or spaced-review block already exists in this lesson.");
+ const combined=learnerLessonContentSchema.safeParse({...content,blocks:[...content.blocks,block,reviewBlock]});
  if(!combined.success)throw new Error("Combined learner lesson content failed validation.");
  return projectLearnerLessonContent(combined.data)!;
 }
