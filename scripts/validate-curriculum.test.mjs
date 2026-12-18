@@ -222,7 +222,7 @@ function editFirstRecordingSlot(directory,edit){
   const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
   const manifest=JSON.parse(readFileSync(path,"utf8"));
   edit(manifest.assets[0]);
-  writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
 }
 
 test("curriculum validator rejects recording slots linked to the wrong lesson",()=>{
