@@ -23,4 +23,14 @@ describe("getNextLearningStep",()=>{
  it("uses the next lesson when the review count is invalid",()=>{
   expect(getNextLearningStep({dueVocabularyCount:Number.NaN,nextLesson:{id:"lesson-4",title:"At home",kind:"next"}})).toMatchObject({kind:"lesson",href:"/lesson/lesson-4"});
  });
+ it.each([
+  {id:"",title:"Daily routines",kind:"next" as const},
+  {id:"   ",title:"Daily routines",kind:"next" as const},
+  {id:"lesson-5",title:"   ",kind:"resume" as const},
+ ])("falls back to Gabroo when lesson context is incomplete: %o",nextLesson=>{
+  expect(getNextLearningStep({dueVocabularyCount:0,nextLesson}).kind).toBe("conversation");
+ });
+ it("trims surrounding whitespace from valid lesson context",()=>{
+  expect(getNextLearningStep({dueVocabularyCount:0,nextLesson:{id:" lesson-6 ",title:" At home ",kind:"resume"}})).toMatchObject({kind:"lesson",description:"At home",href:"/lesson/lesson-6"});
+ });
 });
