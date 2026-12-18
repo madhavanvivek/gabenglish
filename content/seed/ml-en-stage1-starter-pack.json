@@ -297,7 +297,10 @@
         ],
         "quick_check": {
           "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
-          "reference_answer": "I wake up at six in the morning. I'm busy today."
+          "reference_answer": "I wake up at six in the morning. I'm busy today.",
+          "accepted_answers": [
+            "I get up at six in the morning. I'm busy today."
+          ]
         },
         "teaching_points": [
           {
@@ -460,7 +463,10 @@
         ],
         "quick_check": {
           "prompt": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.",
-          "reference_answer": "I didn't understand this word. I need help."
+          "reference_answer": "I didn't understand this word. I need help.",
+          "accepted_answers": [
+            "I didn't understand this word. I need some help."
+          ]
         },
         "teaching_points": [
           {
@@ -783,7 +789,10 @@
         ],
         "quick_check": {
           "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
-          "reference_answer": "Could you speak slowly, please? I need a little time."
+          "reference_answer": "Could you speak slowly, please? I need a little time.",
+          "accepted_answers": [
+            "Could you speak more slowly, please? I need some time."
+          ]
         },
         "teaching_points": [
           {
@@ -953,7 +962,10 @@
         ],
         "quick_check": {
           "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
-          "reference_answer": "I like coffee. I would like a glass of water, please."
+          "reference_answer": "I like coffee. I would like a glass of water, please.",
+          "accepted_answers": [
+            "I like coffee. I'd like a glass of water, please."
+          ]
         },
         "teaching_points": [
           {
@@ -1113,7 +1125,10 @@
         ],
         "quick_check": {
           "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.",
-          "reference_answer": "How much is this bag? I would like to buy it."
+          "reference_answer": "How much is this bag? I would like to buy it.",
+          "accepted_answers": [
+            "How much does this bag cost? I'd like to buy it."
+          ]
         },
         "teaching_points": [
           {
@@ -1576,7 +1591,10 @@
         ],
         "quick_check": {
           "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
-          "reference_answer": "I stayed at home yesterday. I read a book."
+          "reference_answer": "I stayed at home yesterday. I read a book.",
+          "accepted_answers": [
+            "I was at home yesterday. I read a book."
+          ]
         },
         "teaching_points": [
           {
