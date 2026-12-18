@@ -1,3 +1,10 @@
+/** Normalize untrusted progress counters before they reach learner-facing UI or recommendations. */
+export function normalizeNonNegativeCount(value:unknown,maximum=Number.MAX_SAFE_INTEGER):number {
+ if(typeof value!=="number"||!Number.isSafeInteger(value)||value<0)return 0;
+ if(!Number.isSafeInteger(maximum)||maximum<0)return value;
+ return Math.min(value,maximum);
+}
+
 export type NextLearningStepInput = {
  dueVocabularyCount: number;
  nextLesson: { id: string; title: string; kind: "resume" | "next" } | null;
