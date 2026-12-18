@@ -1,4 +1,4 @@
-import {isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -111,5 +111,18 @@ describe("isGabrooMessageResponseCurrent",()=>{
  });
  it("keeps unscoped Gabroo replies valid for the active conversation",()=>{
   expect(isGabrooMessageResponseCurrent({selectedLessonId:undefined,conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"})).toBe(true);
+ });
+});
+
+describe("isGabrooVoicePermissionRequestCurrent",()=>{
+ const current={requestId:3,activeRequestId:3,focusGeneration:7,activeFocusGeneration:7,screenFocused:true,appActive:true};
+ it("accepts a permission result only in its original focused and active screen generation",()=>{
+  expect(isGabrooVoicePermissionRequestCurrent(current)).toBe(true);
+ });
+ it("rejects results invalidated by a newer request, navigation, blur, or app backgrounding",()=>{
+  expect(isGabrooVoicePermissionRequestCurrent({...current,activeRequestId:4})).toBe(false);
+  expect(isGabrooVoicePermissionRequestCurrent({...current,activeFocusGeneration:8})).toBe(false);
+  expect(isGabrooVoicePermissionRequestCurrent({...current,screenFocused:false})).toBe(false);
+  expect(isGabrooVoicePermissionRequestCurrent({...current,appActive:false})).toBe(false);
  });
 });

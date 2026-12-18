@@ -56,3 +56,8 @@ export function shouldResetGabrooConversationForLessonChange(input:{selectedLess
 export function isGabrooMessageResponseCurrent(input:{selectedLessonId:string|undefined;conversationLessonId:string|null|undefined;activeConversationId:string|null|undefined;responseConversationId:string}):boolean{
  return input.activeConversationId===input.responseConversationId&&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
 }
+
+/** A native microphone permission result is usable only in the same focused, active screen generation. */
+export function isGabrooVoicePermissionRequestCurrent(input:{requestId:number;activeRequestId:number;focusGeneration:number;activeFocusGeneration:number;screenFocused:boolean;appActive:boolean}):boolean{
+ return input.requestId===input.activeRequestId&&input.focusGeneration===input.activeFocusGeneration&&input.screenFocused&&input.appActive;
+}

@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -596,20 +596,29 @@ export default function GabrooScreen(){
   try{
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
-   setMessages(current=>[...current,...result.messages]);
-   // Refresh the learner-owned speaking history after the server confirms the
-   // voice message. Guard the follow-up read so it cannot overwrite a newer
-   // conversation selection or a screen transition.
+   if(!isGabrooMessageResponseCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:activeConversationLessonIdRef.current,activeConversationId:activeConversationIdRef.current,responseConversationId:conversationId})){
+    setError("Gabroo replied to the previous lesson conversation. Your reviewed voice message remains safely saved for recovery; return to that lesson to restore its history.");
+    return;
+   }
+   // Refresh the learner-owned speaking history before attaching the reply
+   // to screen state. The selected conversation may change during this await.
+   let refreshedSpeakingActivity:GabrooSpeakingActivity|null=null;
+   let speakingActivityRefreshCompleted=false;
    if(messageRequest.voiceReceiptId&&active?.learning_session_id){
     try{
      const detail=await getGabrooConversation(conversationId);
-     if(requestId===conversationActionRequestId.current&&screenFocusedRef.current&&focusGeneration===screenFocusGeneration.current){
-      setSpeakingActivity(detail.speaking_activity);
-     }
+     refreshedSpeakingActivity=detail.speaking_activity;
+     speakingActivityRefreshCompleted=true;
     }catch{
      // The confirmed message remains saved; history can be refreshed on reopen.
     }
    }
+   if(requestId!==conversationActionRequestId.current||!isGabrooMessageResponseCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:activeConversationLessonIdRef.current,activeConversationId:activeConversationIdRef.current,responseConversationId:conversationId})){
+    setError("Gabroo confirmed the voice message, but the selected lesson or conversation changed before history could refresh. Its secure recovery copy has been retained; reopen the original lesson to restore the conversation.");
+    return;
+   }
+   setMessages(current=>[...current,...result.messages]);
+   if(speakingActivityRefreshCompleted)setSpeakingActivity(refreshedSpeakingActivity);
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
     try{
@@ -652,7 +661,7 @@ export default function GabrooScreen(){
      :voiceSessionState,{type:"start",consentGranted:true});
    setVoiceSessionState(requesting);
    const permission=await Audio.requestPermissionsAsync();
-   if(requestId!==voicePermissionRequestId.current||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current)return;
+   if(!isGabrooVoicePermissionRequestCurrent({requestId,activeRequestId:voicePermissionRequestId.current,focusGeneration,activeFocusGeneration:screenFocusGeneration.current,screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current}))return;
    if(permission.granted){
     setVoiceSessionState(transitionGabrooVoiceSession(requesting,{type:"permission_granted"}));
     setVoicePermissionStatus("granted");
@@ -661,11 +670,11 @@ export default function GabrooScreen(){
     setVoicePermissionStatus("denied");
    }
   }catch(reason){
-   if(requestId===voicePermissionRequestId.current&&focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+   if(isGabrooVoicePermissionRequestCurrent({requestId,activeRequestId:voicePermissionRequestId.current,focusGeneration,activeFocusGeneration:screenFocusGeneration.current,screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current})){
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not request microphone permission.");
    }
-  }finally{if(requestId===voicePermissionRequestId.current&&focusGeneration===screenFocusGeneration.current)setVoicePermissionBusy(false);}
+  }finally{if(isGabrooVoicePermissionRequestCurrent({requestId,activeRequestId:voicePermissionRequestId.current,focusGeneration,activeFocusGeneration:screenFocusGeneration.current,screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current}))setVoicePermissionBusy(false);}
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
@@ -781,6 +790,10 @@ export default function GabrooScreen(){
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
    if(state!=="active"){
+    // A native permission prompt may resolve after the app is backgrounded.
+    // Invalidate it now so its late result cannot change the voice session.
+    voicePermissionRequestId.current+=1;
+    setVoicePermissionBusy(false);
     setVoiceSessionState(current=>["requesting_permission","ready","listening","transcribing","generating","speaking"].includes(current)?transitionGabrooVoiceSession(current,{type:"interrupt"}):current);
     setRecordingActive(false);
     speechRunRef.current+=1;
