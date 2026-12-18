@@ -6,9 +6,12 @@ export function stageOneModuleDescription(lessonCount:number):string{
 }
 import {learnerLessonContentSchema} from "@gabenglish/contracts";
 import {mapStageOneSeedItem,canonicalJson,type StageOneSeed} from "./stage-one-seed.js";
+import {appendApprovedStageOneIndependentPracticeForLesson} from "./stage-one-enrichment.js";
 
 /** Import the canonical Stage 1 pack inside the caller's transaction. Safe to repeat; never overwrites reviewed or published versions. */
-export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Promise<number>{
+export type StageOneEnrichmentImport={sources:readonly {sourcePath:string;batch:unknown}[];register:unknown};
+
+export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed,enrichment?:StageOneEnrichmentImport):Promise<number>{
  let imported=0;
  await client.query(
   "INSERT INTO proficiency_levels(code,name,sort_order) SELECT 'gabenglish-beginner','Beginner',COALESCE(MAX(sort_order),0)+1 FROM proficiency_levels ON CONFLICT(code) DO NOTHING"
@@ -48,7 +51,8 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed):Pr
   if(!lesson||lesson.status!=="draft")throw new Error("Lesson "+slug+" already exists outside draft status; refusing to modify it.");
   const parent=await client.query<{module_id:string}>("SELECT module_id FROM lessons WHERE id=$1",[lesson.id]);
   if(parent.rows[0]?.module_id!==module.id)throw new Error("Lesson "+slug+" belongs to a different module; refusing to reparent it.");
-  const content=mapStageOneSeedItem(item);
+  const baseContent=mapStageOneSeedItem(item);
+  const content=enrichment?appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register):baseContent;
   if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+slug);
   const insertedVersion=await client.query<{id:string}>(
    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,1,$2::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') ON CONFLICT(lesson_id,version_number) DO NOTHING RETURNING id",
