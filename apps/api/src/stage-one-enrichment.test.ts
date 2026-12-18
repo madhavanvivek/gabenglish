@@ -15,6 +15,7 @@ describe("approved Stage 1 enrichment mapping",()=>{
   expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",{...approvedReview,reviewers:{...approvedReview.reviewers,learning_designer:{status:"pending",reviewer:null,reviewed_at:null}}})).toThrow();
   expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.introductions",{...approvedReview,lesson_id:"ml-en.stage1.daily-routine"})).toThrow(/does not match/);
   expect(()=>mapApprovedStageOneIndependentPractice(batch,"ml-en.stage1.daily-routine",approvedReview)).toThrow(/not present/);
+  expect(()=>mapApprovedStageOneIndependentPractice({...batch,content_id:"ml-en-stage1-enrichment-batch-02"},"ml-en.stage1.introductions",approvedReview)).toThrow(/source batch identity/);
  });
  it("appends to valid lesson content without duplicating an existing practice block",()=>{
   const base={schema_version:1,blocks:[{type:"text",heading:"Lesson",body:"Introduction practice."}]};
