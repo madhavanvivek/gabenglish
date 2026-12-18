@@ -52,7 +52,7 @@ export async function importStageOneSeed(client:PoolClient,seed:StageOneSeed,enr
   const parent=await client.query<{module_id:string}>("SELECT module_id FROM lessons WHERE id=$1",[lesson.id]);
   if(parent.rows[0]?.module_id!==module.id)throw new Error("Lesson "+slug+" belongs to a different module; refusing to reparent it.");
   const baseContent=mapStageOneSeedItem(item);
-  const content=enrichment?appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register):baseContent;
+  const content=enrichment?{...appendApprovedStageOneIndependentPracticeForLesson(baseContent,item.id,enrichment.sources,enrichment.register),authoring:baseContent.authoring}:baseContent;
   if(!learnerLessonContentSchema.safeParse(content).success)throw new Error("Generated learner content failed schema validation for "+slug);
   const insertedVersion=await client.query<{id:string}>(
    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,learning_direction,source_language,target_language,script_mode,register,dialect_scope,educator_review_status) VALUES($1,1,$2::jsonb,'draft','ml_to_en','ml','en','native_script','neutral','Kerala Malayalam; editorial verification pending','not_reviewed') ON CONFLICT(lesson_id,version_number) DO NOTHING RETURNING id",
