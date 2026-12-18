@@ -181,6 +181,9 @@ export default function GabrooScreen(){
     }catch{if(requestId===loadRequestId.current)setRecognitionStatus(null);}
    }else{
     setRecognitionStatus(null);
+    // Invalidate any in-flight speaking-history page before clearing the
+    // conversation when the subscription is no longer available.
+    conversationActionRequestId.current+=1;
     setConversations([]);setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);setDueVocabularyCount(0);setInProgressLessonCount(0);
    }
   }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
