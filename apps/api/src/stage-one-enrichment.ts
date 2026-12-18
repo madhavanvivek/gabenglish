@@ -51,9 +51,9 @@ export function mapApprovedStageOneSpacedReview(batchInput:unknown,lessonId:stri
  const entry=batch.lessons.find(item=>item.lesson_id===lessonId);
  if(!entry)throw new Error("The requested lesson is not present in this enrichment batch.");
  if(review.lesson_id!==lessonId)throw new Error("Editorial review record does not match the requested lesson.");
- const batchNumber=review.source.match(/batch-(\\d{2})/u)?.[1];
+ const batchNumber=review.source.match(/batch-(\d{2})/u)?.[1];
  if(!batchNumber||review.id!=="ml-en-stage1-enrichment-batch-"+batchNumber+"::"+lessonId||batch.content_id!=="ml-en-stage1-enrichment-batch-"+batchNumber||review.source!=="content/editorial/stage-one-enrichment-batch-"+batchNumber+".json")throw new Error("Editorial review record does not match the source batch identity.");
- const lessonSlug=lessonId.replace(/^ml-en\\.stage1\\./u,"").replace(/[^a-z0-9_-]/giu,"-");
+ const lessonSlug=lessonId.replace(/^ml-en\.stage1\./u,"").replace(/[^a-z0-9_-]/giu,"-");
  const block={type:"spaced_review" as const,id:"s1r-"+batchNumber+"-"+lessonSlug,title:"Review this later",prompt_ml:entry.spaced_review.prompt_ml,context:entry.spaced_review.context};
  const parsed=learnerLessonContentSchema.safeParse({schema_version:1,blocks:[block]});
  if(!parsed.success)throw new Error("Approved spaced review does not satisfy the learner content contract.");
