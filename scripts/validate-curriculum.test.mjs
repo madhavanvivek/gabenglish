@@ -466,12 +466,12 @@ test("curriculum validator warns when an enrichment batch repeats independent-pr
     const firstLesson=first.lessons.find(item=>item.lesson_id==="ml-en.stage1.food-and-drinks");
     const secondLesson=second.lessons.find(item=>item.lesson_id==="ml-en.stage1.food-and-drinks");
     assert.ok(firstLesson&&secondLesson,"expected food-and-drinks enrichment in both batches");
-    secondLesson.independent_practice.prompt_ml="  "+firstLesson.independent_practice.prompt_ml.normalize("NFKC").replace(/\\s+/gu," ")+"  ";
+    secondLesson.independent_practice.prompt_ml="  "+firstLesson.independent_practice.prompt_ml.normalize("NFKC").replace(/\s+/gu," ")+"  ";
     secondLesson.spaced_review.prompt_ml=firstLesson.spaced_review.prompt_ml;
-    writeFileSync(secondPath,JSON.stringify(second,null,2)+"\\n");
+    writeFileSync(secondPath,JSON.stringify(second,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\]: repeated independent-practice prompt also appears in stage-one-enrichment-batch-01\\.json lessons\\[5\\]/);
-    assert.match(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\]: repeated spaced-review prompt also appears in stage-one-enrichment-batch-01\\.json lessons\\[5\\]/);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\]: repeated independent-practice prompt also appears in stage-one-enrichment-batch-01\.json lessons\[5\]/);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\]: repeated spaced-review prompt also appears in stage-one-enrichment-batch-01\.json lessons\[5\]/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
