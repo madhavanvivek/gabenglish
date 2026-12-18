@@ -70,6 +70,18 @@ describe("Gabroo structured conversation stages", () => {
     }
   });
 
+  it("preserves role-play continuity and limits each turn's difficulty change", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      for (const stage of getGabrooConversationStageGuides(direction)) {
+        const prompt = buildGabrooConversationStagePrompt(stage);
+        expect(prompt).toContain("Maintain the existing conversational thread");
+        expect(prompt).toContain("Never repeat a question already answered");
+        expect(prompt).toContain("Change at most one difficulty dimension at a time");
+        expect(prompt).toContain("Increase challenge only when the learner clearly handles the current step");
+      }
+    }
+  });
+
   it("returns independent stage objects", () => {
     const first = getGabrooConversationStageGuides("ml_to_en");
     first[0].label = "changed";
