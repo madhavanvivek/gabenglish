@@ -10,8 +10,9 @@
 - Every lesson has a prerequisite array. All prerequisite IDs resolve to lessons in this pack.
 - The prerequisite graph is acyclic and has one entry lesson: `ml-en.stage1.introductions`. All 32 lessons are reachable in topological order.
 - Every lesson has three guided-practice prompts, a quick check, and a speaking prompt.
-- No lesson in this pack contains a structured `independent_practice`, `common_errors`, or `review_prompt` field.
-- No lesson body in this pack contains an audio script or a listening-comprehension activity/audio reference. This is a finding about this seed pack only; separate listening and speaking workstreams exist.
+- The core seed does not embed `independent_practice`, `common_errors`, or `spaced_review` fields. However, the separate authoring-only enrichment set contains 10 batches and 45 lesson entries covering all 32 unique Stage 1 lesson IDs (13 entries are repeated supplements/revisions). Those records include independent-practice tasks, lesson-specific common errors, and spaced-review prompts. All enrichment batches remain `draft` / `pending` and explicitly blocked from import until editorial approval and schema integration.
+- The separate listening pack contains 33 dialogue scripts covering all 32 lessons. Every asset remains `script_only`; no recording is attached. The recording manifest has 66 planned profile slots (slow-clear and natural-paced per script), all blocked pending script approval with QA not started.
+- The review register contains 32 lesson reviews and 33 listening-script reviews; none is approved.
 
 ## Lesson inventory
 
@@ -58,7 +59,7 @@
 4. A learner-facing speaking prompt and sentence frame/evidence hints.
 5. Vocabulary, examples, Malayalam explanations, and editorial metadata in the seed.
 
-These are meaningful foundations, but they do not establish independent recall, spaced retrieval, listening comprehension, pronunciation readiness, or editorial approval.
+These are meaningful foundations. Independent retrieval, common-error guidance and spaced review have been authored separately for all 32 lessons, but remain outside the imported learner lesson content pending review and schema integration. Listening scripts also exist for every lesson, but they remain unrecorded. None of this establishes editorial approval or audio readiness.
 
 ## Gaps to close before release
 
@@ -69,17 +70,19 @@ These are meaningful foundations, but they do not establish independent recall, 
 - Verify every guided answer, quick-check answer, hint, and feedback string; add tests for acceptable variants and ambiguous responses.
 - Keep records in `draft` until reviews are genuinely completed and recorded. Do not infer or fabricate reviewer approval.
 
-### P1 — independent retrieval and retention
+### P1 — integrate independent retrieval and retention
 
-- Add at least one independent retrieval task per lesson that is not a copy of a guided translation turn.
-- Add a lesson-specific review prompt suitable for later spaced retrieval (for example, recall without looking, then use the pattern in a new personal context).
-- Add structured common-error notes only where an educator can substantiate the likely error and a helpful correction. Avoid generic or invented error claims.
+- Review the existing authoring-only enrichment batches; do not create duplicate lesson tasks before reviewing the existing 32-lesson coverage.
+- Resolve the 13 repeated lesson entries across batches as explicit supplements/revisions during editorial review; preserve the intended latest/combined content rather than silently discarding either version.
+- Define the learner-content schema and import mapping for independent tasks, common-error coaching and spaced-review prompts.
+- Add contract and importer tests proving these authoring-only fields are not exposed as answer keys or incorrectly counted as assessment evidence.
 - Ensure review prompts can be scheduled by the existing spaced-repetition system without implying mastery from one correct response.
 
-### P1 — listening and pronunciation assets
+### P1 — approve, record and QA listening assets
 
-- Design listening tasks with a defined comprehension objective, a learner attempt before transcript reveal, and a reviewed answer key.
-- Record and QA audio only after script and pronunciation targets receive editorial review.
+- Review all 33 existing scripts and their comprehension checks; each of the 32 lessons already has at least one linked script.
+- Keep transcript reveal gated on a learner attempt and verify answer keys against the spoken turns.
+- Record both planned profiles only after script/editorial approval; all 66 recording slots are currently blocked.
 - Verify Malayalam and English device/recorded voice quality with human listening; installed TTS metadata is not pronunciation QA.
 - Do not attach placeholder URLs or treat scripts as recorded audio.
 
@@ -91,13 +94,13 @@ These are meaningful foundations, but they do not establish independent recall, 
 
 ## Recommended implementation order
 
-1. Complete educator review of the existing 32 lessons and answer alternatives.
-2. Add and validate independent retrieval plus lesson-specific review prompts.
-3. Author structured common-error guidance with reviewer confirmation.
-4. Complete listening scripts, recording, and audio QA.
+1. Complete educator review of the 32 core lessons and the existing 10 enrichment batches; reconcile repeated lesson supplements.
+2. Integrate the already-authored independent retrieval, common-error and spaced-review content through a reviewed learner-content schema and importer.
+3. Complete educator and assessment-design review of the 33 existing listening scripts.
+4. Record the 66 planned slow-clear/natural-paced assets and complete human audio QA.
 5. Run end-to-end physical Android acceptance.
 6. Only then consider marking lesson versions approved or eligible for publication.
 
 ## Release decision
 
-**Not release-ready.** The prerequisite graph and basic guided lesson structure pass this audit, but the core seed remains entirely draft/pending editorial review and lacks structured independent-practice, common-error, review-prompt, and lesson-linked audio fields. This document is an audit only; it changes no curriculum status, learner progress, assessment result, or publication state.
+**Not release-ready.** The prerequisite graph and basic guided lesson structure pass this audit. Independent-practice/common-error/spaced-review content exists in separate authoring-only batches for all 32 lessons, and 33 listening scripts cover the same lesson set. The remaining blockers are editorial approval, reconciliation and schema integration of enrichment, recording and audio QA for 66 planned slots, and physical Android acceptance. This document is an audit only; it changes no curriculum status, learner progress, assessment result, recording state, or publication state.
