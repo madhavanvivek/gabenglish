@@ -46,4 +46,18 @@ describe("Stage 1 sentence-building practice starters", () => {
     const secondRead = getStageOneSentenceBuildingExercises("ml_to_en");
     expect(secondRead[0].title).toBe("പരിചയപ്പെടാം");
   });
+
+  it("adapts feedback to the learner's actual sentence without scoring or profiling", () => {
+    for (const direction of ["ml_to_en", "en_to_ml"] as const) {
+      const exercises = getStageOneSentenceBuildingExercises(direction);
+      for (const exercise of exercises) {
+        expect(exercise.coachMessage).toContain("Adapt your next response to my actual sentence");
+        expect(exercise.coachMessage).toContain("If my meaning is clear");
+        expect(exercise.coachMessage).toContain("If my meaning is unclear");
+        expect(exercise.coachMessage).toContain("provide that support and let me try again");
+        expect(exercise.coachMessage).toContain(direction === "ml_to_en" ? "explaining it in Malayalam" : "explaining it in English");
+        expect(exercise.coachMessage).toContain("Never infer a score, CEFR level, mastery");
+      }
+    }
+  });
 });
