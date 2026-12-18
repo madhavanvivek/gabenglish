@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtempSync,readFileSync,rmSync} from "node:fs";
+import {mkdtempSync,readFileSync,rmSync,symlinkSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -59,6 +59,18 @@ test("bundle export refuses every output path inside the repository",()=>{
   assert.match(result.stderr,/must resolve outside the repository/);
  }
  protectedPaths.forEach((path,index)=>assert.deepEqual(readFileSync(path),before[index]));
+});
+test("bundle export refuses output files and parent directories that symlink into the repository",()=>{
+ const linkedFile=join(tempDir,"linked-package.json");
+ const linkedDirectory=join(tempDir,"linked-scripts");
+ symlinkSync(resolve("package.json"),linkedFile);
+ symlinkSync(resolve("scripts"),linkedDirectory,"dir");
+ const fileResult=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",linkedFile]);
+ assert.notEqual(fileResult.status,0);
+ assert.match(fileResult.stderr,/including through symlinks/);
+ const directoryResult=run(bundleScript,["--kind","lesson","--role","learning_designer","--out",join(linkedDirectory,"bundle.md")]);
+ assert.notEqual(directoryResult.status,0);
+ assert.match(directoryResult.stderr,/including through symlinks/);
 });
 test("bundle export does not modify the editorial review register",()=>{
  const registerPath=resolve("content/review/stage-one-review-register.json");
