@@ -596,6 +596,10 @@ export default function GabrooScreen(){
   try{
    const result=await sendGabrooMessage(conversationId,confirmed.text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
+   if(!isGabrooMessageResponseCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:activeConversationLessonIdRef.current,activeConversationId:activeConversationIdRef.current,responseConversationId:conversationId})){
+    setError("Gabroo replied to the previous lesson conversation. Your reviewed voice message remains safely saved for recovery; return to that lesson to restore its history.");
+    return;
+   }
    setMessages(current=>[...current,...result.messages]);
    // Refresh the learner-owned speaking history after the server confirms the
    // voice message. Guard the follow-up read so it cannot overwrite a newer
@@ -609,6 +613,10 @@ export default function GabrooScreen(){
     }catch{
      // The confirmed message remains saved; history can be refreshed on reopen.
     }
+   }
+   if(requestId!==conversationActionRequestId.current||!isGabrooMessageResponseCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:activeConversationLessonIdRef.current,activeConversationId:activeConversationIdRef.current,responseConversationId:conversationId})){
+    setError("Gabroo confirmed the voice message, but the selected lesson or conversation changed before history could refresh. Its secure recovery copy has been retained; reopen the original lesson to restore the conversation.");
+    return;
    }
    updateConversationAfterReply(conversationId);
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
