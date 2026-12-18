@@ -900,6 +900,20 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    conversation_turn_count:1,request_state:"completed",speaking_sequence:1
   });
 
+  const history=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=1",headers
+  });
+  expect(history.statusCode).toBe(200);
+  expect(history.json().speaking_activity).toMatchObject({
+   status:"active",total_turns:1,has_more:false,next_before:null,
+   turns:[{
+    sequence_number:1,
+    input_text:"I would like to practise speaking.",
+    output_text:"Let us practise this together.",
+    input_language:"en",output_language:"ml"
+   }]
+  });
+
   const duplicate=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
   expect(duplicate.statusCode).toBe(200);
   expect(duplicate.json()).toEqual(retried.json());
