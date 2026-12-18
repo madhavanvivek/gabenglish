@@ -30,3 +30,17 @@ export function isGabrooSpeakingHistoryRequestCurrent(input:{
  return input.activeConversationId===input.requestedConversationId&&
   input.actionGeneration===input.currentActionGeneration;
 }
+
+/**
+ * Re-check request identity inside a state updater. React may defer an updater
+ * after the response handler's initial guard, so checking only before scheduling
+ * the update can let an old page overwrite a newly selected conversation.
+ */
+export function mergeGabrooSpeakingHistoryPageForRequest(
+ current:GabrooSpeakingActivity|null,
+ older:GabrooSpeakingActivity,
+ request:{activeConversationId:string|null;requestedConversationId:string;actionGeneration:number;currentActionGeneration:number}
+):GabrooSpeakingActivity|null {
+ if(!isGabrooSpeakingHistoryRequestCurrent(request))return current;
+ return current?mergeGabrooSpeakingHistoryPages(current,older):older;
+}
