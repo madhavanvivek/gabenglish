@@ -7,7 +7,7 @@ import {spawnSync} from "node:child_process";
 
 const bundleScript=resolve("scripts/generate-stage-one-review-bundle.mjs");
 const packetScript=resolve("scripts/generate-stage-one-review-packet.mjs");
-const run=(script,args)=>spawnSync(process.execPath,[script,...args],{encoding:"utf8"});
+const run=(script,args)=>spawnSync(process.execPath,[script,...args],{encoding:"utf8",timeout:30000});
 const tempDir=mkdtempSync(join(tmpdir(),"gabenglish-stage1-review-"));
 test("audio QA is a supported listening-script review role with recording-specific checks",()=>{
  const result=run(packetScript,["--kind","listening_script","--id","ml-en.stage1.listen.shop-purchase","--role","audio_qa"]);
