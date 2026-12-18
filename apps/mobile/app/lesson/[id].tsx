@@ -5,7 +5,7 @@ import {cancelLessonSpeech,getLessonSpeechLocales,playLessonSpeech} from "../../
 import {Link,useLocalSearchParams} from "expo-router";
 import {AppState,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,getLearningListeningTranscript,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
+import {AuthApiError,getLearnerMe,getLearningExerciseAttempts,getLearningLesson,getLearningProgressOverview,getNextLearningRecommendation,listLearnerVocabulary,saveLearnerVocabulary,saveLearningLessonProgress,submitLearningExerciseAttempt,submitLearningRevisionAttempt,getLearningListeningTranscript,type LearningExerciseAttempt,type LearningLessonDetail,type LearningProgressOverview,type NextLearningRecommendation} from "../../src/auth-api";
 import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
