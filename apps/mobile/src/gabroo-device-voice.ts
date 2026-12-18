@@ -36,3 +36,25 @@ export function selectGabrooDeviceVoice<T extends GabrooDeviceVoice>(
       || a.voice.identifier.localeCompare(b.voice.identifier)
     )[0]?.voice;
 }
+
+
+/** Build a local-only diagnostic so testers can identify the installed voice used. */
+export function getGabrooDeviceVoiceDiagnostic(
+  selected: { ml?: GabrooDeviceVoice; en?: GabrooDeviceVoice },
+  direction: "ml_to_en" | "en_to_ml",
+): string {
+  const describe = (label: string, voice: GabrooDeviceVoice) => {
+    const name = (voice.name?.trim() || voice.identifier).replace(/[\\u0000-\\u001f\\u007f]/gu, "").slice(0, 80);
+    const quality = voice.quality?.toLowerCase() === "enhanced" ? "enhanced"
+      : voice.quality?.toLowerCase() === "default" ? "default"
+      : "quality not reported";
+    return label + ": " + name + " (" + voice.language + "; " + quality + ")";
+  };
+  const entries = [
+    selected.ml ? describe(direction === "ml_to_en" ? "മലയാളം ശബ്ദം" : "Malayalam voice", selected.ml) : "",
+    selected.en ? describe(direction === "ml_to_en" ? "ഇംഗ്ലീഷ് ശബ്ദം" : "English voice", selected.en) : "",
+  ].filter(Boolean);
+  if (entries.length === 0) return "";
+  const prefix = direction === "ml_to_en" ? "ഉപകരണത്തിൽ തിരഞ്ഞെടുത്ത ശബ്ദങ്ങൾ: " : "Selected device voices: ";
+  return prefix + entries.join(" · ") + ". ഇത് ഉപകരണത്തിലെ ശബ്ദത്തിന്റെ വിവരമാണ്; ഉച്ചാരണ ഗുണനിലവാര പരിശോധനയല്ല.";
+}
