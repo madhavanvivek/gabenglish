@@ -555,6 +555,45 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(dueNow.statusCode).toBe(200);
   expect(dueNow.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson,lesson_title:"Integration lesson",course_id:ids.course})]});
 
+  // Due revisions are scoped to the learner's currently selected direction.
+  const reverseCourseId=randomUUID();
+  const reverseModuleId=randomUUID();
+  const reverseLessonId=randomUUID();
+  const reverseVersionId=randomUUID();
+  await pool.query(
+   "INSERT INTO courses(id,learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) VALUES($1,$2,$3,'Reverse integration course','Test-only reverse course',1,'published','en_to_ml','en','ml','en')",
+   [reverseCourseId,ids.stage,"reverse-integration-"+suffix]
+  );
+  await pool.query(
+   "INSERT INTO modules(id,course_id,title,sort_order) VALUES($1,$2,'Reverse integration module',0)",
+   [reverseModuleId,reverseCourseId]
+  );
+  await pool.query(
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Reverse integration lesson',0,'published')",
+   [reverseLessonId,reverseModuleId,"reverse-integration-"+suffix]
+  );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status) VALUES($1,$2,1,$3,'published',now(),'en_to_ml','en','ml','native_script','not_reviewed')",
+   [reverseVersionId,reverseLessonId,{schema_version:1,blocks:[{type:"text",heading:"Malayalam practice",body:"Translate a simple phrase."}]}]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[reverseLessonId,reverseVersionId]);
+  await pool.query(
+   "INSERT INTO learner_lesson_revision_schedule(user_id,course_id,lesson_id,lesson_version_id,learning_direction,due_at) VALUES($1,$2,$3,$4,'en_to_ml',now()-interval '1 minute')",
+   [ids.user,reverseCourseId,reverseLessonId,reverseVersionId]
+  );
+  await pool.query("UPDATE user_preferences SET learning_direction='en_to_ml' WHERE user_id=$1",[ids.user]);
+  const reverseDirectionDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(reverseDirectionDue.statusCode).toBe(200);
+  expect(reverseDirectionDue.json()).toMatchObject({
+   learning_direction:"en_to_ml",
+   due_count:1,
+   revisions:[expect.objectContaining({lesson_id:reverseLessonId,course_id:reverseCourseId})]
+  });
+  expect(reverseDirectionDue.json().revisions).not.toEqual(expect.arrayContaining([
+   expect.objectContaining({lesson_id:ids.lesson})
+  ]));
+  await pool.query("UPDATE user_preferences SET learning_direction='ml_to_en' WHERE user_id=$1",[ids.user]);
+
   // A scheduled revision must disappear if its current Malayalam-to-English
   // lesson version loses educator approval, even when the schedule is due.
   await pool.query("UPDATE lesson_versions SET educator_review_status='in_review',educator_reviewed_by=NULL,educator_reviewed_at=NULL WHERE id=$1",[ids.version]);
