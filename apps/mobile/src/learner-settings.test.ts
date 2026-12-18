@@ -150,7 +150,9 @@ describe("Gabroo bilingual sentence-coaching quick prompts", () => {
     const prompts = getGabrooCorrectionPrompts("ml_to_en");
     expect(prompts).toHaveLength(3);
     expect(prompts[0].label).toContain("വാക്യം");
-    expect(prompts[0].message).toContain("ലളിതമായ മലയാളത്തിൽ");
+    expect(prompts[0].message).toContain("ഏറ്റവും പ്രധാനപ്പെട്ട ഒരു വിഭാഗം");
+    expect(prompts[0].message).toContain("യഥാർത്ഥ പിശകും");
+    expect(prompts[0].message).toContain("ഇല്ലാത്ത പിശക് കണ്ടെത്തുകയോ");
     expect(prompts[1].message).toContain("ഉദാഹരണവും");
     expect(prompts[2].message).toContain("ആദ്യം ഉത്തരം പറഞ്ഞു തരേണ്ട");
   });
@@ -159,7 +161,9 @@ describe("Gabroo bilingual sentence-coaching quick prompts", () => {
     const prompts = getGabrooCorrectionPrompts("en_to_ml");
     expect(prompts).toHaveLength(3);
     expect(prompts[0].label).toContain("Malayalam");
-    expect(prompts[0].message).toContain("simple English");
+    expect(prompts[0].message).toContain("single most important category");
+    expect(prompts[0].message).toContain("Distinguish a true mistake");
+    expect(prompts[0].message).toContain("Do not invent errors");
     expect(prompts[2].message).toContain("Do not give me the answer first");
   });
 });
