@@ -21,6 +21,7 @@ import {buildGabrooContextualConversationPrompt,getGabrooContextualConversations
 import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptions} from "../src/gabroo-conversation-progression";
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
+import {selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -399,10 +400,14 @@ export default function GabrooScreen(){
    if(segments.length===0)return;
    const voices=await Speech.getAvailableVoicesAsync();
    if(run!==speechRunRef.current)return;
-   const malayalamVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("ml-in"));
-   const englishVoice=voices.find(voice=>voice.language.toLowerCase().startsWith("en-in"));
+   const malayalamVoice=selectGabrooDeviceVoice(voices,"ml");
+   const englishVoice=selectGabrooDeviceVoice(voices,"en");
    if(segments.some(segment=>segment.language==="ml")&&!malayalamVoice){
-    setSpeechNotice("A Malayalam device voice is not installed. Install a Malayalam text-to-speech voice in your device settings to listen to this reply.");
+    setSpeechNotice("No installed offline Malayalam voice is available. Install an offline Malayalam text-to-speech voice in your device settings, then try again. Network-only voices are not selected.");
+    return;
+   }
+   if(segments.some(segment=>segment.language==="en")&&!englishVoice){
+    setSpeechNotice("No installed offline English voice is available. Install an offline English text-to-speech voice in your device settings, then try again.");
     return;
    }
    setSpeakingMessageId(message.id);
