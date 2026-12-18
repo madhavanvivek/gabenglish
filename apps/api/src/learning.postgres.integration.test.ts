@@ -690,6 +690,31 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false}),
    expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:true})
   ]));
+
+  // Successful recall intervals expand predictably and stop at the 60-day cap.
+  for(const expectedIntervalDays of [3,7,15,33,60,60]){
+   const repeatedCorrectRevision=await app.inject({
+    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
+   });
+   expect(repeatedCorrectRevision.statusCode).toBe(200);
+   const scheduleAfterSuccess=await pool.query<{interval_days:number;repetitions:number;last_outcome:string}>(
+    "SELECT interval_days,repetitions,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+    [ids.user,ids.lesson,ids.version]
+   );
+   expect(scheduleAfterSuccess.rows[0]).toMatchObject({interval_days:expectedIntervalDays,last_outcome:"good"});
+   expect(scheduleAfterSuccess.rows[0]!.repetitions).toBeGreaterThan(0);
+  }
+  const resetAfterLapse=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Good afternoon"}
+  });
+  expect(resetAfterLapse.statusCode).toBe(200);
+  expect(resetAfterLapse.json()).toMatchObject({result:{correct:false}});
+  const resetSchedule=await pool.query<{interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string;due_at:Date}>(
+   "SELECT interval_days,repetitions,revision_attempts,last_outcome,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(resetSchedule.rows[0]).toMatchObject({interval_days:0,repetitions:0,last_outcome:"again",revision_attempts:9});
+  expect(resetSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
