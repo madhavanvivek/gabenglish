@@ -96,8 +96,9 @@ describe("Stage 1 seed import mapping",()=>{
   const speaking=content.blocks.find((block)=>block.type==="speaking");
   expect(speaking).toMatchObject({type:"speaking",title:"Speak with Gabroo",instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
-  expect(exercises).toHaveLength(3);
+  expect(exercises).toHaveLength(4);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
+  expect(exercises[3]).toMatchObject({id:"ml-en.stage1.introductions-quick-check",prompt:seed.items[0].body.quick_check.prompt,accepted_answers:[seed.items[0].body.quick_check.reference_answer]});
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
   const projectedExamples=projectLearnerLessonContent(mappedAlternativeContent)?.blocks.find((block)=>block.type==="examples");
@@ -106,6 +107,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(projected).not.toHaveProperty("authoring");
   expect(projected!.blocks.find(block=>block.type==="speaking")).toMatchObject({instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
+  expect(projected!.blocks.filter(block=>block.type==="exercise")).toHaveLength(4);
+  expect(projected!.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en.stage1.introductions-quick-check")).not.toHaveProperty("accepted_answers");
   const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
   expect(quickCheck).toHaveProperty("reference_answer");
   expect(projected!.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check")).not.toHaveProperty("reference_answer");
