@@ -136,7 +136,7 @@ test("review validator prevents audio QA review from starting before both record
     review.status="in_review";
     review.reviewer="Audio QA reviewer";
     review.reviewed_at="2026-12-18T12:00:00.000Z";
-    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/cannot enter audio_qa review until both recording profiles have real audio files/);
