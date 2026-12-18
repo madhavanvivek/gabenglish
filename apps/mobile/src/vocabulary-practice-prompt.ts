@@ -92,7 +92,8 @@ export function createVocabularyConversationChallengePrompt(input: {
     list,
     "Choose one believable everyday situation where at least two of these words can arise naturally. Briefly set the scene, then ask one short question and wait for my reply. Do not ask me to put every word into one sentence.",
     "Keep the conversation moving naturally. Invite me to use the remaining word or words in later turns without turning this into a checklist or quiz. If I do not use a target word, gently create another relevant opening.",
-    "When I use a target word, respond to the meaning first and give at most one concise, useful correction for that word. Keep feedback about each word separate; do not assign scores, mastery labels, or a learner level.",
+    "For each target word, distinguish an actual use of that word from a different expression with the same meaning; never count a meaning-only paraphrase as use of the saved word. If my meaning is clear but the target word is absent, acknowledge the meaning and invite one natural phrase with that word. When I use it appropriately, help me expand it into a short natural phrase, then revisit that phrase in a different everyday turn without asking me to repeat the exact same sentence.",
+    "Respond to meaning first and give at most one concise, useful correction per turn. Keep feedback about each word separate; do not assign scores, mastery labels, or a learner level.",
     coaching,
     historyGuidance,
     "Keep the tone warm, playful and encouraging. Let me speak more than you. Ask only one question at a time."
