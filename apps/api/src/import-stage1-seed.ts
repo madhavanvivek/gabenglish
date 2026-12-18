@@ -16,7 +16,7 @@ let enrichment:StageOneEnrichmentImport|undefined;
 if(enrichmentReviews.length>0&&enrichmentReviews.every((review:unknown)=>!!review&&typeof review==="object"&&(review as Record<string,unknown>).status==="approved"&&(review as Record<string,unknown>).decision==="approved")){
  const sourcePaths=[...new Set(enrichmentReviews.map((review:Record<string,unknown>)=>review.source))];
  const sources=await Promise.all(sourcePaths.map(async(sourcePath)=>{
-  if(typeof sourcePath!=="string"||!/^content\\/editorial\\/stage-one-enrichment-batch-\\d{2}\\.json$/u.test(sourcePath))throw new Error("The approved enrichment register contains an invalid source path.");
+  if(typeof sourcePath!=="string"||!/^content\/editorial\/stage-one-enrichment-batch-\d{2}\.json$/u.test(sourcePath))throw new Error("The approved enrichment register contains an invalid source path.");
   const batchPath=resolve(process.cwd(),"../../",sourcePath);
   return {sourcePath,batch:JSON.parse(await readFile(batchPath,"utf8"))};
  }));
