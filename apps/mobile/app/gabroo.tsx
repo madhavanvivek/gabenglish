@@ -261,7 +261,7 @@ export default function GabrooScreen(){
     if(requestId!==conversationActionRequestId.current)return;
     conversation=corrected.conversation;
    }
-   setActive(conversation);setMode(conversation.mode);setMessages(result.messages);setSpeakingActivity(result.speaking_activity);setConversations(current=>current.map(existing=>existing.id===conversation.id?conversation:existing));challengeProgressConversationIdRef.current=conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(conversation.id);
+   setActive(conversation);setMode(conversation.mode);setMessages(result.messages);setSpeakingActivity(result.speaking_activity);setSpeakingHistoryLoading(false);setConversations(current=>current.map(existing=>existing.id===conversation.id?conversation:existing));challengeProgressConversationIdRef.current=conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(conversation.id);
   }
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
   finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
@@ -278,9 +278,9 @@ export default function GabrooScreen(){
    if(active?.id!==conversationId||actionGeneration!==conversationActionRequestId.current||!olderActivity)return;
    setSpeakingActivity(current=>current?mergeGabrooSpeakingHistoryPages(current,olderActivity):olderActivity);
   }catch(reason){
-   setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
+   if(active?.id===conversationId&&actionGeneration===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
   }finally{
-   setSpeakingHistoryLoading(false);
+   if(active?.id===conversationId&&actionGeneration===conversationActionRequestId.current)setSpeakingHistoryLoading(false);
   }
  };
  const refreshChallengeProgress=async(conversationId:string)=>{
