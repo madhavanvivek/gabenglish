@@ -217,3 +217,46 @@ test("curriculum validator rejects non-string and overlong prerequisite identifi
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+function editFirstRecordingSlot(directory,edit){
+  const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+  const manifest=JSON.parse(readFileSync(path,"utf8"));
+  edit(manifest.assets[0]);
+  writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+}
+
+test("curriculum validator rejects recording slots linked to the wrong lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.lesson_id="ml-en.stage1.introductions";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/lesson_id does not match its listening script/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects recording slots with unknown listening scripts",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.listening_script_id="ml-en.stage1.listen.unknown";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/unresolved listening_script_id/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects recording slot ids inconsistent with their profile",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.profile="natural_paced";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/recording slot id does not match its script and playback profile/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
