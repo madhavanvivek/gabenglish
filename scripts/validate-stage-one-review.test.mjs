@@ -370,9 +370,34 @@ test("review validator rejects malformed recording checksums and non-positive du
   }
 });
 
+
+function approveFirstListeningScriptForRecording(directory){
+  const registerPath=join(directory,"content/review/stage-one-review-register.json");
+  const register=JSON.parse(readFileSync(registerPath,"utf8"));
+  const review=register.listening_reviews[0];
+  for(const role of ["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"]){
+    review.reviewers[role].status="approved";
+    review.reviewers[role].reviewer="Editorial reviewer";
+    review.reviewers[role].reviewed_at="2026-12-18T12:00:00.000Z";
+  }
+  review.status="approved";
+  review.decision="approved";
+  review.updated_at="2026-12-18T12:00:00.000Z";
+  register.summary.approved_listening_scripts=1;
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
+  const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+  for(const slot of manifest.assets.filter(item=>item.listening_script_id===review.id)){
+    slot.status="ready_to_record";
+    slot.qa_status="not_started";
+  }
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
+}
+
 test("review validator accepts a recorded asset with a valid SHA-256 and positive integer duration",()=>{
   const directory=makeFixture();
   try{
+    approveFirstListeningScriptForRecording(directory);
     editFirstRecordingSlot(directory,slot=>{
       slot.audio_file="https://cdn.example.test/audio/test.wav";
       slot.checksum_sha256="a".repeat(64);
@@ -414,6 +439,7 @@ test("review validator accepts stable object-storage references",()=>{
   for(const url of ["s3://gabenglish-audio/stage1/test.wav","gs://gabenglish-audio/stage1/test.wav"]){
     const directory=makeFixture();
     try{
+      approveFirstListeningScriptForRecording(directory);
       editFirstRecordingSlot(directory,slot=>{
         slot.audio_file=url;
         slot.checksum_sha256="a".repeat(64);
