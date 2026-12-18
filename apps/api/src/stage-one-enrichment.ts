@@ -66,8 +66,8 @@ export function appendAllApprovedStageOneIndependentPractices(
  }).parse(registerInput);
  if(register.summary.enrichment_entry_count!==register.enrichment_reviews.length)throw new Error("Enrichment review register summary does not match its entries.");
  // The review register policy is global: do not partially import a batch while any required enrichment review remains open.
+ if(register.enrichment_reviews.some(candidate=>!candidate||typeof candidate!=="object"||(candidate as Record<string,unknown>).status!=="approved"||(candidate as Record<string,unknown>).decision!=="approved"))throw new Error("Stage 1 enrichment import is blocked until every required enrichment entry is approved.");
  const parsedReviews=register.enrichment_reviews.map(candidate=>enrichmentReviewSchema.parse(candidate));
- if(parsedReviews.some(review=>review.status!=="approved"||review.decision!=="approved"))throw new Error("Stage 1 enrichment import is blocked until every required enrichment entry is approved.");
  let projected=content;
  for(const review of parsedReviews){
   const source=sources.find(item=>item.sourcePath===review.source);
