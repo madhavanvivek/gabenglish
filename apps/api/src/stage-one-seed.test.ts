@@ -115,6 +115,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer)).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer.toLocaleLowerCase("en").replace(/[.!?]+$/u,""))).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
