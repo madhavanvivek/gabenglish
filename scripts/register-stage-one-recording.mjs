@@ -26,7 +26,7 @@ const reference=values.get("audio-file").trim();
 let parsed;
 try{parsed=new URL(reference);}catch{throw new Error("--audio-file must be a durable https://, s3://, or gs:// asset reference.");}
 if(!["https:","s3:","gs:"].includes(parsed.protocol)||!parsed.hostname)throw new Error("--audio-file must be a durable https://, s3://, or gs:// asset reference.");
-if(parsed.username||parsed.password||parsed.search||parsed.hash)throw new Error("--audio-file must not contain credentials, query parameters, or fragments; use a stable object reference.");
+if(parsed.username||parsed.password||parsed.search||parsed.hash||!parsed.pathname||parsed.pathname==="/")throw new Error("--audio-file must identify a durable object path and must not contain credentials, query parameters, or fragments; use a stable object reference.");
 const sourcePath=resolve(values.get("source-file"));
 const info=statSync(sourcePath);
 if(!info.isFile()||info.size===0)throw new Error("--source-file must point to a non-empty local recording file.");
