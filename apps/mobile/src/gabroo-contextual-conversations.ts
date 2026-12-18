@@ -153,8 +153,19 @@ export function getGabrooContextualConversations(
 export function buildGabrooContextualConversationPrompt(
   conversation: GabrooContextualConversation,
 ): string {
+  const direction = conversation.id.startsWith("ml-") ? "en_to_ml" : "ml_to_en";
+  const targetLanguage = direction === "ml_to_en" ? "English" : "Malayalam";
+  const supportLanguage = direction === "ml_to_en" ? "Malayalam" : "English";
   return [
     conversation.coachPrompt,
+    "ADAPT EACH NEXT TURN TO THE LEARNER'S ACTUAL RESPONSE:",
+    "1. If the learner communicates the intended meaning, acknowledge one specific detail and continue naturally with one slightly more open follow-up. Add only one new demand at a time.",
+    "2. If the response is incomplete or unclear, narrow the task: rephrase it in simpler " + targetLanguage + ", ask for one detail, or offer a small optional " + supportLanguage + " hint. Do not label the learner wrong.",
+    "3. If the learner asks for help, an example, repetition, or slower speech, provide that support first and allow another attempt before moving on.",
+    "4. If the reply is unrelated, gently reconnect it to the current situation and ask one manageable question.",
+    "5. Accept understandable meaning and natural alternative wording. Offer at most one useful language improvement in " + supportLanguage + " after the learner tries.",
+    "6. Adapt locally; do not increase difficulty from one correct answer or repeatedly simplify from one short answer. Never infer a score, CEFR level, mastery, memory ability, or a lasting learner profile.",
+    "7. Keep turns warm and brief. Ask no more than one question at a time, and do not invent facts about the learner or situation.",
     "Situation: " + conversation.situation,
     "My role: " + conversation.learnerRole,
     "Your role: " + conversation.gabrooRole,

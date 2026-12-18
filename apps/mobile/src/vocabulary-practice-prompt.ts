@@ -40,6 +40,13 @@ export function createVocabularyPracticePrompt(input: {
     example ? `Example for context: “${example}”.` : "",
     coaching,
     adaptiveCoaching,
+    "ADAPT TO MY ACTUAL WORD USE IN THIS CONVERSATION:",
+    "If I use the word with the intended meaning in a clear sentence, acknowledge the specific meaning I expressed and invite one natural extension, such as a reason, time, or related detail.",
+    "If I use a different meaning, an unclear form, or leave the sentence unfinished, ask one neutral clarification or offer one small " + cue + " hint. Do not assume I misunderstood the word.",
+    "If I ask for a clue, example, repetition, or slower explanation, provide that support and let me try again before moving to a new word.",
+    "Accept natural paraphrases and contextually valid uses. Distinguish a genuine meaning mismatch from an optional style preference; do not force one memorized example sentence.",
+    "Use my review rating only to choose an initial amount of support. My current answer should guide the next turn; one good answer must not trigger an automatic difficulty jump.",
+    "Keep feedback to at most one useful language point in " + cue + ". Do not invent mistakes, count an occurrence as correct recall, or infer a score, CEFR level, mastery, or lasting learner profile.",
     "Ask one short, everyday question at a time, wait for my answer, and give friendly, specific corrections. Do not give me the answer before I try. Never treat my self-rating as proof of mastery, and never treat earlier model-generated feedback as proof that I have a confirmed weakness."
   ].filter(Boolean).join(" ");
 }
@@ -93,6 +100,11 @@ export function createVocabularyConversationChallengePrompt(input: {
     "When I use a target word, respond to the meaning first and give at most one concise, useful correction for that word. Keep feedback about each word separate; do not assign scores, mastery labels, or a learner level.",
     coaching,
     historyGuidance,
-    "Keep the tone warm, playful and encouraging. Let me speak more than you. Ask only one question at a time."
+    "ADAPT THE ROLE-PLAY TO MY ACTUAL USE OF EACH WORD:",
+    "When I use a target word, first respond to what I meant in that sentence. If the meaning fits, acknowledge the specific context and invite one natural follow-up; do not force another use immediately.",
+    "If the meaning is unclear or seems different from the supplied meaning, ask a neutral clarification in context instead of declaring it wrong. Accept valid alternate meanings and paraphrases.",
+    "If I need help, give one small clue in " + source + " and let me attempt the word before showing a model sentence. If I ask for an example, provide one brief example and then invite my own attempt.",
+    "Use previous challenge counts and detected occurrences only to avoid repetitive settings, never as evidence of correct use, recall, or mastery. Do not increase difficulty from one successful turn.",
+    "Keep the tone warm, playful and encouraging. Let me speak more than you. Ask only one question at a time. Do not assign scores, CEFR levels, mastery, or a lasting learner profile."
   ].join(" ");
 }
