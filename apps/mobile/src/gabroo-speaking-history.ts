@@ -39,8 +39,8 @@ export function isGabrooSpeakingHistoryRequestCurrent(input:{
 export function mergeGabrooSpeakingHistoryPageForRequest(
  current:GabrooSpeakingActivity|null,
  older:GabrooSpeakingActivity,
- request:{activeConversationId:string|null;requestedConversationId:string;actionGeneration:number;currentActionGeneration:number}
+ isRequestCurrent:()=>boolean
 ):GabrooSpeakingActivity|null {
- if(!isGabrooSpeakingHistoryRequestCurrent(request))return current;
+ if(!isRequestCurrent())return current;
  return current?mergeGabrooSpeakingHistoryPages(current,older):older;
 }
