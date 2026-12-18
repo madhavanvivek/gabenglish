@@ -132,6 +132,7 @@ describe("Gabroo speaking-history support-language copy", () => {
     expect(copy.learnerLabel).toBe("നിങ്ങൾ");
     expect(copy.tutorLabel).toBe("ഗബ്രൂ");
     expect(copy.turnCount(3)).toContain("3");
+    expect(copy.showingLatest(4)).toContain("4");
     expect(copy.empty).toContain("ശബ്ദ പരിശീലനങ്ങൾ");
     expect(copy.disclaimer).toContain("അധ്യാപകന്റെ അംഗീകാരമോ");
     expect(copy.loadOlder).toBe("പഴയ സംസാര പരിശീലനങ്ങൾ കാണുക");
@@ -143,6 +144,7 @@ describe("Gabroo speaking-history support-language copy", () => {
     const copy = getGabrooSpeakingHistoryCopy("en_to_ml");
     expect(copy.title).toBe("Speaking practice history");
     expect(copy.turnCount(2)).toBe("2 verified speaking turn(s)");
+    expect(copy.showingLatest(5)).toBe("Showing 5 saved turns.");
     expect(copy.empty).toContain("No confirmed voice turns");
     expect(copy.disclaimer).toContain("not a score");
     expect(copy.loadOlder).toBe("Load older speaking turns");
