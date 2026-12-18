@@ -10,7 +10,7 @@ function normalized(value: string | undefined): string {
 }
 
 function safeVoiceLabel(value: string, maximum = 80): string {
-  return value.replace(/[\\u0000-\\u001f\\u007f-\\u009f]/gu, "").trim().slice(0, maximum);
+  return value.split("").filter((character) => { const code = character.charCodeAt(0); return code > 31 && (code < 127 || code > 159); }).join("").trim().slice(0, maximum);
 }
 
 /**
