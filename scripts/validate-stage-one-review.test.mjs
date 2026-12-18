@@ -134,7 +134,7 @@ function prepareApprovedScriptWithRecordingEvidence(directory){
   const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
   const slots=manifest.assets.filter(slot=>slot.listening_script_id===review.id);
   for(const [index,slot] of slots.entries()){
-    slot.audio_file=`audio/${slot.id}.wav`;
+    slot.audio_file=`https://cdn.example.test/audio/${slot.id}.wav`;
     slot.checksum_sha256="a".repeat(64);
     slot.duration_ms=42000;
     slot.recorded_by="Audio recorder";
@@ -232,7 +232,7 @@ test("review validator requires a recording-level QA finding before audio QA req
     const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
     for(const slot of manifest.assets.filter(item=>item.listening_script_id===review.id)){
-      slot.audio_file=`audio/${slot.id}.wav`;
+      slot.audio_file=`https://cdn.example.test/audio/${slot.id}.wav`;
       slot.checksum_sha256="a".repeat(64);
       slot.duration_ms=42000;
       slot.recorded_by="Audio recorder";
