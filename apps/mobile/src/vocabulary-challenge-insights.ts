@@ -31,7 +31,7 @@ const DIMENSION_LABELS={
 } as const;
 
 function promptWord(value:string):string{
-  return JSON.stringify(value.replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/\\s+/g," ").trim().slice(0,100));
+  return JSON.stringify(value.replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,100));
 }
 
 export function buildVocabularyChallengeInsight(sessions:VocabularyChallengeInsightSession[]):VocabularyChallengeInsight|null{
