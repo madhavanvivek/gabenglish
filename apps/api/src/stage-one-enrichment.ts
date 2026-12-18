@@ -18,7 +18,7 @@ const batchSchema=z.object({
   constraints:z.array(z.string().trim().min(1).max(200)).max(6),
   expected_evidence:z.array(z.string().trim().min(1).max(100)).max(8).optional(),
   feedback_policy:z.string().trim().min(1).max(500)
- }),common_errors:z.array(z.object({learner_pattern:z.string().trim().min(1).max(200),correction_en:z.string().trim().min(1).max(300),explanation_ml:z.string().trim().min(1).max(400).refine(value=>/[ഀ-ൿ]/u.test(value)),retry_prompt_ml:z.string().trim().min(1).max(300).refine(value=>/[ഀ-ൿ]/u.test(value))})).max(6),spaced_review:z.object({prompt_ml:z.string().trim().min(1).max(500).refine(value=>/[ഀ-ൿ]/u.test(value)),context:z.string().trim().min(1).max(500),success_criteria:z.array(z.string().trim().min(1).max(200)).max(8)})}))
+ }),common_errors:z.array(z.object({learner_pattern:z.string().trim().min(1).max(200),correction_en:z.string().trim().min(1).max(300),explanation_ml:z.string().trim().min(1).max(400).refine(value=>/[ഀ-ൿ]/u.test(value)),retry_prompt_ml:z.string().trim().min(1).max(300).refine(value=>/[ഀ-ൿ]/u.test(value))})).max(6).default([]),spaced_review:z.object({prompt_ml:z.string().trim().min(1).max(500).refine(value=>/[ഀ-ൿ]/u.test(value)),context:z.string().trim().min(1).max(500),success_criteria:z.array(z.string().trim().min(1).max(200)).max(8)})}))
 });
 export type StageOneEnrichmentBatch=z.infer<typeof batchSchema>;
 export type StageOneEnrichmentReview=z.infer<typeof enrichmentReviewSchema>;
