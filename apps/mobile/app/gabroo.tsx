@@ -332,7 +332,7 @@ export default function GabrooScreen(){
    setError("The selected lesson changed while Gabroo was replying. Return to the conversation’s original lesson to recover its latest history.");
    return;
   }
-  setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);setSpeakingActivity(result.speaking_activity);
+  setActive(result.conversation);setMode(result.conversation.mode);setMessages(result.messages);setSpeakingActivity(result.speaking_activity);setSpeakingHistoryLoading(false);
   setConversations(current=>current.map(item=>item.id===conversationId?result.conversation:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
   setError("This conversation changed while Gabroo was replying. The latest history is loaded. Your unsent message is still here; review it and send again.");
  };
