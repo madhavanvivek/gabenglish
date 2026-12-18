@@ -33,7 +33,9 @@ describe("Stage 1 sentence-building practice starters", () => {
       for (const exercise of exercises) {
         expect(exercise.learnerPrompt.trim().length).toBeGreaterThan(10);
         expect(exercise.sentenceFrame.trim().length).toBeGreaterThan(5);
-        expect(exercise.coachMessage.includes("my own answer") || exercise.coachMessage.includes("Let me") || exercise.coachMessage.includes("Do not provide a completed answer")).toBe(true);
+        expect(exercise.coachMessage).toContain(direction === "ml_to_en" ? "Do not give me a completed English sentence before I try" : "Do not give me a completed Malayalam sentence before I try");
+        expect(exercise.coachMessage).toContain("Wait for my attempt");
+        expect(exercise.coachMessage).toContain("optional hint");
       }
     }
   });
