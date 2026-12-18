@@ -191,3 +191,26 @@ test("review validator rejects audio QA approval when only one recording profile
     assert.match(result.stderr,/cannot record audio_qa approval until both recording profiles pass QA with evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("review validator accepts audio QA approval after both recording profiles pass with evidence",()=>{
+  const directory=makeFixture();
+  try{
+    prepareApprovedScriptWithRecordingEvidence(directory);
+    const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+    const second=manifest.assets.find(slot=>slot.listening_script_id==="ml-en.stage1.listen.shop-purchase"&&slot.profile==="natural_paced");
+    second.status="qa_approved";
+    second.qa_status="approved";
+    second.qa_reviewer="Audio QA reviewer";
+    second.qa_reviewed_at="2026-12-18T12:00:00.000Z";
+    for(const key of Object.keys(second.checks))second.checks[key]="passed";
+    writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+    const registerPath=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(registerPath,"utf8"));
+    register.summary.approved_listening_scripts=1;
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stdout,/1 scripts approved/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
