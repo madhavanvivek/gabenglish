@@ -11,7 +11,7 @@ import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
-import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
+import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooSpeakingHistoryCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
@@ -226,6 +226,7 @@ export default function GabrooScreen(){
  },[load]));
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learnerTimeZone);
  const companionCopy=getGabrooCompanionCopy(learningDirection);
+ const speakingHistoryCopy=getGabrooSpeakingHistoryCopy(learningDirection);
  const conversationStarterCopy=getGabrooConversationStarterCopy(learningDirection);
  const updateConversationAfterReply=(conversationId:string)=>{
   const updatedAt=new Date().toISOString();
@@ -902,18 +903,18 @@ export default function GabrooScreen(){
     </View>:null}
     <Text style={s.modeLabel}>Conversation style</Text><View style={s.modeGrid}>{conversationModes.filter(item=>isGabrooModeAllowed(item.value,isLessonTransfer)).map(item=><Pressable key={item.value} disabled={busy} onPress={()=>void changeMode(item.value)} style={[s.modeChip,mode===item.value&&s.modeSelected]}><Text style={[s.modeText,mode===item.value&&s.modeTextSelected]}>{item.label}</Text></Pressable>)}</View>{messages.length===0?<View style={s.emptyPanel}><Text style={s.title}>Hi! I'm Gabroo.</Text><Text style={s.copy}>{conversationStarterCopy.message}</Text></View>:messages.map(message=><View key={message.id} style={[s.bubble,message.role==="user"?s.userBubble:s.gabrooBubble]}><Text style={s.speaker}>{message.role==="user"?"YOU":"GABROO"}</Text><Text style={s.message}>{message.content}</Text>{message.role==="assistant"?<Pressable accessibilityRole="button" onPress={()=>void speakMessage(message)} style={s.listenButton}><Text style={s.listenButtonText}>{speakingMessageId===message.id?"Stop speaking":"Listen · device voice"}</Text></Pressable>:null}</View>)}
     {active?.learning_session_id?<View style={s.challengeProgressPanel}>
-     <Text style={s.challengeProgressTitle}>LESSON SPEAKING HISTORY</Text>
+     <Text style={s.challengeProgressTitle}>{speakingHistoryCopy.title}</Text>
      {speakingActivity?<>
-      <Text style={s.challengeProgressCopy}>{speakingActivity.total_turns} verified voice turn(s) · started {new Date(speakingActivity.started_at).toLocaleDateString()} · {speakingActivity.status}</Text>
-      {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>Showing the latest {speakingActivity.turns.length} turns.</Text>:null}
-      {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>No confirmed voice turns have been saved in this lesson conversation yet.</Text>:speakingActivity.turns.map(turn=><View key={turn.id} style={s.challengeWordRow}>
+      <Text style={s.challengeProgressCopy}>{speakingHistoryCopy.turnCount(speakingActivity.total_turns)} · {speakingHistoryCopy.started} {new Date(speakingActivity.started_at).toLocaleDateString(learningDirection==="ml_to_en"?"ml-IN":"en-US")} · {speakingActivity.status==="active"?speakingHistoryCopy.active:speakingActivity.status==="completed"?speakingHistoryCopy.completed:speakingHistoryCopy.abandoned}</Text>
+      {speakingActivity.total_turns>speakingActivity.turns.length?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.showingLatest(speakingActivity.turns.length)}</Text>:null}
+      {speakingActivity.turns.length===0?<Text style={s.challengeProgressCopy}>{speakingHistoryCopy.empty}</Text>:speakingActivity.turns.map(turn=><View key={turn.id} style={s.challengeWordRow}>
        <Text style={s.challengeProgressCopy}>Turn {turn.sequence_number} · {new Date(turn.created_at).toLocaleString()}</Text>
        {turn.input_text?<Text style={s.challengeProgressCopy}>You · {turn.input_text}</Text>:null}
        {turn.output_text?<Text style={s.challengeProgressCopy}>Gabroo · {turn.output_text}</Text>:null}
       </View>)}
-      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityState={{disabled:speakingHistoryLoading}} disabled={speakingHistoryLoading} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?"Loading older turns…":"Load older speaking turns"}</Text></Pressable>:null}
+      {speakingActivity.has_more?<Pressable accessibilityRole="button" accessibilityState={{disabled:speakingHistoryLoading}} disabled={speakingHistoryLoading} onPress={()=>void loadOlderSpeakingHistory()} style={s.listenButton}><Text style={s.listenButtonText}>{speakingHistoryLoading?speakingHistoryCopy.loadingOlder:speakingHistoryCopy.loadOlder}</Text></Pressable>:null}
      </>:<Text style={s.challengeProgressCopy}>Verified lesson speaking history will appear when this conversation is reopened.</Text>}
-     <Text style={s.challengeProgressDisclaimer}>This is practice history from learner-confirmed voice transcripts. It is not an assessment score, educator approval, or proof of lesson completion.</Text>
+     <Text style={s.challengeProgressDisclaimer}>{speakingHistoryCopy.disclaimer}</Text>
     </View>:null}
     {active&&playbackUsage.elapsedPlaybackMs>0?<View style={s.challengeProgressPanel}>
      <Text style={s.challengeProgressTitle}>GABROO DEVICE PLAYBACK · THIS CONVERSATION</Text>
