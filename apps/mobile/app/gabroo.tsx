@@ -276,16 +276,17 @@ export default function GabrooScreen(){
   const cursor=speakingActivity?.next_before;
   const actionGeneration=conversationActionRequestId.current;
   if(!conversationId||!speakingActivity?.has_more||cursor===null||cursor===undefined||speakingHistoryLoading||busy)return;
+  const isRequestCurrent=()=>isGabrooSpeakingHistoryRequestCurrent({activeConversationId:activeConversationIdRef.current,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current});
   setSpeakingHistoryLoading(true);
   try{
    const result=await getGabrooConversation(conversationId,cursor);
    const olderActivity=result.speaking_activity;
-   if(!isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})||!olderActivity)return;
-   setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,()=>isGabrooSpeakingHistoryRequestCurrent({activeConversationId:activeConversationIdRef.current,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})));
-  }catch(reason){
-   if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setError(speakingHistoryCopy.loadOlderError);
+   if(!isRequestCurrent()||!olderActivity)return;
+   setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,isRequestCurrent));
+  }catch{
+   if(isRequestCurrent())setError(speakingHistoryCopy.loadOlderError);
   }finally{
-   if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setSpeakingHistoryLoading(false);
+   if(isRequestCurrent())setSpeakingHistoryLoading(false);
   }
  };
  const refreshChallengeProgress=async(conversationId:string)=>{
