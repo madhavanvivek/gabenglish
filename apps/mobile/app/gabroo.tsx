@@ -22,6 +22,7 @@ import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptio
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
 import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
+import {mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
@@ -275,12 +276,7 @@ export default function GabrooScreen(){
    const result=await getGabrooConversation(conversationId,cursor);
    const olderActivity=result.speaking_activity;
    if(active?.id!==conversationId||actionGeneration!==conversationActionRequestId.current||!olderActivity)return;
-   setSpeakingActivity(current=>{
-    if(!current)return olderActivity;
-    const merged=[...olderActivity.turns,...current.turns];
-    const unique=Array.from(new Map(merged.map(turn=>[turn.id,turn])).values()).sort((a,b)=>a.sequence_number-b.sequence_number);
-    return {...olderActivity,turns:unique};
-   });
+   setSpeakingActivity(current=>current?mergeGabrooSpeakingHistoryPages(current,olderActivity):olderActivity);
   }catch(reason){
    setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
   }finally{
