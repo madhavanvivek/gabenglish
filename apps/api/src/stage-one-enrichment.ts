@@ -61,8 +61,10 @@ export function appendAllApprovedStageOneIndependentPractices(
  if(!content)throw new Error("Existing learner lesson content is invalid.");
  const register=z.object({
   policy:z.object({learner_import_blocked_until_all_required_reviews_approved:z.literal(true)}),
-  enrichment_reviews:z.array(z.unknown()).min(1)
+  enrichment_reviews:z.array(z.unknown()).min(1),
+  summary:z.object({enrichment_entry_count:z.number().int().positive()})
  }).parse(registerInput);
+ if(register.summary.enrichment_entry_count!==register.enrichment_reviews.length)throw new Error("Enrichment review register summary does not match its entries.");
  // The review register policy is global: do not partially import a batch while any required enrichment review remains open.
  const parsedReviews=register.enrichment_reviews.map(candidate=>enrichmentReviewSchema.parse(candidate));
  if(parsedReviews.some(review=>review.status!=="approved"||review.decision!=="approved"))throw new Error("Stage 1 enrichment import is blocked until every required enrichment entry is approved.");
