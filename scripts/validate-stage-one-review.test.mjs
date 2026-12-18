@@ -14,7 +14,8 @@ function makeFixture(){
     "content/review/stage-one-review-register.json",
     "content/review/stage-one-listening-recording-manifest.json",
     "content/seed/ml-en-stage1-starter-pack.json",
-    "content/seed/stage-one-listening-script-pack.json"
+    "content/seed/stage-one-listening-script-pack.json",
+    "content/editorial"
   ]){
     const destination=join(directory,path);
     mkdirSync(join(destination,".."),{recursive:true});
@@ -39,7 +40,7 @@ test("review validator accepts the current draft register and recording plan",()
   try{
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stdout,/32 lessons, 33 listening scripts, 66 recording slots/);
+    assert.match(result.stdout,/32 lessons, 33 listening scripts, 45 enrichment entries, 66 recording slots/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -94,5 +95,21 @@ test("review validator rejects an audio QA approval without real recording and r
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/missing real recording or QA evidence/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("review validator requires a review record for every enrichment entry",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(register.enrichment_reviews.length,45);
+    register.enrichment_reviews.pop();
+    register.summary.enrichment_entry_count=44;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Enrichment review count 44 does not match enrichment entry count 45/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
