@@ -21,8 +21,7 @@ import {buildGabrooContextualConversationPrompt,getGabrooContextualConversations
 import {buildGabrooConversationNextStepPrompt,getGabrooConversationNextStepOptions} from "../src/gabroo-conversation-progression";
 import {buildGabrooConversationStagePrompt,getGabrooConversationStageGuides} from "../src/gabroo-conversation-stages";
 import {buildGabrooListenSpeakPrompt,getGabrooListenSpeakExercises} from "../src/gabroo-listen-speak-loop";
-import {isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "../src/gabroo-listen-first-transcript";
-import {findPendingGabrooListenFirstReply} from "../src/gabroo-listen-first-transcript";
+import {findPendingGabrooListenFirstReply,isGabrooListenFirstPrompt,shouldConcealGabrooListenFirstTranscript} from "../src/gabroo-listen-first-transcript";
 import {getGabrooListenFirstReplyHeard,markGabrooListenFirstReplyHeard} from "../src/gabroo-listen-first-transcript-storage";
 import {getGabrooDeviceVoiceDiagnostic,selectGabrooDeviceVoice} from "../src/gabroo-device-voice";
 import {mergeGabrooSpeakingHistoryPages} from "../src/gabroo-speaking-history";
