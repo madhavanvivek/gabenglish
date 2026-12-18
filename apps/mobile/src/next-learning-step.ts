@@ -5,6 +5,11 @@ export function normalizeNonNegativeCount(value:unknown,maximum=Number.MAX_SAFE_
  return Math.min(value,maximum);
 }
 
+/** Clamp a server-provided course progress percentage to a renderable finite value. */
+export function normalizePercentage(value:unknown):number {
+ return typeof value==="number"&&Number.isFinite(value)?Math.max(0,Math.min(100,value)):0;
+}
+
 export type NextLearningStepInput = {
  dueVocabularyCount: number;
  nextLesson: { id: string; title: string; kind: "resume" | "next" } | null;
