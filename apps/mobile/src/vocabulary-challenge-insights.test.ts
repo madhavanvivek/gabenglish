@@ -78,7 +78,9 @@ describe("buildVocabularyChallengeInsight",()=>{
     ]);
     expect(bounded?.prompt).toContain(JSON.stringify(longTerm.trim().slice(0,100)));
     expect(bounded?.prompt).not.toContain(JSON.stringify(longTerm.trim().slice(0,105)));
-  });  it("returns null when no challenge history exists",()=>{
+  });
+
+  it("returns null when no challenge history exists",()=>{
     expect(buildVocabularyChallengeInsight([])).toBeNull();
   });
 });
