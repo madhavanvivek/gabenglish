@@ -330,6 +330,7 @@ const enrichmentDirectory = join(root, "content", "editorial");
 const enrichedLessonIds = new Set();
 const enrichmentContentIds = new Set();
 const enrichmentErrorPatterns = new Map();
+const enrichmentReviewIds = [];
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -391,6 +392,9 @@ for (const enrichmentFile of enrichmentFiles) {
         errors.push(label + ": lesson_id must reference a lesson in the validated seed");
       } else {
         enrichedLessonIds.add(item.lesson_id);
+      }
+      if (typeof item.lesson_id === "string" && typeof enrichment.content_id === "string") {
+        enrichmentReviewIds.push(enrichment.content_id + "::" + item.lesson_id);
       }
       if (typeof item.lesson_id === "string" && byId.has(item.lesson_id) && enrichmentIds.has(item.lesson_id)) {
         errors.push(label + ": duplicate enrichment for " + item.lesson_id + " within this batch");
@@ -477,6 +481,7 @@ try {
   }
   const expectedLessons = stageOneLessons.map(lesson => lesson.id).sort();
   const expectedListening = listeningAssets.map(asset => asset.id).sort();
+  const expectedEnrichment = [...enrichmentReviewIds].sort();
   const reviewSets = [
     {
       name: "lesson_reviews",
@@ -489,6 +494,12 @@ try {
       expected: expectedListening,
       actual: register.listening_reviews,
       roles: ["kerala_malayalam_editor", "english_language_editor", "listening_assessment_designer", "audio_qa"],
+    },
+    {
+      name: "enrichment_reviews",
+      expected: expectedEnrichment,
+      actual: register.enrichment_reviews,
+      roles: ["kerala_malayalam_editor", "english_language_editor", "learning_designer"],
     },
   ];
   const validRoleStatuses = new Set(["pending", "in_review", "changes_requested", "approved", "not_applicable"]);
@@ -552,7 +563,8 @@ try {
   const expectedLessonCount = expectedLessons.length;
   const expectedListeningCount = expectedListening.length;
   if (register.summary?.lesson_count !== expectedLessonCount
-    || register.summary?.listening_script_count !== expectedListeningCount) {
+    || register.summary?.listening_script_count !== expectedListeningCount
+    || register.summary?.enrichment_entry_count !== expectedEnrichment.length) {
     errors.push("stage-one-review-register.json: summary counts do not match validated Stage 1 content");
   }
 } catch (error) {
