@@ -246,7 +246,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
        <Text style={s.attemptDate}>{new Date(attempt.attempted_at).toLocaleDateString()}</Text>
       </View>)}
      </View>:null}
-     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id}}} style={s.saveWordText}>Review this exercise with Gabroo →</Link>
+     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id,practiceMode:"revision"}}} style={s.saveWordText}>Review this exercise with Gabroo →</Link>
      <Text style={s.detail}>Gabroo can use your latest checked attempt to help you reinforce what you learned.</Text><Pressable accessibilityRole="button" onPress={()=>onReviewExercise(block.id)} style={s.saveWord}><Text style={s.saveWordText}>Practise this exercise again →</Text></Pressable>
     </View>;
    }
