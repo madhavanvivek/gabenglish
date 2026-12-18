@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import {describe,expect,it} from "vitest";
 import {projectApprovedStageOneEnrichment} from "./stage-one-enrichment-projection.js";
 
 const sourcePath="content/editorial/stage-one-enrichment-batch-01.json";
@@ -41,33 +40,35 @@ const approvedReview=()=>({
   }
 });
 
-test("pending and incomplete enrichment remains excluded",()=>{
-  const pending={...approvedReview(),status:"pending_review",decision:null};
-  assert.deepEqual(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[pending]}),[]);
-  const incomplete=approvedReview();
-  incomplete.reviewers.learning_designer.status="pending";
-  assert.deepEqual(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[incomplete]}),[]);
-});
+describe("approved Stage 1 enrichment projection",()=>{
+  it("keeps pending and incomplete enrichment excluded",()=>{
+    const pending={...approvedReview(),status:"pending_review",decision:null};
+    expect(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[pending]})).toEqual([]);
+    const incomplete=approvedReview();
+    incomplete.reviewers.learning_designer.status="pending";
+    expect(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[incomplete]})).toEqual([]);
+  });
 
-test("all three named, timestamped approvals unlock a learner-safe projection",()=>{
-  const result=projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[approvedReview()]});
-  assert.equal(result.length,1);
-  assert.equal(result[0].pre_attempt.prompt_ml,"പരിചയപ്പെടുത്തുക.");
-  assert.equal(result[0].post_attempt_feedback[0].correction_en,"I am from Kochi.");
-  assert.equal("expected_evidence" in result[0].pre_attempt,false);
-  assert.equal("feedback_policy" in result[0].pre_attempt,false);
-  assert.equal("correction_en" in result[0].pre_attempt,false);
-});
+  it("unlocks learner-safe content only after all three named, timestamped approvals",()=>{
+    const result=projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[approvedReview()]});
+    expect(result).toHaveLength(1);
+    expect(result[0].pre_attempt.prompt_ml).toBe("പരിചയപ്പെടുത്തുക.");
+    expect(result[0].post_attempt_feedback[0].correction_en).toBe("I am from Kochi.");
+    expect(result[0].pre_attempt).not.toHaveProperty("expected_evidence");
+    expect(result[0].pre_attempt).not.toHaveProperty("feedback_policy");
+    expect(result[0].pre_attempt).not.toHaveProperty("correction_en");
+  });
 
-test("source path mismatch and malformed reviewer timestamps fail closed",()=>{
-  assert.deepEqual(projectApprovedStageOneEnrichment([{sourcePath:"wrong.json",batch}],{enrichment_reviews:[approvedReview()]}),[]);
-  const invalid=approvedReview();
-  invalid.reviewers.english_language_editor.reviewed_at="yesterday";
-  assert.deepEqual(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[invalid]}),[]);
-});
+  it("fails closed on source path mismatch and malformed reviewer timestamps",()=>{
+    expect(projectApprovedStageOneEnrichment([{sourcePath:"wrong.json",batch}],{enrichment_reviews:[approvedReview()]})).toEqual([]);
+    const invalid=approvedReview();
+    invalid.reviewers.english_language_editor.reviewed_at="yesterday";
+    expect(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[invalid]})).toEqual([]);
+  });
 
-test("a lesson is projected only once even when repeated across source batches",()=>{
-  const second={...batch,content_id:"another-batch"};
-  const reviews=[approvedReview(),{...approvedReview(),id:`another-batch::${lesson.lesson_id}`}];
-  assert.equal(projectApprovedStageOneEnrichment([{sourcePath,batch},{sourcePath,batch:second}],{enrichment_reviews:reviews}).length,1);
+  it("projects a lesson only once when it appears in multiple source batches",()=>{
+    const second={...batch,content_id:"another-batch"};
+    const reviews=[approvedReview(),{...approvedReview(),id:`another-batch::${lesson.lesson_id}`}];
+    expect(projectApprovedStageOneEnrichment([{sourcePath,batch},{sourcePath,batch:second}],{enrichment_reviews:reviews})).toHaveLength(1);
+  });
 });
