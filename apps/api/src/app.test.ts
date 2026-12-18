@@ -272,6 +272,33 @@ describe("API foundation",()=>{
    expect(inserts).toHaveLength(1);
   }finally{await app.close();}
  });
+ it("returns only the learner-owned verified Gabroo lesson speaking history with its conversation",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const sessionId="00000000-0000-4000-8000-000000000011";
+  const queries:string[]=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId,learning_session_id:sessionId,current_lesson_id:"00000000-0000-4000-8000-000000000012"}]};
+   if(sql.includes("FROM gabroo_conversation_messages"))return {rows:[{id:"message-1",sequence_number:1,role:"user",content:"Hello",created_at:new Date()}]};
+   if(sql.includes("FROM speaking_sessions"))return {rows:[{started_at:new Date("2026-12-18T04:00:00Z"),status:"active"}]};
+   if(sql.includes("FROM speaking_turns"))return {rows:[{id:"turn-1",sequence_number:1,input_text:"I go to school.",output_text:"Good! Where is your school?",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:05:00Z")}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json().speaking_activity).toMatchObject({
+    status:"active",
+    turns:[{id:"turn-1",sequence_number:1,input_text:"I go to school.",output_text:"Good! Where is your school?"}]
+   });
+   expect(queries.some(sql=>sql.includes("FROM speaking_turns"))).toBe(true);
+  }finally{await app.close();}
+ });
+
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
  it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
