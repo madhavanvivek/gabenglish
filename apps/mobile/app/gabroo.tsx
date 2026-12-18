@@ -110,6 +110,8 @@ export default function GabrooScreen(){
  const conversationActionRequestId=useRef(0);
  const activeConversationIdRef=useRef<string|null>(null);
  activeConversationIdRef.current=active?.id??null;
+ const activeConversationLessonIdRef=useRef<string|null>(active?.current_lesson_id??null);
+ activeConversationLessonIdRef.current=active?.current_lesson_id??null;
  const conversationWriteInFlightRef=useRef(false);
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
@@ -120,7 +122,7 @@ export default function GabrooScreen(){
  const voiceMessageDispatchedRef=useRef(false);
  const load=useCallback(async()=>{
   const requestId=++loadRequestId.current;
-  if(shouldResetGabrooConversationForLessonChange({selectedLessonId:currentLessonId,activeConversationLessonId:active?.current_lesson_id})){setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}
+  if(shouldResetGabrooConversationForLessonChange({selectedLessonId:currentLessonId,activeConversationLessonId:activeConversationLessonIdRef.current})){setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}
   setLoading(true);setError("");
   try{
    const status=await getSubscriptionStatus();
