@@ -32,6 +32,21 @@ describe("Gabroo device voice selection", () => {
     expect(selectGabrooDeviceVoice([voices[5]], "en")).toBeUndefined();
   });
 
+
+  it("trims locale and quality metadata before filtering network-only voices", () => {
+    const paddedNetwork = { identifier: "remote", language: " ml-IN ", quality: " Network " };
+    const paddedLocal = { identifier: "local", language: " ml-IN ", quality: " Enhanced " };
+    expect(selectGabrooDeviceVoice([paddedNetwork, paddedLocal], "ml")?.identifier).toBe("local");
+  });
+
+  it("ignores blank identifiers and rejects locale strings without a language-region separator", () => {
+    const candidates = [
+      { identifier: " ", language: "en-IN", quality: "Default" },
+      { identifier: "bad-locale", language: "english", quality: "Enhanced" },
+    ];
+    expect(selectGabrooDeviceVoice(candidates, "en")).toBeUndefined();
+  });
+
   it("uses deterministic name and identifier ordering for equal metadata", () => {
     const choices: GabrooDeviceVoice[] = [
       { identifier: "b", language: "en-IN", name: "Beta", quality: "Default" },
@@ -70,6 +85,18 @@ describe("Gabroo device voice diagnostics", () => {
     expect(copy).not.toContain("\\nInjected");
     expect(copy).toContain("A".repeat(80));
     expect(copy).not.toContain("A".repeat(81));
+  });
+
+
+  it("sanitizes control characters and bounds device-provided locale metadata", () => {
+    const copy = getGabrooDeviceVoiceDiagnostic({
+      en: { identifier: "id", language: "en-IN\\u000aInjected" + "x".repeat(40), name: "Voice\\u000d\\u000aName" },
+    }, "en_to_ml");
+    expect(copy).not.toContain("Injected");
+    expect(copy).not.toContain("Voice\\n");
+    expect(copy).toContain("VoiceName");
+    expect(copy).toContain("en-IN");
+    expect(copy.length).toBeLessThan(180);
   });
 
   it("returns an empty diagnostic when no voice is selected", () => {
