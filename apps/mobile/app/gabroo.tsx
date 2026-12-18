@@ -107,6 +107,8 @@ export default function GabrooScreen(){
  const screenFocusGeneration=useRef(0);
  const speechRateRequestId=useRef(0);
  const conversationActionRequestId=useRef(0);
+ const activeConversationIdRef=useRef<string|null>(null);
+ activeConversationIdRef.current=active?.id??null;
  const conversationWriteInFlightRef=useRef(false);
  const transcriptionRequestId=useRef(0);
  const transcriptionUploadControllerRef=useRef<AbortController|null>(null);
@@ -279,7 +281,7 @@ export default function GabrooScreen(){
    const result=await getGabrooConversation(conversationId,cursor);
    const olderActivity=result.speaking_activity;
    if(!isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})||!olderActivity)return;
-   setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,{activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}));
+   setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,()=>isGabrooSpeakingHistoryRequestCurrent({activeConversationId:activeConversationIdRef.current,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current})));
   }catch(reason){
    if(isGabrooSpeakingHistoryRequestCurrent({activeConversationId:active?.id??null,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current}))setError(reason instanceof Error?reason.message:"Could not load older speaking turns.");
   }finally{
