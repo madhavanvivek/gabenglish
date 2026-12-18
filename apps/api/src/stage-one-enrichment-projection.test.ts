@@ -45,7 +45,7 @@ test("pending and incomplete enrichment remains excluded",()=>{
   const pending={...approvedReview(),status:"pending_review",decision:null};
   assert.deepEqual(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[pending]}),[]);
   const incomplete=approvedReview();
-  delete incomplete.reviewers.learning_designer;
+  incomplete.reviewers.learning_designer.status="pending";
   assert.deepEqual(projectApprovedStageOneEnrichment([{sourcePath,batch}],{enrichment_reviews:[incomplete]}),[]);
 });
 
