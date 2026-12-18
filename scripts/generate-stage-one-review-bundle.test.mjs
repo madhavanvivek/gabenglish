@@ -47,13 +47,18 @@ test("bundle export requires an output path and rejects unknown review roles",()
  assert.notEqual(invalid.status,0);
  assert.match(invalid.stderr,/not a required review role/);
 });
-test("bundle export refuses to overwrite curriculum sources or the review register",()=>{
- const protectedPath=resolve("content/review/stage-one-review-register.json");
- const before=readFileSync(protectedPath);
- const result=run(bundleScript,["--kind","listening_script","--role","audio_qa","--out",protectedPath]);
- assert.notEqual(result.status,0);
- assert.match(result.stderr,/must not target a curriculum source, review register/);
- assert.deepEqual(readFileSync(protectedPath),before);
+test("bundle export refuses every output path inside the repository",()=>{
+ const protectedPaths=[
+  resolve("content/review/stage-one-review-register.json"),
+  resolve("package.json")
+ ];
+ const before=protectedPaths.map(path=>readFileSync(path));
+ for(const protectedPath of protectedPaths){
+  const result=run(bundleScript,["--kind","listening_script","--role","audio_qa","--out",protectedPath]);
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/must resolve outside the repository/);
+ }
+ protectedPaths.forEach((path,index)=>assert.deepEqual(readFileSync(path),before[index]));
 });
 test("bundle export does not modify the editorial review register",()=>{
  const registerPath=resolve("content/review/stage-one-review-register.json");
