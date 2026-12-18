@@ -12,6 +12,7 @@ import {beginRequestGeneration,invalidateRequestGeneration,isRequestGenerationCu
 export default function RevisionScreen(){
  const [catalog,setCatalog]=useState<PublishedLearningCatalog|null>(null);
  const [dueRevisions,setDueRevisions]=useState<DueLessonRevision[]>([]);
+ const [dueCount,setDueCount]=useState(0);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [dueError,setDueError]=useState("");
@@ -37,8 +38,9 @@ export default function RevisionScreen(){
   }
   if(dueResult.status==="fulfilled"){
    setDueRevisions(dueResult.value.revisions);
+   setDueCount(dueResult.value.due_count);
   }else{
-   setDueRevisions([]);
+   setDueRevisions([]);setDueCount(0);
    const reason=dueResult.reason;
    if(reason instanceof AuthApiError&&reason.status===403)setDueError("Scheduled reviews require an active subscription. You can still browse and practise published lessons below.");
    else if(reason instanceof AuthApiError&&reason.status===401)setDueError("Please sign in again to load your scheduled reviews.");
@@ -72,7 +74,7 @@ export default function RevisionScreen(){
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <View style={s.header}><Link href="/progress" style={s.back}>‹ Your progress</Link><BrandMark size={42}/><Text style={s.title}>Revision library</Text><Text style={s.subtitle}>Return to a published lesson and practise its exercises again at your own pace.</Text></View>
   {dueError?<SurfaceCard><Eyebrow>SCHEDULED REVIEWS</Eyebrow><Text style={s.error}>{dueError}</Text><Pressable accessibilityRole="button" disabled={loading} onPress={()=>void load()} style={s.retry}><Text style={s.retryText}>{loading?"Refreshing…":"Retry scheduled reviews"}</Text></Pressable></SurfaceCard>:null}
-  {dueRevisions.length>0?<SurfaceCard><Eyebrow>DUE FOR A QUICK REVIEW</Eyebrow><Text style={s.introTitle}>{dueRevisions.length} lesson{dueRevisions.length===1?"":"s"} ready to revisit</Text><Text style={s.body}>These lessons are scheduled for revision. Revisit the exercises at your own pace; this is practice, not a test.</Text>{dueRevisions.map(item=><View key={item.lesson_id} style={s.dueItem}><View style={s.dueCopy}><Text style={s.lessonTitle}>{item.lesson_title}</Text><Text style={s.lessonMeta}>{item.course_title} · {item.module_title}</Text><Text style={s.lessonMeta}>Due {new Date(item.due_at).toLocaleDateString()}</Text><Text style={s.lessonMeta}>{getDueRevisionSummary(item.revision_attempts,item.last_outcome)}</Text></View><Link href={{pathname:"/lesson/[id]",params:{id:item.lesson_id}}} style={s.historyAction}>Revise →</Link></View>)}</SurfaceCard>:null}
+  {dueRevisions.length>0?<SurfaceCard><Eyebrow>DUE FOR A QUICK REVIEW</Eyebrow><Text style={s.introTitle}>{dueCount} lesson{dueCount===1?"":"s"} ready to revisit{dueCount>dueRevisions.length?` · showing ${dueRevisions.length}`:""}</Text><Text style={s.body}>These lessons are scheduled for revision. Revisit the exercises at your own pace; this is practice, not a test.</Text>{dueRevisions.map(item=><View key={item.lesson_id} style={s.dueItem}><View style={s.dueCopy}><Text style={s.lessonTitle}>{item.lesson_title}</Text><Text style={s.lessonMeta}>{item.course_title} · {item.module_title}</Text><Text style={s.lessonMeta}>Due {new Date(item.due_at).toLocaleDateString()}</Text><Text style={s.lessonMeta}>{getDueRevisionSummary(item.revision_attempts,item.last_outcome)}</Text></View><Link href={{pathname:"/lesson/[id]",params:{id:item.lesson_id}}} style={s.historyAction}>Revise →</Link></View>)}</SurfaceCard>:null}
   <SurfaceCard soft><Eyebrow>YOUR REVISION SPACE</Eyebrow><Text style={s.introTitle}>Learn it, revisit it, make it yours.</Text><Text style={s.body}>Open any lesson below. Completed exercises keep their saved attempts and feedback, and you can choose “Practise again” to try a fresh answer. Your original completion stays recorded.</Text></SurfaceCard>
   {loading?<View style={s.loading}><ActivityIndicator color={colors.primary}/><Text style={s.body}>Loading published lessons…</Text></View>:null}
   {error?<SurfaceCard><Text style={s.error}>{error}</Text><Pressable accessibilityRole="button" onPress={()=>void load()} style={s.retry}><Text style={s.retryText}>Try again</Text></Pressable></SurfaceCard>:null}
