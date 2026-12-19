@@ -61,6 +61,13 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("advanced");
  });
+ it("does not let a completed lesson in another course unlock a prerequisite",()=>{
+  const result=selectLearningRecommendation([
+   lesson({course_id:"course-a",lesson_id:"completed-elsewhere",lesson_slug:"shared-intro",progress_status:"completed",progress_percent:100}),
+   lesson({course_id:"course-b",lesson_id:"locked-lesson",lesson_slug:"next-step",prerequisites:["shared.intro"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
  it("keeps lessons with unavailable prerequisites locked",()=>{
   const result=selectLearningRecommendation([
    lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["ml-en.stage1.missing"]})
