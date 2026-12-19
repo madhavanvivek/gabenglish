@@ -32,7 +32,7 @@ export function validateStageOneSpeakingAlignmentForPublication(register:unknown
   for(const role of requiredSpeakingAlignmentReviewerRoles){
    const review=finding.reviewers?.[role];
    const timestamp=typeof review?.reviewed_at==="string"?review.reviewed_at:"";
-   const timezoneQualifiedIso=/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:0\\d|1[0-4]):[0-5]\\d)$/u.test(timestamp);
+   const timezoneQualifiedIso=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-](?:0\d|1[0-4]):[0-5]\d)$/u.test(timestamp);
    if(review?.status!=="approved"||typeof review.reviewer!=="string"||!review.reviewer.trim()||!timezoneQualifiedIso||!Number.isFinite(Date.parse(timestamp))){
     return {ok:false as const,reason:"Every Stage 1 speaking alignment finding requires named, timestamped sign-off from all three reviewer roles."};
    }
