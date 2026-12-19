@@ -96,3 +96,28 @@ test("keeps playback blocked when either release policy is disabled",()=>{
  assert.equal(result.summary.eligible_count,0);
  assert.ok(result.blocked.every(item=>item.reasons.includes("learner_playback_before_audio_qa_policy_not_enabled")));
 });
+
+test("fails closed when duplicate recording slots exist for an otherwise approved script",()=>{
+ const data=fixtures();
+ const script=data.listeningPack.audio_assets[0];
+ approveReview(data.reviewRegister.lesson_reviews.find(item=>item.id===script.lesson_id));
+ approveReview(data.reviewRegister.listening_reviews.find(item=>item.id===script.id));
+ for(const profile of ["slow_clear","natural_paced"]){
+  approveRecording(data.recordingManifest.assets.find(item=>item.listening_script_id===script.id&&item.profile===profile),profile);
+ }
+ data.recordingManifest.assets.push({...data.recordingManifest.assets.find(item=>item.id===script.id+".slow_clear")});
+ const result=buildStageOneListeningPlaybackMap(data);
+ assert.equal(result.summary.eligible_count,0);
+ assert.ok(result.blocked[0].reasons.includes("slow_clear:duplicate_recording_slot"));
+});
+
+test("fails closed when duplicate editorial review records exist for a lesson",()=>{
+ const data=fixtures();
+ const script=data.listeningPack.audio_assets[0];
+ approveReview(data.reviewRegister.lesson_reviews.find(item=>item.id===script.lesson_id));
+ approveReview(data.reviewRegister.listening_reviews.find(item=>item.id===script.id));
+ data.reviewRegister.lesson_reviews.push({...data.reviewRegister.lesson_reviews.find(item=>item.id===script.lesson_id)});
+ const result=buildStageOneListeningPlaybackMap(data);
+ assert.equal(result.summary.eligible_count,0);
+ assert.ok(result.blocked[0].reasons.includes("duplicate_lesson_review_id"));
+});
