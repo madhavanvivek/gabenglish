@@ -100,6 +100,13 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("valid");
  });
+ it("does not accept completion of a malformed lesson as a prerequisite",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"malformed-completed",lesson_slug:"intro",progress_status:"completed",progress_percent:100,prerequisitesValid:false}),
+   lesson({lesson_id:"locked-next",lesson_slug:"next",lesson_sort:2,prerequisites:["intro"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
  it("keeps a lesson locked when an authored prerequisite normalizes to an empty slug",()=>{
   const result=selectLearningRecommendation([
    lesson({lesson_id:"invalid-slug",lesson_slug:"---",progress_status:"completed",progress_percent:100}),
