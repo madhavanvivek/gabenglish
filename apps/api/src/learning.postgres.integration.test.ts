@@ -495,8 +495,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(nullAuthoring.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
 
   await pool.query(
-   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\\"prerequisites\\":null}'::jsonb,true) WHERE id=$1",
-   [ids.version]
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',$2::jsonb,true) WHERE id=$1",
+   [ids.version,JSON.stringify({prerequisites:null})]
   );
   const nullPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(nullPrerequisites.statusCode).toBe(200);
@@ -789,7 +789,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\\"prerequisites\\":null}'::jsonb,true) WHERE id=$1",
-   [current.rows[0]!.version_id]
+   [current.rows[0]!.version_id,JSON.stringify({prerequisites:null})]
   );
   const nullPrerequisitesLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(nullPrerequisitesLesson.statusCode).toBe(409);
