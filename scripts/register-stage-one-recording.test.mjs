@@ -90,12 +90,12 @@ test("recording registration allows an explicit replacement only after QA reques
   other.checksum_sha256="b".repeat(64);other.duration_ms=43000;other.recorded_by="Recorder";
   other.recorded_at="2026-12-18T12:30:00.000Z";other.qa_status="in_progress";
   other.qa_reviewer="QA reviewer";other.qa_reviewed_at="2026-12-18T13:00:00.000Z";
-  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
   const register=JSON.parse(readFileSync(registerPath,"utf8"));
   const qa=register.listening_reviews.find(item=>item.id===scriptId).reviewers.audio_qa;
   qa.status="changes_requested";qa.reviewer="QA reviewer";qa.reviewed_at="2026-12-18T13:00:00.000Z";
   qa.notes=[{text:"Pronunciation needs another take.",reviewer:"QA reviewer",reviewed_at:"2026-12-18T13:00:00.000Z"}];
-  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
   writeFileSync(source,Buffer.from("replacement-audio-content"));
   const result=run(dir,source,["--audio-file","https://cdn.example.test/gabenglish/slow-clear-take-2.wav","--replace-after-changes-requested"]);
   assert.equal(result.status,0,result.stderr);
