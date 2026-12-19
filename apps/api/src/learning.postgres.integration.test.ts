@@ -675,6 +675,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(otherLearnerDueQueue.statusCode).toBe(200);
   expect(otherLearnerDueQueue.json()).toMatchObject({due_count:0,revisions:[]});
+  // The next attempt must wait until the revised schedule is due again.
+  await pool.query(
+   "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
   const successfulRevision=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
   });
