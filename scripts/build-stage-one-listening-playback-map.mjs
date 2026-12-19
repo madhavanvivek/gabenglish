@@ -82,6 +82,7 @@ export function buildStageOneListeningPlaybackMap({lessonPack,listeningPack,revi
 
 function main(){
  const args=process.argv.slice(2);
+ if(args[0]==="--")args.shift();
  let outputPath=null;
  let requireAll=false;
  for(let index=0;index<args.length;index++){
