@@ -346,6 +346,17 @@ describe("Gabroo teaching policy",()=>{
   expect(bounded.exercisePracticeContext).toEqual({attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:null,hintLevel:1});
  });
 
+ it("turns an incorrect focused exercise attempt into one supportive, actionable retry",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",currentExerciseId:"intro-practice",exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("most recent lesson-checker attempt was incorrect");
+  expect(guidance).toContain("acknowledge the part of their answer that communicates the intended meaning");
+  expect(guidance).toContain("one actionable difference");
+  expect(guidance).toContain("invite one retry");
+  expect(guidance).toContain("Do not label the learner or their ability");
+  expect(guidance).toMatch(/do not disclose the hidden accepted answer/i);
+  expect(policy.exercisePracticeContext.hintLevel).toBe(1);
+ });
  it("gives English learners a concise correction pattern with Malayalam explanation",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en"});
   const guidance=policy.responseGuidance.join(" ");

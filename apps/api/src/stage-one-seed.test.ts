@@ -17,6 +17,8 @@ describe("Stage 1 seed import mapping",()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
   expect(seed.items).toHaveLength(32);
+  const describingLesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+  expect(describingLesson?.body.quick_check).toEqual({prompt:"The book is old എന്ന വാക്യത്തിൽ adjective ഏതാണ്?",reference_answer:"old."});
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(96);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
@@ -96,8 +98,9 @@ describe("Stage 1 seed import mapping",()=>{
   const speaking=content.blocks.find((block)=>block.type==="speaking");
   expect(speaking).toMatchObject({type:"speaking",title:"Speak with Gabroo",instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   const exercises=content.blocks.filter((block)=>block.type==="exercise");
-  expect(exercises).toHaveLength(3);
+  expect(exercises).toHaveLength(4);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
+  expect(exercises[3]).toMatchObject({id:"ml-en-stage1-introductions-quick-check",prompt:seed.items[0].body.quick_check.prompt,accepted_answers:[seed.items[0].body.quick_check.reference_answer,"I’m Meera. I’m from Kerala."]});
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
   const projectedExamples=projectLearnerLessonContent(mappedAlternativeContent)?.blocks.find((block)=>block.type==="examples");
@@ -106,11 +109,41 @@ describe("Stage 1 seed import mapping",()=>{
   expect(projected).not.toHaveProperty("authoring");
   expect(projected!.blocks.find(block=>block.type==="speaking")).toMatchObject({instruction:seed.items[0].body.speaking_prompt_ml,prompt:seed.items[0].body.speaking_prompt,sentence_frame:seed.items[0].body.speaking_sentence_frame});
   expect(projected!.blocks.find(block=>block.type==="exercise")).not.toHaveProperty("accepted_answers");
+  expect(projected!.blocks.filter(block=>block.type==="exercise")).toHaveLength(4);
+  expect(projected!.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-quick-check")).not.toHaveProperty("accepted_answers");
   const quickCheck=content.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check");
   expect(quickCheck).toHaveProperty("reference_answer");
   expect(projected!.blocks.find((block)=>block.type==="text"&&block.heading==="Quick check")).not.toHaveProperty("reference_answer");
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
+  expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer)).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],"I’m Meera. I’m from Kerala.")).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer.toLocaleLowerCase("en").replace(/[.!?]+$/u,""))).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
+  const allQuickCheckIds:string[]=[];
+  const allMappedExerciseIds:string[]=[];
+  for(const item of seed.items){
+   const mapped=mapStageOneSeedItem(item);
+   const mappedExercises=mapped.blocks.filter(block=>block.type==="exercise");
+   allMappedExerciseIds.push(...mappedExercises.map(block=>block.id));
+   expect(item.body.quick_check.reference_answer).toMatch(/[A-Za-z]/u);
+   const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
+   expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]});
+   const quickCheckId=quickCheckExercise?.id;
+   expect(quickCheckId).toBeDefined();
+   if(!quickCheckId)throw new Error("Stage 1 quick-check exercise ID is missing.");
+   allQuickCheckIds.push(quickCheckId);
+   const learner=projectLearnerLessonContent(mapped);
+   const learnerQuickCheck=learner?.blocks.find(block=>block.type==="exercise"&&block.id===quickCheckId);
+   expect(learnerQuickCheck).not.toHaveProperty("accepted_answers");
+   for(const acceptedAnswer of [item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]){
+    expect(evaluateAuthoredExercise(quickCheckExercise!,acceptedAnswer)).toMatchObject({correct:true});
+   }
+  }
+  expect(allQuickCheckIds).toHaveLength(32);
+  expect(new Set(allQuickCheckIds).size).toBe(32);
+  expect(allMappedExerciseIds).toHaveLength(128);
+  expect(new Set(allMappedExerciseIds).size).toBe(128);
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
@@ -142,6 +175,18 @@ describe("Stage 1 seed import mapping",()=>{
   const noEnglishTarget=structuredClone(raw);
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
+ });
+ it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);duplicate.items[0].body.quick_check.accepted_answers=["my name is meera. i am from kerala!!!"];
+  expect(stageOneSeedSchema.safeParse(duplicate).success).toBe(false);
+ });
+ it("rejects Malayalam-script quick-check answer keys",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const invalidReference=structuredClone(raw);invalidReference.items[0].body.quick_check.reference_answer="മലയാളം";
+  expect(stageOneSeedSchema.safeParse(invalidReference).success).toBe(false);
+  const invalidAlternative=structuredClone(raw);invalidAlternative.items[0].body.quick_check.accepted_answers=["മലയാളം"];
+  expect(stageOneSeedSchema.safeParse(invalidAlternative).success).toBe(false);
  });
  it("rejects incomplete editorial records and invalid evidence domains",()=>{
   const invalid={schema_version:"1.0",locale:"ml-IN",language_pair:["ml","en"],content_id:"x",version:"0.1.0",correction_policy:{},items:[{id:"lesson",version:"0.1.0",type:"lesson",title:"Lesson",summary:"Summary",locale:"ml-IN",language_pair:["ml","en"],stage:1,difficulty:"beginner",learning_objectives:["Speak"],prerequisites:[],body:{explanation_ml:"മലയാളം",explanation_en:"English",examples:[{en:"Hello",ml:"നമസ്കാരം"}],guided_practice:[{prompt:"വാ",answers:["Come."],stage_one_domain:"listening_comprehension"}],speaking_prompt:"Speak",speaking_sentence_frame:"I am ...",quick_check:{prompt:"ചോദ്യം",reference_answer:"Answer"}},editorial:{review_status:"pending",reviewer_roles:["educator"]},status:"draft"}]};

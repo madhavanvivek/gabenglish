@@ -41,7 +41,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql","0039_gabroo_lesson_speaking_activity.sql","0040_gabroo_speaking_session_context_immutability.sql"]);
  });
 
  it("creates lesson activity sessions only for subscribed verified learners and protects session ownership",async()=>{
@@ -1201,7 +1201,7 @@ integration("PostgreSQL placement session integration",()=>{
    const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
-   expect(counts.rows[0]).toMatchObject({lessons:32,versions:32,exercises:96,drafts:32});
+   expect(counts.rows[0]).toMatchObject({lessons:32,versions:32,exercises:128,drafts:32});
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
    await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
@@ -1211,6 +1211,136 @@ integration("PostgreSQL placement session integration",()=>{
    await client.query("ROLLBACK");
    throw error;
   }finally{client.release();}
+ });
+
+ it("enforces exact published lesson context for Gabroo speaking sessions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const client=await pool.connect();
+  const suffix=randomUUID();
+  const email="gabroo-speaking-guard-"+suffix+"@example.test";
+  try{
+   await client.query("BEGIN");
+   const stage=await client.query<{id:string}>(
+    "INSERT INTO learning_stages(code,name,sort_order) VALUES($1,'Trigger test stage',(SELECT COALESCE(MAX(sort_order),0)+1 FROM learning_stages)) RETURNING id",
+    ["gabroo-speaking-guard-"+suffix]
+   );
+   const course=await client.query<{id:string}>(
+    "INSERT INTO courses(learning_stage_id,code,title,status) VALUES($1,$2,'Trigger test course','published') RETURNING id",
+    [stage.rows[0]!.id,"gabroo-speaking-guard-course-"+suffix]
+   );
+   const wrongCourse=await client.query<{id:string}>(
+    "INSERT INTO courses(learning_stage_id,code,title,status) VALUES($1,$2,'Wrong context course','published') RETURNING id",
+    [stage.rows[0]!.id,"gabroo-speaking-guard-wrong-"+suffix]
+   );
+   const module=await client.query<{id:string}>(
+    "INSERT INTO modules(course_id,title,sort_order) VALUES($1,'Trigger test module',1) RETURNING id",
+    [course.rows[0]!.id]
+   );
+   const lesson=await client.query<{id:string}>(
+    "INSERT INTO lessons(module_id,slug,title,status) VALUES($1,$2,'Published trigger test lesson','published') RETURNING id",
+    [module.rows[0]!.id,"gabroo-speaking-guard-"+suffix]
+   );
+   const version=await client.query<{id:string}>(
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,1,'{}'::jsonb,'published',now(),'approved','automated-test-fixture',now()) RETURNING id",
+    [lesson.rows[0]!.id]
+   );
+   await client.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[lesson.rows[0]!.id,version.rows[0]!.id]);
+   const staleVersion=await client.query<{id:string}>(
+    "INSERT INTO lesson_versions(lesson_id,version_number,content,status,published_at,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,2,'{}'::jsonb,'published',now(),'approved','automated-test-fixture',now()) RETURNING id",
+    [lesson.rows[0]!.id]
+   );
+   const learner=await client.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",
+    [email]
+   );
+   const otherLearner=await client.query<{id:string}>(
+    "INSERT INTO users(email,email_normalized,status,email_verified_at) VALUES($1,$1,'active',now()) RETURNING id",
+    ["gabroo-speaking-other-"+suffix+"@example.test"]
+   );
+   const createSession=async(courseId:string,versionId:string,userId=learner.rows[0]!.id,activityType="speaking")=>{
+    const result=await client.query<{id:string}>(
+     "INSERT INTO speaking_sessions(user_id,mode,activity_type,course_id,lesson_id,lesson_version_id) VALUES($1,'lesson_practice',$5,$2,$3,$4) RETURNING id",
+     [userId,courseId,lesson.rows[0]!.id,versionId,activityType]
+    );
+    return result.rows[0]!.id;
+   };
+   const insertConversation=async(sessionId:string,userId=learner.rows[0]!.id,direction="ml_to_en",targetLanguage="en")=>{
+    return client.query(
+     "INSERT INTO gabroo_conversations(user_id,mode,support_language,learning_direction,target_language,current_lesson_id,learning_session_id) VALUES($1,'role_play','ml',$2,$3,$4,$5)",
+     [userId,direction,targetLanguage,lesson.rows[0]!.id,sessionId]
+    );
+   };
+   const validSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(validSession);
+   expect((await client.query("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[validSession])).rows).toHaveLength(1);
+
+   await client.query("SAVEPOINT linked_session_context_immutable");
+   await expect(client.query("UPDATE speaking_sessions SET activity_type='listening' WHERE id=$1",[validSession])).rejects.toThrow("Linked Gabroo speaking session context is immutable");
+   await client.query("ROLLBACK TO SAVEPOINT linked_session_context_immutable");
+   await client.query("RELEASE SAVEPOINT linked_session_context_immutable");
+
+   await client.query("SAVEPOINT linked_session_cannot_detach");
+   await expect(client.query("UPDATE gabroo_conversations SET learning_session_id=NULL WHERE learning_session_id=$1",[validSession])).rejects.toThrow("A lesson-bound Gabroo speaking session cannot be detached");
+   await client.query("ROLLBACK TO SAVEPOINT linked_session_cannot_detach");
+   await client.query("RELEASE SAVEPOINT linked_session_cannot_detach");
+
+   const wrongCourseSession=await createSession(wrongCourse.rows[0]!.id,version.rows[0]!.id);
+   await client.query("SAVEPOINT wrong_course_context");
+   await expect(insertConversation(wrongCourseSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_course_context");
+   await client.query("RELEASE SAVEPOINT wrong_course_context");
+
+   const staleSession=await createSession(course.rows[0]!.id,staleVersion.rows[0]!.id);
+   await client.query("SAVEPOINT stale_lesson_version");
+   await expect(insertConversation(staleSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT stale_lesson_version");
+   await client.query("RELEASE SAVEPOINT stale_lesson_version");
+
+   await client.query("SAVEPOINT unpublished_course");
+   await client.query("UPDATE courses SET status='draft' WHERE id=$1",[course.rows[0]!.id]);
+   const unpublishedCourseSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await expect(insertConversation(unpublishedCourseSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT unpublished_course");
+   await client.query("RELEASE SAVEPOINT unpublished_course");
+
+   await client.query("SAVEPOINT unpublished_lesson");
+   await client.query("UPDATE lessons SET status='draft' WHERE id=$1",[lesson.rows[0]!.id]);
+   const unpublishedLessonSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await expect(insertConversation(unpublishedLessonSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT unpublished_lesson");
+   await client.query("RELEASE SAVEPOINT unpublished_lesson");
+
+   await client.query("SAVEPOINT unpublished_version");
+   await client.query("UPDATE lesson_versions SET status='draft' WHERE id=$1",[version.rows[0]!.id]);
+   const unpublishedVersionSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await expect(insertConversation(unpublishedVersionSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT unpublished_version");
+   await client.query("RELEASE SAVEPOINT unpublished_version");
+
+   const otherOwnerSession=await createSession(course.rows[0]!.id,version.rows[0]!.id,otherLearner.rows[0]!.id);
+   await client.query("SAVEPOINT wrong_session_owner");
+   await expect(insertConversation(otherOwnerSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_session_owner");
+   await client.query("RELEASE SAVEPOINT wrong_session_owner");
+
+   const listeningSession=await createSession(course.rows[0]!.id,version.rows[0]!.id,learner.rows[0]!.id,"listening");
+   await client.query("SAVEPOINT wrong_activity_type");
+   await expect(insertConversation(listeningSession)).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_activity_type");
+   await client.query("RELEASE SAVEPOINT wrong_activity_type");
+
+   const wrongDirectionSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await client.query("SAVEPOINT wrong_learning_direction");
+   await expect(insertConversation(wrongDirectionSession,learner.rows[0]!.id,"en_to_ml","ml")).rejects.toThrow("Gabroo speaking session owner or lesson context mismatch");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_learning_direction");
+   await client.query("RELEASE SAVEPOINT wrong_learning_direction");
+   await client.query("ROLLBACK");
+  }catch(error){
+   await client.query("ROLLBACK").catch(()=>undefined);
+   throw error;
+  }finally{
+   client.release();
+  }
  });
 
  it("publishes the whole Stage 1 course only through a superadmin after every lesson is educator-approved",async()=>{

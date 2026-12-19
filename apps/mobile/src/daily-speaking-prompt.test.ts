@@ -67,6 +67,14 @@ describe("daily speaking prompt",()=>{
    expect(getDailySpeakingPrompt("ml_to_en",date,{inProgressLessonCount:value})).toEqual(baseline);
   }
  });
+ it("ignores fractional and unsafe progress counts instead of activating a false learning signal",()=>{
+  const date=new Date(2026,11,3);
+  const baseline=getDailySpeakingPrompt("ml_to_en",date);
+  for(const value of [0.5,1.25,Number.MAX_SAFE_INTEGER+1]){
+   expect(getDailySpeakingPrompt("ml_to_en",date,{dueVocabularyCount:value})).toEqual(baseline);
+   expect(getDailySpeakingPrompt("ml_to_en",date,{inProgressLessonCount:value})).toEqual(baseline);
+  }
+ });
  it("keeps due vocabulary as the first priority when both progress signals exist",()=>{
   const prompt=getDailySpeakingPrompt("ml_to_en",new Date(2026,11,3),{dueVocabularyCount:1,inProgressLessonCount:3});
   expect(prompt.title).toBe("Use a word you're reviewing");

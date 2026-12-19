@@ -9,6 +9,10 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooAdaptiveSentencePrompt,
+  getGabrooCorrectionPrompts,
+  getGabrooSpeakingHistoryCopy,
+  getGabrooVoiceUnavailableCopy,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -118,4 +122,101 @@ describe("saved vocabulary search", () => {
     expect(filterVocabularyItems(words, "  thank   YOU  ").map((word) => word.id)).toEqual(["3"]);
     expect(filterVocabularyItems(words, "  no   match ")).toEqual([]);
   });
+});
+
+describe("Gabroo speaking-history support-language copy", () => {
+  it("provides Malayalam guidance for Malayalam-first English learners", () => {
+    const copy = getGabrooSpeakingHistoryCopy("ml_to_en");
+    expect(copy.title).toBe("സംസാര പരിശീലനത്തിന്റെ ചരിത്രം");
+    expect(copy.turnLabel).toBe("ശ്രമം");
+    expect(copy.learnerLabel).toBe("നിങ്ങൾ");
+    expect(copy.tutorLabel).toBe("ഗബ്രൂ");
+    expect(copy.turnCount(3)).toContain("3");
+    expect(copy.showingLatest(4, 9)).toContain("4");
+    expect(copy.showingLatest(4, 9)).toContain("9");
+    expect(copy.empty).toContain("ശബ്ദ പരിശീലനങ്ങൾ");
+    expect(copy.disclaimer).toContain("അധ്യാപകന്റെ അംഗീകാരമോ");
+    expect(copy.loadOlder).toBe("പഴയ സംസാര പരിശീലനങ്ങൾ കാണുക");
+    expect(copy.loadOlderHint).toContain("അടുത്ത ഭാഗം");
+    expect(copy.loadOlderError).toContain("വീണ്ടും ശ്രമിക്കുക");
+  });
+
+  it("keeps English guidance for English-first Malayalam learners", () => {
+    const copy = getGabrooSpeakingHistoryCopy("en_to_ml");
+    expect(copy.title).toBe("Speaking practice history");
+    expect(copy.turnCount(2)).toBe("2 verified speaking turn(s)");
+    expect(copy.showingLatest(5, 12)).toBe("Showing 5 of 12 saved turns.");
+    expect(copy.empty).toContain("No confirmed voice turns");
+    expect(copy.disclaimer).toContain("not a score");
+    expect(copy.loadOlder).toBe("Load older speaking turns");
+    expect(copy.loadOlderHint).toContain("next page");
+    expect(copy.loadOlderError).toContain("Please try again");
+  });
+});
+
+describe("Gabroo bilingual sentence-coaching quick prompts", () => {
+  it("offers Malayalam-first correction, explanation, and independent retry prompts", () => {
+    const prompts = getGabrooCorrectionPrompts("ml_to_en");
+    expect(prompts).toHaveLength(3);
+    expect(prompts[0].label).toContain("വാക്യം");
+    expect(prompts[0].message).toContain("ഏറ്റവും പ്രധാനപ്പെട്ട ഒരു വിഭാഗം");
+    expect(prompts[0].message).toContain("യഥാർത്ഥ പിശകും");
+    expect(prompts[0].message).toContain("ഇല്ലാത്ത പിശക് കണ്ടെത്തുകയോ");
+    expect(prompts[1].message).toContain("ഉദാഹരണവും");
+    expect(prompts[2].message).toContain("ആദ്യം ഉത്തരം പറഞ്ഞു തരേണ്ട");
+  });
+
+  it("offers English-first support for Malayalam sentence practice", () => {
+    const prompts = getGabrooCorrectionPrompts("en_to_ml");
+    expect(prompts).toHaveLength(3);
+    expect(prompts[0].label).toContain("Malayalam");
+    expect(prompts[0].message).toContain("single most important category");
+    expect(prompts[0].message).toContain("Distinguish a true mistake");
+    expect(prompts[0].message).toContain("Do not invent errors");
+    expect(prompts[2].message).toContain("Do not give me the answer first");
+  });
+});
+
+describe("Gabroo response-led adaptive sentence building", () => {
+  it("adapts English practice from actual learner answers with Malayalam support", () => {
+    const prompt = getGabrooAdaptiveSentencePrompt("ml_to_en");
+    expect(prompt.label).toContain("English");
+    expect(prompt.message).toContain("Read my actual answer before choosing what comes next");
+    expect(prompt.message).toContain("one small challenge");
+    expect(prompt.message).toContain("make the next task easier");
+    expect(prompt.message).toContain("one brief Malayalam hint");
+    expect(prompt.message).toContain("Never assign a level, score, streak");
+  });
+
+  it("adapts Malayalam practice from actual learner answers with English support", () => {
+    const prompt = getGabrooAdaptiveSentencePrompt("en_to_ml");
+    expect(prompt.label).toContain("Malayalam");
+    expect(prompt.message).toContain("one brief English hint");
+    expect(prompt.message).toContain("Accept natural Malayalam-English code-switching");
+    expect(prompt.message).toContain("Never assign a level, score, streak");
+  });
+
+describe("Gabroo offline voice availability guidance", () => {
+  it("explains missing English voice setup in Malayalam for Malayalam-first learners", () => {
+    const copy = getGabrooVoiceUnavailableCopy("ml_to_en", ["en"]);
+    expect(copy).toContain("ഇംഗ്ലീഷ്");
+    expect(copy).toContain("ഓഫ്‌ലൈൻ ശബ്ദം");
+    expect(copy).toContain("ക്രമീകരണങ്ങളിൽ");
+  });
+
+  it("explains missing Malayalam voice setup in English for Malayalam learners", () => {
+    const copy = getGabrooVoiceUnavailableCopy("en_to_ml", ["ml"]);
+    expect(copy).toContain("Malayalam");
+    expect(copy).toContain("offline");
+  });
+
+  it("describes both missing voices without selecting network-only voices", () => {
+    expect(getGabrooVoiceUnavailableCopy("ml_to_en", ["ml", "en"])).toContain("മലയാളവും ഇംഗ്ലീഷും");
+    expect(getGabrooVoiceUnavailableCopy("en_to_ml", ["ml", "en"])).toContain("Network-only voices are not selected");
+  });
+
+  it("returns no warning when every required voice is available", () => {
+    expect(getGabrooVoiceUnavailableCopy("ml_to_en", [])).toBe("");
+  });
+});
 });

@@ -61,6 +61,17 @@ describe("lesson exercise sequence",()=>{
   const incomplete={one:[{is_correct:true}]} as unknown as Record<string,Array<{is_correct:boolean}>>;
   expect(getLessonExerciseSequence(["one","two"],incomplete,{})).toEqual({completedIds:[],activeId:"one"});
  });
+ it("keeps the Stage 1 quick check as the final gate and restores completion from saved history",()=>{
+  const exerciseIds=[...Array.from({length:96},(_,index)=>"guided-"+index),...Array.from({length:32},(_,index)=>"lesson-"+index+"-quick-check")];
+  expect(exerciseIds).toHaveLength(128);
+  const savedHistory=Object.fromEntries(exerciseIds.slice(0,127).map(id=>[id,[{response:"correct answer",is_correct:true,feedback:null,attempted_at:"2026-12-18T10:00:00Z"}]]));
+  const quickCheckId=exerciseIds[127];
+  expect(quickCheckId).toBe("lesson-31-quick-check");
+  expect(getLessonExerciseSequence(exerciseIds,savedHistory,{})).toEqual({completedIds:exerciseIds.slice(0,127),activeId:quickCheckId});
+  const afterQuickCheck={...savedHistory,[quickCheckId]:[{response:"correct answer",is_correct:true,feedback:null,attempted_at:"2026-12-18T10:01:00Z"}]};
+  expect(getLessonExerciseSequence(exerciseIds,afterQuickCheck,{})).toEqual({completedIds:exerciseIds,activeId:null});
+ });
+
 
 });
 

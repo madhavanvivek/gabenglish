@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
@@ -835,5 +835,186 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(otherLearnerTranscript.statusCode).toBe(403);
   expect(otherLearnerTranscript.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
  });
+
+
+ it("rolls back a verified voice message, receipt and speaking turn together, then retries exactly once",async()=>{
+  providerInputs.length=0;
+  await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.gabrooLesson]);
+  const created=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations",headers,
+   payload:{mode:"topic_practice",current_lesson_id:ids.gabrooLesson,current_exercise_id:"greeting"}
+  });
+  expect(created.statusCode).toBe(201);
+  const conversationId=created.json().conversation.id as string;
+  const learningSessionId=created.json().conversation.learning_session_id as string;
+  expect(learningSessionId).toBeTruthy();
+  const receiptId=randomUUID();
+  await pool.query(
+   "INSERT INTO gabroo_voice_recognition_receipts(id,user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,$4,'en')",
+   [receiptId,ids.user,conversationId,"0".repeat(64)]
+  );
+  await pool.query(`CREATE FUNCTION fail_gabroo_speaking_turn_for_test()
+   RETURNS trigger LANGUAGE plpgsql AS $$
+   BEGIN RAISE EXCEPTION 'forced speaking-turn failure'; END;
+   $$`);
+  await pool.query("CREATE TRIGGER fail_gabroo_speaking_turn_for_test BEFORE INSERT ON speaking_turns FOR EACH ROW EXECUTE FUNCTION fail_gabroo_speaking_turn_for_test()");
+  const requestId=randomUUID();
+  const payload={message:"I would like to practise speaking.",request_id:requestId,voice_receipt_id:receiptId};
+  const failed=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(failed.statusCode).toBe(503);
+  const afterFailure=await pool.query(
+   `SELECT
+     (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,
+     (SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count,
+     (SELECT consumed_at IS NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_unused,
+     (SELECT turn_count FROM gabroo_conversations WHERE id=$1) AS conversation_turn_count,
+     (SELECT state FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$4) AS request_state`,
+   [conversationId,learningSessionId,receiptId,requestId]
+  );
+  expect(afterFailure.rows[0]).toEqual({
+   message_count:0,speaking_turn_count:0,receipt_unused:true,conversation_turn_count:0,request_state:"processing"
+  });
+
+  await pool.query("DROP TRIGGER fail_gabroo_speaking_turn_for_test ON speaking_turns");
+  await pool.query("DROP FUNCTION fail_gabroo_speaking_turn_for_test()");
+  await pool.query(
+   "UPDATE gabroo_message_requests SET lease_expires_at=now()-interval '1 second' WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",
+   [conversationId,requestId]
+  );
+  const retried=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(retried.statusCode).toBe(200);
+  expect(retried.json().messages).toHaveLength(2);
+  const afterRetry=await pool.query(
+   `SELECT
+     (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,
+     (SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count,
+     (SELECT consumed_at IS NOT NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_consumed,
+     (SELECT consumed_message_id IS NOT NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_linked,
+     (SELECT reviewed_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$3) AS reviewed_transcript_hash,
+     (SELECT transcript_edited FROM gabroo_voice_recognition_receipts WHERE id=$3) AS transcript_edited,
+     (SELECT turn_count FROM gabroo_conversations WHERE id=$1) AS conversation_turn_count,
+     (SELECT state FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$4) AS request_state,
+     (SELECT sequence_number FROM speaking_turns WHERE session_id=$2) AS speaking_sequence`,
+   [conversationId,learningSessionId,receiptId,requestId]
+  );
+  expect(afterRetry.rows[0]).toEqual({
+   message_count:2,speaking_turn_count:1,receipt_consumed:true,receipt_linked:true,
+   reviewed_transcript_hash:createHash("sha256").update(payload.message).digest("hex"),transcript_edited:true,
+   conversation_turn_count:1,request_state:"completed",speaking_sequence:1
+  });
+
+  const history=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=1",headers
+  });
+  expect(history.statusCode).toBe(200);
+  expect(history.json().speaking_activity).toMatchObject({
+   status:"active",total_turns:1,has_more:false,next_before:null,
+   turns:[{
+    sequence_number:1,
+    input_text:"I would like to practise speaking.",
+    output_text:"Let us practise this together.",
+    input_language:"en",output_language:"ml"
+   }]
+  });
+
+  await pool.query(
+   "INSERT INTO speaking_turns(session_id,sequence_number,input_text,output_text,input_language,output_language) VALUES($1,2,'I work in a shop.','What do you sell?','en','ml'),($1,3,'I sell books.','Which books do you enjoy?','en','ml')",
+   [learningSessionId]
+  );
+  const firstPage=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=2",headers
+  });
+  expect(firstPage.statusCode).toBe(200);
+  expect(firstPage.json().speaking_activity).toMatchObject({
+   total_turns:3,has_more:true,next_before:2,
+   turns:[{sequence_number:2},{sequence_number:3}]
+  });
+  const secondPage=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=2&speaking_limit=2",headers
+  });
+  expect(secondPage.statusCode).toBe(200);
+  expect(secondPage.json().speaking_activity).toMatchObject({
+   total_turns:3,has_more:false,next_before:null,
+   turns:[{sequence_number:1}]
+  });
+  const invalidLimit=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=0",headers
+  });
+  expect(invalidLimit.statusCode).toBe(400);
+  expect(invalidLimit.json().error.code).toBe("VALIDATION_ERROR");
+  const invalidCursor=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=not-a-number",headers
+  });
+  expect(invalidCursor.statusCode).toBe(400);
+  expect(invalidCursor.json().error.code).toBe("VALIDATION_ERROR");
+  const oversizedLimit=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_limit=51",headers
+  });
+  expect(oversizedLimit.statusCode).toBe(400);
+  expect(oversizedLimit.json().error.code).toBe("VALIDATION_ERROR");
+  const invalidZeroCursor=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=0",headers
+  });
+  expect(invalidZeroCursor.statusCode).toBe(400);
+  expect(invalidZeroCursor.json().error.code).toBe("VALIDATION_ERROR");
+  const unknownPaginationOption=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_offset=1",headers
+  });
+  expect(unknownPaginationOption.statusCode).toBe(400);
+  const otherLearnerHistory=await app.inject({
+   method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,
+   headers:{authorization:"Bearer "+accessToken(ids.otherUser,ids.otherSession,config.AUTH_TOKEN_SECRET)}
+  });
+  expect(otherLearnerHistory.statusCode).toBe(404);
+
+  const duplicate=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(duplicate.statusCode).toBe(200);
+  expect(duplicate.json()).toEqual(retried.json());
+  const afterDuplicate=await pool.query(
+   "SELECT (SELECT COUNT(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,(SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count",
+   [conversationId,learningSessionId]
+  );
+  expect(afterDuplicate.rows[0]).toEqual({message_count:2,speaking_turn_count:3});
+  expect(providerInputs).toHaveLength(2);
+ });
+
+
+ it("prevents every linked Gabroo speaking-session identity change and detachment",async()=>{
+  await pool.query("UPDATE lessons SET status='published' WHERE id=$1",[ids.gabrooLesson]);
+  const created=await app.inject({
+   method:"POST",url:"/api/v1/gabroo/conversations",headers,
+   payload:{mode:"topic_practice",current_lesson_id:ids.gabrooLesson,current_exercise_id:"greeting"}
+  });
+  expect(created.statusCode).toBe(201);
+  const conversation=created.json().conversation as {id:string;learning_session_id:string};
+  expect(conversation.learning_session_id).toBeTruthy();
+
+  const contextMutations=[
+   {sql:"UPDATE speaking_sessions SET user_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]},
+   {sql:"UPDATE speaking_sessions SET activity_type='lesson' WHERE id=$1",values:[conversation.learning_session_id]},
+   {sql:"UPDATE speaking_sessions SET course_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]},
+   {sql:"UPDATE speaking_sessions SET lesson_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]},
+   {sql:"UPDATE speaking_sessions SET lesson_version_id=$2 WHERE id=$1",values:[conversation.learning_session_id,randomUUID()]}
+  ];
+  for(const mutation of contextMutations){
+   await expect(pool.query(mutation.sql,mutation.values))
+    .rejects.toThrow("Linked Gabroo speaking session context is immutable");
+  }
+
+  await expect(pool.query(
+   "UPDATE gabroo_conversations SET learning_session_id=NULL WHERE id=$1",
+   [conversation.id]
+  )).rejects.toThrow("A lesson-bound Gabroo speaking session cannot be detached");
+
+  const unchanged=await pool.query(
+   "SELECT c.learning_session_id,s.activity_type,s.user_id,s.course_id,s.lesson_id,s.lesson_version_id FROM gabroo_conversations c JOIN speaking_sessions s ON s.id=c.learning_session_id WHERE c.id=$1",
+   [conversation.id]
+  );
+  expect(unchanged.rows[0]).toMatchObject({
+   learning_session_id:conversation.learning_session_id,
+   activity_type:"speaking",user_id:ids.user,course_id:ids.course,
+   lesson_id:ids.gabrooLesson
+  });
+ });;
 
 });

@@ -39,7 +39,7 @@ function recognitionPool(hasEntitlement:boolean){
 
 describe("API foundation",()=>{
  
- it("replays a completed Gabroo message when the conversation provider is unavailable",async()=>{
+ it("replays a completed lesson-bound voice message without duplicating its speaking turn",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
   const conversationId="00000000-0000-4000-8000-000000000010";
@@ -51,7 +51,8 @@ describe("API foundation",()=>{
    {id:"00000000-0000-4000-8000-000000000030",sequence_number:1,role:"user",content:message,created_at:"2026-12-14T08:00:00.000Z"},
    {id:"00000000-0000-4000-8000-000000000031",sequence_number:2,role:"assistant",content:"Hello! How are you today?",created_at:"2026-12-14T08:00:01.000Z"}
   ]};
-  const snapshot={id:conversationId,mode:"gentle_correction",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:null,current_exercise_id:null,status:"open",turn_count:0};
+  const snapshot={id:conversationId,mode:"gentle_correction",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:"00000000-0000-4000-8000-000000000060",current_exercise_id:null,learning_session_id:"00000000-0000-4000-8000-000000000050",status:"open",turn_count:1};
+  const replayQueries:string[]=[];
   const pool={
    query:async(sql:string)=>{
     if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
@@ -61,6 +62,7 @@ describe("API foundation",()=>{
    },
    connect:async()=>({
     query:async(sql:string)=>{
+     replayQueries.push(sql);
      if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
      if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE"))return {rows:[snapshot]};
      if(sql.includes("FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE"))return {rows:[{request_hash:requestHash,state:"completed",response:savedResponse,lease_expires_at:null}]};
@@ -78,6 +80,9 @@ describe("API foundation",()=>{
   });
   expect(response.statusCode).toBe(200);
   expect(response.json()).toEqual(savedResponse);
+  // Replaying a completed request must never mutate the receipt, message log,
+  // conversation count, request lease, or lesson speaking history.
+  expect(replayQueries.some(sql=>/^(INSERT|UPDATE|DELETE)\s/i.test(sql.trim()))).toBe(false);
   await app.close();
  });
 
@@ -215,10 +220,14 @@ describe("API foundation",()=>{
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
    if(sql.includes("CROSS JOIN LATERAL jsonb_array_elements")&&sql.includes("exercise_block.value->>'type'='exercise'"))return {rows:values?.[2]===exerciseId?[{exercise_id:exerciseId}]:[]};
-   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId}]};
-   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,status:"open",turn_count:0}]};}
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:[{id:lessonId,course_id:"00000000-0000-4000-8000-000000000021",lesson_version_id:"00000000-0000-4000-8000-000000000022"}]};
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({query:async(sql:string,values?:unknown[])=>{
+   if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+   if(sql.includes("INSERT INTO speaking_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000023"}]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:exerciseId,learning_session_id:"00000000-0000-4000-8000-000000000023",status:"open",turn_count:0}]};}
+   throw new Error("Unexpected query in lesson exercise conversation test: "+sql);
+  },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -227,6 +236,7 @@ describe("API foundation",()=>{
    expect(inserts).toHaveLength(1);
    expect(inserts[0]?.[6]).toBe(lessonId);
    expect(inserts[0]?.[7]).toBe(exerciseId);
+   expect(inserts[0]?.[8]).toBe("00000000-0000-4000-8000-000000000023");
    const invalid=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId,current_exercise_id:"not-in-this-lesson"}});
    expect(invalid.statusCode).toBe(404);
    expect(invalid.json().error.code).toBe("LESSON_EXERCISE_UNAVAILABLE");
@@ -244,16 +254,20 @@ describe("API foundation",()=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM user_preferences"))return {rows:[{support_language:"ml",learning_direction:"ml_to_en"}]};
-   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:lessonAvailable?[{id:lessonId}]:[]};
-   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:null,status:"open",turn_count:0}]};}
+   if(sql.includes("FROM lessons l")&&sql.includes("educator_review_status='approved'"))return {rows:lessonAvailable?[{id:lessonId,course_id:"00000000-0000-4000-8000-000000000021",lesson_version_id:"00000000-0000-4000-8000-000000000022"}]:[]};
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({query:async(sql:string,values?:unknown[])=>{
+   if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+   if(sql.includes("INSERT INTO speaking_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000023"}]};
+   if(sql.includes("INSERT INTO gabroo_conversations")){inserts.push(values??[]);return {rows:[{id:"00000000-0000-4000-8000-000000000030",title:null,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:lessonId,current_exercise_id:null,learning_session_id:"00000000-0000-4000-8000-000000000023",status:"open",turn_count:0}]};}
+   throw new Error("Unexpected query in lesson context conversation test: "+sql);
+  },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
    const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"role_play",current_lesson_id:lessonId}});
    expect(created.statusCode).toBe(201);
-   expect(created.json().conversation).toMatchObject({current_lesson_id:lessonId,mode:"role_play",learning_direction:"ml_to_en",target_language:"en"});
+   expect(created.json().conversation).toMatchObject({current_lesson_id:lessonId,mode:"role_play",learning_direction:"ml_to_en",target_language:"en",learning_session_id:"00000000-0000-4000-8000-000000000023"});
    expect(inserts).toHaveLength(1);
    expect(inserts[0]?.[6]).toBe(lessonId);
    lessonAvailable=false;
@@ -263,6 +277,69 @@ describe("API foundation",()=>{
    expect(inserts).toHaveLength(1);
   }finally{await app.close();}
  });
+ it("returns only the learner-owned verified Gabroo lesson speaking history with its conversation",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const sessionId="00000000-0000-4000-8000-000000000011";
+  const queries:string[]=[];
+  let speakingPageValues:unknown[]|undefined;
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   queries.push(sql);
+   if(sql.includes("FROM speaking_turns")&&!sql.includes("COUNT(*)::int AS total_turns"))speakingPageValues=values;
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId,learning_session_id:sessionId,current_lesson_id:"00000000-0000-4000-8000-000000000012"}]};
+   if(sql.includes("FROM gabroo_conversation_messages"))return {rows:[{id:"message-1",sequence_number:1,role:"user",content:"Hello",created_at:new Date()}]};
+   if(sql.includes("FROM speaking_sessions"))return {rows:[{started_at:new Date("2026-12-18T04:00:00Z"),status:"active"}]};
+   if(sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))return {rows:[{total_turns:73}]};
+   if(sql.includes("FROM speaking_turns"))return {rows:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:05:00Z")},{id:"turn-2",sequence_number:23,input_text:"Yesterday I go.",output_text:"Try: Yesterday I went.",input_language:"en",output_language:"ml",created_at:new Date("2026-12-18T04:04:00Z")}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=25&speaking_limit=1&speaking_only=true",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json().messages).toEqual([]);
+   expect(queries.some(sql=>sql.includes("FROM gabroo_conversation_messages"))).toBe(false);
+   expect(response.json().speaking_activity).toMatchObject({
+    status:"active",total_turns:73,has_more:true,next_before:24,
+    turns:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?"}]
+   });
+   expect(queries.some(sql=>sql.includes("COUNT(*)::int AS total_turns")&&sql.includes("FROM speaking_turns"))).toBe(true);
+   expect(queries.some(sql=>sql.includes("FROM speaking_turns")&&sql.includes("sequence_number<$2")&&sql.includes("LIMIT $3"))).toBe(true);
+   expect(speakingPageValues).toEqual([sessionId,25,2]);
+  }finally{await app.close();}
+ });
+
+ it("does not expose speaking turns when a conversation has no learner-owned speaking session",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const sessionId="00000000-0000-4000-8000-000000000011";
+  for(const linkedSession of [null,sessionId]){
+   const queries:string[]=[];
+   const pool={query:async(sql:string)=>{
+    queries.push(sql);
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+    if(sql.includes("FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId,learning_session_id:linkedSession,current_lesson_id:null}]};
+    if(sql.includes("FROM gabroo_conversation_messages"))return {rows:[]};
+    // Simulate a missing or non-owned session: the owner-scoped lookup must
+    // return no row, and the route must not query its speaking turns.
+    if(sql.includes("FROM speaking_sessions"))return {rows:[]};
+    if(sql.includes("FROM speaking_turns"))throw new Error("Speaking turns must not be queried without an owned session");
+    return {rows:[]};
+   }} as any;
+   const app=await buildApp(config,async()=>true,pool);
+   try{
+    const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+    expect(response.statusCode).toBe(200);
+    expect(response.json().speaking_activity).toBeNull();
+    expect(queries.some(sql=>sql.includes("FROM speaking_turns"))).toBe(false);
+    expect(queries.some(sql=>sql.includes("FROM speaking_sessions")&&sql.includes("user_id=$2"))).toBe(linkedSession!==null);
+   }finally{await app.close();}
+  }
+ });
+
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports degraded when the database is ready but the Gabroo conversation provider is missing",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);expect(r.json()).toMatchObject({status:"degraded",checks:{database:"ok",gabroo_conversation_provider:"unavailable"}});await app.close();});
  it("reports ready only when the database and Gabroo conversation provider are configured",async()=>{const provider={reply:async()=>({content:"Hello"})};const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,undefined,undefined,provider);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);expect(r.json()).toMatchObject({status:"ok",checks:{database:"ok",gabroo_conversation_provider:"configured"}});await app.close();});
@@ -1047,5 +1124,73 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   }finally{await app.close();}
  });
 
+
+ it("rolls back Gabroo messages and voice receipt consumption when the speaking-turn write fails",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const requestId="00000000-0000-4000-8000-000000000020";
+  const receiptId="00000000-0000-4000-8000-000000000040";
+  const sessionId="00000000-0000-4000-8000-000000000050";
+  const message="I go to school.";
+  const snapshot={id:conversationId,mode:"role_play",support_language:"ml",learning_direction:"ml_to_en",target_language:"en",current_lesson_id:"00000000-0000-4000-8000-000000000060",current_exercise_id:null,learning_session_id:sessionId,status:"open",turn_count:0};
+  const contextQueries:string[]=[];
+  const writeQueries:string[]=[];
+  let connection=0;
+  const pool={
+   query:async(sql:string)=>{
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+    if(sql.includes("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2"))return {rows:[{id:conversationId}]};
+    return {rows:[]};
+   },
+   connect:async()=>{
+    const index=connection++;
+    return {
+     query:async(sql:string,values?:unknown[])=>{
+      (index===0?contextQueries:writeQueries).push(sql);
+      if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+      if(index===0){
+       if(sql.includes("SELECT id,mode,support_language"))return {rows:[snapshot]};
+       if(sql.includes("FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 FOR UPDATE"))return {rows:[]};
+       if(sql.includes("FROM gabroo_voice_recognition_receipts")&&sql.includes("consumed_at IS NULL"))return {rows:[{id:receiptId}]};
+       return {rows:[]};
+      }
+      if(sql.includes("SELECT status,turn_count FROM gabroo_conversations"))return {rows:[{status:"open",turn_count:0}]};
+      if(sql.includes("SELECT user_id FROM active_subscription_entitlements"))return {rows:[{user_id:learnerId}]};
+      if(sql.includes("SELECT id,provider_transcript_hash,language_detected FROM gabroo_voice_recognition_receipts"))return {rows:[{id:receiptId,provider_transcript_hash:"a".repeat(64),language_detected:"en"}]};
+      if(sql.includes("INSERT INTO gabroo_conversation_messages"))return {rows:[
+       {id:"message-user",sequence_number:1,role:"user",content:message,created_at:new Date()},
+       {id:"message-assistant",sequence_number:2,role:"assistant",content:"Good! Where do you go?",created_at:new Date()}
+      ]};
+      if(sql.includes("SELECT id FROM speaking_sessions"))return {rows:[{id:sessionId}]};
+      if(sql.includes("MAX(sequence_number)"))return {rows:[{sequence_number:1}]};
+      if(sql.includes("INSERT INTO speaking_turns"))throw new Error("synthetic speaking-turn persistence failure");
+      throw new Error("Unexpected write transaction query: "+sql+" values="+JSON.stringify(values));
+     },
+     release:()=>undefined
+    };
+   }
+  } as any;
+  const provider={reply:async()=>({content:"Good! Where do you go?"})};
+  const app=await buildApp(config,async()=>true,pool,undefined,provider);
+  try{
+   const response=await app.inject({
+    method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+    payload:{message,request_id:requestId,voice_receipt_id:receiptId}
+   });
+   expect(response.statusCode).toBe(503);
+   expect(response.json().error.code).toBe("GABROO_REPLY_UNAVAILABLE");
+   expect(writeQueries.some(sql=>sql.includes("INSERT INTO gabroo_conversation_messages"))).toBe(true);
+   expect(writeQueries.some(sql=>sql.includes("INSERT INTO speaking_turns"))).toBe(true);
+   expect(writeQueries.some(sql=>sql.includes("UPDATE gabroo_voice_recognition_receipts SET"))).toBe(false);
+   expect(writeQueries.some(sql=>sql.includes("UPDATE gabroo_conversations SET turn_count"))).toBe(false);
+   expect(writeQueries.some(sql=>sql.includes("UPDATE gabroo_message_requests SET state='completed'"))).toBe(false);
+   expect(writeQueries).toContain("ROLLBACK");
+   expect(writeQueries).not.toContain("COMMIT");
+   expect(contextQueries).toContain("COMMIT");
+  }finally{await app.close();}
+ });
 
 });

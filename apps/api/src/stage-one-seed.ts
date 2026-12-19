@@ -1,6 +1,7 @@
 import {z} from "zod";
 
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
+const normaliseQuickCheckAnswer=(value:string)=>value.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
 const seedExerciseSchema=z.object({
  prompt:z.string().trim().min(1),
  answers:z.array(z.string().trim().min(1)).min(1),
@@ -34,7 +35,10 @@ const seedItemSchema=z.object({
   speaking_prompt:z.string().trim().min(1).max(500),
   speaking_prompt_ml:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script learner guidance"),
   speaking_sentence_frame:z.string().trim().min(1).max(500),
-  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().min(1)})
+  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()}).superRefine((value,ctx)=>{
+   const answers=[value.reference_answer,...(value.accepted_answers??[])].map(normaliseQuickCheckAnswer);
+   if(new Set(answers).size!==answers.length)ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Quick-check answers must be unique after answer normalisation."});
+  })
  }),
  editorial:z.object({author:z.string().optional(),source_notes:z.string().optional(),review_status:z.literal("pending"),reviewer_roles:z.array(z.string()).min(1)}),
  status:z.literal("draft")
@@ -114,7 +118,8 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
    incorrect_feedback_category:"other" as const
   })),
   {type:"speaking" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-speaking",title:"Speak with Gabroo",instruction:item.body.speaking_prompt_ml,prompt:item.body.speaking_prompt,sentence_frame:item.body.speaking_sentence_frame},
-  {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer}
+  {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer},
+  {type:"exercise" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,response_type:"text" as const,accepted_answers:[...new Set([item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])])],correct_feedback:"ശരി! പഠിച്ച കാര്യങ്ങൾ നന്നായി ഉപയോഗിച്ചു.",incorrect_feedback:"സാരമില്ല. പാഠത്തിലെ ഉദാഹരണങ്ങൾ നോക്കി വീണ്ടും ശ്രമിക്കൂ.",incorrect_feedback_category:"other" as const}
  ];
  return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }
