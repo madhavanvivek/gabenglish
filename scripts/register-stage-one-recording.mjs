@@ -88,4 +88,5 @@ slot.qa_status="not_started";
 const summary={script_id:scriptId,profile,audio_file:reference,checksum_sha256:checksum,duration_ms:duration,recorded_by:recordedBy,recorded_at:recordedAt,source_bytes:info.size};
 if(values.get("dry-run")==="true"){console.log(JSON.stringify(summary,null,2));process.exit(0);}
 writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
+writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
 console.log("Registered "+scriptId+" / "+profile+" ("+info.size+" bytes; SHA-256 "+checksum+"). QA remains not_started. Run pnpm validate:stage1-review.");
