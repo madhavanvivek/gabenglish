@@ -326,6 +326,14 @@ describe("Stage 1 speaking prompt mapping contract",()=>{
     prompt:lesson.body.speaking_prompt,
     sentence_frame:lesson.body.speaking_sentence_frame
    });
+   const learnerContent=projectLearnerLessonContent(mapped);
+   const learnerSpeaking=learnerContent?.blocks.find(block=>block.type==="speaking");
+   expect(learnerSpeaking,lesson.id+" learner speaking block").toBeDefined();
+   expect(learnerSpeaking).toMatchObject({
+    instruction:lesson.body.speaking_prompt_ml,
+    prompt:lesson.body.speaking_prompt,
+    sentence_frame:lesson.body.speaking_sentence_frame
+   });
   }
  });
 });
