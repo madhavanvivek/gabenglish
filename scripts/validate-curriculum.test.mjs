@@ -637,7 +637,7 @@ test("curriculum validator accepts a complete in-progress alignment review recor
     register.findings[0].reviewers.english_language_editor={
       status:"in_review",reviewer:"English reviewer",reviewed_at:"2026-12-19T10:00:00Z",notes:[]
     };
-    writeFileSync(path,JSON.stringify(register,null,2)+"\n);
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
