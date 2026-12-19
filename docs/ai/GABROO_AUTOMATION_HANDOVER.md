@@ -1273,3 +1273,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Several lessons appear in more than one enrichment batch. This is not currently a validator error: duplicate enrichment IDs are rejected within an individual batch, while the batches remain separate authoring-only drafts. Do not merge or select a preferred enrichment version automatically. Before schema integration, curriculum owners must decide whether repeated entries are alternative revisions, complementary practice variants, or need consolidation.
 - All enrichment batches remain draft-only with import blocked pending editorial approval and schema integration. This audit is structural only; it is not Malayalam proofreading, English pedagogy approval, or publication approval.
 - No source curriculum JSON was modified.
+
+
+### Enrichment overlap audit utility — 2026-12-19
+- Added `scripts/stage-one-enrichment-audit.mjs`, a deterministic read-only summarizer of repeated lesson IDs across authoring-only enrichment batches.
+- Added `scripts/audit-stage-one-enrichment.mjs` and the root command `pnpm audit:stage1-enrichment` to print a machine-readable JSON report.
+- Added unit coverage in `scripts/stage-one-enrichment-audit.test.mjs`; included it in `pnpm test:review-validation`.
+- The report never merges, overwrites, imports, or chooses a preferred entry. Every repeated lesson is explicitly labelled `editorial_decision_required`.
+- Live source-pack audit: 10 batches, 45 entries, 32 unique lesson IDs, 13 lesson IDs repeated across two batches each; no same-batch duplicate was found in the inspected data.
+- CI execution for the new utility has not yet been observed on the current branch tip. Do not claim the tests are green until the exact-head API workflow reports success.
