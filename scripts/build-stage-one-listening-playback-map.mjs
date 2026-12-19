@@ -32,9 +32,21 @@ function recordingReady(asset,scriptId,profile){
 
 /** Build a read-only allowlist of learner-playable listening assets. */
 export function buildStageOneListeningPlaybackMap({lessonPack,listeningPack,reviewRegister,recordingManifest}){
- const lessonReviews=new Map((reviewRegister.lesson_reviews??[]).map(item=>[item.id,item]));
- const scriptReviews=new Map((reviewRegister.listening_reviews??[]).map(item=>[item.id,item]));
- const recordings=new Map((recordingManifest.assets??[]).map(item=>[item.id,item]));
+ const uniqueIndex=(items,keyOf)=> {
+  const index=new Map();
+  const duplicates=new Set();
+  for(const item of items??[]){
+   const key=keyOf(item);
+   if(index.has(key))duplicates.add(key);
+   else index.set(key,item);
+  }
+  return {index,duplicates};
+ };
+ const lessonReviews=uniqueIndex(reviewRegister.lesson_reviews,item=>item.id);
+ const scriptReviews=uniqueIndex(reviewRegister.listening_reviews,item=>item.id);
+ const recordings=uniqueIndex(recordingManifest.assets,item=>item.id);
+ const lessonIds=uniqueIndex(lessonPack.items,item=>item.id);
+ const scriptIds=uniqueIndex(listeningPack.audio_assets,item=>item.id);
  const eligible=[];
  const blocked=[];
  const policyErrors=[];
@@ -43,17 +55,23 @@ export function buildStageOneListeningPlaybackMap({lessonPack,listeningPack,revi
  if(recordingManifest.release_policy?.no_learner_playback_before_audio_qa_approval!==true)policyErrors.push("learner_playback_before_audio_qa_policy_not_enabled");
  for(const script of listeningPack.audio_assets??[]){
   const reasons=[...policyErrors];
-  const lessonReview=lessonReviews.get(script.lesson_id);
-  const scriptReview=scriptReviews.get(script.id);
+  const lessonReview=lessonReviews.index.get(script.lesson_id);
+  const scriptReview=scriptReviews.index.get(script.id);
   if(!lessonPack.items?.some(item=>item.id===script.lesson_id))reasons.push("lesson_not_in_pack");
+  if(lessonIds.duplicates.has(script.lesson_id))reasons.push("duplicate_lesson_id");
+  if(scriptIds.duplicates.has(script.id))reasons.push("duplicate_listening_script_id");
+  if(lessonReviews.duplicates.has(script.lesson_id))reasons.push("duplicate_lesson_review_id");
+  if(scriptReviews.duplicates.has(script.id))reasons.push("duplicate_listening_review_id");
   if(!approved(lessonReview,lessonRoles))reasons.push("lesson_editorial_approval_incomplete");
   if(!approved(scriptReview,scriptRoles))reasons.push("listening_script_or_audio_qa_approval_incomplete");
   const profileAssets={};
   for(const profile of profiles){
-   const slot=recordings.get(script.id+"."+profile);
+   const recordingId=script.id+"."+profile;
+   const slot=recordings.index.get(recordingId);
+   if(recordings.duplicates.has(recordingId))reasons.push(profile+":duplicate_recording_slot");
    const slotReasons=recordingReady(slot,script.id,profile);
    if(slotReasons.length)reasons.push(...slotReasons.map(reason=>profile+":"+reason));
-   else profileAssets[profile]=slot.audio_file;
+   else if(!recordings.duplicates.has(recordingId))profileAssets[profile]=slot.audio_file;
   }
   if(profileAssets.slow_clear&&profileAssets.natural_paced&&profileAssets.slow_clear===profileAssets.natural_paced)reasons.push("playback_profiles_must_use_distinct_recordings");
   if(reasons.length){
