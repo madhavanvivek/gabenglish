@@ -719,7 +719,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
   const prerequisiteVersionId=randomUUID();
-  const prerequisiteSlug="prereq-lesson";
+  const prerequisiteSlug="Prereq.Lesson";
   await pool.query(
    "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Prerequisite lesson',3,'published')",
    [prerequisiteId,ids.module,prerequisiteSlug]
