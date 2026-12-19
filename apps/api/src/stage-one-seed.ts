@@ -3,9 +3,9 @@ import {z} from "zod";
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
 const normaliseQuickCheckAnswer=(value:string)=>value.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
 const seedExerciseSchema=z.object({
- prompt:z.string().trim().min(1),
- answers:z.array(z.string().trim().min(1)).min(1),
- accepted_answers:z.array(z.string().trim().min(1)).optional(),
+ prompt:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script learner prompt"),
+ answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer")).min(1),
+ accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English accepted answer")).optional(),
  hint:z.string().optional(),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
