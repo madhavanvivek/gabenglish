@@ -136,6 +136,15 @@ for (const file of files) {
           if (!containsMalayalamScript(prompt)) {
             errors.push(label + " guided_practice[" + exerciseIndex + "]: prompt must include Malayalam-script learner input");
           }
+          if (typeof exercise?.hint !== "string" || !exercise.hint.trim()) {
+            errors.push(label + " guided_practice[" + exerciseIndex + "]: a non-empty learner hint is required");
+          }
+          if (typeof exercise?.feedback !== "string" || !exercise.feedback.trim()) {
+            errors.push(label + " guided_practice[" + exerciseIndex + "]: a non-empty model feedback response is required");
+          }
+          if (!["sentence_construction", "grammar_and_patterns", "functional_vocabulary"].includes(exercise?.stage_one_domain)) {
+            errors.push(label + " guided_practice[" + exerciseIndex + "]: stage_one_domain must be a supported Stage 1 assessment domain");
+          }
         }
       }
       const teachingPoints = lesson.body?.teaching_points;
