@@ -240,7 +240,7 @@ test("curriculum validator scopes repeated learner-error warnings to the same le
 });
 
 
-test("curriculum validator warns when one lesson repeats a learner-error pattern within the same batch",()=>{
+test("curriculum validator rejects a repeated learner-error pattern within one lesson",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
@@ -249,8 +249,8 @@ test("curriculum validator warns when one lesson repeats a learner-error pattern
     lesson.common_errors[1].learner_pattern="  "+lesson.common_errors[0].learner_pattern.toUpperCase()+"  ";
     writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
     const result=runValidator(directory);
-    assert.equal(result.status,0,result.stderr);
-    assert.match(result.stderr,/stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[1\]: repeated learner error pattern also appears in stage-one-enrichment-batch-01\.json lessons\[0\] common_errors\[0\]/);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate learner error pattern within this lesson/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -453,4 +453,60 @@ test("curriculum validator rejects blank or non-text Malayalam speaking instruct
       assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
+});
+
+
+test("curriculum validator requires learner hints and feedback for every Stage 1 practice turn",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    delete pack.items[0].body.guided_practice[0].hint;
+    pack.items[0].body.guided_practice[1].feedback="   ";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/guided_practice\[0\]: a non-empty learner hint is required/);
+    assert.match(result.stderr,/guided_practice\[1\]: a non-empty model feedback response is required/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator restricts Stage 1 practice to supported assessment domains",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.guided_practice[0].stage_one_domain="miscellaneous";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/stage_one_domain must be a supported Stage 1 assessment domain/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects duplicate common learner-error patterns within one lesson",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].common_errors[1].learner_pattern=batch.lessons[0].common_errors[0].learner_pattern;
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate learner error pattern within this lesson/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate spaced-review success criteria",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].spaced_review.success_criteria[1]=batch.lessons[0].spaced_review.success_criteria[0];
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/spaced_review success criteria must be unique/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
 });

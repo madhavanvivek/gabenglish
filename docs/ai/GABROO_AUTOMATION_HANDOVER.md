@@ -1437,3 +1437,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Run a PostgreSQL-backed route integration test that forces the speaking-turn write to fail after the conversation messages have been inserted, assert message rows, receipt consumption, turn count and idempotency reservation all roll back, then retry and verify exactly one persisted speaking turn.
+
+
+## Automation continuation — 2026-12-19 (role-scoped answer-key disclosure in review packets)
+- Live repository inspection: default branch `main`; latest default-branch commit `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. First 100 branch refs returned (not exhaustive). Active PRs #338 (review bundle export), #337 (delayed voice reply context guard), #336 (lesson prompt route sync). #336 exact head `813ff5e672517c83f59462d10ef52262b900e4a1` passed API/mobile CI in run `50352669615`. #337 exact head `b3cd12fe7a137494c3f4ebad18c2fea6ffc18b02` passed push run `50378580465`; PR run `50378587775` failed at checkout for both jobs before code/tests. No submitted reviews for #336–#338.
+- PR #338 pre-change head `701e8dda4f9e9c9322512bef537764c5594ecd92` passed API and mobile in push run `50379498614` and PR run `50379504897`. It remains open/draft; no merge/deploy.
+- Review found every listening-script reviewer packet included `correct_option_id` and evidence tags. Only the listening-assessment designer needs those fields. Changed packet generation so audio QA receives no comprehension questions; Malayalam/English editors receive questions and choices without keys/evidence; only the assessment designer receives answer keys and evidence tags. Added regression coverage for all three roles. Learner-facing content, editorial register, approval and publication state are unchanged.
+- New exact-head CI has not yet been observed. Physical Android acceptance, educator sign-offs, audio QA, non-production staging validation, provider/voice approval and deployment authorization remain independent gates.
+
+### Single next implementation step
+- Verify both CI workflows for the resulting #338 head. Then add PostgreSQL-backed rollback/retry integration coverage for the atomic message → voice-receipt consumption → speaking-turn write on the existing speaking-activity branch, preserving receipt ownership and exactly-once turn persistence.
