@@ -851,6 +851,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(ambiguousAttempt.statusCode).toBe(409);
   const ambiguousProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
   expect(ambiguousProgress.statusCode).toBe(409);
+  const ambiguousCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const ambiguousCatalogLesson=ambiguousCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(ambiguousCatalogLesson).toMatchObject({unlocked:false});
   const ambiguousRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(ambiguousRecommendation.statusCode).toBe(200);
   expect(ambiguousRecommendation.json().recommendation?.lesson.id).not.toBe(ids.lesson);
