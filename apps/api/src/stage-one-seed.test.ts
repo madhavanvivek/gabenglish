@@ -278,3 +278,27 @@ describe("Stage 1 within-lesson practice variety",()=>{
   }
  });
 });
+
+describe("Stage 1 speaking and quick-check language validation",()=>{
+ it("rejects a speaking task without Malayalam-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.speaking_prompt="Describe your friend.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain Malayalam-script speaking task text")).toBe(true);
+ });
+ it("rejects a sentence frame without English-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.speaking_sentence_frame="ഇത് എന്റെ വീടാണ്.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English sentence frame")).toBe(true);
+ });
+ it("rejects a quick-check prompt without Malayalam-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.quick_check.prompt="What is your name?";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam quick-check prompt")).toBe(true);
+ });
+});
