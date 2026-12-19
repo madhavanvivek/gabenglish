@@ -3,12 +3,32 @@
  * authoring-only Stage 1 enrichment batches. This never chooses a winner.
  */
 export function summarizeEnrichmentOverlaps(documents) {
+  const sourceDocuments = Array.isArray(documents) ? documents : [];
   const occurrences = new Map();
   const invalidEntries = [];
 
-  for (const document of [...documents].sort((a, b) => a.fileName.localeCompare(b.fileName))) {
+  const orderedDocuments = sourceDocuments
+    .map((document, documentIndex) => ({ document, documentIndex }))
+    .sort((a, b) => {
+      const aName = typeof a.document?.fileName === "string" ? a.document.fileName : "";
+      const bName = typeof b.document?.fileName === "string" ? b.document.fileName : "";
+      return aName.localeCompare(bName) || a.documentIndex - b.documentIndex;
+    });
+
+  for (const { document, documentIndex } of orderedDocuments) {
+    const fileName = typeof document?.fileName === "string" && document.fileName.trim()
+      ? document.fileName
+      : `<document:${documentIndex}>`;
+
+    if (!document || typeof document !== "object" || Array.isArray(document)) {
+      invalidEntries.push({ fileName, reason: "document must be an object" });
+      continue;
+    }
+    if (typeof document.fileName !== "string" || !document.fileName.trim()) {
+      invalidEntries.push({ fileName, reason: "fileName must be a non-empty string" });
+    }
     if (!Array.isArray(document.lessons)) {
-      invalidEntries.push({ fileName: document.fileName, reason: "lessons must be an array" });
+      invalidEntries.push({ fileName, reason: "lessons must be an array" });
       continue;
     }
 
@@ -16,7 +36,7 @@ export function summarizeEnrichmentOverlaps(documents) {
       const lessonId = lesson?.lesson_id;
       if (typeof lessonId !== "string" || !lessonId.trim()) {
         invalidEntries.push({
-          fileName: document.fileName,
+          fileName,
           entryIndex: index,
           reason: "lesson_id must be a non-empty string",
         });
@@ -25,7 +45,7 @@ export function summarizeEnrichmentOverlaps(documents) {
 
       const entries = occurrences.get(lessonId) ?? [];
       entries.push({
-        fileName: document.fileName,
+        fileName,
         entryIndex: index,
         taskType: lesson?.independent_practice?.task_type ?? null,
         learnerInstruction: lesson?.independent_practice?.learner_instruction_en ?? null,
@@ -47,7 +67,7 @@ export function summarizeEnrichmentOverlaps(documents) {
     }));
 
   return {
-    batchCount: documents.length,
+    batchCount: sourceDocuments.length,
     entryCount: [...occurrences.values()].reduce((total, entries) => total + entries.length, 0),
     uniqueLessonCount: occurrences.size,
     overlapLessonCount: overlaps.length,
