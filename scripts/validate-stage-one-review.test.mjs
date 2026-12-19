@@ -478,11 +478,6 @@ test("review validator requires enrichment coverage for every Stage 1 lesson",()
     const batch=JSON.parse(readFileSync(batchPath,"utf8"));
     batch.lessons=batch.lessons.filter(item=>item.lesson_id!=="ml-en.stage1.train-ticket-and-platform");
     writeFileSync(batchPath,JSON.stringify(batch,null,2)+"\n");
-    const registerPath=join(directory,"content/review/stage-one-review-register.json");
-    const register=JSON.parse(readFileSync(registerPath,"utf8"));
-    register.enrichment_reviews=register.enrichment_reviews.filter(item=>item.lesson_id!=="ml-en.stage1.train-ticket-and-platform");
-    register.summary.enrichment_entry_count=register.enrichment_reviews.length;
-    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/Stage 1 lesson ml-en\.stage1\.train-ticket-and-platform has no independent-practice and spaced-review enrichment/);
