@@ -123,3 +123,8 @@ export function isGabrooTranscriptionCleanupCurrent(input:{
   &&input.focusGeneration===input.activeFocusGeneration
   &&input.screenFocused;
 }
+
+/** Only the current native transcription operation may release its shared lock. */
+export function isGabrooTranscriptionOperationOwnerCurrent(input:{ownerId:number;activeOwnerId:number}):boolean{
+ return input.ownerId===input.activeOwnerId;
+}
