@@ -788,7 +788,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(nullAuthoringSession.statusCode).toBe(409);
 
   await pool.query(
-   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\\"prerequisites\\":null}'::jsonb,true) WHERE id=$1",
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',$2::jsonb,true) WHERE id=$1",
    [current.rows[0]!.version_id,JSON.stringify({prerequisites:null})]
   );
   const nullPrerequisitesLesson=await app.inject({method:"GET",url:lessonUrl,headers});
