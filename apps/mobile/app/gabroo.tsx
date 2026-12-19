@@ -569,9 +569,10 @@ export default function GabrooScreen(){
    const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:requestConversationId,signal:controller.signal});
    if(!isCurrentTranscription()){await discardTranscriptionAudio();return;}
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
-   setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
    if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
+   if(!isCurrentTranscription()){await discardTranscriptionAudio();return;}
+   setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    await discardTranscriptionAudio();
