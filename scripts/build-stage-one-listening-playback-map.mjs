@@ -37,8 +37,12 @@ export function buildStageOneListeningPlaybackMap({lessonPack,listeningPack,revi
  const recordings=new Map((recordingManifest.assets??[]).map(item=>[item.id,item]));
  const eligible=[];
  const blocked=[];
+ const policyErrors=[];
+ if(reviewRegister.policy?.learner_import_blocked_until_all_required_reviews_approved!==true)policyErrors.push("learner_import_review_gate_not_enabled");
+ if(recordingManifest.release_policy?.no_recording_before_script_editorial_approval!==true)policyErrors.push("recording_before_editorial_approval_policy_not_enabled");
+ if(recordingManifest.release_policy?.no_learner_playback_before_audio_qa_approval!==true)policyErrors.push("learner_playback_before_audio_qa_policy_not_enabled");
  for(const script of listeningPack.audio_assets??[]){
-  const reasons=[];
+  const reasons=[...policyErrors];
   const lessonReview=lessonReviews.get(script.lesson_id);
   const scriptReview=scriptReviews.get(script.id);
   if(!lessonPack.items?.some(item=>item.id===script.lesson_id))reasons.push("lesson_not_in_pack");
