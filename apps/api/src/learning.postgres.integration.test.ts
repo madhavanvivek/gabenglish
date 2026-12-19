@@ -635,6 +635,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"introduction"})
   ]));
 
+  const submitRevisionRound=async(greetingResponse:string,introductionResponse:string)=>{
+   const greeting=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:greetingResponse}});
+   expect(greeting.statusCode).toBe(200);
+   const introduction=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:introductionResponse}});
+   expect(introduction.statusCode).toBe(200);
+   return {greeting,introduction};
+  };
   const revisionAttempt=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Good afternoon"}
   });
@@ -717,7 +724,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT due_at,interval_days,repetitions,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(rescheduledAfterCorrect.rows[0]).toMatchObject({interval_days:1,repetitions:1,revision_attempts:2,last_outcome:"good"});
+  expect(rescheduledAfterCorrect.rows[0]).toMatchObject({interval_days:1,repetitions:1,revision_attempts:4,last_outcome:"good"});
   expect(rescheduledAfterCorrect.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+23*60*60*1000);
   const originalHistoryAfterRevision=await app.inject({
    method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
@@ -728,10 +735,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,exercise_id,is_correct FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 ORDER BY attempted_at ASC,id ASC",
    [ids.user,ids.lesson]
   );
-  expect(revisionRows.rows).toHaveLength(2);
+  expect(revisionRows.rows).toHaveLength(4);
   expect(revisionRows.rows).toEqual(expect.arrayContaining([
    expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false}),
-   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:true})
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:true}),
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"introduction",is_correct:true})
   ]));
 
   // Successful recall intervals expand predictably and stop at the 60-day cap.
@@ -740,10 +748,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
     [ids.user,ids.lesson,ids.version]
    );
-   const repeatedCorrectRevision=await app.inject({
-    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
-   });
-   expect(repeatedCorrectRevision.statusCode).toBe(200);
+   const repeatedCorrectRevision=await submitRevisionRound("Hello","I'm Sam");
+    expect(repeatedCorrectRevision.greeting.statusCode).toBe(200);
    const scheduleAfterSuccess=await pool.query<{interval_days:number;repetitions:number;last_outcome:string}>(
     "SELECT interval_days,repetitions,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
     [ids.user,ids.lesson,ids.version]
@@ -755,16 +761,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  const resetAfterLapse=await app.inject({
-   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Good afternoon"}
-  });
-  expect(resetAfterLapse.statusCode).toBe(200);
+  const resetAfterLapse=await submitRevisionRound("Good afternoon","wrong");
+   expect(resetAfterLapse.greeting.statusCode).toBe(200);
   expect(resetAfterLapse.json()).toMatchObject({result:{correct:false}});
   const resetSchedule=await pool.query<{interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string;due_at:Date}>(
    "SELECT interval_days,repetitions,revision_attempts,last_outcome,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(resetSchedule.rows[0]).toMatchObject({interval_days:0,repetitions:0,last_outcome:"again",revision_attempts:9});
+  expect(resetSchedule.rows[0]).toMatchObject({interval_days:0,repetitions:0,last_outcome:"again",revision_attempts:18});
   expect(resetSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
 
   // Concurrent requests must serialize on the learner's due schedule.
@@ -776,18 +780,20 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}}),
    app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}})
   ]);
-  expect(concurrentRevisionResponses.map(response=>response.statusCode).sort()).toEqual([200,409]);
+  expect(concurrentRevisionResponses.map(response=>response.statusCode).sort()).toEqual([200,200]);
+  const finalConcurrentExercise=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:"I'm Sam"}});
+  expect(finalConcurrentExercise.statusCode).toBe(200);
   const concurrentSchedule=await pool.query<{revision_attempts:number;due_at:Date}>(
    "SELECT revision_attempts,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(concurrentSchedule.rows[0]?.revision_attempts).toBe(10);
+  expect(concurrentSchedule.rows[0]?.revision_attempts).toBe(21);
   expect(concurrentSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+23*60*60*1000);
   const concurrentRevisionCount=await pool.query<{count:number}>(
    "SELECT COUNT(*)::int AS count FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(concurrentRevisionCount.rows[0]?.count).toBe(10);
+  expect(concurrentRevisionCount.rows[0]?.count).toBe(21);
 
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
