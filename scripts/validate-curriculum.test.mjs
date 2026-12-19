@@ -79,8 +79,18 @@ function editEnrichmentLesson(directory,batchNumber,lessonId,edit){
   const batch=JSON.parse(readFileSync(path,"utf8"));
   const lesson=batch.lessons.find(item=>item.lesson_id===lessonId);
   assert.ok(lesson,"expected enrichment lesson fixture");
+  const previousLessonId=lesson.lesson_id;
   edit(lesson);
   writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
+  if(lesson.lesson_id!==previousLessonId){
+    const registerPath=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(registerPath,"utf8"));
+    const review=register.enrichment_reviews.find(item=>item.id===batch.content_id+"::"+previousLessonId);
+    assert.ok(review,"expected enrichment review fixture");
+    review.id=batch.content_id+"::"+lesson.lesson_id;
+    review.lesson_id=lesson.lesson_id;
+    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
+  }
 }
 
 function editFirstApprovedReviewerTimestamp(directory,timestamp){
@@ -453,4 +463,50 @@ test("curriculum validator rejects blank or non-text Malayalam speaking instruct
       assert.match(result.stderr,/speaking_prompt_ml must be non-empty text of at most 500 characters/);
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
+});
+
+
+test("curriculum validator requires a review record for every Stage 1 enrichment entry",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(register.enrichment_reviews.length,45);
+    register.enrichment_reviews.shift();
+    register.summary.enrichment_entry_count=44;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/enrichment_reviews is missing ml-en-stage1-enrichment-batch-01::ml-en\.stage1\.introductions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator keeps enrichment review approvals blocked until all required reviewers sign off",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    const entry=register.enrichment_reviews[0];
+    entry.status="approved";
+    entry.decision="approved";
+    entry.reviewers.kerala_malayalam_editor={status:"approved",reviewer:"Editor A",reviewed_at:"2026-12-18T09:00:00Z",notes:[]};
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot be approved before every required reviewer signs off/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator keeps the approved enrichment summary synchronized with review decisions",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.summary.approved_enrichment_entries=1;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/approved_enrichment_entries summary does not match enrichment review decisions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
 });

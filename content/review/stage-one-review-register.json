@@ -30,14 +30,17 @@
   },
   "sources": {
     "lesson_pack": "content/seed/ml-en-stage1-starter-pack.json",
-    "listening_pack": "content/seed/stage-one-listening-script-pack.json"
+    "listening_pack": "content/seed/stage-one-listening-script-pack.json",
+    "enrichment_batches": "content/editorial/stage-one-enrichment-batch-*.json"
   },
   "summary": {
     "lesson_count": 32,
     "listening_script_count": 33,
     "lesson_items": 32,
     "approved_lessons": 0,
-    "approved_listening_scripts": 0
+    "approved_listening_scripts": 0,
+    "enrichment_entry_count": 45,
+    "approved_enrichment_entries": 0
   },
   "lesson_reviews": [
     {
@@ -2115,6 +2118,1403 @@
           "notes": []
         },
         "audio_qa": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    }
+  ],
+  "enrichment_reviews": [
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions",
+      "title": "Batch 01 — Introduce yourself",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.introductions",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.daily-routine",
+      "title": "Batch 01 — Talk about your day",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.daily-routine",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.needs-and-wants",
+      "title": "Batch 01 — Say what you want or need",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.needs-and-wants",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.simple-questions",
+      "title": "Batch 01 — Ask simple questions",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.simple-questions",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.polite-requests",
+      "title": "Batch 01 — Make polite requests",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.polite-requests",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.food-and-drinks",
+      "title": "Batch 01 — Talk about food and drinks",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.food-and-drinks",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.shopping-and-prices",
+      "title": "Batch 01 — Shop for everyday things",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.shopping-and-prices",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.asking-directions",
+      "title": "Batch 01 — Ask for directions",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.asking-directions",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.family-and-people",
+      "title": "Batch 01 — Talk about your family",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.family-and-people",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.yesterday-and-past",
+      "title": "Batch 01 — Talk about yesterday",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.yesterday-and-past",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.describing-people-and-things",
+      "title": "Batch 01 — Describe people and things",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.describing-people-and-things",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.places-and-weather",
+      "title": "Batch 01 — Talk about places and weather",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.places-and-weather",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.feelings-and-simple-needs",
+      "title": "Batch 01 — Talk about feelings and simple needs",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.plans-and-invitations",
+      "title": "Batch 01 — Make simple plans and invitations",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.opinions-and-reasons",
+      "title": "Batch 01 — Give simple opinions and reasons",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-01::ml-en.stage1.transport-and-commuting",
+      "title": "Batch 01 — Talk about transport and commuting",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-01.json",
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-02::ml-en.stage1.simple-questions",
+      "title": "Batch 02 — Ask simple questions",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-02.json",
+      "lesson_id": "ml-en.stage1.simple-questions",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-02::ml-en.stage1.polite-requests",
+      "title": "Batch 02 — Make polite requests",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-02.json",
+      "lesson_id": "ml-en.stage1.polite-requests",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-02::ml-en.stage1.food-and-drinks",
+      "title": "Batch 02 — Talk about food and drinks",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-02.json",
+      "lesson_id": "ml-en.stage1.food-and-drinks",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-03::ml-en.stage1.shopping-and-prices",
+      "title": "Batch 03 — Shop for everyday things",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-03.json",
+      "lesson_id": "ml-en.stage1.shopping-and-prices",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-03::ml-en.stage1.asking-directions",
+      "title": "Batch 03 — Ask for directions",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-03.json",
+      "lesson_id": "ml-en.stage1.asking-directions",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-03::ml-en.stage1.family-and-people",
+      "title": "Batch 03 — Talk about your family",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-03.json",
+      "lesson_id": "ml-en.stage1.family-and-people",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-04::ml-en.stage1.yesterday-and-past",
+      "title": "Batch 04 — Talk about yesterday",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-04.json",
+      "lesson_id": "ml-en.stage1.yesterday-and-past",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-04::ml-en.stage1.describing-people-and-things",
+      "title": "Batch 04 — Describe people and things",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-04.json",
+      "lesson_id": "ml-en.stage1.describing-people-and-things",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-04::ml-en.stage1.places-and-weather",
+      "title": "Batch 04 — Talk about places and weather",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-04.json",
+      "lesson_id": "ml-en.stage1.places-and-weather",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-05::ml-en.stage1.feelings-and-simple-needs",
+      "title": "Batch 05 — Talk about feelings and simple needs",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-05.json",
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-05::ml-en.stage1.plans-and-invitations",
+      "title": "Batch 05 — Make simple plans and invitations",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-05.json",
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-05::ml-en.stage1.opinions-and-reasons",
+      "title": "Batch 05 — Give simple opinions and reasons",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-05.json",
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-06::ml-en.stage1.transport-and-commuting",
+      "title": "Batch 06 — Talk about transport and commuting",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-06.json",
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-06::ml-en.stage1.work-and-study",
+      "title": "Batch 06 — Talk about work and study",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-06.json",
+      "lesson_id": "ml-en.stage1.work-and-study",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-06::ml-en.stage1.phone-and-messages",
+      "title": "Batch 06 — Talk on the phone and send messages",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-06.json",
+      "lesson_id": "ml-en.stage1.phone-and-messages",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-07::ml-en.stage1.permissions-and-availability",
+      "title": "Batch 07 — Ask for permission and check availability",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-07.json",
+      "lesson_id": "ml-en.stage1.permissions-and-availability",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-07::ml-en.stage1.apologies-and-clarification",
+      "title": "Batch 07 — Apologise and ask for clarification",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-07.json",
+      "lesson_id": "ml-en.stage1.apologies-and-clarification",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-07::ml-en.stage1.make-appointments",
+      "title": "Batch 07 — Make a simple appointment",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-07.json",
+      "lesson_id": "ml-en.stage1.make-appointments",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-08::ml-en.stage1.restaurant-ordering",
+      "title": "Batch 08 — Order food at a restaurant",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-08.json",
+      "lesson_id": "ml-en.stage1.restaurant-ordering",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-08::ml-en.stage1.hotel-check-in",
+      "title": "Batch 08 — Check in at a hotel",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-08.json",
+      "lesson_id": "ml-en.stage1.hotel-check-in",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-08::ml-en.stage1.report-a-problem",
+      "title": "Batch 08 — Explain a simple problem and ask for help",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-08.json",
+      "lesson_id": "ml-en.stage1.report-a-problem",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-09::ml-en.stage1.return-or-exchange-item",
+      "title": "Batch 09 — Return or exchange an item",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-09.json",
+      "lesson_id": "ml-en.stage1.return-or-exchange-item",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-09::ml-en.stage1.ask-about-lost-item",
+      "title": "Batch 09 — Ask about a lost item",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-09.json",
+      "lesson_id": "ml-en.stage1.ask-about-lost-item",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-09::ml-en.stage1.ask-about-bus-delay",
+      "title": "Batch 09 — Ask about a delayed bus",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-09.json",
+      "lesson_id": "ml-en.stage1.ask-about-bus-delay",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.ask-about-delivery",
+      "title": "Batch 10 — Ask about an order delivery",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.ask-about-delivery",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.ask-about-opening-hours",
+      "title": "Batch 10 — Ask about opening hours",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.ask-about-opening-hours",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.ask-about-clothing-size-colour",
+      "title": "Batch 10 — Ask about clothing sizes and colours",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.ask-about-clothing-size-colour",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.ask-about-payment-methods-receipt",
+      "title": "Batch 10 — Ask about payment methods and request a receipt",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.ask-about-payment-methods-receipt",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.train-ticket-and-platform",
+      "title": "Batch 10 — Buy a train ticket and find the platform",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
           "status": "pending",
           "reviewer": null,
           "reviewed_at": null,
