@@ -7,6 +7,19 @@ import {buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
 import {learnerLessonContentSchema,projectLearnerLessonContent,evaluateAuthoredExercise} from "@gabenglish/contracts";
 
 describe("Stage 1 seed import mapping",()=>{
+ it("keeps the known speaking-task mismatch pending human editorial review",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const lesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+  const audit=await readFile(resolve(process.cwd(),"../../content/seed/STAGE1_SPEAKING_PROMPT_EDITORIAL_AUDIT.md"),"utf8");
+  expect(lesson).toBeDefined();
+  expect(lesson).toMatchObject({status:"draft",editorial:{review_status:"pending"}});
+  expect(lesson?.body.speaking_prompt_ml).toContain("സുഹൃത്ത്");
+  expect(lesson?.body.speaking_prompt).toContain("object at home");
+  expect(audit).toContain("ml-en.stage1.describing-people-and-things");
+  expect(audit).toContain("Different subject and target vocabulary");
+ });
+
  it("describes the module from the imported lesson count without stale fixed totals",()=>{
   expect(stageOneModuleDescription(20)).toBe("20 beginner lessons for everyday communication");
   expect(stageOneModuleDescription(5)).toBe("5 beginner lessons for everyday communication");
