@@ -297,8 +297,10 @@ describe("API foundation",()=>{
   }} as any;
   const app=await buildApp(config,async()=>true,pool);
   try{
-   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=25&speaking_limit=1",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   const response=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=25&speaking_limit=1&speaking_only=true",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
    expect(response.statusCode).toBe(200);
+   expect(response.json().messages).toEqual([]);
+   expect(queries.some(sql=>sql.includes("FROM gabroo_conversation_messages"))).toBe(false);
    expect(response.json().speaking_activity).toMatchObject({
     status:"active",total_turns:73,has_more:true,next_before:24,
     turns:[{id:"turn-1",sequence_number:24,input_text:"I go to school.",output_text:"Good! Where is your school?"}]
