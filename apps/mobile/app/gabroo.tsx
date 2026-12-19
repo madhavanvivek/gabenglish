@@ -360,7 +360,7 @@ export default function GabrooScreen(){
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This conversation belongs to a different lesson context. Return to its original lesson before sending another message.");return;}
   messagePersistenceRef.current=true;
   const messageOwnerId=++messagePersistenceOwnerRef.current;
-  const releaseMessagePersistence=()=>{if(isGabrooMessagePersistenceOwnerCurrent({ownerId:messageOwnerId,activeOwnerId:messagePersistenceOwnerRef.current}))releaseMessagePersistence();};
+  const releaseMessagePersistence=()=>{if(isGabrooMessagePersistenceOwnerCurrent({ownerId:messageOwnerId,activeOwnerId:messagePersistenceOwnerRef.current}))messagePersistenceRef.current=false;};
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
@@ -582,7 +582,7 @@ export default function GabrooScreen(){
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setError("This voice transcript belongs to a different lesson context. Return to its original lesson before sending it.");return;}
   messagePersistenceRef.current=true;
   const voiceMessageOwnerId=++messagePersistenceOwnerRef.current;
-  const releaseMessagePersistence=()=>{if(isGabrooMessagePersistenceOwnerCurrent({ownerId:voiceMessageOwnerId,activeOwnerId:messagePersistenceOwnerRef.current}))releaseMessagePersistence();};
+  const releaseMessagePersistence=()=>{if(isGabrooMessagePersistenceOwnerCurrent({ownerId:voiceMessageOwnerId,activeOwnerId:messagePersistenceOwnerRef.current}))messagePersistenceRef.current=false;};
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
