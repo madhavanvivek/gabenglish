@@ -22,6 +22,14 @@ const asArray=(value,label)=>{
  if(!Array.isArray(value)){fail(label+" must be an array.");return [];}
  return value;
 };
+const unique=(values,label)=>{
+ const seen=new Set();
+ for(const value of values){
+  if(typeof value!=="string"||!value.trim())continue;
+  if(seen.has(value))fail(`${label} contains duplicate ID: ${value}`);
+  seen.add(value);
+ }
+};
 const validObjects=(items,label)=>{
  return items.filter((item,index)=>{
   if(!item||typeof item!=="object"||Array.isArray(item)){
