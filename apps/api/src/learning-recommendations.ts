@@ -19,12 +19,16 @@ export type LearningRecommendation={
  * Selects a learner's next published lesson from actual lesson progress.
  * It never assigns a proficiency stage or infers ability from activity volume.
  */
+function normalizeLessonSlug(value:string):string{
+ return value.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"");
+}
+
 export function selectLearningRecommendation(
  candidates:LearningRecommendationCandidate[],
  direction:"ml_to_en"|"en_to_ml"
 ):LearningRecommendation|null{
- const completedSlugs=new Set(candidates.filter(item=>item.progress_status==="completed"&&item.lesson_slug).map(item=>item.lesson_slug!));
- const ordered=[...candidates].filter(item=>(item.prerequisites??[]).every(id=>completedSlugs.has(id.replace(/[^a-z0-9_-]/gi,"-").toLowerCase()))).sort((a,b)=>
+ const completedSlugs=new Set(candidates.filter(item=>item.progress_status==="completed"&&item.lesson_slug).map(item=>normalizeLessonSlug(item.lesson_slug!)));
+ const ordered=[...candidates].filter(item=>(item.prerequisites??[]).every(id=>completedSlugs.has(normalizeLessonSlug(id)))).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
  );
  const resumable=ordered.find(item=>item.progress_status==="in_progress");
