@@ -1763,7 +1763,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ രണ്ട് ലളിതമായ വിശേഷണങ്ങൾ ഉപയോഗിച്ച് വിവരിക്കൂ.",
+        "speaking_prompt": "Describe an object in your home using two simple adjectives.",
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
           "prompt": "The book is old എന്ന വാക്യത്തിൽ adjective ഏതാണ്?",
@@ -1912,7 +1912,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "നിങ്ങളുടെ വീടിനടുത്തുള്ള ഒരു സ്ഥലം വിവരിക്കൂ. ഇന്നത്തെ കാലാവസ്ഥയും പറയൂ.",
+        "speaking_prompt": "Describe a place near your home. Also talk about today's weather.",
         "speaking_sentence_frame": "The ____ is near my ____. It is ____ today.",
         "quick_check": {
           "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
@@ -2062,7 +2062,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയൂ.",
+        "speaking_prompt": "Say how you feel right now. Also mention one simple need.",
         "speaking_sentence_frame": "I feel ____. I need ____.",
         "quick_check": {
           "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
@@ -2213,7 +2213,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "ഒരു സുഹൃത്തിനെ നാളെയൊരു കാര്യത്തിന് ക്ഷണിക്കൂ.",
+        "speaking_prompt": "Invite a friend to do something with you tomorrow.",
         "speaking_sentence_frame": "Would you like to ____ tomorrow? We can ____.",
         "quick_check": {
           "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
@@ -2362,7 +2362,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. എന്തുകൊണ്ട് ഇഷ്ടമാണെന്ന് പറയൂ.",
+        "speaking_prompt": "Choose a food, book, or place you like. Explain why you like it.",
         "speaking_sentence_frame": "I like ____. I think it is ____ because ____.",
         "quick_check": {
           "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
@@ -2491,7 +2491,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾ സാധാരണ യാത്ര ചെയ്യുന്ന രീതി പറയൂ. യാത്രയ്ക്ക് എത്ര സമയം എടുക്കുമെന്നും പറയൂ.",
+        "speaking_prompt": "Tell Gabroo how you usually travel. Also say how long the journey takes.",
         "speaking_sentence_frame": "I travel by ____. It takes ____ minutes.",
         "quick_check": {
           "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
@@ -2646,7 +2646,7 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "നിങ്ങളുടെ ജോലി അല്ലെങ്കിൽ പഠനം രണ്ട് വാക്യങ്ങളിൽ വിവരിക്കൂ.",
+        "speaking_prompt": "Describe your work or studies in two sentences.",
         "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____.",
         "quick_check": {
           "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
@@ -2799,7 +2799,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിച്ച്, ഒരു നിമിഷം കാത്തിരിക്കാൻ പറഞ്ഞ്, തിരിച്ചു വിളിക്കാമെന്ന് പറയൂ.",
+        "speaking_prompt": "Start a phone conversation, ask someone to wait for a moment, and say you will call back.",
         "speaking_sentence_frame": "Hello, this is ____. Please ____. I'll ____.",
         "quick_check": {
           "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
@@ -2954,7 +2954,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "ഒരു സുഹൃത്തിനോട് ഇന്ന് വൈകുന്നേരം കാണാൻ സമയം ഉണ്ടോ എന്ന് ചോദിക്കൂ. പറ്റില്ലെങ്കിൽ നാളെ നിർദ്ദേശിക്കൂ.",
+        "speaking_prompt": "Ask a friend if they are free to meet this evening. If not, suggest tomorrow.",
         "speaking_sentence_frame": "Are you free ____? If not, is ____ okay?",
         "quick_check": {
           "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
@@ -3109,7 +3109,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾക്ക് ഒരു കാര്യം കേൾക്കാൻ കഴിഞ്ഞില്ലെന്ന് കരുതി. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ.",
+        "speaking_prompt": "Imagine you did not hear something. Apologise and ask the person to repeat it.",
         "speaking_sentence_frame": "I'm sorry, I didn't ____. Could you ____?",
         "quick_check": {
           "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
@@ -3270,7 +3270,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ ഒരു കൂടിക്കാഴ്ച വേണമെന്ന് കരുതൂ. ലഭ്യമായ സമയം ചോദിച്ച് ഒരു സമയം നിശ്ചയിക്കൂ. പിന്നീട് സമയം മാറ്റേണ്ടിവന്നാൽ അത് എങ്ങനെ ചോദിക്കും?",
+        "speaking_prompt": "Imagine you need an appointment at an office or service centre. Ask what times are available and book one. How would you ask to reschedule it later?",
         "speaking_sentence_frame": "I'd like to make an appointment. Is ____ available? Could I ____?",
         "speaking_completion_evidence": [
           "asks_about_a_specific_available_time",
@@ -3433,7 +3433,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "നിങ്ങൾ ഒരു ഭക്ഷണശാലയിൽ എത്തിയെന്ന് കരുതൂ. മെനു ചോദിക്കൂ, ഒരു ഭക്ഷണവും പാനീയവും ഓർഡർ ചെയ്യൂ, അവസാനം ബിൽ ആവശ്യപ്പെടൂ.",
+        "speaking_prompt": "Imagine you are at a restaurant. Ask for the menu, order a meal and a drink, and ask for the bill.",
         "speaking_sentence_frame": "Could we see the menu, please? I'd like ____ and ____, please. Could we have ____?",
         "speaking_completion_evidence": [
           "requests_a_menu_politely",
@@ -5132,7 +5132,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "ഒരു റെയിൽവേ സ്റ്റേഷനിൽ ടിക്കറ്റ് കൗണ്ടറിൽ നിൽക്കുന്നതായി കരുതൂ. കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, വില അറിയൂ, പിന്നെ ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ.",
+        "speaking_prompt": "Imagine you are at a railway ticket counter. Ask for a ticket to Kannur, ask the fare, and then ask which platform the train leaves from.",
         "speaking_sentence_frame": "I'd like a ticket to ____. How much is it? Which platform does the train leave from?",
         "speaking_completion_evidence": [
           "requests_a_ticket_to_a_destination",

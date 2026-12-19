@@ -7,6 +7,16 @@ import {buildGabrooLessonRoleplayFocus} from "./gabroo-curriculum.js";
 import {learnerLessonContentSchema,projectLearnerLessonContent,evaluateAuthoredExercise} from "@gabenglish/contracts";
 
 describe("Stage 1 seed import mapping",()=>{
+ it("keeps the known speaking-task mismatch pending human editorial review",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const lesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+  expect(lesson).toBeDefined();
+  expect(lesson).toMatchObject({status:"draft",editorial:{review_status:"pending"}});
+  expect(lesson?.body.speaking_prompt_ml).toContain("സുഹൃത്തിനെയോ");
+  expect(lesson?.body.speaking_prompt).toContain("object in your home");
+ });
+
  it("describes the module from the imported lesson count without stale fixed totals",()=>{
   expect(stageOneModuleDescription(20)).toBe("20 beginner lessons for everyday communication");
   expect(stageOneModuleDescription(5)).toBe("5 beginner lessons for everyday communication");
@@ -216,5 +226,89 @@ describe("Stage 1 seed import mapping",()=>{
  });
  it("canonicalises JSON objects independently of property order",()=>{
   expect(canonicalJson({b:2,a:1})).toBe(canonicalJson({a:1,b:2}));
+ });
+});
+
+describe("Stage 1 bilingual example language validation",()=>{
+ it("rejects an example without English-script target text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.examples[0].en="എന്റെ പേര് അനു ആണ്.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English example")).toBe(true);
+ });
+ it("rejects an example translation without Malayalam-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.examples[0].ml="My name is Anu.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam example translation")).toBe(true);
+ });
+});
+
+describe("Stage 1 guided-practice language direction",()=>{
+ it("rejects a guided prompt without Malayalam-script learner text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.guided_practice[0].prompt="My name is Rahul.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam-script learner prompt")).toBe(true);
+ });
+ it("rejects a guided answer without English-script target text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.guided_practice[0].answers=["എന്റെ പേര് രാഹുൽ ആണ്."];
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English reference answer")).toBe(true);
+ });
+});
+
+describe("Stage 1 teaching alternative language validation",()=>{
+ it("rejects a teaching alternative without English-script target text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.teaching_points[0].accepted_alternatives=["ഞാൻ അനു ആണ്."];
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English accepted alternative")).toBe(true);
+ });
+});
+
+describe("Stage 1 within-lesson practice variety",()=>{
+ it("keeps learner prompts, teaching prompts, and vocabulary terms unique within each lesson",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const normalise=(value:string)=>value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," ");
+  for(const lesson of seed.items){
+   const guidedPrompts=lesson.body.guided_practice.map(item=>normalise(item.prompt));
+   const teachingPrompts=lesson.body.teaching_points.map(item=>normalise(item.prompt_ml));
+   const vocabularyTerms=lesson.body.vocabulary.map(item=>normalise(item.en));
+   expect(new Set(guidedPrompts).size,lesson.id+" guided prompts").toBe(guidedPrompts.length);
+   expect(new Set(teachingPrompts).size,lesson.id+" teaching prompts").toBe(teachingPrompts.length);
+   expect(new Set(vocabularyTerms).size,lesson.id+" vocabulary terms").toBe(vocabularyTerms.length);
+  }
+ });
+});
+
+describe("Stage 1 speaking and quick-check language validation",()=>{
+ it("rejects a speaking task without Malayalam-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.speaking_prompt="നിങ്ങളുടെ സുഹൃത്തിനെ വിവരിക്കൂ.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain English-script speaking task text")).toBe(true);
+ });
+ it("rejects a sentence frame without English-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.speaking_sentence_frame="ഇത് എന്റെ വീടാണ്.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English sentence frame")).toBe(true);
+ });
+ it("rejects a quick-check prompt without Malayalam-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.quick_check.prompt="What is your name?";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam quick-check prompt")).toBe(true);
  });
 });
