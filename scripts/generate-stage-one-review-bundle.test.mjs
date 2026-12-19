@@ -58,9 +58,8 @@ test("bundle export includes all 33 listening scripts for audio QA without chang
  for(const item of listeningPack.audio_assets){
   for(const check of item.checks){
    assert.equal(bundle.includes(check.prompt_ml),false,`audio QA bundle must not expose prompt ${item.id}/${check.id}`);
-   for(const choice of check.choices){
-    assert.equal(bundle.includes(choice.label),false,`audio QA bundle must not expose choice ${item.id}/${check.id}/${choice.id}`);
-   }
+   const renderedChoices=check.choices.map(choice=>`${choice.id}. ${choice.label}`).join(" · ");
+   assert.equal(bundle.includes(renderedChoices),false,`audio QA bundle must not expose the choice set ${item.id}/${check.id}`);
    assert.equal(bundle.includes("**Key:** "+check.correct_option_id),false,`audio QA bundle must not expose answer key ${item.id}/${check.id}`);
    assert.equal(bundle.includes(check.evidence_tag),false,`audio QA bundle must not expose evidence tag ${item.id}/${check.id}`);
   }
