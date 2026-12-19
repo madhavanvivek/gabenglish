@@ -539,6 +539,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const notYetDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
   expect(notYetDue.statusCode).toBe(200);
   expect(notYetDue.json()).toMatchObject({due_count:0,revisions:[]});
+  const prematureScheduledRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
+  });
+  expect(prematureScheduledRevision.statusCode).toBe(409);
+  expect(prematureScheduledRevision.json().error.code).toBe("REVISION_NOT_DUE");
+  const noPrematureRevisionRows=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(noPrematureRevisionRows.rows[0]?.count).toBe(0);
 
   await pool.query(
    "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
