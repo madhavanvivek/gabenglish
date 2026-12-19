@@ -115,6 +115,9 @@ for (const file of files) {
     // Enforce the learner-facing completeness contract for the dedicated
     // Malayalam-to-English Stage 1 pack, without constraining other seed packs.
     if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1) {
+      if (typeof lesson.body?.teaching_goal !== "string" || !lesson.body.teaching_goal.trim() || lesson.body.teaching_goal.length > 500) {
+        errors.push(label + ": Stage 1 requires a non-empty teaching_goal of at most 500 characters");
+      }
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
         errors.push(label + ": Stage 1 requires at least three bilingual examples");
