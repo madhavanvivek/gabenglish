@@ -496,6 +496,17 @@ export default function GabrooScreen(){
    }
   }finally{
    if(operationId!==null&&isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;
+   // Resume can happen before native cleanup finishes; reconcile again when
+   // the last cleanup owner releases, but only on the active focused screen.
+   if(screenFocusedRef.current&&appIsActiveRef.current&&shouldResetGabrooTranscriptionRecordingState({
+    hasRecording:transcriptionRecordingRef.current!==null,
+    hasAudioUri:transcriptionUriRef.current!==null,
+    operationActive:transcriptionOperationRef.current,
+    uploadActive:transcriptionUploadControllerRef.current!==null
+   })){
+    setTranscriptionRecording(false);
+    setTranscriptionBusy(false);
+   }
   }
  };
  const startTranscriptionCapture=async()=>{
