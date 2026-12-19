@@ -27,8 +27,17 @@ export function selectLearningRecommendation(
  candidates:LearningRecommendationCandidate[],
  direction:"ml_to_en"|"en_to_ml"
 ):LearningRecommendation|null{
- const completedSlugs=new Set(candidates.filter(item=>item.progress_status==="completed"&&item.lesson_slug).map(item=>normalizeLessonSlug(item.lesson_slug!)));
- const ordered=[...candidates].filter(item=>(item.prerequisites??[]).every(id=>completedSlugs.has(normalizeLessonSlug(id)))).sort((a,b)=>
+ const completedSlugsByCourse=new Map<string,Set<string>>();
+ for(const item of candidates){
+  if(item.progress_status!=="completed"||!item.lesson_slug)continue;
+  const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+  completed.add(normalizeLessonSlug(item.lesson_slug));
+  completedSlugsByCourse.set(item.course_id,completed);
+ }
+ const ordered=[...candidates].filter(item=>{
+  const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+  return (item.prerequisites??[]).every(id=>completed.has(normalizeLessonSlug(id)));
+ }).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
  );
  const resumable=ordered.find(item=>item.progress_status==="in_progress");
