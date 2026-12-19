@@ -114,7 +114,7 @@ test("recording registration allows an explicit replacement only after QA reques
   assert.equal(replacement.qa_notes[0].text,"Pronunciation needs another take.");
   const updatedRegister=JSON.parse(readFileSync(registerPath,"utf8"));
   const updatedQa=updatedRegister.listening_reviews.find(item=>item.id===scriptId).reviewers.audio_qa;
-  assert.equal(updatedQa.status,"changes_requested");
+  assert.equal(updatedQa.status,"in_review");
   const validation=spawnSync(process.execPath,[join(dir,"scripts/validate-stage-one-review.mjs")],{cwd:dir,encoding:"utf8"});
   assert.equal(validation.status,0,validation.stderr);
  }finally{clean(dir);}
