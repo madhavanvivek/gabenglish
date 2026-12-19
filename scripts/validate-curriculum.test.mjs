@@ -454,3 +454,17 @@ test("curriculum validator rejects blank or non-text Malayalam speaking instruct
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+test("curriculum validator requires a teaching goal for every Stage 1 lesson",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(pack.items.filter(item=>typeof item.body?.teaching_goal==="string"&&item.body.teaching_goal.trim()).length,32);
+    delete pack.items[10].body.teaching_goal;
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Stage 1 requires a non-empty teaching_goal of at most 500 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
