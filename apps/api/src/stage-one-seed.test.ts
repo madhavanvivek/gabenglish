@@ -282,10 +282,10 @@ describe("Stage 1 within-lesson practice variety",()=>{
 describe("Stage 1 speaking and quick-check language validation",()=>{
  it("rejects a speaking task without Malayalam-script text",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
-  raw.items[0].body.speaking_prompt="Describe your friend.";
+  raw.items[0].body.speaking_prompt="നിങ്ങളുടെ സുഹൃത്തിനെ വിവരിക്കൂ.";
   const result=stageOneSeedSchema.safeParse(raw);
   expect(result.success).toBe(false);
-  expect(result.error?.issues.some(issue=>issue.message==="must contain Malayalam-script speaking task text")).toBe(true);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain English-script speaking task text")).toBe(true);
  });
  it("rejects a sentence frame without English-script text",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
