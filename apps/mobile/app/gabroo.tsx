@@ -122,7 +122,13 @@ export default function GabrooScreen(){
  const voiceMessageDispatchedRef=useRef(false);
  const load=useCallback(async()=>{
   const requestId=++loadRequestId.current;
-  if(shouldResetGabrooConversationForLessonChange({selectedLessonId:currentLessonId,activeConversationLessonId:activeConversationLessonIdRef.current})){setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}
+  if(shouldResetGabrooConversationForLessonChange({selectedLessonId:currentLessonId,activeConversationLessonId:activeConversationLessonIdRef.current})){
+   // Invalidate requests started under the previous lesson before clearing its UI.
+   // Their finally blocks are generation-guarded and must not leave the new lesson busy.
+   conversationActionRequestId.current+=1;
+   setBusy(false);
+   setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");
+  }
   setLoading(true);setError("");
   try{
    const status=await getSubscriptionStatus();
