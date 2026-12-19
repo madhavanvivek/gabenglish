@@ -76,5 +76,11 @@ test("listening quality treats case and surrounding whitespace as the same speak
 test("listening quality rejects choice IDs that differ only by surrounding whitespace",()=>{
   const script=validScript();
   script.checks[0].choices[2].id=" b ";
-  assert.match(validateListeningScriptQuality(script).join("\\n"),/answer choice IDs must be distinct/);
+  assert.match(validateListeningScriptQuality(script).join("\n"),/answer choice IDs must be distinct/);
+});
+
+test("listening quality rejects a correct-option key padded with whitespace",()=>{
+  const script=validScript();
+  script.checks[0].correct_option_id=" b ";
+  assert.match(validateListeningScriptQuality(script).join("\\n"),/correct_option_id must reference an existing choice/);
 });
