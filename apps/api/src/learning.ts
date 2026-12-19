@@ -28,7 +28,9 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  const raw=(authoring as {prerequisites?:unknown}).prerequisites;
  if(raw===undefined)return true;
  if(!Array.isArray(raw)||raw.some(value=>typeof value!=="string"))return false;
- const slugs=[...new Set((raw as string[]).map(normalizeLessonSlug))];
+ const normalizedSlugs=(raw as string[]).map(normalizeLessonSlug);
+ if(normalizedSlugs.some(slug=>slug.length===0))return false;
+ const slugs=[...new Set(normalizedSlugs)];
  if(slugs.length===0)return true;
  const result=await pool.query<{slug:string;completed:boolean}>(
   `SELECT required.slug,
