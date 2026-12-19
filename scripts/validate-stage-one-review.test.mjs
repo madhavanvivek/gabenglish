@@ -174,7 +174,7 @@ test("review validator rejects duplicate lesson and listening review IDs",()=>{
       const path=join(directory,"content/review/stage-one-review-register.json");
       const register=JSON.parse(readFileSync(path,"utf8"));
       register[collection][1].id=register[collection][0].id;
-      writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+      writeFileSync(path,JSON.stringify(register,null,2)+"\n");
       const result=runValidator(directory);
       assert.notEqual(result.status,0);
       assert.match(result.stderr,/contains duplicate ID/);
