@@ -85,3 +85,71 @@ export function isGabrooMessageRecoveryUpdateCurrent(input:{
 export function isGabrooMessagePersistenceOwnerCurrent(input:{ownerId:number;activeOwnerId:number}):boolean{
  return input.ownerId===input.activeOwnerId;
 }
+/** A transcription receipt may be attached only to the lesson/conversation that requested it. */
+export function isGabrooTranscriptionRequestCurrent(input:{
+ requestId:number;
+ activeRequestId:number;
+ requestConversationId:string;
+ activeConversationId:string|null|undefined;
+ requestLessonId:string|undefined;
+ selectedLessonId:string|undefined;
+ conversationLessonId:string|null|undefined;
+ focusGeneration:number;
+ activeFocusGeneration:number;
+ screenFocused:boolean;
+ appActive:boolean;
+}):boolean{
+ return input.requestId===input.activeRequestId
+  &&input.requestConversationId===input.activeConversationId
+  &&input.requestLessonId===input.selectedLessonId
+  &&input.focusGeneration===input.activeFocusGeneration
+  &&input.screenFocused
+  &&input.appActive
+  &&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
+}
+/** A stale transcription request must not clear a newer recording's shared file reference. */
+export function isGabrooTranscriptionAudioRefCurrent(input:{requestUri:string;currentUri:string|null}):boolean{
+ return input.requestUri===input.currentUri;
+}
+/** Async cleanup may update voice UI only in the conversation and focus that initiated it. */
+export function isGabrooTranscriptionCleanupCurrent(input:{
+ requestConversationId:string|null;
+ activeConversationId:string|null|undefined;
+ focusGeneration:number;
+ activeFocusGeneration:number;
+ screenFocused:boolean;
+ appActive:boolean;
+}):boolean{
+ return input.requestConversationId===input.activeConversationId
+  &&input.focusGeneration===input.activeFocusGeneration
+  &&input.screenFocused
+  &&input.appActive;
+}
+
+/** Only the current native transcription operation may release its shared lock. */
+export function isGabrooTranscriptionOperationOwnerCurrent(input:{ownerId:number;activeOwnerId:number}):boolean{
+ return input.ownerId===input.activeOwnerId;
+}
+
+
+/** Resume may clear a stale recording indicator only after every native/upload owner is gone. */
+export function shouldResetGabrooTranscriptionRecordingState(input:{
+ hasRecording:boolean;
+ hasAudioUri:boolean;
+ operationActive:boolean;
+ uploadActive:boolean;
+}):boolean{
+ return !input.hasRecording&&!input.hasAudioUri&&!input.operationActive&&!input.uploadActive;
+}
+
+/** UI reconciliation is safe only on the active, focused screen after all owners release. */
+export function shouldReconcileGabrooTranscriptionRecordingState(input:{
+ appActive:boolean;
+ screenFocused:boolean;
+ hasRecording:boolean;
+ hasAudioUri:boolean;
+ operationActive:boolean;
+ uploadActive:boolean;
+}):boolean{
+ return input.appActive&&input.screenFocused&&shouldResetGabrooTranscriptionRecordingState(input);
+}
