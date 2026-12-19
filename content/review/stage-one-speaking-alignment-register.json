@@ -14,7 +14,7 @@
       "learning_designer"
     ],
     "approval_rule": "A finding may be approved only when all required reviewer roles are approved with reviewer identity and timezone-qualified ISO-8601 timestamps.",
-    "learner_import_blocked_until_all_findings_approved": true
+    "learner_publication_blocked_until_all_findings_approved": true
   },
   "summary": {
     "finding_count": 27,
