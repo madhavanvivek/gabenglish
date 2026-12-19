@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
+const {createGabrooConversation,getGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -59,6 +59,18 @@ describe("Vocabulary review priority API",()=>{
   expect(fetchMock).toHaveBeenCalledOnce();
   const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
   expect(url).toContain("/api/v1/vocabulary/review/priority?limit=12");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
+ });
+});
+
+describe("Gabroo speaking-history pagination API",()=>{
+ it("requests an older speaking-only page without fetching conversation messages",async()=>{
+  const fetchMock=vi.mocked(fetch);
+  const payload={conversation:{id:conversationId},messages:[],speaking_activity:{started_at:"2026-12-18T00:00:00.000Z",status:"active",total_turns:8,has_more:true,next_before:5,turns:[]}};
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(payload),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(getGabrooConversation(conversationId,6,true)).resolves.toEqual(payload);
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/gabroo/conversations/"+conversationId+"?speaking_before=6&speaking_only=true");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
  });
 });
