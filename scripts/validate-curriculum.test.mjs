@@ -510,3 +510,47 @@ test("curriculum validator keeps the approved enrichment summary synchronized wi
     assert.match(result.stderr,/approved_enrichment_entries summary does not match enrichment review decisions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator keeps English Gabroo speaking tasks separate from Malayalam guidance",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="മലയാളം മാത്രം";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt must contain English-language text/);
+    assert.match(result.stderr,/speaking_prompt must not contain Malayalam-script learner guidance/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator bounds the English speaking prompt and sentence frame",()=>{
+  for(const field of ["speaking_prompt","speaking_sentence_frame"]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+      const pack=JSON.parse(readFileSync(path,"utf8"));
+      pack.items[0].body[field]="A".repeat(501);
+      writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,new RegExp(field+" must be at most 500 characters"));
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("curriculum validator requires English text in Gabroo sentence frames",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_sentence_frame="മലയാളം മാത്രം";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_sentence_frame must contain English-language text/);
+    assert.match(result.stderr,/speaking_sentence_frame must not contain Malayalam-script learner guidance/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
