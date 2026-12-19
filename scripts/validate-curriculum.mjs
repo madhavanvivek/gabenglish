@@ -169,7 +169,7 @@ for (const file of files) {
         if (lesson.body.speaking_prompt.length > 500) {
           errors.push(label + ": speaking_prompt must be at most 500 characters");
         }
-        if (/[\\u0D00-\\u0D7F]/u.test(lesson.body.speaking_prompt)) {
+        if (containsMalayalamScript(lesson.body.speaking_prompt)) {
           errors.push(label + ": speaking_prompt must not contain Malayalam-script learner guidance; use speaking_prompt_ml");
         }
       }
@@ -189,7 +189,7 @@ for (const file of files) {
         if (lesson.body.speaking_sentence_frame.length > 500) {
           errors.push(label + ": speaking_sentence_frame must be at most 500 characters");
         }
-        if (/[\\u0D00-\\u0D7F]/u.test(lesson.body.speaking_sentence_frame)) {
+        if (containsMalayalamScript(lesson.body.speaking_sentence_frame)) {
           errors.push(label + ": speaking_sentence_frame must not contain Malayalam-script learner guidance");
         }
       }
