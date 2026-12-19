@@ -1,4 +1,4 @@
-import {createHmac,randomUUID} from "node:crypto";
+import {createHash,createHmac,randomUUID} from "node:crypto";
 import pg from "pg";
 import {afterAll,beforeAll,describe,expect,it} from "vitest";
 import {buildApp} from "./app.js";
@@ -890,6 +890,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
      (SELECT COUNT(*)::int FROM speaking_turns WHERE session_id=$2) AS speaking_turn_count,
      (SELECT consumed_at IS NOT NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_consumed,
      (SELECT consumed_message_id IS NOT NULL FROM gabroo_voice_recognition_receipts WHERE id=$3) AS receipt_linked,
+     (SELECT reviewed_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$3) AS reviewed_transcript_hash,
+     (SELECT transcript_edited FROM gabroo_voice_recognition_receipts WHERE id=$3) AS transcript_edited,
      (SELECT turn_count FROM gabroo_conversations WHERE id=$1) AS conversation_turn_count,
      (SELECT state FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$4) AS request_state,
      (SELECT sequence_number FROM speaking_turns WHERE session_id=$2) AS speaking_sequence`,
@@ -897,6 +899,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   expect(afterRetry.rows[0]).toEqual({
    message_count:2,speaking_turn_count:1,receipt_consumed:true,receipt_linked:true,
+   reviewed_transcript_hash:createHash("sha256").update(payload.message).digest("hex"),transcript_edited:true,
    conversation_turn_count:1,request_state:"completed",speaking_sequence:1
   });
 
