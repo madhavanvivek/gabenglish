@@ -463,11 +463,11 @@ test("curriculum validator requires learner hints and feedback for every Stage 1
     const pack=JSON.parse(readFileSync(path,"utf8"));
     delete pack.items[0].body.guided_practice[0].hint;
     pack.items[0].body.guided_practice[1].feedback="   ";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/guided_practice\\[0\\]: a non-empty learner hint is required/);
-    assert.match(result.stderr,/guided_practice\\[1\\]: a non-empty model feedback response is required/);
+    assert.match(result.stderr,/guided_practice\[0\]: a non-empty learner hint is required/);
+    assert.match(result.stderr,/guided_practice\[1\]: a non-empty model feedback response is required/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -477,7 +477,7 @@ test("curriculum validator restricts Stage 1 practice to supported assessment do
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
     pack.items[0].body.guided_practice[0].stage_one_domain="miscellaneous";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/stage_one_domain must be a supported Stage 1 assessment domain/);
