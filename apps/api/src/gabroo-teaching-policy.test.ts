@@ -428,6 +428,14 @@ describe("Gabroo teaching policy",()=>{
   expect(policy.revisionPracticeContext).toEqual({attemptCount:0,incorrectAttemptCount:0,lastAttemptCorrect:null});
  });
 
+ it("gives a first-level hint after exactly one incorrect focused revision attempt",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",revisionAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false}});
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("Exactly one focused revision check has been incorrect");
+  expect(guidance).toContain("first-level hint");
+  expect(guidance).not.toContain("Several focused revision attempts have been incorrect");
+ });
+
  it("resets revision hint escalation after a verified successful revision retry",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",revisionAttemptContext:{attemptCount:5,incorrectAttemptCount:4,lastAttemptCorrect:true}});
   const guidance=policy.responseGuidance.join(" ");
