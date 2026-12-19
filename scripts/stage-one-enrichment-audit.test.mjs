@@ -62,3 +62,27 @@ test("reports malformed batch documents and missing filenames without throwing",
   assert.equal(report.invalidEntries[1].reason, "fileName must be a non-empty string");
   assert.equal(report.overlaps[0].batchCount, 2);
 });
+
+test("produces the same ordered overlap report when named batches arrive in a different order", () => {
+  const batches = [
+    { fileName: "batch-02.json", lessons: [{ lesson_id: "lesson-z" }, { lesson_id: "lesson-a" }] },
+    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }] },
+  ];
+
+  assert.deepEqual(
+    summarizeEnrichmentOverlaps(batches),
+    summarizeEnrichmentOverlaps([...batches].reverse()),
+  );
+});
+
+test("treats a non-array document collection as an empty report", () => {
+  const report = summarizeEnrichmentOverlaps(null);
+
+  assert.equal(report.batchCount, 0);
+  assert.equal(report.entryCount, 0);
+  assert.equal(report.uniqueLessonCount, 0);
+  assert.equal(report.overlapLessonCount, 0);
+  assert.equal(report.invalidEntryCount, 0);
+  assert.deepEqual(report.overlaps, []);
+  assert.deepEqual(report.invalidEntries, []);
+});
