@@ -44,4 +44,44 @@ Each bundle contains all 33 listening-script packets. The `audio_qa` role is spe
    The QA recorder updates the selected profile and the separate `audio_qa` reviewer status. The role becomes approved only when both profiles are approved. Use `changes_requested` with a failed `--check` and specific `--notes` when a recording needs another take. Add `--dry-run` to preview both register and manifest changes without writing them.
 5. Run `pnpm validate:stage1-review` after recording decisions. The validator independently checks editorial sign-offs, recording provenance, reviewer identity, timestamps, and all required QA checks.
 
+ 
+## Learner playback integration
+
+The learner lesson schema supports either the legacy single `audio_url` field or a pair of independently recorded profile URLs. For Stage 1, use the pair only after the script has all three editorial approvals and both recording slots have passed audio QA:
+
+```json
+{
+  "type": "listening",
+  "id": "listen-shop-purchase",
+  "title": "Buying a notebook",
+  "instruction": "Listen first, then answer the question.",
+  "audio_profiles": {
+    "slow_clear": "https://YOUR-ASSET-HOST/path/slow-clear.wav",
+    "natural_paced": "https://YOUR-ASSET-HOST/path/natural-paced.wav"
+  },
+  "transcript_policy": "hide_until_first_attempt"
+}
+```
+
+The two profile URLs must be distinct durable HTTPS object URLs without credentials, signed query parameters or fragments. The learner player selects the matching recording; it does not simulate the slow-clear take by changing the natural-paced recording's playback rate. The legacy `audio_url` field remains supported only for older single-asset lessons. Do not populate either field with placeholders, preview links or unapproved recordings. Learner visibility still requires the separate reviewed lesson-version import and publication gates.
+
+ 
+## Stage 1 teaching-goal completeness
+
+All 32 core Stage 1 lesson records now contain a concise learner-facing teaching goal aligned with the lesson summary and existing examples. The curriculum validator enforces this field for every Stage 1 lesson so future edits cannot silently reintroduce missing goals. These additions remain draft authoring content and do not constitute editorial approval.
+
+## Generate the learner playback allowlist
+
+Run `pnpm stage1:build-playback-map` to inspect which listening scripts are eligible for learner playback. The command reads the core lesson pack, listening script pack, editorial review register and recording manifest. It writes a read-only allowlist to stdout; it does not modify review decisions, seed content, learner records or publication state.
+
+A script is included only when its linked lesson has all three editorial approvals, the listening script has its three editorial approvals plus audio-QA approval, and both distinct slow-clear/natural-paced recordings have valid durable HTTPS object URLs, checksums, duration, recorder and QA provenance, and all required QA checks passed. The release-policy switches must also remain enabled. Temporary URLs, incomplete metadata, one-profile-only recordings and failed/pending QA keep the script blocked.
+
+To save the current allowlist to a new file, use:
+
+```bash
+pnpm stage1:build-playback-map -- --output /tmp/stage1-listening-playback-map.json
+```
+
+Add `--require-all` when a release process must fail unless every listening script is eligible. This generated map is an integration input for a later reviewed learner-content import; it is not itself a publication or deployment command.
+
 Bundle generation is read-only with respect to the review register. It reports the status it finds; it never changes it. Editorial approval, publication and production deployment remain separate gates.

@@ -29,6 +29,21 @@ describe("learner-safe lesson content",()=>{
   expect(projected?.blocks[0]).toEqual({type:"listening",id:"listen-1",title:"At the station",instruction:"Listen and identify the platform.",audio_url:"https://cdn.example.com/station.mp3",transcript_policy:"hide_until_first_attempt"});
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...activity,audio_url:"http://cdn.example.com/station.mp3"}]}).success).toBe(false);
  });
+
+ it("accepts and projects separate slow-clear and natural-paced recording URLs",()=>{
+  const activity={type:"listening",id:"listen-profiles",title:"At the station",instruction:"Listen and identify the platform.",audio_profiles:{slow_clear:"https://cdn.example.com/station-slow.wav",natural_paced:"https://cdn.example.com/station-natural.wav"},transcript_policy:"hide_until_first_attempt"};
+  const projected=projectLearnerLessonContent({schema_version:1,blocks:[activity]});
+  expect(projected?.blocks[0]).toEqual(activity);
+ });
+ it("requires both distinct playback recordings and rejects temporary or credentialed URLs",()=>{
+  const base={type:"listening",id:"listen-profiles",title:"At the station",instruction:"Listen and identify the platform.",transcript_policy:"hide_until_first_attempt"};
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[base]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,audio_profiles:{slow_clear:"https://cdn.example.com/station-slow.wav"}}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,audio_profiles:{slow_clear:"https://cdn.example.com/station.wav",natural_paced:"https://cdn.example.com/station.wav"}}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,audio_profiles:{slow_clear:"https://cdn.example.com/station-slow.wav?token=temp",natural_paced:"https://cdn.example.com/station-natural.wav"}}]}).success).toBe(false);
+  expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,audio_profiles:{slow_clear:"https://user:secret@cdn.example.com/station-slow.wav",natural_paced:"https://cdn.example.com/station-natural.wav"}}]}).success).toBe(false);
+ });
+
  it("rejects malformed or unsupported content blocks",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{type:"video",url:"https://example.com"}]}).success).toBe(false);
   expect(learnerLessonContentSchema.safeParse({schema_version:2,blocks:[{type:"text",body:"Hello"}]}).success).toBe(false);

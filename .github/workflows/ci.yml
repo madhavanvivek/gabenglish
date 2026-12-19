@@ -39,6 +39,10 @@ jobs:
         run: pnpm validate:stage1-review
       - name: Test strict editorial review timestamp validation
         run: pnpm test:review-validation
+      - name: Smoke-test approval-gated Stage 1 learner playback map
+        run: |
+          pnpm stage1:build-playback-map -- --output "$RUNNER_TEMP/stage1-listening-playback-map.json"
+          node -e 'const m=require(process.env.RUNNER_TEMP+"/stage1-listening-playback-map.json"); if(m.status!=="blocked"||m.summary.eligible_count!==0||m.summary.blocked_count!==33) process.exit(1)'
       - name: Smoke-test Stage 1 reviewer command without modifying the register
         run: pnpm stage1:record-review -- --kind lesson --id ml-en.stage1.introductions --role kerala_malayalam_editor --status in_review --reviewer "CI dry-run" --dry-run
       - name: Smoke-test full Stage 1 lesson review bundle export

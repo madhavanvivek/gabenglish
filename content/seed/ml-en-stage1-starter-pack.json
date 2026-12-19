@@ -1772,7 +1772,8 @@
           "identifies_the_object_being_described",
           "uses_two_appropriate_describing_words"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ സുഹൃത്തിനെയോ പരിചയമുള്ള ഒരാളെയോ കുറിച്ച് ഗബ്രൂവിനോട് വിവരിക്കൂ. അവരുടെ രൂപവും സ്വഭാവവും പറയാൻ ലളിതമായ ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ സുഹൃത്തിനെയോ പരിചയമുള്ള ഒരാളെയോ കുറിച്ച് ഗബ്രൂവിനോട് വിവരിക്കൂ. അവരുടെ രൂപവും സ്വഭാവവും പറയാൻ ലളിതമായ ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ.",
+        "teaching_goal": "Describe familiar people, objects and places using simple adjectives and complete sentences."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -1921,7 +1922,8 @@
           "identifies_a_nearby_place",
           "describes_current_weather"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ താമസിക്കുന്ന സ്ഥലത്തെ കുറിച്ചും അവിടത്തെ ഇന്നത്തെ കാലാവസ്ഥയെ കുറിച്ചും ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ താമസിക്കുന്ന സ്ഥലത്തെ കുറിച്ചും അവിടത്തെ ഇന്നത്തെ കാലാവസ്ഥയെ കുറിച്ചും ഗബ്രൂവിനോട് പറയൂ.",
+        "teaching_goal": "Describe where familiar places are and report everyday weather using clear location words and simple weather sentences."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2071,7 +2073,8 @@
           "communicates_a_current_feeling",
           "expresses_a_simple_need"
         ],
-        "speaking_prompt_ml": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ അത് ഗബ്രൂവിനോട് ലളിതമായി വിശദീകരിക്കൂ."
+        "speaking_prompt_ml": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ അത് ഗബ്രൂവിനോട് ലളിതമായി വിശദീകരിക്കൂ.",
+        "teaching_goal": "Express common feelings and ask for simple help or necessities using I feel, I am and I need."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2222,7 +2225,8 @@
           "makes_a_clear_invitation",
           "suggests_a_shared_activity"
         ],
-        "speaking_prompt_ml": "നാളെയോ ഈ വാരാന്ത്യത്തിലോ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന കാര്യം ഗബ്രൂവിനോട് പറയൂ. ഒരു സുഹൃത്തിനെ കൂടെ വരാൻ ക്ഷണിക്കുന്നതും പരിശീലിക്കൂ."
+        "speaking_prompt_ml": "നാളെയോ ഈ വാരാന്ത്യത്തിലോ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന കാര്യം ഗബ്രൂവിനോട് പറയൂ. ഒരു സുഹൃത്തിനെ കൂടെ വരാൻ ക്ഷണിക്കുന്നതും പരിശീലിക്കൂ.",
+        "teaching_goal": "Share a simple future plan, suggest an activity and invite someone politely."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2371,7 +2375,8 @@
           "states_a_personal_preference",
           "gives_a_simple_reason"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ സിനിമയോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. അത് ഇഷ്ടപ്പെടാനുള്ള കാരണം ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ സിനിമയോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. അത് ഇഷ്ടപ്പെടാനുള്ള കാരണം ഗബ്രൂവിനോട് പറയൂ.",
+        "teaching_goal": "Express a preference or simple opinion and support it with one clear reason using because."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2526,7 +2531,8 @@
           "states_a_mode_of_transport",
           "communicates_a_journey_duration"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ.",
+        "teaching_goal": "Describe a usual journey, ask about travel time and find basic transport locations."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2679,7 +2685,8 @@
           "describes_work_or_study",
           "adds_a_routine_activity"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ കുറിച്ച് ഗബ്രൂവിനോട് പറയൂ. ദിവസവും ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ വിവരിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ കുറിച്ച് ഗബ്രൂവിനോട് പറയൂ. ദിവസവും ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ വിവരിക്കൂ.",
+        "teaching_goal": "Describe your job, workplace or studies and explain familiar daily responsibilities."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2834,7 +2841,8 @@
           "opens_a_phone_conversation",
           "makes_a_clear_callback_or_wait_request"
         ],
-        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനെ ഫോണിൽ വിളിക്കുകയോ സന്ദേശം അയക്കുകയോ ചെയ്യുന്നതായി കരുതൂ. നിങ്ങൾക്ക് പറയാനുള്ള കാര്യം ഇംഗ്ലീഷിൽ ഗബ്രൂവിനോട് പരിശീലിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനെ ഫോണിൽ വിളിക്കുകയോ സന്ദേശം അയക്കുകയോ ചെയ്യുന്നതായി കരുതൂ. നിങ്ങൾക്ക് പറയാനുള്ള കാര്യം ഇംഗ്ലീഷിൽ ഗബ്രൂവിനോട് പരിശീലിക്കൂ.",
+        "teaching_goal": "Start and manage a basic phone exchange, ask someone to wait and leave or return a message."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2989,7 +2997,8 @@
           "asks_about_availability",
           "suggests_an_alternative_time"
         ],
-        "speaking_prompt_ml": "ഒരു സ്ഥലത്ത് എന്തെങ്കിലും ചെയ്യാൻ അനുവാദം ചോദിക്കുകയോ ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് അന്വേഷിക്കുകയോ ചെയ്യൂ. വിനയമുള്ള ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സ്ഥലത്ത് എന്തെങ്കിലും ചെയ്യാൻ അനുവാദം ചോദിക്കുകയോ ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് അന്വേഷിക്കുകയോ ചെയ്യൂ. വിനയമുള്ള ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ.",
+        "teaching_goal": "Ask permission politely and check whether someone is available at a suitable time."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3144,7 +3153,8 @@
           "apologises_for_missing_information",
           "requests_repetition_politely"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ വൈകിയെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് കാരണം ചുരുക്കത്തിൽ പറയൂ. മനസ്സിലാകാത്ത കാര്യം വീണ്ടും വിശദീകരിക്കാനും ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ വൈകിയെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് കാരണം ചുരുക്കത്തിൽ പറയൂ. മനസ്സിലാകാത്ത കാര്യം വീണ്ടും വിശദീകരിക്കാനും ആവശ്യപ്പെടൂ.",
+        "teaching_goal": "Apologise politely, request repetition and check understanding with a simple clarification question."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
