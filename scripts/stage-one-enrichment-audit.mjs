@@ -24,7 +24,13 @@ export function summarizeEnrichmentOverlaps(documents) {
       }
 
       const entries = occurrences.get(lessonId) ?? [];
-      entries.push({\n        fileName: document.fileName,\n        entryIndex: index,\n        taskType: lesson.independent_practice?.task_type ?? null,\n        learnerInstruction: lesson.independent_practice?.learner_instruction_en ?? null,\n        spacedContext: lesson.spaced_review?.context ?? null,\n      });
+      entries.push({
+        fileName: document.fileName,
+        entryIndex: index,
+        taskType: lesson.independent_practice?.task_type ?? null,
+        learnerInstruction: lesson.independent_practice?.learner_instruction_en ?? null,
+        spacedContext: lesson.spaced_review?.context ?? null,
+      });
       occurrences.set(lessonId, entries);
     });
   }
