@@ -178,7 +178,7 @@ describe("isGabrooTranscriptionAudioRefCurrent",()=>{
  });
 });
 describe("isGabrooTranscriptionCleanupCurrent",()=>{
- const current={requestConversationId:"conversation-a",activeConversationId:"conversation-a",focusGeneration:2,activeFocusGeneration:2,screenFocused:true};
+ const current={requestConversationId:"conversation-a",activeConversationId:"conversation-a",focusGeneration:2,activeFocusGeneration:2,screenFocused:true,appActive:true};
  it("allows cleanup UI updates in the original focused conversation",()=>{
   expect(isGabrooTranscriptionCleanupCurrent(current)).toBe(true);
  });
@@ -186,6 +186,7 @@ describe("isGabrooTranscriptionCleanupCurrent",()=>{
   expect(isGabrooTranscriptionCleanupCurrent({...current,activeConversationId:"conversation-b"})).toBe(false);
   expect(isGabrooTranscriptionCleanupCurrent({...current,activeFocusGeneration:3})).toBe(false);
   expect(isGabrooTranscriptionCleanupCurrent({...current,screenFocused:false})).toBe(false);
+  expect(isGabrooTranscriptionCleanupCurrent({...current,appActive:false})).toBe(false);
  });
 });
 
