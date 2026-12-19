@@ -326,27 +326,16 @@ test("review validator rejects malformed recording checksums and non-positive du
 test("review validator accepts a recorded asset with a valid SHA-256 and positive integer duration after editorial approval",()=>{
   const directory=makeFixture();
   try{
-    const registerPath=join(directory,"content/review/stage-one-review-register.json");
-    const register=JSON.parse(readFileSync(registerPath,"utf8"));
-    const review=register.listening_reviews[0];
-    for(const role of ["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"]){
-      review.reviewers[role].status="approved";
-      review.reviewers[role].reviewer="Editorial reviewer";
-      review.reviewers[role].reviewed_at="2026-12-18T12:00:00.000Z";
-    }
-    review.status="approved";review.decision="approved";review.updated_at="2026-12-18T12:00:00.000Z";
-    register.summary.approved_listening_scripts=1;
-    writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
+    approveFirstListeningScriptForRecording(directory);
     const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
-    const slots=manifest.assets.filter(slot=>slot.listening_script_id===review.id);
-    slots[0].status="recorded_pending_qa";
-    slots[0].audio_file="https://cdn.example.test/audio/test.wav";
-    slots[0].checksum_sha256="a".repeat(64);
-    slots[0].duration_ms=42000;
-    slots[0].recorded_by="Recorder";
-    slots[0].recorded_at="2026-12-18T12:00:00.000Z";
-    slots[1].status="ready_to_record";
+    const slot=manifest.assets[0];
+    slot.status="recorded_pending_qa";
+    slot.audio_file="https://cdn.example.test/audio/test.wav";
+    slot.checksum_sha256="a".repeat(64);
+    slot.duration_ms=42000;
+    slot.recorded_by="Recorder";
+    slot.recorded_at="2026-12-18T12:00:00.000Z";
     writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
@@ -387,9 +376,13 @@ test("review validator rejects malformed recording checksums and non-positive du
 
 
 function approveFirstListeningScriptForRecording(directory){
+  const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+  const scriptId=manifest.assets[0].listening_script_id;
   const registerPath=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(registerPath,"utf8"));
-  const review=register.listening_reviews[0];
+  const review=register.listening_reviews.find(item=>item.id===scriptId);
+  assert.ok(review,"Missing editorial review for recording fixture script: "+scriptId);
   for(const role of ["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"]){
     review.reviewers[role].status="approved";
     review.reviewers[role].reviewer="Editorial reviewer";
@@ -400,9 +393,7 @@ function approveFirstListeningScriptForRecording(directory){
   review.updated_at="2026-12-18T12:00:00.000Z";
   register.summary.approved_listening_scripts=1;
   writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
-  const manifestPath=join(directory,"content/review/stage-one-listening-recording-manifest.json");
-  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
-  for(const slot of manifest.assets.filter(item=>item.listening_script_id===review.id)){
+  for(const slot of manifest.assets.filter(item=>item.listening_script_id===scriptId)){
     slot.status="ready_to_record";
     slot.qa_status="not_started";
   }
