@@ -235,3 +235,20 @@ describe("Stage 1 bilingual example language validation",()=>{
   expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam example translation")).toBe(true);
  });
 });
+
+describe("Stage 1 guided-practice language direction",()=>{
+ it("rejects a guided prompt without Malayalam-script learner text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.guided_practice[0].prompt="My name is Rahul.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam-script learner prompt")).toBe(true);
+ });
+ it("rejects a guided answer without English-script target text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.guided_practice[0].answers=["എന്റെ പേര് രാഹുൽ ആണ്."];
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English reference answer")).toBe(true);
+ });
+});
