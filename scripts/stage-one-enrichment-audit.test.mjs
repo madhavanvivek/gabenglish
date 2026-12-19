@@ -37,11 +37,11 @@ test("reports repeated entries within one batch rather than silently deduplicati
 
 test("reports malformed enrichment entries separately", () => {
   const report = summarizeEnrichmentOverlaps([
-    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }, {}, { lesson_id: " " }] },
+    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }, null, {}, { lesson_id: " " }] },
     { fileName: "batch-02.json", lessons: null },
   ]);
 
-  assert.equal(report.invalidEntryCount, 3);
+  assert.equal(report.invalidEntryCount, 4);
   assert.equal(report.invalidEntries[0].entryIndex, 1);
   assert.match(report.invalidEntries[2].reason, /array/);
 });
