@@ -1,3 +1,5 @@
+import {readFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
 import type {FastifyInstance} from "fastify";
 import type {Pool} from "pg";
 import {z} from "zod";
@@ -16,6 +18,39 @@ const reviewSchema=z.object({
 function error(reply:any,requestId:string,status:number,code:string,message:string){
  return reply.code(status).send({error:{code,message,request_id:requestId}});
 }
+const stageOneSpeakingAlignmentRegisterPath=fileURLToPath(new URL("../../../content/review/stage-one-speaking-alignment-register.json",import.meta.url));
+const requiredSpeakingAlignmentReviewerRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"] as const;
+
+export function validateStageOneSpeakingAlignmentForPublication(register:unknown){
+ if(!register||typeof register!=="object"||Array.isArray(register))return {ok:false as const,reason:"The Stage 1 speaking alignment review register is unavailable."};
+ const value=register as Record<string,any>;
+ if(value.policy?.learner_publication_blocked_until_all_findings_approved!==true)return {ok:false as const,reason:"The Stage 1 speaking alignment publication policy is not enabled."};
+ if(!Array.isArray(value.findings)||value.findings.length===0)return {ok:false as const,reason:"The Stage 1 speaking alignment register has no review findings."};
+ const findings=value.findings as Array<Record<string,any>>;
+ for(const finding of findings){
+  if(finding?.status!=="approved"||finding?.decision!=="approved")return {ok:false as const,reason:"All Stage 1 speaking alignment findings require approval before publication."};
+  for(const role of requiredSpeakingAlignmentReviewerRoles){
+   const review=finding.reviewers?.[role];
+   const timestamp=typeof review?.reviewed_at==="string"?review.reviewed_at:"";
+   const timezoneQualifiedIso=/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-](?:0\\d|1[0-4]):[0-5]\\d)$/u.test(timestamp);
+   if(review?.status!=="approved"||typeof review.reviewer!=="string"||!review.reviewer.trim()||!timezoneQualifiedIso||!Number.isFinite(Date.parse(timestamp))){
+    return {ok:false as const,reason:"Every Stage 1 speaking alignment finding requires named, timestamped sign-off from all three reviewer roles."};
+   }
+  }
+ }
+ if(value.summary?.finding_count!==findings.length||value.summary?.approved_findings!==findings.length)return {ok:false as const,reason:"The Stage 1 speaking alignment review summary is inconsistent."};
+ return {ok:true as const};
+}
+
+async function readStageOneSpeakingAlignmentPublicationGate(){
+ try{
+  const register=JSON.parse(await readFile(stageOneSpeakingAlignmentRegisterPath,"utf8"));
+  return validateStageOneSpeakingAlignmentForPublication(register);
+ }catch{
+  return {ok:false as const,reason:"The Stage 1 speaking alignment review register could not be loaded; publication is blocked."};
+ }
+}
+
 export function validateCurriculumVersionForApproval(content:unknown){
  const parsed=learnerLessonContentSchema.safeParse(content);
  if(!parsed.success)return {ok:false,reason:"The lesson content does not match the learner-safe lesson schema."};
@@ -123,6 +158,11 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
    else{course.publishable=false;course.blockers.push(row.lesson_title??"A lesson is missing");}
   }
   for(const course of courses.values())if(course.lesson_count===0)course.publishable=false;
+  const stageOneCourse=courses.get([...courses.values()].find(course=>course.code==="ml-en-stage1-starter")?.id??"");
+  if(stageOneCourse){
+   const alignmentGate=await readStageOneSpeakingAlignmentPublicationGate();
+   if(!alignmentGate.ok){stageOneCourse.publishable=false;stageOneCourse.blockers.push(alignmentGate.reason);}
+  }
   return {courses:[...courses.values()]};
  });
  app.post("/api/v1/admin/curriculum/courses/:courseId/publish",async(request,reply)=>{
@@ -134,13 +174,20 @@ export async function registerCurriculumAdminRoutes(app:FastifyInstance,pool:Poo
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
-   const course=await client.query<{id:string;status:string;learning_direction:string}>(
-    "SELECT id,status,learning_direction FROM courses WHERE id=$1 FOR UPDATE",[courseId.data]
+   const course=await client.query<{id:string;code:string;status:string;learning_direction:string}>(
+    "SELECT id,code,status,learning_direction FROM courses WHERE id=$1 FOR UPDATE",[courseId.data]
    );
    const target=course.rows[0];
    if(!target||target.status!=="draft"||target.learning_direction!=="ml_to_en"){
     await client.query("ROLLBACK");
     return error(reply,request.id,404,"COURSE_NOT_FOUND","The unpublished Malayalam-to-English course was not found.");
+   }
+   if(target.code==="ml-en-stage1-starter"){
+    const alignmentGate=await readStageOneSpeakingAlignmentPublicationGate();
+    if(!alignmentGate.ok){
+     await client.query("ROLLBACK");
+     return error(reply,request.id,409,"STAGE1_ALIGNMENT_REVIEW_PENDING",alignmentGate.reason);
+    }
    }
    const versions=await client.query<{lesson_id:string;lesson_status:string;version_id:string;version_status:string;educator_review_status:string;content:unknown}>(
     `SELECT l.id AS lesson_id,l.status AS lesson_status,lv.id AS version_id,lv.status AS version_status,
