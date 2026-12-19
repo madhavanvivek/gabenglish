@@ -13,6 +13,7 @@ function fixture(){
  for(const path of ["scripts/register-stage-one-recording.mjs","scripts/iso-timestamp.mjs","scripts/validate-stage-one-review.mjs","content/review/stage-one-review-register.json","content/review/stage-one-listening-recording-manifest.json","content/seed/ml-en-stage1-starter-pack.json","content/seed/stage-one-listening-script-pack.json"]){
   const target=join(dir,path);mkdirSync(join(target,".."),{recursive:true});writeFileSync(target,readFileSync(join(root,path)));
  }
+ cpSync(join(root,"content/editorial"),join(dir,"content/editorial"),{recursive:true});
  const registerPath=join(dir,"content/review/stage-one-review-register.json");
  const register=JSON.parse(readFileSync(registerPath,"utf8"));
  const review=register.listening_reviews.find(item=>item.id===scriptId);
