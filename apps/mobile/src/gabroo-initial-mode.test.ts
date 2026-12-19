@@ -1,4 +1,4 @@
-import {isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooMessagePersistenceOwnerCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -151,4 +151,9 @@ describe("isGabrooMessageRecoveryUpdateCurrent",()=>{
   expect(isGabrooMessageRecoveryUpdateCurrent({...current,activeConversationId:"conversation-b"})).toBe(false);
  });
 });
-
+describe("isGabrooMessagePersistenceOwnerCurrent",()=>{
+ it("allows only the owner of the current persistence lock to release it",()=>{
+  expect(isGabrooMessagePersistenceOwnerCurrent({ownerId:4,activeOwnerId:4})).toBe(true);
+  expect(isGabrooMessagePersistenceOwnerCurrent({ownerId:3,activeOwnerId:4})).toBe(false);
+ });
+});
