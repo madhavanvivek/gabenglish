@@ -43,5 +43,5 @@ test("reports malformed enrichment entries separately", () => {
 
   assert.equal(report.invalidEntryCount, 4);
   assert.equal(report.invalidEntries[0].entryIndex, 1);
-  assert.match(report.invalidEntries[2].reason, /array/);
+  assert.match(report.invalidEntries[3].reason, /array/);
 });
