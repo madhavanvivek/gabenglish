@@ -31,7 +31,7 @@ function editFirstLesson(directory,edit){
   const path=join(directory,"content/review/stage-one-review-register.json");
   const register=JSON.parse(readFileSync(path,"utf8"));
   edit(register.lesson_reviews[0]);
-  writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+  writeFileSync(path,JSON.stringify(register,null,2));
 }
 
 test("review validator accepts the current draft register and recording plan",()=>{
