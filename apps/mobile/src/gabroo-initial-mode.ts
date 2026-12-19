@@ -130,3 +130,14 @@ export function isGabrooTranscriptionCleanupCurrent(input:{
 export function isGabrooTranscriptionOperationOwnerCurrent(input:{ownerId:number;activeOwnerId:number}):boolean{
  return input.ownerId===input.activeOwnerId;
 }
+
+
+/** Resume may clear a stale recording indicator only after every native/upload owner is gone. */
+export function shouldResetGabrooTranscriptionRecordingState(input:{
+ hasRecording:boolean;
+ hasAudioUri:boolean;
+ operationActive:boolean;
+ uploadActive:boolean;
+}):boolean{
+ return !input.hasRecording&&!input.hasAudioUri&&!input.operationActive&&!input.uploadActive;
+}
