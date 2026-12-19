@@ -88,3 +88,11 @@ test("does not allow the same recording URL to be used for both playback profile
  assert.equal(result.summary.eligible_count,0);
  assert.ok(result.blocked[0].reasons.includes("playback_profiles_must_use_distinct_recordings"));
 });
+
+test("keeps playback blocked when either release policy is disabled",()=>{
+ const data=fixtures();
+ data.recordingManifest.release_policy.no_learner_playback_before_audio_qa_approval=false;
+ const result=buildStageOneListeningPlaybackMap(data);
+ assert.equal(result.summary.eligible_count,0);
+ assert.ok(result.blocked.every(item=>item.reasons.includes("learner_playback_before_audio_qa_policy_not_enabled")));
+});
