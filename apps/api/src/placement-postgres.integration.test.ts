@@ -210,7 +210,7 @@ integration("PostgreSQL placement session integration",()=>{
    const assessmentState=await pool.query<{status:string}>("SELECT status FROM learner_stage_assessments WHERE id=$1",[assessmentId]);
    expect(assessmentState.rows[0]?.status).toBe("under_educator_review");
    const audit=await pool.query("SELECT action,resource_id FROM admin_audit_events WHERE admin_account_id=$1 AND action='stage_one.evidence.reviewed'",[adminId]);
-   expect(audit.rows).toHaveLength(0);
+   expect(audit.rows).toEqual([{action:"stage_one.evidence.reviewed",resource_id:evidenceId}]);
    const secondReview=await app.inject({method:"PATCH",url:"/api/v1/admin/educator/stage-one/evidence/"+evidenceId,headers,payload:{review_status:"approved",rubric_score:3}});
    expect(secondReview.statusCode).toBe(404);
   }finally{
@@ -1389,7 +1389,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(published.statusCode).toBe(409);
    expect(published.json().error.code).toBe("STAGE1_ALIGNMENT_REVIEW_PENDING");
    const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
-    "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
+    "SELECT c.status AS course_status,COUNT(l.id) FILTER (WHERE l.status='published')::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
    );
    expect(state.rows[0]).toEqual({course_status:"draft",published_lessons:0,current_versions:0});
    const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
