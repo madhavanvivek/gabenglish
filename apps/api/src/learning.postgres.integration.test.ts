@@ -795,6 +795,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ambiguousPrerequisiteId,ambiguousVersionId]);
   const ambiguousLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(ambiguousLesson.statusCode).toBe(409);
+  const ambiguousRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(ambiguousRecommendation.statusCode).toBe(200);
+  expect(ambiguousRecommendation.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
  });
 
  it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
