@@ -435,10 +435,15 @@ for (const enrichmentFile of enrichmentFiles) {
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
         errors.push(label + ": common_errors must contain 2–4 lesson-specific entries");
       } else {
+        const lessonErrorPatterns = new Set();
         for (const [errorIndex, error] of item.common_errors.entries()) {
           const errorLabel = label + " common_errors[" + errorIndex + "]";
           if (typeof error?.learner_pattern === "string" && error.learner_pattern.trim()) {
             const normalizedPattern = error.learner_pattern.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
+            if (lessonErrorPatterns.has(normalizedPattern)) {
+              errors.push(errorLabel + ": duplicate learner error pattern within this lesson");
+            }
+            lessonErrorPatterns.add(normalizedPattern);
             const patternKey = item.lesson_id + "::" + normalizedPattern;
             const previous = enrichmentErrorPatterns.get(patternKey);
             if (previous) {
@@ -461,6 +466,8 @@ for (const enrichmentFile of enrichmentFiles) {
         || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2
         || review.success_criteria.some(criterion => typeof criterion !== "string" || !criterion.trim())) {
         errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria");
+      } else if (new Set(review.success_criteria.map(criterion => criterion.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US"))).size !== review.success_criteria.length) {
+        errors.push(label + ": spaced_review success criteria must be unique");
       }
     }
   } catch (error) {
