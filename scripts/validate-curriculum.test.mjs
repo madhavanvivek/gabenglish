@@ -483,3 +483,30 @@ test("curriculum validator restricts Stage 1 practice to supported assessment do
     assert.match(result.stderr,/stage_one_domain must be a supported Stage 1 assessment domain/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects duplicate common learner-error patterns within one lesson",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].common_errors[1].learner_pattern=batch.lessons[0].common_errors[0].learner_pattern;
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate learner error pattern within this lesson/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate spaced-review success criteria",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const batch=JSON.parse(readFileSync(path,"utf8"));
+    batch.lessons[0].spaced_review.success_criteria[1]=batch.lessons[0].spaced_review.success_criteria[0];
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/spaced_review success criteria must be unique/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
