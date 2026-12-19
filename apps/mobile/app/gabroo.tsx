@@ -563,29 +563,29 @@ export default function GabrooScreen(){
    focusGeneration:requestFocusGeneration,activeFocusGeneration:screenFocusGeneration.current,
    screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current,
   });
+  // This request may clean up only the audio file it uploaded. Never use the
+  // shared discard helper here: a newer lesson may already own that ref.
+  const discardRequestAudio=async()=>{
+   if(transcriptionUriRef.current===uri)transcriptionUriRef.current=null;
+   await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+  };
   transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
    const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:requestConversationId,signal:controller.signal});
-   if(!isCurrentTranscription()){await discardTranscriptionAudio();return;}
+   if(!isCurrentTranscription()){await discardRequestAudio();return;}
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
-   const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
-   if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
-   if(!isCurrentTranscription()){await discardTranscriptionAudio();return;}
+   await discardRequestAudio();
+   if(!isCurrentTranscription())return;
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
-   await discardTranscriptionAudio();
+   await discardRequestAudio();
    if(isCurrentTranscription())setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(!isCurrentTranscription()){
-     setTranscript(null);
-     setReviewedTranscript("");
-     setVoiceReceiptId(null);
-     await discardTranscriptionAudio();
-    }
+    if(!isCurrentTranscription())await discardRequestAudio();
     if(screenFocusedRef.current)setTranscriptionBusy(false);
    }
   }
