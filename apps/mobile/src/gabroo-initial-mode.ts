@@ -141,3 +141,15 @@ export function shouldResetGabrooTranscriptionRecordingState(input:{
 }):boolean{
  return !input.hasRecording&&!input.hasAudioUri&&!input.operationActive&&!input.uploadActive;
 }
+
+/** UI reconciliation is safe only on the active, focused screen after all owners release. */
+export function shouldReconcileGabrooTranscriptionRecordingState(input:{
+ appActive:boolean;
+ screenFocused:boolean;
+ hasRecording:boolean;
+ hasAudioUri:boolean;
+ operationActive:boolean;
+ uploadActive:boolean;
+}):boolean{
+ return input.appActive&&input.screenFocused&&shouldResetGabrooTranscriptionRecordingState(input);
+}
