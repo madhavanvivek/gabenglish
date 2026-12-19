@@ -640,11 +640,23 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(revisionAttempt.statusCode).toBe(200);
   expect(revisionAttempt.json()).toMatchObject({attempt_mode:"revision",result:{correct:false,feedback_category:"grammar"}});
-  const rescheduledAfterIncorrect=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string}>(
-   "SELECT due_at,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+  const inProgressReview=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string;review_started_at:Date|null}>(
+   "SELECT due_at,revision_attempts,last_outcome,review_started_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(rescheduledAfterIncorrect.rows[0]).toMatchObject({revision_attempts:1,last_outcome:"again"});
+  expect(inProgressReview.rows[0]).toMatchObject({revision_attempts:1,last_outcome:"again"});
+  expect(inProgressReview.rows[0]!.due_at.getTime()).toBeLessThanOrEqual(Date.now());
+  expect(inProgressReview.rows[0]!.review_started_at).not.toBeNull();
+  const secondExerciseRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:"I'm Sam"}
+  });
+  expect(secondExerciseRevision.statusCode).toBe(200);
+  expect(secondExerciseRevision.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
+  const rescheduledAfterIncorrect=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string;review_started_at:Date|null}>(
+   "SELECT due_at,revision_attempts,last_outcome,review_started_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(rescheduledAfterIncorrect.rows[0]).toMatchObject({revision_attempts:2,last_outcome:"again",review_started_at:null});
   expect(rescheduledAfterIncorrect.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
   const revisionHistory=await app.inject({
    method:"GET",url:lessonUrl+"/exercises/greeting/revision-attempts",headers
