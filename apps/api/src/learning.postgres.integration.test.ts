@@ -777,11 +777,29 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const current=await pool.query<{version_id:string}>(
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','null'::jsonb,true) WHERE id=$1",
+   [current.rows[0]!.version_id]
+  );
+  const nullAuthoringLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(nullAuthoringLesson.statusCode).toBe(409);
+  const nullAuthoringSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(nullAuthoringSession.statusCode).toBe(409);
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\\"prerequisites\\":null}'::jsonb,true) WHERE id=$1",
+   [current.rows[0]!.version_id]
+  );
+  const nullPrerequisitesLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(nullPrerequisitesLesson.statusCode).toBe(409);
+  const nullPrerequisitesSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(nullPrerequisitesSession.statusCode).toBe(409);
+
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
   );
-  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const blockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(blockedLesson.statusCode).toBe(409);
   expect(blockedLesson.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
