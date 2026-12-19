@@ -69,7 +69,7 @@ if(replacingAfterQaChanges){
  slot.qa_reviewer=null;
  slot.qa_reviewed_at=null;
  const audioQaReview=review.reviewers.audio_qa;
- audioQaReview.status="in_review";
+ audioQaReview.status="pending";
  audioQaReview.reviewer=null;
  audioQaReview.reviewed_at=null;
  // Retain prior QA notes as an audit trail; the replacement take starts a fresh check set.
