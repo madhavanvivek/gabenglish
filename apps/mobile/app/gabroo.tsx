@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -566,7 +566,7 @@ export default function GabrooScreen(){
   // This request may clean up only the audio file it uploaded. Never use the
   // shared discard helper here: a newer lesson may already own that ref.
   const discardRequestAudio=async()=>{
-   if(transcriptionUriRef.current===uri)transcriptionUriRef.current=null;
+   if(isGabrooTranscriptionAudioRefCurrent({requestUri:uri,currentUri:transcriptionUriRef.current}))transcriptionUriRef.current=null;
    await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
   };
   transcriptionUploadControllerRef.current=controller;
