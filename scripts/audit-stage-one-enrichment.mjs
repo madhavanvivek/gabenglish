@@ -7,7 +7,7 @@ const directory = join(process.cwd(), "content", "editorial");
 const files = (await readdir(directory))
   .filter(name => {
     const prefix = "stage-one-enrichment-batch-";
-    const stem = name.slice(prefix.length, -" .json".trim().length);
+    const stem = name.slice(prefix.length, -".json".length);
     return name.startsWith(prefix) && name.endsWith(".json")
       && stem.length === 2 && [...stem].every(char => char >= "0" && char <= "9");
   })
