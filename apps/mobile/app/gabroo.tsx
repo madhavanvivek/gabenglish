@@ -462,22 +462,28 @@ export default function GabrooScreen(){
   const focusGeneration=screenFocusGeneration.current;
   const requestConversationId=transcriptionConversationIdRef.current;
   const recording=transcriptionRecordingRef.current;
-  transcriptionRecordingRef.current=null;
   const uri=transcriptionUriRef.current??recording?.getURI()??null;
+  const ownsOperationLock=!transcriptionOperationRef.current&&(recording!==null||uri!==null);
+  if(ownsOperationLock)transcriptionOperationRef.current=true;
+  transcriptionRecordingRef.current=null;
   transcriptionUriRef.current=null;
   transcriptionConversationIdRef.current=null;
-  if(recording){
-   recording.setOnRecordingStatusUpdate(null);
-   await recording.stopAndUnloadAsync().catch(()=>undefined);
-  }
-  if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-  if(isGabrooTranscriptionCleanupCurrent({
-   requestConversationId,activeConversationId:activeConversationIdRef.current,
-   focusGeneration,activeFocusGeneration:screenFocusGeneration.current,
-   screenFocused:screenFocusedRef.current,
-  })){
-   setTranscriptionRecording(false);
-   setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
+  try{
+   if(recording){
+    recording.setOnRecordingStatusUpdate(null);
+    await recording.stopAndUnloadAsync().catch(()=>undefined);
+   }
+   if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+   if(isGabrooTranscriptionCleanupCurrent({
+    requestConversationId,activeConversationId:activeConversationIdRef.current,
+    focusGeneration,activeFocusGeneration:screenFocusGeneration.current,
+    screenFocused:screenFocusedRef.current,
+   })){
+    setTranscriptionRecording(false);
+    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
+   }
+  }finally{
+   if(ownsOperationLock)transcriptionOperationRef.current=false;
   }
  };
  const startTranscriptionCapture=async()=>{
