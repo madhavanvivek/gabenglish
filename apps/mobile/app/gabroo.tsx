@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooTranscriptionOperationOwnerCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -98,6 +98,7 @@ export default function GabrooScreen(){
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionConversationIdRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
+ const transcriptionOperationIdRef=useRef(0);
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
@@ -237,6 +238,7 @@ export default function GabrooScreen(){
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
    if(!transcriptionUploadActive&&!transcriptionOperationRef.current){
     if(transcriptionRecording){
+     const operationId=++transcriptionOperationIdRef.current;
      transcriptionOperationRef.current=true;
      transcriptionRecordingRef.current=null;
      transcriptionRecording.setOnRecordingStatusUpdate(null);
@@ -245,11 +247,12 @@ export default function GabrooScreen(){
       if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
      }).finally(async()=>{
       await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
-      transcriptionOperationRef.current=false;
+      if(isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;
      });
     }else if(transcriptionUri){
+     const operationId=++transcriptionOperationIdRef.current;
      transcriptionOperationRef.current=true;
-     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined).finally(()=>{transcriptionOperationRef.current=false;});
+     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined).finally(()=>{if(isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;});
     }
     transcriptionUriRef.current=null;
    }
@@ -472,8 +475,8 @@ export default function GabrooScreen(){
   const requestConversationId=transcriptionConversationIdRef.current;
   const recording=transcriptionRecordingRef.current;
   const uri=transcriptionUriRef.current??recording?.getURI()??null;
-  const ownsOperationLock=!transcriptionOperationRef.current&&(recording!==null||uri!==null);
-  if(ownsOperationLock)transcriptionOperationRef.current=true;
+  const operationId=!transcriptionOperationRef.current&&(recording!==null||uri!==null)?++transcriptionOperationIdRef.current:null;
+  if(operationId!==null)transcriptionOperationRef.current=true;
   transcriptionRecordingRef.current=null;
   transcriptionUriRef.current=null;
   transcriptionConversationIdRef.current=null;
@@ -492,7 +495,7 @@ export default function GabrooScreen(){
     setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
    }
   }finally{
-   if(ownsOperationLock)transcriptionOperationRef.current=false;
+   if(operationId!==null&&isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;
   }
  };
  const startTranscriptionCapture=async()=>{
@@ -500,6 +503,7 @@ export default function GabrooScreen(){
   if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
   const captureConversationId=active.id;
   transcriptionConversationIdRef.current=captureConversationId;
+  const operationId=++transcriptionOperationIdRef.current;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
@@ -528,13 +532,14 @@ export default function GabrooScreen(){
   }catch(reason){
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not start voice recording.");
-  }finally{transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
+  }finally{if(isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);if((!appIsActiveRef.current||!screenFocusedRef.current)&&transcriptionRecordingRef.current)void discardTranscriptionAudio();}
  };
  const stopTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   const recording=transcriptionRecordingRef.current;
   const captureConversationId=transcriptionConversationIdRef.current;
   if(!recording||!captureConversationId||captureConversationId!==active?.id||transcriptionOperationRef.current)return;
+  const operationId=++transcriptionOperationIdRef.current;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);
   const uri=recording.getURI();
   recording.setOnRecordingStatusUpdate(null);
@@ -562,7 +567,7 @@ export default function GabrooScreen(){
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
-   transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
+   if(isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
   }
  };
  const reviewAndTranscribe=async()=>{
