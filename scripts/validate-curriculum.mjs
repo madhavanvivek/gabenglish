@@ -442,14 +442,15 @@ for (const enrichmentFile of enrichmentFiles) {
             const normalizedPattern = error.learner_pattern.trim().replace(/\s+/g, " ").toLocaleLowerCase("en-US");
             if (lessonErrorPatterns.has(normalizedPattern)) {
               errors.push(errorLabel + ": duplicate learner error pattern within this lesson");
-            }
-            lessonErrorPatterns.add(normalizedPattern);
-            const patternKey = item.lesson_id + "::" + normalizedPattern;
-            const previous = enrichmentErrorPatterns.get(patternKey);
-            if (previous) {
-              warnings.push(errorLabel + ": repeated learner error pattern also appears in " + previous);
             } else {
-              enrichmentErrorPatterns.set(patternKey, errorLabel);
+              lessonErrorPatterns.add(normalizedPattern);
+              const patternKey = item.lesson_id + "::" + normalizedPattern;
+              const previous = enrichmentErrorPatterns.get(patternKey);
+              if (previous) {
+                warnings.push(errorLabel + ": repeated learner error pattern also appears in " + previous);
+              } else {
+                enrichmentErrorPatterns.set(patternKey, errorLabel);
+              }
             }
           }
           if (typeof error?.learner_pattern !== "string" || !error.learner_pattern.trim()
