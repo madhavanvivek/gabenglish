@@ -37,7 +37,28 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
   `SELECT required.slug,
      (SELECT COUNT(DISTINCT prerequisite.id)=1
         AND COALESCE(bool_or(p.status='completed'
-          AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')),false)
+          AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
+          AND jsonb_typeof(prerequisite_version.content)='object'
+          AND (
+           NOT (prerequisite_version.content ? 'authoring')
+           OR (
+            jsonb_typeof(prerequisite_version.content->'authoring')='object'
+            AND (
+             NOT (prerequisite_version.content->'authoring' ? 'prerequisites')
+             OR (
+              jsonb_typeof(prerequisite_version.content->'authoring'->'prerequisites')='array'
+              AND NOT EXISTS(
+               SELECT 1
+               FROM jsonb_array_elements(
+                CASE WHEN jsonb_typeof(prerequisite_version.content->'authoring'->'prerequisites')='array'
+                 THEN prerequisite_version.content->'authoring'->'prerequisites' ELSE '[]'::jsonb END
+               ) AS authored(value)
+               WHERE jsonb_typeof(authored.value)<>'string'
+              )
+             )
+            )
+           )
+          )),false)
       FROM lessons prerequisite
       JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
       LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
