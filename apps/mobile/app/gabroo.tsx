@@ -235,16 +235,25 @@ export default function GabrooScreen(){
    void Speech.stop().catch(()=>undefined);
    const transcriptionRecording=transcriptionRecordingRef.current;
    const transcriptionUri=transcriptionUploadActive?null:transcriptionUriRef.current;
-   if(!transcriptionUploadActive)transcriptionUriRef.current=null;
-   if(transcriptionRecording&&!transcriptionOperationRef.current){
-    transcriptionRecording.setOnRecordingStatusUpdate(null);
-    const uri=transcriptionRecording.getURI()??transcriptionUri;
-    void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
-     if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
-   }else if(transcriptionUri&&!transcriptionOperationRef.current){
-    void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
+   if(!transcriptionUploadActive&&!transcriptionOperationRef.current){
+    if(transcriptionRecording){
+     transcriptionOperationRef.current=true;
+     transcriptionRecordingRef.current=null;
+     transcriptionRecording.setOnRecordingStatusUpdate(null);
+     const uri=transcriptionRecording.getURI()??transcriptionUri;
+     void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
+      if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
+     }).finally(async()=>{
+      await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+      transcriptionOperationRef.current=false;
+     });
+    }else if(transcriptionUri){
+     transcriptionOperationRef.current=true;
+     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined).finally(()=>{transcriptionOperationRef.current=false;});
+    }
+    transcriptionUriRef.current=null;
    }
+   transcriptionConversationIdRef.current=null;
    const recording=recordingRef.current;
    if(recording&&!recordingOperationRef.current){
     recordingRef.current=null;
