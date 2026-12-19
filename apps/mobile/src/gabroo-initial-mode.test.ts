@@ -1,4 +1,4 @@
-import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -168,5 +168,12 @@ describe("isGabrooTranscriptionRequestCurrent",()=>{
   expect(isGabrooTranscriptionRequestCurrent({...current,activeFocusGeneration:4})).toBe(false);
   expect(isGabrooTranscriptionRequestCurrent({...current,appActive:false})).toBe(false);
   expect(isGabrooTranscriptionRequestCurrent({...current,activeRequestId:9})).toBe(false);
+ });
+});
+describe("isGabrooTranscriptionAudioRefCurrent",()=>{
+ it("allows a request to clear only its own audio reference",()=>{
+  expect(isGabrooTranscriptionAudioRefCurrent({requestUri:"file://old.m4a",currentUri:"file://old.m4a"})).toBe(true);
+  expect(isGabrooTranscriptionAudioRefCurrent({requestUri:"file://old.m4a",currentUri:"file://new.m4a"})).toBe(false);
+  expect(isGabrooTranscriptionAudioRefCurrent({requestUri:"file://old.m4a",currentUri:null})).toBe(false);
  });
 });
