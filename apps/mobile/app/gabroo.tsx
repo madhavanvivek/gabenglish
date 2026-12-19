@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -551,11 +551,23 @@ export default function GabrooScreen(){
   if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonId,conversationLessonId:active.current_lesson_id})){setSpeechNotice("This recording belongs to a different lesson context. Return to its original lesson before transcribing it.");return;}
   const requestId=++transcriptionRequestId.current;
   const controller=new AbortController();
+  const requestConversationId=active.id;
+  const requestLessonId=currentLessonId;
+  const requestConversationLessonId=active.current_lesson_id;
+  const requestFocusGeneration=screenFocusGeneration.current;
+  const isCurrentTranscription=()=>isGabrooTranscriptionRequestCurrent({
+   requestId,activeRequestId:transcriptionRequestId.current,
+   requestConversationId,activeConversationId:activeConversationIdRef.current,
+   requestLessonId,selectedLessonId:currentLessonIdRef.current,
+   conversationLessonId:activeConversationLessonIdRef.current??requestConversationLessonId,
+   focusGeneration:requestFocusGeneration,activeFocusGeneration:screenFocusGeneration.current,
+   screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current,
+  });
   transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
-   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:active.id,signal:controller.signal});
-   if(requestId!==transcriptionRequestId.current)return;
+   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:requestConversationId,signal:controller.signal});
+   if(!isCurrentTranscription()){await discardTranscriptionAudio();return;}
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
@@ -563,11 +575,11 @@ export default function GabrooScreen(){
    setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
   }catch(reason){
    await discardTranscriptionAudio();
-   if(requestId===transcriptionRequestId.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
+   if(isCurrentTranscription())setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
   }finally{
    if(transcriptionUploadControllerRef.current===controller){
     transcriptionUploadControllerRef.current=null;
-    if(requestId!==transcriptionRequestId.current||!screenFocusedRef.current||!appIsActiveRef.current){
+    if(!isCurrentTranscription()){
      setTranscript(null);
      setReviewedTranscript("");
      setVoiceReceiptId(null);
