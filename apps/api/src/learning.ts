@@ -5,7 +5,7 @@ import type {Pool,PoolClient} from "pg";
 import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
-import {selectLearningRecommendation} from "./learning-recommendations.js";
+import {normalizeLessonSlug,selectLearningRecommendation} from "./learning-recommendations.js";
 
 type Direction="ml_to_en"|"en_to_ml";
 type CatalogRow={
@@ -28,7 +28,7 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  const raw=(authoring as {prerequisites?:unknown}).prerequisites;
  if(raw===undefined)return true;
  if(!Array.isArray(raw)||raw.some(value=>typeof value!=="string"))return false;
- const slugs=[...new Set((raw as string[]).map(id=>id.replace(/[^a-z0-9_-]/gi,"-").toLowerCase()))];
+ const slugs=[...new Set((raw as string[]).map(normalizeLessonSlug))];
  if(slugs.length===0)return true;
  const result=await pool.query<{slug:string;completed:boolean}>(
   `SELECT required.slug,COALESCE(p.status='completed',false) AS completed
