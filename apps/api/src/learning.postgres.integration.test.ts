@@ -683,7 +683,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const successfulRevision=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
   });
-  expect(successfulRevision.statusCode,JSON.stringify(successfulRevision.json())).toBe(200);
+  if(successfulRevision.statusCode!==200)throw new Error("Scheduled revision rejected: "+JSON.stringify(successfulRevision.json()));
+  expect(successfulRevision.statusCode).toBe(200);
   expect(successfulRevision.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
   const rescheduledAfterCorrect=await pool.query<{due_at:Date;interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string}>(
    "SELECT due_at,interval_days,repetitions,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
@@ -968,6 +969,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
 
  it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
+  const transcriptVersionId=randomUUID();
   const content={
    schema_version:1,
    blocks:[
@@ -977,9 +979,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   };
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
-   [ids.version2,ids.lesson,content]
+   [transcriptVersionId,ids.lesson,content]
   );
-  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version2]);
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,transcriptVersionId]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const transcriptUrl=lessonUrl+"/listening/listen-gate/transcript";
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
@@ -992,7 +994,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   // An unrelated exercise attempt in this version must not unlock the transcript.
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','unrelated-exercise','hello',true,'Correct.')",
-   [ids.user,ids.course,ids.lesson,ids.version2]
+   [ids.user,ids.course,ids.lesson,transcriptVersionId]
   );
   const unrelatedAttempt=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(unrelatedAttempt.statusCode).toBe(403);
