@@ -57,6 +57,13 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 | `ml-en.stage1.apologies-and-clarification` | The objective includes checking that the learner understood, but the task and evidence only ask for an apology and repetition. The Malayalam prompt additionally asks the learner to explain why they were late. | Confirm whether the target is clarification after missing information, apologising for lateness, or both. Add a check-back/confirmation turn and matching evidence if understanding-checking remains an objective. |
 
 
+
+| `ml-en.stage1.plans-and-invitations` | The objective explicitly teaches suggesting a plan with “Let's”, but the speaking frame and completion evidence only require an invitation and shared activity. | Confirm whether learners must produce a “Let's …” suggestion. If so, include it in both prompts, the frame and evidence; otherwise narrow the objective. |
+| `ml-en.stage1.opinions-and-reasons` | The objective includes giving an opinion with “I think”, but completion evidence checks only a preference and a reason. The frame contains “I think”, while the learner task does not explicitly require that form. | Decide whether “I think” is a target form or merely a model. If it is assessed, require it in the task and add matching evidence. |
+| `ml-en.stage1.make-appointments` | The English task explicitly asks how to reschedule an appointment, and the frame/evidence include changing a time. The Malayalam prompt only asks the learner to choose a suitable day and time. | Add the rescheduling outcome to the Malayalam instruction if it is required, or remove it consistently from the English task, frame and evidence. |
+| `ml-en.stage1.return-or-exchange-item` | The objective and completion evidence allow either a return or an exchange, but both speaking prompts and the sentence frame only ask for an exchange. | Confirm whether learners should practise both options or exchange only. Align the objective/evidence or add a return request to both prompts and the frame. |
+| `ml-en.stage1.ask-about-clothing-size-colour` | Both speaking prompts and completion evidence require asking about another colour, but the sentence frame only models size and trying the item on. | Add a colour question to the sentence frame or remove the colour outcome from the task/evidence if it is not a target. |
+
 These flags concern internal lesson coherence in addition to Malayalam/English prompt equivalence. They do not establish which version is pedagogically preferred; the curriculum editor must decide and record the approved outcome.
 
 ## Recommended editorial disposition
