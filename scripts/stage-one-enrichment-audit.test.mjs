@@ -4,8 +4,8 @@ import { summarizeEnrichmentOverlaps } from "./stage-one-enrichment-audit.mjs";
 
 test("reports repeated lesson entries across batches without choosing a winner", () => {
   const report = summarizeEnrichmentOverlaps([
-    { fileName: "batch-02.json", lessons: [{ lesson_id: "lesson-b" }, { lesson_id: "lesson-a" }] },
-    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }] },
+    { fileName: "batch-02.json", lessons: [{ lesson_id: "lesson-b" }, { lesson_id: "lesson-a", independent_practice: { task_type: "roleplay", learner_instruction_en: "Ask three questions." }, spaced_review: { context: "At a shop." } }] },
+    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a", independent_practice: { task_type: "question_drill", learner_instruction_en: "Ask two questions." }, spaced_review: { context: "At a café." } }] },
   ]);
 
   assert.equal(report.batchCount, 2);
@@ -17,8 +17,8 @@ test("reports repeated lesson entries across batches without choosing a winner",
     occurrenceCount: 2,
     batchCount: 2,
     entries: [
-      { fileName: "batch-01.json", entryIndex: 0 },
-      { fileName: "batch-02.json", entryIndex: 1 },
+      { fileName: "batch-01.json", entryIndex: 0, taskType: "question_drill", learnerInstruction: "Ask two questions.", spacedContext: "At a café." },
+      { fileName: "batch-02.json", entryIndex: 1, taskType: "roleplay", learnerInstruction: "Ask three questions.", spacedContext: "At a shop." },
     ],
     resolution: "editorial_decision_required",
   });
