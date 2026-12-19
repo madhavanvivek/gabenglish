@@ -3,20 +3,43 @@ import {resolve} from "node:path";
 import {isIsoTimestamp} from "./iso-timestamp.mjs";
 
 const root=process.cwd();
-const readJson=path=>JSON.parse(readFileSync(resolve(root,path),"utf8"));
+const errors=[];
+const fail=message=>errors.push(message);
+const readJson=path=>{
+ try {
+  const value=JSON.parse(readFileSync(resolve(root,path),"utf8"));
+  if(!value||typeof value!=="object"||Array.isArray(value)){
+   fail(path+": expected a JSON object at the document root.");
+   return {};
+  }
+  return value;
+ } catch(error) {
+  fail(path+": unable to read valid JSON ("+error.message+").");
+  return {};
+ }
+};
+const asArray=(value,label)=>{
+ if(!Array.isArray(value)){fail(label+" must be an array.");return [];}
+ return value;
+};
+const validObjects=(items,label)=>{
+ return items.filter((item,index)=>{
+  if(!item||typeof item!=="object"||Array.isArray(item)){
+   fail(label+"["+index+"] must be an object.");
+   return false;
+  }
+  return true;
+ });
+};
 const register=readJson("content/review/stage-one-review-register.json");
 const manifest=readJson("content/review/stage-one-listening-recording-manifest.json");
 const seed=readJson("content/seed/ml-en-stage1-starter-pack.json");
 const listening=readJson("content/seed/stage-one-listening-script-pack.json");
-const errors=[];
-const fail=message=>errors.push(message);
 const isIso=isIsoTimestamp;
-const unique=(items,label)=>{
- const seen=new Set();
- for(const item of items){if(seen.has(item))fail(`${label} contains duplicate ID: ${item}`);seen.add(item);}
-};
-const lessonIds=new Set(seed.items.map(item=>item.id));
-const scriptIds=new Set(listening.audio_assets.map(item=>item.id));
+const seedLessons=validObjects(asArray(seed.items,"Stage 1 seed items"),"Stage 1 seed items");
+const listeningAssets=validObjects(asArray(listening.audio_assets,"Listening script assets"),"Listening script assets");
+const lessonIds=new Set(seedLessons.map(item=>item.id).filter(id=>typeof id==="string"));
+const scriptIds=new Set(listeningAssets.map(item=>item.id).filter(id=>typeof id==="string"));
 const requiredLessonRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
 const requiredListeningRoles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"];
 const reviewStatuses=new Set(["pending","in_review","changes_requested","approved","not_applicable"]);
@@ -26,10 +49,10 @@ if(register.schema_version!=="gabenglish.editorial-review-register.v1")fail("Uns
 if(register.locale!=="ml-IN"||register.stage!==1||register.language_pair?.join("->")!=="ml->en")fail("Editorial review register must target Malayalam-to-English Stage 1.");
 if(!register.policy?.learner_import_blocked_until_all_required_reviews_approved)fail("Learner import must remain blocked until all required reviews are approved.");
 if(register.policy?.reviewer_identity_required!==true||register.policy?.reviewed_at_must_be_iso_8601!==true)fail("Reviewer identity and ISO-8601 review timestamps must be mandatory.");
-const lessons=register.lesson_reviews??[];
-const scripts=register.listening_reviews??[];
-if(lessons.length!==seed.items.length)fail(`Lesson review count ${lessons.length} does not match seed count ${seed.items.length}.`);
-if(scripts.length!==listening.audio_assets.length)fail(`Listening review count ${scripts.length} does not match script pack count ${listening.audio_assets.length}.`);
+const lessons=validObjects(asArray(register.lesson_reviews,"Review register lesson_reviews"),"Review register lesson_reviews");
+const scripts=validObjects(asArray(register.listening_reviews,"Review register listening_reviews"),"Review register listening_reviews");
+if(lessons.length!==seedLessons.length)fail(`Lesson review count ${lessons.length} does not match seed count ${seedLessons.length}.`);
+if(scripts.length!==listeningAssets.length)fail(`Listening review count ${scripts.length} does not match script pack count ${listeningAssets.length}.`);
 unique(lessons.map(x=>x.id),"Lesson review register");
 unique(scripts.map(x=>x.id),"Listening review register");
 for(const item of lessons){
@@ -42,6 +65,7 @@ for(const item of scripts){
 }
 function validateReviewItems(items,requiredRoles,label){
  for(const item of items){
+  if(!item||typeof item!=="object"||Array.isArray(item)){fail(`${label} contains a non-object item.`);continue;}
   if(!itemStatuses.has(item.status))fail(`${label} ${item.id} has invalid item status: ${item.status}`);
   for(const role of requiredRoles){
    const review=item.reviewers?.[role];
@@ -76,21 +100,21 @@ validateReviewItems(lessons,requiredLessonRoles,"Lesson");
 validateReviewItems(scripts,requiredListeningRoles,"Listening script");
 const approvedLessons=lessons.filter(x=>x.status==="approved"&&x.decision==="approved").length;
 const approvedScripts=scripts.filter(x=>x.status==="approved"&&x.decision==="approved").length;
-if(register.summary?.lesson_count!==seed.items.length||register.summary?.listening_script_count!==listening.audio_assets.length)fail("Review register summary counts do not match source packs.");
+if(register.summary?.lesson_count!==seedLessons.length||register.summary?.listening_script_count!==listeningAssets.length)fail("Review register summary counts do not match source packs.");
 if(register.summary?.lesson_items!==lessons.length)fail("Review register lesson_items summary is stale.");
 if(register.summary?.approved_lessons!==approvedLessons)fail("Review register approved_lessons summary is stale.");
 if(register.summary?.approved_listening_scripts!==approvedScripts)fail("Review register approved_listening_scripts summary is stale.");
 
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")fail("Unsupported listening recording manifest schema_version.");
 if(manifest.status!=="planning_only")fail("Listening recording manifest must remain planning_only until a separately approved production workflow exists.");
-const assets=manifest.assets??[];
-if(assets.length!==listening.audio_assets.length*2)fail(`Expected two recording slots per listening script; found ${assets.length}.`);
+const assets=validObjects(asArray(manifest.assets,"Recording manifest assets"),"Recording manifest assets");
+if(assets.length!==listeningAssets.length*2)fail(`Expected two recording slots per listening script; found ${assets.length}.`);
 unique(assets.map(x=>x.id),"Listening recording manifest");
 const profiles=new Set(["slow_clear","natural_paced"]);
 const slotsByScript=new Map();
 const recordingStatuses=new Set(["blocked_pending_script_approval","ready_to_record","recorded_pending_qa","qa_changes_requested","qa_approved","blocked"]);
 const qaStatuses=new Set(["not_started","in_progress","changes_requested","approved"]);
-const listeningById=new Map(listening.audio_assets.map(script=>[script.id,script]));
+const listeningById=new Map(listeningAssets.map(script=>[script.id,script]));
 for(const asset of assets){
  const script=listeningById.get(asset.listening_script_id);
  if(!script)fail(`Recording slot ${asset.id} references an unknown listening script.`);
