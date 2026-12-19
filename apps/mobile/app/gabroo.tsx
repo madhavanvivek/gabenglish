@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -600,6 +600,13 @@ export default function GabrooScreen(){
   pendingMessageRequestRef.current=messageRequest;
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
+  const isCurrentVoiceMessageAction=()=>isGabrooMessageRecoveryUpdateCurrent({
+   requestId,activeRequestId:conversationActionRequestId.current,
+   selectedLessonId:currentLessonIdRef.current,
+   conversationLessonId:activeConversationLessonIdRef.current,
+   activeConversationId:activeConversationIdRef.current,
+   responseConversationId:conversationId,
+  });
   setBusy(true);setError("");
   voiceMessageDispatchedRef.current=true;
   try{
@@ -632,11 +639,12 @@ export default function GabrooScreen(){
    if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
     try{
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
-     pendingMessageRequestRef.current=null;
+     if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId)pendingMessageRequestRef.current=null;
     }catch{
-     setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
+     if(isCurrentVoiceMessageAction())setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
     }
    }
+   if(!isCurrentVoiceMessageAction())return;
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
   }catch(reason){if(requestId===conversationActionRequestId.current){
@@ -644,13 +652,14 @@ export default function GabrooScreen(){
     try{
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
      if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId)pendingMessageRequestRef.current=null;
+     if(!isCurrentVoiceMessageAction())return;
      voiceMessageDispatchedRef.current=false;
      setDraft(confirmed.text);
      setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);transcriptionConversationIdRef.current=null;
      setSpeechNotice("Your voice confirmation expired before Gabroo received it. Your reviewed words have been placed in the text composer, but have not been sent. Review or edit them and send as a text message, or record a fresh voice message with consent.");
      setError("");
     }catch{
-     setError("Your voice confirmation expired. The reviewed words remain in secure recovery, but could not be cleared. Reload Gabroo and recover this message before starting another one.");
+     if(isCurrentVoiceMessageAction())setError("Your voice confirmation expired. The reviewed words remain in secure recovery, but could not be cleared. Reload Gabroo and recover this message before starting another one.");
     }
    }else if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof Error?reason.message:"Could not send the reviewed transcript.");
