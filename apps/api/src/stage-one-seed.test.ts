@@ -176,6 +176,18 @@ describe("Stage 1 seed import mapping",()=>{
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
  });
+ it("deduplicates normalized canonical-answer overlap when mapping learner exercises",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);
+  duplicate.items[0].body.guided_practice[0].accepted_answers=["my name is rahul!!!","I’m Rahul."];
+  duplicate.items[0].body.quick_check.accepted_answers=["my name is meera i am from kerala!!!","I’m Meera. I’m from Kerala."];
+  const seed=stageOneSeedSchema.parse(duplicate);
+  const mapped=mapStageOneSeedItem(seed.items[0]);
+  const guided=mapped.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-01");
+  const quick=mapped.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-quick-check");
+  expect(guided?.type==="exercise"?guided.accepted_answers:[]).toEqual(["My name is Rahul.","I’m Rahul."]);
+  expect(quick?.type==="exercise"?quick.accepted_answers:[]).toEqual(["My name is Meera. I am from Kerala.","I’m Meera. I’m from Kerala."]);
+ });
  it("rejects duplicate guided-practice alternatives after answer normalisation while allowing canonical-answer overlap",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const duplicate=structuredClone(raw);
