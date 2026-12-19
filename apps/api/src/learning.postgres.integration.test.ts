@@ -471,7 +471,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT content FROM lesson_versions WHERE id=$1",[ids.version]
   );
   await pool.query(
-   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','\\"invalid\\"'::jsonb,true) WHERE id=$1",
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','\"invalid\"'::jsonb,true) WHERE id=$1",
    [ids.version]
   );
   const malformedAuthoring=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
@@ -479,7 +479,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(malformedAuthoring.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
 
   await pool.query(
-   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\\"prerequisites\\":{\\"lesson\\":\\"not-an-array\\"}}'::jsonb,true) WHERE id=$1",
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\"prerequisites\":{\"lesson\":\"not-an-array\"}}'::jsonb,true) WHERE id=$1",
    [ids.version]
   );
   const malformedPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
