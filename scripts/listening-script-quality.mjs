@@ -22,7 +22,7 @@ export function validateListeningScriptQuality(asset, label = "listening script"
 
     const labels = check.choices
       .map(choice => typeof choice?.label === "string"
-        ? choice.label.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("en")
+        ? choice.label.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en")
         : "");
     const seen = new Set();
     for (const option of labels) {
