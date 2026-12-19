@@ -485,6 +485,14 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const malformedPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(malformedPrerequisites.statusCode).toBe(200);
   expect(malformedPrerequisites.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{}'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const emptyAuthoring=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(emptyAuthoring.statusCode).toBe(200);
+  expect(emptyAuthoring.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson}});
+
   await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[ids.version,originalLessonContent.rows[0].content]);
 
   const initialRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
