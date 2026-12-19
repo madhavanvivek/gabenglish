@@ -206,7 +206,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    course_id:string;course_code:string;course_title:string;course_description:string|null;course_sort:number;
    module_id:string;module_title:string;module_sort:number;
    lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
-   prerequisites:unknown;
+   prerequisites:unknown;has_ambiguous_prerequisite:boolean;
    content_type:string|null;has_authoring:boolean;authoring_type:string|null;prerequisites_type:string|null;
    progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
   }>(
@@ -215,6 +215,22 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.content->'authoring'->'prerequisites' AS prerequisites,
+     EXISTS(
+      SELECT 1
+      FROM jsonb_array_elements_text(
+       CASE WHEN jsonb_typeof(lv.content->'authoring'->'prerequisites')='array'
+        THEN lv.content->'authoring'->'prerequisites' ELSE '[]'::jsonb END
+      ) AS required(value)
+      WHERE (
+       SELECT COUNT(DISTINCT duplicate.id)
+       FROM lessons duplicate
+       JOIN modules duplicate_module ON duplicate_module.id=duplicate.module_id
+        AND duplicate_module.course_id=c.id
+       WHERE duplicate.status='published'
+        AND trim(both '-' from regexp_replace(lower(duplicate.slug),'[^a-z0-9_-]+','-','g'))
+         =trim(both '-' from regexp_replace(lower(required.value),'[^a-z0-9_-]+','-','g'))
+      )<>1
+     ) AS has_ambiguous_prerequisite,
      jsonb_typeof(lv.content) AS content_type,
      (lv.content ? 'authoring') AS has_authoring,
      jsonb_typeof(lv.content->'authoring') AS authoring_type,
@@ -238,7 +254,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    prerequisites:Array.isArray(candidate.prerequisites)
     ?candidate.prerequisites.filter((value):value is string=>typeof value==="string")
     :[],
-   prerequisitesValid:candidate.content_type==="object"&&(!candidate.has_authoring
+   prerequisitesValid:candidate.content_type==="object"&&!candidate.has_ambiguous_prerequisite&&(!candidate.has_authoring
     ||(candidate.authoring_type==="object"
       &&(candidate.prerequisites_type===null
        ||(candidate.prerequisites_type==="array"
