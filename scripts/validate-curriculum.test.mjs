@@ -454,3 +454,24 @@ test("curriculum validator rejects blank or non-text Malayalam speaking instruct
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+
+test("curriculum validator warns when an enrichment batch repeats independent-practice and spaced-review prompts for the same lesson",()=>{
+  const directory=makeFixture();
+  try{
+    const firstPath=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
+    const secondPath=join(directory,"content/editorial/stage-one-enrichment-batch-02.json");
+    const first=JSON.parse(readFileSync(firstPath,"utf8"));
+    const second=JSON.parse(readFileSync(secondPath,"utf8"));
+    const firstLesson=first.lessons.find(item=>item.lesson_id==="ml-en.stage1.food-and-drinks");
+    const secondLesson=second.lessons.find(item=>item.lesson_id==="ml-en.stage1.food-and-drinks");
+    assert.ok(firstLesson&&secondLesson,"expected food-and-drinks enrichment in both batches");
+    secondLesson.independent_practice.prompt_ml="  "+firstLesson.independent_practice.prompt_ml.normalize("NFKC").replace(/\s+/gu," ")+"  ";
+    secondLesson.spaced_review.prompt_ml=firstLesson.spaced_review.prompt_ml;
+    writeFileSync(secondPath,JSON.stringify(second,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\]: repeated independent-practice prompt also appears in stage-one-enrichment-batch-01\.json lessons\[5\]/);
+    assert.match(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\]: repeated spaced-review prompt also appears in stage-one-enrichment-batch-01\.json lessons\[5\]/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});

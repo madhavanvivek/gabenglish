@@ -330,6 +330,9 @@ const enrichmentDirectory = join(root, "content", "editorial");
 const enrichedLessonIds = new Set();
 const enrichmentContentIds = new Set();
 const enrichmentErrorPatterns = new Map();
+const enrichmentPracticePrompts = new Map();
+const enrichmentSpacedReviewPrompts = new Map();
+const normaliseEnrichmentPrompt = value => value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en-US");
 const enrichmentFiles = (await readdir(enrichmentDirectory))
   .filter(name => /^stage-one-enrichment-batch-\d{2}\.json$/.test(name))
   .sort();
@@ -423,6 +426,15 @@ for (const enrichmentFile of enrichmentFiles) {
           errors.push(label + ": independent_practice.feedback_policy is required");
         }
       }
+      if (independent && typeof independent.prompt_ml === "string" && independent.prompt_ml.trim()) {
+        const promptKey = item.lesson_id + "::" + normaliseEnrichmentPrompt(independent.prompt_ml);
+        const previous = enrichmentPracticePrompts.get(promptKey);
+        if (previous) {
+          warnings.push(label + ": repeated independent-practice prompt also appears in " + previous);
+        } else {
+          enrichmentPracticePrompts.set(promptKey, label);
+        }
+      }
       if (!Array.isArray(item.common_errors) || item.common_errors.length < 2 || item.common_errors.length > 4) {
         errors.push(label + ": common_errors must contain 2–4 lesson-specific entries");
       } else {
@@ -452,6 +464,15 @@ for (const enrichmentFile of enrichmentFiles) {
         || !Array.isArray(review.success_criteria) || review.success_criteria.length < 2
         || review.success_criteria.some(criterion => typeof criterion !== "string" || !criterion.trim())) {
         errors.push(label + ": spaced_review requires a Malayalam prompt, fresh context and at least two non-empty success criteria");
+      }
+      if (review && typeof review.prompt_ml === "string" && review.prompt_ml.trim()) {
+        const promptKey = item.lesson_id + "::" + normaliseEnrichmentPrompt(review.prompt_ml);
+        const previous = enrichmentSpacedReviewPrompts.get(promptKey);
+        if (previous) {
+          warnings.push(label + ": repeated spaced-review prompt also appears in " + previous);
+        } else {
+          enrichmentSpacedReviewPrompts.set(promptKey, label);
+        }
       }
     }
   } catch (error) {
