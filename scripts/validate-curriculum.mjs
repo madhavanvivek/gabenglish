@@ -29,6 +29,10 @@ for (const file of files) {
     continue;
   }
 
+  if (!document || typeof document !== "object" || Array.isArray(document)) {
+    errors.push(`${file}: expected a JSON object containing an items array`);
+    continue;
+  }
   if (!Array.isArray(document.items)) {
     errors.push(`${file}: expected an items array`);
     continue;
