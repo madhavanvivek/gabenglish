@@ -605,6 +605,9 @@ try {
   if (alignment.schema_version !== "gabenglish.stage1-speaking-alignment-review.v1") {
     errors.push("stage-one-speaking-alignment-register.json: unsupported schema_version");
   }
+  if (alignment.policy?.learner_publication_blocked_until_all_findings_approved !== true) {
+    errors.push("stage-one-speaking-alignment-register.json: learner publication must remain blocked until all findings are approved");
+  }
   const requiredRoles = ["kerala_malayalam_editor", "english_language_editor", "learning_designer"];
   const lessonIds = new Set(stageOneLessons.map(lesson => lesson.id));
   const validStatuses = new Set(["pending_review", "in_review", "changes_requested", "approved", "blocked"]);
