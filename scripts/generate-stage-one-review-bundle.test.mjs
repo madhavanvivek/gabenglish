@@ -23,15 +23,13 @@ test("audio QA is a supported listening-script review role with recording-specif
  const listeningPack=JSON.parse(readFileSync(resolve("content/seed/stage-one-listening-script-pack.json"),"utf8"));
  const script=listeningPack.audio_assets.find(item=>item.id==="ml-en.stage1.listen.shop-purchase");
  for(const check of script.checks){
-  assert.doesNotMatch(result.stdout,new RegExp(check.prompt_ml.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\ assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
- assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);")));
-  for(const choice of check.choices)assert.doesNotMatch(result.stdout,new RegExp(choice.label.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\ assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
- assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);")));
-  assert.doesNotMatch(result.stdout,new RegExp("Key:\\\\*\\\\* "+check.correct_option_id));
-  assert.doesNotMatch(result.stdout,new RegExp(check.evidence_tag));
+  assert.equal(result.stdout.includes(check.prompt_ml),false,"audio QA packet must not expose assessment prompts");
+  for(const choice of check.choices)assert.equal(result.stdout.includes(choice.label),false,"audio QA packet must not expose assessment choices");
+  assert.equal(result.stdout.includes("**Key:** "+check.correct_option_id),false,"audio QA packet must not expose answer keys");
+  assert.equal(result.stdout.includes(check.evidence_tag),false,"audio QA packet must not expose answer evidence tags");
  }
  assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
- assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);
+ assert.doesNotMatch(result.stdout,/\*\*Key:\*\*/);
 });
 test("answer keys are restricted to the listening assessment designer packet",()=>{
  const assessment=run(packetScript,["--kind","listening_script","--id","ml-en.stage1.listen.shop-purchase","--role","listening_assessment_designer"]);
