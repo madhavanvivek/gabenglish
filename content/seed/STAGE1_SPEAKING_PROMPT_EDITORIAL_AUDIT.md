@@ -45,6 +45,12 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 | `ml-en.stage1.simple-questions` | The objective names questions about a person's home, wellbeing and a price. The English task asks for an item price and a follow-up question, while the evidence includes a where-question and a price-question. The Malayalam task similarly focuses on a shop exchange. | Align the objective, both prompts, sentence frame and evidence around the intended question types; confirm whether home/wellbeing are still in scope. |
 | `ml-en.stage1.train-ticket-and-platform` | The Malayalam instruction asks about destination, train time and platform. The English task asks for a ticket to Kannur, fare and platform; the evidence checks destination, fare and platform but not train time. | Decide whether train-time questions are a required outcome. If yes, include them consistently in the English task, frame and completion evidence. |
 
+
+| `ml-en.stage1.transport-and-commuting` | The objective includes asking about buses, but both speaking prompts and the sentence frame assess only the learner's usual travel mode and journey duration. | Confirm whether bus enquiries are part of this lesson's assessed outcome. If so, add a bus question to both prompt languages, the frame and completion evidence; otherwise narrow the objective. |
+| `ml-en.stage1.phone-and-messages` | The objective includes leaving a message, while the English task and sentence frame focus on asking someone to wait and promising to call back. The Malayalam prompt permits a call or message but does not require a message-taking/leave-a-message exchange. | Decide whether leaving a message is essential. If yes, require the learner to leave a short message and include evidence for the message content; otherwise narrow the objective. |
+| `ml-en.stage1.permissions-and-availability` | The objective includes asking permission, but the English task and sentence frame assess whether a friend is free and proposing another time. The Malayalam instruction presents permission and availability as alternatives. | Confirm whether this lesson teaches permission, availability, or both. Make both prompt languages, the frame and completion evidence assess the same intended speech act(s). |
+
+
 These flags concern internal lesson coherence in addition to Malayalam/English prompt equivalence. They do not establish which version is pedagogically preferred; the curriculum editor must decide and record the approved outcome.
 
 ## Recommended editorial disposition
