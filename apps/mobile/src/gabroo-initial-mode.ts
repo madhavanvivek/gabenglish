@@ -65,3 +65,20 @@ export function isGabrooVoicePermissionRequestCurrent(input:{requestId:number;ac
 export function isGabrooConversationActionCurrent(input:{requestId:number;activeRequestId:number}):boolean{
  return input.requestId===input.activeRequestId;
 }
+/** A voice-message cleanup continuation may update the screen only while its original action and conversation remain active. */
+export function isGabrooMessageRecoveryUpdateCurrent(input:{
+ requestId:number;
+ activeRequestId:number;
+ selectedLessonId:string|undefined;
+ conversationLessonId:string|null|undefined;
+ activeConversationId:string|null|undefined;
+ responseConversationId:string;
+}):boolean{
+ return input.requestId===input.activeRequestId&&isGabrooMessageResponseCurrent({
+  selectedLessonId:input.selectedLessonId,
+  conversationLessonId:input.conversationLessonId,
+  activeConversationId:input.activeConversationId,
+  responseConversationId:input.responseConversationId,
+ });
+}
+
