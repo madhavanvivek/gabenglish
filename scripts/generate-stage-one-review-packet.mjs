@@ -65,7 +65,33 @@ if(kind==="lesson"){
  add("Purpose",item.purpose);
  add("Speaker / delivery notes",item.speaker_notes);
  bullets("Dialogue (read in order)",item.turns,value=>`**${value.speaker}:** “${value.text}”`);
- if(role!=="audio_qa"){
+ if(role==="audio_qa"){
+  const manifest=readJson("content/review/stage-one-listening-recording-manifest.json");
+  const slots=manifest.assets.filter(asset=>asset.listening_script_id===id).sort((a,b)=>a.profile.localeCompare(b.profile));
+  add("Recording manifest status",manifest.status);
+  lines.push("### Recording assets");
+  for(const profile of ["slow_clear","natural_paced"]){
+   const asset=slots.find(entry=>entry.profile===profile);
+   lines.push(`#### ${profile}`);
+   if(!asset){lines.push("- No recording slot is registered for this profile.","");continue;}
+   lines.push(
+    `- **Slot status:** ${asset.status}`,
+    `- **QA status:** ${asset.qa_status}`,
+    `- **Audio asset:** ${asset.audio_file??"Not registered"}`,
+    `- **Duration (ms):** ${asset.duration_ms??"Not recorded"}`,
+    `- **SHA-256:** ${asset.checksum_sha256??"Not recorded"}`,
+    `- **Recorded by:** ${asset.recorded_by??"Not recorded"}`,
+    `- **Recorded at:** ${asset.recorded_at??"Not recorded"}`,
+    `- **QA reviewer:** ${asset.qa_reviewer??"Not assigned"}`,
+    `- **QA reviewed at:** ${asset.qa_reviewed_at??"Not reviewed"}`,
+    ""
+   );
+   if(Array.isArray(asset.qa_notes)&&asset.qa_notes.length){
+    lines.push("**Prior QA notes:**",...asset.qa_notes.map(note=>`- ${note.text} (${note.reviewer}, ${note.reviewed_at})`),"");
+   }
+  }
+  lines.push("The asset references above are supplied for reviewer access; verify that each recording matches this exact script version before recording a decision.","");
+ }else{
   const includeAnswerKeys=role==="listening_assessment_designer";
   bullets(includeAnswerKeys?"Listening questions, answer keys and evidence":"Listening questions and choices",item.checks,value=>{
    const choices=(value.choices??[]).map(choice=>`${choice.id}. ${choice.label}`).join(" · ");
