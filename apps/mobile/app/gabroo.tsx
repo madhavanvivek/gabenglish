@@ -498,8 +498,8 @@ export default function GabrooScreen(){
    if(operationId!==null&&isGabrooTranscriptionOperationOwnerCurrent({ownerId:operationId,activeOwnerId:transcriptionOperationIdRef.current}))transcriptionOperationRef.current=false;
    // Resume can happen before native cleanup finishes; reconcile again when
    // the last cleanup owner releases, but only on the active focused screen.
-   if(screenFocusedRef.current&&appIsActiveRef.current&&shouldResetGabrooTranscriptionRecordingState({
-    hasRecording:transcriptionRecordingRef.current!==null,
+   if(shouldReconcileGabrooTranscriptionRecordingState({
+    appActive:appIsActiveRef.current,screenFocused:screenFocusedRef.current,hasRecording:transcriptionRecordingRef.current!==null,
     hasAudioUri:transcriptionUriRef.current!==null,
     operationActive:transcriptionOperationRef.current,
     uploadActive:transcriptionUploadControllerRef.current!==null
@@ -868,7 +868,7 @@ export default function GabrooScreen(){
    if(state==="active"){
     // Background cleanup intentionally avoids screen updates. Reconcile the
     // recording indicator only after all native/upload owners have released it.
-    if(shouldResetGabrooTranscriptionRecordingState({hasRecording:transcriptionRecordingRef.current!==null,hasAudioUri:transcriptionUriRef.current!==null,operationActive:transcriptionOperationRef.current,uploadActive:transcriptionUploadControllerRef.current!==null})){
+    if(shouldReconcileGabrooTranscriptionRecordingState({appActive:appIsActiveRef.current,screenFocused:screenFocusedRef.current,hasRecording:transcriptionRecordingRef.current!==null,hasAudioUri:transcriptionUriRef.current!==null,operationActive:transcriptionOperationRef.current,uploadActive:transcriptionUploadControllerRef.current!==null})){
      setTranscriptionRecording(false);
      setTranscriptionBusy(false);
     }
