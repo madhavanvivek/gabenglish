@@ -6,6 +6,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { containsMalayalamScript, validateVocabularyEntry } from "./curriculum-validation.mjs";
+import { validateListeningScriptQuality } from "./listening-script-quality.mjs";
 
 const root = process.cwd();
 const seedDirectory = join(root, "content", "seed");
@@ -250,6 +251,7 @@ for (const file of files) {
         if (!Array.isArray(asset.production_notes) || asset.production_notes.length < 1 || asset.production_notes.some(note => typeof note !== "string" || !note.trim())) {
           errors.push(`${label}: audio production notes are required`);
         }
+        for (const message of validateListeningScriptQuality(asset, label)) errors.push(message);
         listeningAssets.push({ ...asset, _source: file });
       }
     }
