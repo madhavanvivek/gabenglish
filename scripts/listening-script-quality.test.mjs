@@ -45,3 +45,24 @@ test("listening quality detects visually equivalent full-width answer labels",()
   script.checks[0].choices[2].label="Ａ　ＴＩＣＫＥＴ";
   assert.match(validateListeningScriptQuality(script).join("\\n"),/answer choice labels must be distinct/);
 });
+
+test("listening quality rejects duplicate choice IDs even when labels differ",()=>{
+  const script=validScript();
+  script.checks[0].choices[2].id="b";
+  assert.match(validateListeningScriptQuality(script).join("\\n"),/answer choice IDs must be distinct/);
+});
+
+test("listening quality rejects blank choice IDs and labels",()=>{
+  const script=validScript();
+  script.checks[0].choices[2].id="  ";
+  script.checks[0].choices[2].label="  ";
+  const errors=validateListeningScriptQuality(script).join("\\n");
+  assert.match(errors,/choice id must be a non-empty string/);
+  assert.match(errors,/answer choice label must be a non-empty string/);
+});
+
+test("listening quality normalizes Unicode speaker labels before counting speakers",()=>{
+  const script=validScript();
+  script.turns[1].speaker="ＬＥＡＲＮＥＲ";
+  assert.match(validateListeningScriptQuality(script).join("\\n"),/at least two distinct speakers/);
+});
