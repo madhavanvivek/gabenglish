@@ -68,6 +68,14 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result).toBeNull();
  });
+ it("keeps lessons locked when prerequisite metadata is malformed",()=>{
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"bad-object",prerequisites:[],prerequisitesValid:false})
+  ],"ml_to_en")).toBeNull();
+  expect(selectLearningRecommendation([
+   lesson({lesson_id:"bad-entry",prerequisites:["valid"],prerequisitesValid:false})
+  ],"ml_to_en")).toBeNull();
+ });
  it("keeps a lesson locked when an authored prerequisite normalizes to an empty slug",()=>{
   const result=selectLearningRecommendation([
    lesson({lesson_id:"invalid-slug",lesson_slug:"---",progress_status:"completed",progress_percent:100}),
