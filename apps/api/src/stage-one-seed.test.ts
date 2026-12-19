@@ -252,3 +252,13 @@ describe("Stage 1 guided-practice language direction",()=>{
   expect(result.error?.issues.some(issue=>issue.message==="must contain an English reference answer")).toBe(true);
  });
 });
+
+describe("Stage 1 teaching alternative language validation",()=>{
+ it("rejects a teaching alternative without English-script target text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.teaching_points[0].accepted_alternatives=["ഞാൻ അനു ആണ്."];
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English accepted alternative")).toBe(true);
+ });
+});
