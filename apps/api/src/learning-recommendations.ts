@@ -31,12 +31,16 @@ export function selectLearningRecommendation(
  for(const item of candidates){
   if(item.progress_status!=="completed"||!item.lesson_slug)continue;
   const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
-  completed.add(normalizeLessonSlug(item.lesson_slug));
+  const normalizedSlug=normalizeLessonSlug(item.lesson_slug);
+  if(normalizedSlug)completed.add(normalizedSlug);
   completedSlugsByCourse.set(item.course_id,completed);
  }
  const ordered=[...candidates].filter(item=>{
   const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
-  return (item.prerequisites??[]).every(id=>completed.has(normalizeLessonSlug(id)));
+  return (item.prerequisites??[]).every(id=>{
+   const normalizedPrerequisite=normalizeLessonSlug(id);
+   return normalizedPrerequisite.length>0&&completed.has(normalizedPrerequisite);
+  });
  }).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
  );
