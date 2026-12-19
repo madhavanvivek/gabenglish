@@ -81,4 +81,7 @@ export function isGabrooMessageRecoveryUpdateCurrent(input:{
   responseConversationId:input.responseConversationId,
  });
 }
-
+/** A message persistence lock may be released only by the request that acquired it. */
+export function isGabrooMessagePersistenceOwnerCurrent(input:{ownerId:number;activeOwnerId:number}):boolean{
+ return input.ownerId===input.activeOwnerId;
+}
