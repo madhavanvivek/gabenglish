@@ -800,6 +800,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
   );
+  const lockedCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(lockedCatalog.statusCode).toBe(200);
+  const lockedCatalogLesson=lockedCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;prerequisites:string[];unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(lockedCatalogLesson).toMatchObject({prerequisites:["prereq-lesson"],unlocked:false});
   const blockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(blockedLesson.statusCode).toBe(409);
   expect(blockedLesson.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
@@ -821,6 +825,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   const unlockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(unlockedLesson.statusCode).toBe(200);
+  const unlockedCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const unlockedCatalogLesson=unlockedCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(unlockedCatalogLesson).toMatchObject({unlocked:true});
   const unlockedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(unlockedSession.statusCode).toBe(201);
   const unlockedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}});
