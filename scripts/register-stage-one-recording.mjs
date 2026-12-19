@@ -6,15 +6,19 @@ import {isIsoTimestamp} from "./iso-timestamp.mjs";
 const args=process.argv.slice(2);
 if(args[0]==="--")args.shift();
 const values=new Map();
-const flags=new Set(["--script-id","--profile","--audio-file","--source-file","--duration-ms","--recorded-by","--recorded-at","--dry-run"]);
+const flags=new Set(["--script-id","--profile","--audio-file","--source-file","--duration-ms","--recorded-by","--recorded-at","--dry-run","--replace-after-changes-requested"]);
 for(let i=0;i<args.length;i++){
  const flag=args[i];
  if(flag==="--help"){
-  console.log("Usage: pnpm stage1:register-recording -- --script-id ID --profile slow_clear|natural_paced --audio-file https://... --source-file /path/to/recording.wav --duration-ms N --recorded-by NAME [--recorded-at ISO_TIMESTAMP] [--dry-run]");
+  console.log("Usage: pnpm stage1:register-recording -- --script-id ID --profile slow_clear|natural_paced --audio-file https://... --source-file /path/to/recording.wav --duration-ms N --recorded-by NAME [--recorded-at ISO_TIMESTAMP] [--replace-after-changes-requested] [--dry-run]");
   process.exit(0);
  }
  if(!flags.has(flag))throw new Error("Unknown option: "+flag);
- if(flag==="--dry-run"){if(values.has("dry-run"))throw new Error("Duplicate option: "+flag);values.set("dry-run","true");continue;}
+ if(flag==="--dry-run"||flag==="--replace-after-changes-requested"){
+  const key=flag.slice(2);
+  if(values.has(key))throw new Error("Duplicate option: "+flag);
+  values.set(key,"true");continue;
+ }
  if(!args[i+1]||args[i+1].startsWith("--"))throw new Error("Expected a value after "+flag+".");
  if(values.has(flag.slice(2)))throw new Error("Duplicate option: "+flag);
  values.set(flag.slice(2),args[++i]);
@@ -50,8 +54,28 @@ const slots=manifest.assets.filter(item=>item.listening_script_id===scriptId);
 if(slots.length!==2||!slots.some(item=>item.profile==="slow_clear")||!slots.some(item=>item.profile==="natural_paced"))throw new Error("The listening script must have exactly one slot for each recording profile.");
 const slot=slots.find(item=>item.profile===profile);
 if(!slot)throw new Error("No recording slot exists for the selected profile.");
-if(slot.status!=="ready_to_record"&&slot.status!=="blocked_pending_script_approval")throw new Error("This slot is already recorded or has entered QA; registration will not overwrite existing evidence.");
-if(slot.audio_file||slot.checksum_sha256||slot.recorded_by||slot.recorded_at)throw new Error("This slot already contains recording evidence; use a new take workflow rather than overwriting it.");
+const replacingAfterQaChanges=values.get("replace-after-changes-requested")==="true";
+if(replacingAfterQaChanges){
+ if(slot.status!=="qa_changes_requested"||slot.qa_status!=="changes_requested")throw new Error("--replace-after-changes-requested is only allowed for a profile explicitly returned for changes by audio QA.");
+ if(!slot.audio_file||!slot.checksum_sha256||!slot.recorded_by||!slot.recorded_at)throw new Error("The rejected take is missing its provenance and cannot be archived safely.");
+ slot.recording_history=[...(slot.recording_history??[]),{
+  audio_file:slot.audio_file,checksum_sha256:slot.checksum_sha256,duration_ms:slot.duration_ms,
+  recorded_by:slot.recorded_by,recorded_at:slot.recorded_at,
+  qa_status:slot.qa_status,qa_reviewer:slot.qa_reviewer,qa_reviewed_at:slot.qa_reviewed_at,
+  checks:{...slot.checks},qa_notes:[...(slot.qa_notes??[])]
+ }];
+ for(const key of Object.keys(slot.checks??{}))slot.checks[key]="pending";
+ slot.qa_status="not_started";
+ slot.qa_reviewer=null;
+ slot.qa_reviewed_at=null;
+ // Retain prior QA notes as an audit trail; the replacement take starts a fresh check set.
+ const audioQaReview=review.reviewers.audio_qa;
+ audioQaReview.status="in_review";
+ audioQaReview.reviewed_at=recordedAt;
+}else{
+ if(slot.status!=="ready_to_record"&&slot.status!=="blocked_pending_script_approval")throw new Error("This slot is already recorded or has entered QA; use --replace-after-changes-requested only after an explicit QA change request.");
+ if(slot.audio_file||slot.checksum_sha256||slot.recorded_by||slot.recorded_at)throw new Error("This slot already contains recording evidence; existing takes cannot be overwritten.");
+}
 const other=slots.find(item=>item!==slot);
 if(other.status==="blocked_pending_script_approval")other.status="ready_to_record";
 slot.status="recorded_pending_qa";
