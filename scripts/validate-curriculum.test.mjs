@@ -627,3 +627,18 @@ test("curriculum validator rejects stale reviewer metadata on a pending alignmen
     assert.match(result.stderr,/pending learning_designer must not retain reviewer identity or reviewed_at/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator accepts a complete in-progress alignment review record",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.findings[0].reviewers.english_language_editor={
+      status:"in_review",reviewer:"English reviewer",reviewed_at:"2026-12-19T10:00:00Z",notes:[]
+    };
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n);
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
