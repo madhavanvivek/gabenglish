@@ -44,4 +44,25 @@ Each bundle contains all 33 listening-script packets. The `audio_qa` role is spe
    The QA recorder updates the selected profile and the separate `audio_qa` reviewer status. The role becomes approved only when both profiles are approved. Use `changes_requested` with a failed `--check` and specific `--notes` when a recording needs another take. Add `--dry-run` to preview both register and manifest changes without writing them.
 5. Run `pnpm validate:stage1-review` after recording decisions. The validator independently checks editorial sign-offs, recording provenance, reviewer identity, timestamps, and all required QA checks.
 
+ 
+## Learner playback integration
+
+The learner lesson schema supports either the legacy single `audio_url` field or a pair of independently recorded profile URLs. For Stage 1, use the pair only after the script has all three editorial approvals and both recording slots have passed audio QA:
+
+```json
+{
+  "type": "listening",
+  "id": "listen-shop-purchase",
+  "title": "Buying a notebook",
+  "instruction": "Listen first, then answer the question.",
+  "audio_profiles": {
+    "slow_clear": "https://YOUR-ASSET-HOST/path/slow-clear.wav",
+    "natural_paced": "https://YOUR-ASSET-HOST/path/natural-paced.wav"
+  },
+  "transcript_policy": "hide_until_first_attempt"
+}
+```
+
+The two profile URLs must be distinct durable HTTPS object URLs without credentials, signed query parameters or fragments. The learner player selects the matching recording; it does not simulate the slow-clear take by changing the natural-paced recording's playback rate. The legacy `audio_url` field remains supported only for older single-asset lessons. Do not populate either field with placeholders, preview links or unapproved recordings. Learner visibility still requires the separate reviewed lesson-version import and publication gates.
+
 Bundle generation is read-only with respect to the review register. It reports the status it finds; it never changes it. Editorial approval, publication and production deployment remain separate gates.
