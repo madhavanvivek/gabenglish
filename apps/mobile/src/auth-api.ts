@@ -424,7 +424,7 @@ export async function archiveLearnerVocabulary(id:string){
 
 export async function getSubscriptionStatus(){return await authorized("/api/v1/subscriptions/current","GET") as SubscriptionStatus;}
 export async function listGabrooConversations(){return await authorized("/api/v1/gabroo/conversations","GET") as {conversations:GabrooConversation[]};}
-export async function getGabrooConversation(id:string,speakingBefore?:number){const query=speakingBefore===undefined?"":"?speaking_before="+encodeURIComponent(String(speakingBefore));return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+query,"GET") as {conversation:GabrooConversation;messages:GabrooConversationMessage[];speaking_activity:GabrooSpeakingActivity|null};}
+export async function getGabrooConversation(id:string,speakingBefore?:number,speakingOnly=false){const params:string[]=[];if(speakingBefore!==undefined)params.push("speaking_before="+encodeURIComponent(String(speakingBefore)));if(speakingOnly)params.push("speaking_only=true");const query=params.length?"?"+params.join("&"):"";return await authorized("/api/v1/gabroo/conversations/"+encodeURIComponent(id)+query,"GET") as {conversation:GabrooConversation;messages:GabrooConversationMessage[];speaking_activity:GabrooSpeakingActivity|null};}
 export async function createGabrooConversation(input:{mode?:GabrooConversationMode;support_language?:"ml"|"en";title?:string;current_lesson_id?:string;current_exercise_id?:string}={}){
  return await authorized("/api/v1/gabroo/conversations","POST",input) as {conversation:GabrooConversation};
 }
