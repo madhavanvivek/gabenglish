@@ -781,6 +781,23 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const originalCurrentContent=await pool.query<{content:unknown}>("SELECT content FROM lesson_versions WHERE id=$1",[current.rows[0]!.version_id]);
+  await pool.query("UPDATE lesson_versions SET content='null'::jsonb WHERE id=$1",[current.rows[0]!.version_id]);
+  const nullContentDetail=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(nullContentDetail.statusCode).toBe(409);
+  const nullContentSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(nullContentSession.statusCode).toBe(409);
+  const nullContentAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(nullContentAttempt.statusCode).toBe(409);
+  const nullContentProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
+  expect(nullContentProgress.statusCode).toBe(409);
+  const nullContentRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(nullContentRecommendation.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+  const nullContentCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const nullContentCatalogLesson=nullContentCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(nullContentCatalogLesson).toMatchObject({unlocked:false});
+  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[current.rows[0]!.version_id,originalCurrentContent.rows[0]!.content]);
+
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','null'::jsonb,true) WHERE id=$1",
    [current.rows[0]!.version_id]
