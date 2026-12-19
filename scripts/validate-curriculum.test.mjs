@@ -606,7 +606,7 @@ test("curriculum validator requires identity and timestamp for in-progress align
     register.findings[0].reviewers.english_language_editor={
       status:"in_review",reviewer:null,reviewed_at:null,notes:[]
     };
-    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/in_review english_language_editor requires reviewer identity/);
@@ -621,7 +621,7 @@ test("curriculum validator rejects stale reviewer metadata on a pending alignmen
     const register=JSON.parse(readFileSync(path,"utf8"));
     register.findings[0].reviewers.learning_designer.reviewer="Old reviewer";
     register.findings[0].reviewers.learning_designer.reviewed_at="2026-12-19T10:00:00Z";
-    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/pending learning_designer must not retain reviewer identity or reviewed_at/);
