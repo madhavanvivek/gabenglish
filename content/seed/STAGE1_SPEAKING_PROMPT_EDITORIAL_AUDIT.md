@@ -35,6 +35,18 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.restaurant-ordering` — order food, ask about the menu and bill vs. order one food and one drink and ask for the bill.
 - `ml-en.stage1.train-ticket-and-platform` — ask destination, train time and platform vs. buy a ticket to Kannur, ask price and platform.
 
+## Cross-field alignment flags: objective, task and evidence
+
+A second pass compared each lesson objective and teaching goal with its Malayalam learner instruction, English speaking task, sentence frame and completion evidence. These cases need explicit editorial reconciliation; this is not an automatic content correction.
+
+| Lesson | Cross-field finding | Suggested reviewer check |
+|---|---|---|
+| `ml-en.stage1.daily-routine` | The objective includes describing a routine and saying what is happening today, but both speaking prompts focus only on the usual morning routine. The sentence frame and evidence also assess routine actions only. | Decide whether the objective should be narrowed to routine description or whether a present/current activity should be added to both prompts, the frame and evidence. |
+| `ml-en.stage1.simple-questions` | The objective names questions about a person's home, wellbeing and a price. The English task asks for an item price and a follow-up question, while the evidence includes a where-question and a price-question. The Malayalam task similarly focuses on a shop exchange. | Align the objective, both prompts, sentence frame and evidence around the intended question types; confirm whether home/wellbeing are still in scope. |
+| `ml-en.stage1.train-ticket-and-platform` | The Malayalam instruction asks about destination, train time and platform. The English task asks for a ticket to Kannur, fare and platform; the evidence checks destination, fare and platform but not train time. | Decide whether train-time questions are a required outcome. If yes, include them consistently in the English task, frame and completion evidence. |
+
+These flags concern internal lesson coherence in addition to Malayalam/English prompt equivalence. They do not establish which version is pedagogically preferred; the curriculum editor must decide and record the approved outcome.
+
 ## Recommended editorial disposition
 
 1. Keep all affected lessons in draft/pending review.
