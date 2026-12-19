@@ -1225,3 +1225,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next step
 - Verify push and PR workflows for `e450dee3966eaea9e53b6570970abe3ac35de7bd`; inspect any remaining API failures and reconcile with PR #242 before further code changes.
+
+
+## Automation continuation — 2026-12-19 (role-play focus regression test correction)
+
+- Rechecked the existing Gabroo speaking-focus branch and PR #215. The prior exact code head recorded in PR #215 was `f9363e71ce2a64678c460e260f56997e40b205a1`; its recorded push and pull-request CI runs both passed. The later follow-up commit `e450dee3966eaea9e53b6570970abe3ac35de7bd` had failing API tests in both triggers while mobile passed.
+- Inspected both failed API job logs. The only failing test was `keeps role-play focus guidance scoped to role-play with a matching target-language focus`: it asserted that an unrelated lesson's Malayalam example must not appear anywhere in the provider prompt. That assertion was too broad for PR #215's intended multi-excerpt context, where unrelated approved excerpts may remain reference material while their `roleplayFocus` must be empty.
+- Corrected the test to parse the learner-facing curriculum JSON projection and assert that the selected lesson retains its expected Malayalam focus phrase while the unrelated weather lesson has an empty `roleplayFocus`. No production code or learner data changed.
+- Test correction commit: `e526b93b57e98a4b3ce6e5ec5fdb27e0524dd196` on `feature/gabroo-approved-lesson-focus-data`. Push CI run `50483477685` was queued at this handover update; a pull-request run was not yet visible. Do not mark this exact head green until both relevant workflow triggers and API/mobile jobs are inspected.
+- Reconciled the related selected-lesson isolation work: existing draft PR #242 on `fix/gabroo-roleplay-single-lesson-focus` contains the stronger role-play-only selected-lesson projection and ordinary-history route recovery. Exact head `20c289d0b8089e6a529cec7f52af07143e6cc17f` has successful push run `49248906908` and pull-request run `49248917016`; API and mobile passed in both. Keep PR #215 and PR #242 unmerged; do not duplicate or stack another implementation of the same isolation behavior.
+- No provider or voice selected, no paid calls, production database access, curriculum publication, merge or deployment occurred. Physical Android acceptance and qualified Kerala Malayalam/English/pedagogy review remain release gates.
+
+### Single next implementation step
+- Verify push and pull-request CI for exact head `e526b93b57e98a4b3ce6e5ec5fdb27e0524dd196`. If green, keep the test-only clarification on PR #215 and continue with the existing PR #242 selected-lesson Android acceptance checklist; do not infer device acceptance from Expo bundle CI.
