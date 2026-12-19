@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -122,7 +122,14 @@ export default function GabrooScreen(){
  const voiceMessageDispatchedRef=useRef(false);
  const load=useCallback(async()=>{
   const requestId=++loadRequestId.current;
-  if(shouldResetGabrooConversationForLessonChange({selectedLessonId:currentLessonId,activeConversationLessonId:activeConversationLessonIdRef.current})){setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}
+  if(shouldResetGabrooConversationForLessonChange({selectedLessonId:currentLessonId,activeConversationLessonId:activeConversationLessonIdRef.current})){
+   // Invalidate requests started under the previous lesson before clearing its UI.
+   // Their finally blocks are generation-guarded and must not leave the new lesson busy.
+   conversationActionRequestId.current+=1;
+   conversationWriteInFlightRef.current=false;
+   setBusy(false);
+   setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");
+  }
   setLoading(true);setError("");
   try{
    const status=await getSubscriptionStatus();
@@ -190,6 +197,7 @@ export default function GabrooScreen(){
     // Invalidate any in-flight speaking-history page before clearing the
     // conversation when the subscription is no longer available.
     conversationActionRequestId.current+=1;
+    conversationWriteInFlightRef.current=false;
     setConversations([]);setActive(null);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);setDueVocabularyCount(0);setInProgressLessonCount(0);
    }
   }catch(reason){if(requestId===loadRequestId.current)setError(reason instanceof Error?reason.message:"Could not load Gabroo.");}
@@ -208,6 +216,7 @@ export default function GabrooScreen(){
    screenFocusGeneration.current+=1;
    loadRequestId.current+=1;
    conversationActionRequestId.current+=1;
+   conversationWriteInFlightRef.current=false;
    transcriptionRequestId.current+=1;
    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
    transcriptionUploadControllerRef.current?.abort();
@@ -273,7 +282,7 @@ export default function GabrooScreen(){
    setActive(conversation);setMode(conversation.mode);setMessages(result.messages);setSpeakingActivity(result.speaking_activity);setSpeakingHistoryLoading(false);setConversations(current=>current.map(existing=>existing.id===conversation.id?conversation:existing));challengeProgressConversationIdRef.current=conversation.id;setChallengeProgress(null);setChallengeProgressError("");await refreshChallengeProgress(conversation.id);
   }
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not open this conversation.");}
-  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{if(isGabrooConversationActionCurrent({requestId,activeRequestId:conversationActionRequestId.current})){conversationWriteInFlightRef.current=false;setBusy(false);}}
  };
  const loadOlderSpeakingHistory=async()=>{
   const conversationId=active?.id;
@@ -314,7 +323,7 @@ export default function GabrooScreen(){
    if(!isGabrooConversationContextCurrent({selectedLessonId:currentLessonIdRef.current,conversationLessonId:result.conversation.current_lesson_id})){setError("The selected lesson changed while Gabroo was starting. Open the conversation from its original lesson.");return;}
    setActive(result.conversation);setMode(result.conversation.mode);setMessages([]);setSpeakingActivity(null);setSpeakingHistoryLoading(false);challengeProgressConversationIdRef.current=result.conversation.id;setChallengeProgress(null);setChallengeProgressError("");setConversations(current=>[result.conversation,...current]);if(challengeItemIds.length>=2){try{await registerLearnerVocabularyChallenge(result.conversation.id,challengeItemIds);await refreshChallengeProgress(result.conversation.id);await refreshChallengeHistory();}catch(reason){if(challengeProgressConversationIdRef.current===result.conversation.id)setChallengeProgressError(reason instanceof Error?reason.message:"Could not register this vocabulary challenge.");}}
   }catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof AuthApiError&&reason.status===503? "Gabroo's conversation service is not connected yet. Your subscription and account are unchanged.":reason instanceof Error?reason.message:"Could not start a conversation.");}
-  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{if(isGabrooConversationActionCurrent({requestId,activeRequestId:conversationActionRequestId.current})){conversationWriteInFlightRef.current=false;setBusy(false);}}
  };
  const changeMode=async(next:GabrooConversationMode)=>{
   if(!active||conversationWriteInFlightRef.current||messagePersistenceRef.current||pendingMessageRequestRef.current)return;
@@ -328,7 +337,7 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   try{const result=await updateGabrooConversation(conversationId,{mode:next});if(requestId!==conversationActionRequestId.current)return;setActive(current=>current?.id===conversationId?result.conversation:current);}
   catch(reason){if(requestId===conversationActionRequestId.current){setMode(previousMode);setError(reason instanceof Error?reason.message:"Could not update the conversation mode.");}}
-  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{if(isGabrooConversationActionCurrent({requestId,activeRequestId:conversationActionRequestId.current})){conversationWriteInFlightRef.current=false;setBusy(false);}}
  };
  const refreshConversationAfterConflict=async(conversationId:string,requestId:number)=>{
   const result=await getGabrooConversation(conversationId);
@@ -862,7 +871,7 @@ export default function GabrooScreen(){
   setBusy(true);setError("");
   try{await deleteGabrooConversation(conversationId);if(requestId!==conversationActionRequestId.current)return;setConversations(current=>current.filter(item=>item.id!==conversationId));setActive(current=>current?.id===conversationId?null:current);setSpeakingActivity(null);setSpeakingHistoryLoading(false);if(challengeProgressConversationIdRef.current===conversationId){challengeProgressConversationIdRef.current=null;setChallengeProgress(null);setChallengeProgressError("");}setMessages(current=>active?.id===conversationId?[]:current);}
   catch(reason){if(requestId===conversationActionRequestId.current)setError(reason instanceof Error?reason.message:"Could not delete this conversation.");}
-  finally{conversationWriteInFlightRef.current=false;if(requestId===conversationActionRequestId.current)setBusy(false);}
+  finally{if(isGabrooConversationActionCurrent({requestId,activeRequestId:conversationActionRequestId.current})){conversationWriteInFlightRef.current=false;setBusy(false);}}
  };
  const challengeInsight=buildVocabularyChallengeInsight(challengeHistory);
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
