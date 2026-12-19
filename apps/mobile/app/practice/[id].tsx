@@ -99,6 +99,8 @@ export default function FocusedPracticeScreen(){
   }
  }
 
+ const lessonExercises=lesson?.lesson.content.blocks.filter((block):block is Exercise=>block.type==="exercise")??[];
+
  return <SafeAreaView style={s.safe}><ScrollView contentContainerStyle={s.page}>
   <Link href="/progress" style={s.back}>‹ Your progress</Link>
   <View style={s.header}><BrandMark size={42}/><Eyebrow>GABENGLISH · FOCUSED PRACTICE</Eyebrow><Text style={s.title}>A little extra practice</Text><Text style={s.subtitle}>Work on one exercise at your own pace. These revision attempts are saved separately and do not change your original lesson completion.</Text></View>
@@ -127,6 +129,15 @@ export default function FocusedPracticeScreen(){
      <Text style={s.date}>{new Date(item.attempted_at).toLocaleString()}</Text>
     </View>):<Text style={s.body}>Your revision attempts will appear here after you check your first answer.</Text>}
    </SurfaceCard>
+   <SurfaceCard>
+    <Eyebrow>COMPLETE THIS LESSON REVIEW</Eyebrow>
+    <Text style={s.lessonTitle}>All lesson exercises</Text>
+    <Text style={s.body}>A scheduled review is complete after you revisit every exercise in this lesson. You can move between exercises without losing your saved answers.</Text>
+    {lessonExercises.map((item,index)=><Link key={item.id} href={{pathname:"/practice/[id]",params:{id,exerciseId:item.id}}} accessibilityRole="link" accessibilityLabel={`Practise exercise ${index+1}: ${item.instruction}`} style={s.reviewExercise}>
+     <View style={s.reviewExerciseCopy}><Text style={s.reviewExerciseTitle}>{index+1}. {item.instruction}</Text><Text style={s.reviewExerciseMeta}>{item.id===exerciseId?"Currently open":"Open this exercise"}</Text></View>
+     <Text style={s.reviewExerciseArrow}>{item.id===exerciseId?"●":"→"}</Text>
+    </Link>)}
+   </SurfaceCard>
    <Link href={{pathname:"/gabroo",params:{lessonId:id,exerciseId,practiceMode:"revision"}}} style={s.action}>Need a hint? Practise with Gabroo →</Link>
   </>:null}
  </ScrollView></SafeAreaView>;
@@ -139,5 +150,5 @@ const s=StyleSheet.create({
  option:{padding:13,borderWidth:1,borderColor:colors.border,borderRadius:12,marginBottom:8,backgroundColor:colors.surface},optionSelected:{borderColor:colors.primary,backgroundColor:colors.surfaceSoft},optionText:{fontSize:13,color:colors.text,fontWeight:"700"},
  input:{minHeight:100,borderWidth:1,borderColor:colors.border,borderRadius:12,padding:12,color:colors.text,fontSize:14,textAlignVertical:"top",marginBottom:12},
  feedback:{marginTop:14,padding:12,borderRadius:12,backgroundColor:colors.surfaceSoft},correct:{fontSize:14,fontWeight:"900",color:colors.success},incorrect:{fontSize:14,fontWeight:"900",color:colors.danger},focus:{fontSize:12,fontWeight:"800",color:colors.primary,marginTop:7},
- historyRow:{borderTopWidth:1,borderTopColor:colors.border,paddingTop:12,marginTop:12,gap:3},historyAnswer:{fontSize:13,color:colors.text,fontWeight:"700"},date:{fontSize:10,color:colors.textMuted,marginTop:4},error:{fontSize:12,lineHeight:18,color:colors.danger},action:{fontSize:13,fontWeight:"900",color:colors.primary,paddingVertical:8}
+ historyRow:{borderTopWidth:1,borderTopColor:colors.border,paddingTop:12,marginTop:12,gap:3},historyAnswer:{fontSize:13,color:colors.text,fontWeight:"700"},date:{fontSize:10,color:colors.textMuted,marginTop:4},reviewExercise:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderTopWidth:1,borderTopColor:colors.border,paddingVertical:12,gap:12},reviewExerciseCopy:{flex:1,gap:4},reviewExerciseTitle:{fontSize:12,fontWeight:"800",color:colors.text},reviewExerciseMeta:{fontSize:10,color:colors.textMuted},reviewExerciseArrow:{fontSize:13,fontWeight:"900",color:colors.primary},error:{fontSize:12,lineHeight:18,color:colors.danger},action:{fontSize:13,fontWeight:"900",color:colors.primary,paddingVertical:8}
 });

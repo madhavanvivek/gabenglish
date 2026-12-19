@@ -539,6 +539,16 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const notYetDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
   expect(notYetDue.statusCode).toBe(200);
   expect(notYetDue.json()).toMatchObject({due_count:0,revisions:[]});
+  const prematureScheduledRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
+  });
+  expect(prematureScheduledRevision.statusCode).toBe(409);
+  expect(prematureScheduledRevision.json().error.code).toBe("REVISION_NOT_DUE");
+  const noPrematureRevisionRows=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(noPrematureRevisionRows.rows[0]?.count).toBe(0);
 
   await pool.query(
    "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
@@ -598,6 +608,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(restoredLessonDue.statusCode).toBe(200);
   expect(restoredLessonDue.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
 
+  // A revision tied to an older lesson version must leave the due queue after republishing.
+  const replacementPublishedVersionId=randomUUID();
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,(1000000 + floor(random()*1000000)::int),content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
+   [ids.version,replacementPublishedVersionId]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,replacementPublishedVersionId]);
+  const staleVersionDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(staleVersionDue.statusCode).toBe(200);
+  expect(staleVersionDue.json()).toMatchObject({due_count:0,revisions:[]});
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version]);
+  const restoredCurrentVersionDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(restoredCurrentVersionDue.statusCode).toBe(200);
+  expect(restoredCurrentVersionDue.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
+
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
   expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
@@ -610,17 +635,42 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    expect.objectContaining({category:"vocabulary",incorrect_attempts:1,lessons_affected:1,suggested_lesson_id:ids.lesson,suggested_lesson_title:"Integration lesson",suggested_exercise_id:"introduction"})
   ]));
 
+  const submitRevisionRound=async(greetingResponse:string,introductionResponse:string)=>{
+   const greeting=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:greetingResponse}});
+   expect(greeting.statusCode).toBe(200);
+   const introduction=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:introductionResponse}});
+   expect(introduction.statusCode).toBe(200);
+   return {greeting,introduction};
+  };
   const revisionAttempt=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Good afternoon"}
   });
   expect(revisionAttempt.statusCode).toBe(200);
   expect(revisionAttempt.json()).toMatchObject({attempt_mode:"revision",result:{correct:false,feedback_category:"grammar"}});
-  const rescheduledAfterIncorrect=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string}>(
-   "SELECT due_at,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+  const inProgressReview=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string;review_started_at:Date|null}>(
+   "SELECT due_at,revision_attempts,last_outcome,review_started_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(rescheduledAfterIncorrect.rows[0]).toMatchObject({revision_attempts:1,last_outcome:"again"});
+  expect(inProgressReview.rows[0]).toMatchObject({revision_attempts:1,last_outcome:"again"});
+  expect(inProgressReview.rows[0]!.due_at.getTime()).toBeLessThanOrEqual(Date.now());
+  expect(inProgressReview.rows[0]!.review_started_at).not.toBeNull();
+  const stillDueDuringReview=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(stillDueDuringReview.statusCode).toBe(200);
+  expect(stillDueDuringReview.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
+  const secondExerciseRevision=await app.inject({
+   method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:"I'm Sam"}
+  });
+  expect(secondExerciseRevision.statusCode).toBe(200);
+  expect(secondExerciseRevision.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
+  const rescheduledAfterIncorrect=await pool.query<{due_at:Date;revision_attempts:number;last_outcome:string;review_started_at:Date|null}>(
+   "SELECT due_at,revision_attempts,last_outcome,review_started_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(rescheduledAfterIncorrect.rows[0]).toMatchObject({revision_attempts:2,last_outcome:"again",review_started_at:null});
   expect(rescheduledAfterIncorrect.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
+  const removedFromDueQueue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(removedFromDueQueue.statusCode).toBe(200);
+  expect(removedFromDueQueue.json()).toMatchObject({due_count:0,revisions:[]});
   const revisionHistory=await app.inject({
    method:"GET",url:lessonUrl+"/exercises/greeting/revision-attempts",headers
   });
@@ -665,16 +715,19 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(otherLearnerDueQueue.statusCode).toBe(200);
   expect(otherLearnerDueQueue.json()).toMatchObject({due_count:0,revisions:[]});
-  const successfulRevision=await app.inject({
-   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
-  });
-  expect(successfulRevision.statusCode).toBe(200);
-  expect(successfulRevision.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
+  // The next attempt must wait until the revised schedule is due again.
+  await pool.query(
+   "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  const successfulRevision=await submitRevisionRound("Hello","I'm Sam");
+  expect(successfulRevision.greeting.statusCode).toBe(200);
+  expect(successfulRevision.greeting.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
   const rescheduledAfterCorrect=await pool.query<{due_at:Date;interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string}>(
    "SELECT due_at,interval_days,repetitions,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(rescheduledAfterCorrect.rows[0]).toMatchObject({interval_days:1,repetitions:1,revision_attempts:2,last_outcome:"good"});
+  expect(rescheduledAfterCorrect.rows[0]).toMatchObject({interval_days:1,repetitions:1,revision_attempts:4,last_outcome:"good"});
   expect(rescheduledAfterCorrect.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+23*60*60*1000);
   const originalHistoryAfterRevision=await app.inject({
    method:"GET",url:lessonUrl+"/exercises/greeting/attempts",headers
@@ -685,18 +738,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "SELECT user_id,lesson_id,lesson_version_id,exercise_id,is_correct FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 ORDER BY attempted_at ASC,id ASC",
    [ids.user,ids.lesson]
   );
-  expect(revisionRows.rows).toHaveLength(2);
+  expect(revisionRows.rows).toHaveLength(4);
   expect(revisionRows.rows).toEqual(expect.arrayContaining([
    expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:false}),
-   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:true})
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"greeting",is_correct:true}),
+   expect.objectContaining({user_id:ids.user,lesson_id:ids.lesson,lesson_version_id:ids.version,exercise_id:"introduction",is_correct:true})
   ]));
 
   // Successful recall intervals expand predictably and stop at the 60-day cap.
   for(const expectedIntervalDays of [3,7,15,33,60,60]){
-   const repeatedCorrectRevision=await app.inject({
-    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
-   });
-   expect(repeatedCorrectRevision.statusCode).toBe(200);
+   await pool.query(
+    "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+    [ids.user,ids.lesson,ids.version]
+   );
+   const repeatedCorrectRevision=await submitRevisionRound("Hello","I'm Sam");
+    expect(repeatedCorrectRevision.greeting.statusCode).toBe(200);
    const scheduleAfterSuccess=await pool.query<{interval_days:number;repetitions:number;last_outcome:string}>(
     "SELECT interval_days,repetitions,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
     [ids.user,ids.lesson,ids.version]
@@ -704,17 +760,44 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    expect(scheduleAfterSuccess.rows[0]).toMatchObject({interval_days:expectedIntervalDays,last_outcome:"good"});
    expect(scheduleAfterSuccess.rows[0]!.repetitions).toBeGreaterThan(0);
   }
-  const resetAfterLapse=await app.inject({
-   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Good afternoon"}
-  });
-  expect(resetAfterLapse.statusCode).toBe(200);
-  expect(resetAfterLapse.json()).toMatchObject({result:{correct:false}});
+  await pool.query(
+   "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  const resetAfterLapse=await submitRevisionRound("Good afternoon","wrong");
+   expect(resetAfterLapse.greeting.statusCode).toBe(200);
+  expect(resetAfterLapse.greeting.json()).toMatchObject({attempt_mode:"revision",result:{correct:false}});
   const resetSchedule=await pool.query<{interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string;due_at:Date}>(
    "SELECT interval_days,repetitions,revision_attempts,last_outcome,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  expect(resetSchedule.rows[0]).toMatchObject({interval_days:0,repetitions:0,last_outcome:"again",revision_attempts:9});
+  expect(resetSchedule.rows[0]).toMatchObject({interval_days:0,repetitions:0,last_outcome:"again",revision_attempts:18});
   expect(resetSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
+
+  // Concurrent requests must serialize on the learner's due schedule.
+  await pool.query(
+   "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  const concurrentRevisionResponses=await Promise.all([
+   app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}}),
+   app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}})
+  ]);
+  expect(concurrentRevisionResponses.map(response=>response.statusCode).sort()).toEqual([200,200]);
+  const finalConcurrentExercise=await app.inject({method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:"I'm Sam"}});
+  expect(finalConcurrentExercise.statusCode).toBe(200);
+  const concurrentSchedule=await pool.query<{revision_attempts:number;due_at:Date}>(
+   "SELECT revision_attempts,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(concurrentSchedule.rows[0]?.revision_attempts).toBe(21);
+  expect(concurrentSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+23*60*60*1000);
+  const concurrentRevisionCount=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(concurrentRevisionCount.rows[0]?.count).toBe(21);
+
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
@@ -874,7 +957,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(evidence.rows).toHaveLength(2);
   expect(new Set(evidence.rows.map(row=>row.learning_session_id)).size).toBe(2);
   expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
-  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+  const evidenceVersionId=randomUUID();
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,(1000000 + floor(random()*1000000)::int),content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
+   [ids.version,evidenceVersionId]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,evidenceVersionId]);
  });
 
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
@@ -926,6 +1014,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
 
  it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
+  const transcriptVersionId=randomUUID();
   const content={
    schema_version:1,
    blocks:[
@@ -933,8 +1022,11 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     {type:"exercise",id:"listen-platform",listening_activity_id:"listen-gate",instruction:"Choose the platform.",prompt:"Which platform does the train leave from?",response_type:"single_choice",options:[{id:"a",label:"Platform two"},{id:"b",label:"Platform three"}],correct_option_id:"b",correct_feedback:"Correct.",incorrect_feedback:"Listen again."}
    ]
   };
-  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[ids.version2,content]);
-  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version2]);
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $1,$2,(1000000 + floor(random()*1000000)::int),$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now()",
+   [transcriptVersionId,ids.lesson,content]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,transcriptVersionId]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const transcriptUrl=lessonUrl+"/listening/listen-gate/transcript";
   const lesson=await app.inject({method:"GET",url:lessonUrl,headers});
@@ -947,7 +1039,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   // An unrelated exercise attempt in this version must not unlock the transcript.
   await pool.query(
    "INSERT INTO learner_exercise_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback) VALUES($1,$2,$3,$4,'ml_to_en','unrelated-exercise','hello',true,'Correct.')",
-   [ids.user,ids.course,ids.lesson,ids.version2]
+   [ids.user,ids.course,ids.lesson,transcriptVersionId]
   );
   const unrelatedAttempt=await app.inject({method:"GET",url:transcriptUrl,headers});
   expect(unrelatedAttempt.statusCode).toBe(403);
