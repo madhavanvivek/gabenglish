@@ -1,4 +1,4 @@
-import {isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -140,3 +140,15 @@ describe("isGabrooConversationActionCurrent",()=>{
   expect(isGabrooConversationActionCurrent(newAction)).toBe(true);
  });
 });
+describe("isGabrooMessageRecoveryUpdateCurrent",()=>{
+ const current={requestId:5,activeRequestId:5,selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",activeConversationId:"conversation-a",responseConversationId:"conversation-a"};
+ it("allows post-cleanup UI updates for the current voice message",()=>{
+  expect(isGabrooMessageRecoveryUpdateCurrent(current)).toBe(true);
+ });
+ it("rejects cleanup continuations after a newer action, lesson switch, or conversation switch",()=>{
+  expect(isGabrooMessageRecoveryUpdateCurrent({...current,activeRequestId:6})).toBe(false);
+  expect(isGabrooMessageRecoveryUpdateCurrent({...current,selectedLessonId:"lesson-b"})).toBe(false);
+  expect(isGabrooMessageRecoveryUpdateCurrent({...current,activeConversationId:"conversation-b"})).toBe(false);
+ });
+});
+
