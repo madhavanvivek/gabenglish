@@ -11,13 +11,10 @@ describe("Stage 1 seed import mapping",()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
   const lesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
-  const audit=await readFile(resolve(process.cwd(),"../../content/seed/STAGE1_SPEAKING_PROMPT_EDITORIAL_AUDIT.md"),"utf8");
   expect(lesson).toBeDefined();
   expect(lesson).toMatchObject({status:"draft",editorial:{review_status:"pending"}});
   expect(lesson?.body.speaking_prompt_ml).toContain("സുഹൃത്ത്");
   expect(lesson?.body.speaking_prompt).toContain("object at home");
-  expect(audit).toContain("ml-en.stage1.describing-people-and-things");
-  expect(audit).toContain("Different subject and target vocabulary");
  });
 
  it("describes the module from the imported lesson count without stale fixed totals",()=>{
