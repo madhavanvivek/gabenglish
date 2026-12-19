@@ -16,6 +16,19 @@ test("audio QA is a supported listening-script review role with recording-specif
  assert.match(result.stdout,/exact script version/);
  assert.match(result.stdout,/representative Android devices/);
  assert.match(result.stdout,/does not approve content/i);
+ assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
+ assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);
+});
+test("answer keys are restricted to the listening assessment designer packet",()=>{
+ const assessment=run(packetScript,["--kind","listening_script","--id","ml-en.stage1.listen.shop-purchase","--role","listening_assessment_designer"]);
+ assert.equal(assessment.status,0,assessment.stderr);
+ assert.match(assessment.stdout,/\*\*Key:\*\* a/);
+ assert.match(assessment.stdout,/\*\*evidence:\*\*/);
+ const malayalam=run(packetScript,["--kind","listening_script","--id","ml-en.stage1.listen.shop-purchase","--role","kerala_malayalam_editor"]);
+ assert.equal(malayalam.status,0,malayalam.stderr);
+ assert.match(malayalam.stdout,/Listening questions and choices/);
+ assert.doesNotMatch(malayalam.stdout,/\*\*Key:\*\*/);
+ assert.doesNotMatch(malayalam.stdout,/\*\*evidence:\*\*/);
 });
 test("bundle export includes all 33 listening scripts for audio QA without changing review state",()=>{
  const output=join(tempDir,"listening","audio-qa.md");

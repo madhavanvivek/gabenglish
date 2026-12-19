@@ -65,7 +65,14 @@ if(kind==="lesson"){
  add("Purpose",item.purpose);
  add("Speaker / delivery notes",item.speaker_notes);
  bullets("Dialogue (read in order)",item.turns,value=>`**${value.speaker}:** “${value.text}”`);
- bullets("Listening questions and answer keys",item.checks,value=>`**${value.id}:** ${value.prompt_ml}  \n  ${(value.choices??[]).map(choice=>`${choice.id}. ${choice.label}`).join(" · ")}  \n  **Key:** ${value.correct_option_id}; **evidence:** ${value.evidence_tag}`);
+ if(role!=="audio_qa"){
+  const includeAnswerKeys=role==="listening_assessment_designer";
+  bullets(includeAnswerKeys?"Listening questions, answer keys and evidence":"Listening questions and choices",item.checks,value=>{
+   const choices=(value.choices??[]).map(choice=>`${choice.id}. ${choice.label}`).join(" · ");
+   const answerEvidence=includeAnswerKeys?`  \n  **Key:** ${value.correct_option_id}; **evidence:** ${value.evidence_tag}`:"";
+   return `**${value.id}:** ${value.prompt_ml}  \n  ${choices}${answerEvidence}`;
+  });
+ }
  bullets("Production notes (for editorial context only)",item.production_notes);
  add("Transcript policy",item.transcript_policy);
  add("Audio status",item.audio_status);
