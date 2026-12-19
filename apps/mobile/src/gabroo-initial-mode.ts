@@ -111,3 +111,15 @@ export function isGabrooTranscriptionRequestCurrent(input:{
 export function isGabrooTranscriptionAudioRefCurrent(input:{requestUri:string;currentUri:string|null}):boolean{
  return input.requestUri===input.currentUri;
 }
+/** Async cleanup may update voice UI only in the conversation and focus that initiated it. */
+export function isGabrooTranscriptionCleanupCurrent(input:{
+ requestConversationId:string|null;
+ activeConversationId:string|null|undefined;
+ focusGeneration:number;
+ activeFocusGeneration:number;
+ screenFocused:boolean;
+}):boolean{
+ return input.requestConversationId===input.activeConversationId
+  &&input.focusGeneration===input.activeFocusGeneration
+  &&input.screenFocused;
+}
