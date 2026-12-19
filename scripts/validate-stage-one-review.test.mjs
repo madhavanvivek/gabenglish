@@ -96,3 +96,36 @@ test("review validator rejects an audio QA approval without real recording and r
     assert.match(result.stderr,/missing real recording or QA evidence/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("review validator rejects a recording slot with an incomplete audio QA checklist",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{delete slot.checks.pronunciation_checked;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing one or more required audio QA checks/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects a recording slot linked to a different lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{slot.lesson_id="ml-en.stage1.introductions";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/linked to the wrong lesson/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects duplicate recording slot identities",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.assets[1].id=manifest.assets[0].id;
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/contains duplicate ID/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
