@@ -762,6 +762,19 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(unlockedSession.statusCode).toBe(201);
   const unlockedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}});
   expect(unlockedProgress.statusCode).toBe(200);
+  const ambiguousPrerequisiteId=randomUUID();
+  const ambiguousVersionId=randomUUID();
+  await pool.query(
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,'prereq-lesson','Ambiguous prerequisite',4,'published')",
+   [ambiguousPrerequisiteId,ids.module]
+  );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ambiguousVersionId,ambiguousPrerequisiteId,{schema_version:1,blocks:[{type:"text",heading:"Ambiguous",body:"A normalized-slug collision."}]}]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ambiguousPrerequisiteId,ambiguousVersionId]);
+  const ambiguousLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(ambiguousLesson.statusCode).toBe(409);
  });
 
  it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
