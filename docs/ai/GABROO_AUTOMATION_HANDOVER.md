@@ -1238,3 +1238,29 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify push and pull-request CI for exact head `e526b93b57e98a4b3ce6e5ec5fdb27e0524dd196`. If green, keep the test-only clarification on PR #215 and continue with the existing PR #242 selected-lesson Android acceptance checklist; do not infer device acceptance from Expo bundle CI.
+
+
+
+## Automation continuation — 2026-12-19 (exact-head CI and release-gate refresh)
+
+### Repository and branch state
+- Rechecked the existing Gabenglish PR stack; no new project or replacement branch was created.
+- PR #215 remains open, draft and unmerged. Its current head is `ca35921083e93b1ea8169a507ee744963a204c65` on `feature/gabroo-approved-lesson-focus-data`, based on `feature/gabroo-stage1-lesson-focus-default`.
+- PR #216 remains open, draft and unmerged. Its current head remains `880b829de1d76ecc1739e0a39e05a25baca91c88` on `feature/stage1-listening-script-review`; GitHub reports it is not mergeable. Do not force a merge or retarget it without reviewing its stack dependencies.
+- PR #242 remains open, draft and unmerged. Its selected-lesson isolation work remains separate from PR #215; do not duplicate it.
+
+### Exact-head CI
+- PR #215 branch-tip commit `ca35921083e93b1ea8169a507ee744963a204c65` passed push workflow #10004 (run ID `50483506873`) and pull-request workflow #10005 (run ID `50483511724`). API and mobile jobs completed successfully in both runs.
+- The earlier code-only correction `e526b93b57e98a4b3ce6e5ec5fdb27e0524dd196` also passed push run `50483477685` and pull-request run `50483482329`; both API and mobile jobs passed. The test now checks the selected lesson's role-play focus field rather than incorrectly forbidding unrelated approved reference text from appearing anywhere in the prompt.
+- PR #216 head `880b829de1d76ecc1739e0a39e05a25baca91c88` passed push workflow #8157 (run ID `49606277880`) and the subsequent push workflow #8253 (run ID `49983093832`); API and mobile jobs passed in both. This is CI evidence only, not human review or staging acceptance.
+- PR #242's previously recorded exact-head push and pull-request workflows passed on `20c289d0b8089e6a529cec7f52af07143e6cc17f`; its Android acceptance checklist remains Not run.
+
+### Release and environment gates
+- No physical Android device acceptance was performed. Expo Android bundle export is not device acceptance.
+- No disposable Stage 1 review database was provisioned and no staging connection was used. Issue #219 remains open; the runbook requires a dedicated disposable database and explicit operator evidence.
+- The 33-script review register remains pending; no human editorial sign-offs were fabricated. Kerala Malayalam fluency, English-language and learning-design review remain required before curriculum publication.
+- Private audio storage is still unconfigured. No vendor was selected, no bucket or credentials were created, no paid API/provider calls were made, and no audio was recorded or published.
+- No PR was merged, no migration was applied to production, and no deployment or curriculum publication occurred.
+
+### Next implementation step
+- Continue from the existing Stage 1 curriculum/review stack: perform source-level consistency checks across the learner-facing lesson, listening script and independent-practice materials; add focused automated validation only where a concrete mismatch is found. Keep the physical Android, human editorial, isolated staging, storage-provider, merge and deployment gates explicit.
