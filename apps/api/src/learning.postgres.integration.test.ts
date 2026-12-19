@@ -987,7 +987,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    ]
   };
   await pool.query(
-   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,3,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $1,$2,(SELECT COALESCE(MAX(version_number),0)+1 FROM lesson_versions WHERE lesson_id=$2),$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now()",
    [transcriptVersionId,ids.lesson,content]
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,transcriptVersionId]);
