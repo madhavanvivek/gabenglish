@@ -799,6 +799,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const nullPrerequisitesSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(nullPrerequisitesSession.statusCode).toBe(409);
 
+  for(const malformedAuthoringValue of ["\"invalid\"",JSON.stringify({prerequisites:{lesson:"not-an-array"}})]){
+   await pool.query(
+    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',$2::jsonb,true) WHERE id=$1",
+    [current.rows[0]!.version_id,malformedAuthoringValue]
+   );
+   const malformedDetail=await app.inject({method:"GET",url:lessonUrl,headers});
+   expect(malformedDetail.statusCode).toBe(409);
+   const malformedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+   expect(malformedSession.statusCode).toBe(409);
+   const malformedAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+   expect(malformedAttempt.statusCode).toBe(409);
+   const malformedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
+   expect(malformedProgress.statusCode).toBe(409);
+  }
+
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
