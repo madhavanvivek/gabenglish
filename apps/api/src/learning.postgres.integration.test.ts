@@ -501,6 +501,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const nullPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(nullPrerequisites.statusCode).toBe(200);
   expect(nullPrerequisites.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+  const malformedMetadataCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const malformedMetadataLesson=malformedMetadataCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(malformedMetadataLesson).toMatchObject({unlocked:false});
 
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{}'::jsonb,true) WHERE id=$1",
