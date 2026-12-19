@@ -43,6 +43,10 @@ for(const item of scripts){
 function validateReviewItems(items,requiredRoles,label,additionalRoles=[]){
  const rolesToValidate=[...requiredRoles,...additionalRoles];
  for(const item of items){
+  if(!item.reviewers||typeof item.reviewers!=="object"||Array.isArray(item.reviewers))fail(`${label} ${item.id} has an invalid reviewers collection.`);
+  else for(const role of Object.keys(item.reviewers)){
+   if(!rolesToValidate.includes(role))fail(`${label} ${item.id} contains an unsupported reviewer role: ${role}.`);
+  }
   if(!itemStatuses.has(item.status))fail(`${label} ${item.id} has invalid item status: ${item.status}`);
   for(const role of rolesToValidate){
    const review=item.reviewers?.[role];
