@@ -4,12 +4,7 @@ export const lessonTextBlockSchema=z.object({type:z.literal("text"),heading:z.st
 export const lessonVocabularyBlockSchema=z.object({type:z.literal("vocabulary"),items:z.array(z.object({term:z.string().trim().min(1).max(120),meaning:z.string().trim().min(1).max(240),pronunciation:z.string().trim().max(120).optional(),example:z.string().trim().max(500).optional(),example_translation:z.string().trim().max(500).optional()})).min(1).max(30)});
 export const lessonExampleBlockSchema=z.object({type:z.literal("examples"),items:z.array(z.object({target:z.string().trim().min(1).max(500),support:z.string().trim().max(500).optional(),note:z.string().trim().max(500).optional(),alternatives:z.array(z.string().trim().min(1).max(500)).max(8).optional()})).min(1).max(20)});
 export const lessonSpeakingBlockSchema=z.object({type:z.literal("speaking"),id:z.string().regex(/^[a-z0-9_-]{1,64}$/i),title:z.string().trim().min(1).max(120),instruction:z.string().trim().min(1).max(500).refine(value=>/[ഀ-ൿ]/u.test(value),"Speaking instructions must contain Malayalam-script guidance."),prompt:z.string().trim().min(1).max(500),sentence_frame:z.string().trim().min(1).max(500)});
-const listeningAudioUrlSchema=z.string().url().refine(value=>{
- try{
-  const parsed=new URL(value);
-  return parsed.protocol==="https:"&&Boolean(parsed.hostname)&&parsed.pathname!=="/"&&!parsed.username&&!parsed.password&&!parsed.search&&!parsed.hash;
- }catch{return false;}
-},"Listening audio must use a durable HTTPS object URL without credentials, query parameters or fragments.");
+const listeningAudioUrlSchema=z.string().url().refine(value=>/^https:\/\/[^/?#@]+\/[^?#]+$/i.test(value),"Listening audio must use a durable HTTPS object URL without credentials, query parameters or fragments.");
 export const lessonListeningBlockSchema=z.object({
  type:z.literal("listening"),
  id:z.string().regex(/^[a-z0-9_-]{1,64}$/i),
