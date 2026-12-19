@@ -923,9 +923,13 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,2,content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
-   [ids.version,ids.version2]
+   [ids.version,randomUUID()]
   );
-  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
+  const evidenceVersion=await pool.query<{id:string}>(
+   "SELECT id FROM lesson_versions WHERE lesson_id=$1 AND version_number=2 ORDER BY created_at DESC,id DESC LIMIT 1",
+   [ids.lesson]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,evidenceVersion.rows[0]!.id]);
  });
 
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
