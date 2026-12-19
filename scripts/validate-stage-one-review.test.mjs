@@ -151,7 +151,7 @@ test("review validator reports non-array review collections and malformed entrie
     writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/Review register lesson_reviews\\[0\\] must be an object/);
+    assert.match(result.stderr,/Review register lesson_reviews\[0\] must be an object/);
     assert.match(result.stderr,/Review register listening_reviews must be an array/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
