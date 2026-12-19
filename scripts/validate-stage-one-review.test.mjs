@@ -129,3 +129,40 @@ test("review validator rejects duplicate recording slot identities",()=>{
     assert.match(result.stderr,/contains duplicate ID/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("review validator reports malformed JSON documents without crashing",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    writeFileSync(path,"{ invalid json");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/unable to read valid JSON/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator reports non-array review collections and malformed entries",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.lesson_reviews=[null,...register.lesson_reviews.slice(1)];
+    register.listening_reviews={};
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Review register lesson_reviews\\[0\\] must be an object/);
+    assert.match(result.stderr,/Review register listening_reviews must be an array/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator reports malformed seed roots without crashing",()=>{
+  const directory=makeFixture();
+  try{
+    writeFileSync(join(directory,"content/seed/ml-en-stage1-starter-pack.json"),"[]");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/expected a JSON object at the document root/);
+    assert.match(result.stderr,/Stage 1 seed items must be an array/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
