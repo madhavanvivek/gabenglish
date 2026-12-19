@@ -484,6 +484,6 @@ test("review validator requires enrichment coverage for every Stage 1 lesson",()
     writeFileSync(registerPath,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/Stage 1 lesson ml-en\\.stage1\\.train-ticket-and-platform has no independent-practice and spaced-review enrichment/);
+    assert.match(result.stderr,/Stage 1 lesson ml-en\.stage1\.train-ticket-and-platform has no independent-practice and spaced-review enrichment/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
