@@ -20,6 +20,7 @@ function makeFixture(){
     mkdirSync(join(destination,".."),{recursive:true});
     cpSync(join(root,path),destination);
   }
+  cpSync(join(root,"content/editorial"),join(directory,"content/editorial"),{recursive:true});
   return directory;
 }
 function runValidator(directory){
