@@ -20,6 +20,16 @@ test("audio QA is a supported listening-script review role with recording-specif
  assert.match(result.stdout,/natural_paced/);
  assert.match(result.stdout,/Audio asset:\*\* Not registered/);
  assert.match(result.stdout,/does not approve content/i);
+ const listeningPack=JSON.parse(readFileSync(resolve("content/seed/stage-one-listening-script-pack.json"),"utf8"));
+ const script=listeningPack.audio_assets.find(item=>item.id==="ml-en.stage1.listen.shop-purchase");
+ for(const check of script.checks){
+  assert.doesNotMatch(result.stdout,new RegExp(check.prompt_ml.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\ assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
+ assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);")));
+  for(const choice of check.choices)assert.doesNotMatch(result.stdout,new RegExp(choice.label.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\ assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
+ assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);")));
+  assert.doesNotMatch(result.stdout,new RegExp("Key:\\\\*\\\\* "+check.correct_option_id));
+  assert.doesNotMatch(result.stdout,new RegExp(check.evidence_tag));
+ }
  assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
  assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);
 });
