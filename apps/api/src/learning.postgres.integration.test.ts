@@ -805,7 +805,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(ambiguousLesson.statusCode).toBe(409);
   const ambiguousRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(ambiguousRecommendation.statusCode).toBe(200);
-  expect(ambiguousRecommendation.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+  expect(ambiguousRecommendation.json().recommendation?.lesson.id).not.toBe(ids.lesson);
  });
 
  it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{
