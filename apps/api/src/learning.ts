@@ -35,12 +35,12 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  const result=await pool.query<{slug:string;completed:boolean}>(
   `SELECT required.slug,
      (SELECT COUNT(DISTINCT prerequisite.id)=1
-        AND COALESCE(bool_or(p.status='completed'),false)
+        AND COALESCE(bool_or(p.status='completed'
+          AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')),false)
       FROM lessons prerequisite
       JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
-      JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
+      LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
         AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
-        AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
       LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=$2 AND p.lesson_id=prerequisite.id
         AND p.lesson_version_id=prerequisite_version.id AND p.learning_direction=$4 AND p.status='completed'
       WHERE trim(both '-' from regexp_replace(lower(prerequisite.slug),'[^a-z0-9_-]+','-','g'))=required.slug
