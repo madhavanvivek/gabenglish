@@ -485,6 +485,23 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const malformedPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(malformedPrerequisites.statusCode).toBe(200);
   expect(malformedPrerequisites.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','null'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const nullAuthoring=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(nullAuthoring.statusCode).toBe(200);
+  expect(nullAuthoring.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\\"prerequisites\\":null}'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const nullPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(nullPrerequisites.statusCode).toBe(200);
+  expect(nullPrerequisites.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{}'::jsonb,true) WHERE id=$1",
    [ids.version]
