@@ -72,3 +72,9 @@ test("listening quality treats case and surrounding whitespace as the same speak
   script.turns[1].speaker="  learner  ";
   assert.match(validateListeningScriptQuality(script).join("\n"),/at least two distinct speakers/);
 });
+
+test("listening quality rejects choice IDs that differ only by surrounding whitespace",()=>{
+  const script=validScript();
+  script.checks[0].choices[2].id=" b ";
+  assert.match(validateListeningScriptQuality(script).join("\\n"),/answer choice IDs must be distinct/);
+});
