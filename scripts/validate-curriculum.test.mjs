@@ -247,7 +247,7 @@ test("curriculum validator rejects a repeated learner-error pattern within one l
     const batch=JSON.parse(readFileSync(path,"utf8"));
     const lesson=batch.lessons[0];
     lesson.common_errors[1].learner_pattern="  "+lesson.common_errors[0].learner_pattern.toUpperCase()+"  ";
-    writeFileSync(path,JSON.stringify(batch,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(batch,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/duplicate learner error pattern within this lesson/);
