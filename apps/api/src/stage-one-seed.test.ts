@@ -13,7 +13,7 @@ describe("Stage 1 seed import mapping",()=>{
   const lesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
   expect(lesson).toBeDefined();
   expect(lesson).toMatchObject({status:"draft",editorial:{review_status:"pending"}});
-  expect(lesson?.body.speaking_prompt_ml).toContain("സുഹൃത്ത്");
+  expect(lesson?.body.speaking_prompt_ml).toContain("സുഹൃത്തിനെയോ");
   expect(lesson?.body.speaking_prompt).toContain("object in your home");
  });
 
