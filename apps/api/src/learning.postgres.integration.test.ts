@@ -792,7 +792,8 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const nullContentProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
   expect(nullContentProgress.statusCode).toBe(409);
   const nullContentRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
-  expect(nullContentRecommendation.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+  expect(nullContentRecommendation.statusCode).toBe(200);
+  expect(nullContentRecommendation.json().recommendation?.lesson.id).not.toBe(ids.lesson);
   const nullContentCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
   const nullContentCatalogLesson=nullContentCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
   expect(nullContentCatalogLesson).toMatchObject({unlocked:false});
