@@ -72,3 +72,58 @@ test("recording registration refuses to overwrite an existing take",()=>{
   run(dir,source);const result=run(dir,source);assert.notEqual(result.status,0);assert.match(result.stderr,/already recorded or has entered QA/);
  }finally{clean(dir);}
 });
+
+
+test("recording registration allows an explicit replacement only after QA requests changes and archives the rejected take",()=>{
+ const {dir,source}=fixture();
+ try{
+  const manifestPath=join(dir,"content/review/stage-one-listening-recording-manifest.json");
+  const registerPath=join(dir,"content/review/stage-one-review-register.json");
+  const manifest=JSON.parse(readFileSync(manifestPath,"utf8"));
+  const slot=manifest.assets.find(item=>item.listening_script_id===scriptId&&item.profile==="slow_clear");
+  const other=manifest.assets.find(item=>item.listening_script_id===scriptId&&item.profile==="natural_paced");
+  slot.status="qa_changes_requested";slot.qa_status="changes_requested";
+  slot.qa_reviewer="QA reviewer";slot.qa_reviewed_at="2026-12-18T13:00:00.000Z";
+  slot.checks.pronunciation_checked="failed";
+  slot.qa_notes=[{text:"Pronunciation needs another take.",reviewer:"QA reviewer",reviewed_at:"2026-12-18T13:00:00.000Z"}];
+  other.status="recorded_pending_qa";other.audio_file="https://cdn.example.test/gabenglish/natural-paced.wav";
+  other.checksum_sha256="b".repeat(64);other.duration_ms=43000;other.recorded_by="Recorder";
+  other.recorded_at="2026-12-18T12:30:00.000Z";other.qa_status="in_progress";
+  other.qa_reviewer="QA reviewer";other.qa_reviewed_at="2026-12-18T13:00:00.000Z";
+  writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+"\\n");
+  const register=JSON.parse(readFileSync(registerPath,"utf8"));
+  const qa=register.listening_reviews.find(item=>item.id===scriptId).reviewers.audio_qa;
+  qa.status="changes_requested";qa.reviewer="QA reviewer";qa.reviewed_at="2026-12-18T13:00:00.000Z";
+  qa.notes=[{text:"Pronunciation needs another take.",reviewer:"QA reviewer",reviewed_at:"2026-12-18T13:00:00.000Z"}];
+  writeFileSync(registerPath,JSON.stringify(register,null,2)+"\\n");
+  writeFileSync(source,Buffer.from("replacement-audio-content"));
+  const result=run(dir,source,["--audio-file","https://cdn.example.test/gabenglish/slow-clear-take-2.wav","--replace-after-changes-requested"]);
+  assert.equal(result.status,0,result.stderr);
+  const updated=JSON.parse(readFileSync(manifestPath,"utf8"));
+  const replacement=updated.assets.find(item=>item.listening_script_id===scriptId&&item.profile==="slow_clear");
+  assert.equal(replacement.status,"recorded_pending_qa");
+  assert.equal(replacement.qa_status,"not_started");
+  assert.equal(replacement.audio_file,"https://cdn.example.test/gabenglish/slow-clear-take-2.wav");
+  assert.equal(replacement.checksum_sha256,createHash("sha256").update("replacement-audio-content").digest("hex"));
+  assert.equal(replacement.recording_history.length,1);
+  assert.equal(replacement.recording_history[0].audio_file,"https://cdn.example.test/gabenglish/slow-clear.wav");
+  assert.equal(replacement.recording_history[0].qa_status,"changes_requested");
+  assert.equal(replacement.checks.pronunciation_checked,"pending");
+  assert.equal(replacement.qa_notes[0].text,"Pronunciation needs another take.");
+  const updatedRegister=JSON.parse(readFileSync(registerPath,"utf8"));
+  const updatedQa=updatedRegister.listening_reviews.find(item=>item.id===scriptId).reviewers.audio_qa;
+  assert.equal(updatedQa.status,"in_review");
+  const validation=spawnSync(process.execPath,[join(dir,"scripts/validate-stage-one-review.mjs")],{cwd:dir,encoding:"utf8"});
+  assert.equal(validation.status,0,validation.stderr);
+ }finally{clean(dir);}
+});
+
+test("recording registration cannot replace a take without an explicit QA change request",()=>{
+ const {dir,source}=fixture();
+ try{
+  run(dir,source);
+  const result=run(dir,source,["--replace-after-changes-requested"]);
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/only allowed for a profile explicitly returned for changes/);
+ }finally{clean(dir);}
+});
