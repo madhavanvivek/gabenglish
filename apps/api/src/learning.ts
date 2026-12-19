@@ -293,7 +293,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    if(!module){module={id:row.module_id,title:row.module_title,lessons:[]};course.modules.set(row.module_id,module);}
    // A lesson without a currently published, direction-approved version is intentionally hidden.
    if(!row.lesson_id||!row.lesson_version_id||!row.lesson_title)continue;
-   const prerequisites=(()=>{const authoring=row.lesson_content&&typeof row.lesson_content==="object"&&!Array.isArray(row.lesson_content)?(row.lesson_content as {authoring?:unknown}).authoring:undefined;const raw=authoring&&typeof authoring==="object"&&!Array.isArray(authoring)?(authoring as {prerequisites?:unknown}).prerequisites:undefined;return Array.isArray(raw)&&raw.every(value=>typeof value==="string")?raw.map(value=>(value as string).replace(/[^a-z0-9_-]/gi,"-").toLowerCase()):[];})();
+   const prerequisites=(()=>{const authoring=row.lesson_content&&typeof row.lesson_content==="object"&&!Array.isArray(row.lesson_content)?(row.lesson_content as {authoring?:unknown}).authoring:undefined;const raw=authoring&&typeof authoring==="object"&&!Array.isArray(authoring)?(authoring as {prerequisites?:unknown}).prerequisites:undefined;return Array.isArray(raw)&&raw.every(value=>typeof value==="string")?raw.map(value=>normalizeLessonSlug(value as string)):[];})();
    const unlocked=await hasCompletedLessonPrerequisites(pool,learner.id,row.course_id,direction,row.lesson_content);
    module.lessons.push({
     id:row.lesson_id,slug:row.lesson_slug,title:row.lesson_title,
