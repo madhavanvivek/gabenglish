@@ -176,6 +176,15 @@ describe("Stage 1 seed import mapping",()=>{
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
  });
+ it("rejects duplicate guided-practice alternatives after answer normalisation while allowing canonical-answer overlap",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);
+  duplicate.items[0].body.guided_practice[0].accepted_answers=["I’m Rahul.","i'm rahul!!!"];
+  expect(stageOneSeedSchema.safeParse(duplicate).error?.issues.some(issue=>issue.message==="Accepted exercise answers must be unique after answer normalisation.")).toBe(true);
+  const canonicalOverlap=structuredClone(raw);
+  canonicalOverlap.items[0].body.guided_practice[0].accepted_answers=["My name is Rahul.","I’m Rahul."];
+  expect(stageOneSeedSchema.safeParse(canonicalOverlap).success).toBe(true);
+ });
  it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const duplicate=structuredClone(raw);duplicate.items[0].body.quick_check.accepted_answers=["my name is meera. i am from kerala!!!"];
