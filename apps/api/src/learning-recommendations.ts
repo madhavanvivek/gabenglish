@@ -19,7 +19,7 @@ export type LearningRecommendation={
  * Selects a learner's next published lesson from actual lesson progress.
  * It never assigns a proficiency stage or infers ability from activity volume.
  */
-function normalizeLessonSlug(value:string):string{
+export function normalizeLessonSlug(value:string):string{
  return value.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"");
 }
 
