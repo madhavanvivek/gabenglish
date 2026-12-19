@@ -857,7 +857,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    [ambiguousPrerequisiteId,ids.module]
   );
   await pool.query(
-   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','in_review',NULL,NULL)",
    [ambiguousVersionId,ambiguousPrerequisiteId,{schema_version:1,blocks:[{type:"text",heading:"Ambiguous",body:"A normalized-slug collision."}]}]
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ambiguousPrerequisiteId,ambiguousVersionId]);
