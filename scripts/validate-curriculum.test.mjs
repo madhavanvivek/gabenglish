@@ -596,3 +596,34 @@ test("curriculum validator prevents approval of a speaking alignment finding wit
     assert.match(result.stderr,/cannot be approved before every required reviewer signs off/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator requires identity and timestamp for in-progress alignment review decisions",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.findings[0].reviewers.english_language_editor={
+      status:"in_review",reviewer:null,reviewed_at:null,notes:[]
+    };
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/in_review english_language_editor requires reviewer identity/);
+    assert.match(result.stderr,/in_review english_language_editor requires a real ISO-8601 reviewed_at timestamp/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects stale reviewer metadata on a pending alignment decision",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.findings[0].reviewers.learning_designer.reviewer="Old reviewer";
+    register.findings[0].reviewers.learning_designer.reviewed_at="2026-12-19T10:00:00Z";
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/pending learning_designer must not retain reviewer identity or reviewed_at/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
