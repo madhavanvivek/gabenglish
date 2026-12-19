@@ -1,4 +1,4 @@
-import {isGabrooMessagePersistenceOwnerCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -155,5 +155,18 @@ describe("isGabrooMessagePersistenceOwnerCurrent",()=>{
  it("allows only the owner of the current persistence lock to release it",()=>{
   expect(isGabrooMessagePersistenceOwnerCurrent({ownerId:4,activeOwnerId:4})).toBe(true);
   expect(isGabrooMessagePersistenceOwnerCurrent({ownerId:3,activeOwnerId:4})).toBe(false);
+ });
+});
+describe("isGabrooTranscriptionRequestCurrent",()=>{
+ const current={requestId:8,activeRequestId:8,requestConversationId:"conversation-a",activeConversationId:"conversation-a",requestLessonId:"lesson-a",selectedLessonId:"lesson-a",conversationLessonId:"lesson-a",focusGeneration:3,activeFocusGeneration:3,screenFocused:true,appActive:true};
+ it("accepts a transcription only in its original active lesson and conversation",()=>{
+  expect(isGabrooTranscriptionRequestCurrent(current)).toBe(true);
+ });
+ it("rejects a stale request after lesson, conversation, focus, or app changes",()=>{
+  expect(isGabrooTranscriptionRequestCurrent({...current,selectedLessonId:"lesson-b"})).toBe(false);
+  expect(isGabrooTranscriptionRequestCurrent({...current,activeConversationId:"conversation-b"})).toBe(false);
+  expect(isGabrooTranscriptionRequestCurrent({...current,activeFocusGeneration:4})).toBe(false);
+  expect(isGabrooTranscriptionRequestCurrent({...current,appActive:false})).toBe(false);
+  expect(isGabrooTranscriptionRequestCurrent({...current,activeRequestId:9})).toBe(false);
  });
 });
