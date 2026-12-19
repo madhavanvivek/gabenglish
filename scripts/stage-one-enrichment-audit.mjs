@@ -27,6 +27,10 @@ export function summarizeEnrichmentOverlaps(documents) {
     if (typeof document.fileName !== "string" || !document.fileName.trim()) {
       invalidEntries.push({ fileName, reason: "fileName must be a non-empty string" });
     }
+    if (typeof document.parseError === "string" && document.parseError.trim()) {
+      invalidEntries.push({ fileName, reason: `invalid JSON: ${document.parseError}` });
+      continue;
+    }
     if (!Array.isArray(document.lessons)) {
       invalidEntries.push({ fileName, reason: "lessons must be an array" });
       continue;
