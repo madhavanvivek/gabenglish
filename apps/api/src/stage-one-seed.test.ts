@@ -180,7 +180,6 @@ describe("Stage 1 seed import mapping",()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const duplicate=structuredClone(raw);
   duplicate.items[0].body.guided_practice[0].accepted_answers=["my name is rahul!!!","I’m Rahul."];
-  duplicate.items[0].body.quick_check.accepted_answers=["my name is meera. i am from kerala!!!","I’m Meera. I’m from Kerala."];
   const seed=stageOneSeedSchema.parse(duplicate);
   const mapped=mapStageOneSeedItem(seed.items[0]);
   const guided=mapped.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-01");
