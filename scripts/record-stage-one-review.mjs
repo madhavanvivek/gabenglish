@@ -56,11 +56,14 @@ item.status=allApproved?"approved":item.status==="blocked"?"blocked":hasChanges?
 item.decision=allApproved?"approved":hasChanges?"changes_requested":null;
 item.updated_at=new Date().toISOString();
 if(notes)item.decision_notes=[...(item.decision_notes??[]),{text:notes,role,reviewer,reviewed_at:reviewedAt}];
-register.summary.approved_lessons=register.lesson_reviews.filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
-register.summary.approved_enrichment_entries=(register.enrichment_reviews??[]).filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
-register.summary.approved_listening_scripts=register.listening_reviews.filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
-if(alignmentKind)register.summary.approved_findings=register.findings.filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
+if(alignmentKind){
+ register.summary.approved_findings=register.findings.filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
+}else{
+ register.summary.approved_lessons=register.lesson_reviews.filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
+ register.summary.approved_enrichment_entries=(register.enrichment_reviews??[]).filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
+ register.summary.approved_listening_scripts=register.listening_reviews.filter(entry=>entry.status==="approved"&&entry.decision==="approved").length;
+}
 const output=JSON.stringify(register,null,2)+"\n";
 if(values.get("dry-run")==="true"){console.log(output);process.exit(0);}
 writeFileSync(registerPath,output);
-console.log(`Updated ${kind} ${id}: ${role} -> ${status}; item status: ${item.status}. Run pnpm validate:stage1-review before committing.`);
+console.log(`Updated ${kind} ${id}: ${role} -> ${status}; item status: ${item.status}. Run pnpm ${alignmentKind?"validate:curriculum":"validate:stage1-review"} before committing.`);
