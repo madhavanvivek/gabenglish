@@ -65,4 +65,19 @@ The learner lesson schema supports either the legacy single `audio_url` field or
 
 The two profile URLs must be distinct durable HTTPS object URLs without credentials, signed query parameters or fragments. The learner player selects the matching recording; it does not simulate the slow-clear take by changing the natural-paced recording's playback rate. The legacy `audio_url` field remains supported only for older single-asset lessons. Do not populate either field with placeholders, preview links or unapproved recordings. Learner visibility still requires the separate reviewed lesson-version import and publication gates.
 
+ 
+## Generate the learner playback allowlist
+
+Run `pnpm stage1:build-playback-map` to inspect which listening scripts are eligible for learner playback. The command reads the core lesson pack, listening script pack, editorial review register and recording manifest. It writes a read-only allowlist to stdout; it does not modify review decisions, seed content, learner records or publication state.
+
+A script is included only when its linked lesson has all three editorial approvals, the listening script has its three editorial approvals plus audio-QA approval, and both distinct slow-clear/natural-paced recordings have valid durable HTTPS object URLs, checksums, duration, recorder and QA provenance, and all required QA checks passed. The release-policy switches must also remain enabled. Temporary URLs, incomplete metadata, one-profile-only recordings and failed/pending QA keep the script blocked.
+
+To save the current allowlist to a new file, use:
+
+```bash
+pnpm stage1:build-playback-map -- --output /tmp/stage1-listening-playback-map.json
+```
+
+Add `--require-all` when a release process must fail unless every listening script is eligible. This generated map is an integration input for a later reviewed learner-content import; it is not itself a publication or deployment command.
+
 Bundle generation is read-only with respect to the review register. It reports the status it finds; it never changes it. Editorial approval, publication and production deployment remain separate gates.
