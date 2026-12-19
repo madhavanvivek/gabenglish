@@ -714,12 +714,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
   );
-  const successfulRevision=await app.inject({
-   method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
-  });
-  if(successfulRevision.statusCode!==200)throw new Error("Scheduled revision rejected: "+JSON.stringify(successfulRevision.json()));
-  expect(successfulRevision.statusCode).toBe(200);
-  expect(successfulRevision.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
+  const successfulRevision=await submitRevisionRound("Hello","I'm Sam");
+  expect(successfulRevision.greeting.statusCode).toBe(200);
+  expect(successfulRevision.greeting.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
   const rescheduledAfterCorrect=await pool.query<{due_at:Date;interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string}>(
    "SELECT due_at,interval_days,repetitions,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
@@ -763,7 +760,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   const resetAfterLapse=await submitRevisionRound("Good afternoon","wrong");
    expect(resetAfterLapse.greeting.statusCode).toBe(200);
-  expect(resetAfterLapse.json()).toMatchObject({result:{correct:false}});
+  expect(resetAfterLapse.greeting.json()).toMatchObject({attempt_mode:"revision",result:{correct:false}});
   const resetSchedule=await pool.query<{interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string;due_at:Date}>(
    "SELECT interval_days,repetitions,revision_attempts,last_outcome,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
    [ids.user,ids.lesson,ids.version]
