@@ -206,6 +206,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    module_id:string;module_title:string;module_sort:number;
    lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
    prerequisites:unknown;
+   has_authoring:boolean;authoring_type:string|null;prerequisites_type:string|null;
    progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
   }>(
    `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,
@@ -213,6 +214,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.content->'authoring'->'prerequisites' AS prerequisites,
+     (lv.content ? 'authoring') AS has_authoring,
+     jsonb_typeof(lv.content->'authoring') AS authoring_type,
+     jsonb_typeof(lv.content->'authoring'->'prerequisites') AS prerequisites_type,
      p.status AS progress_status,p.progress_percent::float8 AS progress_percent
     FROM courses c
     JOIN modules m ON m.course_id=c.id
@@ -232,8 +236,12 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    prerequisites:Array.isArray(candidate.prerequisites)
     ?candidate.prerequisites.filter((value):value is string=>typeof value==="string")
     :[],
-   prerequisitesValid:candidate.prerequisites===null
-    ||(Array.isArray(candidate.prerequisites)&&candidate.prerequisites.every((value)=>typeof value==="string"))
+   prerequisitesValid:!candidate.has_authoring
+    ||(candidate.authoring_type==="object"
+      &&(candidate.prerequisites_type===null
+       ||(candidate.prerequisites_type==="array"
+        &&Array.isArray(candidate.prerequisites)
+        &&candidate.prerequisites.every((value)=>typeof value==="string"))))
   })),direction);
   const hasUnfinished=candidates.rows.some(candidate=>candidate.progress_status!=="completed");
   return {
