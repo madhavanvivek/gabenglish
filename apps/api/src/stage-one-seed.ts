@@ -2,6 +2,15 @@ import {z} from "zod";
 
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
 const normaliseQuickCheckAnswer=(value:string)=>value.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
+const uniqueNormalisedAnswers=(values:string[])=>{
+ const seen=new Set<string>();
+ return values.filter(value=>{
+  const normalised=normaliseQuickCheckAnswer(value);
+  if(seen.has(normalised))return false;
+  seen.add(normalised);
+  return true;
+ });
+};
 const seedExerciseSchema=z.object({
  prompt:z.string().trim().min(1),
  answers:z.array(z.string().trim().min(1)).min(1),
@@ -9,6 +18,17 @@ const seedExerciseSchema=z.object({
  hint:z.string().optional(),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
+}).superRefine((value,ctx)=>{
+ const canonicalAnswers=new Set(value.answers.map(normaliseQuickCheckAnswer));
+ const seenAlternatives=new Set<string>();
+ (value.accepted_answers??[]).forEach((answer,index)=>{
+  const normalised=normaliseQuickCheckAnswer(answer);
+  // Authors may repeat a canonical answer in accepted_answers for clarity;
+  // only duplicate alternatives create redundant answer-key entries.
+  if(canonicalAnswers.has(normalised))return;
+  if(seenAlternatives.has(normalised))ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers",index],message:"Accepted exercise answers must be unique after answer normalisation."});
+  seenAlternatives.add(normalised);
+ });
 });
 const seedItemSchema=z.object({
  id:z.string().regex(/^[a-z0-9._-]{1,100}$/i),
@@ -112,14 +132,14 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
    prompt:exercise.prompt,
    response_type:"text" as const,
    stage_one_domain:exercise.stage_one_domain,
-   accepted_answers:[...new Set([...exercise.answers,...(exercise.accepted_answers??[])])],
+   accepted_answers:uniqueNormalisedAnswers([...exercise.answers,...(exercise.accepted_answers??[])]),
    correct_feedback:exercise.feedback??"ശരി! നല്ല ശ്രമം.",
    incorrect_feedback:exercise.hint??"സാരമില്ല. സൂചന നോക്കി വീണ്ടും ശ്രമിക്കൂ.",
    incorrect_feedback_category:"other" as const
   })),
   {type:"speaking" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-speaking",title:"Speak with Gabroo",instruction:item.body.speaking_prompt_ml,prompt:item.body.speaking_prompt,sentence_frame:item.body.speaking_sentence_frame},
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer},
-  {type:"exercise" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,response_type:"text" as const,accepted_answers:[...new Set([item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])])],correct_feedback:"ശരി! പഠിച്ച കാര്യങ്ങൾ നന്നായി ഉപയോഗിച്ചു.",incorrect_feedback:"സാരമില്ല. പാഠത്തിലെ ഉദാഹരണങ്ങൾ നോക്കി വീണ്ടും ശ്രമിക്കൂ.",incorrect_feedback_category:"other" as const}
+  {type:"exercise" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,response_type:"text" as const,accepted_answers:uniqueNormalisedAnswers([item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]),correct_feedback:"ശരി! പഠിച്ച കാര്യങ്ങൾ നന്നായി ഉപയോഗിച്ചു.",incorrect_feedback:"സാരമില്ല. പാഠത്തിലെ ഉദാഹരണങ്ങൾ നോക്കി വീണ്ടും ശ്രമിക്കൂ.",incorrect_feedback_category:"other" as const}
  ];
  return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }

@@ -126,6 +126,10 @@ describe("Stage 1 seed import mapping",()=>{
    const mapped=mapStageOneSeedItem(item);
    const mappedExercises=mapped.blocks.filter(block=>block.type==="exercise");
    allMappedExerciseIds.push(...mappedExercises.map(block=>block.id));
+   for(const exercise of mappedExercises){
+    const normalisedAnswers=exercise.accepted_answers.map(answer=>answer.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim());
+    expect(new Set(normalisedAnswers).size).toBe(normalisedAnswers.length);
+   }
    expect(item.body.quick_check.reference_answer).toMatch(/[A-Za-z]/u);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
    expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]});
@@ -175,6 +179,26 @@ describe("Stage 1 seed import mapping",()=>{
   const noEnglishTarget=structuredClone(raw);
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
+ });
+ it("deduplicates normalized canonical-answer overlap when mapping learner exercises",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);
+  duplicate.items[0].body.guided_practice[0].accepted_answers=["my name is rahul!!!","I’m Rahul."];
+  const seed=stageOneSeedSchema.parse(duplicate);
+  const mapped=mapStageOneSeedItem(seed.items[0]);
+  const guided=mapped.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-01");
+  const quick=mapped.blocks.find(block=>block.type==="exercise"&&block.id==="ml-en-stage1-introductions-quick-check");
+  expect(guided?.type==="exercise"?guided.accepted_answers:[]).toEqual(["My name is Rahul.","I’m Rahul."]);
+  expect(quick?.type==="exercise"?quick.accepted_answers:[]).toEqual(["My name is Meera. I am from Kerala.","I’m Meera. I’m from Kerala."]);
+ });
+ it("rejects duplicate guided-practice alternatives after answer normalisation while allowing canonical-answer overlap",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);
+  duplicate.items[0].body.guided_practice[0].accepted_answers=["I’m Rahul.","i'm rahul!!!"];
+  expect(stageOneSeedSchema.safeParse(duplicate).error?.issues.some(issue=>issue.message==="Accepted exercise answers must be unique after answer normalisation.")).toBe(true);
+  const canonicalOverlap=structuredClone(raw);
+  canonicalOverlap.items[0].body.guided_practice[0].accepted_answers=["My name is Rahul.","I’m Rahul."];
+  expect(stageOneSeedSchema.safeParse(canonicalOverlap).success).toBe(true);
  });
  it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
