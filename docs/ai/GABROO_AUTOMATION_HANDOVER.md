@@ -1282,3 +1282,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The report never merges, overwrites, imports, or chooses a preferred entry. Every repeated lesson is explicitly labelled `editorial_decision_required`.
 - Live source-pack audit: 10 batches, 45 entries, 32 unique lesson IDs, 13 lesson IDs repeated across two batches each; no same-batch duplicate was found in the inspected data.
 - CI execution for the new utility has not yet been observed on the current branch tip. Do not claim the tests are green until the exact-head API workflow reports success.
+
+
+## Automation continuation — 2026-12-19 (current-turn vocabulary feedback boundary)
+
+- Re-inspected repository branches, recent commits, open PRs and review state. The newest open PR is #360, “Anchor Gabroo vocabulary feedback to the current learner turn”, branch `fix/gabroo-vocabulary-evaluation-current-turn`, exact head `0016137b169be84779b603c94191b9a2764d8e8e`, base `feature/gabroo-approved-lesson-focus-data` at `12ac6ec4a1caf09bcfac35921e768f20cd9cc78e`. PR remains open, draft, unmerged and mergeable; no submitted reviews or inline review threads.
+- Verified exact-head push workflow `50486991479` and pull-request workflow `50487014685`; both completed successfully. API and mobile jobs passed in both workflows.
+- Reviewed the API handoff and provider prompt. The API passes the exact parsed current learner message independently from bounded conversation history, and supplies only server-detected eligible vocabulary item IDs and matched terms. The provider contract explicitly excludes older learner turns and assistant text as evaluation evidence, limits evaluation to the latest complete sentence in the current message containing the matched term, labels the message as untrusted data, and preserves normal conversational output when structured JSON is unavailable. Existing regression test uses conflicting older-turn context and checks exact current-message inclusion and JSON structured output.
+- Reviewed answer-key boundary: provider curriculum is re-projected to learner-facing fields; hidden answer keys and educator-only fields are excluded. This PR does not persist learner transcripts, assign proficiency/mastery or assessment scores, publish curriculum, or alter learner progress.
+- No additional defect was established in this pass; avoid speculative changes. No provider was selected or paid request made by this automation; CI uses test fixtures only.
+- No branch merge, production deployment, migration, curriculum publication or learner-data change occurred. Physical Android acceptance and educator review (especially Kerala Malayalam examples) remain outstanding release gates.
+
+### Single next implementation step
+- Continue the learner-facing vocabulary transfer flow by inspecting API-side structured feedback validation and its mobile rendering contract for malformed, missing, or mismatched item references; add a focused regression only if a concrete gap is found. Keep answer-key secrecy, educator review and physical-device acceptance gates intact.
