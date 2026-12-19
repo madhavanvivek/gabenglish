@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {mapStageOneSeedItem} from "./stage-one-seed.js";
-import {validateCurriculumVersionForApproval} from "./curriculum-admin.js";
+import {validateCurriculumVersionForApproval,validateStageOneSpeakingAlignmentForPublication} from "./curriculum-admin.js";
 
 const item={
  id:"ml-en.stage1.demo",version:"0.1.0",type:"lesson" as const,title:"Demo",summary:"Demo lesson",locale:"ml-IN",
@@ -33,3 +33,36 @@ describe("educator curriculum approval gate",()=>{
   expect(validateCurriculumVersionForApproval(content)).toMatchObject({ok:false});
  });
 });
+
+
+const validSpeakingAlignmentRegister=()=>{
+ const roles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
+ const reviewers=Object.fromEntries(roles.map(role=>[role,{status:"approved",reviewer:"Verified reviewer",reviewed_at:"2026-12-19T10:00:00Z",notes:[]} ]));
+ return {
+  policy:{learner_publication_blocked_until_all_findings_approved:true},
+  findings:[{status:"approved",decision:"approved",reviewers}],
+  summary:{finding_count:1,approved_findings:1}
+ };
+};
+
+describe("Stage 1 speaking alignment publication gate",()=>{
+ it("blocks publication while any alignment finding is pending",()=>{
+  const register=validSpeakingAlignmentRegister();
+  register.findings[0].status="pending_review";
+  expect(validateStageOneSpeakingAlignmentForPublication(register)).toMatchObject({ok:false});
+ });
+ it("allows publication only after every finding has all three named timestamped sign-offs",()=>{
+  expect(validateStageOneSpeakingAlignmentForPublication(validSpeakingAlignmentRegister())).toEqual({ok:true});
+ });
+ it("blocks approval evidence without a timezone-qualified timestamp",()=>{
+  const register=validSpeakingAlignmentRegister();
+  register.findings[0].reviewers.learning_designer.reviewed_at="2026-12-19T10:00:00";
+  expect(validateStageOneSpeakingAlignmentForPublication(register)).toMatchObject({ok:false});
+ });
+ it("fails closed when the publication policy flag is disabled",()=>{
+  const register=validSpeakingAlignmentRegister();
+  register.policy.learner_publication_blocked_until_all_findings_approved=false;
+  expect(validateStageOneSpeakingAlignmentForPublication(register)).toMatchObject({ok:false});
+ });
+});
+
