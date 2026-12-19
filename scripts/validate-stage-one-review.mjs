@@ -115,6 +115,18 @@ for(const asset of assets){
  if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
  if(asset.status==="qa_approved"&&requiredQaChecks.some(key=>asset.checks?.[key]!=="passed"))fail(`QA-approved slot ${asset.id} must pass every required audio QA check.`);
  if(asset.qa_notes!==undefined&&!Array.isArray(asset.qa_notes))fail(`Recording slot ${asset.id} has an invalid QA notes collection.`);
+ if(asset.recording_history!==undefined&&!Array.isArray(asset.recording_history))fail(`Recording slot ${asset.id} has an invalid recording history collection.`);
+ if(Array.isArray(asset.recording_history))for(const prior of asset.recording_history){
+  let priorReferenceValid=false;
+  try{
+   const reference=new URL(prior.audio_file);
+   priorReferenceValid=["https:","s3:","gs:"].includes(reference.protocol)&&Boolean(reference.hostname)&&Boolean(reference.pathname&&reference.pathname!=="/")&&!reference.username&&!reference.password&&!reference.search&&!reference.hash;
+  }catch{}
+  if(!priorReferenceValid||typeof prior.checksum_sha256!=="string"||!/^[a-f0-9]{64}$/i.test(prior.checksum_sha256)||!Number.isSafeInteger(prior.duration_ms)||prior.duration_ms<=0||typeof prior.recorded_by!=="string"||!prior.recorded_by.trim()||!isIso(prior.recorded_at))fail(`Recording slot ${asset.id} has incomplete archived take provenance.`);
+  if(prior.qa_status!=="changes_requested"||typeof prior.qa_reviewer!=="string"||!prior.qa_reviewer.trim()||!isIso(prior.qa_reviewed_at))fail(`Recording slot ${asset.id} may archive only a take explicitly returned for QA changes with reviewer evidence.`);
+  if(!prior.checks||typeof prior.checks!=="object"||requiredQaChecks.some(key=>!["pending","passed","failed","not_applicable"].includes(prior.checks[key])))fail(`Recording slot ${asset.id} has an invalid archived QA check snapshot.`);
+  if(prior.qa_notes!==undefined&&!Array.isArray(prior.qa_notes))fail(`Recording slot ${asset.id} has invalid archived QA notes.`);
+ }
  if(Array.isArray(asset.qa_notes))for(const note of asset.qa_notes){if(!note||typeof note.text!=="string"||!note.text.trim()||typeof note.reviewer!=="string"||!note.reviewer.trim()||!isIso(note.reviewed_at))fail(`Recording slot ${asset.id} has an incomplete or invalid QA note.`);}
  if(asset.status==="qa_changes_requested"&&(!Array.isArray(asset.qa_notes)||!asset.qa_notes.some(note=>typeof note?.text==="string"&&note.text.trim())))fail(`Recording slot ${asset.id} must include a reviewer note when QA changes are requested.`);
  if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before QA can start or be completed.`);
