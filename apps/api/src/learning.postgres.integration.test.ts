@@ -608,6 +608,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(restoredLessonDue.statusCode).toBe(200);
   expect(restoredLessonDue.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
 
+  // A revision tied to an older lesson version must leave the due queue after republishing.
+  const replacementPublishedVersionId=randomUUID();
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,(1000000 + floor(random()*1000000)::int),content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
+   [ids.version,replacementPublishedVersionId]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,replacementPublishedVersionId]);
+  const staleVersionDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(staleVersionDue.statusCode).toBe(200);
+  expect(staleVersionDue.json()).toMatchObject({due_count:0,revisions:[]});
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version]);
+  const restoredCurrentVersionDue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(restoredCurrentVersionDue.statusCode).toBe(200);
+  expect(restoredCurrentVersionDue.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
+
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(completedRecommendation.statusCode).toBe(200);
   expect(completedRecommendation.json()).toMatchObject({recommendation:null,availability:"no_unfinished_published_lessons"});
