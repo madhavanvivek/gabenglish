@@ -725,6 +725,29 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   expect(resetSchedule.rows[0]).toMatchObject({interval_days:0,repetitions:0,last_outcome:"again",revision_attempts:9});
   expect(resetSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
+
+  // Concurrent requests must serialize on the learner's due schedule.
+  await pool.query(
+   "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  const concurrentRevisionResponses=await Promise.all([
+   app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}}),
+   app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}})
+  ]);
+  expect(concurrentRevisionResponses.map(response=>response.statusCode).sort()).toEqual([200,409]);
+  const concurrentSchedule=await pool.query<{revision_attempts:number;due_at:Date}>(
+   "SELECT revision_attempts,due_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(concurrentSchedule.rows[0]?.revision_attempts).toBe(10);
+  expect(concurrentSchedule.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+23*60*60*1000);
+  const concurrentRevisionCount=await pool.query<{count:number}>(
+   "SELECT COUNT(*)::int AS count FROM learner_revision_attempts WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+   [ids.user,ids.lesson,ids.version]
+  );
+  expect(concurrentRevisionCount.rows[0]?.count).toBe(10);
+
   await pool.query(
    "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [ids.version2,ids.lesson,{
