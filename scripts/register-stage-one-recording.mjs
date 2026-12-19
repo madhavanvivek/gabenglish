@@ -68,8 +68,12 @@ if(replacingAfterQaChanges){
  slot.qa_status="not_started";
  slot.qa_reviewer=null;
  slot.qa_reviewed_at=null;
+ const audioQaReview=review.reviewers.audio_qa;
+ audioQaReview.status="in_review";
+ audioQaReview.reviewer=null;
+ audioQaReview.reviewed_at=null;
  // Retain prior QA notes as an audit trail; the replacement take starts a fresh check set.
- // Keep the script-level QA decision unchanged; a human reviewer must explicitly reopen the replacement take.
+ // Reopen script-level audio QA so a reviewer must explicitly assess the replacement take.
 }else{
  if(slot.status!=="ready_to_record"&&slot.status!=="blocked_pending_script_approval")throw new Error("This slot is already recorded or has entered QA; use --replace-after-changes-requested only after an explicit QA change request.");
  if(slot.audio_file||slot.checksum_sha256||slot.recorded_by||slot.recorded_at)throw new Error("This slot already contains recording evidence; existing takes cannot be overwritten.");
