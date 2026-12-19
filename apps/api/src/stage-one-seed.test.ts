@@ -312,3 +312,28 @@ describe("Stage 1 speaking and quick-check language validation",()=>{
   expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam quick-check prompt")).toBe(true);
  });
 });
+
+describe("Stage 1 speaking prompt mapping contract",()=>{
+ it("keeps Malayalam learner guidance, speaking task, and sentence frame in their intended fields",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  for(const lesson of seed.items){
+   const mapped=mapStageOneSeedItem(lesson);
+   const speaking=mapped.blocks.find(block=>block.type==="speaking");
+   expect(speaking,lesson.id+" speaking block").toBeDefined();
+   expect(speaking).toMatchObject({
+    instruction:lesson.body.speaking_prompt_ml,
+    prompt:lesson.body.speaking_prompt,
+    sentence_frame:lesson.body.speaking_sentence_frame
+   });
+   const learnerContent=projectLearnerLessonContent(mapped);
+   const learnerSpeaking=learnerContent?.blocks.find(block=>block.type==="speaking");
+   expect(learnerSpeaking,lesson.id+" learner speaking block").toBeDefined();
+   expect(learnerSpeaking).toMatchObject({
+    instruction:lesson.body.speaking_prompt_ml,
+    prompt:lesson.body.speaking_prompt,
+    sentence_frame:lesson.body.speaking_sentence_frame
+   });
+  }
+ });
+});
