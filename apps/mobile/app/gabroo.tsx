@@ -489,7 +489,7 @@ export default function GabrooScreen(){
    if(isGabrooTranscriptionCleanupCurrent({
     requestConversationId,activeConversationId:activeConversationIdRef.current,
     focusGeneration,activeFocusGeneration:screenFocusGeneration.current,
-    screenFocused:screenFocusedRef.current,
+    screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current,
    })){
     setTranscriptionRecording(false);
     setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
