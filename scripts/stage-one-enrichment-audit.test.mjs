@@ -86,3 +86,19 @@ test("treats a non-array document collection as an empty report", () => {
   assert.deepEqual(report.overlaps, []);
   assert.deepEqual(report.invalidEntries, []);
 });
+
+test("preserves a malformed JSON diagnostic from the audit CLI", () => {
+  const report = summarizeEnrichmentOverlaps([
+    {
+      fileName: "stage-one-enrichment-batch-07.json",
+      lessons: null,
+      parseError: "Unexpected end of JSON input",
+    },
+  ]);
+
+  assert.equal(report.invalidEntryCount, 1);
+  assert.deepEqual(report.invalidEntries, [{
+    fileName: "stage-one-enrichment-batch-07.json",
+    reason: "invalid JSON: Unexpected end of JSON input",
+  }]);
+});
