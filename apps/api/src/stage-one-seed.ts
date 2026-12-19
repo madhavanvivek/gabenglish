@@ -32,10 +32,10 @@ const seedItemSchema=z.object({
   vocabulary:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English term"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam meaning"),example:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English example"),example_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam example translation")})).min(3).max(12),
   teaching_points:z.array(z.object({prompt_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script text"),target_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English text"),accepted_alternatives:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English accepted alternative")),note_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam-script teaching note")})).min(2),
   guided_practice:z.array(seedExerciseSchema).min(1),
-  speaking_prompt:z.string().trim().min(1).max(500),
+  speaking_prompt:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script speaking task text"),
   speaking_prompt_ml:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script learner guidance"),
-  speaking_sentence_frame:z.string().trim().min(1).max(500),
-  quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()}).superRefine((value,ctx)=>{
+  speaking_sentence_frame:z.string().trim().min(1).max(500).refine(value=>/[A-Za-z]/u.test(value),"must contain an English sentence frame"),
+  quick_check:z.object({prompt:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam quick-check prompt"),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()}).superRefine((value,ctx)=>{
    const answers=[value.reference_answer,...(value.accepted_answers??[])].map(normaliseQuickCheckAnswer);
    if(new Set(answers).size!==answers.length)ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Quick-check answers must be unique after answer normalisation."});
   })
