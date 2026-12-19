@@ -46,7 +46,7 @@ const reviewStatuses=new Set(["pending","in_review","changes_requested","approve
 const itemStatuses=new Set(["pending_review","in_review","changes_requested","approved","blocked"]);
 
 if(register.schema_version!=="gabenglish.editorial-review-register.v1")fail("Unsupported editorial review register schema_version.");
-if(register.locale!=="ml-IN"||register.stage!==1||register.language_pair?.join("->")!=="ml->en")fail("Editorial review register must target Malayalam-to-English Stage 1.");
+if(register.locale!=="ml-IN"||register.stage!==1||(!Array.isArray(register.language_pair)||register.language_pair.join("->")!=="ml->en"))fail("Editorial review register must target Malayalam-to-English Stage 1.");
 if(!register.policy?.learner_import_blocked_until_all_required_reviews_approved)fail("Learner import must remain blocked until all required reviews are approved.");
 if(register.policy?.reviewer_identity_required!==true||register.policy?.reviewed_at_must_be_iso_8601!==true)fail("Reviewer identity and ISO-8601 review timestamps must be mandatory.");
 const lessons=validObjects(asArray(register.lesson_reviews,"Review register lesson_reviews"),"Review register lesson_reviews");
@@ -131,13 +131,13 @@ for(const asset of assets){
  if(qaCheckValues.some(([key,value])=>!requiredQaChecks.includes(key)||!["pending","passed","failed","not_applicable"].includes(value)))fail(`Recording slot ${asset.id} contains an unknown QA check or outcome.`);
  if(asset.status==="qa_approved"&&asset.qa_status!=="approved")fail(`QA-approved slot ${asset.id} must have approved QA status.`);
  if(asset.qa_status==="approved"&&asset.status!=="qa_approved")fail(`Slot ${asset.id} cannot record approved QA while its recording status is not qa_approved.`);
- if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
+ if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!(typeof asset.qa_reviewer==="string"&&asset.qa_reviewer.trim())||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
  if(asset.status==="qa_approved"&&requiredQaChecks.some(key=>asset.checks?.[key]!=="passed"))fail(`QA-approved slot ${asset.id} must pass every required audio QA check.`);
  if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before QA can start or be completed.`);
  if(["recorded_pending_qa","qa_changes_requested","qa_approved"].includes(asset.status)&&!asset.audio_file)fail(`Recording slot ${asset.id} needs a real audio file before audio QA can proceed.`);
  if(asset.status==="qa_changes_requested"&&asset.qa_status!=="changes_requested")fail(`Slot ${asset.id} with requested QA changes must use changes_requested QA status.`);
  if(asset.qa_status==="changes_requested"&&!qaCheckValues.some(([key,value])=>requiredQaChecks.includes(key)&&value==="failed"))fail(`Slot ${asset.id} must record at least one failed check when QA changes are requested.`);
- if(asset.audio_file&&(!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.recorded_by?.trim()||!isIso(asset.recorded_at)))fail(`Recorded slot ${asset.id} is missing recording provenance.`);
+ if(asset.audio_file&&(!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!(typeof asset.recorded_by==="string"&&asset.recorded_by.trim())||!isIso(asset.recorded_at)))fail(`Recorded slot ${asset.id} is missing recording provenance.`);
  const review=scripts.find(x=>x.id===asset.listening_script_id);
  const scriptApproved=review?.status==="approved"&&review.decision==="approved"&&requiredListeningRoles.every(role=>review.reviewers?.[role]?.status==="approved");
  if(!scriptApproved&&asset.status!=="blocked_pending_script_approval")fail(`Recording slot ${asset.id} must remain blocked until its script is approved.`);
