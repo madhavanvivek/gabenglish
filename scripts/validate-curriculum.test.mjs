@@ -555,6 +555,19 @@ test("curriculum validator warns when a speaking field mixes Malayalam and Engli
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator requires the Stage 1 speaking alignment publication gate to remain enabled",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.policy.learner_publication_blocked_until_all_findings_approved=false;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/learner publication must remain blocked until all findings are approved/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("curriculum validator accepts the complete pending Stage 1 speaking alignment review queue",()=>{
   const directory=makeFixture();
   try{
