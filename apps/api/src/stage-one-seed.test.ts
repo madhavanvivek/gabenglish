@@ -14,7 +14,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(lesson).toBeDefined();
   expect(lesson).toMatchObject({status:"draft",editorial:{review_status:"pending"}});
   expect(lesson?.body.speaking_prompt_ml).toContain("സുഹൃത്ത്");
-  expect(lesson?.body.speaking_prompt).toContain("object at home");
+  expect(lesson?.body.speaking_prompt).toContain("object in your home");
  });
 
  it("describes the module from the imported lesson count without stale fixed totals",()=>{
