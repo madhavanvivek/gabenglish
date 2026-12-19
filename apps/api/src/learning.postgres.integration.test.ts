@@ -803,6 +803,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ambiguousPrerequisiteId,ambiguousVersionId]);
   const ambiguousLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(ambiguousLesson.statusCode).toBe(409);
+  const ambiguousSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(ambiguousSession.statusCode).toBe(409);
+  const ambiguousAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(ambiguousAttempt.statusCode).toBe(409);
+  const ambiguousProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
+  expect(ambiguousProgress.statusCode).toBe(409);
   const ambiguousRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(ambiguousRecommendation.statusCode).toBe(200);
   expect(ambiguousRecommendation.json().recommendation?.lesson.id).not.toBe(ids.lesson);
