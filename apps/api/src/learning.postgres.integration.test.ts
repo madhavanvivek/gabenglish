@@ -709,6 +709,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
 
   // Successful recall intervals expand predictably and stop at the 60-day cap.
   for(const expectedIntervalDays of [3,7,15,33,60,60]){
+   await pool.query(
+    "UPDATE learner_lesson_revision_schedule SET due_at=now()-interval '1 minute' WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
+    [ids.user,ids.lesson,ids.version]
+   );
    const repeatedCorrectRevision=await app.inject({
     method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
    });
@@ -978,7 +982,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    ]
   };
   await pool.query(
-   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,3,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
    [transcriptVersionId,ids.lesson,content]
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,transcriptVersionId]);
