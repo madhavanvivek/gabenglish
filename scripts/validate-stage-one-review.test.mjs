@@ -166,3 +166,18 @@ test("review validator reports malformed seed roots without crashing",()=>{
     assert.match(result.stderr,/Stage 1 seed items must be an array/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("review validator rejects duplicate lesson and listening review IDs",()=>{
+  for(const collection of ["lesson_reviews","listening_reviews"]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/review/stage-one-review-register.json");
+      const register=JSON.parse(readFileSync(path,"utf8"));
+      register[collection][1].id=register[collection][0].id;
+      writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/contains duplicate ID/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
