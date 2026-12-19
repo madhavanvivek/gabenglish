@@ -575,6 +575,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
   );
   if(completedProgress.rows.length===0)return failure(reply,request.id,409,"LESSON_NOT_COMPLETED","Complete this published lesson before starting a scheduled revision.");
+  const dueSchedule=await pool.query(
+   "SELECT 1 FROM learner_lesson_revision_schedule WHERE user_id=$1 AND course_id=$2 AND lesson_id=$3 AND lesson_version_id=$4 AND learning_direction=$5 AND due_at<=now() LIMIT 1",
+   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
+  );
+  if(dueSchedule.rows.length===0)return failure(reply,request.id,409,"REVISION_NOT_DUE","This lesson revision is not due yet. Return when it appears in your revision queue.");
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);
