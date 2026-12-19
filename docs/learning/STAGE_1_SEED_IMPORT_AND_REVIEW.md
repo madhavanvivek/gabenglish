@@ -52,6 +52,10 @@ For listening scripts, use `--kind listening_script` and the exact script ID, wi
 
 The `audio_qa` role is intentionally excluded from this editorial command. Audio QA is recorded against each real recording slot only after the file exists; it cannot be used to approve a script before recording. The manifest validator enforces recording provenance, all required QA checks, and the post-recording gate.
 
+### Stage 1 speaking-alignment publication gate
+
+The source-controlled `content/review/stage-one-speaking-alignment-register.json` is a separate mandatory publication gate for the `ml-en-stage1-starter` course. The API publication-readiness endpoint marks that course unpublishable, and the course publish transaction rejects publication, until every finding is approved with named, timezone-qualified sign-off from the Kerala Malayalam editor, English-language editor and learning designer. If the register is missing or malformed, publication fails closed. This gate does not prevent importing draft lessons into a disposable development database; draft import remains unpublished and learner-inaccessible. The gate is applied only to final course publication.
+
 ## Checks
 
 ```bash

@@ -597,6 +597,75 @@ try {
   errors.push("stage-one-review-register.json: unable to validate editorial review register (" + error.message + ")");
 }
 
+// Validate the human-owned speaking alignment queue. This register records audit findings;
+// it never infers semantic correctness or approves lesson content automatically.
+const speakingAlignmentPath = join(root, "content", "review", "stage-one-speaking-alignment-register.json");
+try {
+  const alignment = JSON.parse(await readFile(speakingAlignmentPath, "utf8"));
+  if (alignment.schema_version !== "gabenglish.stage1-speaking-alignment-review.v1") {
+    errors.push("stage-one-speaking-alignment-register.json: unsupported schema_version");
+  }
+  if (alignment.policy?.learner_publication_blocked_until_all_findings_approved !== true) {
+    errors.push("stage-one-speaking-alignment-register.json: learner publication must remain blocked until all findings are approved");
+  }
+  const requiredRoles = ["kerala_malayalam_editor", "english_language_editor", "learning_designer"];
+  const lessonIds = new Set(stageOneLessons.map(lesson => lesson.id));
+  const validStatuses = new Set(["pending_review", "in_review", "changes_requested", "approved", "blocked"]);
+  if (!Array.isArray(alignment.findings)) {
+    errors.push("stage-one-speaking-alignment-register.json: findings must be an array");
+  } else {
+    const ids = alignment.findings.map(item => item?.id).filter(id => typeof id === "string");
+    if (new Set(ids).size !== ids.length) errors.push("stage-one-speaking-alignment-register.json: duplicate finding ids");
+    for (const item of alignment.findings) {
+      if (!item || typeof item !== "object") continue;
+      const label = "stage-one-speaking-alignment-register.json " + (item.id || "(unknown finding)");
+      if (typeof item.lesson_id !== "string" || !lessonIds.has(item.lesson_id)) {
+        errors.push(label + ": lesson_id must reference a Stage 1 lesson");
+      }
+      for (const field of ["category", "finding", "review_question"]) {
+        if (typeof item[field] !== "string" || !item[field].trim()) errors.push(label + ": " + field + " is required");
+      }
+      if (!validStatuses.has(item.status)) errors.push(label + ": invalid finding status");
+      if (!item.reviewers || typeof item.reviewers !== "object" || Array.isArray(item.reviewers)) {
+        errors.push(label + ": reviewers must be an object");
+        continue;
+      }
+      for (const role of requiredRoles) {
+        const review = item.reviewers[role];
+        if (!review || typeof review !== "object") {
+          errors.push(label + ": missing reviewer role " + role);
+          continue;
+        }
+        if (!["pending", "in_review", "changes_requested", "approved"].includes(review.status)) {
+          errors.push(label + ": invalid status for " + role);
+        }
+        if (review.status === "approved") {
+          if (typeof review.reviewer !== "string" || !review.reviewer.trim()) {
+            errors.push(label + ": approved " + role + " requires reviewer identity");
+          }
+          if (!isIsoTimestamp(review.reviewed_at)) {
+            errors.push(label + ": approved " + role + " requires a real ISO-8601 reviewed_at timestamp with an explicit timezone");
+          }
+        }
+      }
+      const allApproved = requiredRoles.every(role => item.reviewers[role]?.status === "approved");
+      if (item.status === "approved" && (!allApproved || item.decision !== "approved")) {
+        errors.push(label + ": finding cannot be approved before every required reviewer signs off and decision=approved");
+      }
+      if (item.decision === "approved" && item.status !== "approved") {
+        errors.push(label + ": approved decision requires finding status=approved");
+      }
+    }
+    const approvedCount = alignment.findings.filter(item => item?.status === "approved").length;
+    if (alignment.summary?.finding_count !== alignment.findings.length
+      || alignment.summary?.approved_findings !== approvedCount) {
+      errors.push("stage-one-speaking-alignment-register.json: summary counts do not match findings and review decisions");
+    }
+  }
+} catch (error) {
+  errors.push("stage-one-speaking-alignment-register.json: unable to validate alignment register (" + error.message + ")");
+}
+
 // Keep the recording plan complete and explicitly non-playable until human gates pass.
 const recordingManifestPath = join(root, "content", "review", "stage-one-listening-recording-manifest.json");
 try {

@@ -210,7 +210,7 @@ integration("PostgreSQL placement session integration",()=>{
    const assessmentState=await pool.query<{status:string}>("SELECT status FROM learner_stage_assessments WHERE id=$1",[assessmentId]);
    expect(assessmentState.rows[0]?.status).toBe("under_educator_review");
    const audit=await pool.query("SELECT action,resource_id FROM admin_audit_events WHERE admin_account_id=$1 AND action='stage_one.evidence.reviewed'",[adminId]);
-   expect(audit.rows).toHaveLength(1);
+   expect(audit.rows).toEqual([{action:"stage_one.evidence.reviewed",resource_id:evidenceId}]);
    const secondReview=await app.inject({method:"PATCH",url:"/api/v1/admin/educator/stage-one/evidence/"+evidenceId,headers,payload:{review_status:"approved",rubric_score:3}});
    expect(secondReview.statusCode).toBe(404);
   }finally{
@@ -1343,7 +1343,7 @@ integration("PostgreSQL placement session integration",()=>{
   }
  });
 
- it("publishes the whole Stage 1 course only through a superadmin after every lesson is educator-approved",async()=>{
+ it("keeps Stage 1 publication blocked until speaking alignment findings are approved",async()=>{
   if(!pool||!migrationApplied)return;
   const client=await pool.connect();
   const suffix=randomUUID();
@@ -1378,21 +1378,22 @@ integration("PostgreSQL placement session integration",()=>{
    const headers={authorization:"Bearer "+superadminLogin.json().access_token};
    const blockedPublish=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
    expect(blockedPublish.statusCode).toBe(409);
+   expect(blockedPublish.json().error.code).toBe("STAGE1_ALIGNMENT_REVIEW_PENDING");
    await pool.query("UPDATE lesson_versions SET educator_review_status='approved',educator_reviewed_by=$1,educator_reviewed_at=now() WHERE lesson_id IN (SELECT l.id FROM lessons l JOIN modules m ON m.id=l.module_id WHERE m.course_id=$2)",[educatorEmail,courseId]);
    const readinessDenied=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers:{authorization:"Bearer "+educatorLogin.json().access_token}});
    expect(readinessDenied.statusCode).toBe(403);
    const readiness=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers});
    expect(readiness.statusCode).toBe(200);
-   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:32,approved_count:32,publishable:true}));
+   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:32,approved_count:32,publishable:false,blockers:expect.arrayContaining([expect.stringContaining("All Stage 1 speaking alignment findings require approval")])}));
    const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
-   expect(published.statusCode).toBe(200);
-   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:32});
+   expect(published.statusCode).toBe(409);
+   expect(published.json().error.code).toBe("STAGE1_ALIGNMENT_REVIEW_PENDING");
    const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
-    "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
+    "SELECT c.status AS course_status,COUNT(l.id) FILTER (WHERE l.status='published')::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
    );
-   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:32,current_versions:32});
+   expect(state.rows[0]).toEqual({course_status:"draft",published_lessons:0,current_versions:0});
    const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
-   expect(audit.rows).toHaveLength(1);
+   expect(audit.rows).toHaveLength(0);
   }finally{
    await app.close();
    if(courseId){
