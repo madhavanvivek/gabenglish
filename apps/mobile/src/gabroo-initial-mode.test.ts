@@ -1,4 +1,4 @@
-import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent,isGabrooTranscriptionOperationOwnerCurrent,shouldResetGabrooTranscriptionRecordingState} from "./gabroo-initial-mode.js";
+import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent,isGabrooTranscriptionOperationOwnerCurrent,shouldResetGabrooTranscriptionRecordingState,shouldReconcileGabrooTranscriptionRecordingState} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -207,5 +207,21 @@ describe("isGabrooTranscriptionOperationOwnerCurrent",()=>{
  it("allows only the current native operation to release the lock",()=>{
   expect(isGabrooTranscriptionOperationOwnerCurrent({ownerId:7,activeOwnerId:7})).toBe(true);
   expect(isGabrooTranscriptionOperationOwnerCurrent({ownerId:6,activeOwnerId:7})).toBe(false);
+ });
+});
+
+
+describe("shouldReconcileGabrooTranscriptionRecordingState",()=>{
+ const clear={appActive:true,screenFocused:true,hasRecording:false,hasAudioUri:false,operationActive:false,uploadActive:false};
+ it("reconciles only after cleanup on the active focused screen",()=>{
+  expect(shouldReconcileGabrooTranscriptionRecordingState(clear)).toBe(true);
+  expect(shouldReconcileGabrooTranscriptionRecordingState({...clear,appActive:false})).toBe(false);
+  expect(shouldReconcileGabrooTranscriptionRecordingState({...clear,screenFocused:false})).toBe(false);
+ });
+ it("waits for every native and upload owner to release",()=>{
+  expect(shouldReconcileGabrooTranscriptionRecordingState({...clear,hasRecording:true})).toBe(false);
+  expect(shouldReconcileGabrooTranscriptionRecordingState({...clear,hasAudioUri:true})).toBe(false);
+  expect(shouldReconcileGabrooTranscriptionRecordingState({...clear,operationActive:true})).toBe(false);
+  expect(shouldReconcileGabrooTranscriptionRecordingState({...clear,uploadActive:true})).toBe(false);
  });
 });
