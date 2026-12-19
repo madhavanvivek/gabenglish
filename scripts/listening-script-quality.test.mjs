@@ -70,5 +70,5 @@ test("listening quality normalizes Unicode speaker labels before counting speake
 test("listening quality treats case and surrounding whitespace as the same speaker",()=>{
   const script=validScript();
   script.turns[1].speaker="  learner  ";
-  assert.match(validateListeningScriptQuality(script).join("\\n"),/at least two distinct speakers/);
+  assert.match(validateListeningScriptQuality(script).join("\n"),/at least two distinct speakers/);
 });
