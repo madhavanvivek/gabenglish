@@ -107,3 +107,7 @@ export function isGabrooTranscriptionRequestCurrent(input:{
   &&input.appActive
   &&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
 }
+/** A stale transcription request must not clear a newer recording's shared file reference. */
+export function isGabrooTranscriptionAudioRefCurrent(input:{requestUri:string;currentUri:string|null}):boolean{
+ return input.requestUri===input.currentUri;
+}
