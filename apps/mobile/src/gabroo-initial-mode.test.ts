@@ -1,4 +1,4 @@
-import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -175,5 +175,16 @@ describe("isGabrooTranscriptionAudioRefCurrent",()=>{
   expect(isGabrooTranscriptionAudioRefCurrent({requestUri:"file://old.m4a",currentUri:"file://old.m4a"})).toBe(true);
   expect(isGabrooTranscriptionAudioRefCurrent({requestUri:"file://old.m4a",currentUri:"file://new.m4a"})).toBe(false);
   expect(isGabrooTranscriptionAudioRefCurrent({requestUri:"file://old.m4a",currentUri:null})).toBe(false);
+ });
+});
+describe("isGabrooTranscriptionCleanupCurrent",()=>{
+ const current={requestConversationId:"conversation-a",activeConversationId:"conversation-a",focusGeneration:2,activeFocusGeneration:2,screenFocused:true};
+ it("allows cleanup UI updates in the original focused conversation",()=>{
+  expect(isGabrooTranscriptionCleanupCurrent(current)).toBe(true);
+ });
+ it("rejects cleanup UI updates after conversation or focus changes",()=>{
+  expect(isGabrooTranscriptionCleanupCurrent({...current,activeConversationId:"conversation-b"})).toBe(false);
+  expect(isGabrooTranscriptionCleanupCurrent({...current,activeFocusGeneration:3})).toBe(false);
+  expect(isGabrooTranscriptionCleanupCurrent({...current,screenFocused:false})).toBe(false);
  });
 });
