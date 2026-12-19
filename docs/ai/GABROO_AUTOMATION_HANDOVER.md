@@ -1264,3 +1264,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next implementation step
 - Continue from the existing Stage 1 curriculum/review stack: perform source-level consistency checks across the learner-facing lesson, listening script and independent-practice materials; add focused automated validation only where a concrete mismatch is found. Keep the physical Android, human editorial, isolated staging, storage-provider, merge and deployment gates explicit.
+
+
+### Stage 1 source-pack consistency audit — 2026-12-19
+- Read the Malayalam-to-English Stage 1 starter pack, listening-script pack and all ten draft enrichment batches directly from the branch.
+- Structural cross-reference check: 32 base Stage 1 lesson IDs; 33 listening audio-script assets; 45 enrichment entries across ten batches.
+- All 45 enrichment entries reference an existing Stage 1 lesson; all 33 listening assets reference an existing Stage 1 lesson. No orphan lesson IDs were found in this cross-reference pass.
+- Several lessons appear in more than one enrichment batch. This is not currently a validator error: duplicate enrichment IDs are rejected within an individual batch, while the batches remain separate authoring-only drafts. Do not merge or select a preferred enrichment version automatically. Before schema integration, curriculum owners must decide whether repeated entries are alternative revisions, complementary practice variants, or need consolidation.
+- All enrichment batches remain draft-only with import blocked pending editorial approval and schema integration. This audit is structural only; it is not Malayalam proofreading, English pedagogy approval, or publication approval.
+- No source curriculum JSON was modified.
