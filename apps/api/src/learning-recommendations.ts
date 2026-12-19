@@ -4,6 +4,7 @@ export type LearningRecommendationCandidate={
  lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
  progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
  prerequisites?:string[];
+ prerequisitesValid?:boolean;
 };
 
 export type LearningRecommendation={
@@ -36,6 +37,7 @@ export function selectLearningRecommendation(
   completedSlugsByCourse.set(item.course_id,completed);
  }
  const ordered=[...candidates].filter(item=>{
+  if(item.prerequisitesValid===false)return false;
   const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
   return (item.prerequisites??[]).every(id=>{
    const normalizedPrerequisite=normalizeLessonSlug(id);
