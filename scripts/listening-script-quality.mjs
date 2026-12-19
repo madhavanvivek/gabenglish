@@ -3,7 +3,7 @@
  * These checks validate structure and answer-key consistency, not editorial quality.
  */
 function normalizedLabel(value) {
-  return value.normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase("en");
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
 }
 
 export function validateListeningScriptQuality(asset, label = "listening script") {
