@@ -85,3 +85,25 @@ export function isGabrooMessageRecoveryUpdateCurrent(input:{
 export function isGabrooMessagePersistenceOwnerCurrent(input:{ownerId:number;activeOwnerId:number}):boolean{
  return input.ownerId===input.activeOwnerId;
 }
+/** A transcription receipt may be attached only to the lesson/conversation that requested it. */
+export function isGabrooTranscriptionRequestCurrent(input:{
+ requestId:number;
+ activeRequestId:number;
+ requestConversationId:string;
+ activeConversationId:string|null|undefined;
+ requestLessonId:string|undefined;
+ selectedLessonId:string|undefined;
+ conversationLessonId:string|null|undefined;
+ focusGeneration:number;
+ activeFocusGeneration:number;
+ screenFocused:boolean;
+ appActive:boolean;
+}):boolean{
+ return input.requestId===input.activeRequestId
+  &&input.requestConversationId===input.activeConversationId
+  &&input.requestLessonId===input.selectedLessonId
+  &&input.focusGeneration===input.activeFocusGeneration
+  &&input.screenFocused
+  &&input.appActive
+  &&isGabrooConversationContextCurrent({selectedLessonId:input.selectedLessonId,conversationLessonId:input.conversationLessonId});
+}
