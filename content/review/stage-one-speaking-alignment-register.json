@@ -1,0 +1,781 @@
+{
+  "schema_version": "gabenglish.stage1-speaking-alignment-review.v1",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "stage": 1,
+  "status": "review_not_started",
+  "policy": {
+    "required_reviewer_roles": [
+      "kerala_malayalam_editor",
+      "english_language_editor",
+      "learning_designer"
+    ],
+    "approval_rule": "A finding may be approved only when all required reviewer roles are approved with reviewer identity and timezone-qualified ISO-8601 timestamps.",
+    "learner_import_blocked_until_all_findings_approved": true
+  },
+  "summary": {
+    "finding_count": 27,
+    "approved_findings": 0
+  },
+  "findings": [
+    {
+      "id": "task-mismatch-describing-people",
+      "lesson_id": "ml-en.stage1.describing-people-and-things",
+      "category": "task_equivalence",
+      "finding": "Malayalam guidance asks for a person while the English task asks for an object.",
+      "review_question": "Confirm the intended subject and align both prompt languages, objective, examples and evidence.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-places-weather",
+      "lesson_id": "ml-en.stage1.places-and-weather",
+      "category": "prompt_pair_scope",
+      "finding": "Nearby place and today's weather differ from describing the learner's home area and local weather.",
+      "review_question": "Confirm the intended place reference and weather scope in both prompts.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-feelings-needs",
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "category": "prompt_pair_scope",
+      "finding": "One prompt asks for a current feeling and one need; the other allows explaining a need only if one exists.",
+      "review_question": "Confirm whether expressing a need is mandatory or conditional.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-plans-invitations",
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "category": "prompt_pair_scope",
+      "finding": "A direct invitation for tomorrow differs from a broader tomorrow/weekend planning conversation.",
+      "review_question": "Confirm the intended time horizon and required invitation turn.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-opinions-reasons",
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "category": "prompt_pair_scope",
+      "finding": "The Malayalam and English prompts use different example topic sets (book versus movie).",
+      "review_question": "Confirm whether the topic choices should match or remain flexible.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-transport",
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "category": "prompt_pair_scope",
+      "finding": "Usual travel mode and duration differ from a commute-to-work/study scenario with vehicle details.",
+      "review_question": "Confirm whether the learner should discuss a general journey or a commute.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-work-study",
+      "lesson_id": "ml-en.stage1.work-and-study",
+      "category": "prompt_pair_scope",
+      "finding": "Two-sentence work/study description differs from describing two daily activities.",
+      "review_question": "Confirm the expected output and whether daily responsibilities are required.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-phone-messages",
+      "lesson_id": "ml-en.stage1.phone-and-messages",
+      "category": "prompt_pair_scope",
+      "finding": "A call with a wait request and call-back differs from a broader call-or-message practice scenario.",
+      "review_question": "Confirm whether leaving or taking a message is an assessed outcome.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-permissions-availability",
+      "lesson_id": "ml-en.stage1.permissions-and-availability",
+      "category": "prompt_pair_scope",
+      "finding": "Meeting availability differs from asking permission or checking availability at a place.",
+      "review_question": "Choose the intended speech act(s) and align both instructions.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-apologies-clarification",
+      "lesson_id": "ml-en.stage1.apologies-and-clarification",
+      "category": "prompt_pair_scope",
+      "finding": "Asking for repetition after not hearing differs from apologising for lateness and explaining the reason.",
+      "review_question": "Confirm whether the lesson targets hearing clarification, lateness apology, or both.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-appointments",
+      "lesson_id": "ml-en.stage1.make-appointments",
+      "category": "prompt_pair_scope",
+      "finding": "Booking and rescheduling a service appointment differs from selecting a suitable day and time.",
+      "review_question": "Confirm whether rescheduling must be practised in both languages.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-restaurant-ordering",
+      "lesson_id": "ml-en.stage1.restaurant-ordering",
+      "category": "prompt_pair_scope",
+      "finding": "One instruction explicitly requests a menu, food, drink and bill; the other focuses on menu, food and bill.",
+      "review_question": "Confirm whether ordering a drink is a required outcome.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "prompt-pair-train-travel",
+      "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "category": "prompt_pair_scope",
+      "finding": "The Malayalam instruction includes train time, while the English task focuses on ticket, fare and platform.",
+      "review_question": "Confirm whether asking about train time is required.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-daily-routine",
+      "lesson_id": "ml-en.stage1.daily-routine",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes what is happening today; task, frame and evidence assess only routine actions.",
+      "review_question": "Narrow the objective or add a current-activity task and matching evidence.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-simple-questions",
+      "lesson_id": "ml-en.stage1.simple-questions",
+      "category": "objective_task_evidence",
+      "finding": "Objective mentions home, wellbeing and price questions; task and evidence cover a narrower shop exchange.",
+      "review_question": "Align objective, task, frame and evidence around the intended question types.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-train-time",
+      "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "category": "objective_task_evidence",
+      "finding": "Malayalam guidance mentions train time, but English task and completion evidence omit it.",
+      "review_question": "Add train-time practice consistently or remove it from the intended outcome.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-bus-enquiry",
+      "lesson_id": "ml-en.stage1.transport-and-commuting",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes asking about buses; prompts and frame assess travel mode and duration only.",
+      "review_question": "Add a bus enquiry to prompts, frame and evidence or narrow the objective.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-leave-message",
+      "lesson_id": "ml-en.stage1.phone-and-messages",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes leaving a message; task/frame focus on waiting and calling back.",
+      "review_question": "Require a short message with matching evidence or narrow the objective.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-permission",
+      "lesson_id": "ml-en.stage1.permissions-and-availability",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes asking permission; task/frame assess meeting availability and proposing another time.",
+      "review_question": "Clarify whether permission, availability, or both are assessed.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-wait-request",
+      "lesson_id": "ml-en.stage1.polite-requests",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes asking someone to give time; task/frame/evidence focus on repetition and clarification.",
+      "review_question": "Add a wait request consistently or narrow the objective.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-feelings-help",
+      "lesson_id": "ml-en.stage1.feelings-and-simple-needs",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes I am and polite help/rest requests; task/frame/evidence focus on I feel and I need.",
+      "review_question": "Align target forms and polite request evidence with the lesson objective.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-understanding-check",
+      "lesson_id": "ml-en.stage1.apologies-and-clarification",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes checking understanding; task/evidence assess apology and repetition only.",
+      "review_question": "Add a check-back turn and evidence or narrow the objective.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-lets-suggestion",
+      "lesson_id": "ml-en.stage1.plans-and-invitations",
+      "category": "objective_task_evidence",
+      "finding": "Objective teaches Let's; task/frame/evidence do not clearly require the learner to produce it.",
+      "review_question": "Make Let's an explicit assessed outcome or mark it as an optional model.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-i-think",
+      "lesson_id": "ml-en.stage1.opinions-and-reasons",
+      "category": "objective_task_evidence",
+      "finding": "Objective includes I think; evidence checks preference and reason but not that form.",
+      "review_question": "Require I think in the task/evidence or clarify that it is only a model.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-reschedule",
+      "lesson_id": "ml-en.stage1.make-appointments",
+      "category": "objective_task_evidence",
+      "finding": "English task/frame/evidence include rescheduling; Malayalam instruction does not.",
+      "review_question": "Add rescheduling to Malayalam guidance or remove it consistently.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-return-exchange",
+      "lesson_id": "ml-en.stage1.return-or-exchange-item",
+      "category": "objective_task_evidence",
+      "finding": "Objective/evidence allow return or exchange; prompts/frame ask only for an exchange.",
+      "review_question": "Decide whether both options or exchange alone are the learning outcome.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    },
+    {
+      "id": "objective-colour-frame",
+      "lesson_id": "ml-en.stage1.ask-about-clothing-size-colour",
+      "category": "objective_task_evidence",
+      "finding": "Prompts/evidence require another colour, but the sentence frame models only size and trying on.",
+      "review_question": "Add a colour question to the frame or remove that assessed outcome.",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      }
+    }
+  ]
+}
