@@ -6,6 +6,12 @@ Read-only audit of `content/seed/ml-en-stage1-starter-pack.json` (32 lessons). N
 
 The mapper presents `speaking_prompt_ml` as the learner instruction and `speaking_prompt` as the speaking task. A language/script check alone cannot establish that the two prompts describe the same activity.
 
+## Follow-up after bilingual field correction
+
+The Stage 1 seed now has English task text in all 32 `speaking_prompt` fields, with Malayalam learner guidance retained in `speaking_prompt_ml`. Thirteen task fields were translated from Malayalam into English without changing their task intent.
+
+The alignment concerns below remain open: matching scripts do not prove that the two fields describe the same activity. In particular, the describing-people-and-things lesson still asks the learner to describe a friend in Malayalam guidance while the English task asks for an object at home. Keep this lesson pending human editorial review; do not treat the language correction as approval.
+
 ## Priority review: apparent task mismatch
 
 | Lesson | Malayalam learner guidance (`speaking_prompt_ml`) | Speaking task (`speaking_prompt`) | Review concern |
