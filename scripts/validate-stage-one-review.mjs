@@ -1,4 +1,4 @@
-import {readFileSync} from "node:fs";
+import {readFileSync,readdirSync} from "node:fs";
 import {resolve} from "node:path";
 import {isIsoTimestamp} from "./iso-timestamp.mjs";
 
@@ -8,6 +8,12 @@ const register=readJson("content/review/stage-one-review-register.json");
 const manifest=readJson("content/review/stage-one-listening-recording-manifest.json");
 const seed=readJson("content/seed/ml-en-stage1-starter-pack.json");
 const listening=readJson("content/seed/stage-one-listening-script-pack.json");
+const enrichmentDirectory=resolve(root,"content/editorial");
+const enrichmentFiles=readdirSync(enrichmentDirectory).filter(name=>/^stage-one-enrichment-batch-\\d{2}\\.json$/.test(name)).sort();
+const enrichmentEntries=enrichmentFiles.flatMap(file=>{
+ const batch=JSON.parse(readFileSync(resolve(enrichmentDirectory,file),"utf8"));
+ return (batch.lessons??[]).map(item=>({id:batch.content_id+"::"+item.lesson_id,lesson_id:item.lesson_id,source:"content/editorial/"+file}));
+});
 const errors=[];
 const fail=message=>errors.push(message);
 const isIso=isIsoTimestamp;
