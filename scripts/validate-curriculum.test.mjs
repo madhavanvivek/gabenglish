@@ -554,3 +554,45 @@ test("curriculum validator warns when a speaking field mixes Malayalam and Engli
     assert.match(result.stderr,/speaking_prompt mixes Malayalam and English scripts/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("curriculum validator accepts the complete pending Stage 1 speaking alignment review queue",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    assert.equal(register.findings.length,27);
+    assert.equal(register.summary.finding_count,27);
+    assert.equal(register.summary.approved_findings,0);
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an alignment finding for an unknown lesson",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.findings[0].lesson_id="ml-en.stage1.not-a-real-lesson";
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/lesson_id must reference a Stage 1 lesson/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator prevents approval of a speaking alignment finding without all reviewer sign-offs",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-speaking-alignment-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.findings[0].status="approved";
+    register.findings[0].decision="approved";
+    register.findings[0].reviewers.kerala_malayalam_editor={status:"approved",reviewer:"Editor A",reviewed_at:"2026-12-19T10:00:00Z",notes:[]};
+    register.summary.approved_findings=1;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot be approved before every required reviewer signs off/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
