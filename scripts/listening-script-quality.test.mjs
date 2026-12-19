@@ -84,3 +84,17 @@ test("listening quality rejects a correct-option key padded with whitespace",()=
   script.checks[0].correct_option_id=" b ";
   assert.match(validateListeningScriptQuality(script).join("\\n"),/correct_option_id must reference an existing choice/);
 });
+
+test("listening quality rejects choice IDs that are not lowercase machine-readable identifiers",()=>{
+  const script=validScript();
+  script.checks[0].choices[2].id="choice C";
+  const errors=validateListeningScriptQuality(script).join("\\n");
+  assert.match(errors,/choice id must be lowercase machine-readable text/);
+});
+
+test("listening quality rejects a single choice ID padded with whitespace",()=>{
+  const script=validScript();
+  script.checks[0].choices[0].id=" a ";
+  const errors=validateListeningScriptQuality(script).join("\\n");
+  assert.match(errors,/choice id must not contain surrounding whitespace/);
+});
