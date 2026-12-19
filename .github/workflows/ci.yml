@@ -1,9 +1,9 @@
 name: Gabenglish CI
 on:
   push:
-    branches: [main, "foundation/**", "feature/**", "content/**", "fix/**", "feat/**", "test/**"]
+    branches: [main, "foundation/**", "feature/**", "content/**", "fix/**", "feat/**", "test/**", "accessibility/**"]
   pull_request:
-    branches: [main, "foundation/**", "feature/**", "content/**", "fix/**", "feat/**", "test/**"]
+    branches: [main, "foundation/**", "feature/**", "content/**", "fix/**", "feat/**", "test/**", "accessibility/**"]
 jobs:
   api:
     runs-on: ubuntu-latest
@@ -52,9 +52,6 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 10.10.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm --filter @gabenglish/mobile typecheck
       - name: Mobile unit tests
