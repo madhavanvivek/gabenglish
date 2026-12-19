@@ -48,6 +48,13 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("advanced");
  });
+ it("normalizes case and punctuation consistently for completed lesson slugs",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"intro",lesson_slug:"ML.EN.Stage1.Introductions",progress_status:"completed",progress_percent:100}),
+   lesson({lesson_id:"advanced",lesson_slug:"advanced",lesson_sort:2,prerequisites:["ml-en.stage1.introductions"]})
+  ],"ml_to_en");
+  expect(result?.lesson.id).toBe("advanced");
+ });
  it("keeps lessons with unavailable prerequisites locked",()=>{
   const result=selectLearningRecommendation([
    lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["ml-en.stage1.missing"]})
