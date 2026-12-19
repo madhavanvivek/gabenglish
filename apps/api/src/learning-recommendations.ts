@@ -28,20 +28,30 @@ export function selectLearningRecommendation(
  candidates:LearningRecommendationCandidate[],
  direction:"ml_to_en"|"en_to_ml"
 ):LearningRecommendation|null{
+ const slugCountsByCourse=new Map<string,Map<string,number>>();
  const completedSlugsByCourse=new Map<string,Set<string>>();
  for(const item of candidates){
-  if(item.progress_status!=="completed"||!item.lesson_slug)continue;
-  const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+  if(!item.lesson_slug)continue;
   const normalizedSlug=normalizeLessonSlug(item.lesson_slug);
-  if(normalizedSlug)completed.add(normalizedSlug);
-  completedSlugsByCourse.set(item.course_id,completed);
+  if(!normalizedSlug)continue;
+  const counts=slugCountsByCourse.get(item.course_id)??new Map<string,number>();
+  counts.set(normalizedSlug,(counts.get(normalizedSlug)??0)+1);
+  slugCountsByCourse.set(item.course_id,counts);
+  if(item.progress_status==="completed"){
+   const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+   completed.add(normalizedSlug);
+   completedSlugsByCourse.set(item.course_id,completed);
+  }
  }
  const ordered=[...candidates].filter(item=>{
   if(item.prerequisitesValid===false)return false;
   const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
+  const counts=slugCountsByCourse.get(item.course_id)??new Map<string,number>();
   return (item.prerequisites??[]).every(id=>{
    const normalizedPrerequisite=normalizeLessonSlug(id);
-   return normalizedPrerequisite.length>0&&completed.has(normalizedPrerequisite);
+   return normalizedPrerequisite.length>0
+    &&counts.get(normalizedPrerequisite)===1
+    &&completed.has(normalizedPrerequisite);
   });
  }).sort((a,b)=>
   a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
