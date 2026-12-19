@@ -68,6 +68,13 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result).toBeNull();
  });
+ it("keeps a lesson locked when an authored prerequisite normalizes to an empty slug",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"invalid-slug",lesson_slug:"---",progress_status:"completed",progress_percent:100}),
+   lesson({lesson_id:"locked",lesson_slug:"next-step",prerequisites:["...!!!"]})
+  ],"ml_to_en");
+  expect(result).toBeNull();
+ });
  it("keeps lessons with unavailable prerequisites locked",()=>{
   const result=selectLearningRecommendation([
    lesson({lesson_id:"advanced",lesson_slug:"advanced",prerequisites:["ml-en.stage1.missing"]})
