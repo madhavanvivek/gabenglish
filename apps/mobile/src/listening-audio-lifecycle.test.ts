@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldDisableListeningControls,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
+import {getListeningAudioRate,getListeningAudioSource,isCurrentListeningPlayback,shouldBeginListeningPause,shouldDisableListeningControls,shouldPauseListeningAudio,shouldStartListeningAudio} from "./listening-audio-lifecycle.js";
 
 describe("listening audio app lifecycle",()=>{
  it("keeps playback available while the app is active",()=>{
@@ -65,5 +65,22 @@ describe("listening control busy state",()=>{
  });
  it("keeps controls available when no native operation is pending",()=>{
   expect(shouldDisableListeningControls(false,false,false,false)).toBe(false);
+ });
+});
+
+describe("listening recording profile selection",()=>{
+ const profiles={slow_clear:"https://cdn.example.com/slow-clear.wav",natural_paced:"https://cdn.example.com/natural-paced.wav"};
+ it("selects the matching independently recorded asset for each profile",()=>{
+  expect(getListeningAudioSource(undefined,profiles,"slow")).toBe(profiles.slow_clear);
+  expect(getListeningAudioSource(undefined,profiles,"natural")).toBe(profiles.natural_paced);
+ });
+ it("uses native playback rate one for authored profile recordings",()=>{
+  expect(getListeningAudioRate(profiles,"slow")).toBe(1);
+  expect(getListeningAudioRate(profiles,"natural")).toBe(1);
+ });
+ it("retains rate-adjusted playback for legacy single-asset lessons",()=>{
+  expect(getListeningAudioSource("https://cdn.example.com/legacy.wav",undefined,"slow")).toBe("https://cdn.example.com/legacy.wav");
+  expect(getListeningAudioRate(undefined,"slow")).toBe(0.8);
+  expect(getListeningAudioRate(undefined,"natural")).toBe(1);
  });
 });
