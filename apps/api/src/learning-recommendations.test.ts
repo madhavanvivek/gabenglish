@@ -71,7 +71,7 @@ describe("selectLearningRecommendation",()=>{
  it("keeps prerequisites locked when published slugs collide after normalization",()=>{
   const result=selectLearningRecommendation([
    lesson({course_id:"course-a",lesson_id:"completed",lesson_slug:"intro.lesson",progress_status:"completed",progress_percent:100}),
-   lesson({course_id:"course-a",lesson_id:"collision",lesson_slug:"intro-lesson",lesson_sort:2}),
+   lesson({course_id:"course-a",lesson_id:"collision",lesson_slug:"intro-lesson",lesson_sort:2,progress_status:"completed",progress_percent:100}),
    lesson({course_id:"course-a",lesson_id:"next",lesson_slug:"next-step",lesson_sort:3,prerequisites:["INTRO__LESSON"]})
   ],"ml_to_en");
   expect(result).toBeNull();
