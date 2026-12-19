@@ -45,3 +45,20 @@ test("reports malformed enrichment entries separately", () => {
   assert.equal(report.invalidEntries[0].entryIndex, 1);
   assert.match(report.invalidEntries[3].reason, /array/);
 });
+
+test("reports malformed batch documents and missing filenames without throwing", () => {
+  const report = summarizeEnrichmentOverlaps([
+    null,
+    { lessons: [{ lesson_id: "lesson-a" }] },
+    { fileName: "batch-03.json", lessons: [{ lesson_id: "lesson-a" }] },
+  ]);
+
+  assert.equal(report.batchCount, 3);
+  assert.equal(report.entryCount, 2);
+  assert.equal(report.uniqueLessonCount, 1);
+  assert.equal(report.overlapLessonCount, 1);
+  assert.equal(report.invalidEntryCount, 2);
+  assert.equal(report.invalidEntries[0].reason, "document must be an object");
+  assert.equal(report.invalidEntries[1].reason, "fileName must be a non-empty string");
+  assert.equal(report.overlaps[0].batchCount, 2);
+});
