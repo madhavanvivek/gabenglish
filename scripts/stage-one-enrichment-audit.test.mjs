@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { summarizeEnrichmentOverlaps } from "./stage-one-enrichment-audit.mjs";
+
+test("reports repeated lesson entries across batches without choosing a winner", () => {
+  const report = summarizeEnrichmentOverlaps([
+    { fileName: "batch-02.json", lessons: [{ lesson_id: "lesson-b" }, { lesson_id: "lesson-a" }] },
+    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }] },
+  ]);
+
+  assert.equal(report.batchCount, 2);
+  assert.equal(report.entryCount, 3);
+  assert.equal(report.uniqueLessonCount, 2);
+  assert.equal(report.overlapLessonCount, 1);
+  assert.deepEqual(report.overlaps[0], {
+    lessonId: "lesson-a",
+    occurrenceCount: 2,
+    batchCount: 2,
+    entries: [
+      { fileName: "batch-01.json", entryIndex: 0 },
+      { fileName: "batch-02.json", entryIndex: 1 },
+    ],
+    resolution: "editorial_decision_required",
+  });
+  assert.match(report.policy, /Do not merge, overwrite, import, or select/);
+});
+
+test("reports repeated entries within one batch rather than silently deduplicating", () => {
+  const report = summarizeEnrichmentOverlaps([
+    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }, { lesson_id: "lesson-a" }] },
+  ]);
+
+  assert.equal(report.overlapLessonCount, 1);
+  assert.equal(report.overlaps[0].batchCount, 1);
+  assert.equal(report.overlaps[0].occurrenceCount, 2);
+});
+
+test("reports malformed enrichment entries separately", () => {
+  const report = summarizeEnrichmentOverlaps([
+    { fileName: "batch-01.json", lessons: [{ lesson_id: "lesson-a" }, {}, { lesson_id: " " }] },
+    { fileName: "batch-02.json", lessons: null },
+  ]);
+
+  assert.equal(report.invalidEntryCount, 3);
+  assert.equal(report.invalidEntries[0].entryIndex, 1);
+  assert.match(report.invalidEntries[2].reason, /array/);
+});
