@@ -148,7 +148,7 @@ test("review validator reports non-array review collections and malformed entrie
     const register=JSON.parse(readFileSync(path,"utf8"));
     register.lesson_reviews=[null,...register.lesson_reviews.slice(1)];
     register.listening_reviews={};
-    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/Review register lesson_reviews\[0\] must be an object/);
