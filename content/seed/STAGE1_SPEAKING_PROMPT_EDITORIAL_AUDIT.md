@@ -8,7 +8,7 @@ The mapper presents `speaking_prompt_ml` as the learner instruction and `speakin
 
 ## Follow-up after bilingual field correction
 
-The Stage 1 seed now has English task text in all 32 `speaking_prompt` fields, with Malayalam learner guidance retained in `speaking_prompt_ml`. Thirteen task fields were translated from Malayalam into English without changing their task intent.
+The Stage 1 seed in the companion draft change now has English task text in all 32 `speaking_prompt` fields, with Malayalam learner guidance retained in `speaking_prompt_ml`. Thirteen task fields have proposed English draft translations. These translations have not received educator or Malayalam-editor sign-off; they must be checked for accuracy, naturalness and equivalence before use in an approved lesson.
 
 The alignment concerns below remain open: matching scripts do not prove that the two fields describe the same activity. In particular, the describing-people-and-things lesson still asks the learner to describe a friend in Malayalam guidance while the English task asks for an object at home. Keep this lesson pending human editorial review; do not treat the language correction as approval.
 
