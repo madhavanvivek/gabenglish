@@ -1,4 +1,4 @@
-import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent,isGabrooTranscriptionOperationOwnerCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -186,5 +186,13 @@ describe("isGabrooTranscriptionCleanupCurrent",()=>{
   expect(isGabrooTranscriptionCleanupCurrent({...current,activeConversationId:"conversation-b"})).toBe(false);
   expect(isGabrooTranscriptionCleanupCurrent({...current,activeFocusGeneration:3})).toBe(false);
   expect(isGabrooTranscriptionCleanupCurrent({...current,screenFocused:false})).toBe(false);
+ });
+});
+
+
+describe("isGabrooTranscriptionOperationOwnerCurrent",()=>{
+ it("allows only the current native operation to release the lock",()=>{
+  expect(isGabrooTranscriptionOperationOwnerCurrent({ownerId:7,activeOwnerId:7})).toBe(true);
+  expect(isGabrooTranscriptionOperationOwnerCurrent({ownerId:6,activeOwnerId:7})).toBe(false);
  });
 });
