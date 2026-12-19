@@ -1,4 +1,4 @@
-import {isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
+import {isGabrooConversationActionCurrent,isGabrooVoicePermissionRequestCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,getGabrooInitialMode,canOpenGabrooConversationForLessonTransfer,isGabrooConversationContextCurrent,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooMessageResponseCurrent} from "./gabroo-initial-mode.js";
 import {describe,expect,it} from "vitest";
 
 
@@ -124,5 +124,19 @@ describe("isGabrooVoicePermissionRequestCurrent",()=>{
   expect(isGabrooVoicePermissionRequestCurrent({...current,activeFocusGeneration:8})).toBe(false);
   expect(isGabrooVoicePermissionRequestCurrent({...current,screenFocused:false})).toBe(false);
   expect(isGabrooVoicePermissionRequestCurrent({...current,appActive:false})).toBe(false);
+ });
+});
+
+
+describe("isGabrooConversationActionCurrent",()=>{
+ it("allows only the latest action to release the conversation write lock",()=>{
+  expect(isGabrooConversationActionCurrent({requestId:8,activeRequestId:8})).toBe(true);
+  expect(isGabrooConversationActionCurrent({requestId:7,activeRequestId:8})).toBe(false);
+ });
+ it("keeps an invalidated lesson action from releasing a newer action lock",()=>{
+  const oldAction={requestId:11,activeRequestId:12};
+  const newAction={requestId:12,activeRequestId:12};
+  expect(isGabrooConversationActionCurrent(oldAction)).toBe(false);
+  expect(isGabrooConversationActionCurrent(newAction)).toBe(true);
  });
 });
