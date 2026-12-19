@@ -40,6 +40,10 @@ for(const item of scripts){
  if(!scriptIds.has(item.id))fail(`Unknown listening script review ID: ${item.id}`);
  if(item.kind!=="listening_script")fail(`Listening item ${item.id} has invalid kind.`);
 }
+const enrichedLessonIds=new Set(enrichmentEntries.map(entry=>entry.lesson_id));
+for(const lessonId of lessonIds)if(!enrichedLessonIds.has(lessonId))fail(`Stage 1 lesson ${lessonId} has no independent-practice and spaced-review enrichment.`);
+for(const entry of enrichmentEntries)if(!lessonIds.has(entry.lesson_id))fail(`Enrichment entry ${entry.id} references an unknown Stage 1 lesson.`);
+
 function validateReviewItems(items,requiredRoles,label,additionalRoles=[]){
  const rolesToValidate=[...requiredRoles,...additionalRoles];
  for(const item of items){
