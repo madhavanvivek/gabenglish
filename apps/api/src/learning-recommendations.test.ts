@@ -1,11 +1,17 @@
 import {describe,expect,it} from "vitest";
-import {selectLearningRecommendation,type LearningRecommendationCandidate} from "./learning-recommendations.js";
+import {normalizeLessonSlug,selectLearningRecommendation,type LearningRecommendationCandidate} from "./learning-recommendations.js";
 
 const lesson=(overrides:Partial<LearningRecommendationCandidate>={}):LearningRecommendationCandidate=>({
  course_id:"course-1",course_code:"beginner",course_title:"Everyday English",course_description:null,
  course_sort:1,module_id:"module-1",module_title:"Introductions",module_sort:1,
  lesson_id:"lesson-1",lesson_slug:"introductions",lesson_title:"Introducing yourself",lesson_sort:1,
  progress_status:null,progress_percent:null,...overrides
+});
+
+describe("normalizeLessonSlug",()=>{
+ it("collapses punctuation runs and normalizes casing consistently",()=>{
+  expect(normalizeLessonSlug(" ML.EN...Stage1__Introductions ")).toBe("ml-en-stage1__introductions");
+ });
 });
 
 describe("selectLearningRecommendation",()=>{
