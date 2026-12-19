@@ -31,16 +31,19 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  const slugs=[...new Set((raw as string[]).map(normalizeLessonSlug))];
  if(slugs.length===0)return true;
  const result=await pool.query<{slug:string;completed:boolean}>(
-  `SELECT required.slug,COALESCE(p.status='completed',false) AS completed
-   FROM unnest($3::text[]) AS required(slug)
-   LEFT JOIN lessons prerequisite ON trim(both '-' from regexp_replace(lower(prerequisite.slug),'[^a-z0-9_-]+','-','g'))=required.slug AND prerequisite.status='published'
-   LEFT JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
-   LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
-     AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
-     AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
-   LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=$2 AND p.lesson_id=prerequisite.id
-     AND p.lesson_version_id=prerequisite_version.id AND p.learning_direction=$4 AND p.status='completed'
-     AND prerequisite_module.id IS NOT NULL AND prerequisite_version.id IS NOT NULL`,
+  `SELECT required.slug,
+     (SELECT COUNT(DISTINCT prerequisite.id)=1
+        AND COALESCE(bool_or(p.status='completed'),false)
+      FROM lessons prerequisite
+      JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
+      JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
+        AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
+        AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
+      LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=$2 AND p.lesson_id=prerequisite.id
+        AND p.lesson_version_id=prerequisite_version.id AND p.learning_direction=$4 AND p.status='completed'
+      WHERE trim(both '-' from regexp_replace(lower(prerequisite.slug),'[^a-z0-9_-]+','-','g'))=required.slug
+        AND prerequisite.status='published') AS completed
+   FROM unnest($3::text[]) AS required(slug)`,
   [userId,courseId,slugs,direction]
  );
  return result.rows.length===slugs.length&&result.rows.every(row=>row.completed);
