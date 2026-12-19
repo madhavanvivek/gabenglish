@@ -683,7 +683,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const successfulRevision=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/greeting/revision-attempts",headers,payload:{response:"Hello"}
   });
-  expect(successfulRevision.statusCode).toBe(200);
+  expect(successfulRevision.statusCode,JSON.stringify(successfulRevision.json())).toBe(200);
   expect(successfulRevision.json()).toMatchObject({attempt_mode:"revision",result:{correct:true}});
   const rescheduledAfterCorrect=await pool.query<{due_at:Date;interval_days:number;repetitions:number;revision_attempts:number;last_outcome:string}>(
    "SELECT due_at,interval_days,repetitions,revision_attempts,last_outcome FROM learner_lesson_revision_schedule WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3",
