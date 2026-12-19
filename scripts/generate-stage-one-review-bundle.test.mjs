@@ -53,6 +53,21 @@ test("bundle export includes all 33 listening scripts for audio QA without chang
  assert.match(bundle,/slow-clear and natural-paced audio files/);
  assert.match(bundle,/role: pending/);
  assert.doesNotMatch(bundle,/role: approved/);
+ const listeningPack=JSON.parse(readFileSync(resolve("content/seed/stage-one-listening-script-pack.json"),"utf8"));
+ assert.equal(listeningPack.audio_assets.length,33);
+ for(const item of listeningPack.audio_assets){
+  for(const check of item.checks){
+   assert.equal(bundle.includes(check.prompt_ml),false,`audio QA bundle must not expose prompt ${item.id}/${check.id}`);
+   for(const choice of check.choices){
+    assert.equal(bundle.includes(choice.label),false,`audio QA bundle must not expose choice ${item.id}/${check.id}/${choice.id}`);
+   }
+   assert.equal(bundle.includes("**Key:** "+check.correct_option_id),false,`audio QA bundle must not expose answer key ${item.id}/${check.id}`);
+   assert.equal(bundle.includes(check.evidence_tag),false,`audio QA bundle must not expose evidence tag ${item.id}/${check.id}`);
+  }
+ }
+ assert.doesNotMatch(bundle,/Listening questions and choices/);
+ assert.doesNotMatch(bundle,/Listening questions, answer keys and evidence/);
+ assert.doesNotMatch(bundle,/\\*\\*Key:\\*\\*/);
 });
 test("bundle export includes all 32 lessons for a Malayalam editor",()=>{
  const output=join(tempDir,"lessons","malayalam-editor.md");
