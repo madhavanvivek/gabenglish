@@ -279,7 +279,7 @@ export default function GabrooScreen(){
   const isRequestCurrent=()=>isGabrooSpeakingHistoryRequestCurrent({activeConversationId:activeConversationIdRef.current,requestedConversationId:conversationId,actionGeneration,currentActionGeneration:conversationActionRequestId.current});
   setSpeakingHistoryLoading(true);
   try{
-   const result=await getGabrooConversation(conversationId,cursor);
+   const result=await getGabrooConversation(conversationId,cursor,true);
    const olderActivity=result.speaking_activity;
    if(!isRequestCurrent()||!olderActivity)return;
    setSpeakingActivity(current=>mergeGabrooSpeakingHistoryPageForRequest(current,olderActivity,isRequestCurrent));
