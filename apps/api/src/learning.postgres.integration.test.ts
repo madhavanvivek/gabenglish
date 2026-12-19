@@ -923,7 +923,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
   const evidenceVersionId=randomUUID();
   await pool.query(
-   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,(SELECT COALESCE(MAX(version_number),0)+1 FROM lesson_versions WHERE lesson_id=$1),content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,(SELECT COALESCE(MAX(version_number),0)+1 FROM lesson_versions WHERE lesson_id=(SELECT lesson_id FROM lesson_versions WHERE id=$1)),content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
    [ids.version,evidenceVersionId]
   );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,evidenceVersionId]);
