@@ -262,3 +262,19 @@ describe("Stage 1 teaching alternative language validation",()=>{
   expect(result.error?.issues.some(issue=>issue.message==="must contain an English accepted alternative")).toBe(true);
  });
 });
+
+describe("Stage 1 within-lesson practice variety",()=>{
+ it("keeps learner prompts, teaching prompts, and vocabulary terms unique within each lesson",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const normalise=(value:string)=>value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," ");
+  for(const lesson of seed.items){
+   const guidedPrompts=lesson.body.guided_practice.map(item=>normalise(item.prompt));
+   const teachingPrompts=lesson.body.teaching_points.map(item=>normalise(item.prompt_ml));
+   const vocabularyTerms=lesson.body.vocabulary.map(item=>normalise(item.en));
+   expect(new Set(guidedPrompts).size,lesson.id+" guided prompts").toBe(guidedPrompts.length);
+   expect(new Set(teachingPrompts).size,lesson.id+" teaching prompts").toBe(teachingPrompts.length);
+   expect(new Set(vocabularyTerms).size,lesson.id+" vocabulary terms").toBe(vocabularyTerms.length);
+  }
+ });
+});
