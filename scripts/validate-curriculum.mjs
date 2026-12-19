@@ -162,6 +162,16 @@ for (const file of files) {
       }
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
+      } else {
+        if (!/[A-Za-z]/u.test(lesson.body.speaking_prompt)) {
+          errors.push(label + ": speaking_prompt must contain English-language text");
+        }
+        if (lesson.body.speaking_prompt.length > 500) {
+          errors.push(label + ": speaking_prompt must be at most 500 characters");
+        }
+        if (/[\\u0D00-\\u0D7F]/u.test(lesson.body.speaking_prompt)) {
+          errors.push(label + ": speaking_prompt must not contain Malayalam-script learner guidance; use speaking_prompt_ml");
+        }
       }
       if (typeof lesson.body?.speaking_prompt_ml !== "string"
         || !lesson.body.speaking_prompt_ml.trim()
@@ -172,6 +182,16 @@ for (const file of files) {
       }
       if (typeof lesson.body?.speaking_sentence_frame !== "string" || !lesson.body.speaking_sentence_frame.trim()) {
         errors.push(label + ": Stage 1 requires a speaking sentence frame");
+      } else {
+        if (!/[A-Za-z]/u.test(lesson.body.speaking_sentence_frame)) {
+          errors.push(label + ": speaking_sentence_frame must contain English-language text");
+        }
+        if (lesson.body.speaking_sentence_frame.length > 500) {
+          errors.push(label + ": speaking_sentence_frame must be at most 500 characters");
+        }
+        if (/[\\u0D00-\\u0D7F]/u.test(lesson.body.speaking_sentence_frame)) {
+          errors.push(label + ": speaking_sentence_frame must not contain Malayalam-script learner guidance");
+        }
       }
       const speakingEvidence = lesson.body?.speaking_completion_evidence;
       if (!Array.isArray(speakingEvidence) || speakingEvidence.length < 1 || speakingEvidence.length > 8) {
