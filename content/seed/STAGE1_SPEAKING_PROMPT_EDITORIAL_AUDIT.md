@@ -51,6 +51,12 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 | `ml-en.stage1.permissions-and-availability` | The objective includes asking permission, but the English task and sentence frame assess whether a friend is free and proposing another time. The Malayalam instruction presents permission and availability as alternatives. | Confirm whether this lesson teaches permission, availability, or both. Make both prompt languages, the frame and completion evidence assess the same intended speech act(s). |
 
 
+
+| `ml-en.stage1.polite-requests` | The objective includes asking someone to give time, but the Malayalam/English tasks, sentence frame and evidence focus on slower repetition and clarification. | Confirm whether asking someone to wait/give time is a required outcome. If yes, add a matching request and evidence; otherwise narrow the objective. |
+| `ml-en.stage1.feelings-and-simple-needs` | The objective includes using both “I feel” and “I am” and politely asking for help or rest. The task and frame focus on “I feel” plus “I need”; the evidence checks a feeling and a need, not a polite request. | Decide whether “I am” and a polite help/rest request are required. Align both prompts, sentence frame and completion evidence with that decision. |
+| `ml-en.stage1.apologies-and-clarification` | The objective includes checking that the learner understood, but the task and evidence only ask for an apology and repetition. The Malayalam prompt additionally asks the learner to explain why they were late. | Confirm whether the target is clarification after missing information, apologising for lateness, or both. Add a check-back/confirmation turn and matching evidence if understanding-checking remains an objective. |
+
+
 These flags concern internal lesson coherence in addition to Malayalam/English prompt equivalence. They do not establish which version is pedagogically preferred; the curriculum editor must decide and record the approved outcome.
 
 ## Recommended editorial disposition
