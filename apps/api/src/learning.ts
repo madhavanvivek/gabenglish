@@ -575,11 +575,6 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
   );
   if(completedProgress.rows.length===0)return failure(reply,request.id,409,"LESSON_NOT_COMPLETED","Complete this published lesson before starting a scheduled revision.");
-  const dueSchedule=await pool.query(
-   "SELECT 1 FROM learner_lesson_revision_schedule WHERE user_id=$1 AND course_id=$2 AND lesson_id=$3 AND lesson_version_id=$4 AND learning_direction=$5 AND due_at<=now() LIMIT 1",
-   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
-  );
-  if(dueSchedule.rows.length===0)return failure(reply,request.id,409,"REVISION_NOT_DUE","This lesson revision is not due yet. Return when it appears in your revision queue.");
   const raw=lesson.content as {blocks?:unknown};
   const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
   const exercise=blocks.find((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise"&&(item as Record<string,unknown>).id===exerciseId);
@@ -594,11 +589,29 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    return failure(reply,request.id,503,"EXERCISE_NOT_CONFIGURED","This exercise is awaiting a valid answer key or accepted-answer rubric.");
   }
   const {correct,feedback,feedback_category}=evaluated;
-  await pool.query(
-   `INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-   [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback]
-  );
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const dueSchedule=await client.query(
+    "SELECT id FROM learner_lesson_revision_schedule WHERE user_id=$1 AND course_id=$2 AND lesson_id=$3 AND lesson_version_id=$4 AND learning_direction=$5 AND due_at<=now() FOR UPDATE",
+    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
+   );
+   if(dueSchedule.rows.length===0){
+    await client.query("ROLLBACK");
+    return failure(reply,request.id,409,"REVISION_NOT_DUE","This lesson revision is not due yet. Return when it appears in your revision queue.");
+   }
+   await client.query(
+    `INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback]
+   );
+   await client.query("COMMIT");
+  }catch(error){
+   await client.query("ROLLBACK");
+   throw error;
+  }finally{
+   client.release();
+  }
   return {lesson_id:id,exercise_id:exerciseId,attempt_mode:"revision",result:{correct,feedback,...(feedback_category?{feedback_category}:{})}};
  });
 
