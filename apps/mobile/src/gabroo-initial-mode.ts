@@ -118,10 +118,12 @@ export function isGabrooTranscriptionCleanupCurrent(input:{
  focusGeneration:number;
  activeFocusGeneration:number;
  screenFocused:boolean;
+ appActive:boolean;
 }):boolean{
  return input.requestConversationId===input.activeConversationId
   &&input.focusGeneration===input.activeFocusGeneration
-  &&input.screenFocused;
+  &&input.screenFocused
+  &&input.appActive;
 }
 
 /** Only the current native transcription operation may release its shared lock. */
