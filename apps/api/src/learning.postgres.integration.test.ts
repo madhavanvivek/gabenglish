@@ -654,6 +654,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(inProgressReview.rows[0]).toMatchObject({revision_attempts:1,last_outcome:"again"});
   expect(inProgressReview.rows[0]!.due_at.getTime()).toBeLessThanOrEqual(Date.now());
   expect(inProgressReview.rows[0]!.review_started_at).not.toBeNull();
+  const stillDueDuringReview=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(stillDueDuringReview.statusCode).toBe(200);
+  expect(stillDueDuringReview.json()).toMatchObject({due_count:1,revisions:[expect.objectContaining({lesson_id:ids.lesson})]});
   const secondExerciseRevision=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/introduction/revision-attempts",headers,payload:{response:"I'm Sam"}
   });
@@ -665,6 +668,9 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   expect(rescheduledAfterIncorrect.rows[0]).toMatchObject({revision_attempts:2,last_outcome:"again",review_started_at:null});
   expect(rescheduledAfterIncorrect.rows[0]!.due_at.getTime()).toBeGreaterThan(Date.now()+9*60*1000);
+  const removedFromDueQueue=await app.inject({method:"GET",url:"/api/v1/revision/due",headers});
+  expect(removedFromDueQueue.statusCode).toBe(200);
+  expect(removedFromDueQueue.json()).toMatchObject({due_count:0,revisions:[]});
   const revisionHistory=await app.inject({
    method:"GET",url:lessonUrl+"/exercises/greeting/revision-attempts",headers
   });
