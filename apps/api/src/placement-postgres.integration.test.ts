@@ -1393,7 +1393,7 @@ integration("PostgreSQL placement session integration",()=>{
    );
    expect(state.rows[0]).toEqual({course_status:"draft",published_lessons:0,current_versions:0});
    const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
-   expect(audit.rows).toHaveLength(1);
+   expect(audit.rows).toHaveLength(0);
   }finally{
    await app.close();
    if(courseId){
