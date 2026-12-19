@@ -160,3 +160,67 @@ test("enrichment review recorder supports named editorial sign-off in dry-run mo
   assert.equal(register.summary.approved_enrichment_entries,0);
   assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write enrichment reviewer decisions");
 });
+
+test("speaking-alignment recorder records one named reviewer without approving the finding or writing in dry-run mode",()=>{
+  const registerPath=resolve("content/review/stage-one-speaking-alignment-register.json");
+  const before=readFileSync(registerPath,"utf8");
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","speaking_alignment",
+    "--id","task-mismatch-describing-people",
+    "--role","english_language_editor",
+    "--status","approved",
+    "--reviewer","Test reviewer",
+    "--reviewed-at","2026-12-19T10:00:00Z",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);
+  const register=JSON.parse(result.stdout);
+  const finding=register.findings.find(item=>item.id==="task-mismatch-describing-people");
+  assert.equal(finding.reviewers.english_language_editor.status,"approved");
+  assert.equal(finding.reviewers.english_language_editor.reviewer,"Test reviewer");
+  assert.equal(finding.status,"pending_review");
+  assert.equal(finding.decision,null);
+  assert.equal(register.summary.approved_findings,0);
+  assert.equal(result.stderr,"");
+  assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write alignment decisions");
+});
+
+test("speaking-alignment recorder requires a reviewer note for changes requested",()=>{
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","speaking_alignment",
+    "--id","task-mismatch-describing-people",
+    "--role","learning_designer",
+    "--status","changes_requested",
+    "--reviewer","Test reviewer",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/Provide --notes when requesting changes/);
+});
+
+test("speaking-alignment recorder records reviewer notes and leaves the finding pending until all roles approve",()=>{
+  const registerPath=resolve("content/review/stage-one-speaking-alignment-register.json");
+  const before=readFileSync(registerPath,"utf8");
+  const result=spawnSync(process.execPath,[resolve("scripts/record-stage-one-review.mjs"),
+    "--kind","speaking_alignment",
+    "--id","task-mismatch-describing-people",
+    "--role","learning_designer",
+    "--status","changes_requested",
+    "--reviewer","Learning reviewer",
+    "--notes","Confirm the intended task outcome before changing either prompt.",
+    "--reviewed-at","2026-12-19T10:00:00Z",
+    "--dry-run"
+  ],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);
+  const register=JSON.parse(result.stdout);
+  const finding=register.findings.find(item=>item.id==="task-mismatch-describing-people");
+  assert.equal(finding.status,"changes_requested");
+  assert.equal(finding.decision,"changes_requested");
+  assert.deepEqual(finding.reviewers.learning_designer.notes.at(-1),{
+    text:"Confirm the intended task outcome before changing either prompt.",
+    reviewer:"Learning reviewer",
+    reviewed_at:"2026-12-19T10:00:00Z"
+  });
+  assert.equal(register.summary.approved_findings,0);
+  assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write alignment decisions");
+});
