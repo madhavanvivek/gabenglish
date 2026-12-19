@@ -218,3 +218,20 @@ describe("Stage 1 seed import mapping",()=>{
   expect(canonicalJson({b:2,a:1})).toBe(canonicalJson({a:1,b:2}));
  });
 });
+
+describe("Stage 1 bilingual example language validation",()=>{
+ it("rejects an example without English-script target text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.examples[0].en="എന്റെ പേര് അനു ആണ്.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain an English example")).toBe(true);
+ });
+ it("rejects an example translation without Malayalam-script text",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  raw.items[0].body.examples[0].ml="My name is Anu.";
+  const result=stageOneSeedSchema.safeParse(raw);
+  expect(result.success).toBe(false);
+  expect(result.error?.issues.some(issue=>issue.message==="must contain a Malayalam example translation")).toBe(true);
+ });
+});
