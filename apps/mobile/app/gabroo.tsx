@@ -27,7 +27,7 @@ import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
 import {createVocabularyPracticePrompt} from "../src/vocabulary-practice-prompt";
 import {getLessonTransferScenarios} from "../src/lesson-transfer-scenarios";
-import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooTranscriptionOperationOwnerCurrent,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
+import {canOpenGabrooConversationForLessonTransfer,getGabrooInitialMode,getGabrooLessonPromptToApply,shouldResetGabrooConversationForLessonChange,isGabrooConversationActionCurrent,isGabrooMessagePersistenceOwnerCurrent,isGabrooTranscriptionCleanupCurrent,isGabrooTranscriptionAudioRefCurrent,isGabrooTranscriptionRequestCurrent,isGabrooTranscriptionOperationOwnerCurrent,shouldResetGabrooTranscriptionRecordingState,isGabrooMessageRecoveryUpdateCurrent,isGabrooMessageResponseCurrent,isGabrooConversationContextCurrent,isGabrooLessonTransferSession,isGabrooModeAllowed,isGabrooVoicePermissionRequestCurrent} from "../src/gabroo-initial-mode";
 import {buildVocabularyChallengeInsight} from "../src/vocabulary-challenge-insights";
 import {AuthApiError,createGabrooConversation,deleteGabrooConversation,getGabrooConversation,getGabrooRecognitionStatus,recognizeGabrooAudio,getLearnerMe,getLearnerVocabularyStats,getLearnerVocabularyChallengeReport,getLearnerVocabularyChallengeHistory,registerLearnerVocabularyChallenge,getLearningProgressOverview,getSubscriptionStatus,listGabrooConversations,sendGabrooMessage,type GabrooConversation,type GabrooConversationMessage,type GabrooSpeakingActivity,type GabrooConversationMode,type GabrooRecognitionStatus,type SubscriptionStatus,updateGabrooConversation,updateLearnerPreferences} from "../src/auth-api";
 
@@ -854,7 +854,14 @@ export default function GabrooScreen(){
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
-   if(state!=="active"){
+   if(state==="active"){
+    // Background cleanup intentionally avoids screen updates. Reconcile the
+    // recording indicator only after all native/upload owners have released it.
+    if(shouldResetGabrooTranscriptionRecordingState({hasRecording:transcriptionRecordingRef.current!==null,hasAudioUri:transcriptionUriRef.current!==null,operationActive:transcriptionOperationRef.current,uploadActive:transcriptionUploadControllerRef.current!==null})){
+     setTranscriptionRecording(false);
+     setTranscriptionBusy(false);
+    }
+   }else{
     // A native permission prompt may resolve after the app is backgrounded.
     // Invalidate it now so its late result cannot change the voice session.
     voicePermissionRequestId.current+=1;
