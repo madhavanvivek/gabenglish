@@ -912,6 +912,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(evidence.rows).toHaveLength(2);
   expect(new Set(evidence.rows.map(row=>row.learning_session_id)).size).toBe(2);
   expect(evidence.rows.every(row=>row.review_status==="pending"&&row.rubric_score===null)).toBe(true);
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) SELECT $2,lesson_id,2,content,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now() FROM lesson_versions WHERE id=$1",
+   [ids.version,ids.version2]
+  );
   await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ids.lesson,ids.version2]);
  });
 
@@ -971,7 +975,10 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
     {type:"exercise",id:"listen-platform",listening_activity_id:"listen-gate",instruction:"Choose the platform.",prompt:"Which platform does the train leave from?",response_type:"single_choice",options:[{id:"a",label:"Platform two"},{id:"b",label:"Platform three"}],correct_option_id:"b",correct_feedback:"Correct.",incorrect_feedback:"Listen again."}
    ]
   };
-  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[ids.version2,content]);
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,2,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",
+   [ids.version2,ids.lesson,content]
+  );
   await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[ids.lesson,ids.version2]);
   const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
   const transcriptUrl=lessonUrl+"/listening/listen-gate/transcript";
