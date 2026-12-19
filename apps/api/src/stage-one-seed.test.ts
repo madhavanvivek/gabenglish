@@ -126,6 +126,10 @@ describe("Stage 1 seed import mapping",()=>{
    const mapped=mapStageOneSeedItem(item);
    const mappedExercises=mapped.blocks.filter(block=>block.type==="exercise");
    allMappedExerciseIds.push(...mappedExercises.map(block=>block.id));
+   for(const exercise of mappedExercises){
+    const normalisedAnswers=exercise.accepted_answers.map(answer=>answer.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim());
+    expect(new Set(normalisedAnswers).size).toBe(normalisedAnswers.length);
+   }
    expect(item.body.quick_check.reference_answer).toMatch(/[A-Za-z]/u);
    const quickCheckExercise=mapped.blocks.find(block=>block.type==="exercise"&&block.id===item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check");
    expect(quickCheckExercise).toMatchObject({type:"exercise",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,accepted_answers:[item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])]});
