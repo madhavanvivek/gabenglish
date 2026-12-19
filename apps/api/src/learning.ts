@@ -231,7 +231,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    ...candidate,
    prerequisites:Array.isArray(candidate.prerequisites)
     ?candidate.prerequisites.filter((value):value is string=>typeof value==="string")
-    :[]
+    :[],
+   prerequisitesValid:candidate.prerequisites===null
+    ||(Array.isArray(candidate.prerequisites)&&candidate.prerequisites.every((value)=>typeof value==="string"))
   })),direction);
   const hasUnfinished=candidates.rows.some(candidate=>candidate.progress_status!=="completed");
   return {
