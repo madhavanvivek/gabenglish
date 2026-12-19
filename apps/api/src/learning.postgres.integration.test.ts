@@ -467,6 +467,54 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(JSON.stringify(lesson.json())).not.toContain("accepted_answers");
   expect(JSON.stringify(lesson.json())).not.toContain("stage_one_domain");
 
+  const originalLessonContent=await pool.query<{content:unknown}>(
+   "SELECT content FROM lesson_versions WHERE id=$1",[ids.version]
+  );
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','\"invalid\"'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const malformedAuthoring=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(malformedAuthoring.statusCode).toBe(200);
+  expect(malformedAuthoring.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{\"prerequisites\":{\"lesson\":\"not-an-array\"}}'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const malformedPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(malformedPrerequisites.statusCode).toBe(200);
+  expect(malformedPrerequisites.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','null'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const nullAuthoring=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(nullAuthoring.statusCode).toBe(200);
+  expect(nullAuthoring.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',$2::jsonb,true) WHERE id=$1",
+   [ids.version,JSON.stringify({prerequisites:null})]
+  );
+  const nullPrerequisites=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(nullPrerequisites.statusCode).toBe(200);
+  expect(nullPrerequisites.json()).toMatchObject({recommendation:null,availability:"prerequisites_incomplete"});
+  const malformedMetadataCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const malformedMetadataLesson=malformedMetadataCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(malformedMetadataLesson).toMatchObject({unlocked:false});
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','{}'::jsonb,true) WHERE id=$1",
+   [ids.version]
+  );
+  const emptyAuthoring=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(emptyAuthoring.statusCode).toBe(200);
+  expect(emptyAuthoring.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson}});
+
+  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[ids.version,originalLessonContent.rows[0].content]);
+
   const initialRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(initialRecommendation.statusCode).toBe(200);
   expect(initialRecommendation.json().recommendation).toMatchObject({kind:"next",lesson:{id:ids.lesson,progress_percent:0}});
@@ -719,7 +767,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  it("locks published lessons across every learner endpoint until prerequisites are completed",async()=>{
   const prerequisiteId=randomUUID();
   const prerequisiteVersionId=randomUUID();
-  const prerequisiteSlug="prereq-lesson";
+  const prerequisiteSlug="Prereq.Lesson";
   await pool.query(
    "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Prerequisite lesson',3,'published')",
    [prerequisiteId,ids.module,prerequisiteSlug]
@@ -732,11 +780,66 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const current=await pool.query<{version_id:string}>(
    "SELECT current_published_version_id AS version_id FROM lessons WHERE id=$1",[ids.lesson]
   );
+  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const originalCurrentContent=await pool.query<{content:unknown}>("SELECT content FROM lesson_versions WHERE id=$1",[current.rows[0]!.version_id]);
+  await pool.query("UPDATE lesson_versions SET content='null'::jsonb WHERE id=$1",[current.rows[0]!.version_id]);
+  const nullContentDetail=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(nullContentDetail.statusCode).toBe(409);
+  const nullContentSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(nullContentSession.statusCode).toBe(409);
+  const nullContentAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(nullContentAttempt.statusCode).toBe(409);
+  const nullContentProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
+  expect(nullContentProgress.statusCode).toBe(409);
+  const nullContentRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(nullContentRecommendation.statusCode).toBe(200);
+  expect(nullContentRecommendation.json().recommendation?.lesson.id).not.toBe(ids.lesson);
+  const nullContentCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const nullContentCatalogLesson=nullContentCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(nullContentCatalogLesson).toMatchObject({unlocked:false});
+  await pool.query("UPDATE lesson_versions SET content=$2 WHERE id=$1",[current.rows[0]!.version_id,originalCurrentContent.rows[0]!.content]);
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}','null'::jsonb,true) WHERE id=$1",
+   [current.rows[0]!.version_id]
+  );
+  const nullAuthoringLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(nullAuthoringLesson.statusCode).toBe(409);
+  const nullAuthoringSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(nullAuthoringSession.statusCode).toBe(409);
+
+  await pool.query(
+   "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',$2::jsonb,true) WHERE id=$1",
+   [current.rows[0]!.version_id,JSON.stringify({prerequisites:null})]
+  );
+  const nullPrerequisitesLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(nullPrerequisitesLesson.statusCode).toBe(409);
+  const nullPrerequisitesSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(nullPrerequisitesSession.statusCode).toBe(409);
+
+  for(const malformedAuthoringValue of ["\"invalid\"",JSON.stringify({prerequisites:{lesson:"not-an-array"}})]){
+   await pool.query(
+    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',$2::jsonb,true) WHERE id=$1",
+    [current.rows[0]!.version_id,malformedAuthoringValue]
+   );
+   const malformedDetail=await app.inject({method:"GET",url:lessonUrl,headers});
+   expect(malformedDetail.statusCode).toBe(409);
+   const malformedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+   expect(malformedSession.statusCode).toBe(409);
+   const malformedAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+   expect(malformedAttempt.statusCode).toBe(409);
+   const malformedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
+   expect(malformedProgress.statusCode).toBe(409);
+  }
+
   await pool.query(
    "UPDATE lesson_versions SET content=jsonb_set(content,'{authoring}',jsonb_build_object('prerequisites',to_jsonb(ARRAY['prereq.lesson']::text[])),true) WHERE id=$1",
    [current.rows[0]!.version_id]
   );
-  const lessonUrl="/api/v1/learning/lessons/"+ids.lesson;
+  const lockedCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  expect(lockedCatalog.statusCode).toBe(200);
+  const lockedCatalogLesson=lockedCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;prerequisites:string[];unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(lockedCatalogLesson).toMatchObject({prerequisites:["prereq-lesson"],unlocked:false});
   const blockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(blockedLesson.statusCode).toBe(409);
   expect(blockedLesson.json().error.code).toBe("LESSON_PREREQUISITES_INCOMPLETE");
@@ -758,10 +861,38 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   );
   const unlockedLesson=await app.inject({method:"GET",url:lessonUrl,headers});
   expect(unlockedLesson.statusCode).toBe(200);
+  const unlockedCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const unlockedCatalogLesson=unlockedCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(unlockedCatalogLesson).toMatchObject({unlocked:true});
   const unlockedSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
   expect(unlockedSession.statusCode).toBe(201);
   const unlockedProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:25}});
   expect(unlockedProgress.statusCode).toBe(200);
+  const ambiguousPrerequisiteId=randomUUID();
+  const ambiguousVersionId=randomUUID();
+  await pool.query(
+   "INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,'prereq-lesson','Ambiguous prerequisite',4,'published')",
+   [ambiguousPrerequisiteId,ids.module]
+  );
+  await pool.query(
+   "INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','in_review',NULL,NULL)",
+   [ambiguousVersionId,ambiguousPrerequisiteId,{schema_version:1,blocks:[{type:"text",heading:"Ambiguous",body:"A normalized-slug collision."}]}]
+  );
+  await pool.query("UPDATE lessons SET current_published_version_id=$2 WHERE id=$1",[ambiguousPrerequisiteId,ambiguousVersionId]);
+  const ambiguousLesson=await app.inject({method:"GET",url:lessonUrl,headers});
+  expect(ambiguousLesson.statusCode).toBe(409);
+  const ambiguousSession=await app.inject({method:"POST",url:lessonUrl+"/sessions",headers});
+  expect(ambiguousSession.statusCode).toBe(409);
+  const ambiguousAttempt=await app.inject({method:"POST",url:lessonUrl+"/exercises/greeting/attempts",headers,payload:{response:"Hello"}});
+  expect(ambiguousAttempt.statusCode).toBe(409);
+  const ambiguousProgress=await app.inject({method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:30}});
+  expect(ambiguousProgress.statusCode).toBe(409);
+  const ambiguousCatalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+  const ambiguousCatalogLesson=ambiguousCatalog.json().courses.flatMap((course:{modules:Array<{lessons:Array<{id:string;unlocked:boolean}>}>})=>course.modules.flatMap(module=>module.lessons)).find((item:{id:string})=>item.id===ids.lesson);
+  expect(ambiguousCatalogLesson).toMatchObject({unlocked:false});
+  const ambiguousRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+  expect(ambiguousRecommendation.statusCode).toBe(200);
+  expect(ambiguousRecommendation.json().recommendation?.lesson.id).not.toBe(ids.lesson);
  });
 
  it("unlocks a listening transcript only after this learner submits an associated exercise attempt",async()=>{

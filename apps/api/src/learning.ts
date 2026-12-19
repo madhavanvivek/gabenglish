@@ -5,7 +5,7 @@ import type {Pool,PoolClient} from "pg";
 import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
-import {selectLearningRecommendation} from "./learning-recommendations.js";
+import {normalizeLessonSlug,selectLearningRecommendation} from "./learning-recommendations.js";
 
 type Direction="ml_to_en"|"en_to_ml";
 type CatalogRow={
@@ -22,25 +22,52 @@ type CatalogRow={
 
 /** A published lesson is available only after every authored prerequisite is completed. */
 async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:string,courseId:string,direction:Direction,content:unknown):Promise<boolean>{
- const authoring=content&&typeof content==="object"&&!Array.isArray(content)?(content as {authoring?:unknown}).authoring:undefined;
+ if(!content||typeof content!=="object"||Array.isArray(content))return false;
+ const authoring=(content as {authoring?:unknown}).authoring;
  if(authoring===undefined)return true;
  if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return false;
  const raw=(authoring as {prerequisites?:unknown}).prerequisites;
  if(raw===undefined)return true;
  if(!Array.isArray(raw)||raw.some(value=>typeof value!=="string"))return false;
- const slugs=[...new Set((raw as string[]).map(id=>id.replace(/[^a-z0-9_-]/gi,"-").toLowerCase()))];
+ const normalizedSlugs=(raw as string[]).map(normalizeLessonSlug);
+ if(normalizedSlugs.some(slug=>slug.length===0))return false;
+ const slugs=[...new Set(normalizedSlugs)];
  if(slugs.length===0)return true;
  const result=await pool.query<{slug:string;completed:boolean}>(
-  `SELECT required.slug,COALESCE(p.status='completed',false) AS completed
-   FROM unnest($3::text[]) AS required(slug)
-   LEFT JOIN lessons prerequisite ON prerequisite.slug=required.slug AND prerequisite.status='published'
-   LEFT JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
-   LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
-     AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
-     AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
-   LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=$2 AND p.lesson_id=prerequisite.id
-     AND p.lesson_version_id=prerequisite_version.id AND p.learning_direction=$4 AND p.status='completed'
-     AND prerequisite_module.id IS NOT NULL AND prerequisite_version.id IS NOT NULL`,
+  `SELECT required.slug,
+     (SELECT COUNT(DISTINCT prerequisite.id)=1
+        AND COALESCE(bool_or(p.status='completed'
+          AND ($4<>'ml_to_en' OR prerequisite_version.educator_review_status='approved')
+          AND jsonb_typeof(prerequisite_version.content)='object'
+          AND (
+           NOT (prerequisite_version.content ? 'authoring')
+           OR (
+            jsonb_typeof(prerequisite_version.content->'authoring')='object'
+            AND (
+             NOT (prerequisite_version.content->'authoring' ? 'prerequisites')
+             OR (
+              jsonb_typeof(prerequisite_version.content->'authoring'->'prerequisites')='array'
+              AND NOT EXISTS(
+               SELECT 1
+               FROM jsonb_array_elements(
+                CASE WHEN jsonb_typeof(prerequisite_version.content->'authoring'->'prerequisites')='array'
+                 THEN prerequisite_version.content->'authoring'->'prerequisites' ELSE '[]'::jsonb END
+               ) AS authored(value)
+               WHERE jsonb_typeof(authored.value)<>'string'
+              )
+             )
+            )
+           )
+          )),false)
+      FROM lessons prerequisite
+      JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
+      LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
+        AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
+      LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=$2 AND p.lesson_id=prerequisite.id
+        AND p.lesson_version_id=prerequisite_version.id AND p.learning_direction=$4 AND p.status='completed'
+      WHERE trim(both '-' from regexp_replace(lower(prerequisite.slug),'[^a-z0-9_-]+','-','g'))=required.slug
+        AND prerequisite.status='published') AS completed
+   FROM unnest($3::text[]) AS required(slug)`,
   [userId,courseId,slugs,direction]
  );
  return result.rows.length===slugs.length&&result.rows.every(row=>row.completed);
@@ -200,7 +227,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    course_id:string;course_code:string;course_title:string;course_description:string|null;course_sort:number;
    module_id:string;module_title:string;module_sort:number;
    lesson_id:string;lesson_slug:string|null;lesson_title:string;lesson_sort:number;
-   prerequisites:unknown;
+   prerequisites:unknown;has_ambiguous_prerequisite:boolean;
+   content_type:string|null;has_authoring:boolean;authoring_type:string|null;prerequisites_type:string|null;
    progress_status:"not_started"|"in_progress"|"completed"|null;progress_percent:number|null;
   }>(
    `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,
@@ -208,6 +236,26 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.content->'authoring'->'prerequisites' AS prerequisites,
+     EXISTS(
+      SELECT 1
+      FROM jsonb_array_elements_text(
+       CASE WHEN jsonb_typeof(lv.content->'authoring'->'prerequisites')='array'
+        THEN lv.content->'authoring'->'prerequisites' ELSE '[]'::jsonb END
+      ) AS required(value)
+      WHERE (
+       SELECT COUNT(DISTINCT duplicate.id)
+       FROM lessons duplicate
+       JOIN modules duplicate_module ON duplicate_module.id=duplicate.module_id
+        AND duplicate_module.course_id=c.id
+       WHERE duplicate.status='published'
+        AND trim(both '-' from regexp_replace(lower(duplicate.slug),'[^a-z0-9_-]+','-','g'))
+         =trim(both '-' from regexp_replace(lower(required.value),'[^a-z0-9_-]+','-','g'))
+      )<>1
+     ) AS has_ambiguous_prerequisite,
+     jsonb_typeof(lv.content) AS content_type,
+     (lv.content ? 'authoring') AS has_authoring,
+     jsonb_typeof(lv.content->'authoring') AS authoring_type,
+     jsonb_typeof(lv.content->'authoring'->'prerequisites') AS prerequisites_type,
      p.status AS progress_status,p.progress_percent::float8 AS progress_percent
     FROM courses c
     JOIN modules m ON m.course_id=c.id
@@ -226,7 +274,13 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    ...candidate,
    prerequisites:Array.isArray(candidate.prerequisites)
     ?candidate.prerequisites.filter((value):value is string=>typeof value==="string")
-    :[]
+    :[],
+   prerequisitesValid:candidate.content_type==="object"&&!candidate.has_ambiguous_prerequisite&&(!candidate.has_authoring
+    ||(candidate.authoring_type==="object"
+      &&(candidate.prerequisites_type===null
+       ||(candidate.prerequisites_type==="array"
+        &&Array.isArray(candidate.prerequisites)
+        &&candidate.prerequisites.every((value)=>typeof value==="string")))))
   })),direction);
   const hasUnfinished=candidates.rows.some(candidate=>candidate.progress_status!=="completed");
   return {
@@ -278,7 +332,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    if(!module){module={id:row.module_id,title:row.module_title,lessons:[]};course.modules.set(row.module_id,module);}
    // A lesson without a currently published, direction-approved version is intentionally hidden.
    if(!row.lesson_id||!row.lesson_version_id||!row.lesson_title)continue;
-   const prerequisites=(()=>{const authoring=row.lesson_content&&typeof row.lesson_content==="object"&&!Array.isArray(row.lesson_content)?(row.lesson_content as {authoring?:unknown}).authoring:undefined;const raw=authoring&&typeof authoring==="object"&&!Array.isArray(authoring)?(authoring as {prerequisites?:unknown}).prerequisites:undefined;return Array.isArray(raw)&&raw.every(value=>typeof value==="string")?raw.map(value=>(value as string).replace(/[^a-z0-9_-]/gi,"-").toLowerCase()):[];})();
+   const prerequisites=(()=>{const authoring=row.lesson_content&&typeof row.lesson_content==="object"&&!Array.isArray(row.lesson_content)?(row.lesson_content as {authoring?:unknown}).authoring:undefined;const raw=authoring&&typeof authoring==="object"&&!Array.isArray(authoring)?(authoring as {prerequisites?:unknown}).prerequisites:undefined;return Array.isArray(raw)&&raw.every(value=>typeof value==="string")?raw.map(value=>normalizeLessonSlug(value as string)):[];})();
    const unlocked=await hasCompletedLessonPrerequisites(pool,learner.id,row.course_id,direction,row.lesson_content);
    module.lessons.push({
     id:row.lesson_id,slug:row.lesson_slug,title:row.lesson_title,
