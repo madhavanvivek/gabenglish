@@ -14,7 +14,7 @@ test("audio QA is a supported listening-script review role with recording-specif
  assert.equal(result.status,0,result.stderr);
  assert.match(result.stdout,/slow-clear and natural-paced audio files/);
  assert.match(result.stdout,/exact script version/);
- assert.match(result.stdout,/representative Android devices/);
+ assert.match(result.stdout,/representative Android devices/);\n assert.match(result.stdout,/Recording assets/);\n assert.match(result.stdout,/slow_clear/);\n assert.match(result.stdout,/natural_paced/);\n assert.match(result.stdout,/Audio asset:\\*\\* Not registered/);
  assert.match(result.stdout,/does not approve content/i);
  assert.doesNotMatch(result.stdout,/Listening questions and answer keys/);
  assert.doesNotMatch(result.stdout,/\\*\\*Key:\\*\\*/);
