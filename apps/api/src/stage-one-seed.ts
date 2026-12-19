@@ -2,6 +2,15 @@ import {z} from "zod";
 
 const hasMalayalam=(value:string)=>/[\u0D00-\u0D7F]/u.test(value);
 const normaliseQuickCheckAnswer=(value:string)=>value.normalize("NFKC").replace(/[’‘‛＇]/gu,"'").replace(/[‐‑‒–—―]/gu,"-").trim().toLocaleLowerCase("en").replace(/\s+/gu," ").replace(/[.!?。！？]+$/u,"").trim();
+const uniqueNormalisedAnswers=(values:string[])=>{
+ const seen=new Set<string>();
+ return values.filter(value=>{
+  const normalised=normaliseQuickCheckAnswer(value);
+  if(seen.has(normalised))return false;
+  seen.add(normalised);
+  return true;
+ });
+};
 const seedExerciseSchema=z.object({
  prompt:z.string().trim().min(1),
  answers:z.array(z.string().trim().min(1)).min(1),
