@@ -61,3 +61,7 @@ export function isGabrooMessageResponseCurrent(input:{selectedLessonId:string|un
 export function isGabrooVoicePermissionRequestCurrent(input:{requestId:number;activeRequestId:number;focusGeneration:number;activeFocusGeneration:number;screenFocused:boolean;appActive:boolean}):boolean{
  return input.requestId===input.activeRequestId&&input.focusGeneration===input.activeFocusGeneration&&input.screenFocused&&input.appActive;
 }
+/** Only the newest conversation action may release the shared write lock. */
+export function isGabrooConversationActionCurrent(input:{requestId:number;activeRequestId:number}):boolean{
+ return input.requestId===input.activeRequestId;
+}
