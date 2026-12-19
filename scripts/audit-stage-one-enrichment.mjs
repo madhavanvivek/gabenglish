@@ -7,7 +7,7 @@ const directory = join(process.cwd(), "content", "editorial");
 const files = (await readdir(directory))
   .filter(name => {
     const prefix = "stage-one-enrichment-batch-";
-    const stem = name.slice(prefix.length, -".json".length);
+    const stem = name.slice(prefix.length, -" .json".trim().length);
     return name.startsWith(prefix) && name.endsWith(".json")
       && stem.length === 2 && [...stem].every(char => char >= "0" && char <= "9");
   })
@@ -15,8 +15,16 @@ const files = (await readdir(directory))
 const documents = [];
 
 for (const fileName of files) {
-  const document = JSON.parse(await readFile(join(directory, fileName), "utf8"));
-  documents.push({ fileName, lessons: document.lessons });
+  try {
+    const document = JSON.parse(await readFile(join(directory, fileName), "utf8"));
+    documents.push({ fileName, lessons: document?.lessons });
+  } catch (error) {
+    documents.push({
+      fileName,
+      lessons: null,
+      parseError: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
 
 const report = summarizeEnrichmentOverlaps(documents);
