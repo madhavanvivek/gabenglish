@@ -123,7 +123,7 @@ test("review validator rejects duplicate recording slot identities",()=>{
     const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(path,"utf8"));
     manifest.assets[1].id=manifest.assets[0].id;
-    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/contains duplicate ID/);
