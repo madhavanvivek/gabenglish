@@ -39,3 +39,9 @@ test("listening quality rejects an answer key that does not reference an option"
   script.checks[0].correct_option_id="missing";
   assert.match(validateListeningScriptQuality(script).join("\\n"),/correct_option_id must reference an existing choice/);
 });
+
+test("listening quality detects visually equivalent full-width answer labels",()=>{
+  const script=validScript();
+  script.checks[0].choices[2].label="Ａ　ＴＩＣＫＥＴ";
+  assert.match(validateListeningScriptQuality(script).join("\\n"),/answer choice labels must be distinct/);
+});
