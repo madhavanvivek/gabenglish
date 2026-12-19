@@ -66,6 +66,10 @@ The learner lesson schema supports either the legacy single `audio_url` field or
 The two profile URLs must be distinct durable HTTPS object URLs without credentials, signed query parameters or fragments. The learner player selects the matching recording; it does not simulate the slow-clear take by changing the natural-paced recording's playback rate. The legacy `audio_url` field remains supported only for older single-asset lessons. Do not populate either field with placeholders, preview links or unapproved recordings. Learner visibility still requires the separate reviewed lesson-version import and publication gates.
 
  
+## Stage 1 teaching-goal completeness
+
+All 32 core Stage 1 lesson records now contain a concise learner-facing teaching goal aligned with the lesson summary and existing examples. The curriculum validator enforces this field for every Stage 1 lesson so future edits cannot silently reintroduce missing goals. These additions remain draft authoring content and do not constitute editorial approval.
+
 ## Generate the learner playback allowlist
 
 Run `pnpm stage1:build-playback-map` to inspect which listening scripts are eligible for learner playback. The command reads the core lesson pack, listening script pack, editorial review register and recording manifest. It writes a read-only allowlist to stdout; it does not modify review decisions, seed content, learner records or publication state.
