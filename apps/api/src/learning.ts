@@ -592,19 +592,59 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const client=await pool.connect();
   try{
    await client.query("BEGIN");
-   const dueSchedule=await client.query(
-    "SELECT id FROM learner_lesson_revision_schedule WHERE user_id=$1 AND course_id=$2 AND lesson_id=$3 AND lesson_version_id=$4 AND learning_direction=$5 AND due_at<=now() FOR UPDATE",
+   const dueSchedule=await client.query<{id:string;interval_days:number;repetitions:number;review_started_at:Date|null}>(
+    "SELECT id,interval_days,repetitions,review_started_at FROM learner_lesson_revision_schedule WHERE user_id=$1 AND course_id=$2 AND lesson_id=$3 AND lesson_version_id=$4 AND learning_direction=$5 AND (due_at<=now() OR review_started_at IS NOT NULL) FOR UPDATE",
     [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction]
    );
    if(dueSchedule.rows.length===0){
     await client.query("ROLLBACK");
     return failure(reply,request.id,409,"REVISION_NOT_DUE","This lesson revision is not due yet. Return when it appears in your revision queue.");
    }
+   const reviewStarted=await client.query<{review_started_at:Date}>(
+    "UPDATE learner_lesson_revision_schedule SET review_started_at=COALESCE(review_started_at,now()) WHERE id=$1 RETURNING review_started_at",
+    [dueSchedule.rows[0]!.id]
+   );
+   const reviewStartedAt=reviewStarted.rows[0]!.review_started_at;
    await client.query(
     `INSERT INTO learner_revision_attempts(user_id,course_id,lesson_id,lesson_version_id,learning_direction,exercise_id,response,is_correct,feedback)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
     [learner.id,lesson.course_id,id,lesson.version_id,lesson.learning_direction,exerciseId,submitted,correct,feedback]
    );
+   const reviewedExercises=await client.query<{exercise_id:string;is_correct:boolean}>(
+    `SELECT DISTINCT ON (exercise_id) exercise_id,is_correct
+     FROM learner_revision_attempts
+     WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3 AND learning_direction=$4
+       AND attempted_at >= $5
+     ORDER BY exercise_id,attempted_at DESC,id DESC`,
+    [learner.id,id,lesson.version_id,lesson.learning_direction,reviewStartedAt]
+   );
+   const lessonExerciseIds=blocks.filter((item):item is Record<string,unknown>=>typeof item==="object"&&item!==null&&(item as Record<string,unknown>).type==="exercise")
+    .map(item=>item.id).filter((value):value is string=>typeof value==="string");
+   const uniqueLessonExerciseIds=[...new Set(lessonExerciseIds)];
+   const reviewComplete=uniqueLessonExerciseIds.length>0&&uniqueLessonExerciseIds.every(exercise=>reviewedExercises.rows.some(row=>row.exercise_id===exercise));
+   if(reviewComplete){
+    const needsAnotherLook=reviewedExercises.rows.some(row=>uniqueLessonExerciseIds.includes(row.exercise_id)&&!row.is_correct);
+    await client.query(
+     `UPDATE learner_lesson_revision_schedule SET
+       revision_attempts=revision_attempts+1,last_reviewed_at=now(),
+       last_outcome=$2,
+       repetitions=CASE WHEN $2='again' THEN 0 ELSE repetitions+1 END,
+       interval_days=CASE WHEN $2='again' THEN 0
+         WHEN repetitions=0 THEN 1 WHEN repetitions=1 THEN 3
+         ELSE LEAST(60,GREATEST(1,round(interval_days*2.2)::integer)) END,
+       due_at=CASE WHEN $2='again' THEN now()+interval '10 minutes'
+         ELSE now()+(CASE WHEN repetitions=0 THEN 1 WHEN repetitions=1 THEN 3
+           ELSE LEAST(60,GREATEST(1,round(interval_days*2.2)::integer)) END||' days')::interval END,
+       review_started_at=NULL,updated_at=now()
+      WHERE id=$1`,
+     [dueSchedule.rows[0]!.id,needsAnotherLook?"again":"good"]
+    );
+   }else{
+    await client.query(
+     "UPDATE learner_lesson_revision_schedule SET revision_attempts=revision_attempts+1,last_reviewed_at=now(),last_outcome=$2,updated_at=now() WHERE id=$1",
+     [dueSchedule.rows[0]!.id,correct?"good":"again"]
+    );
+   }
    await client.query("COMMIT");
   }catch(error){
    await client.query("ROLLBACK");
