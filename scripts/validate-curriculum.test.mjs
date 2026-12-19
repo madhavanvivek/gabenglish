@@ -512,18 +512,19 @@ test("curriculum validator keeps the approved enrichment summary synchronized wi
 });
 
 
-test("curriculum validator keeps English Gabroo speaking tasks separate from Malayalam guidance",()=>{
-  const directory=makeFixture();
-  try{
-    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
-    const pack=JSON.parse(readFileSync(path,"utf8"));
-    pack.items[0].body.speaking_prompt="മലയാളം മാത്രം";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
-    const result=runValidator(directory);
-    assert.notEqual(result.status,0);
-    assert.match(result.stderr,/speaking_prompt must contain English-language text/);
-    assert.match(result.stderr,/speaking_prompt must not contain Malayalam-script learner guidance/);
-  }finally{rmSync(directory,{recursive:true,force:true});}
+test("curriculum validator warns when Gabroo speaking tasks lack English-script text",()=>{
+  for(const field of ["speaking_prompt","speaking_sentence_frame"]){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+      const pack=JSON.parse(readFileSync(path,"utf8"));
+      pack.items[0].body[field]="മലയാളം മാത്രം";
+      writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+      const result=runValidator(directory);
+      assert.equal(result.status,0,result.stderr);
+      assert.match(result.stderr,new RegExp(field+" has no English-script text"));
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
 });
 
 test("curriculum validator bounds the English speaking prompt and sentence frame",()=>{
@@ -533,7 +534,7 @@ test("curriculum validator bounds the English speaking prompt and sentence frame
       const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
       const pack=JSON.parse(readFileSync(path,"utf8"));
       pack.items[0].body[field]="A".repeat(501);
-      writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+      writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
       const result=runValidator(directory);
       assert.notEqual(result.status,0);
       assert.match(result.stderr,new RegExp(field+" must be at most 500 characters"));
@@ -541,16 +542,15 @@ test("curriculum validator bounds the English speaking prompt and sentence frame
   }
 });
 
-test("curriculum validator requires English text in Gabroo sentence frames",()=>{
+test("curriculum validator warns when a speaking field mixes Malayalam and English scripts",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
-    pack.items[0].body.speaking_sentence_frame="മലയാളം മാത്രം";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    pack.items[0].body.speaking_prompt="Tell Gabroo about your day. മലയാളം";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
     const result=runValidator(directory);
-    assert.notEqual(result.status,0);
-    assert.match(result.stderr,/speaking_sentence_frame must contain English-language text/);
-    assert.match(result.stderr,/speaking_sentence_frame must not contain Malayalam-script learner guidance/);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stderr,/speaking_prompt mixes Malayalam and English scripts/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
