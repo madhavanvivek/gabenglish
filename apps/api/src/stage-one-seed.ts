@@ -9,6 +9,17 @@ const seedExerciseSchema=z.object({
  hint:z.string().optional(),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
+}).superRefine((value,ctx)=>{
+ const canonicalAnswers=new Set(value.answers.map(normaliseQuickCheckAnswer));
+ const seenAlternatives=new Set<string>();
+ (value.accepted_answers??[]).forEach((answer,index)=>{
+  const normalised=normaliseQuickCheckAnswer(answer);
+  // Authors may repeat a canonical answer in accepted_answers for clarity;
+  // only duplicate alternatives create redundant answer-key entries.
+  if(canonicalAnswers.has(normalised))return;
+  if(seenAlternatives.has(normalised))ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers",index],message:"Accepted exercise answers must be unique after answer normalisation."});
+  seenAlternatives.add(normalised);
+ });
 });
 const seedItemSchema=z.object({
  id:z.string().regex(/^[a-z0-9._-]{1,100}$/i),
