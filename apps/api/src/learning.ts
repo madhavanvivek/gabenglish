@@ -33,7 +33,7 @@ async function hasCompletedLessonPrerequisites(pool:Pool|PoolClient,userId:strin
  const result=await pool.query<{slug:string;completed:boolean}>(
   `SELECT required.slug,COALESCE(p.status='completed',false) AS completed
    FROM unnest($3::text[]) AS required(slug)
-   LEFT JOIN lessons prerequisite ON prerequisite.slug=required.slug AND prerequisite.status='published'
+   LEFT JOIN lessons prerequisite ON trim(both '-' from regexp_replace(lower(prerequisite.slug),'[^a-z0-9_-]+','-','g'))=required.slug AND prerequisite.status='published'
    LEFT JOIN modules prerequisite_module ON prerequisite_module.id=prerequisite.module_id AND prerequisite_module.course_id=$2
    LEFT JOIN lesson_versions prerequisite_version ON prerequisite_version.id=prerequisite.current_published_version_id
      AND prerequisite_version.lesson_id=prerequisite.id AND prerequisite_version.status='published'
