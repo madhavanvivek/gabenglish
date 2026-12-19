@@ -2,15 +2,9 @@
 
 ## Current authoring pack
 
-`content/seed/stage-one-listening-script-pack.json` is a separate, draft-only production pack. Version 0.1.0 contains five short listening scripts linked to existing Stage 1 lessons:
+`content/seed/stage-one-listening-script-pack.json` is a separate, draft-only production pack. The current seed pack contains 33 short listening scripts linked to existing Stage 1 lessons:
 
-- Buying a notebook — recognise the requested item and stated price.
-- Finding the bus station — follow a direction and identify a landmark.
-- Checking a train platform — recognise a platform number and departure time.
-- Changing an appointment — distinguish the original and confirmed times.
-- Ordering a meal — identify an order and a follow-up choice.
-
-Each script has dialogue turns, Malayalam comprehension prompts, answer choices, an answer key, observable evidence tags and production notes. The validator checks script shape, answer-key references, Malayalam prompts, unique IDs and lesson links.
+Each script has dialogue turns, Malayalam comprehension prompts, answer choices, an answer key, observable evidence tags and production notes. The seed validator checks script shape, answer-key references, Malayalam prompts, unique IDs and lesson links. The review register tracks the 33 scripts separately from the 32 lesson records.
 
 **Important:** these are scripts, not recordings. They are not part of the learner lesson import and must not be exposed as playable assets or counted as completed listening curriculum. The pack remains `draft` and every asset remains `script_only`.
 
@@ -35,12 +29,12 @@ Do not convert a multiple-choice guess into proof of speaking ability. Listening
 - Check names, prices, numbers, times, place names and answer keys against the script.
 - Check clipping, noise, volume consistency, turn boundaries and playback on a low-end Android device with ordinary speakers and earphones.
 - Verify transcript-hidden behaviour, replay controls and transcript reveal after the first attempt.
-- Obtain English, Malayalam, learning-design and audio QA sign-off before import.
+- Obtain English, Kerala Malayalam and listening-assessment sign-off before recording. Audio QA is a separate post-recording gate and must be performed only against an actual audio file.
 - Only after recording and approval, map the activity into the supported learner lesson-content contract, add API/mobile playback and comprehension handling, and test that learner-safe projections never reveal answer keys early.
 
 ## Release gate
 
-No asset in this pack is approved for production. A script can pass structural validation while still being linguistically or pedagogically wrong. Structural validation does not replace human review, recording QA, learner-flow implementation or release approval.
+No asset in this pack is approved for production. All 33 scripts remain draft, and all 66 recording slots remain blocked pending script approval. A script can pass structural validation while still being linguistically or pedagogically wrong. Structural validation does not replace human review, recording QA, learner-flow implementation or release approval.
 
 
 ## Learner app integration contract

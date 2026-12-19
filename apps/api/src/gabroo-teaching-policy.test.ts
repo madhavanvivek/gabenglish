@@ -122,6 +122,21 @@ describe("Gabroo teaching policy",()=>{
    expect(malayalam.addressPolicy).toContain("Never use 'eda', 'edi'");
   }
  });
+ it("derives target language from learning direction when a stale target override conflicts",()=>{
+  const english=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"ml"});
+  expect(english.targetLanguage).toBe("en");
+  expect(english.responseGuidance.join(" ")).toContain("learner is learning English");
+  const malayalam=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"en"});
+  expect(malayalam.targetLanguage).toBe("ml");
+  expect(malayalam.responseGuidance.join(" ")).toContain("learner is learning Malayalam");
+ });
+ it("keeps target-language direction authoritative across every teaching mode",()=>{
+  const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
+  for(const mode of modes){
+   expect(buildGabrooTeachingPolicy({mode,supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"ml"}).targetLanguage).toBe("en");
+   expect(buildGabrooTeachingPolicy({mode,supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"en"}).targetLanguage).toBe("ml");
+  }
+ });
  it("keeps Malayalam script and register guidance available when learning direction is Malayalam",()=>{
   for(const stage of [1,2,3,4,5] as const){
    const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage});
@@ -592,6 +607,9 @@ describe("Gabroo teaching policy",()=>{
   expect(englishGuidance).toContain("lesson-aligned speaking transfer");
   expect(englishGuidance).toContain("supplied approved learner-facing curriculum excerpt");
   expect(englishGuidance).toContain("one concrete communication purpose");
+  expect(englishGuidance).toContain("structured curriculum data includes roleplayFocus");
+  expect(englishGuidance).toContain("Match the language identified by roleplayFocusLanguage");
+  expect(englishGuidance).toContain("do not treat the support-language gloss as the learner target");
   expect(englishGuidance).toContain("no more than two or three useful target-language words or phrases");
   expect(englishGuidance).toContain("explain the scene and goal briefly in natural Malayalam");
   expect(englishGuidance).toContain("never mark lesson or exercise progress");
@@ -599,8 +617,19 @@ describe("Gabroo teaching policy",()=>{
   const malayalamGuidance=malayalam.responseGuidance.join(" ");
   expect(malayalamGuidance).toContain("explain in English and invite a short Malayalam response in script");
   expect(malayalamGuidance).toContain("Use the exact learning direction and target language");
+  expect(malayalamGuidance).toContain("Match the language identified by roleplayFocusLanguage");
+  expect(malayalamGuidance).toContain("do not treat the support-language gloss as the learner target");
   const noLesson=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage:1});
   expect(noLesson.responseGuidance.join(" ")).not.toContain("lesson-aligned speaking transfer");
+ });
+ it("keeps role-play attempt-first and avoids unnecessary corrections in both learning directions",()=>{
+  for(const direction of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:direction==="ml_to_en"?"ml":"en",learningDirection:direction,targetLanguage:direction==="ml_to_en"?"en":"ml",stage:1});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("Do not provide the complete target-language line before the learner has attempted it");
+   expect(guidance).toContain("If the learner communicates the intended meaning clearly and naturally");
+   expect(guidance).toContain("without manufacturing a correction");
+  }
  });
  it("limits role-play correction and requires a grounded end-of-scene debrief",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"ml_to_en",stage:1});
@@ -609,4 +638,45 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("based on what the learner actually says");
   expect(guidance).toContain("one success, at most one useful improvement");
  });
+ it("treats malformed persisted correctness flags as unknown rather than success or failure",()=>{
+  const malformed=["true",1,0,{},null] as unknown[];
+  for(const value of malformed){
+   const policy=buildGabrooTeachingPolicy({
+    mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+    exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:1,lastAttemptCorrect:value as boolean},
+    revisionAttemptContext:{attemptCount:3,incorrectAttemptCount:2,lastAttemptCorrect:value as boolean}
+   });
+   expect(policy.exercisePracticeContext.lastAttemptCorrect).toBeNull();
+   expect(policy.revisionPracticeContext.lastAttemptCorrect).toBeNull();
+   expect(policy.exercisePracticeContext.hintLevel).toBe(1);
+   expect(policy.responseGuidance.join(" ")).not.toContain("latest focused revision check was correct");
+  }
+ });
+
+ it("uses the database-ordered latest attempt when timestamps tie at JavaScript millisecond precision",()=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:1,incorrectAttemptCount:0,lastAttemptCorrect:true,lastAttemptAt:"2026-12-12T12:00:00.123400Z"},
+   revisionAttemptContext:{attemptCount:1,incorrectAttemptCount:1,lastAttemptCorrect:false,lastAttemptAt:"2026-12-12T12:00:00.123500Z"},
+   latestPracticeAttemptSource:"revision",latestPracticeAttemptCorrect:false,exerciseFeedbackCategory:"grammar"
+  });
+  expect(policy.exerciseFeedbackCategory).toBe("grammar");
+  expect(policy.responseGuidance.join(" ")).toContain("latest focused revision check was incorrect");
+  expect(policy.responseGuidance.join(" ")).not.toContain("most recent lesson-checker attempt was correct");
+ });
+ it("caps oversized finite persisted counters at the safe-integer boundary",()=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"topic_practice",supportLanguage:"ml",currentExerciseId:"exercise-1",
+   exerciseAttemptContext:{attemptCount:Number.MAX_VALUE,incorrectAttemptCount:Number.MAX_VALUE},
+   revisionAttemptContext:{attemptCount:Number.MAX_VALUE,incorrectAttemptCount:Number.MAX_VALUE},
+   vocabularyReviewContext:{activeItems:Number.MAX_VALUE,dueItems:Number.MAX_VALUE,reviewedLast7Days:Number.MAX_VALUE,againLast7Days:Number.MAX_VALUE,dueWords:[]}
+  });
+  expect(policy.exercisePracticeContext.attemptCount).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.exercisePracticeContext.incorrectAttemptCount).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.revisionPracticeContext.attemptCount).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.vocabularyReviewContext.activeItems).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.vocabularyReviewContext.dueItems).toBe(Number.MAX_SAFE_INTEGER);
+  expect(policy.vocabularyReviewContext.againLast7Days).toBe(Number.MAX_SAFE_INTEGER);
+ });
+
 });

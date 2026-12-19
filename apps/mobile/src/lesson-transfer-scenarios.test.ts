@@ -25,7 +25,6 @@ describe("getLessonTransferScenarios",()=>{
   expect(scenarios.every(item=>item.prompt.includes("one question at a time"))).toBe(true);
   expect(scenarios.every(item=>item.prompt.includes("Malayalam"))).toBe(true);
  });
-
  it("anchors each Malayalam-to-English role-play in a distinct practical task",()=>{
   const scenarios=getLessonTransferScenarios("ml_to_en");
   expect(scenarios.find(item=>item.id==="home")?.prompt).toContain("അതിഥിക്ക് ചായയോ വെള്ളമോ");
@@ -43,5 +42,21 @@ describe("getLessonTransferScenarios",()=>{
   expect(scenarios.find(item=>item.id==="travel")?.prompt).toContain("railway station");
   expect(scenarios.find(item=>item.id==="restaurant")?.prompt).toContain("ordering food");
   expect(scenarios.every(item=>item.prompt.includes("one question at a time"))).toBe(true);
+ });
+ it("does not reveal the answer before an attempt and avoids unnecessary corrections",()=>{
+  const ml=getLessonTransferScenarios("ml_to_en");
+  expect(ml.every(item=>item.prompt.includes("ഞാൻ ശ്രമിക്കുന്നതിന് മുമ്പ് പൂർണ്ണമായ ഉത്തരം പറഞ്ഞുകൊടുക്കരുത്"))).toBe(true);
+  expect(ml.every(item=>item.prompt.includes("തിരുത്തൽ നിർബന്ധിക്കരുത്"))).toBe(true);
+  const en=getLessonTransferScenarios("en_to_ml");
+  expect(en.every(item=>item.prompt.includes("Do not give me the full answer before I attempt it"))).toBe(true);
+  expect(en.every(item=>item.prompt.includes("do not force a correction"))).toBe(true);
+ });
+ it("keeps role-play feedback gentle and retry-oriented in both directions",()=>{
+  const ml=getLessonTransferScenarios("ml_to_en");
+  expect(ml.every(item=>item.prompt.includes("ഒരു കാര്യം മാത്രം സൗമ്യമായി പറയൂ"))).toBe(true);
+  expect(ml.every(item=>item.prompt.includes("അതേ ആശയം വീണ്ടും പറയാൻ ക്ഷണിക്കൂ"))).toBe(true);
+  const en=getLessonTransferScenarios("en_to_ml");
+  expect(en.every(item=>item.prompt.includes("single most important point gently"))).toBe(true);
+  expect(en.every(item=>item.prompt.includes("express the same idea again"))).toBe(true);
  });
 });

@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {canAttemptListeningComprehension} from "./listening-practice-flow.js";
+import {canAttemptListeningComprehension,canRequestListeningTranscript} from "./listening-practice-flow.js";
 
 describe("listening comprehension gate",()=>{
  it("keeps the first question locked before a complete listen",()=>{
@@ -13,5 +13,34 @@ describe("listening comprehension gate",()=>{
  });
  it("allows additional retries after an earlier attempt",()=>{
   expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:3})).toBe(true);
+ });
+ it("does not unlock from malformed or fractional saved-attempt counts",()=>{
+  for(const priorAttempts of [-1,0,0.5,Number.NaN,Number.POSITIVE_INFINITY]){
+   expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts})).toBe(false);
+  }
+ });
+ it("still unlocks from a positive safe-integer saved-attempt count",()=>{
+  expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:1})).toBe(true);
+  expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:Number.MAX_SAFE_INTEGER})).toBe(true);
+ });
+ it("requires an explicit completed-playback boolean",()=>{
+  expect(canAttemptListeningComprehension({playbackCompleted:false,priorAttempts:0})).toBe(false);
+ });
+
+});
+
+
+describe("listening transcript request guard",()=>{
+ it("allows a transcript request after it is unlocked",()=>{
+  expect(canRequestListeningTranscript(true,false,false)).toBe(true);
+ });
+ it("does not request a transcript before it is unlocked",()=>{
+  expect(canRequestListeningTranscript(false,false,false)).toBe(false);
+ });
+ it("does not request a transcript that is already loaded",()=>{
+  expect(canRequestListeningTranscript(true,true,false)).toBe(false);
+ });
+ it("prevents duplicate requests while one is in flight",()=>{
+  expect(canRequestListeningTranscript(true,false,true)).toBe(false);
  });
 });

@@ -2,7 +2,7 @@
 
 The Stage 1 Malayalam-to-English starter pack is stored in `content/seed/ml-en-stage1-starter-pack.json`. It now contains 32 draft lessons, 96 guided exercises and 96 vocabulary entries. Practical scenarios include introductions, daily routines, needs and wants, questions, polite requests, food, shopping, directions, family, past actions, descriptions, places and weather, feelings, plans, opinions, transport, work and study, phone conversations, permissions and availability, apologies and clarification, appointments, restaurant ordering, hotel check-in, simple problems, returns and exchanges, lost items, delayed buses, deliveries, opening hours, clothing sizes and colours, payment methods and receipts, and buying train tickets and finding platforms. All records are draft editorial source material, not published curriculum.
 
-A separate draft listening-script pack is maintained at `content/seed/stage-one-listening-script-pack.json`. It contains five short comprehension scripts linked to Stage 1 lessons, but it is intentionally excluded from the lesson importer: it has no recorded audio and is not learner-ready. See `docs/learning/STAGE_1_LISTENING_AUDIO_QA.md` for the recording, assessment and release gates.
+A separate draft listening-script pack is maintained at `content/seed/stage-one-listening-script-pack.json`. It contains 33 short comprehension scripts linked to Stage 1 lessons in its `audio_assets` collection. The pack is intentionally excluded from the lesson importer: it contains scripts only, no recorded audio, and is not learner-ready. The recording manifest tracks 66 planned slots (one `slow_clear` and one `natural_paced` version per script); all remain blocked until script approval. See `content/review/STAGE-ONE-LISTENING-RECORDING.md` for recording, assessment and release gates.
 
 ## Import into a development database
 
@@ -15,7 +15,7 @@ pnpm --filter @gabenglish/api curriculum:import:stage1
 
 The importer is transactional and repeat-safe. It creates or resolves the Stage 1 course/module, then creates draft lessons and immutable version 1 records. It refuses to overwrite a lesson version whose stored content differs, or to modify a lesson that has entered review/publication. Increment the source content version and add a new lesson version through a reviewed workflow rather than editing an imported version.
 
-The import never publishes a course, lesson or version. It does not apply migrations to production or call a hosting provider. The current 32-lesson seed is version 1.3.0; every lesson remains draft pending qualified Kerala Malayalam, English-language and audio review.
+The import never publishes a course, lesson or version. It does not apply migrations to production or call a hosting provider. The current 32-lesson seed is version 1.3.0; every lesson remains draft pending qualified Kerala Malayalam, English-language and learning-design review. Listening scripts have a separate editorial register and recording/QA gates; audio QA is performed only after a real recording exists.
 
 ## Educator review API
 
@@ -32,6 +32,25 @@ Every Stage 1 lesson now carries 1–8 unique, machine-readable `speaking_comple
 Each lesson now includes three contextual vocabulary entries with an English term, Malayalam meaning, English example sentence (`example`) and Malayalam example translation (`example_ml`). The importer preserves both example fields in the learner-facing vocabulary block; the mobile lesson screen displays the Malayalam translation beneath the English example and provides playback for the English term and example. Learners can save useful words for later review. The seed schema requires at least three entries per lesson.
 
 Teaching-point alternatives are carried into learner-facing example blocks as optional `alternatives` arrays and displayed alongside the main phrase. These are natural alternatives, not exercise answer keys; they help learners recognise more than one valid way to express the same meaning. Quick-check reference answers and exercise accepted-answer keys are stored in authoring content but stripped by the learner-safe projection. The learner API must never return those answer keys.
+
+## Editorial review register and listening production gates
+
+`content/review/stage-one-review-register.json` tracks the human sign-offs for all 32 lessons and 33 listening scripts. Lesson sign-offs require a Kerala Malayalam editor, English-language editor and learning designer. Listening-script sign-offs require a Kerala Malayalam editor, English-language editor and listening-assessment designer. The `audio_qa` role is a post-recording check, not a prerequisite for script approval; requiring it before recording would create a circular gate. Reviewer identity and ISO-8601 timestamps are required for approvals.
+
+The register is a review-planning and audit artifact; it is not currently the same workflow as the database-backed Curriculum review tab in the admin console. That tab reviews imported draft lesson versions. Listening-script sign-offs must be completed against the review register, and recording slots must be updated only with real recording provenance and completed QA evidence. `pnpm validate:stage1-review` checks source-to-register coverage, sign-off rules, script-to-lesson mapping, recording slot identities, and recording/QA status consistency. Structural validation never substitutes for human editorial approval.
+
+### Recording editorial sign-offs
+
+Use the repository command to record a real reviewer decision in the source-controlled register:
+
+```bash
+pnpm stage1:record-review -- --kind lesson --id ml-en.stage1.introductions --role kerala_malayalam_editor --status approved --reviewer "Reviewer full name" --notes "Reviewed Kerala Malayalam wording and register."
+pnpm validate:stage1-review
+```
+
+For listening scripts, use `--kind listening_script` and the exact script ID, with one of the three required editorial roles. Supported statuses are `in_review`, `changes_requested`, `approved` and `pending`. A reviewer identity is required for active decisions; a reason is required for `changes_requested`. Use `--dry-run` to inspect the resulting register without writing it. The command derives the item-level decision and approval counts from the role-level reviews. Do not enter a review on behalf of another person or mark a review approved without that person's completed review.
+
+The `audio_qa` role is intentionally excluded from this editorial command. Audio QA is recorded against each real recording slot only after the file exists; it cannot be used to approve a script before recording. The manifest validator enforces recording provenance, all required QA checks, and the post-recording gate.
 
 ## Checks
 
