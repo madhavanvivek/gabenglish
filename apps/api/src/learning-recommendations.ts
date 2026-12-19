@@ -37,7 +37,7 @@ export function selectLearningRecommendation(
   const counts=slugCountsByCourse.get(item.course_id)??new Map<string,number>();
   counts.set(normalizedSlug,(counts.get(normalizedSlug)??0)+1);
   slugCountsByCourse.set(item.course_id,counts);
-  if(item.progress_status==="completed"){
+  if(item.progress_status==="completed"&&item.prerequisitesValid!==false){
    const completed=completedSlugsByCourse.get(item.course_id)??new Set<string>();
    completed.add(normalizedSlug);
    completedSlugsByCourse.set(item.course_id,completed);
