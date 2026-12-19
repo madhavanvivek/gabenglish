@@ -43,6 +43,21 @@ test("review validator accepts the current draft register and recording plan",()
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("review validator rejects unregistered reviewer roles on lessons and listening scripts",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstLesson(directory,item=>{
+      item.reviewers.unregistered_reviewer={status:"pending",reviewer:null,reviewed_at:null,notes:[]};
+    });
+    editFirstListeningReview(directory,item=>{
+      item.reviewers.unregistered_reviewer={status:"pending",reviewer:null,reviewed_at:null,notes:[]};
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Lesson .* contains an unsupported reviewer role: unregistered_reviewer/);
+    assert.match(result.stderr,/Listening script .* contains an unsupported reviewer role: unregistered_reviewer/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
 test("review validator rejects changes-requested decision without a requesting reviewer",()=>{
   const directory=makeFixture();
   try{
