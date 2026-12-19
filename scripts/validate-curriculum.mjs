@@ -636,12 +636,16 @@ try {
         if (!["pending", "in_review", "changes_requested", "approved"].includes(review.status)) {
           errors.push(label + ": invalid status for " + role);
         }
-        if (review.status === "approved") {
+        if (review.status === "pending") {
+          if (review.reviewer !== null || review.reviewed_at !== null) {
+            errors.push(label + ": pending " + role + " must not retain reviewer identity or reviewed_at");
+          }
+        } else {
           if (typeof review.reviewer !== "string" || !review.reviewer.trim()) {
-            errors.push(label + ": approved " + role + " requires reviewer identity");
+            errors.push(label + ": " + review.status + " " + role + " requires reviewer identity");
           }
           if (!isIsoTimestamp(review.reviewed_at)) {
-            errors.push(label + ": approved " + role + " requires a real ISO-8601 reviewed_at timestamp with an explicit timezone");
+            errors.push(label + ": " + review.status + " " + role + " requires a real ISO-8601 reviewed_at timestamp with an explicit timezone");
           }
         }
       }
