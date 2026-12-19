@@ -27,9 +27,9 @@ export function summarizeEnrichmentOverlaps(documents) {
       entries.push({
         fileName: document.fileName,
         entryIndex: index,
-        taskType: lesson.independent_practice?.task_type ?? null,
-        learnerInstruction: lesson.independent_practice?.learner_instruction_en ?? null,
-        spacedContext: lesson.spaced_review?.context ?? null,
+        taskType: lesson?.independent_practice?.task_type ?? null,
+        learnerInstruction: lesson?.independent_practice?.learner_instruction_en ?? null,
+        spacedContext: lesson?.spaced_review?.context ?? null,
       });
       occurrences.set(lessonId, entries);
     });
