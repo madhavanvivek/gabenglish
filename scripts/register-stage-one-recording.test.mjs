@@ -83,6 +83,8 @@ test("recording registration allows an explicit replacement only after QA reques
   const slot=manifest.assets.find(item=>item.listening_script_id===scriptId&&item.profile==="slow_clear");
   const other=manifest.assets.find(item=>item.listening_script_id===scriptId&&item.profile==="natural_paced");
   slot.status="qa_changes_requested";slot.qa_status="changes_requested";
+  slot.audio_file="https://cdn.example.test/gabenglish/slow-clear.wav";slot.checksum_sha256="a".repeat(64);
+  slot.duration_ms=42000;slot.recorded_by="Recorder";slot.recorded_at="2026-12-18T12:00:00.000Z";
   slot.qa_reviewer="QA reviewer";slot.qa_reviewed_at="2026-12-18T13:00:00.000Z";
   slot.checks.pronunciation_checked="failed";
   slot.qa_notes=[{text:"Pronunciation needs another take.",reviewer:"QA reviewer",reviewed_at:"2026-12-18T13:00:00.000Z"}];
