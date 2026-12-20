@@ -1295,3 +1295,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Continue the learner-facing vocabulary transfer flow by inspecting API-side structured feedback validation and its mobile rendering contract for malformed, missing, or mismatched item references; add a focused regression only if a concrete gap is found. Keep answer-key secrecy, educator review and physical-device acceptance gates intact.
+
+
+## Automation continuation — 2026-12-20 (isolate malformed vocabulary feedback entries)
+
+- Re-inspected repository metadata, latest commits, open PRs, branch inventory and PR review state. Repository default branch is `main`; branch inventory endpoint returned 100 entries (pagination not exhausted). The most recently updated open PR is #360, `fix/gabroo-vocabulary-evaluation-current-turn`, base `feature/gabroo-approved-lesson-focus-data`, exact current head `ffeb0ad5d5dd60474ce530c3883726e26ffffe30`; PR is open, draft, unmerged and mergeable at inspection. The previous handover entry contained stale head `0016137b...`; the live PR head above supersedes it.
+- Verified exact-head push workflow 50505630316 and pull-request workflow 50505634696. Both completed successfully: API and mobile jobs passed; mobile typecheck, unit tests and Android bundle export passed. This verifies the current pre-change head only.
+- Followed the prior next-step instruction and inspected API validation plus the learner-facing mobile feedback contract. Found a concrete robustness issue: the API parsed the entire model feedback array as one Zod schema, so one malformed or extra-key item caused all otherwise valid feedback entries to be discarded. Since feedback is optional, allow-list-linked coaching, this unnecessarily lost valid feedback for other eligible words.
+- Changed validation to parse each entry independently while retaining the hard 25-entry array bound, strict object shape, UUID requirement, dimension enum, 500-character feedback limit, eligible-ID allow-list and first-valid-entry-wins duplicate handling. Non-arrays and oversized arrays still fail closed to an empty result. No raw model item is persisted unless it passes all checks.
+- Added regression coverage proving one malformed entry does not erase a separate valid eligible entry; retained malformed-field, overlong feedback, invented-ID, duplicate, non-array and oversized-array cases.
+- Mobile rendering continues to display only persisted, server-validated latest feedback and labels it AI-generated and not independently verified. No mobile behavior or learner data changed.
+- Provider remains unselected/provider-independent; no paid requests, voice approval, curriculum edits/publication, database migration, merge or deployment occurred.
+- Exact-head CI for the new commit must be checked after push; do not infer results from the successful parent workflows.
+
+### Single next implementation step
+- Verify exact-head API and mobile CI, then add a route-level regression proving malformed vocabulary feedback is safely omitted while the normal Gabroo reply and conversation transaction still complete. Keep feedback linked only to current-message eligible vocabulary IDs.
