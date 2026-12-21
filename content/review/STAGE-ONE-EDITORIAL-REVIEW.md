@@ -91,3 +91,13 @@ The register starts with all 32 lesson reviews, 45 enrichment-entry reviews and 
 - This register does not approve a recording provider, spend, audio generation, learner release or production deployment.
 - Do not mark audio QA approved before an actual recording exists and has been checked.
 - Keep review evidence and decisions attached to the relevant item.
+
+## Speaking alignment findings
+
+The separate `content/review/stage-one-speaking-alignment-register.json` tracks 27 cross-field findings for Stage 1 speaking tasks. It is a review queue, not a content approval record. Use the same recorder with `--kind speaking_alignment`, the finding `--id`, one of the three required reviewer roles, `--status`, and a named `--reviewer`. Add `--notes` for `changes_requested`; use `--dry-run` before writing. For example:
+
+```sh
+pnpm stage1:record-review -- --kind speaking_alignment --id task-mismatch-describing-people --role learning_designer --status in_review --reviewer "Reviewer name" --dry-run
+```
+
+A finding remains pending until the Kerala Malayalam editor, English language editor and learning designer have all approved it with named identities and timezone-qualified timestamps. After a recorded change, run `pnpm validate:curriculum`; this checks the finding register's lesson references, reviewer evidence, approval gate and summary counts. Do not use this workflow to approve or rewrite lesson content on behalf of a human editor.
