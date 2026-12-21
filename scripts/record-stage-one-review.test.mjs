@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
-import {resolve} from "node:path";
-import {readFileSync} from "node:fs";
+import {join,resolve} from "node:path";
+import {tmpdir} from "node:os";
+import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 
 test("review recorder rejects impossible calendar timestamps and invalid timezone offsets",()=>{
   const script=resolve("scripts/record-stage-one-review.mjs");
@@ -224,3 +225,50 @@ test("speaking-alignment recorder records reviewer notes and leaves the finding 
   assert.equal(register.summary.approved_findings,0);
   assert.equal(readFileSync(registerPath,"utf8"),before,"dry-run must not write alignment decisions");
 });
+
+
+test("speaking-alignment recorder approves only after all three roles sign off and resets the gate when a role returns to pending",()=>{
+  const root=mkdtempSync(join(tmpdir(),"gabenglish-alignment-review-"));
+  try{
+    mkdirSync(join(root,"scripts"),{recursive:true});
+    mkdirSync(join(root,"content/review"),{recursive:true});
+    writeFileSync(join(root,"scripts/record-stage-one-review.mjs"),readFileSync(resolve("scripts/record-stage-one-review.mjs")));
+    writeFileSync(join(root,"scripts/iso-timestamp.mjs"),readFileSync(resolve("scripts/iso-timestamp.mjs")));
+    const registerPath=join(root,"content/review/stage-one-speaking-alignment-register.json");
+    writeFileSync(registerPath,readFileSync(resolve("content/review/stage-one-speaking-alignment-register.json")));
+    const script=join(root,"scripts/record-stage-one-review.mjs");
+    const run=(role,status,reviewer)=>spawnSync(process.execPath,[script,
+      "--kind","speaking_alignment",
+      "--id","task-mismatch-describing-people",
+      "--role",role,
+      "--status",status,
+      ...(status==="pending"?[]:["--reviewer",reviewer,"--reviewed-at","2026-12-19T10:00:00Z"])
+    ],{cwd:root,encoding:"utf8"});
+    const roles=[
+      ["kerala_malayalam_editor","Malayalam reviewer"],
+      ["english_language_editor","English reviewer"],
+      ["learning_designer","Learning reviewer"]
+    ];
+    for(let index=0;index<roles.length;index++){
+      const [role,reviewer]=roles[index];
+      const result=run(role,"approved",reviewer);
+      assert.equal(result.status,0,result.stderr);
+      const register=JSON.parse(readFileSync(registerPath,"utf8"));
+      const finding=register.findings.find(item=>item.id==="task-mismatch-describing-people");
+      assert.equal(finding.status,index===roles.length-1?"approved":"pending_review");
+      assert.equal(finding.decision,index===roles.length-1?"approved":null);
+      assert.equal(register.summary.approved_findings,index===roles.length-1?1:0);
+    }
+    const reset=run("english_language_editor","pending","");
+    assert.equal(reset.status,0,reset.stderr);
+    const register=JSON.parse(readFileSync(registerPath,"utf8"));
+    const finding=register.findings.find(item=>item.id==="task-mismatch-describing-people");
+    assert.equal(finding.status,"pending_review");
+    assert.equal(finding.decision,null);
+    assert.equal(finding.reviewers.english_language_editor.status,"pending");
+    assert.equal(register.summary.approved_findings,0);
+  }finally{
+    rmSync(root,{recursive:true,force:true});
+  }
+});
+
