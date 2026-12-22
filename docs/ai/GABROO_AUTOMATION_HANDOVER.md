@@ -1378,3 +1378,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Extend the existing disposable PostgreSQL/Fastify integration test with controlled provider vocabulary evaluations: one malformed entry, one valid eligible entry and one otherwise well-formed but ineligible ID. Assert that the ordinary Gabroo reply and two conversation messages persist, only the valid eligible feedback row is stored, and replaying the same request ID returns the stored response without duplicating the turn or feedback. Confirm the CI workflow enables the disposable PostgreSQL integration suite, then verify both CI triggers against the resulting exact PR head.
+
+
+## Automation continuation — 2026-12-22 (vocabulary feedback persistence regression)
+
+- Added a PostgreSQL/Fastify integration regression to `apps/api/src/learning.postgres.integration.test.ts` using the existing disposable database harness and controlled Gabroo provider.
+- The test seeds one eligible vocabulary item and one ineligible item. The provider fixture returns a malformed evaluation for the eligible item, a valid evaluation for that same item, and a structurally valid evaluation for the ineligible item.
+- The assertions require the API to pass only the sentence-detected eligible item and exact current learner sentence to the provider; persist the ordinary learner/assistant turn; discard malformed and ineligible feedback; persist exactly one eligible feedback row; and record the sentence-use event.
+- The test then replays the same request ID and asserts the stored response is returned, the provider is not called again, and message count, turn count, request reservation count and feedback count remain unchanged.
+- CI workflow inspection confirms the API job provisions PostgreSQL 16 and sets `GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS=true` with `DATABASE_URL`, so this integration suite is enabled on both push and pull-request workflows.
+- Implementation commit: `f54c290bd2d27aa8204aba182c668ebc6d5a0bb9`. CI must be checked against the exact head before calling this verified.
+- No production data was touched, no paid provider was called, no curriculum was approved or published, and no merge or deployment was performed.
+
+### Single next implementation step
+
+- Run exact-head API integration tests and both push/pull-request CI workflows. Fix only failures demonstrated by those runs; keep PR #361 draft and unmerged pending review.
