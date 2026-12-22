@@ -766,13 +766,15 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
  });
 
  it("persists only valid eligible vocabulary feedback and replays the same request without duplicating the turn",async()=>{
+  providerInputs.length=0;
   const firstVocabularyId=randomUUID();
   const secondVocabularyId=randomUUID();
   const ineligibleVocabularyId=randomUUID();
   await pool.query(
-   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$4,'ml_to_en','santhosham','happiness'),($2,$4,'ml_to_en','daya','kindness'),($3,$5,'ml_to_en','sneham','love')",
-   [firstVocabularyId,secondVocabularyId,ineligibleVocabularyId,ids.user,ids.otherUser]
+   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$4,'ml_to_en','santhosham','happiness'),($2,$4,'ml_to_en','daya','kindness'),($3,$4,'ml_to_en','sneham','love')",
+   [firstVocabularyId,secondVocabularyId,ineligibleVocabularyId,ids.user]
   );
+  await pool.query("UPDATE learner_vocabulary_items SET status='inactive' WHERE id=$1",[ineligibleVocabularyId]);
   providerVocabularyEvaluations=[
    {vocabulary_item_id:firstVocabularyId,meaning_fit:"appropriate",grammar:"mastered",context_naturalness:"appropriate",feedback:"This malformed entry must be discarded."},
    {vocabulary_item_id:secondVocabularyId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"unclear",feedback:"You used kindness in a complete sentence."},
