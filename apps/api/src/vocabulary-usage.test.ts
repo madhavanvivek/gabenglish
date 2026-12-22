@@ -35,7 +35,7 @@ describe("detectVocabularyUsage", () => {
       "I feel happiness when I spend time with my family every day. Happiness?",
       [{ id: "1", targetTerm: "happiness" }],
     )).toEqual([
-      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 1, contextTokenCount: 0, usageKind: "mention" },
     ]);
   });
   it("keeps a sentence attempt when the latest sentence containing the term has enough context", () => {
@@ -43,7 +43,7 @@ describe("detectVocabularyUsage", () => {
       "What is happiness? I feel happiness when I help my family every day.",
       [{ id: "1", targetTerm: "happiness" }],
     )).toEqual([
-      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 9, contextTokenCount: 8, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 10, contextTokenCount: 9, usageKind: "sentence_attempt" },
     ]);
   });
   it("normalizes case and whitespace and avoids duplicate candidates", () => {
