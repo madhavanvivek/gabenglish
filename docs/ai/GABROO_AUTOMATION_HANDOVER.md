@@ -1393,3 +1393,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Run exact-head API integration tests and both push/pull-request CI workflows. Fix only failures demonstrated by those runs; keep PR #361 draft and unmerged pending review.
+
+
+## Automation continuation — 2026-12-23 (isolated vocabulary fixture and CI verification)
+
+- The first PostgreSQL integration run exposed a fixture collision: the existing integration learner already had the pair `santhosham → happiness`. This was test-data reuse, not a product-path failure.
+- Updated the new test to generate unique Malayalam source placeholders and unique English target terms per run, then assert the exact generated term is detected in the learner sentence. The SQL insert was corrected to supply all five vocabulary columns explicitly.
+- Final branch head: `24f8ec884e5d4c6825fe577574f382d4c67aa0f4`.
+- Exact-head push workflow `51155338903`: API and mobile jobs both completed successfully.
+- Exact-head pull-request workflow `51155352768`: API and mobile jobs both completed successfully. The API job ran the PostgreSQL integration suite with PostgreSQL 16 enabled.
+- The prior failure on `90a3124ebd569f12cc64bb78199bace193009a34` was solely the duplicate vocabulary fixture; it is superseded by the unique-term fixture on the verified head.
+- PR #361 remains draft, open, unmerged and mergeable. No deployment, lesson approval, or publication occurred.
+
+### Single next implementation step
+
+- Move from persistence reliability to learner-facing evaluation quality: inspect the current provider prompt and feedback contract, then add narrowly scoped cases that distinguish meaning mismatch, grammatical error, and grammatical-but-unnatural wording. Keep evaluation anchored to the exact current learner sentence and eligible vocabulary IDs; do not let this coaching feedback alter proficiency or mastery state.
