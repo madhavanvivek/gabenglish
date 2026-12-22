@@ -911,7 +911,7 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   const eligibleTargetTerm="joy"+randomUUID().slice(0,8);
   const ineligibleTargetTerm="calm"+randomUUID().slice(0,8);
   await pool.query(
-   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$3,$4,$5),($2,$3,$6,$7)",
+   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$3,'ml_to_en',$4,$6),($2,$3,'ml_to_en',$5,$7)",
    [vocabularyItemId,ineligibleVocabularyItemId,ids.user,"ml-"+randomUUID(),"ml-"+randomUUID(),eligibleTargetTerm,ineligibleTargetTerm]
   );
   providerVocabularyEvaluations=[
