@@ -29,6 +29,23 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" },
     ]);
   });
+
+  it("classifies only the latest sentence containing a term, not an earlier longer attempt", () => {
+    expect(detectVocabularyUsage(
+      "I feel happiness when I spend time with my family every day. Happiness?",
+      [{ id: "1", targetTerm: "happiness" }],
+    )).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
+    ]);
+  });
+  it("keeps a sentence attempt when the latest sentence containing the term has enough context", () => {
+    expect(detectVocabularyUsage(
+      "What is happiness? I feel happiness when I help my family every day.",
+      [{ id: "1", targetTerm: "happiness" }],
+    )).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 9, contextTokenCount: 8, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("normalizes case and whitespace and avoids duplicate candidates", () => {
     expect(detectVocabularyUsage("HAPPINESS is useful.", [
       { id: "1", targetTerm: "  happiness  " },
