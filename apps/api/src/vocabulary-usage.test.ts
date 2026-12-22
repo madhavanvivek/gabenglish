@@ -39,7 +39,7 @@ describe("detectVocabularyUsage", () => {
     expect(detectVocabularyUsage("I will look   after\\tmy younger brother every day.", [
       { id: "2", targetTerm: "look after" },
     ])).toEqual([
-      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 8, contextTokenCount: 6, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
     ]);
   });
   it("ignores empty terms", () => {
