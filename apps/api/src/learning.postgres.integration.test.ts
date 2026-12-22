@@ -904,4 +904,52 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(otherLearnerTranscript.json().error.code).toBe("LISTENING_TRANSCRIPT_LOCKED");
  });
 
+ it("persists only eligible structured vocabulary feedback and replays a message request idempotently",async()=>{
+  providerInputs.length=0;
+  const vocabularyItemId=randomUUID();
+  const ineligibleVocabularyItemId=randomUUID();
+  await pool.query(
+   "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$3,'ml_to_en','santhosham','happiness'),($2,$3,'ml_to_en','sneham','affection')",
+   [vocabularyItemId,ineligibleVocabularyItemId,ids.user]
+  );
+  providerVocabularyEvaluations=[
+   {vocabulary_item_id:vocabularyItemId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"appropriate",feedback:""},
+   {vocabulary_item_id:vocabularyItemId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"appropriate",feedback:"You used happiness naturally."},
+   {vocabulary_item_id:ineligibleVocabularyItemId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"appropriate",feedback:"This item was not used in the sentence."}
+  ];
+  const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"free_flow"}});
+  expect(created.statusCode).toBe(201);
+  const conversationId=created.json().conversation.id as string;
+  const requestId=randomUUID();
+  const payload={message:"I feel happiness when I spend time with my family.",request_id:requestId};
+  const first=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(first.statusCode).toBe(200);
+  expect(first.json().messages).toHaveLength(2);
+  expect(providerInputs).toHaveLength(1);
+  expect(providerInputs[0]?.vocabularyEvaluationTargets).toEqual([{vocabularyItemId,matchedTerm:"happiness"}]);
+  expect(providerInputs[0]?.vocabularyEvaluationSentence).toBe(payload.message);
+
+  const savedFeedback=await pool.query<{vocabulary_item_id:string;feedback:string}>(
+   "SELECT vocabulary_item_id,feedback FROM learner_vocabulary_feedback WHERE conversation_id=$1",[conversationId]
+  );
+  expect(savedFeedback.rows).toEqual([{vocabulary_item_id:vocabularyItemId,feedback:"You used happiness naturally."}]);
+  const usage=await pool.query<{vocabulary_item_id:string;usage_kind:string}>(
+   "SELECT vocabulary_item_id,usage_kind FROM learner_vocabulary_usage WHERE conversation_id=$1",[conversationId]
+  );
+  expect(usage.rows).toEqual([{vocabulary_item_id:vocabularyItemId,usage_kind:"sentence_attempt"}]);
+
+  const countsSql="SELECT (SELECT count(*)::int FROM gabroo_conversation_messages WHERE conversation_id=$1) AS message_count,(SELECT turn_count FROM gabroo_conversations WHERE id=$1) AS turn_count,(SELECT count(*)::int FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2) AS request_count,(SELECT count(*)::int FROM learner_vocabulary_feedback WHERE conversation_id=$1) AS feedback_count";
+  const beforeReplay=await pool.query<{message_count:number;turn_count:number;request_count:number;feedback_count:number}>(countsSql,[conversationId,requestId]);
+  expect(beforeReplay.rows[0]).toEqual({message_count:2,turn_count:1,request_count:1,feedback_count:1});
+
+  const replay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload});
+  expect(replay.statusCode).toBe(200);
+  expect(replay.json()).toEqual(first.json());
+  expect(providerInputs).toHaveLength(1);
+  const afterReplay=await pool.query<{message_count:number;turn_count:number;request_count:number;feedback_count:number}>(countsSql,[conversationId,requestId]);
+  expect(afterReplay.rows[0]).toEqual(beforeReplay.rows[0]);
+  providerVocabularyEvaluations=undefined;
+ });
+
+
 });
