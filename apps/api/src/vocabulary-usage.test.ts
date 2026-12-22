@@ -59,6 +59,20 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
     ]);
   });
+  it("matches vocabulary terms containing regex metacharacters literally", () => {
+    expect(detectVocabularyUsage("I use C++ at work every day.", [
+      { id: "cpp", targetTerm: "C++" },
+    ])).toEqual([
+      { vocabularyItemId: "cpp", matchedTerm: "c++", messageTokenCount: 7, contextTokenCount: 6, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("matches canonically equivalent Unicode vocabulary text", () => {
+    expect(detectVocabularyUsage("I feel cafe\u0301 is a nice word today.", [
+      { id: "cafe", targetTerm: "café" },
+    ])).toEqual([
+      { vocabularyItemId: "cafe", matchedTerm: "café", messageTokenCount: 7, contextTokenCount: 6, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("ignores empty terms", () => {
     expect(detectVocabularyUsage("hello", [{ id: "x", targetTerm: " " }])).toEqual([]);
   });
