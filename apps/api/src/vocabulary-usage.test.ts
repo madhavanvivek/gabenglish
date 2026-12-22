@@ -70,7 +70,7 @@ describe("detectVocabularyUsage", () => {
     expect(detectVocabularyUsage("I feel cafe\u0301 is a nice word today.", [
       { id: "cafe", targetTerm: "café" },
     ])).toEqual([
-      { vocabularyItemId: "cafe", matchedTerm: "café", messageTokenCount: 7, contextTokenCount: 6, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "cafe", matchedTerm: "café", messageTokenCount: 8, contextTokenCount: 7, usageKind: "sentence_attempt" },
     ]);
   });
   it("ignores empty terms", () => {
