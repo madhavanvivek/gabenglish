@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { validateVocabularyFeedback } from "./vocabulary-feedback.js";
 
 const eligibleId = "11111111-1111-4111-8111-111111111111";
+const secondEligibleId = "33333333-3333-4333-8333-333333333333";
 const otherId = "22222222-2222-4222-8222-222222222222";
 const valid = {
   vocabulary_item_id: eligibleId,
@@ -10,6 +11,7 @@ const valid = {
   context_naturalness: "unclear",
   feedback: "The intended meaning is clear; adjust the verb form.",
 };
+const secondValid = { ...valid, vocabulary_item_id: secondEligibleId, feedback: "Try the word in a complete sentence." };
 
 describe("validateVocabularyFeedback", () => {
   it("accepts bounded dimension-specific feedback only for eligible vocabulary", () => {
@@ -25,11 +27,22 @@ describe("validateVocabularyFeedback", () => {
     expect(validateVocabularyFeedback([{ ...valid, feedback: "x".repeat(501) }], [eligibleId])).toEqual([]);
   });
 
-  it("keeps only the first record when the model repeats an eligible item", () => {
+  it("preserves valid feedback when a different model entry is malformed", () => {
+    expect(validateVocabularyFeedback([
+      { ...valid, grammar: "mastered" },
+      secondValid,
+    ], [eligibleId, secondEligibleId])).toEqual([secondValid]);
+  });
+
+  it("keeps only the first valid record when the model repeats an eligible item", () => {
     expect(validateVocabularyFeedback([valid, { ...valid, grammar: "appropriate" }], [eligibleId])).toEqual([valid]);
   });
 
   it("rejects a non-array payload", () => {
     expect(validateVocabularyFeedback(valid, [eligibleId])).toEqual([]);
+  });
+
+  it("rejects an oversized array instead of partially trusting its prefix", () => {
+    expect(validateVocabularyFeedback(Array.from({ length: 26 }, () => valid), [eligibleId])).toEqual([]);
   });
 });

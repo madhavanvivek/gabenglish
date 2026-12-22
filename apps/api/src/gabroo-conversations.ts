@@ -13,7 +13,7 @@ import {validateVocabularyFeedback} from "./vocabulary-feedback.js";
 export type GabrooConversationMode="free_flow"|"gentle_correction"|"detailed_correction"|"topic_practice"|"role_play"|"vocabulary_building"|"confidence_practice";
 export type GabrooMessage={role:"user"|"assistant";content:string};
 export type GabrooConversationProvider={
-  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";currentLessonId:string|null;history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[];vocabularyEvaluationTargets?:Array<{vocabularyItemId:string;matchedTerm:string}>}):Promise<{content:string;vocabularyEvaluations?:unknown}>;
+  reply(input:{mode:GabrooConversationMode;supportLanguage:"ml"|"en";learningDirection:"ml_to_en"|"en_to_ml";targetLanguage:"ml"|"en";currentLessonId:string|null;history:GabrooMessage[];signal:AbortSignal;teachingPolicy:GabrooTeachingPolicy;curriculumContext:GabrooCurriculumContextItem[];vocabularyEvaluationTargets?:Array<{vocabularyItemId:string;matchedTerm:string}>;vocabularyEvaluationSentence?:string}):Promise<{content:string;vocabularyEvaluations?:unknown}>;
 };
 const PROVIDER_TIMEOUT_MS=15_000;
 const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
@@ -408,6 +408,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
      signal:controller.signal,
      curriculumContext,
      vocabularyEvaluationTargets:sentenceAttemptMatches.map(match=>({vocabularyItemId:match.vocabularyItemId,matchedTerm:match.matchedTerm})),
+     vocabularyEvaluationSentence:parsedBody.data.message,
      teachingPolicy:(()=>{
       const policy=buildGabrooTeachingPolicy({
       mode:snapshot!.mode,

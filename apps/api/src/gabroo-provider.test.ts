@@ -475,3 +475,43 @@ describe("Gabroo chat-completions provider",()=>{
  });
 
 });
+
+ it("anchors vocabulary evaluation to the exact current learner message, not older conversation turns",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({
+    reply:"Good effort. One small correction.",
+    vocabulary_evaluations:[{
+     vocabulary_item_id:"11111111-1111-4111-8111-111111111111",
+     meaning_fit:"appropriate",grammar:"unclear",context_naturalness:"appropriate",
+     feedback:"The current sentence communicates the intended meaning."
+    }]
+   })}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const currentMessage="I used happiness to describe how I feel today.";
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
+   history:[
+    {role:"user",content:"Yesterday I used this word incorrectly."},
+    {role:"assistant",content:"Let's try a new sentence."},
+    {role:"user",content:currentMessage}
+   ],
+   signal:new AbortController().signal,teachingPolicy:policy,currentLessonId:null,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}],
+   vocabularyEvaluationSentence:currentMessage
+  });
+  const system=body.messages[0].content as string;
+  expect(system).toContain("Evaluate only the exact current learner message supplied below");
+  expect(system).toContain("never an earlier learner turn from conversation history");
+  expect(system).toContain("Current learner message to evaluate");
+  expect(system).toContain(JSON.stringify(currentMessage));
+  expect(system).toContain("Do not use assistant text, older turns");
+  expect(result.content).toBe("Good effort. One small correction.");
+  expect(result.vocabularyEvaluations).toEqual([{
+   vocabulary_item_id:"11111111-1111-4111-8111-111111111111",
+   meaning_fit:"appropriate",grammar:"unclear",context_naturalness:"appropriate",
+   feedback:"The current sentence communicates the intended meaning."
+  }]);
+ });
