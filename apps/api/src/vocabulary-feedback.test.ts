@@ -34,6 +34,17 @@ describe("validateVocabularyFeedback", () => {
     ], [eligibleId, secondEligibleId])).toEqual([secondValid]);
   });
 
+  it("represents grammatical but contextually unnatural use without inventing a grammar error", () => {
+    const unnaturalButGrammatical = {
+      ...valid,
+      meaning_fit: "appropriate",
+      grammar: "appropriate",
+      context_naturalness: "needs_work",
+      feedback: "The sentence is grammatical, but this word combination sounds unusual here.",
+    };
+    expect(validateVocabularyFeedback([unnaturalButGrammatical], [eligibleId])).toEqual([unnaturalButGrammatical]);
+  });
+
   it("keeps only the first valid record when the model repeats an eligible item", () => {
     expect(validateVocabularyFeedback([valid, { ...valid, grammar: "appropriate" }], [eligibleId])).toEqual([valid]);
   });

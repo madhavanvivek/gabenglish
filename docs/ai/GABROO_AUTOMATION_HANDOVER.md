@@ -1363,3 +1363,48 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Extend the existing `learning.postgres.integration.test.ts` provider fixture with a controlled optional feedback response and add the PostgreSQL-backed malformed-plus-valid vocabulary feedback persistence/idempotent-replay regression. Verify CI's PostgreSQL integration environment is enabled, run the API integration suite, and verify both push and pull-request workflows against the resulting exact PR head.
+
+
+## Automation continuation — 2026-12-22 (latest-sentence evidence regression)
+
+- Fresh repository inspection confirms default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`; repository push activity is current through 2026-12-22. Branch inventory returned the first 100 entries and was not fully paginated. The current relevant PR is #361, **Use the latest matching sentence for vocabulary practice evidence**, branch `fix/gabroo-vocabulary-latest-evidence-sentence`, based on PR #360 branch `fix/gabroo-vocabulary-evaluation-current-turn` at base SHA `97540fff347ab3ecfc08977e9d95cc2267a5d3c9`.
+- PR #361 exact head: `4258be954faef4787ac34cc4b2e0d3dfa60a7b73`. It is open, draft, unmerged and mergeable. No submitted reviews or inline review comments were returned.
+- PR #361 changes `detectVocabularyUsage` to classify a saved term using the latest sentence containing that term, rather than selecting the longest qualifying segment. This prevents an earlier long sentence from making a later short question/mention appear to be an assessable sentence attempt. Sentence length remains a coaching trigger only; it does not determine correctness, mastery or proficiency.
+- Added regressions for (a) a long earlier use followed by a short latest mention, which must classify as `mention`, and (b) a latest sentence with enough context, which remains a `sentence_attempt`. The initial test commit `03b80fb299b5003e578ce31043dfb6b2df5b5b5a` failed because the expected token/context counts were incorrect; commit `4258be954faef4787ac34cc4b2e0d3dfa60a7b73` corrected the expectations. The implementation commit is `5ec7b840b3f1329e55bb5215660e8ff4b156efbe`.
+- Exact-head CI for `4258be954faef4787ac34cc4b2e0d3dfa60a7b73`: push run `51080186072` and pull-request run `51080200847` both completed successfully; API and mobile jobs passed in both. Earlier failing push/PR runs `51080104951` and `51080147471` targeted the superseded test commit `03b80fb299b5003e578ce31043dfb6b2df5b5b5a`, not the current head.
+- PR #360 remains open, draft and unmerged at `97540fff347ab3ecfc08977e9d95cc2267a5d3c9`, based on `feature/gabroo-approved-lesson-focus-data`. PR #361 intentionally builds on #360; do not merge either automatically. PR #361 has no review submissions or inline threads. The current open-PR listing surfaced #361 as the newest relevant PR; branch pagination was not exhausted.
+- Re-inspected the PostgreSQL/Fastify integration harness and the Gabroo conversation route. The existing disposable database fixture is in `apps/api/src/learning.postgres.integration.test.ts`; it seeds a learner and subscription, injects a controlled provider, and already exercises conversation routes. The route validates optional vocabulary feedback against server-detected sentence-attempt IDs and writes valid feedback in the same transaction as the learner/assistant messages and idempotency response. This remains a worthwhile integration-test gap; no route-level vocabulary-feedback persistence test was added in this run.
+- No provider or voice was selected, no paid provider call was made, no learner data was changed, no curriculum was published, and no PR was merged or production deployment performed. Physical Android acceptance and educator review (especially Kerala Malayalam examples) remain outstanding.
+
+### Single next implementation step
+- Extend the existing disposable PostgreSQL/Fastify integration test with controlled provider vocabulary evaluations: one malformed entry, one valid eligible entry and one otherwise well-formed but ineligible ID. Assert that the ordinary Gabroo reply and two conversation messages persist, only the valid eligible feedback row is stored, and replaying the same request ID returns the stored response without duplicating the turn or feedback. Confirm the CI workflow enables the disposable PostgreSQL integration suite, then verify both CI triggers against the resulting exact PR head.
+
+
+## Automation continuation — 2026-12-22 (vocabulary feedback persistence regression)
+
+- Added a PostgreSQL/Fastify integration regression to `apps/api/src/learning.postgres.integration.test.ts` using the existing disposable database harness and controlled Gabroo provider.
+- The test seeds one eligible vocabulary item and one ineligible item. The provider fixture returns a malformed evaluation for the eligible item, a valid evaluation for that same item, and a structurally valid evaluation for the ineligible item.
+- The assertions require the API to pass only the sentence-detected eligible item and exact current learner sentence to the provider; persist the ordinary learner/assistant turn; discard malformed and ineligible feedback; persist exactly one eligible feedback row; and record the sentence-use event.
+- The test then replays the same request ID and asserts the stored response is returned, the provider is not called again, and message count, turn count, request reservation count and feedback count remain unchanged.
+- CI workflow inspection confirms the API job provisions PostgreSQL 16 and sets `GABENGLISH_RUN_POSTGRES_INTEGRATION_TESTS=true` with `DATABASE_URL`, so this integration suite is enabled on both push and pull-request workflows.
+- Implementation commit: `f54c290bd2d27aa8204aba182c668ebc6d5a0bb9`. CI must be checked against the exact head before calling this verified.
+- No production data was touched, no paid provider was called, no curriculum was approved or published, and no merge or deployment was performed.
+
+### Single next implementation step
+
+- Run exact-head API integration tests and both push/pull-request CI workflows. Fix only failures demonstrated by those runs; keep PR #361 draft and unmerged pending review.
+
+
+## Automation continuation — 2026-12-23 (isolated vocabulary fixture and CI verification)
+
+- The first PostgreSQL integration run exposed a fixture collision: the existing integration learner already had the pair `santhosham → happiness`. This was test-data reuse, not a product-path failure.
+- Updated the new test to generate unique Malayalam source placeholders and unique English target terms per run, then assert the exact generated term is detected in the learner sentence. The SQL insert was corrected to supply all five vocabulary columns explicitly.
+- Final branch head: `24f8ec884e5d4c6825fe577574f382d4c67aa0f4`.
+- Exact-head push workflow `51155338903`: API and mobile jobs both completed successfully.
+- Exact-head pull-request workflow `51155352768`: API and mobile jobs both completed successfully. The API job ran the PostgreSQL integration suite with PostgreSQL 16 enabled.
+- The prior failure on `90a3124ebd569f12cc64bb78199bace193009a34` was solely the duplicate vocabulary fixture; it is superseded by the unique-term fixture on the verified head.
+- PR #361 remains draft, open, unmerged and mergeable. No deployment, lesson approval, or publication occurred.
+
+### Single next implementation step
+
+- Move from persistence reliability to learner-facing evaluation quality: inspect the current provider prompt and feedback contract, then add narrowly scoped cases that distinguish meaning mismatch, grammatical error, and grammatical-but-unnatural wording. Keep evaluation anchored to the exact current learner sentence and eligible vocabulary IDs; do not let this coaching feedback alter proficiency or mastery state.
