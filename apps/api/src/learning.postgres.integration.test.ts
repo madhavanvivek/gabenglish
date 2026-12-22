@@ -774,7 +774,6 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    "INSERT INTO learner_vocabulary_items(id,user_id,learning_direction,source_term,target_term) VALUES($1,$4,'ml_to_en','santhosham','happiness'),($2,$4,'ml_to_en','daya','kindness'),($3,$4,'ml_to_en','sneham','love')",
    [firstVocabularyId,secondVocabularyId,ineligibleVocabularyId,ids.user]
   );
-  await pool.query("UPDATE learner_vocabulary_items SET status='inactive' WHERE id=$1",[ineligibleVocabularyId]);
   providerVocabularyEvaluations=[
    {vocabulary_item_id:firstVocabularyId,meaning_fit:"appropriate",grammar:"mastered",context_naturalness:"appropriate",feedback:"This malformed entry must be discarded."},
    {vocabulary_item_id:secondVocabularyId,meaning_fit:"appropriate",grammar:"appropriate",context_naturalness:"unclear",feedback:"You used kindness in a complete sentence."},
