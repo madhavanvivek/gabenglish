@@ -33,12 +33,13 @@ export function detectVocabularyUsage(message: string, candidates: VocabularyUsa
     if (containingSegments.length === 0) continue;
     seen.add(candidate.id);
     const termTokenCount = countWords(term);
-    const evidence = containingSegments.map(segment => {
-      const messageTokenCount = countWords(segment);
-      const contextTokenCount = Math.max(0, messageTokenCount - termTokenCount);
-      return { messageTokenCount, contextTokenCount, usageKind: messageTokenCount >= 5 && contextTokenCount >= 3 ? "sentence_attempt" as const : "mention" as const };
-    }).sort((a, b) => Number(b.usageKind === "sentence_attempt") - Number(a.usageKind === "sentence_attempt") || b.contextTokenCount - a.contextTokenCount)[0];
-    matches.push({ vocabularyItemId: candidate.id, matchedTerm: term, ...evidence });
+    // Classify the latest sentence containing this term. An earlier long
+    // attempt must not turn a later short mention into an assessable attempt.
+    const latestContainingSegment = containingSegments[containingSegments.length - 1]!;
+    const messageTokenCount = countWords(latestContainingSegment);
+    const contextTokenCount = Math.max(0, messageTokenCount - termTokenCount);
+    const usageKind = messageTokenCount >= 5 && contextTokenCount >= 3 ? "sentence_attempt" as const : "mention" as const;
+    matches.push({ vocabularyItemId: candidate.id, matchedTerm: term, messageTokenCount, contextTokenCount, usageKind });
   }
   return matches;
 }
