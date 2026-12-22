@@ -232,6 +232,10 @@ describe("Gabroo chat-completions provider",()=>{
   expect(body.response_format).toEqual({type:"json_object"});
   expect(body.messages[0].content).toContain("Structured vocabulary feedback output contract");
   expect(body.messages[0].content).toContain("Eligible vocabulary targets");
+  expect(body.messages[0].content).toContain("meaning_fit evaluates whether the learner used the saved target word");
+  expect(body.messages[0].content).toContain("grammar evaluates syntax and grammatical word forms");
+  expect(body.messages[0].content).toContain("a sentence can be grammatically correct and meaning-appropriate but still need work for naturalness");
+  expect(body.messages[0].content).toContain("Do not mark a valid regional English variety");
   expect(result.content).toBe("Good attempt! Try the corrected sentence.");
   expect(result.vocabularyEvaluations).toEqual([{
    vocabulary_item_id:"11111111-1111-4111-8111-111111111111",
