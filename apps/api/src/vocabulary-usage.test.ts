@@ -189,6 +189,25 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[0]).toContain("different personal or everyday context");
     expect(guidance[0]).not.toContain("more demanding transfer opportunity");
   });
+  it("keeps transfer challenge levels separate for different saved words", () => {
+    const matches = detectVocabularyUsage(
+      "I feel happiness when I look after my little sister every day.",
+      [
+        { id: "1", targetTerm: "happiness" },
+        { id: "2", targetTerm: "look after" },
+      ],
+    );
+    const guidance = buildVocabularyUsageCoaching(matches, [], [
+      { vocabularyItemId: "1", useCount: 6, conversationCount: 2, sentenceAttemptCount: 3 },
+      { vocabularyItemId: "2", useCount: 2, conversationCount: 1, sentenceAttemptCount: 1 },
+    ]);
+    expect(guidance).toHaveLength(2);
+    expect(guidance[0]).toContain('"happiness"');
+    expect(guidance[0]).toContain("more demanding transfer opportunity");
+    expect(guidance[1]).toContain('"look after"');
+    expect(guidance[1]).toContain("some earlier sentence-context practice");
+    expect(guidance[1]).not.toContain("more demanding transfer opportunity");
+  });
   it("does not let cross-conversation history override a recent same-conversation signal", () => {
     const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
     const guidance = buildVocabularyUsageCoaching(matches, ["1"], [{
