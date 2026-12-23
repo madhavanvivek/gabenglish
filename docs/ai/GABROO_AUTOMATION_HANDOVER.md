@@ -1421,3 +1421,5 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify both push and pull-request CI against the new exact PR #364 head, including API tests; if green, move to the outstanding Android device acceptance rather than extending the vocabulary heuristic without further observed evidence.
+
+- Commit SHAs: implementation `436d1e7b72eec534ed86f42985643466690323ba`; regression test `226904d83d6d5ecaa1a4d21ecaa18d5ea01ab52c`. The handover update in this follow-up commit records these exact identifiers. New-head CI lookup immediately after the updates returned no runs yet; do not infer success from the prior head's passing workflows.
