@@ -101,7 +101,7 @@ export function buildVocabularyUsageCoaching(
       guidance.push("These saved words have some earlier sentence-context practice: " + describeEvidence(someSentencePractice) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically; invite a new sentence in a different personal or everyday context rather than repeating the same example. Use the learner's actual response to decide whether meaning and phrasing fit. Respond to the current question first, keep the tone encouraging, and ask only one question.");
     }
     if (exposureOnly.length > 0) {
-      guidance.push("These saved words have appeared before but have no recorded sentence-context attempts: " + describeEvidence(exposureOnly) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically; invite the learner to create their own short sentence in a familiar context rather than simply repeat the definition. Respond to the current question first, keep the tone encouraging, and ask only one question.");
+      guidance.push("These saved words have appeared before but have no recorded sentence-context attempts: " + describeEvidence(exposureOnly) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically; invite the learner to create their own short sentence in a different personal or everyday context rather than simply repeat the definition. Respond to the current question first, keep the tone encouraging, and ask only one question.");
     }
   }
   const sentenceAttempts = fresh.filter(match => match.usageKind === "sentence_attempt");
