@@ -158,7 +158,7 @@ describe("buildVocabularyUsageCoaching", () => {
       vocabularyItemId: "1",
       useCount: 4,
       conversationCount: 2,
-      sentenceAttemptCount: 1,
+      sentenceAttemptCount: 0,
     }]);
     expect(guidance).toHaveLength(1);
     expect(guidance[0]).toContain("prior exposure, never as proof of mastery or correctness");
