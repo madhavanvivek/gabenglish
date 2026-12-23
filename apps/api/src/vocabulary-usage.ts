@@ -21,7 +21,7 @@ function countWords(value: string): number {
  */
 export function detectVocabularyUsage(message: string, candidates: VocabularyUsageCandidate[]): VocabularyUsageMatch[] {
   const normalizedMessage = message.normalize("NFKC").toLocaleLowerCase("en");
-  const sentenceSegments = normalizedMessage.split(/[.!?؟。\n]+/u).map(segment => segment.trim()).filter(Boolean);
+  const sentenceSegments = normalizedMessage.split(/[.!?؟。\n\u2028\u2029]+/u).map(segment => segment.trim().replace(/\s+/gu, " ")).filter(Boolean);
   const segments = sentenceSegments.length > 0 ? sentenceSegments : [normalizedMessage];
   const seen = new Set<string>();
   const matches: VocabularyUsageMatch[] = [];

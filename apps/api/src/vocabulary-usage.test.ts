@@ -52,6 +52,21 @@ describe("detectVocabularyUsage", () => {
       { id: "1", targetTerm: "happiness" },
     ])).toEqual([{ vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" }]);
   });
+  it("matches multi-word vocabulary when learner spacing differs from the saved phrase", () => {
+    expect(detectVocabularyUsage("I will look   after\tmy younger brother every day.", [
+      { id: "2", targetTerm: "look after" },
+    ])).toEqual([
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("treats Unicode line and paragraph separators as sentence boundaries", () => {
+    expect(detectVocabularyUsage(
+      "I feel happiness when I help my family every day.\u2028Happiness?\u2029",
+      [{ id: "1", targetTerm: "happiness" }],
+    )).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 1, contextTokenCount: 0, usageKind: "mention" },
+    ]);
+  });
   it("ignores empty terms", () => {
     expect(detectVocabularyUsage("hello", [{ id: "x", targetTerm: " " }])).toEqual([]);
   });

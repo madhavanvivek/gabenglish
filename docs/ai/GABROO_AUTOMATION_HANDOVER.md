@@ -1408,3 +1408,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Move from persistence reliability to learner-facing evaluation quality: inspect the current provider prompt and feedback contract, then add narrowly scoped cases that distinguish meaning mismatch, grammatical error, and grammatical-but-unnatural wording. Keep evaluation anchored to the exact current learner sentence and eligible vocabulary IDs; do not let this coaching feedback alter proficiency or mastery state.
+
+
+## Automation continuation — 2026-12-23 (Unicode sentence-boundary hardening)
+
+- Re-inspected current PRs #360–#364, branch heads, review submissions and exact-head Actions runs. PR #361's PostgreSQL-backed malformed/valid/ineligible feedback persistence and idempotent-replay regression is present; its exact head has successful push and pull-request CI. PR #364 is the active combined vocabulary-evidence follow-up, open/draft/unmerged at the inspected head before this change.
+- PR #364 exact pre-change head: `2afb56fac30124038d3cef0eb2f2468473e8a945`. Push workflow `51175465261` and pull-request workflow `51175479028` both completed successfully. PR #364 has no submitted reviews. PR #363 and #362 also remain open drafts with no submitted reviews.
+- Inspected `apps/api/src/vocabulary-usage.ts` and its tests. Latest-sentence selection normalizes learner text with NFKC and handles ordinary punctuation/newlines, while phrase matching normalizes repeated spaces/tabs. Unicode LINE SEPARATOR (U+2028) and PARAGRAPH SEPARATOR (U+2029) were not explicit sentence boundaries. This could cause a short latest mention after an earlier sentence attempt to inherit the earlier segment's classification when pasted text contains those separators.
+- Added U+2028 and U+2029 to the sentence-boundary expression and a regression proving the latest one-word mention remains a `mention`, not a `sentence_attempt`. This remains a coaching heuristic only and does not change scoring, mastery, proficiency or learner progress.
+- Implementation and test updates are on the existing PR #364 branch; no new PR was created. Exact new commit SHAs and push/PR CI results must be recorded after updates complete. No merge, deployment, curriculum publication, provider selection, voice approval or paid API use occurred.
+
+### Single next implementation step
+
+- Verify both push and pull-request CI against the new exact PR #364 head, including API tests; if green, move to the outstanding Android device acceptance rather than extending the vocabulary heuristic without further observed evidence.
+
+- Commit SHAs: implementation `436d1e7b72eec534ed86f42985643466690323ba`; regression test `226904d83d6d5ecaa1a4d21ecaa18d5ea01ab52c`. The handover update in this follow-up commit records these exact identifiers. New-head CI lookup immediately after the updates returned no runs yet; do not infer success from the prior head's passing workflows.
