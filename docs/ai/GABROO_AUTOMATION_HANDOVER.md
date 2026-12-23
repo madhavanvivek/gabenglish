@@ -1408,3 +1408,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Move from persistence reliability to learner-facing evaluation quality: inspect the current provider prompt and feedback contract, then add narrowly scoped cases that distinguish meaning mismatch, grammatical error, and grammatical-but-unnatural wording. Keep evaluation anchored to the exact current learner sentence and eligible vocabulary IDs; do not let this coaching feedback alter proficiency or mastery state.
+
+
+## Automation continuation — 2026-12-23 (per-word transfer coaching regression correction)
+
+- Fresh GitHub inspection: default branch remains `main`; latest relevant PR is #365, **Tailor Gabroo vocabulary transfer coaching per word history**, branch `fix/gabroo-independent-vocabulary-transfer-coaching`, based on `fix/gabroo-latest-sentence-phrase-whitespace` at `3e683d14b9cfc07047ca6ac982525ed5d74e27d3`. PR #365 remains open, draft, unmerged and mergeable. No submitted reviews or inline review threads were returned.
+- PR #365 code head before this run was `f9093b2fc9c0ad7915ca72c34d6100f586dcc3b5`. Exact-head push run `51263807984` and pull-request run `51263811402` both failed in API tests; mobile passed in both. The API failure was one stale expectation in `apps/api/src/vocabulary-usage.test.ts`: the exposure-only coaching group now intentionally invites a sentence in a “different personal or everyday context”, while the older test still expected “familiar context”. Test summary: 371 passed, 1 failed. API typecheck and all earlier curriculum/editorial checks passed. The PostgreSQL service initialized; no PostgreSQL integration failure was implicated.
+- Corrected only the stale test assertion to match the current exposure-only coaching contract. This preserves the distinction between exposure without sentence attempts and prior sentence practice; it does not alter runtime coaching behavior. Commit: `1d21168882c688f00778b57e96b592b838efde28`.
+- Exact-head CI for the corrected commit is pending and must be checked independently for both push and pull-request events before claiming success. The prior failing runs apply to `f9093b2fc9c0ad7915ca72c34d6100f586dcc3b5`, not the corrected commit.
+- No provider/voice was selected, no paid API call was made, no learner data or curriculum was changed, and no merge or deployment occurred. Educator review (especially Kerala Malayalam examples) and physical Android acceptance remain release gates.
+
+### Single next implementation step
+
+- Verify API and mobile CI for exact head `1d21168882c688f00778b57e96b592b838efde28`; if any job fails, inspect its job log and fix only the demonstrated issue before continuing the learner-to-Gabroo coaching slice.
