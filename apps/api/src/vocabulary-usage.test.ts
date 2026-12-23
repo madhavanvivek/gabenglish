@@ -52,6 +52,27 @@ describe("detectVocabularyUsage", () => {
       { id: "1", targetTerm: "happiness" },
     ])).toEqual([{ vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" }]);
   });
+  it("matches multi-word vocabulary when learner spacing differs from the saved phrase", () => {
+    expect(detectVocabularyUsage("I will look   after\tmy younger brother every day.", [
+      { id: "2", targetTerm: "look after" },
+    ])).toEqual([
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("matches vocabulary terms containing regex metacharacters literally", () => {
+    expect(detectVocabularyUsage("I use C++ at work every day.", [
+      { id: "cpp", targetTerm: "C++" },
+    ])).toEqual([
+      { vocabularyItemId: "cpp", matchedTerm: "C++", messageTokenCount: 7, contextTokenCount: 6, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("matches canonically equivalent Unicode vocabulary text", () => {
+    expect(detectVocabularyUsage("I feel cafe\u0301 is a nice word today.", [
+      { id: "cafe", targetTerm: "café" },
+    ])).toEqual([
+      { vocabularyItemId: "cafe", matchedTerm: "café", messageTokenCount: 8, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("ignores empty terms", () => {
     expect(detectVocabularyUsage("hello", [{ id: "x", targetTerm: " " }])).toEqual([]);
   });
