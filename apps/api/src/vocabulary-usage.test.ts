@@ -63,7 +63,7 @@ describe("detectVocabularyUsage", () => {
     expect(detectVocabularyUsage("I use C++ at work every day.", [
       { id: "cpp", targetTerm: "C++" },
     ])).toEqual([
-      { vocabularyItemId: "cpp", matchedTerm: "c++", messageTokenCount: 7, contextTokenCount: 6, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "cpp", matchedTerm: "C++", messageTokenCount: 7, contextTokenCount: 6, usageKind: "sentence_attempt" },
     ]);
   });
   it("matches canonically equivalent Unicode vocabulary text", () => {
