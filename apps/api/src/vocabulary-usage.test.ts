@@ -208,6 +208,22 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[1]).toContain("some earlier sentence-context practice");
     expect(guidance[1]).not.toContain("more demanding transfer opportunity");
   });
+  it("evaluates a current sentence attempt instead of asking for another sentence because of prior history", () => {
+    const matches = detectVocabularyUsage("I feel happiness when I help my family every day.", [
+      { id: "1", targetTerm: "happiness" },
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [{
+      vocabularyItemId: "1",
+      useCount: 6,
+      conversationCount: 2,
+      sentenceAttemptCount: 3,
+    }]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("evaluate the sentence the learner just wrote");
+    expect(guidance[0]).toContain('"happiness"');
+    expect(guidance[0]).not.toContain("invite a new sentence");
+    expect(guidance[0]).not.toContain("Offer a more demanding transfer opportunity");
+  });
   it("does not let cross-conversation history override a recent same-conversation signal", () => {
     const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
     const guidance = buildVocabularyUsageCoaching(matches, ["1"], [{
