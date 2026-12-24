@@ -1421,3 +1421,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify API and mobile CI for exact head `1d21168882c688f00778b57e96b592b838efde28`; if any job fails, inspect its job log and fix only the demonstrated issue before continuing the learner-to-Gabroo coaching slice.
+
+
+## Automation continuation — 2026-12-24 (respond to current sentence before scheduling another transfer prompt)
+
+- Fresh repository inspection confirmed main remains the default branch at 49f20dfb9e981cbfc9239d26a5d2f6fa2f597281. Branch search returned 100 matches with a continuation cursor; open-PR search returned the 30 most recently updated PRs. PR #365 is the newest relevant vocabulary-coaching change, open/draft/unmerged/mergeable on fix/gabroo-independent-vocabulary-transfer-coaching; exact reported head before this update was 8bbd2f0395e3209608989bb7ba5d7f5094d4d56d. No submitted reviews or inline review threads were returned.
+- Exact-head CI on 8bbd2f0395e3209608989bb7ba5d7f5094d4d56d: push run 51369980855 and pull-request run 51369991439 both completed successfully. This is the verified pre-change baseline.
+- Found a coaching conflict: when a previously practised word appeared in a sufficiently long sentence in the current learner message, history grouping could still tell Gabroo to invite a new sentence, rather than respond to the sentence already supplied.
+- Updated the cross-conversation coaching path to separate current sentence attempts from short mentions. Existing per-word history tiers now apply to mentions; a current sentence attempt gets a direct instruction to evaluate that actual sentence for meaning fit, grammar and naturalness, offer at most one useful correction, and not request another sentence first. Added a regression for a repeatedly practised word used in a current sentence.
+- No provider calls, paid services, curriculum publication, answer-key changes, learner-data writes, merge or deployment were performed. Physical Android acceptance and educator approvals (especially Kerala Malayalam) remain outstanding. Exact commit SHAs, local test results and exact-head push/PR CI outcomes must be recorded after updates.
+
+### Single next implementation step
+
+- Verify both CI workflows against the resulting exact PR #365 head; if green, proceed to physical Android acceptance rather than extending coaching heuristics without observed defects.
