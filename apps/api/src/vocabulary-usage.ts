@@ -81,19 +81,24 @@ export function buildVocabularyUsageCoaching(
     guidance.push("One or more saved vocabulary items in the learner's latest message have already appeared in their recent messages in this conversation. Do not repeat the same 'use this word in a sentence' prompt or restart its explanation. Respond to the learner's current meaning or question. If they have now written a sentence attempt, engage with that new context and offer at most one useful correction; otherwise answer directly and move the conversation forward. Only introduce a different saved word if it naturally fits the learner's intent.");
   }
   if (crossConversation.length > 0) {
-    const repeatedTransfer = crossConversation.filter(match => {
+    const currentSentenceAttempts = crossConversation.filter(match => match.usageKind === "sentence_attempt");
+    const previouslySeenMentions = crossConversation.filter(match => match.usageKind === "mention");
+    const repeatedTransfer = previouslySeenMentions.filter(match => {
       const prior = priorById.get(match.vocabularyItemId)!;
       return prior.conversationCount >= 2 && prior.sentenceAttemptCount >= 3;
     });
-    const someSentencePractice = crossConversation.filter(match => {
+    const someSentencePractice = previouslySeenMentions.filter(match => {
       const prior = priorById.get(match.vocabularyItemId)!;
       return prior.sentenceAttemptCount > 0 && !(prior.conversationCount >= 2 && prior.sentenceAttemptCount >= 3);
     });
-    const exposureOnly = crossConversation.filter(match => (priorById.get(match.vocabularyItemId)?.sentenceAttemptCount ?? 0) === 0);
+    const exposureOnly = previouslySeenMentions.filter(match => (priorById.get(match.vocabularyItemId)?.sentenceAttemptCount ?? 0) === 0);
     const describeEvidence = (items: VocabularyUsageMatch[]) => items.map(match => {
       const prior = priorById.get(match.vocabularyItemId)!;
       return "\"" + match.matchedTerm + "\" (" + prior.conversationCount + " earlier conversation(s), " + prior.useCount + " detected use(s), " + prior.sentenceAttemptCount + " sentence-context attempt(s))";
     }).join("; ");
+    if (currentSentenceAttempts.length > 0) {
+      guidance.push("The learner has already supplied a current sentence-context attempt using these previously practised saved words: " + describeEvidence(currentSentenceAttempts) + ". Treat prior counts only as exposure, never as proof of mastery or correctness. Respond to and evaluate the sentence the learner just wrote: consider meaning fit, grammar, and context naturalness independently; acknowledge what works and give at most one useful correction. Do not ask the learner to write another sentence before responding to this attempt, and do not infer correctness from history counts.");
+    }
     if (repeatedTransfer.length > 0) {
       guidance.push("These saved words have repeated sentence-context practice across conversations: " + describeEvidence(repeatedTransfer) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Offer a more demanding transfer opportunity for these words: use a genuinely different everyday situation, ask why the word fits, or contrast it with a related expression. Evaluate meaning and naturalness only from the learner's new response; do not award a score from history counts. Respond to the learner's current question first, keep the tone encouraging, and ask only one question.");
     }
@@ -101,7 +106,7 @@ export function buildVocabularyUsageCoaching(
       guidance.push("These saved words have some earlier sentence-context practice: " + describeEvidence(someSentencePractice) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically; invite a new sentence in a different personal or everyday context rather than repeating the same example. Use the learner's actual response to decide whether meaning and phrasing fit. Respond to the current question first, keep the tone encouraging, and ask only one question.");
     }
     if (exposureOnly.length > 0) {
-      guidance.push("These saved words have appeared before but have no recorded sentence-context attempts: " + describeEvidence(exposureOnly) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically; invite the learner to create their own short sentence in a different personal or everyday context rather than simply repeat the definition. Respond to the current question first, keep the tone encouraging, and ask only one question.");
+      guidance.push("These saved words have appeared before but have no recorded sentence-context attempts: " + describeEvidence(exposureOnly) + ". Treat this only as prior exposure, never as proof of mastery or correctness. Do not restart a basic introduction automatically; invite the learner to create their own short sentence in a different personal or everyday context rather than simply repeat the definition. Respond to the learner's current question first, keep the tone encouraging, and ask only one question.");
     }
   }
   const sentenceAttempts = fresh.filter(match => match.usageKind === "sentence_attempt");
