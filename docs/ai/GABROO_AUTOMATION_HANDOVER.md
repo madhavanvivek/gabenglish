@@ -1448,3 +1448,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Obtain exact-head push and pull-request CI for 67f8a4fb1245e910bb2380f7c48d5e13cfb7478d and fix any demonstrated failure; then move to physical Android acceptance if green.
+
+
+## Automation continuation — 2026-12-24 night (mixed vocabulary signal isolation)
+
+- Fresh repository inspection: default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The repository branch search returned 100 branch names with a continuation cursor (partial inventory); the updated-time PR search returned the 30 most recently updated open PRs. PR #365 remains open and draft on `fix/gabroo-independent-vocabulary-transfer-coaching`; no submitted reviews or inline review threads were returned. Other current open work includes PRs #364, #363, #362, #361, #360, #359, #335 and older stacks; no merge or deployment was performed.
+- Verified prior PR #365 branch head `8bbd2f0395e3209608989bb7ba5d7f5094d4d56d`: push run `51369950946` and pull-request run `51369966022` both completed successfully. Both API and mobile jobs passed, including API typecheck/tests, contracts typecheck/tests, curriculum/editorial validations, mobile typecheck/unit tests and Android bundle export. Earlier corrected code commit `1d21168882c688f00778b57e96b592b838efde28` also has successful push run `51369950946` and PR run `51369966022` as returned by exact-SHA workflow lookup; these run IDs are associated with the prior branch checkpoint and should not be reused as evidence for the new test commit.
+- Inspected the current implementation and tests. Per-word history is partitioned into current sentence attempts, repeated-transfer mentions, some-practice mentions and exposure-only mentions. A gap remained in mixed messages: one saved term can be a current sentence attempt while another term is a short mention, so the independent guidance branches need an explicit regression proving the sentence already supplied is evaluated and the other word receives only its own history-tier prompt.
+- Added that regression to `apps/api/src/vocabulary-usage.test.ts`. It uses a current sentence attempt for “happiness” and a short meaning question for “look after”, with different prior histories; it asserts the first word is evaluated rather than prompted for another sentence and the second receives only its own lighter new-context coaching. Commit: `06e437ca103e02e6745e9417cc09ee70485b839d`.
+- The new test commit has not yet been verified by CI in this run. The handover update that follows it is documentation-only; do not claim CI for either new commit until push and pull-request workflows are looked up against the exact resulting branch head. No local test execution was available through the GitHub connector. The test is therefore a committed regression, not a locally verified pass.
+- No provider/voice selection, paid API call, curriculum publication, learner-data write, answer-key change, merge or production deployment occurred. Physical Android acceptance and educator approval (especially Kerala Malayalam examples) remain release gates.
+
+### Single next implementation step
+
+- Verify push and pull-request CI against the new exact PR #365 branch head containing commit `06e437ca103e02e6745e9417cc09ee70485b839d`; inspect any failed job and correct only a demonstrated defect. If green, prioritize physical Android acceptance rather than adding further coaching heuristics without observed learner/device evidence.
