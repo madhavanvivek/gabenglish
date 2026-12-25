@@ -1487,3 +1487,8 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Final PR #365 head after test and handover commits: `29b48720ee5bf98888ba53478482994dc4d58670`; test correction commit `2fc81b0c63d964410c7cd4059dcd30c2aab5b2b4`; final handover commit `29b48720ee5bf98888ba53478482994dc4d58670`.
 - PR #365 remains open, draft, unmerged and currently mergeable; no submitted reviews. Exact-head push and pull-request workflow lookups for `29b48720ee5bf98888ba53478482994dc4d58670` returned no runs at the time of this checkpoint. CI remains unverified.
 - Single next step: check both exact-head workflow events for `29b48720ee5bf98888ba53478482994dc4d58670`; if green, proceed to physical Android learner-flow acceptance rather than add more unobserved coaching heuristics.
+
+
+### Handover self-reference correction — 2026-12-25
+
+- The preceding checkpoint commit was followed by this handover-only commit; the current branch tip is now `7ce6e99e18f52161475eaf663af293f540717fe0`. This is the exact PR #365 head to use for subsequent CI checks. Both push and pull-request workflow lookups still return no runs for this SHA. PR remains open/draft/unmerged; GitHub currently reports mergeable=false (recheck after recalculation; do not merge).
