@@ -226,7 +226,7 @@ describe("buildVocabularyUsageCoaching", () => {
   });
   it("keeps a current sentence attempt separate from another word's cross-conversation transfer prompt", () => {
     const matches = detectVocabularyUsage(
-      "I feel happiness when I help my family every day. What does look after mean?",
+      "I feel happiness when I help my family every day. Look after?",
       [
         { id: "1", targetTerm: "happiness" },
         { id: "2", targetTerm: "look after" },
