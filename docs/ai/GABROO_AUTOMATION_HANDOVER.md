@@ -1462,3 +1462,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify push and pull-request CI against the new exact PR #365 branch head containing commit `06e437ca103e02e6745e9417cc09ee70485b839d`; inspect any failed job and correct only a demonstrated defect. If green, prioritize physical Android acceptance rather than adding further coaching heuristics without observed learner/device evidence.
+
+
+## Automation continuation — 2026-12-25 (correct mixed-signal fixture exposed by CI)
+
+- Fresh repository inspection: default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Branch search returned 100 branches and a continuation cursor (partial inventory). Updated-time open-PR search returned 30 PRs. PR #365 remains open, draft and unmerged; current head before this correction was `04a2134f3ab08b2daac1eb4e72d0874060969ec0`, base `3e683d14b9cfc07047ca6ac982525ed5d74e27d3`, mergeable true. No submitted reviews were returned.
+- Exact-head CI for `04a2134f3ab08b2daac1eb4e72d0874060969ec0` failed in both push run `51616002014` and pull-request run `51616012901`: API tests failed (372 passed, 2 failed); mobile jobs passed. The failures were both in the new mixed-signal vocabulary test. The fixture used “I feel happiness when I help my family every day. What does look after mean?” but the phrase “look after” was still in a sentence context? CI showed the matcher classified it as a sentence attempt, not the expected mention. Corrected the fixture by isolating the second phrase as a short question in its own sentence, so the test actually exercises mixed sentence-attempt/mention signals. No production logic was changed to satisfy the test.
+- Test correction commit is recorded immediately after this update. The previous failing runs remain failures for the prior exact head; new push and pull-request CI must be checked against the resulting exact branch head. No local runner was available through the connector, so no local test pass is claimed.
+- No provider or voice selected, no paid calls, curriculum publication, learner-data changes, answer-key changes, merge or deployment. Educator approvals and physical Android acceptance remain outstanding.
+
+### Single next implementation step
+
+- Verify push and pull-request CI against the corrected PR #365 head; inspect and fix any remaining demonstrated failure, then move to physical Android acceptance if green.
