@@ -1480,3 +1480,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - The first fixture edit preserved the five-token question “What does look after mean?”, which still meets the existing sentence-attempt threshold (5 total tokens, 3 context tokens). This was not a valid short-mention fixture. Replaced it with “Look after?” (2 tokens), leaving the “happiness” sentence intact. This isolates one sentence attempt and one mention without changing the heuristic or production logic.
 - Corrected test commit: 2fc81b0c63d964410c7cd4059dcd30c2aab5b2b4. The prior handover update commit is 3bcceb6336a13f020e8f605ec968ec7060fc1fc5. Exact-head CI is still required; no local test result is claimed.
+
+
+### Final checkpoint — 2026-12-25
+
+- Final PR #365 head after test and handover commits: `29b48720ee5bf98888ba53478482994dc4d58670`; test correction commit `2fc81b0c63d964410c7cd4059dcd30c2aab5b2b4`; final handover commit `29b48720ee5bf98888ba53478482994dc4d58670`.
+- PR #365 remains open, draft, unmerged and currently mergeable; no submitted reviews. Exact-head push and pull-request workflow lookups for `29b48720ee5bf98888ba53478482994dc4d58670` returned no runs at the time of this checkpoint. CI remains unverified.
+- Single next step: check both exact-head workflow events for `29b48720ee5bf98888ba53478482994dc4d58670`; if green, proceed to physical Android learner-flow acceptance rather than add more unobserved coaching heuristics.
