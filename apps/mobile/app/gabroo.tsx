@@ -9,6 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
+import {canStartGabrooTranscriptionCapture} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -75,7 +76,7 @@ export default function GabrooScreen(){
  const [reviewedTranscript,setReviewedTranscript]=useState("");
  const [transcriptionDurationMs,setTranscriptionDurationMs]=useState(0);
  const [voiceReceiptId,setVoiceReceiptId]=useState<string|null>(null);
- useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop().catch(()=>undefined);setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current&&transcriptionConversationIdRef.current!==nextConversationId){transcriptionConversationIdRef.current=null;transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();if(!transcriptionOperationRef.current)void discardTranscriptionAudio();setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
+ useEffect(()=>{const nextConversationId=active?.id??null;if(playbackConversationIdRef.current!==nextConversationId){playbackConversationIdRef.current=nextConversationId;speechRunRef.current+=1;void Speech.stop().catch(()=>undefined);setSpeakingMessageId(null);}if(transcriptionConversationIdRef.current&&transcriptionConversationIdRef.current!==nextConversationId){transcriptionConversationIdRef.current=null;transcriptionRequestId.current+=1;transcriptionUploadControllerRef.current?.abort();if(!transcriptionOperationRef.current)void discardTranscriptionAudio();if(!transcriptionUploadControllerRef.current)setTranscriptionBusy(false);setSpeechNotice("Voice recording was discarded because you switched conversations. Record again in this conversation.");}setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionDurationMs(0);setPlaybackUsage(emptyGabrooPlaybackUsage());setLearnerSpeechUsage(emptyGabrooLearnerSpeechUsage());},[active?.id]);
  const transcriptionRecordingRef=useRef<Audio.Recording|null>(null);
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionConversationIdRef=useRef<string|null>(null);
@@ -156,7 +157,7 @@ export default function GabrooScreen(){
   screenFocusedRef.current=true;
   setSpeakingMessageId(null);
   setVoicePermissionBusy(false);
-  setTranscriptionBusy(false);
+  if(!transcriptionUploadControllerRef.current)setTranscriptionBusy(false);
   screenFocusGeneration.current+=1;
   void load();
   return ()=>{
@@ -377,8 +378,15 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
-  const captureConversationId=active.id;
+  const captureConversation=active;
+  if(!captureConversation?.id||!canStartGabrooTranscriptionCapture({
+   hasConversation:true,consentGranted:transcriptionConsent,
+   recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
+   operationBusy:transcriptionOperationRef.current||transcriptionBusy,
+   recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current||transcriptionUriRef.current),
+   uploadInFlight:Boolean(transcriptionUploadControllerRef.current)
+  }))return;
+  const captureConversationId=captureConversation.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
   try{
