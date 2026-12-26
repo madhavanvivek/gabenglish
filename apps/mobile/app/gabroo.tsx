@@ -9,6 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
+import {canStartGabrooTranscriptionCapture} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -377,7 +378,13 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!active?.id||!transcriptionConsent||!recognitionStatus?.available||voicePermissionStatus!=="granted"||transcriptionOperationRef.current||transcriptionRecordingRef.current||recordingRef.current)return;
+  if(!canStartGabrooTranscriptionCapture({
+   hasConversation:Boolean(active?.id),consentGranted:transcriptionConsent,
+   recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
+   operationBusy:transcriptionOperationRef.current||transcriptionBusy,
+   recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current),
+   uploadInFlight:Boolean(transcriptionUploadControllerRef.current)
+  }))return;
   const captureConversationId=active.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
