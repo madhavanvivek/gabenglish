@@ -382,7 +382,7 @@ export default function GabrooScreen(){
    hasConversation:Boolean(active?.id),consentGranted:transcriptionConsent,
    recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
    operationBusy:transcriptionOperationRef.current||transcriptionBusy,
-   recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current),
+   recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current||transcriptionUriRef.current),
    uploadInFlight:Boolean(transcriptionUploadControllerRef.current)
   }))return;
   const captureConversationId=active.id;
