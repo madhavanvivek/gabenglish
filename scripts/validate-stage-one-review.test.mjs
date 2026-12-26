@@ -181,3 +181,43 @@ test("review validator rejects duplicate lesson and listening review IDs",()=>{
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+test("review validator rejects disabling the learner-import release gate",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.policy.learner_import_blocked_until_all_required_reviews_approved=false;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Learner import must remain blocked until all required reviews are approved/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects an approval without reviewer identity and timestamp",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstLesson(directory,item=>{
+      item.reviewers.kerala_malayalam_editor.status="approved";
+      item.reviewers.kerala_malayalam_editor.reviewer="Kerala editor";
+      item.reviewers.kerala_malayalam_editor.reviewed_at=null;
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/active review without reviewer identity and ISO-8601 timestamp/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects stale approved-lesson summary counts",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-review-register.json");
+    const register=JSON.parse(readFileSync(path,"utf8"));
+    register.summary.approved_lessons=1;
+    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/approved_lessons summary is stale/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
