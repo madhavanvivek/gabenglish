@@ -261,6 +261,32 @@ describe("buildVocabularyUsageCoaching", () => {
     expect(guidance[0]).toContain("Do not repeat the same");
     expect(guidance[0]).not.toContain("earlier conversations");
   });
+  it("applies repeated-transfer difficulty only to the individual word that meets its history threshold", () => {
+    const matches = detectVocabularyUsage(
+      "What does happiness mean? What does beautiful mean?",
+      [
+        { id: "1", targetTerm: "happiness" },
+        { id: "2", targetTerm: "beautiful" },
+      ],
+    );
+    expect(matches.map(match => [match.vocabularyItemId, match.usageKind])).toEqual([
+      ["1", "mention"],
+      ["2", "mention"],
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [
+      { vocabularyItemId: "1", useCount: 6, conversationCount: 2, sentenceAttemptCount: 3 },
+      { vocabularyItemId: "2", useCount: 2, conversationCount: 1, sentenceAttemptCount: 1 },
+    ]);
+    expect(guidance).toHaveLength(2);
+    expect(guidance[0]).toContain('"happiness"');
+    expect(guidance[0]).toContain("more demanding transfer opportunity");
+    expect(guidance[0]).not.toContain('"beautiful"');
+    expect(guidance[1]).toContain('"beautiful"');
+    expect(guidance[1]).toContain("some earlier sentence-context practice");
+    expect(guidance[1]).toContain("different personal or everyday context");
+    expect(guidance[1]).not.toContain("more demanding transfer opportunity");
+    expect(guidance[1]).not.toContain('"happiness"');
+  });
   it("does not add vocabulary coaching when no saved term is matched", () => {
     expect(buildVocabularyUsageCoaching([])).toEqual([]);
   });
