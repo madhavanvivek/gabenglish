@@ -1408,3 +1408,127 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Move from persistence reliability to learner-facing evaluation quality: inspect the current provider prompt and feedback contract, then add narrowly scoped cases that distinguish meaning mismatch, grammatical error, and grammatical-but-unnatural wording. Keep evaluation anchored to the exact current learner sentence and eligible vocabulary IDs; do not let this coaching feedback alter proficiency or mastery state.
+
+
+## Automation continuation — 2026-12-23 (per-word transfer coaching regression correction)
+
+- Fresh GitHub inspection: default branch remains `main`; latest relevant PR is #365, **Tailor Gabroo vocabulary transfer coaching per word history**, branch `fix/gabroo-independent-vocabulary-transfer-coaching`, based on `fix/gabroo-latest-sentence-phrase-whitespace` at `3e683d14b9cfc07047ca6ac982525ed5d74e27d3`. PR #365 remains open, draft, unmerged and mergeable. No submitted reviews or inline review threads were returned.
+- PR #365 code head before this run was `f9093b2fc9c0ad7915ca72c34d6100f586dcc3b5`. Exact-head push run `51263807984` and pull-request run `51263811402` both failed in API tests; mobile passed in both. The API failure was one stale expectation in `apps/api/src/vocabulary-usage.test.ts`: the exposure-only coaching group now intentionally invites a sentence in a “different personal or everyday context”, while the older test still expected “familiar context”. Test summary: 371 passed, 1 failed. API typecheck and all earlier curriculum/editorial checks passed. The PostgreSQL service initialized; no PostgreSQL integration failure was implicated.
+- Corrected only the stale test assertion to match the current exposure-only coaching contract. This preserves the distinction between exposure without sentence attempts and prior sentence practice; it does not alter runtime coaching behavior. Commit: `1d21168882c688f00778b57e96b592b838efde28`.
+- Exact-head CI for the corrected commit is pending and must be checked independently for both push and pull-request events before claiming success. The prior failing runs apply to `f9093b2fc9c0ad7915ca72c34d6100f586dcc3b5`, not the corrected commit.
+- No provider/voice was selected, no paid API call was made, no learner data or curriculum was changed, and no merge or deployment occurred. Educator review (especially Kerala Malayalam examples) and physical Android acceptance remain release gates.
+
+### Single next implementation step
+
+- Verify API and mobile CI for exact head `1d21168882c688f00778b57e96b592b838efde28`; if any job fails, inspect its job log and fix only the demonstrated issue before continuing the learner-to-Gabroo coaching slice.
+
+
+## Automation continuation — 2026-12-24 (respond to current sentence before scheduling another transfer prompt)
+
+- Fresh repository inspection confirmed main remains the default branch at 49f20dfb9e981cbfc9239d26a5d2f6fa2f597281. Branch search returned 100 matches with a continuation cursor; open-PR search returned the 30 most recently updated PRs. PR #365 is the newest relevant vocabulary-coaching change, open/draft/unmerged/mergeable on fix/gabroo-independent-vocabulary-transfer-coaching; exact reported head before this update was 8bbd2f0395e3209608989bb7ba5d7f5094d4d56d. No submitted reviews or inline review threads were returned.
+- Exact-head CI on 8bbd2f0395e3209608989bb7ba5d7f5094d4d56d: push run 51369980855 and pull-request run 51369991439 both completed successfully. This is the verified pre-change baseline.
+- Found a coaching conflict: when a previously practised word appeared in a sufficiently long sentence in the current learner message, history grouping could still tell Gabroo to invite a new sentence, rather than respond to the sentence already supplied.
+- Updated the cross-conversation coaching path to separate current sentence attempts from short mentions. Existing per-word history tiers now apply to mentions; a current sentence attempt gets a direct instruction to evaluate that actual sentence for meaning fit, grammar and naturalness, offer at most one useful correction, and not request another sentence first. Added a regression for a repeatedly practised word used in a current sentence.
+- No provider calls, paid services, curriculum publication, answer-key changes, learner-data writes, merge or deployment were performed. Physical Android acceptance and educator approvals (especially Kerala Malayalam) remain outstanding. Exact commit SHAs, local test results and exact-head push/PR CI outcomes must be recorded after updates.
+
+### Single next implementation step
+
+- Verify both CI workflows against the resulting exact PR #365 head; if green, proceed to physical Android acceptance rather than extending coaching heuristics without observed defects.
+
+
+### Verification update — 2026-12-24
+
+- Source implementation commit: 9b4b233c857d6f036cb4347d0cfe6cd473503c92.
+- Regression test commit: b40ee8ee1c14418e7dab0f22a7f158a138dfb603.
+- Handover commit: 67f8a4fb1245e910bb2380f7c48d5e13cfb7478d; this is the PR #365 head confirmed by a fresh PR metadata lookup.
+- Fetched the source, test and handover back from that exact head. Confirmed the current-attempt guard, regression test and handover entry are present.
+- Exact-head push and pull-request workflow lookups for 67f8a4fb1245e910bb2380f7c48d5e13cfb7478d returned no runs at the time of inspection. No local test runner was available through the repository connector in this run. CI and tests for this new head remain unverified; the successful runs 51369980855 and 51369991439 apply only to the pre-change head 8bbd2f0395e3209608989bb7ba5d7f5094d4d56d.
+- PR #365 remains open, draft and unmerged. Mergeability is currently reported false after the update; inspect again after GitHub recalculates it. No review submissions were present at the preceding inspection.
+
+### Single next implementation step
+
+- Obtain exact-head push and pull-request CI for 67f8a4fb1245e910bb2380f7c48d5e13cfb7478d and fix any demonstrated failure; then move to physical Android acceptance if green.
+
+
+## Automation continuation — 2026-12-24 night (mixed vocabulary signal isolation)
+
+- Fresh repository inspection: default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The repository branch search returned 100 branch names with a continuation cursor (partial inventory); the updated-time PR search returned the 30 most recently updated open PRs. PR #365 remains open and draft on `fix/gabroo-independent-vocabulary-transfer-coaching`; no submitted reviews or inline review threads were returned. Other current open work includes PRs #364, #363, #362, #361, #360, #359, #335 and older stacks; no merge or deployment was performed.
+- Verified prior PR #365 branch head `8bbd2f0395e3209608989bb7ba5d7f5094d4d56d`: push run `51369950946` and pull-request run `51369966022` both completed successfully. Both API and mobile jobs passed, including API typecheck/tests, contracts typecheck/tests, curriculum/editorial validations, mobile typecheck/unit tests and Android bundle export. Earlier corrected code commit `1d21168882c688f00778b57e96b592b838efde28` also has successful push run `51369950946` and PR run `51369966022` as returned by exact-SHA workflow lookup; these run IDs are associated with the prior branch checkpoint and should not be reused as evidence for the new test commit.
+- Inspected the current implementation and tests. Per-word history is partitioned into current sentence attempts, repeated-transfer mentions, some-practice mentions and exposure-only mentions. A gap remained in mixed messages: one saved term can be a current sentence attempt while another term is a short mention, so the independent guidance branches need an explicit regression proving the sentence already supplied is evaluated and the other word receives only its own history-tier prompt.
+- Added that regression to `apps/api/src/vocabulary-usage.test.ts`. It uses a current sentence attempt for “happiness” and a short meaning question for “look after”, with different prior histories; it asserts the first word is evaluated rather than prompted for another sentence and the second receives only its own lighter new-context coaching. Commit: `06e437ca103e02e6745e9417cc09ee70485b839d`.
+- The new test commit has not yet been verified by CI in this run. The handover update that follows it is documentation-only; do not claim CI for either new commit until push and pull-request workflows are looked up against the exact resulting branch head. No local test execution was available through the GitHub connector. The test is therefore a committed regression, not a locally verified pass.
+- No provider/voice selection, paid API call, curriculum publication, learner-data write, answer-key change, merge or production deployment occurred. Physical Android acceptance and educator approval (especially Kerala Malayalam examples) remain release gates.
+
+### Single next implementation step
+
+- Verify push and pull-request CI against the new exact PR #365 branch head containing commit `06e437ca103e02e6745e9417cc09ee70485b839d`; inspect any failed job and correct only a demonstrated defect. If green, prioritize physical Android acceptance rather than adding further coaching heuristics without observed learner/device evidence.
+
+
+## Automation continuation — 2026-12-25 (correct mixed-signal fixture exposed by CI)
+
+- Fresh repository inspection: default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Branch search returned 100 branches and a continuation cursor (partial inventory). Updated-time open-PR search returned 30 PRs. PR #365 remains open, draft and unmerged; current head before this correction was `04a2134f3ab08b2daac1eb4e72d0874060969ec0`, base `3e683d14b9cfc07047ca6ac982525ed5d74e27d3`, mergeable true. No submitted reviews were returned.
+- Exact-head CI for `04a2134f3ab08b2daac1eb4e72d0874060969ec0` failed in both push run `51616002014` and pull-request run `51616012901`: API tests failed (372 passed, 2 failed); mobile jobs passed. The failures were both in the new mixed-signal vocabulary test. The fixture used “I feel happiness when I help my family every day. What does look after mean?” but the phrase “look after” was still in a sentence context? CI showed the matcher classified it as a sentence attempt, not the expected mention. Corrected the fixture by isolating the second phrase as a short question in its own sentence, so the test actually exercises mixed sentence-attempt/mention signals. No production logic was changed to satisfy the test.
+- Test correction commit is recorded immediately after this update. The previous failing runs remain failures for the prior exact head; new push and pull-request CI must be checked against the resulting exact branch head. No local runner was available through the connector, so no local test pass is claimed.
+- No provider or voice selected, no paid calls, curriculum publication, learner-data changes, answer-key changes, merge or deployment. Educator approvals and physical Android acceptance remain outstanding.
+
+### Single next implementation step
+
+- Verify push and pull-request CI against the corrected PR #365 head; inspect and fix any remaining demonstrated failure, then move to physical Android acceptance if green.
+
+
+### Fixture threshold correction — 2026-12-25
+
+- The first fixture edit preserved the five-token question “What does look after mean?”, which still meets the existing sentence-attempt threshold (5 total tokens, 3 context tokens). This was not a valid short-mention fixture. Replaced it with “Look after?” (2 tokens), leaving the “happiness” sentence intact. This isolates one sentence attempt and one mention without changing the heuristic or production logic.
+- Corrected test commit: 2fc81b0c63d964410c7cd4059dcd30c2aab5b2b4. The prior handover update commit is 3bcceb6336a13f020e8f605ec968ec7060fc1fc5. Exact-head CI is still required; no local test result is claimed.
+
+
+### Final checkpoint — 2026-12-25
+
+- Final PR #365 head after test and handover commits: `29b48720ee5bf98888ba53478482994dc4d58670`; test correction commit `2fc81b0c63d964410c7cd4059dcd30c2aab5b2b4`; final handover commit `29b48720ee5bf98888ba53478482994dc4d58670`.
+- PR #365 remains open, draft, unmerged and currently mergeable; no submitted reviews. Exact-head push and pull-request workflow lookups for `29b48720ee5bf98888ba53478482994dc4d58670` returned no runs at the time of this checkpoint. CI remains unverified.
+- Single next step: check both exact-head workflow events for `29b48720ee5bf98888ba53478482994dc4d58670`; if green, proceed to physical Android learner-flow acceptance rather than add more unobserved coaching heuristics.
+
+
+### Handover self-reference correction — 2026-12-25
+
+- The preceding checkpoint commit was followed by this handover-only commit; the current branch tip is now `7ce6e99e18f52161475eaf663af293f540717fe0`. This is the exact PR #365 head to use for subsequent CI checks. Both push and pull-request workflow lookups still return no runs for this SHA. PR remains open/draft/unmerged; GitHub currently reports mergeable=false (recheck after recalculation; do not merge).
+
+## Automation continuation — 2026-12-25 night (mixed-signal regression CI failure)
+
+- Fresh repository inspection: default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Branch search returned 100 branch names and a continuation cursor, so the branch inventory is partial. Updated-time open-PR search surfaced PR #365 and other recent drafts; PR #365 remains open/draft/unmerged on `fix/gabroo-independent-vocabulary-transfer-coaching`. No submitted reviews or inline review threads were returned for #365.
+- The current PR branch head at inspection was `7ce6e99e18f52161475eaf663af293f540717fe0`. Exact-head push run `51725499907` and pull-request run `51725504488` both completed with failure. In both, mobile passed (typecheck, unit tests and Android bundle export); API typecheck and curriculum/editorial checks passed, but API tests failed at `apps/api/src/vocabulary-usage.test.ts:204`: “keeps a current sentence attempt separate from another word's cross-conversation transfer prompt” expected two coaching guidance entries but received one (373 passed, 1 failed). Contracts checks were skipped after the API test failure.
+- Inspected the failing assertion, its fixture and `buildVocabularyUsageCoaching`. The fixture now correctly produces a sentence attempt for “happiness” and a short mention for “look after”; the test's match-kind assertion passes. The implementation appears to push separate guidance for current sentence attempts and some-practice mentions, so the observed one-entry result is inconsistent with the fetched source. Do not weaken the assertion or change production behavior speculatively. The failure is confirmed, but its cause is not yet resolved.
+- No local test runner was available through the GitHub connector. No code change was made in this run because the test/source contradiction needs a deterministic reproduction. No provider or voice was selected, no paid call, curriculum publication, learner-data/answer-key change, merge or production deployment occurred.
+- Public market check on 2026-12-25: Gabfest's Google Play listing was updated 17 Dec 2026 and advertises real-life AI voice/text conversations, multilingual support including Malayalam and progress tracking; Gabby's App Store listing advertises level-adaptive conversation, gentle corrections, pronunciation feedback and spaced repetition. These are public positioning claims, not independently validated product-quality evidence. The useful product direction remains integrated, level-aware practice and review rather than chat-only novelty.
+
+### Single next implementation step
+
+- Reproduce the exact `buildVocabularyUsageCoaching` mixed-signal test in a local/API test environment and inspect the actual returned guidance strings and runtime source revision; resolve why the second cross-conversation guidance entry is absent, then commit the smallest justified code or fixture correction and verify both CI events against the resulting exact PR head.
+
+
+## Automation continuation — 2026-12-26 (resolve stale vocabulary coaching expectation)
+
+- Fresh repository inspection: `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The latest updated open PRs include #365 (vocabulary transfer coaching), #364 (latest-sentence/phrase whitespace), #363 (phrase whitespace), #362 (phrase matching), #361 (PostgreSQL vocabulary-feedback persistence), #360 (current-turn feedback), #359 (reviewer recorder), #358 (speaking-alignment gates), #335 (revision scheduling), and #215 (approved-lesson speaking focus). PR #365 remains open/draft/unmerged; review submissions and inline review threads are empty. Branch search returned 100 names with a continuation cursor (partial inventory).
+- Exact head inspected before this correction: `7ce6e99e18f52161475eaf663af293f540717fe0`. Push run `51725499907` and pull-request run `51725504488` both failed in API tests; mobile passed in both. Job logs show 373 API tests passed and one failed: the older test “keeps transfer challenge levels separate for different saved words” expected separate history-tier prompts even though both words were used in current sentence attempts. The newer behavior deliberately prioritizes responding to every current sentence attempt; history tiers apply to mentions, not to sentences already supplied. The mixed-signal regression that tests one sentence attempt plus one short mention passed in the same runs.
+- Corrected the stale test contract, not production behavior: renamed the case to state that current sentence attempts take precedence, asserted both matches are sentence attempts, and asserted one combined current-sentence evaluation instruction names both terms without issuing a new transfer prompt. Test update commit: `aec23fefb1fc7472b3076bc3046c9d2fa4233b5d`.
+- Exact-head CI for the resulting branch head must be checked for both `push` and `pull_request` events. No local test runner was available through the GitHub connector; no local pass is claimed. The two prior failures apply only to `7ce6e99e18f52161475eaf663af293f540717fe0`.
+- No provider/voice selection, paid API call, curriculum publication, learner data or answer-key change, merge, or production deployment occurred. Physical Android acceptance and educator approvals (especially Kerala Malayalam examples) remain release gates.
+
+### Single next implementation step
+
+- Verify both GitHub Actions workflows against the exact new PR #365 head after the handover update. If API and mobile CI pass, proceed to physical Android acceptance of the complete learner-to-Gabroo lesson/speaking/recovery journey rather than adding further unobserved vocabulary heuristics.
+
+
+## Automation continuation — 2026-12-26 night (stale mixed-signal expectation resolved)
+
+- Fresh connected GitHub inspection confirms the repository default branch is `main`; the default-branch SHA is still `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The first branch-search page returned 100 branches and a continuation cursor, so the branch inventory is partial. The updated-time open-PR search returned the 30 most recently updated PRs. PR #365 is open, draft, unmerged and mergeable; branch `fix/gabroo-independent-vocabulary-transfer-coaching`, base `fix/gabroo-latest-sentence-phrase-whitespace` at `3e683d14b9cfc07047ca6ac982525ed5d74e27d3`, exact head `6bde7e3887da5acbeb164f435cdc5e24c99c153d`. No submitted reviews or inline review threads were returned. PR #364, #363, #362, #361, #360, #359 and #358 also remain open/draft/unmerged in the current recent-PR inventory.
+- The earlier failure on `7ce6e99e18f52161475eaf663af293f540717fe0` was traced to an outdated test expectation: it expected separate history-tier prompts for two terms even though both terms appeared in current sentence attempts. Current sentence attempts are intentionally grouped for direct evaluation; cross-conversation history tiers apply to mentions, not to sentences the learner has already supplied. The correction is test-contract-only in commit `aec23fefb1fc7472b3076bc3046c9d2fa4233b5d`; the implementation was not weakened.
+- A subsequent CI failure on an intermediate head showed the existing some-practice coaching contract also requires the instruction not to restart a basic introduction automatically. That instruction was restored in `da15bb01b8a28041eb4bb804156f647f63a1640f`, preserving independent per-word grouping.
+- Latest exact PR #365 head `6bde7e3887da5acbeb164f435cdc5e24c99c153d` is a handover-only commit, and both workflow events now pass on that exact SHA: push run `51897126442` (API and mobile jobs succeeded) and pull-request run `51897130125` (API and mobile jobs succeeded). API job steps included curriculum/editorial validation, API typecheck/tests, and contracts typecheck/tests. Mobile job steps included typecheck, unit tests and Android bundle export. This verifies CI and packaging, not physical Android acceptance.
+- Re-fetched `apps/api/src/vocabulary-usage.test.ts` and `apps/api/src/vocabulary-usage.ts` from the current PR branch. The current test contract distinguishes (a) a current sentence attempt from (b) a different word's short mention with prior sentence practice, and expects independent guidance. The implementation has separate current-sentence and mention/history groups. The stale assertion was revised to reflect the actual policy: when all matched terms are current sentence attempts, one combined current-sentence evaluation instruction names both terms and does not ask for another sentence. The mixed sentence-attempt/mention regression remains present. CI on the current exact head is green; no local test execution is claimed.
+- PR #365 remains draft and unmerged. No learner data, answer keys, curriculum publication status or production state was changed. No AI provider or voice was selected; no paid provider call was made. Educator approval (especially Kerala Malayalam examples) and physical Android acceptance remain release gates.
+- Public lookup on 2026-12-26 surfaced recent language-learning repository/product patterns emphasizing short speaking practice, contextual feedback and spaced review. Treat public product descriptions as positioning only, not validated learning outcomes; no product architecture change was made from these claims.
+
+### Single next implementation step
+
+- Move to physical Android acceptance of the existing learner-to-Gabroo journey (lesson handoff, consent, recording/transcript review, send, response, cancellation/recovery and revision return). Capture reproducible device findings before changing UI or runtime code; CI Android bundle export alone is not device acceptance. If no Android device/runtime is available to the automation, record the missing device evidence and continue with a safe source-level review of the same flow without claiming acceptance.

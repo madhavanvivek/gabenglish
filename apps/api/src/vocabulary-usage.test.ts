@@ -158,7 +158,7 @@ describe("buildVocabularyUsageCoaching", () => {
       vocabularyItemId: "1",
       useCount: 4,
       conversationCount: 2,
-      sentenceAttemptCount: 1,
+      sentenceAttemptCount: 0,
     }]);
     expect(guidance).toHaveLength(1);
     expect(guidance[0]).toContain("prior exposure, never as proof of mastery or correctness");
@@ -188,6 +188,66 @@ describe("buildVocabularyUsageCoaching", () => {
     }]);
     expect(guidance[0]).toContain("different personal or everyday context");
     expect(guidance[0]).not.toContain("more demanding transfer opportunity");
+  });
+  it("responds to all current sentence attempts before applying different history-based transfer prompts", () => {
+    const matches = detectVocabularyUsage(
+      "I feel happiness when I look after my little sister every day.",
+      [
+        { id: "1", targetTerm: "happiness" },
+        { id: "2", targetTerm: "look after" },
+      ],
+    );
+    expect(matches.map(match => match.usageKind)).toEqual(["sentence_attempt", "sentence_attempt"]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [
+      { vocabularyItemId: "1", useCount: 6, conversationCount: 2, sentenceAttemptCount: 3 },
+      { vocabularyItemId: "2", useCount: 2, conversationCount: 1, sentenceAttemptCount: 1 },
+    ]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain('"happiness"');
+    expect(guidance[0]).toContain('"look after"');
+    expect(guidance[0]).toContain("evaluate the sentence the learner just wrote");
+    expect(guidance[0]).not.toContain("more demanding transfer opportunity");
+    expect(guidance[0]).not.toContain("invite a new sentence");
+  });
+  it("evaluates a current sentence attempt instead of asking for another sentence because of prior history", () => {
+    const matches = detectVocabularyUsage("I feel happiness when I help my family every day.", [
+      { id: "1", targetTerm: "happiness" },
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [{
+      vocabularyItemId: "1",
+      useCount: 6,
+      conversationCount: 2,
+      sentenceAttemptCount: 3,
+    }]);
+    expect(guidance).toHaveLength(1);
+    expect(guidance[0]).toContain("evaluate the sentence the learner just wrote");
+    expect(guidance[0]).toContain('"happiness"');
+    expect(guidance[0]).not.toContain("invite a new sentence");
+    expect(guidance[0]).not.toContain("Offer a more demanding transfer opportunity");
+  });
+  it("keeps a current sentence attempt separate from another word's cross-conversation transfer prompt", () => {
+    const matches = detectVocabularyUsage(
+      "I feel happiness when I help my family every day. Look after?",
+      [
+        { id: "1", targetTerm: "happiness" },
+        { id: "2", targetTerm: "look after" },
+      ],
+    );
+    expect(matches.map(match => [match.vocabularyItemId, match.usageKind])).toEqual([
+      ["1", "sentence_attempt"],
+      ["2", "mention"],
+    ]);
+    const guidance = buildVocabularyUsageCoaching(matches, [], [
+      { vocabularyItemId: "1", useCount: 6, conversationCount: 2, sentenceAttemptCount: 3 },
+      { vocabularyItemId: "2", useCount: 2, conversationCount: 1, sentenceAttemptCount: 1 },
+    ]);
+    expect(guidance).toHaveLength(2);
+    expect(guidance[0]).toContain('"happiness"');
+    expect(guidance[0]).toContain("evaluate the sentence the learner just wrote");
+    expect(guidance[0]).not.toContain("more demanding transfer opportunity");
+    expect(guidance[1]).toContain('"look after"');
+    expect(guidance[1]).toContain("some earlier sentence-context practice");
+    expect(guidance[1]).not.toContain("more demanding transfer opportunity");
   });
   it("does not let cross-conversation history override a recent same-conversation signal", () => {
     const matches = detectVocabularyUsage("What is happiness?", [{ id: "1", targetTerm: "happiness" }]);
