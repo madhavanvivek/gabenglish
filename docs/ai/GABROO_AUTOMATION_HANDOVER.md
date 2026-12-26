@@ -1504,3 +1504,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Reproduce the exact `buildVocabularyUsageCoaching` mixed-signal test in a local/API test environment and inspect the actual returned guidance strings and runtime source revision; resolve why the second cross-conversation guidance entry is absent, then commit the smallest justified code or fixture correction and verify both CI events against the resulting exact PR head.
+
+
+## Automation continuation — 2026-12-26 (resolve stale vocabulary coaching expectation)
+
+- Fresh repository inspection: `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The latest updated open PRs include #365 (vocabulary transfer coaching), #364 (latest-sentence/phrase whitespace), #363 (phrase whitespace), #362 (phrase matching), #361 (PostgreSQL vocabulary-feedback persistence), #360 (current-turn feedback), #359 (reviewer recorder), #358 (speaking-alignment gates), #335 (revision scheduling), and #215 (approved-lesson speaking focus). PR #365 remains open/draft/unmerged; review submissions and inline review threads are empty. Branch search returned 100 names with a continuation cursor (partial inventory).
+- Exact head inspected before this correction: `7ce6e99e18f52161475eaf663af293f540717fe0`. Push run `51725499907` and pull-request run `51725504488` both failed in API tests; mobile passed in both. Job logs show 373 API tests passed and one failed: the older test “keeps transfer challenge levels separate for different saved words” expected separate history-tier prompts even though both words were used in current sentence attempts. The newer behavior deliberately prioritizes responding to every current sentence attempt; history tiers apply to mentions, not to sentences already supplied. The mixed-signal regression that tests one sentence attempt plus one short mention passed in the same runs.
+- Corrected the stale test contract, not production behavior: renamed the case to state that current sentence attempts take precedence, asserted both matches are sentence attempts, and asserted one combined current-sentence evaluation instruction names both terms without issuing a new transfer prompt. Test update commit: `aec23fefb1fc7472b3076bc3046c9d2fa4233b5d`.
+- Exact-head CI for the resulting branch head must be checked for both `push` and `pull_request` events. No local test runner was available through the GitHub connector; no local pass is claimed. The two prior failures apply only to `7ce6e99e18f52161475eaf663af293f540717fe0`.
+- No provider/voice selection, paid API call, curriculum publication, learner data or answer-key change, merge, or production deployment occurred. Physical Android acceptance and educator approvals (especially Kerala Malayalam examples) remain release gates.
+
+### Single next implementation step
+
+- Verify both GitHub Actions workflows against the exact new PR #365 head after the handover update. If API and mobile CI pass, proceed to physical Android acceptance of the complete learner-to-Gabroo lesson/speaking/recovery journey rather than adding further unobserved vocabulary heuristics.
