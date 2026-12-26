@@ -378,14 +378,15 @@ export default function GabrooScreen(){
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!canStartGabrooTranscriptionCapture({
-   hasConversation:Boolean(active?.id),consentGranted:transcriptionConsent,
+  const captureConversation=active;
+  if(!captureConversation?.id||!canStartGabrooTranscriptionCapture({
+   hasConversation:true,consentGranted:transcriptionConsent,
    recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
    operationBusy:transcriptionOperationRef.current||transcriptionBusy,
    recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current||transcriptionUriRef.current),
    uploadInFlight:Boolean(transcriptionUploadControllerRef.current)
   }))return;
-  const captureConversationId=active.id;
+  const captureConversationId=captureConversation.id;
   transcriptionConversationIdRef.current=captureConversationId;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);setSpeechNotice("");setTranscriptionDurationMs(0);
   try{
