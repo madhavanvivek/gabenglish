@@ -680,3 +680,55 @@ describe("Gabroo teaching policy",()=>{
  });
 
 });
+
+it("keeps Stage 1 role-play instructions isolated to the learner's actual language direction",()=>{
+  const englishLearner=buildGabrooTeachingPolicy({
+    mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1
+  });
+  const englishGuidance=englishLearner.responseGuidance.join(" ");
+  expect(englishLearner.targetLanguage).toBe("en");
+  expect(englishLearner.stageGuidance).toContain("Stage 1 Malayalam Mode");
+  expect(englishGuidance).toContain("For Malayalam-speaking Stage 1 English learners");
+  expect(englishGuidance).not.toContain("For English-speaking Stage 1 Malayalam learners");
+
+  const malayalamLearner=buildGabrooTeachingPolicy({
+    mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage:1
+  });
+  const malayalamGuidance=malayalamLearner.responseGuidance.join(" ");
+  expect(malayalamLearner.targetLanguage).toBe("ml");
+  expect(malayalamLearner.stageGuidance).toContain("Malayalam Stage 1");
+  expect(malayalamGuidance).toContain("For English-speaking Stage 1 Malayalam learners");
+  expect(malayalamGuidance).not.toContain("For Malayalam-speaking Stage 1 English learners");
+});
+
+it("does not apply Stage 1 role-play language restrictions to later learner stages",()=>{
+  for(const stage of [2,3,4,5] as const){
+    const english=buildGabrooTeachingPolicy({
+      mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",stage
+    });
+    const malayalam=buildGabrooTeachingPolicy({
+      mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",stage
+    });
+    expect(english.stageGuidance).toContain(`Stage ${stage}`);
+    expect(malayalam.stageGuidance).toContain(`Malayalam Stage ${stage}`);
+    expect(english.responseGuidance.join(" ")).not.toContain("For Malayalam-speaking Stage 1 English learners");
+    expect(english.responseGuidance.join(" ")).not.toContain("For English-speaking Stage 1 Malayalam learners");
+    expect(malayalam.responseGuidance.join(" ")).not.toContain("For Malayalam-speaking Stage 1 English learners");
+    expect(malayalam.responseGuidance.join(" ")).not.toContain("For English-speaking Stage 1 Malayalam learners");
+  }
+});
+
+it("preserves the requested learning direction and target language across role-play stages",()=>{
+  for(const stage of [1,2,3,4,5] as const){
+    const english=buildGabrooTeachingPolicy({
+      mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"ml",stage
+    });
+    const malayalam=buildGabrooTeachingPolicy({
+      mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"en",stage
+    });
+    expect(english.learningDirection).toBe("ml_to_en");
+    expect(english.targetLanguage).toBe("en");
+    expect(malayalam.learningDirection).toBe("en_to_ml");
+    expect(malayalam.targetLanguage).toBe("ml");
+  }
+});
