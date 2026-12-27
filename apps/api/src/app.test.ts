@@ -129,6 +129,39 @@ describe("API foundation",()=>{
   expect(queries.some(sql=>sql.includes("gabroo_recognition_rate_limits"))).toBe(false);
   await app.close();
  });
+ it("does not issue a voice receipt if the conversation closes while recognition is in flight",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:"ml_to_en"}]};
+   if(sql.includes("gabroo_recognition_rate_limits"))return {rows:[{minute_count:1,hour_count:1}]};
+   if(sql.includes("INSERT INTO gabroo_voice_recognition_receipts"))return {rows:[]};
+   return {rows:[]};
+  }} as any;
+  let providerCalls=0;
+  const provider={transcribe:async()=>{providerCalls++;return {text:"hello there",languageDetected:"en" as const};}};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  const response=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{
+   authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+   "content-type":"audio/mp4",
+   "x-gabroo-consent":"true",
+   "x-gabroo-language":"en-IN",
+   "x-gabroo-conversation-id":conversationId
+  },payload:Buffer.from([1,2,3])});
+  expect(response.statusCode).toBe(409);
+  expect(response.json().error.code).toBe("CONVERSATION_NOT_AVAILABLE");
+  expect(response.json()).not.toHaveProperty("receipt_id");
+  expect(providerCalls).toBe(1);
+  expect(queries.some(sql=>sql.includes("gabroo_recognition_rate_limits"))).toBe(true);
+  const receiptInsert=queries.find(sql=>sql.includes("INSERT INTO gabroo_voice_recognition_receipts"));
+  expect(receiptInsert).toContain("WHERE EXISTS");
+  expect(receiptInsert).toContain("status='open'");
+  await app.close();
+ });
  it("rejects a closed, missing, or non-owned voice conversation before quota or provider use",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const conversationId="00000000-0000-4000-8000-000000000099";
