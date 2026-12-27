@@ -72,3 +72,9 @@ export function filterVocabularyItems<T extends SearchableVocabularyItem>(
     return terms.every((term) => searchableText.includes(term));
   });
 }
+
+
+/** Select speech recognition for the learner's configured target language. */
+export function getGabrooRecognitionLanguage(direction: GabenglishLearningDirection): "ml-IN" | "en-IN" {
+  return direction === "en_to_ml" ? "ml-IN" : "en-IN";
+}
