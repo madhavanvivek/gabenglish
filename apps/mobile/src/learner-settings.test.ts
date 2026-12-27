@@ -9,6 +9,7 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooRecognitionLanguage,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -68,6 +69,16 @@ describe("Gabroo direction-aware conversation starter", () => {
       message: "Let's practise Malayalam together. Start in English or Malayalam, and I'll help you build a natural Malayalam reply.",
       placeholder: "Write in English or Malayalam…",
     });
+  });
+});
+
+describe("Gabroo speech recognition language", () => {
+  it("recognizes Malayalam when the learner is acquiring Malayalam", () => {
+    expect(getGabrooRecognitionLanguage("en_to_ml")).toBe("ml-IN");
+  });
+
+  it("recognizes English when the learner is acquiring English", () => {
+    expect(getGabrooRecognitionLanguage("ml_to_en")).toBe("en-IN");
   });
 });
 
