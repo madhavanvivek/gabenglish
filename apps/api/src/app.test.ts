@@ -98,6 +98,33 @@ describe("API foundation",()=>{
   expect(r.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
   await app.close();
  });
+ it("rejects a recognition locale that conflicts with the conversation learning direction before provider use",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:"en_to_ml"}]};
+   return {rows:[]};
+  }} as any;
+  let providerCalls=0;
+  const provider={transcribe:async()=>{providerCalls++;return {text:"hello",languageDetected:"en" as const};}};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  const response=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{
+   authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+   "content-type":"audio/mp4",
+   "x-gabroo-consent":"true",
+   "x-gabroo-language":"en-IN",
+   "x-gabroo-conversation-id":conversationId
+  },payload:Buffer.from([1,2,3])});
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("RECOGNITION_LANGUAGE_MISMATCH");
+  expect(providerCalls).toBe(0);
+  expect(queries.some(sql=>sql.includes("FROM gabroo_conversations"))).toBe(true);
+  await app.close();
+ });
  it("enforces the 10 MB audio upload limit before route processing",async()=>{
   const pool={query:async()=>({rows:[]})} as any;
   const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
