@@ -1712,3 +1712,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Use the new runbook on a physical Android device against the exact reviewed build and non-production sandbox/mock environment. Record both direction results and any reproducible defect before changing runtime code.
+
+
+## Voice receipt race regression — 2026-12-27
+
+- Freshly inspected PR #373 at head `c565463a38106bed46702d2db8450ea9c2d94d32`; its exact-head push and pull-request workflows both completed successfully (#52113345927 and #52113352748). No human reviews or inline review threads were present.
+- The recognition route validates that the learner owns an open conversation before quota/provider use, then performs a second conditional `INSERT ... SELECT ... WHERE EXISTS` before issuing a receipt. That second check protects against a conversation being closed or otherwise becoming unavailable while recognition is in flight.
+- Added a focused API regression in `apps/api/src/app.test.ts` for that race: the initial owned/open conversation lookup succeeds, the injected provider completes, but the conditional receipt insert returns no row as it would if the conversation closed in the meantime. The route must return `409 CONVERSATION_NOT_AVAILABLE`, omit a receipt, and never claim a usable voice session. The test uses an injected provider and makes no external/paid provider call.
+- Regression commit: `48b1cbb03b9eb6c8d23869a5daf0e025814e0e4a`. Exact-head CI is pending; do not call it green until both push and pull-request events complete.
+- No runtime behavior, curriculum, learner scores/progress, production data, provider selection, paid provider activation, merge or deployment was changed.
+- Physical Android acceptance remains outstanding; use `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` on a non-production build with an approved sandbox/mock provider. PR #373 remains draft pending human review and Android acceptance.
+
+### Next step
+
+- Verify exact-head CI for the regression commit. If green, retain the regression and continue to require device evidence before declaring the voice flow release-ready.
