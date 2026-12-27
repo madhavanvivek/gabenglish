@@ -1644,3 +1644,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Keep PR #373 draft pending human review and physical Android acceptance. Continue with an independently testable learner-facing improvement only when source inspection identifies a concrete gap; do not invent or publish Malayalam lesson content without fluent editorial and educator approval.
+
+
+
+## Exact-head CI confirmation — 2026-12-27 (recognition provider forwarding)
+
+- Current code head `770b7798a9e5d6315e8ae505af83cd55b2e404ba` adds a server-side regression proving the selected recognition locale is forwarded unchanged to the injected recognition provider for both `ml-IN` and `en-IN`.
+- Exact-head push workflow [#52106597585](https://github.com/madhavanvivek/gabenglish/actions/runs/52106597585) and pull-request workflow [#52106603261](https://github.com/madhavanvivek/gabenglish/actions/runs/52106603261) both completed successfully. API and mobile jobs passed in both workflows.
+- The recognition test uses an injected provider and does not call a paid external provider. Existing explicit-consent, audio metadata validation and learner transcript review boundaries remain in place.
+- PR #373 remains open, draft and unmerged; no submitted human reviews were found. No curriculum publication, learner data/progress write, provider/voice selection, merge or production deployment occurred.
+- Physical Android acceptance is still outstanding. CI's Expo Android bundle smoke test does not prove microphone permissions, actual speech quality, device lifecycle or transcription correctness.
+
+### Next step
+
+- Continue with a focused, testable learner-feedback improvement only when a concrete gap is identified in the teaching policy or its integration. Preserve attempt-first feedback, learner meaning, one useful correction at a time, and never expose exercise answer keys.
