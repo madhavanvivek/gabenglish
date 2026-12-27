@@ -137,9 +137,9 @@ describe("API foundation",()=>{
    queries.push(sql);
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("INSERT INTO gabroo_voice_recognition_receipts"))return {rows:[]};
    if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:"ml_to_en"}]};
    if(sql.includes("gabroo_recognition_rate_limits"))return {rows:[{minute_count:1,hour_count:1}]};
-   if(sql.includes("INSERT INTO gabroo_voice_recognition_receipts"))return {rows:[]};
    return {rows:[]};
   }} as any;
   let providerCalls=0;
