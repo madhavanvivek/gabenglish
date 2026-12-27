@@ -76,16 +76,19 @@ export async function registerGabrooRecognitionRoutes(
   if(!mimeType||!GABROO_AUDIO_MIME_TYPES.includes(mimeType as typeof GABROO_AUDIO_MIME_TYPES[number])){
    return sendError(reply,request.id,415,"INVALID_AUDIO","This audio format is not supported.");
   }
-  const conversationHeader=headerValue(request,"x-gabroo-conversation-id");
-  if(conversationHeader!==undefined){
-   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationHeader))return sendError(reply,request.id,400,"INVALID_CONVERSATION","Please select a valid Gabroo conversation.");
-   const conversation=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1 AND user_id=$2 AND status='open'",[conversationHeader,learner.id]);
-   if(!conversation.rows[0])return sendError(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available for voice practice.");
-  }
-
   const languageHeader=headerValue(request,"x-gabroo-language")??"ml-en";
   const language=gabrooRecognitionLanguageSchema.safeParse(languageHeader);
   if(!language.success)return sendError(reply,request.id,400,"INVALID_AUDIO","Please select a supported recognition language.");
+
+  const conversationHeader=headerValue(request,"x-gabroo-conversation-id");
+  if(conversationHeader!==undefined){
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationHeader))return sendError(reply,request.id,400,"INVALID_CONVERSATION","Please select a valid Gabroo conversation.");
+   const conversation=await pool.query<{id:string;learning_direction:"ml_to_en"|"en_to_ml"}>("SELECT id,learning_direction FROM gabroo_conversations WHERE id=$1 AND user_id=$2 AND status='open'",[conversationHeader,learner.id]);
+   const activeConversation=conversation.rows[0];
+   if(!activeConversation)return sendError(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available for voice practice.");
+   const expectedLanguage=activeConversation.learning_direction==="ml_to_en"?"en-IN":"ml-IN";
+   if(language.data!==expectedLanguage)return sendError(reply,request.id,400,"RECOGNITION_LANGUAGE_MISMATCH","The recognition language must match this conversation's learning direction.");
+  }
 
   const body=request.body;
   if(!Buffer.isBuffer(body)||body.byteLength===0){
