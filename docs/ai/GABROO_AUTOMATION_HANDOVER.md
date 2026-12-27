@@ -1630,3 +1630,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Obtain physical Android device/emulator acceptance evidence for the bidirectional voice flow. If device testing is unavailable, continue with independently testable learner-facing improvements without claiming device readiness; keep PR #373 draft until human review and acceptance gates are met.
+
+
+
+## Exact-head CI confirmation — 2026-12-27 (lesson-linked speaking direction)
+
+- Rechecked the current PR #373 head `7bb6a5ccda1a60bae869a6fe3302229fc81287d6`. Both GitHub Actions events completed successfully for this exact SHA: push run #52106322953 and pull-request run #52106327300.
+- Both workflows completed successfully, with the API and mobile jobs passing. This verifies the lesson-linked topic-practice direction policy, its stage/direction regression matrix, target-language recognition selection, and audio-upload header tests at the current PR head.
+- The mobile workflow's Expo Android production-bundle smoke test is CI evidence only; it does not replace physical Android microphone, permission, interruption, or recognition acceptance.
+- PR #373 remains open, draft and unmerged. No submitted human reviews are present in the latest review listing.
+- No curriculum publication, learner-data/progress write, paid provider call, provider/voice selection, merge or production deployment occurred.
+
+### Next step
+
+- Keep PR #373 draft pending human review and physical Android acceptance. Continue with an independently testable learner-facing improvement only when source inspection identifies a concrete gap; do not invent or publish Malayalam lesson content without fluent editorial and educator approval.
