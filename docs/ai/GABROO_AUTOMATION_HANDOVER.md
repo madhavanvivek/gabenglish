@@ -1685,3 +1685,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Arrange real Android device/emulator acceptance for the bidirectional voice flow. Keep PR #373 draft until human review and device acceptance gates are met; do not merge or deploy without explicit authorization.
+
+
+## Exact-head CI confirmation — 2026-12-27 (bidirectional mismatch and quota guard)
+
+- Current PR #373 code head `15ef7f67c13eaf9efc90d215d87371df752c0940` passed exact-head push workflow [#52112515265](https://github.com/madhavanvivek/gabenglish/actions/runs/52112515265) and pull-request workflow [#52112520942](https://github.com/madhavanvivek/gabenglish/actions/runs/52112520942).
+- Both workflow runs completed successfully. The API and mobile jobs passed in both events; the mobile workflow included typecheck, unit tests and the Expo Android production-bundle smoke test.
+- The API regression now exercises both invalid combinations: an `en_to_ml` conversation receiving `en-IN`, and an `ml_to_en` conversation receiving `ml-IN`. Each must return `RECOGNITION_LANGUAGE_MISMATCH`, invoke no recognition provider, and avoid any write to `gabroo_recognition_rate_limits`. This protects learners from losing a recognition slot when the client submits a locale inconsistent with the saved conversation direction.
+- The change is test-only beyond the already-reviewed server-side direction enforcement. No provider selection or paid provider call was introduced.
+- PR #373 remains open and draft. At this checkpoint no human reviews or inline review threads were present. No curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+- CI's Expo Android bundle smoke test is not physical-device acceptance. Real Android testing is still required for both directions: permission and explicit consent, capture/stop, correct locale, transcript review/edit/send, background interruption, cancellation/retry and lesson return. Stage 1 remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Obtain physical Android acceptance evidence for the bidirectional learner-to-Gabroo voice flow. Keep PR #373 draft until human review and device acceptance gates are satisfied; do not merge or deploy without explicit authorization.
