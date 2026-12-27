@@ -1572,3 +1572,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify API and mobile CI for exact head `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. If green, request human review and move to physical Android acceptance for both language directions; if red, fix only the demonstrated failing assertion or code defect. Do not merge or deploy without explicit authorization.
+
+
+## Verification follow-up — 2026-12-27
+
+- Rechecked workflow job details for commit `30f261ffadba1b91c6f94a6bb908e425bd225d34`: both API and mobile jobs completed successfully in push run #52105513387 and pull-request run #52105519981. API curriculum/editorial validation, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Expo Android bundle smoke test all passed.
+- The complementary test matrix for Malayalam-to-English across stages 1–5 plus unspecified stage was added afterward in commit `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. The GitHub Actions lookup returned no workflow runs for that exact commit at this check, so this new test is not yet CI-verified. The current PR head `3f0abb9422e036cbc5af6c3f13aa0311aee75dcb` is the documentation-only handover commit on top of it. Do not describe the latest complete branch head as fully CI-green.
+- PR #373 description was corrected to distinguish the successful earlier exact-head runs from the subsequently added test-only commit awaiting CI. PR #373 remains draft/open/unmerged; no human reviews or inline threads were found.
+- No new runtime change was made in this follow-up. The next work remains to obtain CI evidence for the latest test commit, then physical Android lifecycle acceptance. No physical-device evidence is available in this environment.
