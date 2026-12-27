@@ -132,6 +132,12 @@ describe("Gabroo audio upload cancellation",()=>{
   });
  });
 
+ it.each(["ml-IN","en-IN"] as const)("preserves the selected target-language recognition code %s",async language=>{
+  await recognizeGabrooAudio({...input,language});
+  expect(uploadState.tasks).toHaveLength(1);
+  expect(uploadState.tasks[0].options.headers["x-gabroo-language"]).toBe(language);
+ });
+
  it("cancels the native upload promptly when the app aborts transcription",async()=>{
   uploadState.hang=true;
   const controller=new AbortController();
