@@ -29,4 +29,21 @@ describe("Gabroo lesson-linked topic-practice direction",()=>{
     });
     expect(policy.responseGuidance.join(" ")).not.toContain("lesson-linked speaking conversation, not a lesson-completion action");
   });
+
+  it.each([undefined,1,2,3,4,5] as const)("keeps English acquisition prompts in Malayalam support and English target language at stage %s",stage=>{
+    const policy=buildGabrooTeachingPolicy({
+      mode:"topic_practice",
+      supportLanguage:"ml",
+      learningDirection:"ml_to_en",
+      targetLanguage:"ml",
+      ...(stage===undefined?{}:{stage}),
+      lessonContext:[{title:"Everyday greetings"}]
+    });
+    const guidance=policy.responseGuidance.join(" ");
+    expect(policy.targetLanguage).toBe("en");
+    expect(guidance).toContain("Ask one short question in Malayalam");
+    expect(guidance).toContain("invite the learner to answer in simple English");
+    expect(guidance).not.toContain("Ask one short question in English");
+    expect(guidance).not.toContain("answer in simple Malayalam using Malayalam script");
+  });
 });
