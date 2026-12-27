@@ -1671,3 +1671,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Keep PR #373 draft pending human review and physical Android acceptance. Continue with a new runtime change only when device evidence or a reproducible source/test defect identifies a concrete fix; retain the Stage 1 educator, fluent Kerala Malayalam editorial, and learning-design release gates.
+
+
+## Exact-head CI confirmation — 2026-12-27 (server-side recognition direction enforcement)
+
+- Current PR #373 code head `337554a8d36791d1f08472416072f6520cdcf2a8` passed both exact-head workflow events: push run [#52108490347](https://github.com/madhavanvivek/gabenglish/actions/runs/52108490347) and pull-request run [#52108492307](https://github.com/madhavanvivek/gabenglish/actions/runs/52108492307).
+- Both runs completed successfully with both API and mobile jobs passing. API included curriculum seed/prerequisite validation, Stage 1 editorial-review register/audio gate validation, API typecheck/tests, and contracts typecheck/tests. Mobile included typecheck, unit tests, and Expo Android production-bundle smoke test.
+- The new API regression verifies that when a conversation saved as `en_to_ml` receives an `en-IN` recognition locale, the route returns `RECOGNITION_LANGUAGE_MISMATCH` before provider invocation; the test asserts the provider spy remains at zero calls. The server derives the expected locale from the owned open conversation's saved learning direction (`ml_to_en` → `en-IN`; `en_to_ml` → `ml-IN`).
+- This closes the client/server consistency gap without changing provider selection or making paid provider calls. Legacy no-conversation `ml-en` behavior remains for compatibility.
+- PR #373 remains open, draft and unmerged. No human reviews or inline review threads were present at this check. No production deployment, curriculum publication, learner data/progress mutation, or answer-key change occurred.
+- CI Android bundle export is not physical-device acceptance. Real Android testing remains required for microphone permission/consent, capture/stop, both recognition directions, transcript review/edit/send, app background interruption, cancellation/retry and lesson return. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Arrange real Android device/emulator acceptance for the bidirectional voice flow. Keep PR #373 draft until human review and device acceptance gates are met; do not merge or deploy without explicit authorization.
