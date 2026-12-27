@@ -11,7 +11,7 @@ import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
-import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
+import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
 import {getDailySpeakingPrompt} from "../src/daily-speaking-prompt";
 import {BrandMark} from "../src/ui";
 import {getExerciseCoachPrompts} from "../src/exercise-coach-prompts";
@@ -453,7 +453,7 @@ export default function GabrooScreen(){
   transcriptionUploadControllerRef.current=controller;
   setTranscriptionBusy(true);setSpeechNotice("");
   try{
-   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:"ml-en",consentGranted:true,conversationId:active.id,signal:controller.signal});
+   const result=await recognizeGabrooAudio({uri,mimeType:"audio/mp4",language:getGabrooRecognitionLanguage(learningDirection),consentGranted:true,conversationId:active.id,signal:controller.signal});
    if(requestId!==transcriptionRequestId.current)return;
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
