@@ -1617,3 +1617,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify API and mobile CI for exact current head after the transport test commit. If green, keep PR #373 draft awaiting human review and arrange Android device acceptance; if red, fix only the failing check.
+
+
+## Exact-head CI confirmation — 2026-12-27
+
+- Latest PR #373 head `80b5b2ad3e2a99e07ca961fd1369eca94206990b` is now verified by both GitHub Actions events: push run #52106148351 and pull-request run #52106155625. Both API and mobile jobs completed successfully.
+- This exact head includes the new transport tests in `apps/mobile/src/auth-api.test.ts`, which assert that `ml-IN` and `en-IN` are passed through unchanged in the audio upload language header, along with the direction helper and Gabroo screen integration.
+- The source-level review of recording, app-background interruption, upload cancellation, transcript review and explicit send was completed. No source defect was established from this review; avoid speculative lifecycle changes without device evidence.
+- Physical Android acceptance remains outstanding. Required checks: microphone permission and explicit consent, capture and stop, correct recognition language for both learner directions, transcript review/edit before send, background interruption, cancellation and retry. CI's Android bundle export is not a substitute.
+- PR #373 remains draft/open/unmerged. No provider/voice selection, paid API calls, curriculum publication, learner-data change, merge or production deployment occurred.
+
+### Single next implementation step
+
+- Obtain physical Android device/emulator acceptance evidence for the bidirectional voice flow. If device testing is unavailable, continue with independently testable learner-facing improvements without claiming device readiness; keep PR #373 draft until human review and acceptance gates are met.
