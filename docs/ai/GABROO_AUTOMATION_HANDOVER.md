@@ -1658,3 +1658,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Continue with a focused, testable learner-feedback improvement only when a concrete gap is identified in the teaching policy or its integration. Preserve attempt-first feedback, learner meaning, one useful correction at a time, and never expose exercise answer keys.
+
+
+## Automation continuation — 2026-12-27 (exact-head verification and feedback-policy review)
+
+- Verified exact PR #373 code head `770b7798a9e5d6315e8ae505af83cd55b2e404ba`: push workflow #52106597585 and pull-request workflow #52106603261 both completed successfully. API and mobile jobs passed in both events. The new API regression verifies that `ml-IN` and `en-IN` are forwarded unchanged to the injected recognition provider.
+- Re-reviewed the current teaching-policy feedback branches for first attempts, verified correct/incorrect checks, progressive hints, revision attempts, educator-authored feedback categories, and recurring practice themes. The current safeguards preserve attempt-first coaching, avoid answer-key disclosure, distinguish checker-confirmed correctness from conversational feedback, and limit corrections. No reproducible policy defect was established in this source review; no speculative runtime change was made.
+- Re-reviewed the voice recognition request path: explicit consent, authenticated learner and entitlement checks, supported MIME/language validation, per-learner quota, abort propagation, learner-owned open-conversation validation, transcript receipt creation, and review-before-send remain enforced in the inspected route/service flow.
+- PR #373 remains draft/open/unmerged. Physical Android acceptance remains outstanding for both learning directions, including microphone permission, actual recognition language/quality, transcript review/edit, app interruption, cancellation and retry. CI bundle smoke tests do not substitute for device evidence.
+- No external paid provider call, voice/provider activation, curriculum publication, learner data/progress write, merge, or production deployment occurred.
+
+### Next step
+
+- Keep PR #373 draft pending human review and physical Android acceptance. Continue with a new runtime change only when device evidence or a reproducible source/test defect identifies a concrete fix; retain the Stage 1 educator, fluent Kerala Malayalam editorial, and learning-design release gates.
