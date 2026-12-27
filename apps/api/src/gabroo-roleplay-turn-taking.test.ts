@@ -46,3 +46,10 @@ describe("Gabroo role-play learner turn-taking",()=>{
   expect(guidance).not.toContain("one short spoken turn at a time");
  });
 });
+
+ it("uses English support and beginner-friendly Malayalam for Stage 1 Malayalam learners",()=>{
+  const guidance=buildGabrooTeachingPolicy({mode:"role_play",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage:1}).responseGuidance.join(" ");
+  expect(guidance).toContain("For English-speaking Stage 1 Malayalam learners");
+  expect(guidance).toContain("short beginner-friendly Malayalam using Malayalam script");
+  expect(guidance).not.toContain("For Malayalam-speaking Stage 1 English learners");
+ });
