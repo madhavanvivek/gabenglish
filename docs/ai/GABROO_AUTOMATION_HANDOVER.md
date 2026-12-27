@@ -1726,3 +1726,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Verify exact-head CI for the regression commit. If green, retain the regression and continue to require device evidence before declaring the voice flow release-ready.
+
+
+## Automation continuation — 2026-12-27 night (voice receipt race-test fix verified)
+
+- Re-inspected repository branches (first 100 returned with continuation cursor) and open PR search (up to 100 requested; results are sorted by update time). PR #373 is the active learner-to-Gabroo voice-direction slice; it remains open, draft, unmerged and mergeable, based on `fix/gabroo-roleplay-directional-language-guidance`.
+- Exact current PR #373 head: `e004c77641e9e6989346d8815f8787874133d753` on `fix/gabroo-lesson-speaking-direction`. Submitted review list and inline review-thread list are both empty.
+- The latest change corrects the race-test SQL mock ordering: the specific voice-receipt INSERT matcher must precede the generic conversation-table matcher, otherwise the latter incorrectly intercepts the INSERT...SELECT and returns the wrong fixture row. This is a test-double correction; the runtime race guard remains unchanged.
+- Exact-head push workflow [#52113892291](https://github.com/madhavanvivek/gabenglish/actions/runs/52113892291) and pull-request workflow [#52113896074](https://github.com/madhavanvivek/gabenglish/actions/runs/52113896074) both completed successfully on the exact SHA above. Both API and mobile jobs passed in both events. API steps included curriculum/prerequisite and editorial/audio-gate validation, API typecheck/tests, and contracts typecheck/tests. Mobile steps included typecheck, unit tests and Expo Android production-bundle smoke export.
+- The runbook `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` exists on this branch and still states physical Android acceptance is not run. Bundle export is not device acceptance.
+- No provider was selected, no paid recognition call was made, no curriculum was published, and no learner data/progress or answer keys were changed. No merge or deployment occurred.
+
+### Single next step
+
+- Execute the documented bidirectional Android voice acceptance against a non-production environment and approved sandbox/mock recognizer; record redacted device evidence for permission/consent, capture, recognition locale, transcript review/edit/send, interruption/retry and lesson-return boundaries. Fix only reproducible defects in this existing PR branch.
