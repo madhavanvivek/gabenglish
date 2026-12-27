@@ -1580,3 +1580,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The complementary test matrix for Malayalam-to-English across stages 1–5 plus unspecified stage was added afterward in commit `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. The GitHub Actions lookup returned no workflow runs for that exact commit at this check, so this new test is not yet CI-verified. The current PR head `3f0abb9422e036cbc5af6c3f13aa0311aee75dcb` is the documentation-only handover commit on top of it. Do not describe the latest complete branch head as fully CI-green.
 - PR #373 description was corrected to distinguish the successful earlier exact-head runs from the subsequently added test-only commit awaiting CI. PR #373 remains draft/open/unmerged; no human reviews or inline threads were found.
 - No new runtime change was made in this follow-up. The next work remains to obtain CI evidence for the latest test commit, then physical Android lifecycle acceptance. No physical-device evidence is available in this environment.
+
+
+## Automation continuation — 2026-12-27 (target-language voice transcription)
+
+- Fresh repository inspection: PR #373 remains open/draft/unmerged, head branch `fix/gabroo-lesson-speaking-direction`, based on `fix/gabroo-roleplay-directional-language-guidance`. No human reviews or inline review threads were present. Branch listing returned 100 entries with a continuation cursor and is therefore partial.
+- Identified a concrete learner-flow defect in the mobile voice path: `reviewAndTranscribe` always sent `language: "ml-en"` to speech recognition, regardless of the learner's configured learning direction. This used mixed-language recognition even when the learner was specifically practising one target language.
+- Implemented a provider-independent direction helper, `getGabrooRecognitionLanguage`: Malayalam acquisition (`en_to_ml`) selects `ml-IN`; English acquisition (`ml_to_en`) selects `en-IN`. Updated the Gabroo recording-review upload to pass this selected language. This aligns with the shared recognition contract, which explicitly supports both `ml-IN` and `en-IN`; no provider selection or paid API call was made.
+- Added focused mobile unit tests for both direction mappings. Commits: helper `ce61f856134edad097eb5a70fd9b0a500b37ee6e`; tests `9e1a6342c43488c359f82ee0e2793b1927c9ef78`; screen integration `8675c18341aeb9246b7c4aa4033d982c06952b72`. Latest PR head at handover: `8675c18341aeb9246b7c4aa4033d982c06952b72`.
+- CI lookup for this latest exact head returned no workflow runs yet. Earlier CI for commit `30f261ffadba1b91c6f94a6bb908e425bd225d34` passed API and mobile jobs in both push run #52105513387 and pull-request run #52105519981, but that does not verify the newer voice-language changes or the subsequently added opposite-direction stage test. Do not claim latest-head CI passed until exact-head jobs finish.
+- Physical Android testing remains outstanding for both directions, including microphone permission, consent, transcript language, transcript review/edit, upload interruption and retry. Android bundle smoke tests do not replace device acceptance.
+- No learner data, curriculum, scores, progress, answer keys, publication, provider/voice selection, merge, or production deployment was changed. Stage 1 still requires educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Single next implementation step
+
+- Verify API and mobile CI on exact PR head `8675c18341aeb9246b7c4aa4033d982c06952b72`. If green, proceed to physical Android acceptance for target-language recognition in both learning directions; if red, fix only the demonstrated failure.
