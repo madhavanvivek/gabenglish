@@ -1,0 +1,115 @@
+# Gabroo Android voice acceptance checklist
+
+Status: **Not run — physical Android evidence required**
+
+This checklist validates the learner-facing voice path on a physical Android device (or a clearly identified emulator where microphone input is supported). CI typechecks, unit tests and Expo bundle export do **not** satisfy these checks.
+
+## 1. Test controls and preconditions
+
+- [ ] Record the exact app commit SHA and build identifier. Test the same code SHA proposed for review.
+- [ ] Use a non-production API environment and a dedicated test learner account. Never use production learner accounts or production data.
+- [ ] Confirm the test learner has the required test entitlement and has one active conversation for each learning direction.
+- [ ] Use an approved sandbox/mock recognition provider. Do not enable a paid provider or incur vendor charges as part of this checklist without explicit authorization.
+- [ ] Confirm the app's API base URL points to the test environment, not production.
+- [ ] Use short, harmless test phrases. Do not record personal, confidential, or third-party speech.
+- [ ] Capture logs and request metadata only after redacting tokens, cookies, account identifiers, audio bytes, and transcript content that is not needed for the finding.
+- [ ] Do not upload raw audio as QA evidence. Record pass/fail, timestamps, redacted request IDs, and observed behavior instead.
+
+**Required direction mapping**
+
+| Learner's configured direction | Target language | Expected recognition locale |
+|---|---|---|
+| `ml_to_en` — Malayalam speaker learning English | English | `en-IN` |
+| `en_to_ml` — English speaker learning Malayalam | Malayalam | `ml-IN` |
+
+The server must validate the locale against the saved direction of the learner-owned open conversation. A conflicting locale must be rejected before quota consumption and provider invocation.
+
+## 2. Permission and consent
+
+Run the following independently for both learning directions.
+
+- [ ] Fresh-install / permission-not-yet-requested state is clear to the learner.
+- [ ] Denying Android microphone permission prevents capture and displays a useful explanation; the app does not loop permission prompts.
+- [ ] Granting microphone permission makes capture available, but does not silently grant Gabroo audio-transcription consent.
+- [ ] The learner must explicitly opt in to audio transcription before capture/upload. Consent wording explains the purpose.
+- [ ] Revoking permission in Android settings and returning to the app disables capture safely and presents a recoverable state.
+- [ ] No audio is uploaded when permission or explicit consent is absent.
+
+## 3. Capture, stop, and transcript review
+
+For each direction, use a short test utterance in the target language.
+
+- [ ] Start capture once; the UI clearly indicates recording and elapsed time.
+- [ ] Stop capture; recording state ends and the app enters transcription/review without sending a learner message.
+- [ ] The recognition request uses the expected locale from the mapping above.
+- [ ] A successful response is associated with the active learner-owned conversation and returns a receipt.
+- [ ] The transcript is shown for review. The learner can edit it before sending.
+- [ ] No transcript is sent to Gabroo automatically when recognition completes.
+- [ ] Explicit Send sends the reviewed text once. Verify there is one learner message and one corresponding Gabroo turn.
+- [ ] Discard/cancel removes the local capture and returns to a safe idle state; it does not send a message.
+- [ ] Empty, unsupported, too-long, or failed recognition responses produce a clear recovery path without fabricating transcript text.
+
+## 4. Interruption, cancellation, and retry
+
+Run these cases separately; reset to a clean conversation state between cases.
+
+- [ ] Background the app while recording. Capture stops or is discarded safely; returning does not resume an old recording.
+- [ ] Background the app while transcription is in flight. The request is aborted/invalidated; a stale response is not shown as the current transcript.
+- [ ] Switch conversations during recording or transcription. The old capture/response cannot attach to the newly selected conversation.
+- [ ] Rapidly tap Start twice. Only one recording session is created.
+- [ ] Rapidly tap Stop / retry around a state transition. No overlapping capture, duplicate upload, or duplicate learner message occurs.
+- [ ] Simulate network loss during upload. The learner sees a recoverable error and can retry deliberately.
+- [ ] Return from Android settings after changing microphone permission. The screen reflects the new permission state without requiring a stale session to be reused.
+
+## 5. Lesson handoff and progress boundaries
+
+For each learning direction:
+
+- [ ] Open a Stage 1 lesson and start its lesson-linked speaking practice.
+- [ ] Confirm the prompt support language and learner response language match the configured direction.
+- [ ] Complete a short speaking exchange and return to the lesson.
+- [ ] Confirm the speaking conversation itself does not mark a lesson exercise complete or write a lesson score.
+- [ ] Confirm the learner can resume the lesson and its actual exercise checker remains the authority for lesson completion.
+- [ ] Confirm the other learning direction's prompt language does not leak into this conversation.
+
+## 6. Result record
+
+Do not mark the overall checklist passed until every required case above has evidence for both directions.
+
+| Field | Record |
+|---|---|
+| Test date / time (timezone) | |
+| Tester | |
+| Device model | |
+| Android version / build | |
+| App commit SHA | |
+| App build identifier | |
+| API environment (non-production) | |
+| Recognition provider mode (sandbox/mock) | |
+| Test account reference (non-identifying) | |
+| `ml_to_en` result | Not run / Pass / Fail |
+| `en_to_ml` result | Not run / Pass / Fail |
+| Interruption / retry result | Not run / Pass / Fail |
+| Lesson handoff / progress boundary | Not run / Pass / Fail |
+| Redacted evidence references | |
+| Defect IDs / notes | |
+
+### Defect report template
+
+For each failure, record:
+1. Exact app commit SHA, device/Android version, and test case.
+2. Preconditions and numbered reproduction steps.
+3. Expected behavior and actual behavior.
+4. Timestamp and redacted request/correlation ID, if available.
+5. Whether it reproduces after a clean app restart.
+
+Never attach access tokens, session cookies, raw audio, or private learner data.
+
+## 7. Release gate
+
+- [ ] All required checks pass for both learning directions.
+- [ ] Any failures have linked issues and are fixed/retested on a new exact commit SHA.
+- [ ] A reviewer has inspected the redacted evidence.
+- [ ] Human code review is complete.
+
+Passing this checklist is device evidence for the tested build and device only. It does not constitute curriculum editorial approval, production authorization, or permission to publish Stage 1 content. Stage 1 still requires educator, fluent Kerala Malayalam editorial, and learning-design approval. Merge and production deployment require separate explicit authorization.
