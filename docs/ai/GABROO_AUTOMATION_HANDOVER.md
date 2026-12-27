@@ -1595,3 +1595,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify API and mobile CI on exact PR head `8675c18341aeb9246b7c4aa4033d982c06952b72`. If green, proceed to physical Android acceptance for target-language recognition in both learning directions; if red, fix only the demonstrated failure.
+
+
+## Verification follow-up — 2026-12-27 (target-language recognition CI)
+
+- Rechecked the exact current PR #373 head `bc332091b31a8a4a63c57d74aece2c165dc26d98`. Both exact-head workflows completed successfully: push run [#52105863877](https://github.com/madhavanvivek/gabenglish/actions/runs/52105863877) and pull-request run [#52105870380](https://github.com/madhavanvivek/gabenglish/actions/runs/52105870380).
+- Both runs passed API and mobile jobs. API included curriculum/review validation, API typecheck/tests and contracts typecheck/tests. Mobile included typecheck, unit tests and Expo Android production-bundle smoke test.
+- The passing exact-head CI verifies the target-language recognition helper and Gabroo screen integration in the current branch. It does not verify physical microphone behavior, device lifecycle, real speech recognition quality or actual transcript language on Android.
+- Updated PR #373 description with exact-head CI evidence. PR remains draft, open and unmerged. No deployment or curriculum publication.
+- Next action remains real Android acceptance for both directions (microphone permission, consent, capture, transcript review/edit, send, interruption/return/retry and lesson return). If no device is available in this automation environment, request device evidence rather than claiming acceptance.
