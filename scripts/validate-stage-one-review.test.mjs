@@ -188,7 +188,7 @@ test("review validator rejects disabling the learner-import release gate",()=>{
     const path=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(path,"utf8"));
     register.policy.learner_import_blocked_until_all_required_reviews_approved=false;
-    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/Learner import must remain blocked until all required reviews are approved/);
@@ -215,7 +215,7 @@ test("review validator rejects stale approved-lesson summary counts",()=>{
     const path=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(path,"utf8"));
     register.summary.approved_lessons=1;
-    writeFileSync(path,JSON.stringify(register,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/approved_lessons summary is stale/);
