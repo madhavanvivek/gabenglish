@@ -1699,3 +1699,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Obtain physical Android acceptance evidence for the bidirectional learner-to-Gabroo voice flow. Keep PR #373 draft until human review and device acceptance gates are satisfied; do not merge or deploy without explicit authorization.
+
+
+## Android acceptance runbook added — 2026-12-27
+
+- Added `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` on the active PR #373 branch. It is a step-by-step device acceptance checklist for both `ml_to_en` and `en_to_ml`, covering microphone permission vs explicit transcription consent, capture/stop, locale selection, transcript review-before-send, discard, app backgrounding, cancellation/retry, conversation switching, lesson return, and the no-lesson-progress-write boundary.
+- The runbook requires a non-production environment, dedicated test learner accounts, and an approved sandbox/mock recognition provider. It explicitly prohibits production learner data, raw audio in evidence, and unapproved paid-provider usage.
+- It includes a result record, redacted evidence guidance, defect reproduction template, and release-gate criteria. It does not claim that any physical test has been run.
+- Runbook commit: `7d93ae84e6aabf6d0e7c25b8a24d53a6c343cce4`. Exact-head push workflow #52113006251 and pull-request workflow #52113012546 are in progress at the time of this update.
+- Physical Android acceptance remains not run. PR #373 remains draft/open/unmerged; no merge, production deployment, curriculum publication, or paid provider activation occurred.
+
+### Next step
+
+- Use the new runbook on a physical Android device against the exact reviewed build and non-production sandbox/mock environment. Record both direction results and any reproducible defect before changing runtime code.
