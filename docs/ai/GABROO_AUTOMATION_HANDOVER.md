@@ -1544,3 +1544,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Run the existing learner-to-Gabroo flow on an Android device/emulator and capture evidence for both learning directions, Stage 1 role-play prompts, transcript review, upload interruption/return and retry. Fix only a reproduced device defect with a focused regression on the existing relevant PR branch; do not add another stacked PR merely to extend policy coverage.
+
+
+## Automation continuation — 2026-12-27 (lesson-linked speaking direction)
+
+- Fresh repository inspection: `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Open-PR search surfaced PR #373 as the newest change, alongside #372 and #371. Branch search returned 100 entries with a continuation cursor, so the branch inventory is partial. PR #373 is a draft, open and mergeable, with no submitted reviews or inline review threads at inspection time.
+- Inspected PR #373, “Match lesson-linked speaking prompts to learning direction” (`fix/gabroo-lesson-speaking-direction`, exact code head `c5543a91016db2f1cc0893c880f6cfe482deadc6`). It fixes a real policy mismatch: lesson-linked topic practice previously always asked in Malayalam and expected English, even for learners acquiring Malayalam. The implementation now derives the practice prompt from the normalized learning direction: ml→en uses Malayalam prompt support and English learner response; en→ml uses English prompt support and Malayalam-script learner response. The focused regression protects the en→ml path while preserving the existing ml→en contract and the rule that this conversation does not mark lesson progress complete.
+- Exact-head CI for PR #373 was queried for both push and pull_request events. At inspection both workflow runs were still `in_progress` (push run 52104848873; pull-request run 52104862963). Do not claim this head passed until both complete successfully against the same SHA. PR #372's exact-head pull-request run 51999557072 is completed successfully. PR #371 and #372 remain unreviewed in the current review listing.
+- Source-level review of PR #368's transcription capture guard confirms it blocks new capture when consent, recognition, microphone permission, operation, recording ownership, or upload state is not ready. Its async abort/re-entry behavior still requires real Android lifecycle evidence; no device/emulator is attached to this automation environment. No device acceptance is claimed.
+- This run did not add another runtime change: PR #373 already addresses the newly identified lesson-linked speaking-direction defect with a focused regression, and additional speculative edits would create unnecessary stacked work. The next action is to wait for exact-head CI on #373, then continue physical Android acceptance of the learner-to-Gabroo flow for both learning directions (consent, capture, transcript review, send, interruption/return/retry and lesson return).
+- No paid provider calls, provider/voice selection, curriculum publication, learner data or answer-key changes, PR merge, or production deployment occurred. Stage 1 remains gated on educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Single next implementation step
+
+- Verify both PR #373 workflow runs against the exact final head SHA. If green, retain the draft pending review and move to real Android device/emulator acceptance; if red, inspect failing jobs and fix only the demonstrated defect.
