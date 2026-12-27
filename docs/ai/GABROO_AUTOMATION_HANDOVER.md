@@ -1558,3 +1558,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify both PR #373 workflow runs against the exact final head SHA. If green, retain the draft pending review and move to real Android device/emulator acceptance; if red, inspect failing jobs and fix only the demonstrated defect.
+
+
+## Automation continuation — 2026-12-27 (bidirectional lesson-speaking stage matrix)
+
+- Re-inspected repository state and PR #373. The prior implementation commit `e4f4dadbf93944478f53e1284210bc9e1b1ea102` passed both push and pull-request CI runs (#52104985850 and #52104991943), including API checks and mobile typecheck/unit tests/Expo Android production-bundle smoke test. The subsequent test-only commit `30f261ffadba1b91c6f94a6bb908e425bd225d34` added English-to-Malayalam topic-practice checks across stages 1–5 plus unspecified stage; its CI was observed in progress at inspection.
+- Source review confirmed `buildGabrooTeachingPolicy` treats `learningDirection` as authoritative over a stale target-language override. Lesson-linked topic-practice guidance is direction-derived only when lesson context exists and no focused exercise is active; it preserves the guard that conversation practice does not mark lesson progress complete.
+- Added a complementary test-only matrix on the same PR branch for Malayalam-to-English topic practice across stages 1–5 plus unspecified stage, including a stale Malayalam target-language override. It asserts Malayalam prompt support, English learner responses, correct normalized target language, and absence of the opposite-direction prompt. Commit: `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. No runtime behavior changed in this iteration.
+- At the time of this handover update, the latest commit's workflow runs were not yet returned by the commit-workflow lookup; do not claim this latest test commit passed until CI is verified against exact head `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. PR #373 remains draft, unmerged, and awaiting human review. No submitted reviews or inline threads were present at last review lookup.
+- Re-inspected PR #368 transcription lifecycle source and its capture-readiness guard. The guard checks conversation, consent, recognition availability, microphone permission, active operation, recording ownership and upload-in-flight state. Existing source handles abort/re-entry guards, but actual background/foreground and microphone behavior still needs a physical Android device/emulator; none is attached to this automation session. CI Android bundle generation is not device acceptance.
+- No paid provider/API call, provider/voice selection, curriculum publication, learner-data or answer-key change, merge, or production deployment occurred. Stage 1 remains blocked on educator review, fluent Kerala Malayalam editorial review and learning-design approval.
+ 
+### Single next implementation step
+
+- Verify API and mobile CI for exact head `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. If green, request human review and move to physical Android acceptance for both language directions; if red, fix only the demonstrated failing assertion or code defect. Do not merge or deploy without explicit authorization.
