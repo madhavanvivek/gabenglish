@@ -1604,3 +1604,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The passing exact-head CI verifies the target-language recognition helper and Gabroo screen integration in the current branch. It does not verify physical microphone behavior, device lifecycle, real speech recognition quality or actual transcript language on Android.
 - Updated PR #373 description with exact-head CI evidence. PR remains draft, open and unmerged. No deployment or curriculum publication.
 - Next action remains real Android acceptance for both directions (microphone permission, consent, capture, transcript review/edit, send, interruption/return/retry and lesson return). If no device is available in this automation environment, request device evidence rather than claiming acceptance.
+
+
+## CI verification and transport coverage — 2026-12-27
+
+- Exact PR head `bc332091b31a8a4a63c57d74aece2c165dc26d98` completed successfully in both workflow events: push run #52105863877 and pull-request run #52105870380. Both API and mobile jobs passed. This verifies the direction-aware recognition helper and screen integration present at that SHA.
+- Added an additional mobile API transport regression on the same branch: `apps/mobile/src/auth-api.test.ts` now checks that both `ml-IN` and `en-IN` are preserved in the recognition upload's `x-gabroo-language` header. Commit: `075f28549cdca97ea37d304359fa10da9c7fb68f`.
+- The transport-test commit is newer than the successful workflow runs and is not yet CI-verified. Do not describe the latest branch head as green until exact-head CI completes.
+- No runtime behavior changed in this follow-up; it strengthens coverage around the just-fixed voice path. No provider selection, paid call, curriculum publication, learner-data change, merge, or deployment occurred.
+- Physical Android acceptance remains required for microphone permission, both target-language modes, transcript review/edit, cancellation, background/foreground and retry.
+
+### Single next implementation step
+
+- Verify API and mobile CI for exact current head after the transport test commit. If green, keep PR #373 draft awaiting human review and arrange Android device acceptance; if red, fix only the failing check.
