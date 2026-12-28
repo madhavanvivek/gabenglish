@@ -101,3 +101,7 @@ This is a structural check only. It does not verify translation accuracy, Malaya
 - `ml-en.stage1.ask-about-delivery` — replaced the ambiguous final blank with “my order” so the closing sentence directly expresses the stated outcome: the learner is still waiting for the order. The two status and arrival questions remain unchanged.
 
 These are draft clarity corrections only. Malayalam-language and English-teaching reviewers must confirm naturalness and suitability before approval.
+
+## Additional past-tense speaking-frame alignment correction
+
+- `ml-en.stage1.yesterday-and-past` — the learner task and Malayalam instruction request three simple actions from yesterday, but the previous sentence frame only scaffolded two. Extended the frame to three linked past-tense clauses (`Yesterday`, `Then`, `After that`) so the scaffold supports the full requested output. This is a structural alignment correction only; an English educator and Kerala Malayalam editor must still verify naturalness, learner load and accepted alternatives.
