@@ -1360,7 +1360,7 @@
         "descriptions"
       ],
       "learning_objectives": [
-        "Describe who is in your family using simple sentences."
+        "Describe who is in your family, introduce one family member and share one simple fact about them."
       ],
       "prerequisites": [
         "ml-en.stage1.introductions"
@@ -1369,9 +1369,9 @@
         "general"
       ],
       "body": {
-        "teaching_goal": "Describe who is in your family using simple sentences.",
-        "explanation_ml": "കുടുംബത്തെക്കുറിച്ച് പറയുമ്പോൾ There are ... in my family എന്ന് ഉപയോഗിക്കാം. ബന്ധുക്കളെ പരിചയപ്പെടുത്താൻ This is my ... എന്ന് പറയാം.",
-        "explanation_en": "Use There are ... in my family to describe the number of people. Use This is my ... to introduce a family member.",
+        "teaching_goal": "Describe the size of your family, introduce one family member and share one simple fact about them.",
+        "explanation_ml": "കുടുംബത്തിലെ അംഗങ്ങളുടെ എണ്ണം പറയാൻ There are ... in my family എന്ന് ഉപയോഗിക്കാം. ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... എന്നും ആ വ്യക്തിയെക്കുറിച്ച് ഒരു കാര്യം പറയാൻ My ... is a ... എന്നും ഉപയോഗിക്കാം.",
+        "explanation_en": "Use There are ... in my family to describe the number of people. Use This is my ... to introduce a family member, then My ... is a ... to share one simple fact about them.",
         "examples": [
           {
             "en": "There are four people in my family.",
@@ -1382,8 +1382,8 @@
             "ml": "ഇത് എന്റെ സഹോദരിയാണ്."
           },
           {
-            "en": "This is my mother.",
-            "ml": "ഇത് എന്റെ അമ്മയാണ്."
+            "en": "My mother is a teacher.",
+            "ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
           }
         ],
         "guided_practice": [
@@ -1408,21 +1408,22 @@
             "stage_one_domain": "functional_vocabulary"
           },
           {
-            "prompt": "ഇത് എന്റെ അമ്മയാണ്.",
+            "prompt": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.",
             "answers": [
-              "This is my mother."
+              "My mother is a teacher."
             ],
             "accepted_answers": [],
-            "hint": "കുടുംബാംഗത്തെക്കുറിച്ച് ഒരു ലളിതമായ വാക്യം പറയുക.",
-            "feedback": "This is my mother.",
+            "hint": "കുടുംബാംഗത്തെക്കുറിച്ച് ഒരു കാര്യം പറയാൻ My ... is a ... ഉപയോഗിക്കുക.",
+            "feedback": "My mother is a teacher.",
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Tell Gabroo how many people are in your family and introduce one family member.",
-        "speaking_sentence_frame": "There are ___ people in my family. This is my ___.",
+        "speaking_prompt": "Tell Gabroo how many people are in your family. Introduce one family member and share one simple fact about them.",
+        "speaking_sentence_frame": "There are ___ people in my family. This is my ___. My ___ is a ___.",
         "speaking_completion_evidence": [
           "states_the_number_of_people_in_their_family",
-          "introduces_one_family_member"
+          "introduces_one_family_member",
+          "shares_one_simple_fact_about_a_family_member"
         ],
         "quick_check": {
           "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
@@ -1442,6 +1443,12 @@
             "target_en": "This is my sister.",
             "accepted_alternatives": [],
             "note_ml": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is + വ്യക്തിയുടെ ബന്ധം അല്ലെങ്കിൽ പേര് ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.",
+            "target_en": "My mother is a teacher.",
+            "accepted_alternatives": [],
+            "note_ml": "ഒരു കുടുംബാംഗത്തെക്കുറിച്ച് ലളിതമായ വിവരം പറയാൻ My + കുടുംബബന്ധം + is + ജോലി അല്ലെങ്കിൽ വിവരണം ഉപയോഗിക്കാം."
           }
         ],
         "vocabulary": [
@@ -1462,9 +1469,15 @@
             "ml": "അമ്മ",
             "example": "My mother helps me.",
             "example_ml": "എന്റെ അമ്മ എന്നെ സഹായിക്കുന്നു."
+          },
+          {
+            "en": "teacher",
+            "ml": "അധ്യാപകൻ / അധ്യാപിക",
+            "example": "My mother is a teacher.",
+            "example_ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തി ആ വ്യക്തിയെക്കുറിച്ച് ഒരു ലളിതമായ കാര്യം കൂടി പറയൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
