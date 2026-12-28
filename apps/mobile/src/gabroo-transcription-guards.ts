@@ -60,3 +60,21 @@ export function takeGabrooTranscriptionResources<T>(
  refs.conversationId.current=null;
  return resources;
 }
+
+export type GabrooTranscriptionCaptureContext = {
+ captureConversationId:string;
+ currentConversationId:string|null;
+ captureFocusGeneration:number;
+ currentFocusGeneration:number;
+ screenFocused:boolean;
+ appActive:boolean;
+};
+
+/** Reject a native recording that resolves after its conversation or screen session has ended. */
+export function isGabrooTranscriptionCaptureCurrent(
+ context:GabrooTranscriptionCaptureContext
+):boolean{
+ return context.captureConversationId===context.currentConversationId&&
+  context.captureFocusGeneration===context.currentFocusGeneration&&
+  context.screenFocused&&context.appActive;
+}
