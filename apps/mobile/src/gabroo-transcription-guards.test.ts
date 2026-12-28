@@ -2,6 +2,7 @@ import {describe,expect,it} from "vitest";
 import {
  canStartGabrooLocalMicrophoneTest,
  canStartGabrooTranscriptionCapture,
+ isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
  type GabrooLocalMicrophoneTestReadiness,
  type GabrooTranscriptionCaptureReadiness
@@ -69,5 +70,23 @@ describe("Gabroo transcription resource cleanup",()=>{
    uri:{current:null},
    conversationId:{current:null}
   });
+ });
+});
+
+describe("Gabroo pending transcription startup",()=>{
+ const current={
+  captureConversationId:"conversation-1",currentConversationId:"conversation-1",
+  captureFocusGeneration:4,currentFocusGeneration:4,screenFocused:true,appActive:true
+ };
+ it("accepts a native recording created for the still-current focused conversation",()=>{
+  expect(isGabrooTranscriptionCaptureCurrent(current)).toBe(true);
+ });
+ it.each([
+  ["the learner switched conversations",{currentConversationId:"conversation-2"}],
+  ["the screen focus generation changed",{currentFocusGeneration:5}],
+  ["the Gabroo screen blurred",{screenFocused:false}],
+  ["the app moved to the background",{appActive:false}]
+ ] as const)("rejects a late native recording when %s",(_reason,override)=>{
+  expect(isGabrooTranscriptionCaptureCurrent({...current,...override})).toBe(false);
  });
 });
