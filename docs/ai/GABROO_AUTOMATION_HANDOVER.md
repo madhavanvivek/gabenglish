@@ -1534,3 +1534,39 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish exact-head API and mobile CI for PR #357 `22cde018bc52f918c043128ea316db870f8f6677`; inspect any remaining failure logs and fix only demonstrated issues. Keep all lessons unpublished pending human editorial and learning-design approval.
+
+
+## Development continuation — 2026-12-29 (verified Stage 1 speaking evidence)
+
+### Current branch checkpoint
+- PR #357 remains the active Stage 1 content/assessment branch: `content/stage1-english-speaking-task-prompts` → `docs/stage1-speaking-prompt-editorial-audit`; open, draft, mergeable at last read, no submitted reviews or inline review threads.
+- Current code/test head before this handover append: `365a7204f2fe7258dbcbfd281ca7d25106342563`.
+- The branch now includes migration `0041_verified_gabroo_stage_assessment_evidence.sql`, which permits `guided_conversation` evidence only when it is linked to the same learner's lesson-bound Gabroo speaking session, Stage 1 English-learning direction, completed session, closed conversation, at least one persisted speaking turn, and a consumed voice receipt whose reviewed transcript hash matches the persisted user message.
+- The database trigger also keeps learner-captured `listening_task` and `educator_observation` sources blocked until their separate verified capture/reviewer workflows exist. Guided conversation evidence remains pending and unscored; it does not grant progression.
+
+### Additional fail-closed checks implemented
+- Tightened the voice-receipt predicate: a receipt counts only when `consumed_at <= expires_at` and `language_detected IN ('en','mixed')`. This prevents an expired receipt or unknown/non-target-language transcript from being counted as English speaking evidence.
+- Updated the database integration test `apps/api/src/placement-postgres.integration.test.ts` to cover:
+  - a valid completed lesson-bound Gabroo speaking session with a consumed, hash-matched English voice receipt, producing pending/unscored evidence;
+  - a completed session with a speaking turn but no consumed voice receipt being rejected;
+  - an unknown-language receipt being rejected;
+  - a consumed receipt whose expiry predates consumption being rejected.
+- The integration fixture uses the real migration triggers, voice-receipt foreign keys, message hash, speaking turn, lesson context, session ownership and conversation lifecycle. It is gated by the existing PostgreSQL integration test's `DATABASE_URL` configuration.
+
+### Exact-head CI
+- Push workflow [52354149133](https://github.com/madhavanvivek/gabenglish/actions/runs/52354149133) and PR workflow [52354156889](https://github.com/madhavanvivek/gabenglish/actions/runs/52354156889) were queued for exact code/test head `365a7204f2fe7258dbcbfd281ca7d25106342563` at last inspection. No pass is claimed; both API and mobile jobs still need completion.
+- The integration test's actual database execution therefore remains unverified until the API job completes against its PostgreSQL service.
+
+### Content editorial work observed on the same branch
+- The family-and-people example/practice was adjusted to stay within the lesson's assessed objective: introducing one family member rather than adding an unrelated occupation statement.
+- The lost-item lesson's Malayalam plural references were aligned with English plural `keys`, including `താക്കോലുകൾ`, `them`, and the prompt's singular/plural distinction.
+- The yesterday-and-past lesson gained guided practice sequencing finished actions with `First` and `Then/After that`.
+- These remain draft editorial corrections. All 32 Stage 1 lessons still require fluent Kerala Malayalam, English and learning-design review before approval/publication.
+
+### Safety and release gates
+- No merge, production deploy, curriculum import/publication, learner evidence insertion in a live environment, provider selection, paid API call, credentials or R2 activation was performed.
+- PR #373's earlier exact-head CI pass does not substitute for physical Android voice acceptance in both learning directions.
+- Do not mark verified speaking evidence production-ready solely from this integration test; verify API route integration, staging database migration, and physical Android voice receipt flow before enabling learner checkpoint submission.
+
+### Single next implementation step
+- Finish exact-head API and mobile CI for `365a7204f2fe7258dbcbfd281ca7d25106342563`. Inspect the PostgreSQL integration test output first; fix only concrete failures, then verify the same voice-evidence path end-to-end on staging and Android before any rollout.
