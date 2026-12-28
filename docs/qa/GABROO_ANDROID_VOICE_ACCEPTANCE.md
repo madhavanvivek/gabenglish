@@ -68,6 +68,7 @@ Run these cases separately; reset to a clean conversation state between cases.
 - [ ] In a test build, inject one temporary-file deletion failure during Discard recording. Verify the URI remains available for retry, the UI shows Retry cleanup, and starting another capture is blocked until cleanup succeeds. Restore deletion, retry cleanup, and confirm a fresh capture can start.
 - [ ] Repeat the temporary-file deletion failure during the local-only microphone test, including after navigating away from Gabroo. Verify the retained recording reference supports Retry cleanup on return and that a fresh transcription or local capture remains blocked until cleanup succeeds.
 - [ ] Verify a failed callback-detachment or native-stop cleanup result never displays a successful cleanup message; retry or safe-restart guidance remains visible and no new capture starts while the resource is still owned.
+- [ ] In a test build, inject one audio-session restoration failure after transcription capture has stopped and its temporary file has been saved. Verify the app blocks another capture and shows Retry audio cleanup; restore audio-session reset, retry, and confirm cleanup succeeds without attempting to delete the already-deleted file again or showing a false success before reset succeeds.
 - [ ] Return from Android settings after changing microphone permission. The screen reflects the new permission state without requiring a stale session to be reused.
 
 ## 5. Lesson handoff and progress boundaries
