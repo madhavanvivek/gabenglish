@@ -32,7 +32,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.permissions-and-availability` — both prompts now require a polite permission request, an availability question and an alternative meeting time; reviewer should confirm Malayalam naturalness and Stage 1 suitability.
 - `ml-en.stage1.apologies-and-clarification` — both prompts now require an apology for missing information, a repetition request and a follow-up check of understanding; reviewer should confirm Malayalam naturalness and Stage 1 workload.
 - `ml-en.stage1.make-appointments` — both prompt fields now ask the learner to book an available appointment and politely request a different time. Reviewer must still verify the Malayalam wording, role-play naturalness and alignment with the lesson evidence.
-- `ml-en.stage1.restaurant-ordering` — both prompt fields now explicitly require ordering one food item and one drink, in addition to requesting the menu and bill; the sentence frame names the bill request. Reviewer should confirm Malayalam naturalness and the order's suitability for Stage 1.
+- `ml-en.stage1.restaurant-ordering` — both prompt fields require ordering one food item and one drink, in addition to requesting the menu and bill; the sentence frame names the bill request. The example and guided practice now model “a cup of tea” rather than “a tea”. Reviewer should confirm Malayalam naturalness and the order's suitability for Stage 1.
 - `ml-en.stage1.train-ticket-and-platform` — both prompt fields now ask for a ticket to Kannur, the fare and the departure platform; reviewer should confirm the Malayalam wording is natural and equivalent.
 
 ## Cross-field alignment flags: objective, task and evidence
