@@ -2492,8 +2492,8 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Say how you usually travel and how long the journey takes.",
-        "speaking_sentence_frame": "I travel by ____. It takes ____ minutes.",
+        "speaking_prompt": "Say how you usually travel and how long the journey takes. Then ask where the bus stop is.",
+        "speaking_sentence_frame": "I travel by ____. It takes ____ minutes. Where is the bus stop?",
         "quick_check": {
           "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
           "reference_answer": "It shows the way we travel."
@@ -2546,9 +2546,10 @@
         ],
         "speaking_completion_evidence": [
           "states_a_mode_of_transport",
-          "communicates_a_journey_duration"
+          "communicates_a_journey_duration",
+          "asks_where_the_bus_stop_is"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ. ബസ് സ്റ്റോപ്പ് എവിടെയാണെന്നും ചോദിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
