@@ -3090,15 +3090,16 @@
         ],
         "guided_practice": [
           {
-            "prompt": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം.",
+            "prompt": "എനിക്ക് അത് കേൾക്കാനായില്ല, ക്ഷമിക്കണം.",
             "answers": [
-              "I'm sorry I'm late."
+              "I'm sorry, I didn't hear that."
             ],
             "accepted_answers": [
-              "Sorry I'm late."
+              "Sorry, I didn't hear that.",
+              "I'm sorry, I couldn't hear that."
             ],
-            "hint": "I'm sorry എന്ന് തുടങ്ങി കാരണം ചേർക്കൂ.",
-            "feedback": "ശരി! ഇത് വൈകിയതിന് ക്ഷമ ചോദിക്കുന്ന മാന്യമായ രീതിയാണ്.",
+            "hint": "ക്ഷമ ചോദിച്ച് I'm sorry, I didn't hear... എന്ന് പറയാം.",
+            "feedback": "ശരി! കേൾക്കാനാകാത്ത കാര്യം മാന്യമായി അറിയിച്ചു.",
             "stage_one_domain": "sentence_construction"
           },
           {
@@ -3126,20 +3127,21 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Imagine you did not hear something. Apologise and ask the other person to repeat it.",
-        "speaking_sentence_frame": "I'm sorry, I didn't ____. Could you ____?",
+        "speaking_prompt": "Imagine you did not hear an important detail. Apologise, ask the other person to repeat it, then check what they mean.",
+        "speaking_sentence_frame": "I'm sorry, I didn't hear ____. Could you repeat that, please? Do you mean ____?",
         "quick_check": {
           "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
           "reference_answer": "It asks someone to say it again."
         },
         "teaching_points": [
           {
-            "prompt_ml": "ഞാൻ വൈകിയതിൽ ക്ഷമിക്കണം.",
-            "target_en": "I'm sorry I'm late.",
+            "prompt_ml": "എനിക്ക് അത് കേൾക്കാനായില്ല, ക്ഷമിക്കണം.",
+            "target_en": "I'm sorry, I didn't hear that.",
             "accepted_alternatives": [
-              "I am sorry I am late."
+              "Sorry, I didn't hear that.",
+              "I'm sorry, I couldn't hear that."
             ],
-            "note_ml": "ക്ഷമ ചോദിക്കാൻ I'm sorry + കാരണം പറയാം."
+            "note_ml": "കേൾക്കാനാകാത്ത കാര്യം പറയുമ്പോൾ I'm sorry, I didn't hear... എന്ന് ഉപയോഗിക്കാം."
           },
           {
             "prompt_ml": "ദയവായി അത് വീണ്ടും പറയാമോ?",
@@ -3180,9 +3182,10 @@
         ],
         "speaking_completion_evidence": [
           "apologises_for_missing_information",
-          "requests_repetition_politely"
+          "requests_repetition_politely",
+          "checks_understanding_with_a_follow_up_question"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ വൈകിയെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് കാരണം ചുരുക്കത്തിൽ പറയൂ. മനസ്സിലാകാത്ത കാര്യം വീണ്ടും വിശദീകരിക്കാനും ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "പ്രധാനപ്പെട്ട ഒരു കാര്യം നിങ്ങൾക്ക് കേൾക്കാനായില്ലെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കൂ. തുടർന്ന് അവർ ഉദ്ദേശിച്ചത് എന്താണെന്ന് ഉറപ്പാക്കാൻ ഒരു ചോദ്യം ചോദിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
