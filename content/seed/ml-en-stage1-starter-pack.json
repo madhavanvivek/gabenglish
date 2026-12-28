@@ -3004,15 +3004,15 @@
         ],
         "guided_practice": [
           {
-            "prompt": "എനിക്ക് ഇവിടെ ഇരിക്കാമോ?",
+            "prompt": "എനിക്ക് നിങ്ങളുടെ പുസ്തകം കടം വാങ്ങാമോ?",
             "answers": [
-              "May I sit here?"
+              "May I borrow your book?"
             ],
             "accepted_answers": [
-              "Can I sit here?"
+              "Can I borrow your book?"
             ],
-            "hint": "May I അല്ലെങ്കിൽ Can I ഉപയോഗിച്ച് അനുമതി ചോദിക്കൂ.",
-            "feedback": "ശരി! രണ്ടും അനുമതി ചോദിക്കാൻ ഉപയോഗിക്കാം.",
+            "hint": "അനുമതി ചോദിക്കാൻ May I ...? എന്ന് തുടങ്ങൂ.",
+            "feedback": "നന്നായി! പുസ്തകം കടം വാങ്ങാൻ മാന്യമായി അനുമതി ചോദിച്ചു.",
             "stage_one_domain": "sentence_construction"
           },
           {
@@ -3023,21 +3023,22 @@
             "accepted_answers": [
               "Are you available this evening?"
             ],
-            "hint": "Are you free എന്ന ചോദ്യത്തോടെ തുടങ്ങൂ.",
-            "feedback": "നന്നായി! ഒരാളുടെ സൗകര്യം ചോദിക്കുന്ന വാക്യമാണിത്.",
+            "hint": "ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are you free ...? ഉപയോഗിക്കൂ.",
+            "feedback": "ശരി! കണ്ടുമുട്ടാൻ സൗകര്യമുണ്ടോ എന്ന് ചോദിച്ചു.",
             "stage_one_domain": "functional_vocabulary"
           },
           {
-            "prompt": "നാളെ നിങ്ങൾക്ക് പറ്റുമോ?",
+            "prompt": "നാളെ കണ്ടുമുട്ടാമോ?",
             "answers": [
-              "Is tomorrow okay for you?"
+              "Can we meet tomorrow?"
             ],
             "accepted_answers": [
-              "Would tomorrow work for you?"
+              "Would tomorrow work for you?",
+              "Is tomorrow okay for you?"
             ],
-            "hint": "Is tomorrow okay എന്ന രീതിയിൽ ചോദിക്കാം.",
-            "feedback": "ശരി! സമയം ഉറപ്പിക്കാൻ ഉപയോഗിക്കുന്ന സ്വാഭാവിക ചോദ്യമാണ്.",
-            "stage_one_domain": "grammar_and_patterns"
+            "hint": "മറ്റൊരു സമയം നിർദ്ദേശിക്കാൻ Can we meet tomorrow? എന്ന് ചോദിക്കാം.",
+            "feedback": "നന്നായി! മറ്റൊരു സമയം വിനയത്തോടെ നിർദ്ദേശിച്ചു.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Ask a friend politely if you may borrow their book. Then ask if they are free to meet this evening. If they are not, suggest meeting tomorrow.",
