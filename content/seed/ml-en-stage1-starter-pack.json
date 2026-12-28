@@ -1380,6 +1380,10 @@
           {
             "en": "This is my sister.",
             "ml": "ഇത് എന്റെ സഹോദരിയാണ്."
+          },
+          {
+            "en": "My parents live in Kannur.",
+            "ml": "എന്റെ മാതാപിതാക്കൾ കണ്ണൂരിലാണ് താമസിക്കുന്നത്."
           }
         ],
         "guided_practice": [
@@ -1402,6 +1406,18 @@
             "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
             "feedback": "This is my sister.",
             "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എന്റെ മാതാപിതാക്കൾ കണ്ണൂരിലാണ് താമസിക്കുന്നത്.",
+            "answers": [
+              "My parents live in Kannur."
+            ],
+            "accepted_answers": [
+              "My parents are living in Kannur."
+            ],
+            "hint": "Parents എന്ന ബഹുവചന subject-നൊപ്പം live എന്ന verb ഉപയോഗിക്കുക.",
+            "feedback": "My parents live in Kannur.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Tell Gabroo how many people are in your family and introduce one family member.",
@@ -1428,6 +1444,14 @@
             "target_en": "This is my sister.",
             "accepted_alternatives": [],
             "note_ml": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is + വ്യക്തിയുടെ ബന്ധം അല്ലെങ്കിൽ പേര് ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "എന്റെ മാതാപിതാക്കൾ കണ്ണൂരിലാണ് താമസിക്കുന്നത്.",
+            "target_en": "My parents live in Kannur.",
+            "accepted_alternatives": [
+              "My parents are living in Kannur."
+            ],
+            "note_ml": "Parents എന്ന ബഹുവചന subject-നൊപ്പം simple present-ൽ live ഉപയോഗിക്കാം."
           }
         ],
         "vocabulary": [
