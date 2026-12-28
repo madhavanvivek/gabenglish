@@ -8,6 +8,7 @@ import {
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
  retainGabrooTranscriptionCleanupUri,
+ restoreGabrooAudioMode,
  takeGabrooTranscriptionResources,
  withGabrooTranscriptionCleanupLock,
  withGabrooTranscriptionResourcesCleanupLock,
