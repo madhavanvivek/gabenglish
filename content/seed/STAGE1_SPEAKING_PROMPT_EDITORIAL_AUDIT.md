@@ -141,3 +141,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Work, study and daily-responsibility inclusion correction
 
 - `ml-en.stage1.work-and-study` — broadened the learner's choice from work or studies to work, studies, or regular daily responsibilities. Added a simple household-responsibility example (`I help at home and water the plants.`) and a matching teaching point, while retaining the existing work and study examples. The objective, bilingual speaking prompt, sentence frame and completion evidence now refer to the selected context. This remains draft wording; a fluent Kerala Malayalam editor and English educator must verify naturalness, equivalence and Stage 1 suitability. All lessons remain draft/pending review.
+
+
+- `ml-en.stage1.train-ticket-and-platform` — changed the speaking scenario from a fixed ticket to Kannur to a destination chosen by the learner, matching the blank destination slot in the sentence frame and the objective's general destination wording. The guided-practice examples remain fixed to Kannur as a worked example. Reviewer should verify that the Malayalam instruction is natural and that the prompt/frame provide enough context for the fare question.
