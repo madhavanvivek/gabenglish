@@ -113,3 +113,9 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.restaurant-ordering` — aligned the restaurant role-play to one learner speaking for themselves. The speaking prompt was singular, but menu and bill examples/practice used `we`/`ഞങ്ങൾക്ക്`, while the food order used `I`/`എനിക്ക്`. Menu and bill prompts, examples, teaching points, guided-practice answers and English explanation now consistently use `I`/`എനിക്ക്`; the food order remains first-person singular. Educator review should confirm the Malayalam register and intended learner scenario.
+
+## Guided-practice answer-key cleanup
+
+- Removed 38 entries where a guided-practice `accepted_answers` value repeated an answer already present in that same exercise's primary `answers` list. Kept distinct accepted alternatives and removed any repeated alternatives within an exercise.
+- Added a regression test to ensure accepted answers add distinct alternatives rather than duplicate primary answers, and remain unique after Unicode normalization, whitespace normalization and case folding.
+- This is answer-key deduplication only; it does not change the intended learner task or constitute language/editorial approval. All 32 lessons remain draft/pending review.
