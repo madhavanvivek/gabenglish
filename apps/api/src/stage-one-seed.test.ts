@@ -30,7 +30,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
   const yesterdayLesson=seed.items.find(item=>item.id==="ml-en.stage1.yesterday-and-past");
   const mappedYesterday=mapStageOneSeedItem(yesterdayLesson!);
-  expect(mappedYesterday.authoring.speaking_completion_evidence).toEqual(yesterdayLesson?.body.speaking_completion_evidence);
+  expect(mappedYesterday.authoring.speaking_completion_evidence).toEqual(["describes_three_activities_from_yesterday","uses_simple_past_tense_for_each_activity","sequences_yesterdays_activities_clearly"]);
   expect(projectLearnerLessonContent(mappedYesterday)).not.toHaveProperty("authoring");
   expect(yesterdayLesson?.body.speaking_prompt).toContain("three simple things");
   expect(yesterdayLesson?.body.speaking_sentence_frame).toContain("After that");
