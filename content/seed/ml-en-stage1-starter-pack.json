@@ -2403,6 +2403,19 @@
             "hint": "because ഉപയോഗിച്ച് കാരണം ചേർക്കൂ: it is interesting.",
             "feedback": "ശരി! because രണ്ട് ആശയങ്ങളെ ബന്ധിപ്പിക്കുന്നു.",
             "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു. എനിക്ക് ഇത് ഇഷ്ടമാണ്, കാരണം ഇത് ശാന്തമാണ്.",
+            "answers": [
+              "I think this place is beautiful. I like it because it is peaceful."
+            ],
+            "accepted_answers": [
+              "I think this is a beautiful place. I like it because it is quiet.",
+              "I think this place is lovely. I like it because it is peaceful."
+            ],
+            "hint": "ആദ്യം I think ഉപയോഗിച്ച് അഭിപ്രായം പറയൂ. തുടർന്ന് I like it because ... ഉപയോഗിച്ച് കാരണം ചേർക്കൂ.",
+            "feedback": "നന്നായി! അഭിപ്രായവും ഇഷ്ടവും അതിന്റെ കാരണവും രണ്ട് പൂർണ്ണ വാക്യങ്ങളിൽ ബന്ധിപ്പിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Choose a food, book or place. Give your opinion using “I think …”. Then say that you like it and explain why using “because …”.",
