@@ -487,9 +487,21 @@ export default function GabrooScreen(){
    if(requestId!==transcriptionRequestId.current)return;
    if(!result.receipt_id)throw new Error("Gabroo could not verify this voice session. Please try recording again.");
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
-   const uploadedUri=transcriptionUriRef.current;transcriptionUriRef.current=null;
-   if(uploadedUri)await FileSystem.deleteAsync(uploadedUri,{idempotent:true}).catch(()=>undefined);
-   setSpeechNotice("Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet.");
+   const uploadedUri=transcriptionUriRef.current;
+   let temporaryAudioDeleted=true;
+   if(uploadedUri){
+    try{
+     await FileSystem.deleteAsync(uploadedUri,{idempotent:true});
+     if(transcriptionUriRef.current===uploadedUri)transcriptionUriRef.current=null;
+    }catch{
+     temporaryAudioDeleted=false;
+    }
+   }
+   if(requestId===transcriptionRequestId.current){
+    setSpeechNotice(temporaryAudioDeleted
+     ?"Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet."
+     :"Transcript ready. Review or edit it below. The temporary audio could not be deleted from this device; discard the recording to retry cleanup.");
+   }
   }catch(reason){
    await discardTranscriptionAudio();
    if(requestId===transcriptionRequestId.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not transcribe this recording. Your audio will be discarded.");
