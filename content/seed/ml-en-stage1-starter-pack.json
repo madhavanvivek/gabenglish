@@ -1498,8 +1498,8 @@
       ],
       "body": {
         "teaching_goal": "Use simple past-tense sentences to describe yesterday.",
-        "explanation_ml": "ഇന്നലെ നടന്ന കാര്യങ്ങൾ പറയാൻ സാധാരണയായി past tense ഉപയോഗിക്കുന്നു. ചില ക്രിയകൾക്ക് -ed ചേർക്കും; ചില ക്രിയകൾക്ക് went, ate, saw പോലുള്ള വ്യത്യസ്ത രൂപങ്ങളുണ്ട്.",
-        "explanation_en": "Use the simple past to talk about finished actions. Some verbs take -ed, while others change form, such as go → went and eat → ate.",
+        "explanation_ml": "ഇന്നലെ നടന്ന കാര്യങ്ങൾ പറയാൻ സാധാരണയായി past tense ഉപയോഗിക്കുന്നു. ചില ക്രിയകൾക്ക് -ed ചേർക്കും; ചില ക്രിയകൾക്ക് went, ate, saw പോലുള്ള വ്യത്യസ്ത രൂപങ്ങളുണ്ട്. കഴിഞ്ഞ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ പറയാൻ First, Then, After that എന്നീ വാക്കുകൾ ഉപയോഗിക്കാം.",
+        "explanation_en": "Use the simple past to talk about finished actions. Some verbs take -ed, while others change form, such as go → went and eat → ate. Use First, Then and After that to put finished actions in the order they happened.",
         "examples": [
           {
             "en": "I watched a film yesterday.",
@@ -1549,8 +1549,8 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo three simple things you did yesterday.",
-        "speaking_sentence_frame": "Yesterday, I ___. Then I ___. After that, I ___.",
+        "speaking_prompt": "Tell Gabroo three simple things you did yesterday in the order they happened. Use 'First', 'Then' and 'After that' to connect your sentences.",
+        "speaking_sentence_frame": "Yesterday, first I ___. Then I ___. After that, I ___.",
         "speaking_completion_evidence": [
           "describes_three_activities_from_yesterday",
           "uses_simple_past_tense_for_each_activity",
@@ -1587,6 +1587,14 @@
               "I made dinner at home."
             ],
             "note_ml": "cook എന്ന ക്രിയയുടെ past രൂപം cooked ആണ്."
+          },
+          {
+            "prompt_ml": "ആദ്യം ഞാൻ ചന്തയിൽ പോയി. പിന്നീട് ഞാൻ ഭക്ഷണം പാകം ചെയ്തു.",
+            "target_en": "First, I went to the market. Then I cooked dinner.",
+            "accepted_alternatives": [
+              "After that, I cooked dinner."
+            ],
+            "note_ml": "കഴിഞ്ഞ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ പറയാൻ First, Then, After that എന്നീ വാക്കുകൾ ഉപയോഗിക്കാം."
           }
         ],
         "vocabulary": [
@@ -1609,7 +1617,7 @@
             "example_ml": "ഞാൻ കുറച്ച് പഴങ്ങൾ വാങ്ങി."
           }
         ],
-        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ ഗബ്രൂവിനോട് പറയൂ. വാക്യങ്ങൾ ബന്ധിപ്പിക്കാൻ 'First', 'Then', 'After that' എന്നിവ ഉപയോഗിക്കൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
