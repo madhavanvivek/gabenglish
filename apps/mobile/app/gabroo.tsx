@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooTranscriptionCapture} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -382,7 +382,7 @@ export default function GabrooScreen(){
   if(!captureConversation?.id||!canStartGabrooTranscriptionCapture({
    hasConversation:true,consentGranted:transcriptionConsent,
    recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
-   operationBusy:transcriptionOperationRef.current||transcriptionBusy,
+   operationBusy:transcriptionOperationRef.current||transcriptionBusy||recordingOperationRef.current||recordingBusy,
    recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current||transcriptionUriRef.current),
    uploadInFlight:Boolean(transcriptionUploadControllerRef.current)
   }))return;
@@ -552,7 +552,13 @@ export default function GabrooScreen(){
  };
  const startLocalCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
-  if(!voiceCaptureConsent||voiceSessionState!=="ready"||recordingOperationRef.current||recordingRef.current||transcriptionRecordingRef.current||transcriptionUriRef.current)return;
+  if(!canStartGabrooLocalMicrophoneTest({
+   consentGranted:voiceCaptureConsent,voiceSessionReady:voiceSessionState==="ready",
+   localOperationBusy:recordingOperationRef.current,localRecordingExists:Boolean(recordingRef.current),
+   transcriptionOperationBusy:transcriptionOperationRef.current,
+   transcriptionRecordingExists:Boolean(transcriptionRecordingRef.current||transcriptionUriRef.current),
+   transcriptionUploadInFlight:Boolean(transcriptionUploadControllerRef.current)
+  }))return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
   try{
