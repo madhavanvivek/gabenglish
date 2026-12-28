@@ -2662,6 +2662,30 @@
             "hint": "I എന്നതിന് ശേഷം help എന്ന ക്രിയ ഉപയോഗിക്കൂ.",
             "feedback": "ശരി! help customers ഒരു ലളിതമായ ജോലിവിവരണമാണ്.",
             "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുകയും ഫോൺ കോളുകൾക്ക് മറുപടി നൽകുകയും ചെയ്യുന്നു.",
+            "answers": [
+              "I help customers and answer phone calls."
+            ],
+            "accepted_answers": [
+              "I assist customers and answer phone calls."
+            ],
+            "hint": "രണ്ട് പതിവ് ജോലികൾ ബന്ധിപ്പിക്കാൻ and ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! രണ്ട് പതിവ് ജോലികളും വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ ക്ലാസിൽ പങ്കെടുക്കുകയും കുറിപ്പുകൾ എഴുതുകയും ചെയ്യുന്നു.",
+            "answers": [
+              "I attend classes and take notes."
+            ],
+            "accepted_answers": [
+              "I go to classes and take notes."
+            ],
+            "hint": "പഠനവുമായി ബന്ധപ്പെട്ട രണ്ട് പ്രവർത്തനങ്ങൾ and ഉപയോഗിച്ച് ബന്ധിപ്പിക്കൂ.",
+            "feedback": "ശരി! പഠനവുമായി ബന്ധപ്പെട്ട രണ്ട് പ്രവർത്തനങ്ങൾ വിവരിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
           }
         ],
         "speaking_prompt": "Describe your job or studies. Then tell Gabroo about two things you usually do at work or as part of your studies.",
@@ -2692,6 +2716,14 @@
             "target_en": "I help customers.",
             "accepted_alternatives": [],
             "note_ml": "I, you, we, they എന്നിവയ്ക്കൊപ്പം simple present-ൽ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക."
+          },
+          {
+            "prompt_ml": "ഞാൻ ക്ലാസിൽ പങ്കെടുക്കുകയും കുറിപ്പുകൾ എഴുതുകയും ചെയ്യുന്നു.",
+            "target_en": "I attend classes and take notes.",
+            "accepted_alternatives": [
+              "I go to classes and take notes."
+            ],
+            "note_ml": "രണ്ട് പതിവ് പ്രവർത്തനങ്ങൾ ഒരുമിച്ച് പറയാൻ and ഉപയോഗിക്കാം. രണ്ട് ക്രിയകളും ഒരേ subject-നോട് ബന്ധിപ്പിക്കുക."
           }
         ],
         "vocabulary": [
