@@ -35,6 +35,12 @@ describe("Stage 1 seed import mapping",()=>{
   expect(yesterdayLesson?.body.speaking_prompt).toContain("three simple things");
   expect(yesterdayLesson?.body.speaking_sentence_frame).toContain("After that");
   expect(yesterdayLesson?.body.speaking_completion_evidence).toEqual(["describes_three_activities_from_yesterday","uses_simple_past_tense_for_each_activity","sequences_yesterdays_activities_clearly"]);
+  const familyLesson=seed.items.find(item=>item.id==="ml-en.stage1.family-and-people");
+  expect(familyLesson?.body.examples).toHaveLength(3);
+  expect(familyLesson?.body.examples.some(example=>example.en==="My mother is a teacher."&&example.ml==="എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.")).toBe(true);
+  expect(familyLesson?.body.guided_practice).toHaveLength(3);
+  expect(familyLesson?.body.guided_practice[2]?.answers).toContain("My mother is a teacher.");
+  expect(familyLesson?.body.vocabulary).toHaveLength(3);
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
   expect(workStudyLesson?.body.speaking_prompt).toContain("regular daily responsibilities");
