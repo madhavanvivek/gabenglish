@@ -54,6 +54,9 @@ For each direction, use a short test utterance in the target language.
 Run these cases separately; reset to a clean conversation state between cases.
 
 - [ ] Background the app while recording. Capture stops or is discarded safely; returning does not resume an old recording.
+- [ ] Navigate away from Gabroo while a transcription recording is active. The screen must detach its recording/temporary-file references before asynchronous cleanup, stop and unload the recording, delete the temporary file, and never revive the old capture when Gabroo is reopened.
+- [ ] Navigate away while microphone startup is still awaiting native audio setup/recording creation. If a recording is created after the screen loses focus, it must be unloaded and deleted; reopening Gabroo must start with no stale recording, URI, conversation association, or busy state.
+- [ ] Navigate away during transcription stop/cleanup and during an upload separately. The old screen must not update the reopened screen; uploads must be aborted/invalidated and temporary audio must be cleaned up without duplicate submission.
 - [ ] Background the app immediately after tapping Start, while Android audio-mode setup or native recording creation may still be pending. If startup resolves after backgrounding, the app must discard/unload that late-created recording; returning must not show an active or resumable old recording.
 - [ ] Repeat the startup-interruption case several times, then start a fresh local microphone test and a fresh transcription capture independently to confirm the audio session is recoverable.
 - [ ] Background the app while transcription is in flight. The request is aborted/invalidated; a stale response is not shown as the current transcript.
