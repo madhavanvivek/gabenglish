@@ -24,7 +24,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 
 - `ml-en.stage1.places-and-weather` — nearby place and today's weather vs. where the learner lives and local weather.
 - `ml-en.stage1.feelings-and-simple-needs` — current feeling plus one simple need vs. explaining a need if one exists.
-- `ml-en.stage1.plans-and-invitations` — invite a friend to something tomorrow vs. discuss tomorrow/weekend plans and practise inviting a friend.
+- `ml-en.stage1.plans-and-invitations` — both prompts now require a simple future plan, a “Let's …” shared-activity suggestion and a “Would you like to …?” invitation; reviewer should confirm naturalness and stage fit.
 - `ml-en.stage1.opinions-and-reasons` — food/book/place vs. food/movie/place.
 - `ml-en.stage1.transport-and-commuting` — both prompts now cover usual travel method, journey duration and a bus-stop enquiry; reviewer should confirm the Malayalam wording and Stage 1 suitability.
 - `ml-en.stage1.work-and-study` — describe work/study in two sentences vs. describe two daily activities.
@@ -58,7 +58,7 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 
 
 
-| `ml-en.stage1.plans-and-invitations` | The objective explicitly teaches suggesting a plan with “Let's”, but the speaking frame and completion evidence only require an invitation and shared activity. | Confirm whether learners must produce a “Let's …” suggestion. If so, include it in both prompts, the frame and evidence; otherwise narrow the objective. |
+| `ml-en.stage1.plans-and-invitations` | Both prompt fields, the sentence frame and completion evidence now require a simple future plan, a “Let's …” suggestion and a polite invitation. | Confirm that the three-turn sequence is manageable at Stage 1 and that the Malayalam wording is equivalent. |
 | `ml-en.stage1.opinions-and-reasons` | Both speaking prompts now explicitly require the learner to state an opinion with “I think …” and give a reason with “because …”; the sentence frame already models both forms. | Reviewer should confirm the Malayalam instruction is natural and equivalent, and decide whether completion evidence should explicitly check use of “I think” before approval. |
 | `ml-en.stage1.make-appointments` | Both prompt fields now ask the learner to book an available appointment and politely request a different time. The frame and evidence remain aligned; a Malayalam editor should verify the revised instruction's naturalness and equivalence. | Confirm that the revised Malayalam instruction naturally expresses both booking an available appointment and politely requesting a different time, and that the role-play evidence captures both actions. |
 | `ml-en.stage1.return-or-exchange-item` | Both draft prompts now ask learners to explain an item problem and choose either a return for a refund or an exchange. The sentence frame, completion evidence, examples and guided practice now model both options. | Confirm the Malayalam wording and whether presenting both options is manageable at Stage 1; verify the return/refund wording is natural and locally appropriate. |
