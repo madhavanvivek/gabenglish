@@ -130,3 +130,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.opinions-and-reasons` — reordered the speaking sentence frame to follow the learner instruction: first state an opinion with `I think ...`, then state the preference and give its reason with `I like ... because ...`. Updated both English and Malayalam speaking prompts to make that sequence explicit. The completion evidence already checks opinion, preference and reason; educator review should confirm that the combined frame remains accessible at Stage 1.
+
+
+- `ml-en.stage1.work-and-study` — added separate guided-practice examples for two regular workplace activities and two regular study activities, plus a teaching point for joining two routine actions with `and`. This gives learners concrete practice for the existing objective and speaking frame, while retaining both employed and studying learner pathways. Educator review should check the examples' inclusiveness and Malayalam naturalness.
