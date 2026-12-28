@@ -34,8 +34,10 @@ BEGIN
       FROM speaking_sessions s
       JOIN gabroo_conversations c ON c.learning_session_id=s.id
       WHERE s.id=NEW.learning_session_id AND c.user_id=s.user_id;
+    IF session_owner IS DISTINCT FROM (SELECT user_id FROM learner_stage_assessments WHERE id=NEW.assessment_id) THEN
+      RAISE EXCEPTION 'Stage assessment evidence session owner mismatch';
+    END IF;
     IF session_activity IS DISTINCT FROM 'speaking'
-      OR session_owner IS DISTINCT FROM (SELECT user_id FROM learner_stage_assessments WHERE id=NEW.assessment_id)
       OR session_status IS DISTINCT FROM 'completed'
       OR conversation_status IS DISTINCT FROM 'closed'
       OR conversation_lesson_id IS NULL
