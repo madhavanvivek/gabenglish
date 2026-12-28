@@ -874,7 +874,9 @@
         "preferences"
       ],
       "learning_objectives": [
-        "Express a food preference and make a simple request."
+        "Say which food or drink you like.",
+        "Make a simple polite food or drink request.",
+        "Say which food you do not eat."
       ],
       "prerequisites": [
         "ml-en.stage1.needs-and-wants"
@@ -883,7 +885,7 @@
         "general"
       ],
       "body": {
-        "teaching_goal": "Express a food preference and make a simple request.",
+        "teaching_goal": "Talk about food preferences, make a polite request and explain a simple dietary preference.",
         "explanation_ml": "ഭക്ഷണത്തെക്കുറിച്ച് പറയുമ്പോൾ ഇഷ്ടം അറിയിക്കാൻ like ഉപയോഗിക്കാം. എന്തെങ്കിലും വേണമെന്ന് പറയാൻ want അല്ലെങ്കിൽ would like ഉപയോഗിക്കാം. വിനയത്തോടെ ചോദിക്കാൻ please ചേർക്കാം.",
         "explanation_en": "Use like to describe preferences. Use want for a direct need and would like for a more polite request. Add please when making a request.",
         "examples": [
@@ -936,12 +938,12 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo what food and drinks you like and what you would order.",
-        "speaking_sentence_frame": "I like ___. I would like ___, please.",
+        "speaking_prompt": "Tell Gabroo one food or drink you like. Order one food or drink politely, then say one kind of food you do not eat.",
+        "speaking_sentence_frame": "I like ___. I would like ___, please. I do not eat ___.",
         "speaking_completion_evidence": [
-          "communicates_the_intended_message",
-          "uses_a_clear_target_sentence",
-          "responds_to_a_simple_follow_up"
+          "states_a_food_or_drink_preference",
+          "makes_a_polite_food_or_drink_request",
+          "states_a_food_they_do_not_eat"
         ],
         "quick_check": {
           "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
@@ -997,7 +999,7 @@
             "example_ml": "എനിക്ക് ചായ ഓർഡർ ചെയ്യണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭക്ഷണവും പാനീയങ്ങളും എന്തൊക്കെയാണെന്ന് പറയൂ. നിങ്ങൾ എന്താണ് ഓർഡർ ചെയ്യാൻ ആഗ്രഹിക്കുന്നതെന്നും പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പാനീയമോ ഗബ്രൂവിനോട് പറയൂ. ഒരു ഭക്ഷണമോ പാനീയമോ മാന്യമായി ഓർഡർ ചെയ്യൂ. തുടർന്ന് നിങ്ങൾ കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ച് പറയൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
