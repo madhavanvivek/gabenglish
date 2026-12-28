@@ -3920,6 +3920,10 @@
           {
             "en": "Could I exchange it for a larger size, please?",
             "ml": "ഇത് വലിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?"
+          },
+          {
+            "en": "Could I return it for a refund, please?",
+            "ml": "ഇത് തിരികെ നൽകി പണം മടക്കി ലഭിക്കാമോ?"
           }
         ],
         "guided_practice": [
@@ -3961,14 +3965,27 @@
             "hint": "സാധനം മാറ്റി വാങ്ങാൻ Could I exchange it for ...? എന്ന് ചോദിക്കാം.",
             "feedback": "വളരെ നന്നായി! മാറ്റി വാങ്ങാനുള്ള അഭ്യർത്ഥന മാന്യമായി പറഞ്ഞു.",
             "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഇത് തിരികെ നൽകി പണം മടക്കി ലഭിക്കാമോ?",
+            "answers": [
+              "Could I return it for a refund, please?"
+            ],
+            "accepted_answers": [
+              "Can I return it for a refund, please?",
+              "Could I get a refund, please?"
+            ],
+            "hint": "പണം തിരികെ ചോദിക്കാൻ Could I return it for a refund, please? എന്ന് പറയാം.",
+            "feedback": "ശരി! പണം തിരികെ ലഭിക്കാൻ സാധനം മടക്കി നൽകുന്ന അഭ്യർത്ഥനയാണിത്.",
+            "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine that a shirt you bought is too large. Tell the shop assistant when you bought it, explain the issue and ask to exchange it for a smaller size.",
-        "speaking_sentence_frame": "I bought this ___ ___. It ___. Could I exchange it for ___, please?",
+        "speaking_prompt": "Imagine that an item you bought has a problem. Tell the shop assistant what you bought and explain the issue. Then politely ask either to return it for a refund or to exchange it for a different size.",
+        "speaking_sentence_frame": "I bought this ____ ____. It ____. Could I return it for a refund, please? / Could I exchange it for ____, please?",
         "speaking_completion_evidence": [
           "identifies_the_purchased_item",
           "explains_a_simple_item_issue",
-          "asks_for_a_return_or_exchange_politely"
+          "politely_requests_a_return_or_exchange_option"
         ],
         "quick_check": {
           "prompt": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി. ഇത് വളരെ വലുതാണ്. ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?",
@@ -3998,6 +4015,15 @@
               "Can I exchange it for a larger size, please?"
             ],
             "note_ml": "സാധനം മാറ്റി വാങ്ങാൻ exchange ഉപയോഗിക്കാം. Could I ...? എന്നത് മാന്യമായ ചോദ്യം ആണ്."
+          },
+          {
+            "prompt_ml": "ഇത് തിരികെ നൽകി പണം മടക്കി ലഭിക്കാമോ?",
+            "target_en": "Could I return it for a refund, please?",
+            "accepted_alternatives": [
+              "Can I return it for a refund, please?",
+              "Could I get a refund, please?"
+            ],
+            "note_ml": "സാധനം തിരികെ നൽകി പണം മടക്കി ലഭിക്കാൻ return it for a refund എന്ന് പറയാം."
           }
         ],
         "vocabulary": [
@@ -4020,7 +4046,7 @@
             "example_ml": "എനിക്ക് ഇത് മാറ്റി വാങ്ങാമോ?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഷർട്ട് വളരെ വലുതാണെന്ന് കരുതൂ. അത് എപ്പോൾ വാങ്ങിയെന്ന് പറയൂ, പ്രശ്നം വിശദീകരിക്കൂ, ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റിത്തരാമോ എന്ന് ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഒരു സാധനത്തിന് പ്രശ്നമുണ്ടെന്ന് കരുതൂ. എന്താണ് വാങ്ങിയതെന്നും അതിലെ പ്രശ്നം എന്താണെന്നും കടയിലെ ജീവനക്കാരനോട് പറയൂ. തുടർന്ന് പണം തിരികെ ലഭിക്കാൻ സാധനം മടക്കി നൽകാനോ മറ്റൊരു വലുപ്പത്തിലേക്ക് മാറ്റാനോ മാന്യമായി ആവശ്യപ്പെടൂ."
       },
       "accepted_alternatives": [
         "I purchased this shirt yesterday.",
