@@ -110,3 +110,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.places-and-weather` — added the missing `opposite` / `across from` teaching point so the explanation now explicitly teaches the place relationship already assessed in guided practice and the speaking objective. This is a content-completeness correction; Malayalam phrasing and pedagogical suitability still require educator review.
 
 - Follow-up validator correction: restored the minimum three guided-practice turns with a fresh item-purchase sentence (`I would like to buy this apple.`). The additional turn reinforces the existing price-and-purchase objective; it does not reintroduce the unrelated clothing-size request. Malayalam naturalness and answer alternatives remain subject to editor review.
+
+
+- `ml-en.stage1.restaurant-ordering` — aligned the restaurant role-play to one learner speaking for themselves. The speaking prompt was singular, but menu and bill examples/practice used `we`/`ഞങ്ങൾക്ക്`, while the food order used `I`/`എനിക്ക്`. Menu and bill prompts, examples, teaching points, guided-practice answers and English explanation now consistently use `I`/`എനിക്ക്`; the food order remains first-person singular. Educator review should confirm the Malayalam register and intended learner scenario.
