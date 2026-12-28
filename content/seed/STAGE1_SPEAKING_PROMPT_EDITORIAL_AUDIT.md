@@ -85,3 +85,8 @@ This is a structural check only. It does not verify translation accuracy, Malaya
 ## Additional sentence-frame alignment correction
 
 - `ml-en.stage1.hotel-check-in` — the sentence frame now spells out the check-out and Wi-Fi questions rather than leaving the learner to infer what belongs in generic blanks. The frame aligns with the English and Malayalam speaking prompts, examples and completion evidence. Reviewer should confirm the phrasing and Malayalam equivalence before approval.
+
+
+## Additional shopping-task alignment correction
+
+- `ml-en.stage1.shopping-and-prices` — the speaking task and Malayalam instruction now focus on the lesson objective: ask the price of one item and politely state the intention to buy it. The sentence frame and completion evidence check those two actions; the unrelated optional size request was removed. The guided-practice accepted answers no longer repeat an answer already listed as a primary answer. Reviewer should confirm Malayalam naturalness and that the revised prompt remains suitable for Stage 1.
