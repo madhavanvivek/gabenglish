@@ -2031,3 +2031,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Confirm both exact-head API CI jobs complete successfully, then run the interrupted local microphone startup and retry path on a non-production Android device. Keep PR #373 draft pending physical-device evidence and human review.
+
+## Automation continuation — 2026-12-28 (explicit late local-microphone cleanup guard)
+
+- Follow-up review confirmed the existing `startLocalCapture` `finally` block already discards a recording if native creation resolves after screen blur or app background. The earlier concern was therefore not a missing runtime cleanup path.
+- Made that existing condition explicit as `shouldCleanupGabrooLocalMicrophoneTestAfterStartup`, used by the local capture finalizer, and added focused regression tests for blur, background, active-screen, and no-recording cases.
+- This is a regression-hardening change, not a newly discovered production defect. It preserves the existing serialized cleanup path and retry behavior.
+- Code checkpoint: `e887ecbb25c048053b95f56a7705eb18e93eb45c`. Exact-head push workflow [#52261886043](https://github.com/madhavanvivek/gabenglish/actions/runs/52261886043) and pull-request workflow [#52261892793](https://github.com/madhavanvivek/gabenglish/actions/runs/52261892793) were running when this note was written.
+- No provider activation, learner data/progress mutation, curriculum publication, merge or production deployment. Physical Android acceptance remains outstanding.
