@@ -1886,3 +1886,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Execute the expanded Android runbook on a non-production device/build with an approved sandbox/mock recognizer. Specifically interrupt `Audio.Recording.createAsync` by navigating away and by backgrounding the app; confirm the late recording is stopped/unloaded, its file deleted, refs cleared, audio mode reset, and a new local mic test plus transcription capture can start afterward.
 
 - Additional ownership regression: late cleanup for conversation A must not clear the active association for conversation B. This is covered by a dedicated unit test on the current branch.
+
+
+## Automation continuation — 2026-12-28 (late-start cleanup helper and ownership regression)
+- PR #373 remains open/draft/mergeable/unmerged. Exact implementation head before this handover update: `78298c794b3effcb85db6e073c34663fa657a033`.
+- Commit `f4299a231cd083b80eb10f1a0052824a12cf2887` extracted the late native recording-start cleanup into `cleanupAbandonedGabrooTranscriptionStart`, used by the Gabroo screen after native recording creation resolves for a stale screen/conversation.
+- Unit tests verify the ordered best-effort cleanup: clear only the matching conversation association, detach the status callback, stop/unload the recording, delete the temporary URI, and restore non-recording audio mode. A failure-path test verifies audio-mode restoration is attempted when native unload and file deletion fail.
+- Commit `78298c794b3effcb85db6e073c34663fa657a033` adds an ownership regression: cleanup from an old conversation must not clear a newer conversation association. The immediately preceding handover checkpoint `cfb2c74c13134eacff44188fff45f47c4b632183` records successful parent-head CI for the stale-start validity guard.
+- Exact current-head push workflow [#52245513253](https://github.com/madhavanvivek/gabenglish/actions/runs/52245513253) is in progress; PR workflow [#52245521774](https://github.com/madhavanvivek/gabenglish/actions/runs/52245521774) is queued. Do not claim this new test commit is CI-verified until both complete successfully.
+- No local device test was possible in this run. Physical Android acceptance remains not run; use the existing non-production bidirectional runbook with a sandbox/mock recognizer. No paid provider calls, provider selection, voice approval, curriculum publication, learner progress mutation, merge or deployment occurred.
+
+### Next step
+- Verify both CI workflows against the final PR head after this handover commit. Then execute physical Android interruption/recovery tests for both `ml_to_en` and `en_to_ml`, recording only redacted evidence and the exact app SHA.
