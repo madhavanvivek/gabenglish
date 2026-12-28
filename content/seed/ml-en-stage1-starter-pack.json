@@ -1380,6 +1380,10 @@
           {
             "en": "This is my sister.",
             "ml": "ഇത് എന്റെ സഹോദരിയാണ്."
+          },
+          {
+            "en": "My mother is a teacher.",
+            "ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
           }
         ],
         "guided_practice": [
@@ -1402,6 +1406,16 @@
             "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
             "feedback": "This is my sister.",
             "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.",
+            "answers": [
+              "My mother is a teacher."
+            ],
+            "accepted_answers": [],
+            "hint": "കുടുംബാംഗത്തെക്കുറിച്ച് ഒരു ലളിതമായ വാക്യം പറയുക.",
+            "feedback": "My mother is a teacher.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Tell Gabroo how many people are in your family and introduce one family member.",
@@ -1442,6 +1456,12 @@
             "ml": "ഒരുമിച്ച്",
             "example": "We have dinner together.",
             "example_ml": "ഞങ്ങൾ ഒരുമിച്ച് അത്താഴം കഴിക്കുന്നു."
+          },
+          {
+            "en": "mother",
+            "ml": "അമ്മ",
+            "example": "My mother helps me.",
+            "example_ml": "എന്റെ അമ്മ എന്നെ സഹായിക്കുന്നു."
           }
         ],
         "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തൂ."
