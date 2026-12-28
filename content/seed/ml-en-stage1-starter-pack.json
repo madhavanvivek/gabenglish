@@ -3412,7 +3412,7 @@
       ],
       "body": {
         "teaching_goal": "Ask to see a menu, order a familiar meal or drink and request the bill politely.",
-        "explanation_ml": "ഭക്ഷണശാലയിൽ മെനു കാണാൻ Could we see the menu, please? എന്ന് ചോദിക്കാം. ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... എന്ന് പറയുന്നത് വിനയമുള്ള രീതിയാണ്. ഭക്ഷണം കഴിഞ്ഞ് ബിൽ ചോദിക്കാൻ Could we have the bill, please? ഉപയോഗിക്കാം. please ചേർക്കുന്നത് അഭ്യർത്ഥന കൂടുതൽ മാന്യമായി കേൾക്കാൻ സഹായിക്കും.",
+        "explanation_ml": "ഭക്ഷണശാലയിൽ മെനു കാണാൻ Could I see the menu, please? എന്ന് ചോദിക്കാം. ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... എന്ന് പറയുന്നത് വിനയമുള്ള രീതിയാണ്. ഭക്ഷണം കഴിഞ്ഞ് ബിൽ ചോദിക്കാൻ Could I have the bill, please? ഉപയോഗിക്കാം. please ചേർക്കുന്നത് അഭ്യർത്ഥന കൂടുതൽ മാന്യമായി കേൾക്കാൻ സഹായിക്കും.",
         "explanation_en": "At a restaurant, ask for the menu with Could I see the menu, please? Order food politely with I'd like ... . When you finish, ask for the bill with Could I have the bill, please? You can replace the food and drink words with your own choices.",
         "examples": [
           {
@@ -3512,8 +3512,8 @@
           {
             "en": "menu",
             "ml": "വിഭവപ്പട്ടിക / മെനു",
-            "example": "Could we see the menu, please?",
-            "example_ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?"
+            "example": "Could I see the menu, please?",
+            "example_ml": "ദയവായി എനിക്ക് മെനു കാണാമോ?"
           },
           {
             "en": "order",
@@ -3524,8 +3524,8 @@
           {
             "en": "bill",
             "ml": "ബിൽ",
-            "example": "Could we have the bill, please?",
-            "example_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?"
+            "example": "Could I have the bill, please?",
+            "example_ml": "ദയവായി എനിക്ക് ബിൽ തരാമോ?"
           }
         ],
         "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനു കാണാൻ മാന്യമായി ചോദിക്കൂ. നിങ്ങൾക്ക് വേണ്ട ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. തുടർന്ന് ബിൽ ആവശ്യപ്പെടൂ."
