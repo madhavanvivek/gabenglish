@@ -1572,9 +1572,9 @@
         "speaking_prompt": "Tell Gabroo three simple things you did yesterday.",
         "speaking_sentence_frame": "Yesterday, I ___. Then I ___. After that, I ___.",
         "speaking_completion_evidence": [
-          "communicates_the_intended_message",
-          "uses_a_clear_target_sentence",
-          "responds_to_a_simple_follow_up"
+          "describes_three_activities_from_yesterday",
+          "uses_simple_past_tense_for_each_activity",
+          "sequences_yesterdays_activities_clearly"
         ],
         "quick_check": {
           "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
