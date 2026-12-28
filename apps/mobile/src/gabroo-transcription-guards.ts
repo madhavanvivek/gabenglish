@@ -102,6 +102,7 @@ export async function cleanupAbandonedGabrooTranscriptionStart(args:{
 }
 
 export type GabrooTranscriptionRecordingCleanupResult = {
+ statusCallbackDetached:boolean;
  recordingStopped:boolean;
  temporaryFileDeleted:boolean;
  audioModeRestored:boolean;
@@ -149,10 +150,11 @@ export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
 }):Promise<GabrooLocalCaptureCleanupResult>{
  let uri:string|null=null;
  let finalUriReadSucceeded=false;
+ let statusCallbackDetached=false;
  let recordingStopped=false;
  let temporaryFileDeleted=false;
  let audioModeRestored=false;
- try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
+ try{args.recording.setOnRecordingStatusUpdate(null);statusCallbackDetached=true;}catch{}
  try{uri=args.recording.getURI();}catch{}
  try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
  try{const finalUri=args.recording.getURI();finalUriReadSucceeded=true;if(finalUri)uri=finalUri;}catch{}
@@ -162,7 +164,7 @@ export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
   temporaryFileDeleted=finalUriReadSucceeded;
  }
  try{await args.resetAudioMode();audioModeRestored=true;}catch{}
- return {recordingStopped,temporaryFileDeleted,audioModeRestored};
+ return {statusCallbackDetached,recordingStopped,temporaryFileDeleted,audioModeRestored};
 }
 
 /** Release an orphaned temporary audio file and restore the shared audio session. */
