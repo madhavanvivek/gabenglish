@@ -827,7 +827,7 @@ export default function GabrooScreen(){
        <Text style={s.consentText}>I agree to make a temporary local microphone test recording and have it deleted when I stop.</Text>
       </Pressable>
       {recordingActive?<Text style={s.permissionGranted}>Microphone is recording. Select Stop & delete recording when finished.</Text>:null}
-      <Pressable disabled={recordingBusy||(!recordingActive&&(!voiceCaptureConsent||voiceSessionState!=="ready"))} onPress={()=>void(recordingActive?stopAndDiscardLocalCapture():startLocalCapture())} style={[s.captureButton,recordingBusy&&s.disabled,recordingActive&&s.captureStopButton]}>
+      <Pressable disabled={recordingBusy||(!recordingActive&&(!voiceCaptureConsent||voiceSessionState!=="ready"||transcriptionCleanupPending))} onPress={()=>void(recordingActive?stopAndDiscardLocalCapture():startLocalCapture())} style={[s.captureButton,(recordingBusy||(!recordingActive&&transcriptionCleanupPending))&&s.disabled,recordingActive&&s.captureStopButton]}>
        {recordingBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{recordingActive?"Stop & delete recording":"Start local microphone test"}</Text>}
       </Pressable>
      </View>:null}
