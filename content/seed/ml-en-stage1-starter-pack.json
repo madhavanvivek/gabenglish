@@ -622,11 +622,12 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Roleplay a short shop conversation. Ask the price of an item and one follow-up question.",
-        "speaking_sentence_frame": "How much is this ___? Is it ___?",
+        "speaking_prompt": "Have a short conversation: ask where someone lives, check how they are, and then ask the price of an item.",
+        "speaking_sentence_frame": "Where do you live? Are you okay? How much is this ___?",
         "speaking_completion_evidence": [
-          "asks_a_where_question",
-          "asks_a_price_question"
+          "asks_where_someone_lives",
+          "checks_someones_wellbeing",
+          "asks_an_item_price"
         ],
         "quick_check": {
           "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?",
@@ -674,7 +675,7 @@
             "example_ml": "നിങ്ങൾ എന്തുകൊണ്ടാണ് വൈകിയത്?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു ചെറിയ കടസംഭാഷണം അഭിനയിക്കൂ. ഒരു സാധനത്തിന്റെ വില ചോദിക്കുകയും അതുമായി ബന്ധപ്പെട്ട മറ്റൊരു ചോദ്യം ചോദിക്കുകയും ചെയ്യൂ."
+        "speaking_prompt_ml": "ഒരു ചെറിയ സംഭാഷണം അഭിനയിക്കൂ. ഒരാൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ചോദിക്കൂ, സുഖമാണോ എന്നും അന്വേഷിക്കൂ. തുടർന്ന് ഒരു സാധനത്തിന്റെ വില ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "Are you doing well?"
