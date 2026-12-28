@@ -25,6 +25,18 @@ describe("Gabroo approved curriculum context",()=>{
   expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
   expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
  });
+ it("exposes only bounded, unique machine-readable speaking objectives as private tutor context",()=>{
+  const candidate=row({content:{...content,authoring:{speaking_completion_evidence:["uses_complete_sentences","asks_one_follow_up","uses_complete_sentences","Bad Tag","x".repeat(80),...Array.from({length:10},(_,i)=>"criterion_"+i)]}}});
+  const result=buildGabrooCurriculumContext([candidate],"ml_to_en");
+  expect(result[0]?.speakingCompletionEvidence).toEqual(["uses_complete_sentences","asks_one_follow_up",...Array.from({length:6},(_,i)=>"criterion_"+i)]);
+  expect(JSON.stringify(result[0]?.content)).not.toContain("speaking_completion_evidence");
+  expect(JSON.stringify(result[0]?.content)).not.toContain("uses_complete_sentences");
+ });
+ it("returns no speaking objectives for malformed or absent authoring metadata",()=>{
+  const candidate=row({content:{...content,authoring:{speaking_completion_evidence:[null,{},"not valid",""]}}});
+  expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.speakingCompletionEvidence).toEqual([]);
+  expect(buildGabrooCurriculumContext([row()],"ml_to_en")[0]?.speakingCompletionEvidence).toEqual([]);
+ });
  it("keeps approved tutor correction notes separate from learner-facing curriculum content",()=>{
   const privateNotes=[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}];
   const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:privateNotes}}}});
