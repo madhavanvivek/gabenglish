@@ -213,16 +213,7 @@ export default function GabrooScreen(){
      });
     }
    }
-   const recording=recordingRef.current;
-   if(recording&&!recordingOperationRef.current){
-    recordingRef.current=null;
-    void cleanupGabrooTranscriptionRecording({
-     recording,
-     fallbackUri:null,
-     deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
-     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
-    });
-   }
+   if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
   };
  },[load]));
  const dailyPrompt=getDailySpeakingPrompt(learningDirection,new Date(),{dueVocabularyCount,inProgressLessonCount},learnerTimeZone);
@@ -698,7 +689,7 @@ export default function GabrooScreen(){
    if((!appIsActiveRef.current||!screenFocusedRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
   }
  };
- const stopAndDiscardLocalCapture=async()=>{
+ async function stopAndDiscardLocalCapture(){
   const focusGeneration=screenFocusGeneration.current;
   const recording=recordingRef.current;
   if(!recording||recordingOperationRef.current)return;
@@ -732,7 +723,7 @@ export default function GabrooScreen(){
    recordingOperationRef.current=false;
    if(focusGeneration===screenFocusGeneration.current)setRecordingBusy(false);
   }
- };
+ }
  useEffect(()=>{
   const subscription=AppState.addEventListener("change",state=>{
    appIsActiveRef.current=state==="active";
