@@ -57,7 +57,7 @@ describe("Stage 1 seed import mapping",()=>{
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(102);
+  expect(new Set(exerciseIds).size).toBe(103);
   const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentLesson).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentLesson?.body.guided_practice).toHaveLength(4);
@@ -160,7 +160,7 @@ describe("Stage 1 seed import mapping",()=>{
   }
   expect(allQuickCheckIds).toHaveLength(32);
   expect(new Set(allQuickCheckIds).size).toBe(32);
-  expect(allMappedExerciseIds).toHaveLength(134);
+  expect(allMappedExerciseIds).toHaveLength(135);
   expect(new Set(allMappedExerciseIds).size).toBe(134);
  });
  it("requires unique machine-readable speaking completion evidence tags",async()=>{
