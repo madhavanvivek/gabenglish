@@ -395,6 +395,32 @@ test("curriculum validator rejects a Stage 1 lesson without Malayalam speaking g
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator rejects Malayalam-script text in the English speaking task",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="നിങ്ങളുടെ പേര് പറയൂ.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt must contain English task text, not Malayalam-script learner guidance/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an oversized English speaking task",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="Describe your day. ".repeat(40);
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt must be at most 500 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("curriculum validator rejects a non-Malayalam supplemental speaking instruction",()=>{
   const directory=makeFixture();
   try{
