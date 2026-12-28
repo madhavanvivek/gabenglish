@@ -19,3 +19,23 @@ export function canStartGabrooTranscriptionCapture(
   readiness.microphonePermissionGranted&&!readiness.operationBusy&&!readiness.recordingExists&&
   !readiness.uploadInFlight;
 }
+
+export type GabrooLocalMicrophoneTestReadiness = {
+ consentGranted:boolean;
+ voiceSessionReady:boolean;
+ localOperationBusy:boolean;
+ localRecordingExists:boolean;
+ transcriptionOperationBusy:boolean;
+ transcriptionRecordingExists:boolean;
+ transcriptionUploadInFlight:boolean;
+};
+
+/** Keep the local-only microphone test mutually exclusive with transcription. */
+export function canStartGabrooLocalMicrophoneTest(
+ readiness:GabrooLocalMicrophoneTestReadiness
+):boolean{
+ return readiness.consentGranted&&readiness.voiceSessionReady&&
+  !readiness.localOperationBusy&&!readiness.localRecordingExists&&
+  !readiness.transcriptionOperationBusy&&!readiness.transcriptionRecordingExists&&
+  !readiness.transcriptionUploadInFlight;
+}
