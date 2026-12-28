@@ -144,3 +144,10 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.train-ticket-and-platform` — changed the speaking scenario from a fixed ticket to Kannur to a destination chosen by the learner, matching the blank destination slot in the sentence frame and the objective's general destination wording. The guided-practice examples remain fixed to Kannur as a worked example. Reviewer should verify that the Malayalam instruction is natural and that the prompt/frame provide enough context for the fare question.
+
+## Objective, practice and speaking-evidence alignment follow-up
+
+- `ml-en.stage1.simple-questions` — corrected the first guided-practice prompt from asking where someone works to asking where they live, matching the lesson objective, speaking prompt and example. The answer key and hint now teach `Where do you live?`.
+- `ml-en.stage1.family-and-people` — narrowed the speaking task to stating the family size and introducing one family member, matching the sentence frame and taught examples. Completion evidence now checks those two observable outcomes.
+- `ml-en.stage1.describing-people-and-things` — aligned the learning objectives and explanations to the existing object-description task and adjective practice; removed the unsupported person-description teaching point. This keeps the lesson's current Stage 1 task coherent rather than expanding it.
+- These are structural/content-alignment corrections only. Malayalam and English naturalness, pedagogy and Stage 1 suitability remain subject to human editorial review; lessons remain draft/pending.
