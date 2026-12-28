@@ -699,22 +699,22 @@ export default function GabrooScreen(){
   if(!recording||recordingOperationRef.current)return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
-  recordingRef.current=null;
   try{
    const cleanup=await cleanupGabrooLocalMicrophoneTestRecording({
     recording,
     deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
    });
+   const cleanupComplete=cleanup.statusCallbackDetached&&cleanup.recordingStopped&&cleanup.temporaryFileDeleted&&cleanup.audioModeRestored;
+   if(cleanupComplete&&recordingRef.current===recording)recordingRef.current=null;
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setRecordingActive(false);
-    if(cleanup.statusCallbackDetached&&cleanup.recordingStopped&&cleanup.temporaryFileDeleted&&cleanup.audioModeRestored){
-     setVoiceSessionState(current=>current==="listening"?transitionGabrooVoiceSession(current,{type:"capture_stopped"}):current);
-     setVoiceSessionState(current=>current==="transcribing"?transitionGabrooVoiceSession(current,{type:"capture_discarded"}):current);
+    if(cleanupComplete){
+     setVoiceSessionState("ready");
      setSpeechNotice("Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.");
     }else{
      setVoiceSessionState("error");
-     setSpeechNotice("Gabroo could not confirm that the microphone recording was fully stopped, deleted and released. Close and reopen the app before trying voice capture again.");
+     setSpeechNotice("Gabroo could not confirm cleanup. The recording reference has been retained; tap Retry cleanup before starting another capture.");
     }
    }
   }catch(reason){
@@ -852,8 +852,8 @@ export default function GabrooScreen(){
        <Text style={s.consentText}>I agree to make a temporary local microphone test recording and have it deleted when I stop.</Text>
       </Pressable>
       {recordingActive?<Text style={s.permissionGranted}>Microphone is recording. Select Stop & delete recording when finished.</Text>:null}
-      <Pressable disabled={recordingBusy||(!recordingActive&&(!voiceCaptureConsent||voiceSessionState!=="ready"||transcriptionCleanupPending))} onPress={()=>void(recordingActive?stopAndDiscardLocalCapture():startLocalCapture())} style={[s.captureButton,(recordingBusy||(!recordingActive&&transcriptionCleanupPending))&&s.disabled,recordingActive&&s.captureStopButton]}>
-       {recordingBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{recordingActive?"Stop & delete recording":"Start local microphone test"}</Text>}
+      <Pressable disabled={recordingBusy||(!recordingActive&&!recordingRef.current&&(!voiceCaptureConsent||voiceSessionState!=="ready"||transcriptionCleanupPending))} onPress={()=>void(recordingActive||recordingRef.current?stopAndDiscardLocalCapture():startLocalCapture())} style={[s.captureButton,(recordingBusy||(!recordingActive&&!recordingRef.current&&transcriptionCleanupPending))&&s.disabled,recordingActive&&s.captureStopButton]}>
+       {recordingBusy?<ActivityIndicator color="#fff"/>:<Text style={s.buttonText}>{recordingActive?"Stop & delete recording":recordingRef.current?"Retry cleanup":"Start local microphone test"}</Text>}
       </Pressable>
      </View>:null}
      <View style={s.permissionActions}>
