@@ -281,6 +281,43 @@ describe("Gabroo local microphone test cleanup result",()=>{
   expect(result).toEqual({statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true});
   expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete:file:///temporary/local-test.m4a","reset-audio"]);
  });
+ it("retries file deletion without stopping an already-stopped native recording twice",async()=>{
+  const stopAndUnloadAsync=vi.fn(async()=>undefined);
+  const deleteTemporaryFile=vi.fn().mockRejectedValueOnce(new Error("file is locked")).mockResolvedValueOnce(undefined);
+  const resetAudioMode=vi.fn(async()=>undefined);
+  const recording={
+   setOnRecordingStatusUpdate:vi.fn(),
+   stopAndUnloadAsync,
+   getURI:vi.fn(()=> "file:///temporary/retry-local-test.m4a")
+  };
+  await expect(cleanupGabrooLocalMicrophoneTestRecording({recording,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:true
+  });
+  await expect(cleanupGabrooLocalMicrophoneTestRecording({recording,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true
+  });
+  expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
+  expect(recording.setOnRecordingStatusUpdate).toHaveBeenCalledOnce();
+  expect(deleteTemporaryFile).toHaveBeenCalledTimes(2);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+ it("retries callback detachment without repeating successful stop or file deletion",async()=>{
+  const setOnRecordingStatusUpdate=vi.fn().mockImplementationOnce(()=>{throw new Error("detach failed");}).mockImplementation(()=>undefined);
+  const stopAndUnloadAsync=vi.fn(async()=>undefined);
+  const deleteTemporaryFile=vi.fn(async()=>undefined);
+  const resetAudioMode=vi.fn(async()=>undefined);
+  const recording={setOnRecordingStatusUpdate,stopAndUnloadAsync,getURI:()=> "file:///temporary/retry-callback.m4a"};
+  await expect(cleanupGabrooLocalMicrophoneTestRecording({recording,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:false,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true
+  });
+  await expect(cleanupGabrooLocalMicrophoneTestRecording({recording,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true
+  });
+  expect(setOnRecordingStatusUpdate).toHaveBeenCalledTimes(2);
+  expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
+  expect(deleteTemporaryFile).toHaveBeenCalledOnce();
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
  it("reports failed file deletion and audio restoration instead of claiming success",async()=>{
   const result=await cleanupGabrooLocalMicrophoneTestRecording({
    recording:{
