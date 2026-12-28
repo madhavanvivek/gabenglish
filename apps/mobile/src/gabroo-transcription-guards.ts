@@ -149,11 +149,20 @@ export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
 }
 
 /** Release an orphaned temporary audio file and restore the shared audio session. */
+export type GabrooTranscriptionAudioCleanupResult = {
+ temporaryFileDeleted:boolean;
+ audioModeRestored:boolean;
+};
+
+/** Report cleanup outcomes so callers can retain a URI when deletion fails. */
 export async function cleanupGabrooTranscriptionAudioFile(args:{
  uri:string;
  deleteTemporaryFile:(uri:string)=>Promise<unknown>;
  resetAudioMode:()=>Promise<unknown>;
-}):Promise<void>{
- try{await args.deleteTemporaryFile(args.uri);}catch{}
- try{await args.resetAudioMode();}catch{}
+}):Promise<GabrooTranscriptionAudioCleanupResult>{
+ let temporaryFileDeleted=false;
+ let audioModeRestored=false;
+ try{await args.deleteTemporaryFile(args.uri);temporaryFileDeleted=true;}catch{}
+ try{await args.resetAudioMode();audioModeRestored=true;}catch{}
+ return {temporaryFileDeleted,audioModeRestored};
 }
