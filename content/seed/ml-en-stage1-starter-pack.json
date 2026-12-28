@@ -4577,7 +4577,8 @@
               "I am still waiting for my order."
             ],
             "accepted_answers": [
-              "I am waiting for my order."
+              "I am still waiting for my order to arrive.",
+              "My order has not arrived yet."
             ],
             "hint": "കാത്തിരിക്കുകയാണ് എന്ന് പറയാൻ I am waiting for ... ഉപയോഗിക്കുക.",
             "feedback": "വളരെ നന്നായി! ഓർഡർ കിട്ടാനായി കാത്തിരിക്കുകയാണെന്ന് പറഞ്ഞു.",
@@ -4616,7 +4617,8 @@
             "prompt_ml": "ഞാൻ ഇപ്പോഴും എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്.",
             "target_en": "I am still waiting for my order.",
             "accepted_alternatives": [
-              "I am waiting for my order."
+              "I am still waiting for my order to arrive.",
+              "My order has not arrived yet."
             ],
             "note_ml": "കാത്തിരിക്കുന്നു എന്ന് പറയാൻ I am waiting for ... ഉപയോഗിക്കാം."
           }
@@ -4646,7 +4648,8 @@
       "accepted_alternatives": [
         "Can you tell me where my order is?",
         "When is it coming?",
-        "I am waiting for my order."
+        "I am still waiting for my order to arrive.",
+        "My order has not arrived yet."
       ],
       "editorial": {
         "author": "Gabenglish curriculum team",
