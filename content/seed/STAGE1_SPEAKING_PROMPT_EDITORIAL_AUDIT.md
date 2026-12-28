@@ -54,7 +54,7 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 
 | `ml-en.stage1.polite-requests` | The objective includes asking someone to give time, but the Malayalam/English tasks, sentence frame and evidence focus on slower repetition and clarification. | Confirm whether asking someone to wait/give time is a required outcome. If yes, add a matching request and evidence; otherwise narrow the objective. |
 | `ml-en.stage1.feelings-and-simple-needs` | The objective includes using both “I feel” and “I am” and politely asking for help or rest. The task and frame focus on “I feel” plus “I need”; the evidence checks a feeling and a need, not a polite request. | Decide whether “I am” and a polite help/rest request are required. Align both prompts, sentence frame and completion evidence with that decision. |
-| `ml-en.stage1.apologies-and-clarification` | The objective includes checking that the learner understood, but the task and evidence only ask for an apology and repetition. The Malayalam prompt additionally asks the learner to explain why they were late. | Confirm whether the target is clarification after missing information, apologising for lateness, or both. Add a check-back/confirmation turn and matching evidence if understanding-checking remains an objective. |
+| `ml-en.stage1.apologies-and-clarification` | Both draft prompts now ask the learner to apologise for missing information, request repetition and check what the speaker means. The sentence frame and completion evidence include all three actions; guided practice now models an apology for not hearing. | Confirm the revised Malayalam instruction is natural and equivalent, and that the three-turn clarification sequence is suitable for Stage 1. |
 
 
 
