@@ -157,3 +157,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.ask-about-opening-hours` — clarified the distinction between recurring Sunday opening (`Are you open on Sundays?`) and asking about one specific Sunday (`Are you open on Sunday?`). Added the singular form to guided-practice and lesson-level accepted alternatives, and expanded the Malayalam teaching note to explain the distinction. Educator review should confirm the Malayalam wording and whether both forms suit the intended scenario.
+
+## Permission-practice alignment follow-up
+
+- `ml-en.stage1.permissions-and-availability` — replaced the unrelated `May I sit here?` guided-practice turn with the three actions in the actual role-play: ask to borrow a friend's book, check evening availability, and suggest meeting tomorrow. The answer keys, accepted alternatives and Malayalam hints now rehearse the speaking prompt and completion evidence. Language naturalness remains subject to editor review.
