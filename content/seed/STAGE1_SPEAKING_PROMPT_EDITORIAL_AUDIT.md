@@ -27,7 +27,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.plans-and-invitations` — both prompts now require a simple future plan, a “Let's …” shared-activity suggestion and a “Would you like to …?” invitation; reviewer should confirm naturalness and stage fit.
 - `ml-en.stage1.opinions-and-reasons` — both prompts use food/book/place; the completion evidence now explicitly checks the “I think …” opinion as well as the preference and reason. Reviewer should confirm the Malayalam wording and evidence are appropriate for Stage 1.
 - `ml-en.stage1.transport-and-commuting` — both prompts now cover usual travel method, journey duration and a bus-stop enquiry; reviewer should confirm the Malayalam wording and Stage 1 suitability.
-- `ml-en.stage1.work-and-study` — both draft prompts now ask learners to describe their job or studies and two regular work/study activities; the sentence frame and evidence reflect both activities. Reviewer should confirm the examples are inclusive of learners who are not currently employed.
+- `ml-en.stage1.work-and-study` — the draft task now offers three valid learner pathways: work, studies, or regular daily responsibilities. The sentence frame and completion evidence apply to the selected context; guided practice includes a simple home-responsibility example. Reviewer should confirm the Malayalam wording is natural, the alternatives are inclusive without assuming employment or enrolment, and the two-activity requirement remains manageable at Stage 1.
 - `ml-en.stage1.phone-and-messages` — both prompt fields now require a phone opening, a hold request, leaving a short message and stating a callback time; reviewer should confirm naturalness and stage fit.
 - `ml-en.stage1.permissions-and-availability` — both prompts now require a polite permission request, an availability question and an alternative meeting time; reviewer should confirm Malayalam naturalness and Stage 1 suitability.
 - `ml-en.stage1.apologies-and-clarification` — both prompts now require an apology for missing information, a repetition request and a follow-up check of understanding; reviewer should confirm Malayalam naturalness and Stage 1 workload.
@@ -136,3 +136,8 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.plans-and-invitations` — removed `We can have tea together` from accepted answers for the `Let's ...` suggestion exercise because it expresses a possibility rather than the requested direct suggestion. Added natural `Let's ...` alternatives and a missing teaching point for the polite `Would you like to ...?` invitation pattern. Reviewer should confirm Malayalam equivalence and beginner-level progression.
+
+
+## Work, study and daily-responsibility inclusion correction
+
+- `ml-en.stage1.work-and-study` — broadened the learner's choice from work or studies to work, studies, or regular daily responsibilities. Added a simple household-responsibility example (`I help at home and water the plants.`) and a matching teaching point, while retaining the existing work and study examples. The objective, bilingual speaking prompt, sentence frame and completion evidence now refer to the selected context. This remains draft wording; a fluent Kerala Malayalam editor and English educator must verify naturalness, equivalence and Stage 1 suitability. All lessons remain draft/pending review.
