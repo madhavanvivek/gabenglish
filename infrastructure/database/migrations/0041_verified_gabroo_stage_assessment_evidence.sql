@@ -52,6 +52,8 @@ BEGIN
       WHERE r.conversation_id=linked_conversation_id
         AND r.user_id=session_owner
         AND r.consumed_at IS NOT NULL
+        AND r.consumed_at<=r.expires_at
+        AND r.language_detected IN ('en','mixed')
         AND r.reviewed_transcript_hash=encode(digest(m.content,'sha256'),'hex')
         AND m.role='user';
     SELECT count(*)::int INTO persisted_turn_count
