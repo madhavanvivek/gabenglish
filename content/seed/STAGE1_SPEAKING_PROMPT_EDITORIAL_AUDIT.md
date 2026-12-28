@@ -151,3 +151,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.family-and-people` — narrowed the speaking task to stating the family size and introducing one family member, matching the sentence frame and taught examples. Completion evidence now checks those two observable outcomes.
 - `ml-en.stage1.describing-people-and-things` — aligned the learning objectives and explanations to the existing object-description task and adjective practice; removed the unsupported person-description teaching point. This keeps the lesson's current Stage 1 task coherent rather than expanding it.
 - These are structural/content-alignment corrections only. Malayalam and English naturalness, pedagogy and Stage 1 suitability remain subject to human editorial review; lessons remain draft/pending.
+
+
+- Follow-up for `ml-en.stage1.train-ticket-and-platform`: generalized the lesson-level `accepted_alternatives` list to use `[destination]` rather than hard-coding Kannur. The speaking prompt now permits learner-selected destinations, so the reusable accepted-answer metadata must not imply that every learner must travel to Kannur. The guided-practice Kannur examples remain fixed as examples.
