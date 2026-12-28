@@ -2773,7 +2773,7 @@
           "describes_work_study_or_daily_responsibilities",
           "describes_two_regular_activities_in_selected_context"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങളെയോ കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലി, പഠനം, അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ എന്നിവയെക്കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
