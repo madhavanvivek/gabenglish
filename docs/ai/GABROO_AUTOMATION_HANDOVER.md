@@ -1519,3 +1519,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish exact-head CI for PR #357 `1b51e1b675c19e26d27ea7f4bb7ff0c3112733f5`; inspect and correct any concrete API/test/validator failure. Keep all Stage 1 content draft until educator, fluent Kerala Malayalam editor, English editor and learning designer approve it.
+
+
+## Final night checkpoint — 2026-12-28 23:58 IST (current PR #357 head and CI)
+
+- PR #357 current head at this checkpoint: `22cde018bc52f918c043128ea316db870f8f6677`; branch `content/stage1-english-speaking-task-prompts`, base `docs/stage1-speaking-prompt-editorial-audit`; open/draft/mergeable, no submitted reviews or inline threads.
+- The all-32-lesson projection secrecy test is present in `apps/api/src/stage-one-learner-projection.test.ts` (commit `e7fe91f29726b6dc38eb8416da3dfb9e4bd23310`). It checks authoring metadata, accepted answers, assessment domain and quick-check reference answers are absent from every learner projection.
+- API typecheck identified legacy/manual `GabrooCurriculumContextItem` fixtures that did not supply the newly introduced private speaking objective field. The context type was made optional for legacy/manual fixtures while the approved-row builder still always supplies a validated array; teaching policy defaults missing metadata to empty. The route/policy path retains private-only handling. The policy tests verify bounded unique tags and explicitly prohibit showing raw labels, scoring, claiming achievement or treating model output as educator-reviewed evidence.
+- Updated Stage 1 family lesson to meet the validator's three bilingual example and three guided-practice minimum; lesson remains draft/pending review. Updated all derived exercise count assertions to 102 guided-practice items and 134 mapped exercise blocks, including the PostgreSQL importer integration count.
+- Predecessor failures were diagnosed and corrected: missing speaking evidence on the curriculum approval fixture; family lesson below the content minimum; stale guided-practice/exercise-count assertions; and required speaking objective field missing from older provider test fixtures. No failure was hidden by weakening assertions.
+- Current exact-head push workflow [52352408129](https://github.com/madhavanvivek/gabenglish/actions/runs/52352408129) and PR workflow [52352415759](https://github.com/madhavanvivek/gabenglish/actions/runs/52352415759) are running for `22cde018bc52f918c043128ea316db870f8f6677`. API and mobile jobs are in progress/queued; no final pass is claimed. Mobile typecheck/unit tests had passed in an earlier predecessor run, but the current head must be verified independently.
+- PR #373 remains open/draft/unmerged at `9509c5391346fe2e633c40809e06cdac6623dc3b`; its current exact-head push [52326813744](https://github.com/madhavanvivek/gabenglish/actions/runs/52326813744) and PR [52326825441](https://github.com/madhavanvivek/gabenglish/actions/runs/52326825441) passed. Physical Android acceptance remains outstanding.
+- Stage 1 remains draft/pending; Kerala Malayalam editorial, English language and learning-design approval are still required. No staging import, approval, publication, paid provider/API use, provider/voice selection, credential generation, R2 activation, merge or production deployment occurred.
+
+### Single next implementation step
+- Finish exact-head API and mobile CI for PR #357 `22cde018bc52f918c043128ea316db870f8f6677`; inspect any remaining failure logs and fix only demonstrated issues. Keep all lessons unpublished pending human editorial and learning-design approval.
