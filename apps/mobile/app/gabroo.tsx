@@ -430,7 +430,6 @@ export default function GabrooScreen(){
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
-     created.recording.setOnRecordingStatusUpdate(null);
      void stopTranscriptionCapture();
     }
    });
@@ -595,7 +594,6 @@ export default function GabrooScreen(){
    created.recording.setProgressUpdateInterval(250);
    created.recording.setOnRecordingStatusUpdate(status=>{
     if(status.isRecording&&status.durationMillis>=GABROO_LOCAL_CAPTURE_MAX_MS){
-     created.recording.setOnRecordingStatusUpdate(null);
      void stopAndDiscardLocalCapture();
     }
    });
