@@ -1793,7 +1793,7 @@
           "identifies_the_object_being_described",
           "uses_two_appropriate_describing_words"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ സുഹൃത്തിനെയോ പരിചയമുള്ള ഒരാളെയോ കുറിച്ച് ഗബ്രൂവിനോട് വിവരിക്കൂ. അവരുടെ രൂപവും സ്വഭാവവും പറയാൻ ലളിതമായ ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ തിരഞ്ഞെടുക്കൂ. അതിന്റെ വലുപ്പം, നിറം അല്ലെങ്കിൽ അവസ്ഥ വിവരിക്കാൻ രണ്ട് ലളിതമായ ഇംഗ്ലീഷ് വിശേഷണങ്ങൾ ഉപയോഗിച്ച് ഗബ്രൂവിനോട് പറയൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
