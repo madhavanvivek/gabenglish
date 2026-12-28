@@ -3387,7 +3387,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Imagine you need an appointment at an office or service centre. Ask what times are available and book one. Then practise asking to change the time.",
+        "speaking_prompt": "Imagine you need an appointment at an office or service centre. Ask which days and times are available, book one of the available times, and then practise asking politely to change it.",
         "speaking_sentence_frame": "I'd like to make an appointment. Is ____ available? Could I book that time? Could I change it to ____?",
         "speaking_completion_evidence": [
           "asks_about_a_specific_available_time",
@@ -3452,7 +3452,7 @@
             "example_ml": "എനിക്ക് സമയം മാറ്റണം."
           }
         ],
-        "speaking_prompt_ml": "ഒരു ഡോക്ടറെയോ സേവനദാതാവിനെയോ കാണാൻ സമയം നിശ്ചയിക്കുന്നതായി അഭിനയിക്കൂ. ലഭ്യമായ ദിവസവും സമയവും ചോദിച്ച് ഒരു സമയം ഉറപ്പിക്കൂ. പിന്നീട് ആ സമയം മാറ്റേണ്ടിവന്നാൽ മറ്റൊരു സമയം വിനയത്തോടെ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ കൂടിക്കാഴ്ച നിശ്ചയിക്കേണ്ടതുണ്ടെന്ന് കരുതൂ. ഏത് ദിവസങ്ങളിലും സമയങ്ങളിലും ഒഴിവുണ്ടെന്ന് ചോദിച്ച് ലഭ്യമായ ഒരു സമയം ബുക്ക് ചെയ്യൂ. പിന്നീട് ആ സമയം വിനയത്തോടെ മാറ്റാൻ ആവശ്യപ്പെടുകയും ചെയ്യൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
