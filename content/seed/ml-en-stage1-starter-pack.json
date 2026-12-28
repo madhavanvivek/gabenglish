@@ -3482,7 +3482,7 @@
           }
         ],
         "speaking_prompt": "Imagine you are at a restaurant. Ask for the menu, order one food item and one drink, and ask for the bill.",
-        "speaking_sentence_frame": "Could we see the menu, please? I'd like ____ and ____, please. Could we have ____?",
+        "speaking_sentence_frame": "Could we see the menu, please? I'd like ____ and ____, please. Could we have the bill, please?",
         "speaking_completion_evidence": [
           "requests_a_menu_politely",
           "orders_a_food_and_drink_item",
@@ -3539,7 +3539,7 @@
             "example_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനുവിനെ കുറിച്ച് ചോദിക്കൂ, നിങ്ങൾക്ക് വേണ്ട ഭക്ഷണം പറയൂ, ബിൽ ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനു കാണാൻ മാന്യമായി ചോദിക്കൂ. നിങ്ങൾക്ക് വേണ്ട ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. തുടർന്ന് ബിൽ ആവശ്യപ്പെടൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
