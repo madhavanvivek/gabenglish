@@ -2023,6 +2023,15 @@
               "I need water."
             ],
             "note_ml": "need-ന് ശേഷം ആവശ്യമുള്ള വസ്തുവിന്റെ പേര് വരും."
+          },
+          {
+            "prompt_ml": "എനിക്ക് കുറച്ച് വിശ്രമം എടുക്കാമോ?",
+            "target_en": "Could I have a little rest, please?",
+            "accepted_alternatives": [
+              "May I have a little rest, please?",
+              "Can I have a short rest, please?"
+            ],
+            "note_ml": "വിശ്രമം ആവശ്യപ്പെടാൻ Could I have a little rest, please? എന്ന് മാന്യമായി ചോദിക്കാം."
           }
         ],
         "guided_practice": [
@@ -2062,10 +2071,23 @@
             "hint": "Could you... please? എന്ന വിനയമുള്ള ചോദ്യരീതി ഉപയോഗിക്കൂ.",
             "feedback": "ശരി! Could you help me, please? ഒരു മാന്യമായ അഭ്യർത്ഥനയാണ്.",
             "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എനിക്ക് കുറച്ച് വിശ്രമം എടുക്കാമോ?",
+            "answers": [
+              "Could I have a little rest, please?"
+            ],
+            "accepted_answers": [
+              "May I have a little rest, please?",
+              "Can I have a short rest, please?"
+            ],
+            "hint": "വിശ്രമം ചോദിക്കാൻ Could I have a little rest, please? എന്ന് ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! വിശ്രമം ആവശ്യപ്പെടുന്ന മാന്യമായ രീതിയാണിത്.",
+            "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Say how you feel right now and mention one simple need.",
-        "speaking_sentence_frame": "I feel ____. I need ____.",
+        "speaking_prompt": "Tell Gabroo how you feel now using “I feel …” or “I am …”. State one simple need, then politely ask for help or a little rest.",
+        "speaking_sentence_frame": "I feel ____ / I am ____. I need ____. Could you help me, please? / Could I have a little rest, please?",
         "quick_check": {
           "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
           "reference_answer": "happy."
@@ -2091,10 +2113,11 @@
           }
         ],
         "speaking_completion_evidence": [
-          "communicates_a_current_feeling",
-          "expresses_a_simple_need"
+          "communicates_a_current_feeling_with_i_feel_or_i_am",
+          "expresses_a_simple_need",
+          "politely_requests_help_or_rest"
         ],
-        "speaking_prompt_ml": "ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് പറയൂ. എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ അത് ഗബ്രൂവിനോട് ലളിതമായി വിശദീകരിക്കൂ."
+        "speaking_prompt_ml": "“I feel …” അല്ലെങ്കിൽ “I am …” ഉപയോഗിച്ച് ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് ഗബ്രൂവിനോട് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയുക. തുടർന്ന് സഹായമോ കുറച്ച് വിശ്രമമോ മാന്യമായി അഭ്യർത്ഥിക്കൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
