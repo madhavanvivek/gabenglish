@@ -108,3 +108,5 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.places-and-weather` — added the missing `opposite` / `across from` teaching point so the explanation now explicitly teaches the place relationship already assessed in guided practice and the speaking objective. This is a content-completeness correction; Malayalam phrasing and pedagogical suitability still require educator review.
+
+- Follow-up validator correction: restored the minimum three guided-practice turns with a fresh item-purchase sentence (`I would like to buy this apple.`). The additional turn reinforces the existing price-and-purchase objective; it does not reintroduce the unrelated clothing-size request. Malayalam naturalness and answer alternatives remain subject to editor review.
