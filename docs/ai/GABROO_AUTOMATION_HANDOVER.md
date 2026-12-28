@@ -1898,3 +1898,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Verify both CI workflows against the final PR head after this handover commit. Then execute physical Android interruption/recovery tests for both `ml_to_en` and `en_to_ml`, recording only redacted evidence and the exact app SHA.
+
+
+## Automation continuation — 2026-12-28 (recording URI finalization regression)
+- Continued from exact PR #373 head `db1d1a572eb825c1f9b6dbaaa93b05b18b5dd9aa`; the PR remains open/draft/unmerged and production branch remains untouched.
+- Added a focused regression test for a native recording whose URI is unavailable before `stopAndUnloadAsync` but becomes available after native stop completes. The shared cleanup helper must re-read the URI after stop, delete the finalized temporary file, and restore audio mode.
+- This covers the local microphone blur cleanup and transcription cleanup helper's shared behavior without changing capture consent, upload, recognition, or learner message semantics.
+- Latest-head CI must be checked after this commit; no result is assumed. Physical Android acceptance remains pending on both learning directions.
+
+### Next step
+- Verify the latest-head push and PR workflows, then continue the non-production Android interruption/retry acceptance run.
