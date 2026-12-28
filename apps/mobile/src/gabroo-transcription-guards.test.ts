@@ -257,7 +257,7 @@ describe("Gabroo local microphone test cleanup result",()=>{
    deleteTemporaryFile:async uri=>{order.push("delete:"+uri);},
    resetAudioMode:async()=>{order.push("reset-audio");}
   });
-  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true});
+  expect(result).toEqual({statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true});
   expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete:file:///temporary/local-test.m4a","reset-audio"]);
  });
  it("reports failed file deletion and audio restoration instead of claiming success",async()=>{
@@ -270,7 +270,7 @@ describe("Gabroo local microphone test cleanup result",()=>{
    deleteTemporaryFile:async()=>{throw new Error("delete failed");},
    resetAudioMode:async()=>{throw new Error("audio reset failed");}
   });
-  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:false});
+  expect(result).toEqual({statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:false});
  });
  it("does not claim deletion when the final URI lookup fails and no fallback URI exists",async()=>{
   let reads=0;
@@ -283,7 +283,19 @@ describe("Gabroo local microphone test cleanup result",()=>{
    deleteTemporaryFile:async()=>undefined,
    resetAudioMode:async()=>undefined
   });
-  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:true});
+  expect(result).toEqual({statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:true});
+ });
+ it("reports callback-detachment failure even when stop, deletion and audio reset succeed",async()=>{
+  const result=await cleanupGabrooLocalMicrophoneTestRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>{throw new Error("callback detach failed");},
+    stopAndUnloadAsync:async()=>undefined,
+    getURI:()=>"file:///temporary/local-test.m4a"
+   },
+   deleteTemporaryFile:async()=>undefined,
+   resetAudioMode:async()=>undefined
+  });
+  expect(result).toEqual({statusCallbackDetached:false,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true});
  });
  it("reports a native stop failure even if the file is deleted and audio mode is restored",async()=>{
   const result=await cleanupGabrooLocalMicrophoneTestRecording({
@@ -295,7 +307,7 @@ describe("Gabroo local microphone test cleanup result",()=>{
    deleteTemporaryFile:async()=>undefined,
    resetAudioMode:async()=>undefined
   });
-  expect(result).toEqual({recordingStopped:false,temporaryFileDeleted:true,audioModeRestored:true});
+  expect(result).toEqual({statusCallbackDetached:true,recordingStopped:false,temporaryFileDeleted:true,audioModeRestored:true});
  });
 });
 
