@@ -127,3 +127,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Shopping example scope consistency
 
 - `ml-en.stage1.shopping-and-prices` — replaced the unrelated clothing-size example (`Do you have a smaller size?`) with a purchase-intent example (`I would like to buy this notebook, please.` / `എനിക്ക് ഈ നോട്ട്ബുക്ക് വാങ്ങണം, ദയവായി.`). The lesson objective and speaking task focus on asking a price and saying what the learner wants to buy; the example set now reinforces that scope. Malayalam naturalness and suitability remain pending educator review.
+
+
+- `ml-en.stage1.opinions-and-reasons` — reordered the speaking sentence frame to follow the learner instruction: first state an opinion with `I think ...`, then state the preference and give its reason with `I like ... because ...`. Updated both English and Malayalam speaking prompts to make that sequence explicit. The completion evidence already checks opinion, preference and reason; educator review should confirm that the combined frame remains accessible at Stage 1.
