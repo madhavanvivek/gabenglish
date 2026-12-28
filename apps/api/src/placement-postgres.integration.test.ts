@@ -1313,6 +1313,50 @@ integration("PostgreSQL placement session integration",()=>{
    await client.query("ROLLBACK TO SAVEPOINT unverified_gabroo_speaking_evidence");
    await client.query("RELEASE SAVEPOINT unverified_gabroo_speaking_evidence");
 
+   const wrongLanguageSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(wrongLanguageSession);
+   const wrongLanguageConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[wrongLanguageSession]);
+   const wrongLanguageMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','നമസ്കാരം') RETURNING id",
+    [wrongLanguageConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('നമസ്കാരം','sha256'),'hex'),encode(digest('നമസ്കാരം','sha256'),'hex'),'unknown',now(),$3,false)",
+    [learner.rows[0]!.id,wrongLanguageConversation.rows[0]!.id,wrongLanguageMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'നമസ്കാരം','unknown','en')",[wrongLanguageSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[wrongLanguageSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[wrongLanguageConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT wrong_language_gabroo_speaking_evidence");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,wrongLanguageSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_language_gabroo_speaking_evidence");
+   await client.query("RELEASE SAVEPOINT wrong_language_gabroo_speaking_evidence");
+
+   const expiredReceiptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(expiredReceiptSession);
+   const expiredReceiptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[expiredReceiptSession]);
+   const expiredReceiptMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I like tea.') RETURNING id",
+    [expiredReceiptConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,expires_at,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like tea.','sha256'),'hex'),'en',now()-interval '1 minute',now(),$3,false)",
+    [learner.rows[0]!.id,expiredReceiptConversation.rows[0]!.id,expiredReceiptMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[expiredReceiptSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[expiredReceiptSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[expiredReceiptConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT expired_gabroo_voice_receipt");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,expiredReceiptSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT expired_gabroo_voice_receipt");
+   await client.query("RELEASE SAVEPOINT expired_gabroo_voice_receipt");
+
    await client.query("SAVEPOINT linked_session_context_immutable");
    await expect(client.query("UPDATE speaking_sessions SET activity_type='listening' WHERE id=$1",[validSession])).rejects.toThrow("Linked Gabroo speaking session context is immutable");
    await client.query("ROLLBACK TO SAVEPOINT linked_session_context_immutable");
