@@ -1380,10 +1380,6 @@
           {
             "en": "This is my sister.",
             "ml": "ഇത് എന്റെ സഹോദരിയാണ്."
-          },
-          {
-            "en": "My father works in a bank.",
-            "ml": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു."
           }
         ],
         "guided_practice": [
@@ -1406,16 +1402,6 @@
             "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
             "feedback": "This is my sister.",
             "stage_one_domain": "functional_vocabulary"
-          },
-          {
-            "prompt": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു.",
-            "answers": [
-              "My father works in a bank."
-            ],
-            "accepted_answers": [],
-            "hint": "He അല്ലെങ്കിൽ My father ഉപയോഗിക്കുമ്പോൾ പതിവ് ജോലിക്ക് works ശ്രദ്ധിക്കുക.",
-            "feedback": "My father works in a bank.",
-            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Tell Gabroo how many people are in your family and introduce one family member.",
@@ -1442,14 +1428,6 @@
             "target_en": "This is my sister.",
             "accepted_alternatives": [],
             "note_ml": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is + വ്യക്തിയുടെ ബന്ധം അല്ലെങ്കിൽ പേര് ഉപയോഗിക്കുക."
-          },
-          {
-            "prompt_ml": "എന്റെ അച്ഛൻ ഒരു ബാങ്കിൽ ജോലി ചെയ്യുന്നു.",
-            "target_en": "My father works in a bank.",
-            "accepted_alternatives": [
-              "My dad works at a bank."
-            ],
-            "note_ml": "he, she, it അല്ലെങ്കിൽ ഒരാളുടെ പേര് ഉപയോഗിക്കുമ്പോൾ simple present ക്രിയയ്ക്ക് സാധാരണയായി -s ചേർക്കും."
           }
         ],
         "vocabulary": [
