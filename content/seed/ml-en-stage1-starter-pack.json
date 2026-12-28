@@ -1914,8 +1914,8 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Describe a place near your home and say what the weather is like today.",
-        "speaking_sentence_frame": "The ____ is near my ____. It is ____ today.",
+        "speaking_prompt": "Describe one familiar place and say where it is using a place word such as near, in or opposite. Then describe today's weather in a short sentence.",
+        "speaking_sentence_frame": "The ____ is ____ my ____. It is ____ today.",
         "quick_check": {
           "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
           "reference_answer": "It means on the other side of something."
@@ -1941,10 +1941,11 @@
           }
         ],
         "speaking_completion_evidence": [
-          "identifies_a_nearby_place",
+          "names_a_familiar_place",
+          "describes_its_location_with_a_place_word",
           "describes_current_weather"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ താമസിക്കുന്ന സ്ഥലത്തെ കുറിച്ചും അവിടത്തെ ഇന്നത്തെ കാലാവസ്ഥയെ കുറിച്ചും ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "പരിചിതമായ ഒരു സ്ഥലത്തെ കുറിച്ച് പറയുകയും near, in, opposite പോലുള്ള വാക്കുകൾ ഉപയോഗിച്ച് അത് എവിടെയാണെന്ന് വിവരിക്കുകയും ചെയ്യൂ. തുടർന്ന് ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു ചെറിയ വാക്യം പറയൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2673,8 +2674,8 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Describe your work or studies in two sentences.",
-        "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____.",
+        "speaking_prompt": "Describe your job or studies. Then tell Gabroo about two things you usually do at work or as part of your studies.",
+        "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____. I also ____.",
         "quick_check": {
           "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
           "reference_answer": "as a teacher."
@@ -2725,9 +2726,9 @@
         ],
         "speaking_completion_evidence": [
           "describes_work_or_study",
-          "adds_a_routine_activity"
+          "describes_two_regular_work_or_study_activities"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ കുറിച്ച് ഗബ്രൂവിനോട് പറയൂ. ദിവസവും ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ വിവരിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ കുറിച്ച് പറയൂ. തുടർന്ന് ജോലിയിലോ പഠനത്തിന്റെ ഭാഗമായോ പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
