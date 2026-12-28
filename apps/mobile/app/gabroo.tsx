@@ -496,17 +496,17 @@ export default function GabrooScreen(){
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
    if(captureConversationId!==transcriptionConversationIdRef.current||captureConversationId!==active?.id||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
-    const cleanup=await cleanupGabrooTranscriptionRecording({
-     recording,
-     fallbackUri:savedUri,
+    // Native stop and callback detachment already succeeded above. Only
+    // delete the finalized file and restore audio mode; do not unload twice.
+    const cleanup=await cleanupGabrooTranscriptionAudioFile({
+     uri:savedUri,
      deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
     });
-    if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
-    else if(cleanup.temporaryFileDeleted)transcriptionUriRef.current=null;
-    if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=recording;
+    if(cleanup.temporaryFileDeleted)transcriptionUriRef.current=null;
+    else transcriptionUriRef.current=savedUri;
     if(captureConversationId===transcriptionConversationIdRef.current)transcriptionConversationIdRef.current=null;
-    const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+    const cleanupPending=!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
     setTranscriptionCleanupPending(cleanupPending);
     if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
      setTranscriptionRecording(false);
