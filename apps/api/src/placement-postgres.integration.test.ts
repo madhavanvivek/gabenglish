@@ -886,6 +886,19 @@ integration("PostgreSQL placement session integration",()=>{
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherDelete.statusCode).toBe(404);
+   const otherClose=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/close",headers:{authorization:"Bearer "+otherToken}});
+   expect(otherClose.statusCode).toBe(404);
+   const closed=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/close",headers});
+   expect(closed.statusCode).toBe(200);
+   expect(closed.json()).toMatchObject({conversation_id:conversationId,status:"closed"});
+   const closedAgain=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/close",headers});
+   expect(closedAgain.statusCode).toBe(200);
+   expect(closedAgain.json()).toEqual(closed.json());
+   const closedState=await pool.query<{conversation_status:string;session_status:string}>(
+    "SELECT c.status AS conversation_status,s.status AS session_status FROM gabroo_conversations c JOIN speaking_sessions s ON s.id=c.learning_session_id WHERE c.id=$1 AND c.user_id=$2",
+    [conversationId,userId]
+   );
+   expect(closedState.rows[0]).toEqual({conversation_status:"closed",session_status:"completed"});
    const deleted=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(deleted.statusCode).toBe(204);
    const afterDelete=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1",[conversationId]);
