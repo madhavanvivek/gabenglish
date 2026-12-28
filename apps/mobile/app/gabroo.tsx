@@ -402,9 +402,12 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=created.recording;
    if(transcriptionConversationIdRef.current!==captureConversationId||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
     transcriptionRecordingRef.current=null;
+    if(transcriptionConversationIdRef.current===captureConversationId)transcriptionConversationIdRef.current=null;
+    created.recording.setOnRecordingStatusUpdate(null);
     await created.recording.stopAndUnloadAsync().catch(()=>undefined);
     const abandonedUri=created.recording.getURI();
     if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
     return;
    }
    created.recording.setProgressUpdateInterval(250);
