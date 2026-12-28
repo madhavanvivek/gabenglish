@@ -7,6 +7,7 @@ import {
  cleanupGabrooLocalMicrophoneTestRecording,
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
+ retainGabrooTranscriptionCleanupUri,
  takeGabrooTranscriptionResources,
  withGabrooTranscriptionCleanupLock,
  withGabrooTranscriptionResourcesCleanupLock,
@@ -99,6 +100,18 @@ describe("Gabroo pending transcription startup",()=>{
  });
 });
 
+
+describe("Gabroo transcription cleanup URI retention",()=>{
+ it("retains the URI captured before native stop when the later URI read fails",()=>{
+  const uriRef={current:null as string|null};
+  expect(retainGabrooTranscriptionCleanupUri(uriRef,"file:///temporary/known-before-stop.m4a")).toBe("file:///temporary/known-before-stop.m4a");
+  expect(uriRef.current).toBe("file:///temporary/known-before-stop.m4a");
+ });
+ it("does not overwrite a newer URI already owned by the ref",()=>{
+  const uriRef={current:"file:///temporary/current.m4a"};
+  expect(retainGabrooTranscriptionCleanupUri(uriRef,"file:///temporary/older.m4a")).toBe("file:///temporary/current.m4a");
+ });
+});
 
 describe("Gabroo abandoned transcription startup cleanup",()=>{
  it("detaches the conversation, unloads the late recording, deletes its file and restores audio mode",async()=>{
