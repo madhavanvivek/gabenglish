@@ -1871,3 +1871,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Verify exact-head push and PR CI for this cleanup helper. Then run the bidirectional physical Android checklist against the exact non-production build SHA; implement further audio lifecycle changes only for reproducible device failures.
+
+## Automation continuation — 2026-12-28 (late-start validity regression coverage)
+
+- The documentation checkpoint `60c537bf7fe6bf5059c155c8611610a7e31c75d1` records the late native-start cleanup in code commit `1f64ee0144984aea84f4dc481d5e8de1e719ae1d`. Its push workflow [#52245033141](https://github.com/madhavanvivek/gabenglish/actions/runs/52245033141) and PR workflow [#52245040311](https://github.com/madhavanvivek/gabenglish/actions/runs/52245040311) both completed successfully; API and mobile jobs passed.
+- Added a pure validity guard, `isGabrooTranscriptionCaptureCurrent`, and table-driven regression coverage for four stale-start conditions: conversation switch, screen-focus generation change, screen blur and app background. The live capture path now uses the same guard both after audio-mode setup and after native recording creation.
+- Test and integration commits: `8a04fdee0274f78a03e2a36eb92106beb66bf15f`, `f5e3a0fa2bc992d679628fabec71ad61d9522955`, and `bdbeb0d69ada90b5da79ea96d4805ba208ccac12`.
+- Exact code-head push workflow [#52245262808](https://github.com/madhavanvivek/gabenglish/actions/runs/52245262808) and PR workflow [#52245271067](https://github.com/madhavanvivek/gabenglish/actions/runs/52245271067) both completed successfully. Mobile typecheck, unit tests and Expo Android bundle smoke export passed; API and contracts typechecks/tests passed.
+- This verifies the pure interruption-validity logic and the bundled app build, not the native Android runtime. Physical device acceptance is still required for both learning directions.
+- PR #373 remains draft, open and unmerged. No paid provider activation, curriculum publication, learner progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Execute the expanded Android runbook on a non-production device/build with an approved sandbox/mock recognizer. Specifically interrupt `Audio.Recording.createAsync` by navigating away and by backgrounding the app; confirm the late recording is stopped/unloaded, its file deleted, refs cleared, audio mode reset, and a new local mic test plus transcription capture can start afterward.
