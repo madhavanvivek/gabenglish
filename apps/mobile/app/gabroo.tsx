@@ -744,12 +744,12 @@ export default function GabrooScreen(){
     transcriptionUploadControllerRef.current?.abort();
     if(!transcriptionUploadActive)setTranscriptionBusy(false);
     if(recordingRef.current&&!recordingOperationRef.current)void stopAndDiscardLocalCapture();
-    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current))void discardTranscriptionAudio();
-    else if(!transcriptionUploadActive&&transcriptionUriRef.current){
-     const uri=transcriptionUriRef.current;transcriptionUriRef.current=null;
-     void FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-     setSpeechNotice("Voice transcription was interrupted. Please record again when you return.");
+    if(!transcriptionUploadActive&&!transcriptionOperationRef.current&&(transcriptionRecordingRef.current||transcriptionUriRef.current)){
+     void discardTranscriptionAudio();
     }
+    // If a transcription operation already owns the recording/URI, let that
+    // operation finish its guarded cleanup. Never clear the URI here after a
+    // best-effort delete: a deletion failure must remain retryable on return.
    }
   });
   return ()=>subscription.remove();
