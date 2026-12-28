@@ -1963,3 +1963,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Continue targeted review of bidirectional voice interruption/recovery and run the physical Android acceptance checklist with a non-production build and approved sandbox/mock recognizer. Keep PR #373 draft until human review and device evidence are complete.
+
+
+## Automation continuation — 2026-12-28 (local microphone blur cleanup retry)
+
+- Continued on the existing PR #373 branch. Code commit: `d3f1d0c348f5972fba0c30c95b3af2c98ef17380`.
+- Found a concrete local-only microphone cleanup gap: the Gabroo screen-blur path detached the local recording reference and called a generic cleanup helper without inspecting its result. If callback detachment, native stop, temporary-file deletion or audio-mode restoration failed, the learner could return without the recording reference needed by the existing Retry cleanup action.
+- Routed blur cleanup through the same `stopAndDiscardLocalCapture` path used by the explicit stop/retry action. It retains the native recording reference unless every cleanup condition is confirmed, and presents the existing retry state when the learner returns. The helper is now a function declaration so the focus cleanup callback can safely invoke it.
+- No transcription consent, provider upload, recognition, learner message, lesson progress, curriculum publication or billing behavior changed.
+- Exact-head push workflow [#52256904968](https://github.com/madhavanvivek/gabenglish/actions/runs/52256904968) and pull-request workflow [#52256912366](https://github.com/madhavanvivek/gabenglish/actions/runs/52256912366) both completed successfully. Mobile and API jobs passed in both workflows; API/contracts typechecks and tests passed, and mobile typecheck, unit tests and Android bundle smoke export passed.
+- Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`. PR #373 remains draft/open/unmerged; no merge or production deployment occurred.
+
+### Next step
+
+- Verify the local microphone blur/failed-cleanup retry path on a non-production Android build, then continue the bidirectional voice acceptance checklist. Keep the PR draft pending physical-device evidence and human review.
