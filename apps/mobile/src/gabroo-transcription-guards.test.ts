@@ -107,11 +107,11 @@ describe("Gabroo abandoned transcription startup cleanup",()=>{
    stopAndUnloadAsync:async()=>{order.push("unload");},
    getURI:()=>{order.push("get-uri");return "file:///temporary/late-gabroo.m4a";}
   };
-  await cleanupAbandonedGabrooTranscriptionStart({
+  await expect(cleanupAbandonedGabrooTranscriptionStart({
    recording,captureConversationId:"conversation-1",conversationIdRef,
    deleteTemporaryFile:async uri=>{expect(uri).toBe("file:///temporary/late-gabroo.m4a");order.push("delete-file");},
    resetAudioMode:async()=>{order.push("reset-audio");}
-  });
+  })).resolves.toEqual({statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null});
   expect(conversationIdRef.current).toBeNull();
   expect(order).toEqual(["detach-status","unload","get-uri","delete-file","reset-audio"]);
  });
@@ -121,14 +121,14 @@ describe("Gabroo abandoned transcription startup cleanup",()=>{
   const resetAudioMode=vi.fn(async()=>undefined);
   await expect(cleanupAbandonedGabrooTranscriptionStart({
    recording:{
-    setOnRecordingStatusUpdate:()=>undefined,
+    setOnRecordingStatusUpdate:()=>{throw new Error("callback detach failed");},
     stopAndUnloadAsync:async()=>{throw new Error("native unload failed");},
     getURI:()=>"file:///temporary/late-gabroo.m4a"
    },
    captureConversationId:"conversation-1",conversationIdRef,
    deleteTemporaryFile:async()=>{throw new Error("file cleanup failed");},
    resetAudioMode
-  })).resolves.toBeUndefined();
+  })).resolves.toEqual({statusCallbackDetached:false,recordingStopped:false,temporaryFileDeleted:false,audioModeRestored:true,retainedUri:"file:///temporary/late-gabroo.m4a"});
   expect(conversationIdRef.current).toBeNull();
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
