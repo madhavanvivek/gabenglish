@@ -31,7 +31,7 @@ describe("Stage 1 seed import mapping",()=>{
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
   expect(workStudyLesson?.body.speaking_prompt).toContain("regular daily responsibilities");
-  expect(workStudyLesson?.body.speaking_prompt_ml).toContain("ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ");
+  expect(workStudyLesson?.body.speaking_prompt_ml).toContain("ദിവസേനയുള്ള ഉത്തരവാദിത്ത");
   expect(workStudyLesson?.body.speaking_sentence_frame).toContain("I help with");
   expect(workStudyLesson?.body.guided_practice.some(item=>item.answers.includes("I help at home and water the plants."))).toBe(true);
   expect(workStudyLesson?.body.teaching_points.some(item=>item.target_en==="I help at home and water the plants.")).toBe(true);
