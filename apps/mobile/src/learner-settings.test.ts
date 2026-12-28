@@ -10,6 +10,7 @@ import {
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
   getGabrooRecognitionLanguage,
+  getGabrooRecognitionLanguageForSupportLanguage,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -128,5 +129,16 @@ describe("saved vocabulary search", () => {
   it("normalizes Unicode text and ignores repeated whitespace in the query", () => {
     expect(filterVocabularyItems(words, "  thank   YOU  ").map((word) => word.id)).toEqual(["3"]);
     expect(filterVocabularyItems(words, "  no   match ")).toEqual([]);
+  });
+});
+
+
+describe("Gabroo conversation-bound recognition language", () => {
+  it("recognizes English for a conversation whose saved support language is Malayalam", () => {
+    expect(getGabrooRecognitionLanguageForSupportLanguage("ml")).toBe("en-IN");
+  });
+
+  it("recognizes Malayalam for a conversation whose saved support language is English", () => {
+    expect(getGabrooRecognitionLanguageForSupportLanguage("en")).toBe("ml-IN");
   });
 });
