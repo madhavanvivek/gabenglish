@@ -1798,3 +1798,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the expanded physical Android checklist against a non-production build and approved sandbox/mock recognizer, paying particular attention to interruption during the asynchronous microphone-start window. Only make further runtime changes for reproducible failures.
+
+## Automation continuation — 2026-12-28 (latest PR-head CI verified)
+
+- Rechecked PR #373 directly: it remains open, draft, mergeable and unmerged on `fix/gabroo-lesson-speaking-direction`, based on `fix/gabroo-roleplay-directional-language-guidance`. Exact current head at this checkpoint: `55cb8d54748a05a42965cb9b8930b49849c1244e`.
+- The latest commit `55cb8d5` changes only this handover document. Exact-head push workflow [#52243819096](https://github.com/madhavanvivek/gabenglish/actions/runs/52243819096) and pull-request workflow [#52243824684](https://github.com/madhavanvivek/gabenglish/actions/runs/52243824684) both completed successfully. API and mobile jobs passed in both runs.
+- The current PR contains the direction-aware lesson-speaking and recognition changes, conversation ownership/close-race safeguards, microphone mutual-exclusion guards, regression tests, and the Android acceptance runbook. The verified CI includes API and mobile checks and Android bundle export; it is not physical-device acceptance.
+- No further runtime defect is established by the latest source review. Avoid speculative code changes until a physical-device failure is reproducible.
+- Physical Android acceptance remains not run. Human review remains outstanding. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval. No paid provider activation/calls, curriculum publication, learner progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Obtain redacted physical Android acceptance evidence for both `ml_to_en` and `en_to_ml` using a non-production build and approved sandbox/mock recognizer. Record failures with exact build SHA and reproduction steps; implement only verified defects. Keep PR #373 draft until human review and device gates pass; merge/deploy still require separate explicit authorization.
