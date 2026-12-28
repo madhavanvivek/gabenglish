@@ -2039,3 +2039,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - This is a regression-hardening change, not a newly discovered production defect. It preserves the existing serialized cleanup path and retry behavior.
 - Code checkpoint: `e887ecbb25c048053b95f56a7705eb18e93eb45c`. Exact-head push workflow [#52261886043](https://github.com/madhavanvivek/gabenglish/actions/runs/52261886043) and pull-request workflow [#52261892793](https://github.com/madhavanvivek/gabenglish/actions/runs/52261892793) were running when this note was written.
 - No provider activation, learner data/progress mutation, curriculum publication, merge or production deployment. Physical Android acceptance remains outstanding.
+
+
+## Automation continuation — 2026-12-28 (verified checkpoint refresh)
+
+- Current PR #373 branch head: `a20f53ea445e66db71c7a6d2652a8dee58d20c8c`; this latest commit updates this handover document only.
+- Latest code-bearing checkpoint recorded on the branch: `e887ecbb25c048053b95f56a7705eb18e93eb45c`. It makes the existing late local-microphone cleanup condition explicit and adds regression coverage for blur, background, active-screen and no-recording states.
+- Exact code-head push workflow [#52261886043](https://github.com/madhavanvivek/gabenglish/actions/runs/52261886043) and pull-request workflow [#52261892793](https://github.com/madhavanvivek/gabenglish/actions/runs/52261892793) completed successfully.
+- Exact current documentation-head push workflow [#52261938802](https://github.com/madhavanvivek/gabenglish/actions/runs/52261938802) and pull-request workflow [#52261945197](https://github.com/madhavanvivek/gabenglish/actions/runs/52261945197) completed successfully.
+- Automated CI is green for the latest code-bearing checkpoint and current docs head. This does not replace physical Android acceptance.
+- Physical-device acceptance is still not run for either `ml_to_en` or `en_to_ml`. The checklist requires a non-production build, dedicated test learner, and approved sandbox/mock recognizer. No paid provider call or production learner data is required.
+- PR #373 remains draft/open/unmerged. Human review and physical Android evidence remain outstanding. No merge, production deployment, curriculum publication, or learner-progress mutation is authorized by this checkpoint.
+
+### Next step
+
+- Run the bidirectional Android voice checklist on a non-production device/build. Record redacted evidence against the exact tested SHA, fix only reproducible failures, and retain draft status until human review and device acceptance are complete.
