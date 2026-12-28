@@ -386,7 +386,7 @@ export default function GabrooScreen(){
  const discardTranscriptionAudio=async()=>{
   if(transcriptionCleanupInFlightRef.current)return;
   const focusGeneration=screenFocusGeneration.current;
-  await withGabrooTranscriptionCleanupLock(transcriptionCleanupInFlightRef,async()=>{
+  await withGabrooTranscriptionResourcesCleanupLock(transcriptionCleanupInFlightRef,async()=>{
   const recording=transcriptionRecordingRef.current;
   const uri=transcriptionUriRef.current;
   transcriptionRecordingRef.current=null;
