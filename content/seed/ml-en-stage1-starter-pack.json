@@ -3362,10 +3362,22 @@
             "hint": "മാറ്റം ചോദിക്കാൻ Could I ...? എന്ന് തുടങ്ങാം.",
             "feedback": "നന്നായി! സമയം മാറ്റാൻ മാന്യമായി അഭ്യർത്ഥിച്ചു.",
             "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "രാവിലെ പത്ത് മണി ലഭ്യമാണെങ്കിൽ ആ സമയം എനിക്ക് ബുക്ക് ചെയ്യാമോ?",
+            "answers": [
+              "Could I book that time, please?"
+            ],
+            "accepted_answers": [
+              "Can I book that time, please?"
+            ],
+            "hint": "ലഭ്യമായ സമയം ഉറപ്പിക്കാൻ Could I book that time, please? എന്ന് ചോദിക്കാം.",
+            "feedback": "ശരി! ലഭ്യമായ സമയത്ത് കൂടിക്കാഴ്ച ഉറപ്പിക്കാൻ ഈ ചോദ്യം ഉപയോഗിക്കാം.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Imagine you need an appointment at an office or service centre. Ask what times are available and book one. Then practise asking to change the time.",
-        "speaking_sentence_frame": "I'd like to make an appointment. Is ____ available? Could I ____?",
+        "speaking_sentence_frame": "I'd like to make an appointment. Is ____ available? Could I book that time? Could I change it to ____?",
         "speaking_completion_evidence": [
           "asks_about_a_specific_available_time",
           "requests_an_appointment",
@@ -3399,6 +3411,14 @@
               "Can I change the time, please?"
             ],
             "note_ml": "മാറ്റം ആവശ്യപ്പെടുമ്പോൾ Could I...? എന്നത് വിനയമുള്ള ചോദ്യരീതിയാണ്."
+          },
+          {
+            "prompt_ml": "ആ സമയം എനിക്ക് ബുക്ക് ചെയ്യാമോ?",
+            "target_en": "Could I book that time, please?",
+            "accepted_alternatives": [
+              "Can I book that time, please?"
+            ],
+            "note_ml": "ലഭ്യമായ സമയത്ത് കൂടിക്കാഴ്ച ഉറപ്പിക്കാൻ Could I book...? എന്ന് വിനയത്തോടെ ചോദിക്കാം."
           }
         ],
         "vocabulary": [
