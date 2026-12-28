@@ -1823,3 +1823,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Finish exact-head CI verification, then run the updated non-production Android checklist on the same build SHA. Implement additional runtime fixes only for reproducible device failures.
+
+
+## Automation continuation — 2026-12-28 (voice-cleanup CI completion)
+
+- Rechecked code-bearing commit `6828e1b3aab14b482a75b51d2602aa893624334d`: push workflow [#52244501547](https://github.com/madhavanvivek/gabenglish/actions/runs/52244501547) and pull-request workflow [#52244504425](https://github.com/madhavanvivek/gabenglish/actions/runs/52244504425) both completed successfully; API and mobile jobs passed in each.
+- The latest branch head remains documentation-only commit `f38909b02d881cdc4da0f8d7c856a4572786e2f1`, which adds the navigation/blur voice-cleanup cases to the Android acceptance runbook and records the code-head result. Its own push workflow [#52244631294](https://github.com/madhavanvivek/gabenglish/actions/runs/52244631294) and PR workflow [#52244633564](https://github.com/madhavanvivek/gabenglish/actions/runs/52244633564) were still running at this checkpoint; mobile jobs passed and API jobs were in progress.
+- PR #373 has no submitted human reviews or review threads at this checkpoint. It remains draft/open/unmerged. Physical Android acceptance remains not run; no human sign-off, merge or production deployment is implied.
+- No new source-code defect is established by static inspection beyond the already implemented resource detachment. Do not make speculative changes in the absence of device evidence.
+
+### Next step
+
+- Complete latest documentation-head CI verification. Then obtain redacted physical Android results against a non-production build for both learning directions, especially the newly added screen-blur and pending-start cases.
