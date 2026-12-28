@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,withGabrooTranscriptionResourcesCleanupLock} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,retainGabrooTranscriptionCleanupUri,withGabrooTranscriptionResourcesCleanupLock} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -523,7 +523,7 @@ export default function GabrooScreen(){
   }catch(reason){
    // Preserve the URI read before native stop. If the post-stop URI lookup
    // throws, discard must still own the known file path for cleanup/retry.
-   if(uri&&!transcriptionUriRef.current)transcriptionUriRef.current=uri;
+   retainGabrooTranscriptionCleanupUri(transcriptionUriRef,uri);
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
