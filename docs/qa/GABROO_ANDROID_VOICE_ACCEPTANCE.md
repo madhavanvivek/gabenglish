@@ -64,6 +64,8 @@ Run these cases separately; reset to a clean conversation state between cases.
 - [ ] Rapidly tap Start twice. Only one recording session is created.
 - [ ] Rapidly tap Stop / retry around a state transition. No overlapping capture, duplicate upload, or duplicate learner message occurs.
 - [ ] Simulate network loss during upload. The learner sees a recoverable error and can retry deliberately.
+- [ ] In a test build, inject one temporary-file deletion failure during Discard recording. Verify the URI remains available for retry, the UI shows Retry cleanup, and starting another capture is blocked until cleanup succeeds. Restore deletion, retry cleanup, and confirm a fresh capture can start.
+- [ ] Verify a failed callback-detachment or native-stop cleanup result never displays a successful cleanup message; retry or safe-restart guidance remains visible and no new capture starts while the resource is still owned.
 - [ ] Return from Android settings after changing microphone permission. The screen reflects the new permission state without requiring a stale session to be reused.
 
 ## 5. Lesson handoff and progress boundaries
