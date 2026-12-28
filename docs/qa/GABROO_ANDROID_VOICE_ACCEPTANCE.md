@@ -55,6 +55,7 @@ Run these cases separately; reset to a clean conversation state between cases.
 
 - [ ] Background the app while recording. Capture stops or is discarded safely; returning does not resume an old recording.
 - [ ] Navigate away from Gabroo while a transcription recording is active. The screen must detach its recording/temporary-file references before asynchronous cleanup, stop and unload the recording, delete the temporary file, and never revive the old capture when Gabroo is reopened.
+- [ ] Navigate away from Gabroo while the local-only microphone test is recording. The same stop/delete cleanup path must run; if callback detachment, native stop, file deletion or audio-mode restoration fails, the recording reference must remain available and Retry cleanup must be offered when Gabroo is reopened.
 - [ ] Navigate away while microphone startup is still awaiting native audio setup/recording creation. If a recording is created after the screen loses focus, it must be unloaded and deleted; reopening Gabroo must start with no stale recording, URI, conversation association, or busy state.
 - [ ] Navigate away during transcription stop/cleanup and during an upload separately. The old screen must not update the reopened screen; uploads must be aborted/invalidated and temporary audio must be cleaned up without duplicate submission.
 - [ ] Background the app immediately after tapping Start, while Android audio-mode setup or native recording creation may still be pending. If startup resolves after backgrounding, the app must discard/unload that late-created recording; returning must not show an active or resumable old recording.
@@ -65,6 +66,7 @@ Run these cases separately; reset to a clean conversation state between cases.
 - [ ] Rapidly tap Stop / retry around a state transition. No overlapping capture, duplicate upload, or duplicate learner message occurs.
 - [ ] Simulate network loss during upload. The learner sees a recoverable error and can retry deliberately.
 - [ ] In a test build, inject one temporary-file deletion failure during Discard recording. Verify the URI remains available for retry, the UI shows Retry cleanup, and starting another capture is blocked until cleanup succeeds. Restore deletion, retry cleanup, and confirm a fresh capture can start.
+- [ ] Repeat the temporary-file deletion failure during the local-only microphone test, including after navigating away from Gabroo. Verify the retained recording reference supports Retry cleanup on return and that a fresh transcription or local capture remains blocked until cleanup succeeds.
 - [ ] Verify a failed callback-detachment or native-stop cleanup result never displays a successful cleanup message; retry or safe-restart guidance remains visible and no new capture starts while the resource is still owned.
 - [ ] Return from Android settings after changing microphone permission. The screen reflects the new permission state without requiring a stale session to be reused.
 
