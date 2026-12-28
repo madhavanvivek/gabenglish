@@ -119,11 +119,12 @@ export async function cleanupGabrooTranscriptionRecording(args:{
  resetAudioMode:()=>Promise<unknown>;
 }):Promise<GabrooTranscriptionRecordingCleanupResult>{
  let uri=args.fallbackUri;
+ let statusCallbackDetached=false;
  let recordingStopped=false;
  let finalUriReadSucceeded=false;
  let temporaryFileDeleted=false;
  let audioModeRestored=false;
- try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
+ try{args.recording.setOnRecordingStatusUpdate(null);statusCallbackDetached=true;}catch{}
  try{const currentUri=args.recording.getURI();if(currentUri)uri=currentUri;}catch{}
  try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
  try{const currentUri=args.recording.getURI();finalUriReadSucceeded=true;if(currentUri)uri=currentUri;}catch{}
@@ -133,7 +134,7 @@ export async function cleanupGabrooTranscriptionRecording(args:{
   temporaryFileDeleted=finalUriReadSucceeded;
  }
  try{await args.resetAudioMode();audioModeRestored=true;}catch{}
- return {recordingStopped,temporaryFileDeleted,audioModeRestored,retainedUri:temporaryFileDeleted?null:uri};
+ return {statusCallbackDetached,recordingStopped,temporaryFileDeleted,audioModeRestored,retainedUri:temporaryFileDeleted?null:uri};
 }
 
 export type GabrooLocalCaptureCleanupResult = {
