@@ -183,7 +183,7 @@ describe("Stage 1 seed import mapping",()=>{
  it("keeps guided-practice accepted answers distinct from primary answers and each other",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  const normalise=(value:string)=>value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu," ");
+  const normalise=(value:string)=>value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," ");
   for(const lesson of seed.items)for(const practice of lesson.body.guided_practice){
    const primary=new Set(practice.answers.map(normalise));
    const accepted=practice.accepted_answers??[];
