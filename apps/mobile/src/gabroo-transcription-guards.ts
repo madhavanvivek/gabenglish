@@ -63,6 +63,18 @@ export function takeGabrooTranscriptionResources<T>(
  return resources;
 }
 
+
+/** Serialize asynchronous transcription cleanup across blur and user retry paths. */
+export async function withGabrooTranscriptionCleanupLock<T>(
+ lock:{current:boolean},
+ cleanup:()=>Promise<T>
+):Promise<{acquired:boolean;result?:T}>{
+ if(lock.current)return {acquired:false};
+ lock.current=true;
+ try{return {acquired:true,result:await cleanup()};}
+ finally{lock.current=false;}
+}
+
 export type GabrooTranscriptionCaptureContext = {
  captureConversationId:string;
  currentConversationId:string|null;
