@@ -105,3 +105,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Additional past-tense speaking-frame alignment correction
 
 - `ml-en.stage1.yesterday-and-past` — the learner task and Malayalam instruction request three simple actions from yesterday, but the previous sentence frame only scaffolded two. Extended the frame to three linked past-tense clauses (`Yesterday`, `Then`, `After that`) so the scaffold supports the full requested output. This is a structural alignment correction only; an English educator and Kerala Malayalam editor must still verify naturalness, learner load and accepted alternatives.
+
+
+- `ml-en.stage1.places-and-weather` — added the missing `opposite` / `across from` teaching point so the explanation now explicitly teaches the place relationship already assessed in guided practice and the speaking objective. This is a content-completeness correction; Malayalam phrasing and pedagogical suitability still require educator review.
