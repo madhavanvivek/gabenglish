@@ -128,7 +128,7 @@ describe("Gabroo abandoned transcription startup cleanup",()=>{
    resetAudioMode:async()=>{order.push("reset-audio");}
   })).resolves.toEqual({statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null});
   expect(conversationIdRef.current).toBeNull();
-  expect(order).toEqual(["detach-status","unload","get-uri","delete-file","reset-audio"]);
+  expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete-file","reset-audio"]);
  });
 
  it("restores audio mode even when native unload and temporary-file deletion fail",async()=>{
@@ -180,7 +180,7 @@ describe("Gabroo transcription blur cleanup",()=>{
    resetAudioMode
   });
   expect(result).toEqual({statusCallbackDetached:false,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null});
-  expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete-file","reset-audio"]);
+  expect(order).toEqual(["detach-status","unload","get-uri","delete-file","reset-audio"]);
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 
