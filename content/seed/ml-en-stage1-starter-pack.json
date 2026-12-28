@@ -203,7 +203,7 @@
       "version": "0.1.0",
       "type": "lesson",
       "title": "Talk about your day",
-      "summary": "Describe a simple routine and say what is happening today.",
+      "summary": "Describe a simple morning routine and say how you are today.",
       "locale": "ml-IN",
       "language_pair": [
         "ml",
@@ -221,7 +221,7 @@
         "simple-present"
       ],
       "learning_objectives": [
-        "Describe a simple routine and say what is happening today."
+        "Describe a simple morning routine and say how you are today."
       ],
       "prerequisites": [
         "ml-en.stage1.introductions"
@@ -230,7 +230,7 @@
         "general"
       ],
       "body": {
-        "teaching_goal": "Describe a simple routine and say what is happening today.",
+        "teaching_goal": "Describe a simple morning routine and say how you are today.",
         "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. I wake up at six in the morning. I work. I'm busy today.",
         "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം. പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം. I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
         "examples": [
@@ -289,11 +289,12 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo what you usually do in the morning.",
-        "speaking_sentence_frame": "I wake up at ___. Then I ___.",
+        "speaking_prompt": "Tell Gabroo what you usually do in the morning. Then say how you are today.",
+        "speaking_sentence_frame": "I wake up at ___. Then I ___. Today, I am ___.",
         "speaking_completion_evidence": [
           "uses_a_routine_verb",
-          "describes_one_daily_activity"
+          "describes_one_daily_activity",
+          "states_a_current_condition"
         ],
         "quick_check": {
           "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
@@ -346,7 +347,7 @@
             "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
         ],
-        "speaking_prompt_ml": "രാവിലെ നിങ്ങൾ സാധാരണയായി ചെയ്യുന്ന കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "രാവിലെ നിങ്ങൾ സാധാരണയായി ചെയ്യുന്ന കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ. ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്നും ഒരു ലളിതമായ വാക്യത്തിൽ പറയൂ."
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
