@@ -1740,3 +1740,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next step
 
 - Execute the documented bidirectional Android voice acceptance against a non-production environment and approved sandbox/mock recognizer; record redacted device evidence for permission/consent, capture, recognition locale, transcript review/edit/send, interruption/retry and lesson-return boundaries. Fix only reproducible defects in this existing PR branch.
+
+## Automation continuation — 2026-12-28 (preserve complete role-play focus phrases)
+
+- Repository checkpoint: default branch remains `main` at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The active bidirectional lesson-speaking work remains PR #373, open/draft/unmerged on `fix/gabroo-lesson-speaking-direction`, based on PR #371's `fix/gabroo-roleplay-directional-language-guidance` at base SHA `c6a1c6b3f0089f7b3b8de5f4a3a0b45bb14fd00c`. The branch inventory returned 100 entries and was not paginated to completion. The open-PR list returned the current first page; PR #373 is the latest-updated relevant speaking slice. No submitted review or inline review thread was present for #373.
+- Exact PR #373 head before this change was `7ae88b98bc465e3fe25e2e14cb2c03654a19190a`. Its pull-request workflow #52130944322 completed successfully on that exact SHA; both API and mobile jobs passed. Mobile included typecheck, unit tests and Android bundle export. The export is not physical Android acceptance.
+- Code inspection found `buildGabrooLessonRoleplayFocus` truncated target-language examples/vocabulary phrases at 240 Unicode code points. Although this avoided splitting UTF-16 surrogate pairs, it could still cut a word or sentence and send a misleading fragment to Gabroo. The safe behavior is to omit an overlong anchor and continue considering later complete anchors.
+- Implementation commit: `6b54ca1d64a6bb81f6ad6d3dc5885aabe2191540` in `apps/api/src/gabroo-curriculum.ts`. Regression commit: `8b217e36f699567dd9aaa8ecd89a0a8c4a5f39cd` in `apps/api/src/gabroo-curriculum.test.ts`. The test proves an overlong Unicode phrase is omitted intact and a subsequent valid phrase remains eligible.
+- No local test command was run in this automation environment. CI for the new code/test commits has not yet been verified; do not carry forward the parent SHA's successful workflow result. The exact current PR head will be the handover commit created immediately after this entry; inspect that SHA's push and pull-request runs before claiming success.
+- No curriculum was authored or published, no answer keys or learner data were changed, no provider was selected, and no paid API call, merge or production deployment occurred. The existing physical Android voice acceptance runbook remains not run; use a non-production environment and approved sandbox/mock recognizer only.
+ 
+### Single next step
+
+- Verify exact-head API and mobile CI for the new PR #373 head. If both pass, proceed with the documented physical Android acceptance for both learning directions; fix only reproducible device defects on the existing branch.
