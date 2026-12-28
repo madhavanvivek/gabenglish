@@ -19,7 +19,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items).toHaveLength(32);
   const describingLesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
   expect(describingLesson?.body.quick_check).toEqual({prompt:"The book is old എന്ന വാക്യത്തിൽ adjective ഏതാണ്?",reference_answer:"old."});
-  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(103);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(104);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
@@ -166,8 +166,8 @@ describe("Stage 1 seed import mapping",()=>{
   }
   expect(allQuickCheckIds).toHaveLength(32);
   expect(new Set(allQuickCheckIds).size).toBe(32);
-  expect(allMappedExerciseIds).toHaveLength(135);
-  expect(new Set(allMappedExerciseIds).size).toBe(135);
+  expect(allMappedExerciseIds).toHaveLength(136);
+  expect(new Set(allMappedExerciseIds).size).toBe(136);
  });
  it("requires unique machine-readable speaking completion evidence tags",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
