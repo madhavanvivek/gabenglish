@@ -1,6 +1,7 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {
  canStartGabrooLocalMicrophoneTest,
+ cleanupAbandonedGabrooTranscriptionStart,
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
@@ -88,5 +89,42 @@ describe("Gabroo pending transcription startup",()=>{
   ["the app moved to the background",{appActive:false}]
  ] as const)("rejects a late native recording when %s",(_reason,override)=>{
   expect(isGabrooTranscriptionCaptureCurrent({...current,...override})).toBe(false);
+ });
+});
+
+
+describe("Gabroo abandoned transcription startup cleanup",()=>{
+ it("detaches the conversation, unloads the late recording, deletes its file and restores audio mode",async()=>{
+  const order:string[]=[];
+  const conversationIdRef={current:"conversation-1"};
+  const recording={
+   setOnRecordingStatusUpdate:(callback:null)=>{expect(callback).toBeNull();order.push("detach-status");},
+   stopAndUnloadAsync:async()=>{order.push("unload");},
+   getURI:()=>{order.push("get-uri");return "file:///temporary/late-gabroo.m4a";}
+  };
+  await cleanupAbandonedGabrooTranscriptionStart({
+   recording,captureConversationId:"conversation-1",conversationIdRef,
+   deleteTemporaryFile:async uri=>{expect(uri).toBe("file:///temporary/late-gabroo.m4a");order.push("delete-file");},
+   resetAudioMode:async()=>{order.push("reset-audio");}
+  });
+  expect(conversationIdRef.current).toBeNull();
+  expect(order).toEqual(["detach-status","unload","get-uri","delete-file","reset-audio"]);
+ });
+
+ it("restores audio mode even when native unload and temporary-file deletion fail",async()=>{
+  const conversationIdRef={current:"conversation-1"};
+  const resetAudioMode=vi.fn(async()=>undefined);
+  await expect(cleanupAbandonedGabrooTranscriptionStart({
+   recording:{
+    setOnRecordingStatusUpdate:()=>undefined,
+    stopAndUnloadAsync:async()=>{throw new Error("native unload failed");},
+    getURI:()=>"file:///temporary/late-gabroo.m4a"
+   },
+   captureConversationId:"conversation-1",conversationIdRef,
+   deleteTemporaryFile:async()=>{throw new Error("file cleanup failed");},
+   resetAudioMode
+  })).resolves.toBeUndefined();
+  expect(conversationIdRef.current).toBeNull();
+  expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 });

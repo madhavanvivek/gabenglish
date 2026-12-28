@@ -78,3 +78,25 @@ export function isGabrooTranscriptionCaptureCurrent(
   context.captureFocusGeneration===context.currentFocusGeneration&&
   context.screenFocused&&context.appActive;
 }
+
+
+export type GabrooAbandonedTranscriptionRecording = {
+ setOnRecordingStatusUpdate(callback:null):void;
+ stopAndUnloadAsync():Promise<unknown>;
+ getURI():string|null;
+};
+
+/** Best-effort cleanup for a native recording created after its screen became stale. */
+export async function cleanupAbandonedGabrooTranscriptionStart(args:{
+ recording:GabrooAbandonedTranscriptionRecording;
+ captureConversationId:string;
+ conversationIdRef:{current:string|null};
+ deleteTemporaryFile:(uri:string)=>Promise<unknown>;
+ resetAudioMode:()=>Promise<unknown>;
+}):Promise<void>{
+ if(args.conversationIdRef.current===args.captureConversationId)args.conversationIdRef.current=null;
+ try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
+ try{await args.recording.stopAndUnloadAsync();}catch{}
+ try{const uri=args.recording.getURI();if(uri)await args.deleteTemporaryFile(uri);}catch{}
+ try{await args.resetAudioMode();}catch{}
+}

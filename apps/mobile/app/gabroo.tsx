@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,isGabrooTranscriptionCaptureCurrent,takeGabrooTranscriptionResources} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,isGabrooTranscriptionCaptureCurrent,takeGabrooTranscriptionResources} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -403,12 +403,13 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=created.recording;
    if(!isGabrooTranscriptionCaptureCurrent({captureConversationId,currentConversationId:transcriptionConversationIdRef.current,captureFocusGeneration:focusGeneration,currentFocusGeneration:screenFocusGeneration.current,screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current})){
     transcriptionRecordingRef.current=null;
-    if(transcriptionConversationIdRef.current===captureConversationId)transcriptionConversationIdRef.current=null;
-    created.recording.setOnRecordingStatusUpdate(null);
-    await created.recording.stopAndUnloadAsync().catch(()=>undefined);
-    const abandonedUri=created.recording.getURI();
-    if(abandonedUri)await FileSystem.deleteAsync(abandonedUri,{idempotent:true}).catch(()=>undefined);
-    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+    await cleanupAbandonedGabrooTranscriptionStart({
+     recording:created.recording,
+     captureConversationId,
+     conversationIdRef:transcriptionConversationIdRef,
+     deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
+     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+    });
     return;
    }
    created.recording.setProgressUpdateInterval(250);

@@ -1861,3 +1861,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Verify push and PR CI on the exact fix commit. On Android, repeat the pending-native-start interruption case and confirm a fresh local mic test and transcription capture both work after returning to Gabroo.
+
+
+## Automation continuation — 2026-12-28 (testable late-start cleanup)
+- Rechecked PR #373 after a concurrent branch advance: exact parent head `bdbeb0d69ada90b5da79ea96d4805ba208ccac12`. PR remains open/draft/unmerged. The head's push workflow 52245262808 and pull-request workflow 52245271067 were in progress at inspection.
+- Extracted late-native-start cleanup into `cleanupAbandonedGabrooTranscriptionStart` in `apps/mobile/src/gabroo-transcription-guards.ts`. The Gabroo screen delegates to this helper when native recording creation resolves after focus/conversation validity is lost.
+- Added unit coverage for cleanup ordering: clear only the matching conversation association, detach status callbacks, stop/unload the recording, delete its temporary file, and restore non-recording audio mode. A failure-path test proves audio-mode restoration is still attempted when native unload and file deletion reject.
+- No provider, recognition locale, paid service, curriculum, learner progress or answer-key behavior changed. Physical Android acceptance remains not run.
+
+### Next step
+- Verify exact-head push and PR CI for this cleanup helper. Then run the bidirectional physical Android checklist against the exact non-production build SHA; implement further audio lifecycle changes only for reproducible device failures.
