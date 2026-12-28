@@ -1785,3 +1785,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Validate the mutual-exclusion fix on Android with the runbook, especially rapid alternation between local microphone test and transcription start, then background/foreground and retry. Fix only device-reproduced defects; keep PR #373 draft pending human review and device acceptance.
+
+## Automation continuation — 2026-12-28 (microphone startup-interruption acceptance)
+
+- Rechecked PR #373 from GitHub: it remains open, draft, mergeable and unmerged. Current branch was based on the last documented head 57313b72ef3a22d6f48a76210370075bb58f8692; no human reviews or inline review threads have been submitted.
+- Exact code commit e438f4ba7729e47fb28c9108ddc1e9bd54966c4c has successful push and pull-request workflows (#52243418850 and #52243423473), with both API and mobile jobs green. The later handover commit is documentation-only.
+- Re-reviewed the current local-test and transcription guards plus the microphone start/stop/background lifecycle. The new cross-flow guards are wired into both entry points. No additional source-code defect was established from static inspection; do not manufacture a code change without device evidence.
+- Strengthened docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md with an explicit startup-interruption test: background immediately after tapping Start while audio-mode setup/native recording creation may still be pending; verify any late-created recording is unloaded/discarded and that returning does not resume it. Repeat and verify both capture modes can start cleanly afterward.
+- Documentation commit: cb7dd0178f87cbd3d8b1301ec33a106ebc97cdb8. This changes only the Android QA runbook. The exact code head remains the previously CI-verified e438f4ba7729e47fb28c9108ddc1e9bd54966c4c; the documentation-only commit has no separate CI result unless one is observed.
+- Physical Android acceptance is still outstanding. No curriculum publication, provider selection/activation, paid provider call, learner data/progress mutation, merge or deployment occurred.
+
+### Next step
+
+- Run the expanded physical Android checklist against a non-production build and approved sandbox/mock recognizer, paying particular attention to interruption during the asynchronous microphone-start window. Only make further runtime changes for reproducible failures.
