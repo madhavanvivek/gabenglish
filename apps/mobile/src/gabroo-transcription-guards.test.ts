@@ -8,6 +8,7 @@ import {
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
+ withGabrooTranscriptionCleanupLock,
  type GabrooLocalMicrophoneTestReadiness,
  type GabrooTranscriptionCaptureReadiness
 } from "./gabroo-transcription-guards.js";
@@ -335,5 +336,26 @@ describe("Gabroo transcription audio cleanup result",()=>{
   });
   expect(result).toEqual({temporaryFileDeleted:false,audioModeRestored:true});
   expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+});
+
+
+describe("Gabroo transcription cleanup lock",()=>{
+ it("rejects a second cleanup while the first asynchronous cleanup is pending",async()=>{
+  const lock={current:false};
+  let finish!:()=>void;
+  const pending=new Promise<void>(resolve=>{finish=resolve;});
+  const first=withGabrooTranscriptionCleanupLock(lock,async()=>{await pending;return "cleaned";});
+  expect(lock.current).toBe(true);
+  await expect(withGabrooTranscriptionCleanupLock(lock,async()=>"duplicate")).resolves.toEqual({acquired:false});
+  finish();
+  await expect(first).resolves.toEqual({acquired:true,result:"cleaned"});
+  expect(lock.current).toBe(false);
+ });
+ it("releases the lock after cleanup rejects so a deliberate retry can run",async()=>{
+  const lock={current:false};
+  await expect(withGabrooTranscriptionCleanupLock(lock,async()=>{throw new Error("cleanup failed");})).rejects.toThrow("cleanup failed");
+  expect(lock.current).toBe(false);
+  await expect(withGabrooTranscriptionCleanupLock(lock,async()=>"retry succeeded")).resolves.toEqual({acquired:true,result:"retry succeeded"});
  });
 });
