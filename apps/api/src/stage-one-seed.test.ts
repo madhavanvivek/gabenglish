@@ -24,6 +24,10 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
   expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(32);
+  expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_prompt)&&!/[ഀ-ൿ]/u.test(item.body.speaking_prompt))).toBe(true);
+  expect(seed.items.every(item=>item.body.speaking_prompt.trim().length>0&&item.body.speaking_prompt.length<=500)).toBe(true);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(32);
+  expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
   const roleplayFocus=seed.items.map(item=>{
    const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
    expect(projected).not.toBeNull();
