@@ -2592,7 +2592,7 @@
       "version": "0.1.0",
       "type": "lesson",
       "title": "Talk about work and study",
-      "summary": "Describe your job or studies and explain simple daily responsibilities.",
+      "summary": "Describe your work, studies or regular daily responsibilities and explain two simple activities.",
       "locale": "ml-IN",
       "language_pair": [
         "ml",
@@ -2612,15 +2612,15 @@
         "general"
       ],
       "learning_objectives": [
-        "Describe your job or studies and name two regular activities you do at work or as part of your studies."
+        "Describe your work, studies or regular daily responsibilities and name two regular activities you do in that context."
       ],
       "prerequisites": [
         "ml-en.stage1.describing-people-and-things",
         "ml-en.stage1.daily-routine"
       ],
       "body": {
-        "explanation_ml": "ജോലിയെ കുറിച്ച് പറയാൻ I work as a..., I work at... എന്നീ ഘടനകൾ ഉപയോഗിക്കാം. പഠനത്തെ കുറിച്ച് I study... എന്ന് പറയാം. പതിവായി ചെയ്യുന്ന ജോലികൾ വിവരിക്കാൻ I help customers, I attend classes പോലുള്ള വാക്യങ്ങൾ ഉപയോഗിക്കുക. ജോലി ചെയ്യുന്ന സ്ഥലം പറയുമ്പോൾ at, പഠിക്കുന്ന വിഷയം പറയുമ്പോൾ study ഉപയോഗിക്കുന്നതിൽ ശ്രദ്ധിക്കൂ.",
-        "explanation_en": "Use I work as a... to name your role and I work at... for your workplace. Use I study... for your subject or course. Describe regular responsibilities with simple present-tense verbs.",
+        "explanation_ml": "ജോലിയെ കുറിച്ച് പറയാൻ I work as a..., I work at... എന്നീ ഘടനകൾ ഉപയോഗിക്കാം. പഠനത്തെ കുറിച്ച് I study... എന്ന് പറയാം. വീട്ടിലോ സമൂഹത്തിലോ ചെയ്യുന്ന പതിവ് ഉത്തരവാദിത്തങ്ങൾ വിവരിക്കാനും I help at home, I water the plants പോലുള്ള ലളിതമായ വാക്യങ്ങൾ ഉപയോഗിക്കാം. പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കുക.",
+        "explanation_en": "Use I work as a... to name your role and I work at... for your workplace. Use I study... for your subject or course. You can also describe regular daily responsibilities, such as helping at home or watering plants. Use simple present-tense verbs for regular activities.",
         "examples": [
           {
             "en": "I work as a teacher.",
@@ -2633,6 +2633,10 @@
           {
             "en": "I study computer science.",
             "ml": "ഞാൻ കമ്പ്യൂട്ടർ സയൻസ് പഠിക്കുന്നു."
+          },
+          {
+            "en": "I help at home and water the plants.",
+            "ml": "ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു."
           }
         ],
         "guided_practice": [
@@ -2685,20 +2689,20 @@
             "stage_one_domain": "sentence_construction"
           },
           {
-            "prompt": "ഞാൻ ക്ലാസിൽ പങ്കെടുക്കുകയും കുറിപ്പുകൾ എഴുതുകയും ചെയ്യുന്നു.",
+            "prompt": "ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.",
             "answers": [
-              "I attend classes and take notes."
+              "I help at home and water the plants."
             ],
             "accepted_answers": [
-              "I go to classes and take notes."
+              "I help at home and water the flowers."
             ],
-            "hint": "പഠനവുമായി ബന്ധപ്പെട്ട രണ്ട് പ്രവർത്തനങ്ങൾ and ഉപയോഗിച്ച് ബന്ധിപ്പിക്കൂ.",
-            "feedback": "ശരി! പഠനവുമായി ബന്ധപ്പെട്ട രണ്ട് പ്രവർത്തനങ്ങൾ വിവരിച്ചു.",
-            "stage_one_domain": "functional_vocabulary"
+            "hint": "രണ്ട് പതിവ് പ്രവർത്തനങ്ങൾ ബന്ധിപ്പിക്കാൻ and ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! വീട്ടിലെ രണ്ട് പതിവ് ഉത്തരവാദിത്തങ്ങളും വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Describe your job or studies. Then tell Gabroo about two things you usually do at work or as part of your studies.",
-        "speaking_sentence_frame": "I work as a ____ / I study ____. I usually ____. I also ____.",
+        "speaking_prompt": "Tell Gabroo about your work, studies, or regular daily responsibilities. Then describe two things you usually do in that context.",
+        "speaking_sentence_frame": "I work as a ____ / I study ____ / I help with ____. I usually ____. I also ____.",
         "quick_check": {
           "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
           "reference_answer": "as a teacher."
@@ -2733,6 +2737,14 @@
               "I go to classes and take notes."
             ],
             "note_ml": "രണ്ട് പതിവ് പ്രവർത്തനങ്ങൾ ഒരുമിച്ച് പറയാൻ and ഉപയോഗിക്കാം. രണ്ട് ക്രിയകളും ഒരേ subject-നോട് ബന്ധിപ്പിക്കുക."
+          },
+          {
+            "prompt_ml": "ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.",
+            "target_en": "I help at home and water the plants.",
+            "accepted_alternatives": [
+              "I help at home and water the flowers."
+            ],
+            "note_ml": "ജോലിയോ പഠനമോ മാത്രമല്ല, വീട്ടിലെ പതിവ് ഉത്തരവാദിത്തങ്ങളും simple present ഉപയോഗിച്ച് വിവരിക്കാം."
           }
         ],
         "vocabulary": [
@@ -2756,10 +2768,10 @@
           }
         ],
         "speaking_completion_evidence": [
-          "describes_work_or_study",
-          "describes_two_regular_work_or_study_activities"
+          "describes_work_study_or_daily_responsibilities",
+          "describes_two_regular_activities_in_selected_context"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ കുറിച്ച് പറയൂ. തുടർന്ന് ജോലിയിലോ പഠനത്തിന്റെ ഭാഗമായോ പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലിയെയോ പഠനത്തെയോ അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങളെയോ കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
