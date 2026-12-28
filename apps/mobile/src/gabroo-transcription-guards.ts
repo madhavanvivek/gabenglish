@@ -95,12 +95,14 @@ export async function cleanupAbandonedGabrooTranscriptionStart(args:{
  conversationIdRef:{current:string|null};
  deleteTemporaryFile:(uri:string)=>Promise<unknown>;
  resetAudioMode:()=>Promise<unknown>;
-}):Promise<void>{
+}):Promise<GabrooTranscriptionRecordingCleanupResult>{
  if(args.conversationIdRef.current===args.captureConversationId)args.conversationIdRef.current=null;
- try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
- try{await args.recording.stopAndUnloadAsync();}catch{}
- try{const uri=args.recording.getURI();if(uri)await args.deleteTemporaryFile(uri);}catch{}
- try{await args.resetAudioMode();}catch{}
+ return cleanupGabrooTranscriptionRecording({
+  recording:args.recording,
+  fallbackUri:null,
+  deleteTemporaryFile:args.deleteTemporaryFile,
+  resetAudioMode:args.resetAudioMode
+ });
 }
 
 export type GabrooTranscriptionRecordingCleanupResult = {
