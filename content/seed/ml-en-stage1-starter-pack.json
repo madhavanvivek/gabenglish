@@ -3647,7 +3647,7 @@
           }
         ],
         "speaking_prompt": "Imagine you have arrived at a hotel. Tell the receptionist you have a reservation, give the booking name, ask the check-out time and ask whether Wi-Fi is available.",
-        "speaking_sentence_frame": "I have a reservation under ___. Could you tell me what time ___ is? Is ___ available in the room?",
+        "speaking_sentence_frame": "I have a reservation under ____. Could you tell me what time check-out is? Is Wi-Fi available in the room?",
         "speaking_completion_evidence": [
           "confirms_a_reservation_and_name",
           "asks_about_check_out_time",
