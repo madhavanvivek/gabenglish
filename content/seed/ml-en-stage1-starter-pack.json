@@ -218,7 +218,9 @@
         "simple-present"
       ],
       "learning_objectives": [
-        "Describe a simple morning routine and say how you are today."
+        "Say what time you usually wake up.",
+        "Describe one usual morning activity.",
+        "Say how you are today using a simple present-state sentence."
       ],
       "prerequisites": [
         "ml-en.stage1.introductions"
@@ -227,7 +229,7 @@
         "general"
       ],
       "body": {
-        "teaching_goal": "Describe a simple morning routine and say how you are today.",
+        "teaching_goal": "Describe a morning routine with a time and one usual activity, then state a current condition.",
         "explanation_en": "Use the model English sentences as patterns. Practise saying each sentence aloud, then replace the personal details with your own information. I wake up at six in the morning. I work. I'm busy today.",
         "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയാൻ simple present ഉപയോഗിക്കാം. പതിവ് ജോലിയോ പൊതുവായ പ്രവർത്തിയോ പറയാൻ I work ഉപയോഗിക്കാം. ഇപ്പോൾ ജോലി ചെയ്യുന്നു എന്ന അർത്ഥത്തിൽ I am working ഉപയോഗിക്കാം. I'm എന്നത് I am എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
         "examples": [
@@ -283,11 +285,11 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Tell Gabroo what you usually do in the morning. Then say how you are today.",
+        "speaking_prompt": "Tell Gabroo what time you usually wake up and one thing you usually do in the morning. Then say how you are today.",
         "speaking_sentence_frame": "I wake up at ___. Then I ___. Today, I am ___.",
         "speaking_completion_evidence": [
-          "uses_a_routine_verb",
-          "describes_one_daily_activity",
+          "states_a_usual_wake_up_time",
+          "describes_one_usual_morning_activity",
           "states_a_current_condition"
         ],
         "quick_check": {
@@ -341,7 +343,7 @@
             "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
         ],
-        "speaking_prompt_ml": "രാവിലെ നിങ്ങൾ സാധാരണയായി ചെയ്യുന്ന കാര്യങ്ങൾ ഗബ്രൂവിനോട് പറയൂ. ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്നും ഒരു ലളിതമായ വാക്യത്തിൽ പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി രാവിലെ എത്ര മണിക്കാണ് എഴുന്നേൽക്കുന്നതെന്നും രാവിലെ പതിവായി ചെയ്യുന്ന ഒരു കാര്യവും ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്ന് പറയൂ."
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
