@@ -83,7 +83,6 @@
               "My name is Rahul."
             ],
             "accepted_answers": [
-              "My name is Rahul.",
               "I'm Rahul."
             ],
             "hint": "My name is ... അല്ലെങ്കിൽ I'm ... എന്ന് തുടങ്ങാം.",
@@ -96,7 +95,6 @@
               "I am from Kannur."
             ],
             "accepted_answers": [
-              "I am from Kannur.",
               "I'm from Kannur."
             ],
             "hint": "സ്ഥലം പറയാൻ from ഉപയോഗിക്കുക.",
@@ -109,7 +107,6 @@
               "I am learning English."
             ],
             "accepted_answers": [
-              "I am learning English.",
               "I'm learning English."
             ],
             "hint": "I am + learning എന്ന രൂപം ശ്രദ്ധിക്കുക.",
@@ -254,7 +251,6 @@
               "I wake up at seven in the morning."
             ],
             "accepted_answers": [
-              "I wake up at seven in the morning.",
               "I get up at seven in the morning."
             ],
             "hint": "പതിവ് പ്രവൃത്തി പറയാൻ I wake up എന്ന് തുടങ്ങാം.",
@@ -267,7 +263,6 @@
               "I study."
             ],
             "accepted_answers": [
-              "I study.",
               "I'm studying."
             ],
             "hint": "പതിവായി പഠിക്കുന്നു എന്നാണെങ്കിൽ I study; ഇപ്പോൾ പഠിക്കുകയാണ് എന്നാണെങ്കിൽ I'm studying.",
@@ -281,7 +276,6 @@
               "I'm busy today."
             ],
             "accepted_answers": [
-              "I'm busy today.",
               "I am busy today."
             ],
             "hint": "I'm busy today എന്ന രൂപം ഉപയോഗിക്കാം.",
@@ -421,7 +415,6 @@
               "I need some time."
             ],
             "accepted_answers": [
-              "I need some time.",
               "I need a little time."
             ],
             "hint": "I need ... എന്ന് തുടങ്ങുക.",
@@ -434,7 +427,6 @@
               "I need help."
             ],
             "accepted_answers": [
-              "I need help.",
               "I need some help."
             ],
             "hint": "Help എന്ന വാക്ക് ഉപയോഗിക്കുക.",
@@ -447,7 +439,6 @@
               "I didn't understand that question."
             ],
             "accepted_answers": [
-              "I didn't understand that question.",
               "I didn't understand the question.",
               "I did not understand that question."
             ],
@@ -589,9 +580,7 @@
             "answers": [
               "Where do you work?"
             ],
-            "accepted_answers": [
-              "Where do you work?"
-            ],
+            "accepted_answers": [],
             "hint": "Where do you ...? എന്ന ക്രമം ഉപയോഗിക്കുക.",
             "feedback": "Where do you work?",
             "stage_one_domain": "grammar_and_patterns"
@@ -602,7 +591,6 @@
               "Are you okay?"
             ],
             "accepted_answers": [
-              "Are you okay?",
               "Are you doing well?"
             ],
             "hint": "Are you ...? എന്ന് തുടങ്ങുക.",
@@ -614,9 +602,7 @@
             "answers": [
               "How much is this pen?"
             ],
-            "accepted_answers": [
-              "How much is this pen?"
-            ],
+            "accepted_answers": [],
             "hint": "വില ചോദിക്കാൻ How much ഉപയോഗിക്കുക.",
             "feedback": "How much is this pen?",
             "stage_one_domain": "functional_vocabulary"
@@ -748,7 +734,6 @@
               "Could you say that again, please?"
             ],
             "accepted_answers": [
-              "Could you say that again, please?",
               "Could you repeat that, please?",
               "Can you repeat that, please?"
             ],
@@ -762,7 +747,6 @@
               "Please speak slowly."
             ],
             "accepted_answers": [
-              "Please speak slowly.",
               "Could you speak slowly, please?"
             ],
             "hint": "Please speak slowly എന്നത് ലളിതവും മാന്യവുമായ രൂപമാണ്.",
@@ -775,7 +759,6 @@
               "Could you give me a minute?"
             ],
             "accepted_answers": [
-              "Could you give me a minute?",
               "Can you give me a minute, please?"
             ],
             "hint": "Could you give me ...? എന്ന് തുടങ്ങാം.",
@@ -934,9 +917,7 @@
               "I would like some water.",
               "I want some water."
             ],
-            "accepted_answers": [
-              "I want some water."
-            ],
+            "accepted_answers": [],
             "hint": "വിനയത്തോടെ ചോദിക്കാൻ I would like ... ഉപയോഗിക്കാം.",
             "feedback": "I would like some water.",
             "stage_one_domain": "sentence_construction"
@@ -947,9 +928,7 @@
               "I do not eat meat.",
               "I don't eat meat."
             ],
-            "accepted_answers": [
-              "I don't eat meat."
-            ],
+            "accepted_answers": [],
             "hint": "പതിവായി ചെയ്യാത്ത കാര്യം പറയാൻ do not ഉപയോഗിക്കുക.",
             "feedback": "I do not eat meat.",
             "stage_one_domain": "grammar_and_patterns"
@@ -3621,7 +3600,6 @@
               "I have a reservation under Anu Nair."
             ],
             "accepted_answers": [
-              "I have a reservation under Anu Nair.",
               "The reservation is under Anu Nair."
             ],
             "hint": "ബുക്കിംഗ് ഉണ്ടെന്ന് പറയാൻ I have a reservation എന്ന് തുടങ്ങാം.",
@@ -3634,7 +3612,6 @@
               "Could you tell me what time check-out is?"
             ],
             "accepted_answers": [
-              "Could you tell me what time check-out is?",
               "What time is check-out, please?",
               "Could you tell me the check-out time?"
             ],
@@ -3648,7 +3625,6 @@
               "Is Wi-Fi available in the room?"
             ],
             "accepted_answers": [
-              "Is Wi-Fi available in the room?",
               "Do you have Wi-Fi in the room?",
               "Is there Wi-Fi in the room?"
             ],
@@ -3795,7 +3771,6 @@
               "My phone isn't charging."
             ],
             "accepted_answers": [
-              "My phone isn't charging.",
               "My phone is not charging."
             ],
             "hint": "പ്രവർത്തനം ഇപ്പോൾ നടക്കുന്നില്ലെന്ന് പറയാൻ isn't + verb-ing ഉപയോഗിക്കാം.",
@@ -3808,7 +3783,6 @@
               "There is a problem with the fan."
             ],
             "accepted_answers": [
-              "There is a problem with the fan.",
               "There's a problem with the fan."
             ],
             "hint": "ഒരു കാര്യത്തിൽ പ്രശ്നമുണ്ടെന്ന് പറയാൻ There is a problem with ... ഉപയോഗിക്കുക.",
@@ -3821,7 +3795,6 @@
               "Could you help me check it, please?"
             ],
             "accepted_answers": [
-              "Could you help me check it, please?",
               "Could you check it for me, please?",
               "Can you help me check it, please?"
             ],
@@ -3970,7 +3943,6 @@
               "I bought these shoes yesterday."
             ],
             "accepted_answers": [
-              "I bought these shoes yesterday.",
               "I purchased these shoes yesterday."
             ],
             "hint": "വാങ്ങിയ കാര്യം പറയാൻ I bought ... ഉപയോഗിക്കുക. Shoes എന്നത് plural ആണ്; these ഉപയോഗിക്കാം.",
@@ -3983,7 +3955,6 @@
               "It doesn't fit me."
             ],
             "accepted_answers": [
-              "It doesn't fit me.",
               "It does not fit me."
             ],
             "hint": "വലുപ്പം ചേരുന്നില്ലെന്ന് പറയാൻ It doesn't fit me ഉപയോഗിക്കാം.",
@@ -3996,7 +3967,6 @@
               "Could I exchange it for a smaller size, please?"
             ],
             "accepted_answers": [
-              "Could I exchange it for a smaller size, please?",
               "Can I exchange it for a smaller size, please?"
             ],
             "hint": "സാധനം മാറ്റി വാങ്ങാൻ Could I exchange it for ...? എന്ന് ചോദിക്കാം.",
@@ -4160,7 +4130,6 @@
               "I can't find my keys."
             ],
             "accepted_answers": [
-              "I can't find my keys.",
               "I cannot find my keys."
             ],
             "hint": "ഒരു സാധനം കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കുക.",
@@ -4173,7 +4142,6 @@
               "Have you seen my bag?"
             ],
             "accepted_answers": [
-              "Have you seen my bag?",
               "Have you seen the bag?"
             ],
             "hint": "ഒരാൾ എന്തെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? ഉപയോഗിക്കുക.",
@@ -4186,7 +4154,6 @@
               "I last had it in the car."
             ],
             "accepted_answers": [
-              "I last had it in the car.",
               "The last time I had it was in the car."
             ],
             "hint": "അവസാനമായി എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... എന്ന് തുടങ്ങാം.",
@@ -4330,7 +4297,6 @@
               "When will the next bus arrive?"
             ],
             "accepted_answers": [
-              "When will the next bus arrive?",
               "When is the next bus coming?"
             ],
             "hint": "സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം. Bus arrive എന്നത് ബസ് എത്തുക എന്നാണ്.",
@@ -4343,7 +4309,6 @@
               "Is the bus delayed?"
             ],
             "accepted_answers": [
-              "Is the bus delayed?",
               "Is the bus late?"
             ],
             "hint": "വൈകുന്നുണ്ടോ എന്ന് ചോദിക്കാൻ Is the bus ...? എന്ന രൂപം ഉപയോഗിക്കുക.",
@@ -4356,7 +4321,6 @@
               "I need to get to the railway station."
             ],
             "accepted_answers": [
-              "I need to get to the railway station.",
               "I have to go to the railway station."
             ],
             "hint": "എവിടേക്ക് പോകേണ്ടതുണ്ടെന്ന് പറയാൻ I need to get to ... ഉപയോഗിക്കാം.",
@@ -4500,7 +4464,6 @@
               "Where is my order?"
             ],
             "accepted_answers": [
-              "Where is my order?",
               "Can you tell me where my order is?"
             ],
             "hint": "ഒരു വസ്തുവിന്റെ സ്ഥാനം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം.",
@@ -4513,7 +4476,6 @@
               "When will it arrive?"
             ],
             "accepted_answers": [
-              "When will it arrive?",
               "When is it coming?"
             ],
             "hint": "എത്തുന്ന സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം.",
@@ -4526,7 +4488,6 @@
               "I am still waiting for my order."
             ],
             "accepted_answers": [
-              "I am still waiting for my order.",
               "I am waiting for my order."
             ],
             "hint": "കാത്തിരിക്കുകയാണ് എന്ന് പറയാൻ I am waiting for ... ഉപയോഗിക്കുക.",
@@ -4670,7 +4631,6 @@
               "What time do you open?"
             ],
             "accepted_answers": [
-              "What time do you open?",
               "When do you open?"
             ],
             "hint": "തുറക്കുന്ന സമയം ചോദിക്കാൻ What time do you open? ഉപയോഗിക്കാം.",
@@ -4683,7 +4643,6 @@
               "What time do you close?"
             ],
             "accepted_answers": [
-              "What time do you close?",
               "When do you close?"
             ],
             "hint": "അടയ്ക്കുന്ന സമയം ചോദിക്കാൻ What time do you close? ഉപയോഗിക്കാം.",
@@ -4696,7 +4655,6 @@
               "Are you open on Sundays?"
             ],
             "accepted_answers": [
-              "Are you open on Sundays?",
               "Do you open on Sundays?"
             ],
             "hint": "ഒരു ദിവസത്തെക്കുറിച്ച് ചോദിക്കാൻ Are you open on ...? ഉപയോഗിക്കാം.",
