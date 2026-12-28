@@ -662,7 +662,9 @@ export default function GabrooScreen(){
   try{
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    if(focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
-    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+    const audioModeRestored=await restoreGabrooAudioMode(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}));
+    setTranscriptionCleanupPending(!audioModeRestored);
+    if(!audioModeRestored)setSpeechNotice("The app lost focus before the microphone test started, and audio could not be reset. Return to Gabroo and retry audio cleanup before recording again.");
     return;
    }
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
