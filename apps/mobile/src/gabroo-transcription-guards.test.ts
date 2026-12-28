@@ -128,3 +128,19 @@ describe("Gabroo abandoned transcription startup cleanup",()=>{
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 });
+
+
+ it("does not clear a newer conversation association while cleaning an older late recording",async()=>{
+  const conversationIdRef={current:"conversation-2"};
+  await cleanupAbandonedGabrooTranscriptionStart({
+   recording:{
+    setOnRecordingStatusUpdate:()=>undefined,
+    stopAndUnloadAsync:async()=>undefined,
+    getURI:()=>null
+   },
+   captureConversationId:"conversation-1",conversationIdRef,
+   deleteTemporaryFile:async()=>undefined,
+   resetAudioMode:async()=>undefined
+  });
+  expect(conversationIdRef.current).toBe("conversation-2");
+ });

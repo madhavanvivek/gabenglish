@@ -1884,3 +1884,5 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Execute the expanded Android runbook on a non-production device/build with an approved sandbox/mock recognizer. Specifically interrupt `Audio.Recording.createAsync` by navigating away and by backgrounding the app; confirm the late recording is stopped/unloaded, its file deleted, refs cleared, audio mode reset, and a new local mic test plus transcription capture can start afterward.
+
+- Additional ownership regression: late cleanup for conversation A must not clear the active association for conversation B. This is covered by a dedicated unit test on the current branch.
