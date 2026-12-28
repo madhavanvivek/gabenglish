@@ -184,6 +184,41 @@ describe("Gabroo transcription blur cleanup",()=>{
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 
+ it("retries temporary-file deletion without unloading a stopped transcription recording twice",async()=>{
+  const setOnRecordingStatusUpdate=vi.fn();
+  const stopAndUnloadAsync=vi.fn(async()=>undefined);
+  const getURI=vi.fn(()=> "file:///temporary/retry-transcription.m4a");
+  const deleteTemporaryFile=vi.fn().mockRejectedValueOnce(new Error("file is locked")).mockResolvedValueOnce(undefined);
+  const resetAudioMode=vi.fn(async()=>undefined);
+  const recording={setOnRecordingStatusUpdate,stopAndUnloadAsync,getURI};
+  await expect(cleanupGabrooTranscriptionRecording({recording,fallbackUri:null,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:true,retainedUri:"file:///temporary/retry-transcription.m4a"
+  });
+  await expect(cleanupGabrooTranscriptionRecording({recording,fallbackUri:"file:///temporary/retry-transcription.m4a",deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null
+  });
+  expect(setOnRecordingStatusUpdate).toHaveBeenCalledOnce();
+  expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
+  expect(deleteTemporaryFile).toHaveBeenCalledTimes(2);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+ it("retries audio restoration without repeating successful transcription cleanup",async()=>{
+  const setOnRecordingStatusUpdate=vi.fn();
+  const stopAndUnloadAsync=vi.fn(async()=>undefined);
+  const deleteTemporaryFile=vi.fn(async()=>undefined);
+  const resetAudioMode=vi.fn().mockRejectedValueOnce(new Error("audio reset failed")).mockResolvedValueOnce(undefined);
+  const recording={setOnRecordingStatusUpdate,stopAndUnloadAsync,getURI:()=> "file:///temporary/retry-transcription-audio.m4a"};
+  await expect(cleanupGabrooTranscriptionRecording({recording,fallbackUri:null,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:false,retainedUri:null
+  });
+  await expect(cleanupGabrooTranscriptionRecording({recording,fallbackUri:null,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null
+  });
+  expect(setOnRecordingStatusUpdate).toHaveBeenCalledOnce();
+  expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
+  expect(deleteTemporaryFile).toHaveBeenCalledOnce();
+  expect(resetAudioMode).toHaveBeenCalledTimes(2);
+ });
  it("uses the recording URI when available and still restores audio after file deletion fails",async()=>{
   const resetAudioMode=vi.fn(async()=>undefined);
   const deleteTemporaryFile=vi.fn(async()=>{throw new Error("delete failed");});
