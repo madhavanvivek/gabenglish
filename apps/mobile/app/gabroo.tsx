@@ -449,13 +449,18 @@ export default function GabrooScreen(){
    transcriptionRecordingRef.current=created.recording;
    if(!isGabrooTranscriptionCaptureCurrent({captureConversationId,currentConversationId:transcriptionConversationIdRef.current,captureFocusGeneration:focusGeneration,currentFocusGeneration:screenFocusGeneration.current,screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current})){
     transcriptionRecordingRef.current=null;
-    await cleanupAbandonedGabrooTranscriptionStart({
+    const cleanup=await cleanupAbandonedGabrooTranscriptionStart({
      recording:created.recording,
      captureConversationId,
      conversationIdRef:transcriptionConversationIdRef,
      deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
     });
+    if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
+    if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=created.recording;
+    const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+    setTranscriptionCleanupPending(cleanupPending);
+    if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Retry cleanup before starting another recording.");
     return;
    }
    created.recording.setProgressUpdateInterval(250);
