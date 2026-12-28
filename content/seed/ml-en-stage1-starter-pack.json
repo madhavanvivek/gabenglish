@@ -2741,7 +2741,7 @@
         "general"
       ],
       "learning_objectives": [
-        "Start a simple phone conversation, ask someone to wait and leave a message."
+        "Start a simple phone conversation, ask the other person to wait and leave a short callback message."
       ],
       "prerequisites": [
         "ml-en.stage1.simple-questions",
@@ -2800,10 +2800,22 @@
             "hint": "Can I... എന്ന ചോദ്യരീതി ഉപയോഗിക്കൂ.",
             "feedback": "ശരി! സന്ദേശം നൽകാൻ അനുമതി ചോദിക്കുന്ന രീതിയാണിത്.",
             "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ദയവായി അവരോട് ഞാൻ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
+            "answers": [
+              "Please tell them I'll call back."
+            ],
+            "accepted_answers": [
+              "Please tell them I will call back."
+            ],
+            "hint": "മറ്റൊരാൾക്ക് സന്ദേശം നൽകാൻ Please tell them എന്ന് തുടങ്ങാം.",
+            "feedback": "നന്നായി! നിങ്ങൾ തിരിച്ചു വിളിക്കുമെന്ന് വ്യക്തമായി അറിയിച്ചു.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Start a phone conversation, ask the other person to wait for a moment and say that you will call back.",
-        "speaking_sentence_frame": "Hello, this is ____. Please ____. I'll ____.",
+        "speaking_prompt": "Start a phone conversation, ask the other person to wait for a moment, and leave a short message saying you will call back.",
+        "speaking_sentence_frame": "Hello, this is ____. Please hold on for a moment. Please tell ____ I'll call back.",
         "quick_check": {
           "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
           "reference_answer": "I will."
@@ -2856,9 +2868,10 @@
         ],
         "speaking_completion_evidence": [
           "opens_a_phone_conversation",
-          "makes_a_clear_callback_or_wait_request"
+          "asks_the_other_person_to_wait",
+          "leaves_a_short_callback_message"
         ],
-        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനെ ഫോണിൽ വിളിക്കുകയോ സന്ദേശം അയക്കുകയോ ചെയ്യുന്നതായി കരുതൂ. നിങ്ങൾക്ക് പറയാനുള്ള കാര്യം ഇംഗ്ലീഷിൽ ഗബ്രൂവിനോട് പരിശീലിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ സുഹൃത്തിനെ ഫോണിൽ വിളിക്കൂ. നിങ്ങളുടെ പേര് പറയൂ, ഒരു നിമിഷം കാത്തിരിക്കണമെന്ന് അഭ്യർത്ഥിക്കൂ, തിരിച്ചു വിളിക്കുമെന്ന് അറിയിക്കുന്ന ഒരു ചെറിയ സന്ദേശം നൽകൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
