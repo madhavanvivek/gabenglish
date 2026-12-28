@@ -276,3 +276,12 @@ export async function withGabrooTranscriptionResourcesCleanupLock<T, R>(
 ):Promise<{acquired:boolean;result?:R}>{
  return withGabrooTranscriptionCleanupLock(lock,async()=>cleanup(takeGabrooTranscriptionResources(refs)));
 }
+
+/** A local microphone recording created after blur/background must be discarded. */
+export function shouldCleanupGabrooLocalMicrophoneTestAfterStartup(args:{
+ recordingExists:boolean;
+ screenFocused:boolean;
+ appActive:boolean;
+}):boolean{
+ return args.recordingExists&&(!args.screenFocused||!args.appActive);
+}
