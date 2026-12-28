@@ -1097,8 +1097,7 @@
           {
             "prompt": "എനിക്ക് ഈ ഷർട്ട് വാങ്ങണം.",
             "answers": [
-              "I would like to buy this shirt.",
-              "I want to buy this shirt."
+              "I would like to buy this shirt."
             ],
             "accepted_answers": [
               "I'd like to buy this shirt.",
@@ -1107,16 +1106,6 @@
             "hint": "വാങ്ങാൻ ആഗ്രഹം പറയാൻ I would like to buy ... ഉപയോഗിക്കുക.",
             "feedback": "I would like to buy this shirt.",
             "stage_one_domain": "sentence_construction"
-          },
-          {
-            "prompt": "ഇതിലും ചെറിയ സൈസ് ഉണ്ടോ?",
-            "answers": [
-              "Do you have a smaller size?"
-            ],
-            "accepted_answers": [],
-            "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Do you have ...? ഉപയോഗിക്കുക.",
-            "feedback": "Do you have a smaller size?",
-            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Imagine you are buying one everyday item. Ask how much it costs, then say politely that you would like to buy it.",
