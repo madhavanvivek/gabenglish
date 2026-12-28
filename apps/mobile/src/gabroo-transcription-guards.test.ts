@@ -318,6 +318,23 @@ describe("Gabroo local microphone test cleanup result",()=>{
   expect(deleteTemporaryFile).toHaveBeenCalledOnce();
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
+ it("retries audio-session restoration without repeating successful recording cleanup",async()=>{
+  const setOnRecordingStatusUpdate=vi.fn();
+  const stopAndUnloadAsync=vi.fn(async()=>undefined);
+  const deleteTemporaryFile=vi.fn(async()=>undefined);
+  const resetAudioMode=vi.fn().mockRejectedValueOnce(new Error("audio reset failed")).mockResolvedValueOnce(undefined);
+  const recording={setOnRecordingStatusUpdate,stopAndUnloadAsync,getURI:()=> "file:///temporary/retry-audio-reset.m4a"};
+  await expect(cleanupGabrooLocalMicrophoneTestRecording({recording,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:false
+  });
+  await expect(cleanupGabrooLocalMicrophoneTestRecording({recording,deleteTemporaryFile,resetAudioMode})).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true
+  });
+  expect(setOnRecordingStatusUpdate).toHaveBeenCalledOnce();
+  expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
+  expect(deleteTemporaryFile).toHaveBeenCalledOnce();
+  expect(resetAudioMode).toHaveBeenCalledTimes(2);
+ });
  it("reports failed file deletion and audio restoration instead of claiming success",async()=>{
   const result=await cleanupGabrooLocalMicrophoneTestRecording({
    recording:{
