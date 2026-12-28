@@ -446,9 +446,10 @@ export default function GabrooScreen(){
   const captureConversationId=transcriptionConversationIdRef.current;
   if(!recording||!captureConversationId||captureConversationId!==active?.id||transcriptionOperationRef.current)return;
   transcriptionOperationRef.current=true;setTranscriptionBusy(true);
-  const uri=recording.getURI();
-  recording.setOnRecordingStatusUpdate(null);
+  let uri:string|null=null;
   try{
+   uri=recording.getURI();
+   recording.setOnRecordingStatusUpdate(null);
    const finalStatus=await recording.getStatusAsync();
    await recording.stopAndUnloadAsync();
    transcriptionRecordingRef.current=null;
