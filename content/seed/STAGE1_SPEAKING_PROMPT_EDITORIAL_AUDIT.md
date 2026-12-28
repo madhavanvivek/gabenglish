@@ -74,3 +74,9 @@ These flags concern internal lesson coherence in addition to Malayalam/English p
 4. Re-run the curriculum validator and review the mapped learner block before any publication decision.
 
 This report is an audit aid, not an approval or an instruction to auto-rewrite curriculum content. No reviewer sign-off, recording evidence, staging import, publication, or deployment is implied.
+
+## Automated Stage 1 structural sweep
+
+A source-level structural check was run across all 32 lessons in the current draft seed. It confirmed 32 unique lesson IDs; every lesson remains `draft` with editorial status `pending`; every lesson has English and Malayalam speaking prompts, a sentence frame and non-empty completion evidence; and the English/Malayalam prompt fields use the expected scripts. The editorial reviewer-role metadata on all 32 lessons is now aligned with the publication gate: `kerala_malayalam_editor`, `english_language_editor` and `learning_designer`.
+
+This is a structural check only. It does not verify translation accuracy, Malayalam naturalness, pedagogical quality, audio quality, or semantic equivalence. It does not record reviewer identities or approvals. The separate speaking-alignment register still contains 27 pending findings and remains a mandatory publication gate.
