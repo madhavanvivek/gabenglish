@@ -2814,8 +2814,8 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Start a phone conversation, ask the other person to wait for a moment, and leave a short message saying you will call back.",
-        "speaking_sentence_frame": "Hello, this is ____. Please hold on for a moment. Please tell ____ I'll call back.",
+        "speaking_prompt": "Start a phone conversation, ask the other person to hold for a moment, leave a short message for someone who is unavailable, and say when you will call back.",
+        "speaking_sentence_frame": "Hello, this is ____. Please hold on for a moment. Can I leave a message? Please tell ____ that ____. I'll call back ____.",
         "quick_check": {
           "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
           "reference_answer": "I will."
@@ -2868,10 +2868,11 @@
         ],
         "speaking_completion_evidence": [
           "opens_a_phone_conversation",
-          "asks_the_other_person_to_wait",
-          "leaves_a_short_callback_message"
+          "asks_the_other_person_to_hold",
+          "leaves_a_clear_short_message",
+          "states_when_they_will_call_back"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ സുഹൃത്തിനെ ഫോണിൽ വിളിക്കൂ. നിങ്ങളുടെ പേര് പറയൂ, ഒരു നിമിഷം കാത്തിരിക്കണമെന്ന് അഭ്യർത്ഥിക്കൂ, തിരിച്ചു വിളിക്കുമെന്ന് അറിയിക്കുന്ന ഒരു ചെറിയ സന്ദേശം നൽകൂ."
+        "speaking_prompt_ml": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിക്കൂ. മറുവശത്തുള്ള ആളോട് ഒരു നിമിഷം കാത്തിരിക്കാൻ പറയൂ. സംസാരിക്കേണ്ട വ്യക്തി ലഭ്യമല്ലെങ്കിൽ ഒരു ചെറിയ സന്ദേശം നൽകൂ. പിന്നീട് എപ്പോൾ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
