@@ -665,9 +665,8 @@ export default function GabrooScreen(){
    const recording=recordingRef.current;
    let cleanupComplete=true;
    if(recording){
-    const cleanup=await cleanupGabrooTranscriptionRecording({
+    const cleanup=await cleanupGabrooLocalMicrophoneTestRecording({
      recording,
-     fallbackUri:null,
      deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
     });
@@ -682,7 +681,6 @@ export default function GabrooScreen(){
      ?reason instanceof Error?reason.message:"Could not start the microphone test."
      :"The microphone test could not start and cleanup is incomplete. The recording reference has been retained; tap Retry cleanup before another capture.");
    }
-   await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   }finally{
    recordingOperationRef.current=false;
    // Release the UI busy state even if the screen focus generation changed.
