@@ -31,7 +31,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.phone-and-messages` — start a call, ask someone to wait, promise to call back vs. practise a message or call to a friend.
 - `ml-en.stage1.permissions-and-availability` — ask a friend about meeting this evening and suggest tomorrow vs. ask permission or check availability in a place.
 - `ml-en.stage1.apologies-and-clarification` — ask for repetition after not hearing vs. apologise for being late and ask for clarification.
-- `ml-en.stage1.make-appointments` — book, confirm, and reschedule a service appointment vs. set a suitable day/time with a doctor or service provider.
+- `ml-en.stage1.make-appointments` — both prompt fields now ask the learner to book an available appointment and politely request a different time. Reviewer must still verify the Malayalam wording, role-play naturalness and alignment with the lesson evidence.
 - `ml-en.stage1.restaurant-ordering` — order food, ask about the menu and bill vs. order one food and one drink and ask for the bill.
 - `ml-en.stage1.train-ticket-and-platform` — ask destination, train time and platform vs. buy a ticket to Kannur, ask price and platform.
 
@@ -60,7 +60,7 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 
 | `ml-en.stage1.plans-and-invitations` | The objective explicitly teaches suggesting a plan with “Let's”, but the speaking frame and completion evidence only require an invitation and shared activity. | Confirm whether learners must produce a “Let's …” suggestion. If so, include it in both prompts, the frame and evidence; otherwise narrow the objective. |
 | `ml-en.stage1.opinions-and-reasons` | The objective includes giving an opinion with “I think”, but completion evidence checks only a preference and a reason. The frame contains “I think”, while the learner task does not explicitly require that form. | Decide whether “I think” is a target form or merely a model. If it is assessed, require it in the task and add matching evidence. |
-| `ml-en.stage1.make-appointments` | The English task explicitly asks how to reschedule an appointment, and the frame/evidence include changing a time. The Malayalam prompt only asks the learner to choose a suitable day and time. | Add the rescheduling outcome to the Malayalam instruction if it is required, or remove it consistently from the English task, frame and evidence. |
+| `ml-en.stage1.make-appointments` | Both prompt fields now ask the learner to book an available appointment and politely request a different time. The frame and evidence remain aligned; a Malayalam editor should verify the revised instruction's naturalness and equivalence. | Add the rescheduling outcome to the Malayalam instruction if it is required, or remove it consistently from the English task, frame and evidence. |
 | `ml-en.stage1.return-or-exchange-item` | The objective and completion evidence allow either a return or an exchange, but both speaking prompts and the sentence frame only ask for an exchange. | Confirm whether learners should practise both options or exchange only. Align the objective/evidence or add a return request to both prompts and the frame. |
 | `ml-en.stage1.ask-about-clothing-size-colour` | Both speaking prompts and completion evidence require asking about another colour, but the sentence frame only models size and trying the item on. | Add a colour question to the sentence frame or remove the colour outcome from the task/evidence if it is not a target. |
 
