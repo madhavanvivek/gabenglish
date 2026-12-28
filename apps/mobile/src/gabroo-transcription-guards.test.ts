@@ -285,3 +285,24 @@ describe("Gabroo local microphone test cleanup result",()=>{
   expect(result).toEqual({recordingStopped:false,temporaryFileDeleted:true,audioModeRestored:true});
  });
 });
+
+describe("Gabroo transcription audio cleanup result",()=>{
+ it("reports successful deletion and audio-session restoration",async()=>{
+  const result=await cleanupGabrooTranscriptionAudioFile({
+   uri:"file:///temporary/orphaned.m4a",
+   deleteTemporaryFile:async()=>undefined,
+   resetAudioMode:async()=>undefined
+  });
+  expect(result).toEqual({temporaryFileDeleted:true,audioModeRestored:true});
+ });
+ it("reports failed deletion so the caller can retain the URI for retry",async()=>{
+  const resetAudioMode=vi.fn(async()=>undefined);
+  const result=await cleanupGabrooTranscriptionAudioFile({
+   uri:"file:///temporary/orphaned.m4a",
+   deleteTemporaryFile:async()=>{throw new Error("file locked");},
+   resetAudioMode
+  });
+  expect(result).toEqual({temporaryFileDeleted:false,audioModeRestored:true});
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+});
