@@ -6,6 +6,7 @@ export type GabrooTranscriptionCaptureReadiness = {
  operationBusy:boolean;
  recordingExists:boolean;
  uploadInFlight:boolean;
+ cleanupPending:boolean;
 };
 
 /**
@@ -17,7 +18,7 @@ export function canStartGabrooTranscriptionCapture(
 ):boolean{
  return readiness.hasConversation&&readiness.consentGranted&&readiness.recognitionAvailable&&
   readiness.microphonePermissionGranted&&!readiness.operationBusy&&!readiness.recordingExists&&
-  !readiness.uploadInFlight;
+  !readiness.uploadInFlight&&!readiness.cleanupPending;
 }
 
 export type GabrooLocalMicrophoneTestReadiness = {
@@ -28,6 +29,7 @@ export type GabrooLocalMicrophoneTestReadiness = {
  transcriptionOperationBusy:boolean;
  transcriptionRecordingExists:boolean;
  transcriptionUploadInFlight:boolean;
+ transcriptionCleanupPending:boolean;
 };
 
 /** Keep the local-only microphone test mutually exclusive with transcription. */
@@ -37,7 +39,7 @@ export function canStartGabrooLocalMicrophoneTest(
  return readiness.consentGranted&&readiness.voiceSessionReady&&
   !readiness.localOperationBusy&&!readiness.localRecordingExists&&
   !readiness.transcriptionOperationBusy&&!readiness.transcriptionRecordingExists&&
-  !readiness.transcriptionUploadInFlight;
+  !readiness.transcriptionUploadInFlight&&!readiness.transcriptionCleanupPending;
 }
 
 export type GabrooTranscriptionResourceRefs<T> = {
