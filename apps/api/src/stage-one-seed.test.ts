@@ -60,7 +60,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(new Set(exerciseIds).size).toBe(102);
   const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentLesson).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
-  expect(appointmentLesson?.body.guided_practice).toHaveLength(3);
+  expect(appointmentLesson?.body.guided_practice).toHaveLength(4);
   const restaurantLesson=seed.items.find(item=>item.id==="ml-en.stage1.restaurant-ordering");
   expect(restaurantLesson).toMatchObject({title:"Order food at a restaurant",prerequisites:["ml-en.stage1.food-and-drinks","ml-en.stage1.polite-requests"],editorial:{review_status:"pending"},status:"draft"});
   expect(restaurantLesson?.body.guided_practice).toHaveLength(3);
