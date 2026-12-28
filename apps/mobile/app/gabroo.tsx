@@ -521,6 +521,9 @@ export default function GabrooScreen(){
    setTranscriptionRecording(false);
    setSpeechNotice("Recording ready. It has not been uploaded. Choose Review & transcribe when you are ready.");
   }catch(reason){
+   // Preserve the URI read before native stop. If the post-stop URI lookup
+   // throws, discard must still own the known file path for cleanup/retry.
+   if(uri&&!transcriptionUriRef.current)transcriptionUriRef.current=uri;
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
