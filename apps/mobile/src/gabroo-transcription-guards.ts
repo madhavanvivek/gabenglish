@@ -203,3 +203,14 @@ export async function cleanupGabrooTranscriptionAudioFile(args:{
  try{await args.resetAudioMode();audioModeRestored=true;}catch{}
  return {temporaryFileDeleted,audioModeRestored};
 }
+
+
+/** Acquire the cleanup lock before detaching screen-owned resources. If another
+ * cleanup is active, the refs remain intact for the next deliberate retry. */
+export async function withGabrooTranscriptionResourcesCleanupLock<T, R>(
+ lock:{current:boolean},
+ refs:GabrooTranscriptionResourceRefs<T>,
+ cleanup:(resources:{recording:T|null;uri:string|null;conversationId:string|null})=>Promise<R>
+):Promise<{acquired:boolean;result?:R}>{
+ return withGabrooTranscriptionCleanupLock(lock,async()=>cleanup(takeGabrooTranscriptionResources(refs)));
+}
