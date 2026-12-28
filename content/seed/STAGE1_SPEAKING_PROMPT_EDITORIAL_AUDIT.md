@@ -169,3 +169,5 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.food-and-drinks` — expanded the speaking prompt and sentence frame to assess all three taught/practised outcomes: a food or drink preference, a polite order, and a food the learner does not eat. Replaced generic completion evidence with one observable criterion per outcome. Educator review should confirm that the Malayalam instruction is natural and that the dietary-preference task is inclusive.
+
+- `ml-en.stage1.make-appointments` — made the booking step explicit between checking availability and requesting a time change. The sentence frame now models asking to book the available time and then asking to change it; added a matching Malayalam guided-practice turn and teaching point for `Could I book that time, please?`. This closes the missing booking action in the practice sequence; wording remains subject to human language review.
