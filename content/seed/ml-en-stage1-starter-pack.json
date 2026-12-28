@@ -4863,7 +4863,7 @@
           }
         ],
         "speaking_prompt": "Role-play choosing a shirt in a clothing shop. Ask for a different size, check another colour and ask to try it on.",
-        "speaking_sentence_frame": "Do you have this in ___? Do you have it in another colour? Can I try this on?",
+        "speaking_sentence_frame": "Do you have this shirt in a different size? Do you have it in another colour? Can I try it on?",
         "speaking_completion_evidence": [
           "asks_for_a_different_size",
           "asks_for_a_different_colour",
