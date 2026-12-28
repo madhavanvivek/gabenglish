@@ -152,6 +152,27 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
   if(!updated.rows[0])return error(reply,request.id,409,"CONVERSATION_CLOSED","This conversation is closed and cannot be changed.");
   return {conversation:updated.rows[0]};
  });
+ app.post("/api/v1/gabroo/conversations/:id/close",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);if(!learner)return error(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account.");
+  const parsed=idSchema.safeParse((request.params as {id?:string}).id);if(!parsed.success)return error(reply,request.id,400,"VALIDATION_ERROR","Invalid conversation id.");
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const owned=await client.query<{id:string;learning_session_id:string|null;status:string}>(
+    "SELECT id,learning_session_id,status FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE",[parsed.data,learner.id]
+   );
+   const conversation=owned.rows[0];
+   if(!conversation){await client.query("ROLLBACK");return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");}
+   if(conversation.status==="closed"){await client.query("COMMIT");return {conversation_id:conversation.id,status:"closed"};}
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now(),updated_at=now() WHERE id=$1 AND user_id=$2",[conversation.id,learner.id]);
+   if(conversation.learning_session_id){
+    await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1 AND user_id=$2 AND status='active'",[conversation.learning_session_id,learner.id]);
+   }
+   await client.query("COMMIT");
+   return {conversation_id:conversation.id,status:"closed"};
+  }catch(cause){await client.query("ROLLBACK").catch(()=>undefined);throw cause;}
+  finally{client.release();}
+ });
  app.delete("/api/v1/gabroo/conversations/:id",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);if(!learner)return error(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account.");
   const parsed=idSchema.safeParse((request.params as {id?:string}).id);if(!parsed.success)return error(reply,request.id,400,"VALIDATION_ERROR","Invalid conversation id.");
