@@ -40,7 +40,11 @@ describe("Stage 1 seed import mapping",()=>{
   expect(familyLesson?.body.examples.some(example=>example.en==="This is my mother."&&example.ml==="ഇത് എന്റെ അമ്മയാണ്.")).toBe(true);
   expect(familyLesson?.body.guided_practice).toHaveLength(3);
   expect(familyLesson?.body.guided_practice[2]?.answers).toContain("This is my mother.");
-  expect(familyLesson?.body.vocabulary).toHaveLength(3);
+  expect(familyLesson?.body.vocabulary).toHaveLength(4);
+  expect(familyLesson?.learning_objectives.join(" ")).toContain("one simple fact");
+  expect(familyLesson?.body.speaking_prompt).toContain("one simple fact");
+  expect(familyLesson?.body.speaking_sentence_frame).toContain("is a");
+  expect(familyLesson?.body.speaking_completion_evidence).toContain("shares_one_simple_fact_about_a_family_member");
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
   expect(workStudyLesson?.body.speaking_prompt).toContain("regular daily responsibilities");
@@ -58,7 +62,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
 
 
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(96);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(97);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
