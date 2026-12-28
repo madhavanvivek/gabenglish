@@ -192,16 +192,19 @@ export default function GabrooScreen(){
       if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
       if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=transcriptionRecording;
       const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
-      if(cleanupPending){
-       setTranscriptionCleanupPending(true);
-       setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
-      }
+      setTranscriptionCleanupPending(cleanupPending);
+      if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
      });
     }else if(transcriptionUri){
      void cleanupGabrooTranscriptionAudioFile({
       uri:transcriptionUri,
       deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
       resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+     }).then(cleanup=>{
+      if(!cleanup.temporaryFileDeleted)transcriptionUriRef.current=transcriptionUri;
+      const cleanupPending=!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+      setTranscriptionCleanupPending(cleanupPending);
+      if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
      });
     }
    }
