@@ -154,3 +154,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - Follow-up for `ml-en.stage1.train-ticket-and-platform`: generalized the lesson-level `accepted_alternatives` list to use `[destination]` rather than hard-coding Kannur. The speaking prompt now permits learner-selected destinations, so the reusable accepted-answer metadata must not imply that every learner must travel to Kannur. The guided-practice Kannur examples remain fixed as examples.
+
+
+- `ml-en.stage1.ask-about-opening-hours` — clarified the distinction between recurring Sunday opening (`Are you open on Sundays?`) and asking about one specific Sunday (`Are you open on Sunday?`). Added the singular form to guided-practice and lesson-level accepted alternatives, and expanded the Malayalam teaching note to explain the distinction. Educator review should confirm the Malayalam wording and whether both forms suit the intended scenario.
