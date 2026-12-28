@@ -497,11 +497,23 @@ export default function GabrooScreen(){
    const savedUri=recording.getURI()??uri;
    if(!savedUri)throw new Error("The recording file was not created.");
    if(captureConversationId!==transcriptionConversationIdRef.current||captureConversationId!==active?.id||focusGeneration!==screenFocusGeneration.current||!screenFocusedRef.current||!appIsActiveRef.current){
-    await FileSystem.deleteAsync(savedUri,{idempotent:true}).catch(()=>undefined);
+    const cleanup=await cleanupGabrooTranscriptionRecording({
+     recording,
+     fallbackUri:savedUri,
+     deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
+     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+    });
+    if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
+    else if(cleanup.temporaryFileDeleted)transcriptionUriRef.current=null;
+    if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=recording;
     if(captureConversationId===transcriptionConversationIdRef.current)transcriptionConversationIdRef.current=null;
+    const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+    setTranscriptionCleanupPending(cleanupPending);
     if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
      setTranscriptionRecording(false);
-     setSpeechNotice(captureConversationId!==active?.id?"Voice recording was discarded because you switched conversations. Record again in this conversation.":"Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.");
+     setSpeechNotice(cleanupPending
+      ?"Voice recording was interrupted and cleanup is incomplete. Retry cleanup before starting another recording."
+      :captureConversationId!==active?.id?"Voice recording was discarded because you switched conversations. Record again in this conversation.":"Voice recording was interrupted when the app went into the background. The temporary audio was discarded; please record again when you return.");
     }
     return;
    }
