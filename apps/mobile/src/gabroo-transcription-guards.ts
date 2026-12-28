@@ -117,3 +117,13 @@ export async function cleanupGabrooTranscriptionRecording(args:{
  try{if(uri)await args.deleteTemporaryFile(uri);}catch{}
  try{await args.resetAudioMode();}catch{}
 }
+
+/** Release an orphaned temporary audio file and restore the shared audio session. */
+export async function cleanupGabrooTranscriptionAudioFile(args:{
+ uri:string;
+ deleteTemporaryFile:(uri:string)=>Promise<unknown>;
+ resetAudioMode:()=>Promise<unknown>;
+}):Promise<void>{
+ try{await args.deleteTemporaryFile(args.uri);}catch{}
+ try{await args.resetAudioMode();}catch{}
+}
