@@ -119,3 +119,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - Removed 38 entries where a guided-practice `accepted_answers` value repeated an answer already present in that same exercise's primary `answers` list. Kept distinct accepted alternatives and removed any repeated alternatives within an exercise.
 - Added a regression test to ensure accepted answers add distinct alternatives rather than duplicate primary answers, and remain unique after Unicode normalization, whitespace normalization and case folding.
 - This is answer-key deduplication only; it does not change the intended learner task or constitute language/editorial approval. All 32 lessons remain draft/pending review.
+
+## Restaurant first-person consistency verification
+
+- `ml-en.stage1.restaurant-ordering` — reconciled the remaining singular/plural inconsistency across the explanation, vocabulary examples and Malayalam equivalents. Menu and bill examples now consistently use `Could I ...?` / `എനിക്ക് ...`; the task, sentence frame, teaching points and guided-practice already model one learner speaking as one customer. No learning objective or task scope changed. Malayalam editor should confirm the register before approval.
