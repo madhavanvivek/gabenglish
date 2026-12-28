@@ -3434,32 +3434,32 @@
       "body": {
         "teaching_goal": "Ask to see a menu, order a familiar meal or drink and request the bill politely.",
         "explanation_ml": "ഭക്ഷണശാലയിൽ മെനു കാണാൻ Could we see the menu, please? എന്ന് ചോദിക്കാം. ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... എന്ന് പറയുന്നത് വിനയമുള്ള രീതിയാണ്. ഭക്ഷണം കഴിഞ്ഞ് ബിൽ ചോദിക്കാൻ Could we have the bill, please? ഉപയോഗിക്കാം. please ചേർക്കുന്നത് അഭ്യർത്ഥന കൂടുതൽ മാന്യമായി കേൾക്കാൻ സഹായിക്കും.",
-        "explanation_en": "In a restaurant, ask for the menu with Could we see the menu, please? Order food politely with I'd like ... . When you finish, ask for the bill with Could we have the bill, please? You can replace the food and drink words with your own choices.",
+        "explanation_en": "At a restaurant, ask for the menu with Could I see the menu, please? Order food politely with I'd like ... . When you finish, ask for the bill with Could I have the bill, please? You can replace the food and drink words with your own choices.",
         "examples": [
           {
-            "en": "Could we see the menu, please?",
-            "ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?"
+            "en": "Could I see the menu, please?",
+            "ml": "ദയവായി എനിക്ക് മെനു കാണാമോ?"
           },
           {
             "en": "I'd like a dosa and a cup of tea, please.",
             "ml": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി."
           },
           {
-            "en": "Could we have the bill, please?",
-            "ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?"
+            "en": "Could I have the bill, please?",
+            "ml": "ദയവായി എനിക്ക് ബിൽ തരാമോ?"
           }
         ],
         "guided_practice": [
           {
-            "prompt": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?",
+            "prompt": "ദയവായി എനിക്ക് മെനു കാണാമോ?",
             "answers": [
-              "Could we see the menu, please?"
+              "Could I see the menu, please?"
             ],
             "accepted_answers": [
-              "Can we see the menu, please?",
-              "May we see the menu, please?"
+              "Can I see the menu, please?",
+              "May I see the menu, please?"
             ],
-            "hint": "ഒരു അഭ്യർത്ഥനയ്ക്ക് Could we ...? എന്ന് തുടങ്ങാം.",
+            "hint": "ഒരു അഭ്യർത്ഥനയ്ക്ക് Could I ...? എന്ന് തുടങ്ങാം.",
             "feedback": "നന്നായി! മെനു കാണാൻ മാന്യമായി ചോദിച്ചു.",
             "stage_one_domain": "functional_vocabulary"
           },
@@ -3477,15 +3477,15 @@
             "stage_one_domain": "sentence_construction"
           },
           {
-            "prompt": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?",
+            "prompt": "ദയവായി എനിക്ക് ബിൽ തരാമോ?",
             "answers": [
-              "Could we have the bill, please?"
+              "Could I have the bill, please?"
             ],
             "accepted_answers": [
-              "Can we have the bill, please?",
-              "Could we get the bill, please?"
+              "Can I have the bill, please?",
+              "Could I get the bill, please?"
             ],
-            "hint": "ബിൽ ചോദിക്കാൻ Could we have ...? ഉപയോഗിക്കാം.",
+            "hint": "ബിൽ ചോദിക്കാൻ Could I have ...? ഉപയോഗിക്കാം.",
             "feedback": "നന്നായി! ബിൽ ആവശ്യപ്പെട്ടത് മാന്യമായ രീതിയിലാണ്.",
             "stage_one_domain": "grammar_and_patterns"
           }
@@ -3503,13 +3503,13 @@
         },
         "teaching_points": [
           {
-            "prompt_ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?",
-            "target_en": "Could we see the menu, please?",
+            "prompt_ml": "ദയവായി എനിക്ക് മെനു കാണാമോ?",
+            "target_en": "Could I see the menu, please?",
             "accepted_alternatives": [
-              "Can we see the menu, please?",
-              "May we see the menu, please?"
+              "Can I see the menu, please?",
+              "May I see the menu, please?"
             ],
-            "note_ml": "ഒന്നിലധികം ആളുകൾക്കായി അഭ്യർത്ഥിക്കുമ്പോൾ Could we...? ഉപയോഗിക്കാം."
+            "note_ml": "സ്വന്തമായി മെനു കാണാൻ അഭ്യർത്ഥിക്കുമ്പോൾ Could I...? ഉപയോഗിക്കാം."
           },
           {
             "prompt_ml": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി.",
@@ -3520,12 +3520,13 @@
             "note_ml": "ഭക്ഷണം ഓർഡർ ചെയ്യാൻ I'd like + ഭക്ഷണത്തിന്റെ പേര് ഉപയോഗിക്കാം. ചായ പോലുള്ള പാനീയത്തിന് a cup of tea എന്ന് പറയാം."
           },
           {
-            "prompt_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?",
-            "target_en": "Could we have the bill, please?",
+            "prompt_ml": "ദയവായി എനിക്ക് ബിൽ തരാമോ?",
+            "target_en": "Could I have the bill, please?",
             "accepted_alternatives": [
-              "Could we get the bill, please?"
+              "Can I have the bill, please?",
+              "Could I get the bill, please?"
             ],
-            "note_ml": "ബിൽ ആവശ്യപ്പെടാൻ Could we have the bill, please? എന്ന് ചോദിക്കാം."
+            "note_ml": "സ്വന്തമായി ബിൽ ആവശ്യപ്പെടുമ്പോൾ Could I have...? എന്ന് ചോദിക്കാം."
           }
         ],
         "vocabulary": [
