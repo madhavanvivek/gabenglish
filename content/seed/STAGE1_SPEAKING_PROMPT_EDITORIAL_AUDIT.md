@@ -52,7 +52,7 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 
 
 
-| `ml-en.stage1.polite-requests` | Both speaking prompts and the sentence frame now include asking for slower speech, repetition and a minute to think; completion evidence checks all three request types. | Confirm the Malayalam wording is natural and equivalent, and that the combined requests remain manageable at Stage 1. |
+| `ml-en.stage1.polite-requests` | Both speaking prompts and the sentence frame include asking for slower speech, repetition and a minute to think; completion evidence now checks only the slower-speech/repetition request and the time request. | Confirm the Malayalam wording is natural and equivalent, and that the combined requests remain manageable at Stage 1. |
 | `ml-en.stage1.feelings-and-simple-needs` | Both draft prompts now ask learners to describe a current feeling using “I feel” or “I am”, state a simple need, and politely request help or rest. The frame and evidence cover all three outcomes; guided practice includes a rest request. | Confirm the Malayalam instruction is natural and equivalent, and that the combined feeling/need/request task is manageable at Stage 1. |
 | `ml-en.stage1.apologies-and-clarification` | Both draft prompts now ask the learner to apologise for missing information, request repetition and check what the speaker means. The sentence frame and completion evidence include all three actions; guided practice now models an apology for not hearing. | Confirm the revised Malayalam instruction is natural and equivalent, and that the three-turn clarification sequence is suitable for Stage 1. |
 
