@@ -1574,7 +1574,7 @@
           }
         ],
         "speaking_prompt": "Tell Gabroo three simple things you did yesterday.",
-        "speaking_sentence_frame": "Yesterday, I ___. Then I ___.",
+        "speaking_sentence_frame": "Yesterday, I ___. Then I ___. After that, I ___.",
         "speaking_completion_evidence": [
           "communicates_the_intended_message",
           "uses_a_clear_target_sentence",
