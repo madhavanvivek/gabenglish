@@ -2364,7 +2364,7 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Choose a food, book or place that you like. Say why you like it.",
+        "speaking_prompt": "Choose a food, book or place. State your opinion using “I think …”, then say why you like it using “because …”.",
         "speaking_sentence_frame": "I like ____. I think it is ____ because ____.",
         "quick_check": {
           "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
@@ -2394,7 +2394,7 @@
           "states_a_personal_preference",
           "gives_a_simple_reason"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ സിനിമയോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. അത് ഇഷ്ടപ്പെടാനുള്ള കാരണം ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. “I think …” ഉപയോഗിച്ച് നിങ്ങളുടെ അഭിപ്രായം പറയുക. തുടർന്ന് “because …” ഉപയോഗിച്ച് അത് ഇഷ്ടപ്പെടാനുള്ള കാരണം പറയുക."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
