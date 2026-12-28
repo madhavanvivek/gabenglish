@@ -161,3 +161,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Permission-practice alignment follow-up
 
 - `ml-en.stage1.permissions-and-availability` — replaced the unrelated `May I sit here?` guided-practice turn with the three actions in the actual role-play: ask to borrow a friend's book, check evening availability, and suggest meeting tomorrow. The answer keys, accepted alternatives and Malayalam hints now rehearse the speaking prompt and completion evidence. Language naturalness remains subject to editor review.
+
+
+- `ml-en.stage1.asking-directions` — aligned the speaking task with the lesson's location-question and route-language teaching: learners now ask where a familiar place is, then give a simple route using `go straight` and `turn left` or `turn right`. Replaced generic completion evidence with those observable speaking outcomes. Educator review should verify that the Malayalam instruction is natural and the task remains beginner-appropriate.
