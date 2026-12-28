@@ -508,4 +508,29 @@ describe("Gabroo abandoned startup cleanup retry",()=>{
   expect(deleteTemporaryFile).toHaveBeenCalledTimes(2);
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
+
+ it("retries audio-session restoration after abandoned startup cleanup without repeating recording or file cleanup",async()=>{
+  const setOnRecordingStatusUpdate=vi.fn();
+  const stopAndUnloadAsync=vi.fn(async()=>undefined);
+  const deleteTemporaryFile=vi.fn(async()=>undefined);
+  const resetAudioMode=vi.fn().mockRejectedValueOnce(new Error("audio session busy")).mockResolvedValueOnce(undefined);
+  const recording={setOnRecordingStatusUpdate,stopAndUnloadAsync,getURI:()=> "file:///temporary/late-start-audio-retry.m4a"};
+  const conversationIdRef={current:"conversation-late-audio"};
+  await expect(cleanupAbandonedGabrooTranscriptionStart({
+   recording,captureConversationId:"conversation-late-audio",conversationIdRef,deleteTemporaryFile,resetAudioMode
+  })).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:false,retainedUri:null
+  });
+  await expect(cleanupAbandonedGabrooTranscriptionStart({
+   recording,captureConversationId:"conversation-late-audio",conversationIdRef,deleteTemporaryFile,resetAudioMode
+  })).resolves.toEqual({
+   statusCallbackDetached:true,recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null
+  });
+  expect(setOnRecordingStatusUpdate).toHaveBeenCalledOnce();
+  expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
+  expect(deleteTemporaryFile).toHaveBeenCalledOnce();
+  expect(resetAudioMode).toHaveBeenCalledTimes(2);
+ });
+});
+
 });
