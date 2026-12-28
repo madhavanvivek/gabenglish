@@ -384,6 +384,7 @@ export default function GabrooScreen(){
    });
    temporaryAudioDeleted=cleanup.temporaryFileDeleted;
    cleanupAudioModeRestored=cleanup.audioModeRestored;
+   if(!cleanup.statusCallbackDetached)cleanupAudioModeRestored=false;
    if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
    else if(cleanup.temporaryFileDeleted&&transcriptionUriRef.current===uri)transcriptionUriRef.current=null;
    if(!cleanup.recordingStopped)transcriptionRecordingRef.current=recording;
