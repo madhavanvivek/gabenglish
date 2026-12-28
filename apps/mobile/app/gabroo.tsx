@@ -432,7 +432,7 @@ export default function GabrooScreen(){
    recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
    operationBusy:transcriptionOperationRef.current||transcriptionBusy||recordingOperationRef.current||recordingBusy,
    recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current||transcriptionUriRef.current),
-   uploadInFlight:Boolean(transcriptionUploadControllerRef.current)
+   uploadInFlight:Boolean(transcriptionUploadControllerRef.current),cleanupPending:transcriptionCleanupPending
   }))return;
   const captureConversationId=captureConversation.id;
   transcriptionConversationIdRef.current=captureConversationId;
@@ -622,7 +622,7 @@ export default function GabrooScreen(){
    localOperationBusy:recordingOperationRef.current,localRecordingExists:Boolean(recordingRef.current),
    transcriptionOperationBusy:transcriptionOperationRef.current,
    transcriptionRecordingExists:Boolean(transcriptionRecordingRef.current||transcriptionUriRef.current),
-   transcriptionUploadInFlight:Boolean(transcriptionUploadControllerRef.current)
+   transcriptionUploadInFlight:Boolean(transcriptionUploadControllerRef.current),transcriptionCleanupPending
   }))return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
