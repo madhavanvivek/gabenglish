@@ -3,6 +3,7 @@ import {
  canStartGabrooLocalMicrophoneTest,
  cleanupAbandonedGabrooTranscriptionStart,
  cleanupGabrooTranscriptionRecording,
+ cleanupGabrooTranscriptionAudioFile,
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
@@ -201,6 +202,21 @@ describe("Gabroo delayed recording URI cleanup",()=>{
   });
   expect(deleteTemporaryFile).toHaveBeenCalledWith("file:///temporary/finalized-after-stop.m4a");
   expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete:file:///temporary/finalized-after-stop.m4a","reset-audio"]);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+});
+
+describe("Gabroo orphaned transcription audio cleanup",()=>{
+ it("restores the audio session even when deleting the detached temporary file fails",async()=>{
+  const order:string[]=[];
+  const resetAudioMode=vi.fn(async()=>{order.push("reset-audio");});
+  const deleteTemporaryFile=vi.fn(async(uri:string)=>{order.push("delete:"+uri);throw new Error("file unavailable");});
+  await expect(cleanupGabrooTranscriptionAudioFile({
+   uri:"file:///temporary/orphaned-gabroo.m4a",
+   deleteTemporaryFile,
+   resetAudioMode
+  })).resolves.toBeUndefined();
+  expect(order).toEqual(["delete:file:///temporary/orphaned-gabroo.m4a","reset-audio"]);
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 });
