@@ -220,3 +220,25 @@ describe("Gabroo orphaned transcription audio cleanup",()=>{
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 });
+
+
+describe("Gabroo local capture startup failure cleanup",()=>{
+ it("still deletes the known temporary URI and restores audio when native stop rejects",async()=>{
+  const order:string[]=[];
+  const resetAudioMode=vi.fn(async()=>{order.push("reset-audio");});
+  const deleteTemporaryFile=vi.fn(async(uri:string)=>{order.push("delete:"+uri);});
+  await cleanupGabrooTranscriptionRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>{order.push("detach-status");},
+    stopAndUnloadAsync:async()=>{order.push("unload");throw new Error("native stop failed");},
+    getURI:()=>{order.push("get-uri");return "file:///temporary/partial-capture.m4a";}
+   },
+   fallbackUri:null,
+   deleteTemporaryFile,
+   resetAudioMode
+  });
+  expect(deleteTemporaryFile).toHaveBeenCalledWith("file:///temporary/partial-capture.m4a");
+  expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete:file:///temporary/partial-capture.m4a","reset-audio"]);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+});

@@ -1908,3 +1908,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Verify the latest-head push and PR workflows, then continue the non-production Android interruption/retry acceptance run.
+
+
+## Automation continuation — 2026-12-28 (local microphone startup failure cleanup)
+- Continued from exact PR #373 head `91b4d29369bf1b25cd14b67670af83287cb8bba2`.
+- Replaced the local microphone startup catch path's inline cleanup with the shared best-effort `cleanupGabrooTranscriptionRecording` helper. Previously, a rejected native `stopAndUnloadAsync` could skip the subsequent temporary-URI read and deletion; the shared helper isolates each cleanup step and still restores audio mode.
+- Added a regression test proving a known partial-capture URI is deleted and audio mode restored even when native stop rejects.
+- This does not change microphone consent, transcription upload, recognition, or message sending. No physical Android acceptance, merge or production deployment is claimed.
+- CI for the new code/test head must complete before treating this change as verified.
+
+### Next step
+- Verify push and PR workflows for the latest head; then continue Android device interruption/recovery acceptance for both learning directions.

@@ -595,7 +595,14 @@ export default function GabrooScreen(){
   }catch(reason){
    const recording=recordingRef.current;recordingRef.current=null;
    if(recording){
-    try{await recording.stopAndUnloadAsync();const uri=recording.getURI();if(uri)await FileSystem.deleteAsync(uri,{idempotent:true});}catch{}
+    await cleanupGabrooTranscriptionRecording({
+     recording,
+     fallbackUri:null,
+     deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
+     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+    });
+   }else{
+    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
    }
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
