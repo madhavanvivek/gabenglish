@@ -2322,7 +2322,6 @@
         "general"
       ],
       "learning_objectives": [
-        "Express likes and dislikes clearly.",
         "Give a simple opinion with I think.",
         "Connect an opinion to a reason with because."
       ],
@@ -2331,8 +2330,8 @@
         "ml-en.stage1.plans-and-invitations"
       ],
       "body": {
-        "explanation_ml": "ഇഷ്ടം പറയാൻ I like..., I don't like... എന്നീ വാക്യങ്ങൾ ഉപയോഗിക്കാം. അഭിപ്രായം പറയാൻ I think... എന്ന് തുടങ്ങാം. കാരണം ചേർക്കാൻ because ഉപയോഗിക്കുക: I like this book because it is interesting. കാരണം പറയുമ്പോൾ ഒരു ചെറിയ പൂർണ്ണവാക്യം ചേർക്കാൻ ശ്രമിക്കൂ.",
-        "explanation_en": "Use I like and I don't like to express preferences. Start a simple opinion with I think. Add a reason with because, followed by a clause: I like this book because it is interesting.",
+        "explanation_ml": "ഇഷ്ടം പറയാൻ I like... എന്ന വാക്യം ഉപയോഗിക്കാം. അഭിപ്രായം പറയാൻ I think... എന്ന് തുടങ്ങാം. കാരണം ചേർക്കാൻ because ഉപയോഗിക്കുക: I like this book because it is interesting. കാരണം പറയുമ്പോൾ ഒരു ചെറിയ പൂർണ്ണവാക്യം ചേർക്കാൻ ശ്രമിക്കൂ.",
+        "explanation_en": "Use I like to express a preference. Start a simple opinion with I think. Add a reason with because, followed by a clause: I like this book because it is interesting.",
         "examples": [
           {
             "en": "I like this song.",
