@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,takeGabrooTranscriptionResources} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,takeGabrooTranscriptionResources,withGabrooTranscriptionCleanupLock} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -82,6 +82,7 @@ export default function GabrooScreen(){
  const transcriptionUriRef=useRef<string|null>(null);
  const transcriptionConversationIdRef=useRef<string|null>(null);
  const transcriptionOperationRef=useRef(false);
+ const transcriptionCleanupInFlightRef=useRef(false);
  const recordingRef=useRef<Audio.Recording|null>(null);
  const recordingOperationRef=useRef(false);
  const appIsActiveRef=useRef(true);
@@ -183,29 +184,31 @@ export default function GabrooScreen(){
     const {recording:transcriptionRecording,uri:transcriptionUri}=takeGabrooTranscriptionResources({
      recording:transcriptionRecordingRef,uri:transcriptionUriRef,conversationId:transcriptionConversationIdRef
     });
-    if(transcriptionRecording){
-     void cleanupGabrooTranscriptionRecording({
-      recording:transcriptionRecording,
-      fallbackUri:transcriptionUri,
-      deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
-      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
-     }).then(cleanup=>{
-      if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
-      if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=transcriptionRecording;
-      const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
-      setTranscriptionCleanupPending(cleanupPending);
-      if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
-     });
-    }else if(transcriptionUri){
-     void cleanupGabrooTranscriptionAudioFile({
-      uri:transcriptionUri,
-      deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
-      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
-     }).then(cleanup=>{
-      if(!cleanup.temporaryFileDeleted)transcriptionUriRef.current=transcriptionUri;
-      const cleanupPending=!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
-      setTranscriptionCleanupPending(cleanupPending);
-      if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
+    if(transcriptionRecording||transcriptionUri){
+     void withGabrooTranscriptionCleanupLock(transcriptionCleanupInFlightRef,async()=>{
+      if(transcriptionRecording){
+       const cleanup=await cleanupGabrooTranscriptionRecording({
+        recording:transcriptionRecording,
+        fallbackUri:transcriptionUri,
+        deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
+        resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+       });
+       if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
+       if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=transcriptionRecording;
+       const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+       setTranscriptionCleanupPending(cleanupPending);
+       if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
+      }else if(transcriptionUri){
+       const cleanup=await cleanupGabrooTranscriptionAudioFile({
+        uri:transcriptionUri,
+        deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
+        resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+       });
+       if(!cleanup.temporaryFileDeleted)transcriptionUriRef.current=transcriptionUri;
+       const cleanupPending=!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+       setTranscriptionCleanupPending(cleanupPending);
+       if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
+      }
      });
     }
    }
@@ -380,7 +383,9 @@ export default function GabrooScreen(){
   }
  };
  const discardTranscriptionAudio=async()=>{
+  if(transcriptionCleanupInFlightRef.current)return;
   const focusGeneration=screenFocusGeneration.current;
+  await withGabrooTranscriptionCleanupLock(transcriptionCleanupInFlightRef,async()=>{
   const recording=transcriptionRecordingRef.current;
   const uri=transcriptionUriRef.current;
   transcriptionRecordingRef.current=null;
@@ -424,6 +429,7 @@ export default function GabrooScreen(){
    else if(!cleanupStatusCallbackDetached)setSpeechNotice("The native recording callback could not be detached. Retry cleanup before starting another capture.");
    else if(cleanupPending)setSpeechNotice("The recording could not be fully stopped. Retry cleanup before starting another capture.");
   }
+  });
  };
  const startTranscriptionCapture=async()=>{
   const focusGeneration=screenFocusGeneration.current;
@@ -433,7 +439,7 @@ export default function GabrooScreen(){
    recognitionAvailable:Boolean(recognitionStatus?.available),microphonePermissionGranted:voicePermissionStatus==="granted",
    operationBusy:transcriptionOperationRef.current||transcriptionBusy||recordingOperationRef.current||recordingBusy,
    recordingExists:Boolean(transcriptionRecordingRef.current||recordingRef.current||transcriptionUriRef.current),
-   uploadInFlight:Boolean(transcriptionUploadControllerRef.current),cleanupPending:transcriptionCleanupPending
+   uploadInFlight:Boolean(transcriptionUploadControllerRef.current),cleanupPending:transcriptionCleanupPending||transcriptionCleanupInFlightRef.current
   }))return;
   const captureConversationId=captureConversation.id;
   transcriptionConversationIdRef.current=captureConversationId;
@@ -628,7 +634,7 @@ export default function GabrooScreen(){
    localOperationBusy:recordingOperationRef.current,localRecordingExists:Boolean(recordingRef.current),
    transcriptionOperationBusy:transcriptionOperationRef.current,
    transcriptionRecordingExists:Boolean(transcriptionRecordingRef.current||transcriptionUriRef.current),
-   transcriptionUploadInFlight:Boolean(transcriptionUploadControllerRef.current),transcriptionCleanupPending
+   transcriptionUploadInFlight:Boolean(transcriptionUploadControllerRef.current),transcriptionCleanupPending:transcriptionCleanupPending||transcriptionCleanupInFlightRef.current
   }))return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
@@ -814,7 +820,7 @@ export default function GabrooScreen(){
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
       {!transcriptionRecording&&!transcriptionRecordingRef.current&&!transcriptionUriRef.current&&!transcript&&!transcriptionCleanupPending?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
-      {transcriptionUriRef.current||transcriptionRecordingRef.current||transcriptionCleanupPending?<><Pressable disabled={transcriptionBusy||transcriptionCleanupPending||!transcriptionUriRef.current} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,(transcriptionBusy||!transcriptionUriRef.current)&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>{transcriptionCleanupPending?"Retry cleanup":"Discard recording"}</Text></Pressable></>:null}
+      {transcriptionUriRef.current||transcriptionRecordingRef.current||transcriptionCleanupPending?<><Pressable disabled={transcriptionBusy||transcriptionCleanupPending||!transcriptionUriRef.current} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,(transcriptionBusy||!transcriptionUriRef.current)&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy||transcriptionCleanupInFlightRef.current} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>{transcriptionCleanupPending?"Retry cleanup":"Discard recording"}</Text></Pressable></>:null}
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>Review your words</Text>
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
