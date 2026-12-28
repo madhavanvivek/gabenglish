@@ -39,3 +39,24 @@ export function canStartGabrooLocalMicrophoneTest(
   !readiness.transcriptionOperationBusy&&!readiness.transcriptionRecordingExists&&
   !readiness.transcriptionUploadInFlight;
 }
+
+export type GabrooTranscriptionResourceRefs<T> = {
+ recording:{current:T|null};
+ uri:{current:string|null};
+ conversationId:{current:string|null};
+};
+
+/** Detach screen-owned transcription resources before asynchronous blur cleanup. */
+export function takeGabrooTranscriptionResources<T>(
+ refs:GabrooTranscriptionResourceRefs<T>
+):{recording:T|null;uri:string|null;conversationId:string|null}{
+ const resources={
+  recording:refs.recording.current,
+  uri:refs.uri.current,
+  conversationId:refs.conversationId.current
+ };
+ refs.recording.current=null;
+ refs.uri.current=null;
+ refs.conversationId.current=null;
+ return resources;
+}
