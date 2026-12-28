@@ -195,12 +195,12 @@ export default function GabrooScreen(){
    const recording=recordingRef.current;
    if(recording&&!recordingOperationRef.current){
     recordingRef.current=null;
-    recording.setOnRecordingStatusUpdate(null);
-    let uri=recording.getURI();
-    void recording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
-     uri=recording.getURI()??uri;
-     if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-    }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
+    void cleanupGabrooTranscriptionRecording({
+     recording,
+     fallbackUri:null,
+     deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
+     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+    });
    }
   };
  },[load]));
