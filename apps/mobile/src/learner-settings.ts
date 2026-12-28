@@ -78,3 +78,8 @@ export function filterVocabularyItems<T extends SearchableVocabularyItem>(
 export function getGabrooRecognitionLanguage(direction: GabenglishLearningDirection): "ml-IN" | "en-IN" {
   return direction === "en_to_ml" ? "ml-IN" : "en-IN";
 }
+
+/** Select recognition from the support language saved on the active conversation. */
+export function getGabrooRecognitionLanguageForSupportLanguage(supportLanguage: "ml" | "en"): "ml-IN" | "en-IN" {
+  return supportLanguage === "en" ? "ml-IN" : "en-IN";
+}
