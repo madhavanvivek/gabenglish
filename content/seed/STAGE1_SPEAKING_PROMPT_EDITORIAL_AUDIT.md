@@ -182,3 +182,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.family-and-people` — removed the unrelated occupation sentence (`My father works in a bank`) from examples, guided practice and teaching points. The speaking task and frame assess only the number of people in the learner's family and introducing one family member; the extra occupation grammar was not part of the objective or assessment. Educator review should confirm the resulting two-outcome scope and inclusive family wording.
+
+
+- `ml-en.stage1.yesterday-and-past` — the prior assessment expected learners to sequence three past actions, but the speaking instruction did not teach or request sequencing explicitly. Added an ordered narration instruction, a First/Then/After that sentence frame, and bilingual teaching guidance for those connectors. The three completion criteria now match the explicit speaking task; educator review should verify natural Malayalam and beginner load.
