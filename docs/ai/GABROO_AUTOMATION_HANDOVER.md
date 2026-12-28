@@ -1810,3 +1810,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Obtain redacted physical Android acceptance evidence for both `ml_to_en` and `en_to_ml` using a non-production build and approved sandbox/mock recognizer. Record failures with exact build SHA and reproduction steps; implement only verified defects. Keep PR #373 draft until human review and device gates pass; merge/deploy still require separate explicit authorization.
+
+
+## Automation continuation — 2026-12-28 (screen-blur transcription cleanup)
+
+- PR #373 advanced to code head `6828e1b3aab14b482a75b51d2602aa893624334d` with commit `fix(mobile): release transcription refs on screen blur`.
+- The mobile cleanup now detaches the transcription recording, temporary URI and conversation association from screen-owned refs before asynchronous blur cleanup, then stops/unloads and deletes the temporary audio. A focused unit test verifies the detach operation clears all three refs immediately.
+- Added explicit physical Android acceptance cases for navigation/blur during active recording, pending native recording startup, transcription stop/cleanup and upload. These complement the existing background/interruption cases; CI does not replace device evidence.
+- Exact-head push workflow [#52244501547](https://github.com/madhavanvivek/gabenglish/actions/runs/52244501547) and pull-request workflow [#52244504425](https://github.com/madhavanvivek/gabenglish/actions/runs/52244504425) were still running at this checkpoint; do not treat this code head as green until both API and mobile jobs complete successfully.
+- PR #373 remains draft, open and unmerged. Physical Android acceptance and human review remain outstanding. No merge, deployment, provider activation, curriculum publication or learner progress mutation occurred.
+
+### Next step
+
+- Finish exact-head CI verification, then run the updated non-production Android checklist on the same build SHA. Implement additional runtime fixes only for reproducible device failures.
