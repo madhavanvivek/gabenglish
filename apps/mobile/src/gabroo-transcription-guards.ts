@@ -137,29 +137,54 @@ export type GabrooTranscriptionRecordingCleanupResult = {
 /** Clean up a detached transcription recording without letting one failed native
  * operation prevent the remaining resource-release steps. Preserve a URI when
  * deletion fails so the caller can offer a deliberate retry. */
+type GabrooTranscriptionRecordingCleanupProgress = {
+ statusCallbackDetached:boolean;
+ recordingStopped:boolean;
+ uri:string|null;
+ finalUriReadSucceeded:boolean;
+ temporaryFileDeleted:boolean;
+ audioModeRestored:boolean;
+};
+const transcriptionRecordingCleanupProgress = new WeakMap<object,GabrooTranscriptionRecordingCleanupProgress>();
+
 export async function cleanupGabrooTranscriptionRecording(args:{
  recording:GabrooAbandonedTranscriptionRecording;
  fallbackUri:string|null;
  deleteTemporaryFile:(uri:string)=>Promise<unknown>;
  resetAudioMode:()=>Promise<unknown>;
 }):Promise<GabrooTranscriptionRecordingCleanupResult>{
- let uri=args.fallbackUri;
- let statusCallbackDetached=false;
- let recordingStopped=false;
- let finalUriReadSucceeded=false;
- let temporaryFileDeleted=false;
- let audioModeRestored=false;
- try{args.recording.setOnRecordingStatusUpdate(null);statusCallbackDetached=true;}catch{}
- try{const currentUri=args.recording.getURI();if(currentUri)uri=currentUri;}catch{}
- try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
- try{const currentUri=args.recording.getURI();finalUriReadSucceeded=true;if(currentUri)uri=currentUri;}catch{}
- if(uri){
-  try{await args.deleteTemporaryFile(uri);temporaryFileDeleted=true;}catch{}
- }else{
-  temporaryFileDeleted=finalUriReadSucceeded;
+ let progress=transcriptionRecordingCleanupProgress.get(args.recording as object);
+ if(!progress){
+  progress={statusCallbackDetached:false,recordingStopped:false,uri:args.fallbackUri,finalUriReadSucceeded:false,temporaryFileDeleted:false,audioModeRestored:false};
+  transcriptionRecordingCleanupProgress.set(args.recording as object,progress);
+ }else if(!progress.uri&&args.fallbackUri&&!progress.temporaryFileDeleted){
+  progress.uri=args.fallbackUri;
  }
- try{await args.resetAudioMode();audioModeRestored=true;}catch{}
- return {statusCallbackDetached,recordingStopped,temporaryFileDeleted,audioModeRestored,retainedUri:temporaryFileDeleted?null:uri};
+ if(!progress.statusCallbackDetached){
+  try{args.recording.setOnRecordingStatusUpdate(null);progress.statusCallbackDetached=true;}catch{}
+ }
+ if(!progress.uri&&!progress.finalUriReadSucceeded){
+  try{const currentUri=args.recording.getURI();if(currentUri)progress.uri=currentUri;}catch{}
+ }
+ if(!progress.recordingStopped){
+  try{await args.recording.stopAndUnloadAsync();progress.recordingStopped=true;}catch{}
+ }
+ if(!progress.finalUriReadSucceeded){
+  try{const currentUri=args.recording.getURI();progress.finalUriReadSucceeded=true;if(currentUri)progress.uri=currentUri;}catch{}
+ }
+ if(!progress.temporaryFileDeleted){
+  if(progress.uri){
+   try{await args.deleteTemporaryFile(progress.uri);progress.temporaryFileDeleted=true;}catch{}
+  }else{
+   progress.temporaryFileDeleted=progress.finalUriReadSucceeded;
+  }
+ }
+ if(!progress.audioModeRestored){
+  try{await args.resetAudioMode();progress.audioModeRestored=true;}catch{}
+ }
+ const result={statusCallbackDetached:progress.statusCallbackDetached,recordingStopped:progress.recordingStopped,temporaryFileDeleted:progress.temporaryFileDeleted,audioModeRestored:progress.audioModeRestored,retainedUri:progress.temporaryFileDeleted?null:progress.uri};
+ if(result.statusCallbackDetached&&result.recordingStopped&&result.temporaryFileDeleted&&result.audioModeRestored)transcriptionRecordingCleanupProgress.delete(args.recording as object);
+ return result;
 }
 
 export type GabrooLocalCaptureCleanupResult = {
