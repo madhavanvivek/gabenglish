@@ -181,11 +181,11 @@ export default function GabrooScreen(){
    speechRunRef.current+=1;
    void Speech.stop().catch(()=>undefined);
    if(!transcriptionUploadActive&&!transcriptionOperationRef.current){
-    const {recording:transcriptionRecording,uri:transcriptionUri}=takeGabrooTranscriptionResources({
-     recording:transcriptionRecordingRef,uri:transcriptionUriRef,conversationId:transcriptionConversationIdRef
-    });
-    if(transcriptionRecording||transcriptionUri){
+    if(transcriptionRecordingRef.current||transcriptionUriRef.current){
      void withGabrooTranscriptionCleanupLock(transcriptionCleanupInFlightRef,async()=>{
+      const {recording:transcriptionRecording,uri:transcriptionUri}=takeGabrooTranscriptionResources({
+       recording:transcriptionRecordingRef,uri:transcriptionUriRef,conversationId:transcriptionConversationIdRef
+      });
       if(transcriptionRecording){
        const cleanup=await cleanupGabrooTranscriptionRecording({
         recording:transcriptionRecording,
@@ -209,6 +209,8 @@ export default function GabrooScreen(){
        setTranscriptionCleanupPending(cleanupPending);
        if(cleanupPending)setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
       }
+     }).then(result=>{
+      if(!result.acquired)setTranscriptionCleanupPending(true);
      });
     }
    }
