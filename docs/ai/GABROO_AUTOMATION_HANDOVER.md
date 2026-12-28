@@ -1948,3 +1948,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the existing non-production Android voice acceptance checklist for both learning directions, including delete-failure retry and app blur/background. Keep the PR draft until physical-device evidence and human review are complete.
+
+
+## Automation continuation — 2026-12-28 (serialized transcription cleanup)
+
+- Latest code/test checkpoint: `3b5f01cb14d8f4a8948fce10f3274edcba56c044` on the existing PR #373 branch.
+- Added a shared asynchronous cleanup lock for transcription blur cleanup and learner-triggered discard/retry. A second cleanup attempt is rejected while the first is pending; the lock is released in `finally`, including after a rejected cleanup, so deliberate retry remains possible.
+- Both transcription capture and the local-only microphone test now treat cleanup-in-flight as a resource conflict. The Retry cleanup action is disabled while blur cleanup still owns the resources. This prevents a newly focused Gabroo screen from starting a new microphone operation or racing the older cleanup's URI/recording restoration.
+- Added regression tests for concurrent cleanup rejection and lock release after failure. Mobile CI first exposed a stale expected operation order in the existing late-start cleanup test; updated the assertion to include the initial URI read performed by the shared cleanup helper.
+- Exact-head push workflow [#52255909364](https://github.com/madhavanvivek/gabenglish/actions/runs/52255909364) and PR workflow [#52255915841](https://github.com/madhavanvivek/gabenglish/actions/runs/52255915841) both passed. Mobile typecheck, unit tests and Android bundle smoke export passed; API and contracts checks passed.
+- Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`. CI bundle export is not device acceptance. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- PR #373 remains draft/open/unmerged. No paid provider activation/call, curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Continue targeted review of bidirectional voice interruption/recovery and run the physical Android acceptance checklist with a non-production build and approved sandbox/mock recognizer. Keep PR #373 draft until human review and device evidence are complete.
