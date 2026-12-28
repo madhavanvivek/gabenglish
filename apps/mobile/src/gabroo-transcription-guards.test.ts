@@ -14,7 +14,7 @@ import {
 
 const ready:GabrooTranscriptionCaptureReadiness={
  hasConversation:true,consentGranted:true,recognitionAvailable:true,
- microphonePermissionGranted:true,operationBusy:false,recordingExists:false,uploadInFlight:false
+ microphonePermissionGranted:true,operationBusy:false,recordingExists:false,uploadInFlight:false,cleanupPending:false
 };
 
 describe("Gabroo transcription capture guard",()=>{
@@ -28,7 +28,8 @@ describe("Gabroo transcription capture guard",()=>{
   ["microphone permission missing",{microphonePermissionGranted:false}],
   ["capture operation busy",{operationBusy:true}],
   ["an existing recording still owns the microphone",{recordingExists:true}],
-  ["a previous transcription upload is still unresolved",{uploadInFlight:true}]
+  ["a previous transcription upload is still unresolved",{uploadInFlight:true}],
+  ["temporary audio or native recording cleanup is unresolved",{cleanupPending:true}]
  ] as const)("blocks capture when %s",(_reason,override)=>{
   expect(canStartGabrooTranscriptionCapture({...ready,...override})).toBe(false);
  });
@@ -36,7 +37,7 @@ describe("Gabroo transcription capture guard",()=>{
 
 const localReady:GabrooLocalMicrophoneTestReadiness={
  consentGranted:true,voiceSessionReady:true,localOperationBusy:false,localRecordingExists:false,
- transcriptionOperationBusy:false,transcriptionRecordingExists:false,transcriptionUploadInFlight:false
+ transcriptionOperationBusy:false,transcriptionRecordingExists:false,transcriptionUploadInFlight:false,transcriptionCleanupPending:false
 };
 
 describe("Gabroo local microphone-test guard",()=>{
@@ -50,7 +51,8 @@ describe("Gabroo local microphone-test guard",()=>{
   ["a local recording already exists",{localRecordingExists:true}],
   ["transcription capture or stop is in progress",{transcriptionOperationBusy:true}],
   ["a transcription recording or review file exists",{transcriptionRecordingExists:true}],
-  ["a transcription upload is unresolved",{transcriptionUploadInFlight:true}]
+  ["a transcription upload is unresolved",{transcriptionUploadInFlight:true}],
+  ["transcription cleanup is unresolved",{transcriptionCleanupPending:true}]
  ] as const)("blocks the local test when %s",(_reason,override)=>{
   expect(canStartGabrooLocalMicrophoneTest({...localReady,...override})).toBe(false);
  });
