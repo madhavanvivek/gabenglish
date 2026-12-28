@@ -538,19 +538,26 @@ export default function GabrooScreen(){
    setTranscript(result.transcript);setReviewedTranscript(result.transcript.text);setVoiceReceiptId(result.receipt_id);
    const uploadedUri=transcriptionUriRef.current;
    let temporaryAudioDeleted=true;
+   let audioModeRestored=true;
    if(uploadedUri){
-    try{
-     await FileSystem.deleteAsync(uploadedUri,{idempotent:true});
-     if(transcriptionUriRef.current===uploadedUri)transcriptionUriRef.current=null;
-    }catch{
-     temporaryAudioDeleted=false;
-    }
+    const cleanup=await cleanupGabrooTranscriptionAudioFile({
+     uri:uploadedUri,
+     deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
+     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+    });
+    temporaryAudioDeleted=cleanup.temporaryFileDeleted;
+    audioModeRestored=cleanup.audioModeRestored;
+    if(cleanup.temporaryFileDeleted&&transcriptionUriRef.current===uploadedUri)transcriptionUriRef.current=null;
+   }else{
+    audioModeRestored=await restoreGabrooAudioMode(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}));
    }
    if(requestId===transcriptionRequestId.current){
-    setTranscriptionCleanupPending(!temporaryAudioDeleted);
-    setSpeechNotice(temporaryAudioDeleted
+    setTranscriptionCleanupPending(!temporaryAudioDeleted||!audioModeRestored);
+    setSpeechNotice(temporaryAudioDeleted&&audioModeRestored
      ?"Transcript ready. Review or edit it below. Nothing has been sent to Gabroo yet."
-     :"Transcript ready. Review or edit it below. The temporary audio could not be deleted from this device; discard the recording to retry cleanup.");
+     :!temporaryAudioDeleted
+      ?"Transcript ready. Review or edit it below. The temporary audio could not be deleted from this device; retry cleanup before recording again."
+      :"Transcript ready. Review or edit it below. The temporary audio was deleted, but the device audio session could not be restored; retry cleanup before recording again.");
    }
   }catch(reason){
    await discardTranscriptionAudio();
