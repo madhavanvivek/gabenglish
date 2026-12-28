@@ -2019,3 +2019,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the Android voice acceptance checklist on a non-production build, including app background/blur during both microphone setup paths and the visible cleanup-retry action. Keep PR #373 draft until physical-device evidence and human review are complete.
+
+## Automation continuation — 2026-12-28 (local microphone interrupted audio setup retry)
+
+- Continued on the existing PR #373 branch. Code commit: `8e18a65cfd9182ac2cd93daef54c26dff0bed759`.
+- Closed a related local-only microphone test gap: if the screen loses focus while `Audio.setAudioModeAsync` is pending, the stale-start branch now uses `restoreGabrooAudioMode` instead of swallowing reset failures.
+- A failed reset sets the existing cleanup-pending state and surfaces a retry instruction when Gabroo returns. The capture guard continues to block another microphone operation until cleanup succeeds.
+- Push workflow [#52261241388](https://github.com/madhavanvivek/gabenglish/actions/runs/52261241388) and PR workflow [#52261249425](https://github.com/madhavanvivek/gabenglish/actions/runs/52261249425) have mobile jobs completed successfully; API jobs were still running at the time of this update. Do not treat exact-head CI as fully passed until both API jobs finish.
+- No provider upload, learner message/progress mutation, curriculum publication, merge or production deployment occurred. Physical Android acceptance remains outstanding for both learning directions; PR #373 remains draft/open/unmerged.
+
+### Next step
+
+- Confirm both exact-head API CI jobs complete successfully, then run the interrupted local microphone startup and retry path on a non-production Android device. Keep PR #373 draft pending physical-device evidence and human review.
