@@ -3470,7 +3470,7 @@
           }
         ],
         "speaking_prompt": "Imagine you are at a restaurant. Ask for the menu, order one food item and one drink, and ask for the bill.",
-        "speaking_sentence_frame": "Could we see the menu, please? I'd like ____ and ____, please. Could we have the bill, please?",
+        "speaking_sentence_frame": "Could I see the menu, please? I'd like ____ and ____, please. Could I have the bill, please?",
         "speaking_completion_evidence": [
           "requests_a_menu_politely",
           "orders_a_food_and_drink_item",
@@ -4513,7 +4513,7 @@
           }
         ],
         "speaking_prompt": "Imagine you are chatting with a shop's customer-support team because your order has not arrived. Ask where it is, ask when it will arrive and explain that you are still waiting.",
-        "speaking_sentence_frame": "Where is my order? When will it arrive? I am still waiting for ___.",
+        "speaking_sentence_frame": "Where is my order? When will it arrive? I am still waiting for my order.",
         "speaking_completion_evidence": [
           "asks_for_order_status",
           "asks_expected_delivery_time",
