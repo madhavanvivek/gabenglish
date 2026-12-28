@@ -661,7 +661,7 @@ export default function GabrooScreen(){
    });
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setRecordingActive(false);
-    if(cleanup.recordingStopped&&cleanup.temporaryFileDeleted&&cleanup.audioModeRestored){
+    if(cleanup.statusCallbackDetached&&cleanup.recordingStopped&&cleanup.temporaryFileDeleted&&cleanup.audioModeRestored){
      setVoiceSessionState(current=>current==="listening"?transitionGabrooVoiceSession(current,{type:"capture_stopped"}):current);
      setVoiceSessionState(current=>current==="transcribing"?transitionGabrooVoiceSession(current,{type:"capture_discarded"}):current);
      setSpeechNotice("Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.");
