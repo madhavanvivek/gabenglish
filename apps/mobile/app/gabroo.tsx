@@ -632,10 +632,11 @@ export default function GabrooScreen(){
   if(!recording||recordingOperationRef.current)return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
-  let uri=recording.getURI();
-  recording.setOnRecordingStatusUpdate(null);
+  let uri:string|null=null;
   let deleted=false;
   try{
+   uri=recording.getURI();
+   recording.setOnRecordingStatusUpdate(null);
    await recording.stopAndUnloadAsync();
    uri=recording.getURI()??uri;
    recordingRef.current=null;
@@ -647,6 +648,12 @@ export default function GabrooScreen(){
     setSpeechNotice("Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.");
    }
   }catch(reason){
+   await cleanupGabrooTranscriptionRecording({
+    recording,
+    fallbackUri:uri,
+    deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
+    resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+   });
    recordingRef.current=null;
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setRecordingActive(false);
