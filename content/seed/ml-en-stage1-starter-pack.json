@@ -5290,10 +5290,10 @@
         "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് പോകേണ്ട സ്ഥലത്തേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ."
       },
       "accepted_alternatives": [
-        "I would like a ticket to Kannur, please.",
-        "Can I have a ticket to Kannur, please?",
-        "How much does a ticket to Kannur cost?",
-        "What is the fare to Kannur?",
+        "I would like a ticket to [destination], please.",
+        "Can I have a ticket to [destination], please?",
+        "How much does a ticket to [destination] cost?",
+        "What is the fare to [destination]?",
         "What platform does the train leave from?"
       ],
       "editorial": {
