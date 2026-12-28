@@ -5227,7 +5227,7 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Imagine you are at a railway station ticket counter. Ask for a ticket to Kannur, check the fare, and ask which platform the train leaves from.",
+        "speaking_prompt": "Imagine you are at a railway station ticket counter. Ask for a ticket to a destination of your choice, check the fare, and ask which platform the train leaves from.",
         "speaking_sentence_frame": "I'd like a ticket to ____. How much is it? Which platform does the train leave from?",
         "speaking_completion_evidence": [
           "requests_a_ticket_to_a_destination",
@@ -5286,7 +5286,7 @@
             "example_ml": "ട്രെയിൻ രണ്ടാം പ്ലാറ്റ്ഫോമിലാണ്."
           }
         ],
-        "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ."
+        "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് പോകേണ്ട സ്ഥലത്തേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "I would like a ticket to Kannur, please.",
