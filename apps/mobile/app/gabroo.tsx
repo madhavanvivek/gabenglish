@@ -369,16 +369,26 @@ export default function GabrooScreen(){
  const discardTranscriptionAudio=async()=>{
   const focusGeneration=screenFocusGeneration.current;
   const recording=transcriptionRecordingRef.current;
+  const uri=transcriptionUriRef.current;
   transcriptionRecordingRef.current=null;
-  const uri=transcriptionUriRef.current??recording?.getURI()??null;
   transcriptionUriRef.current=null;
   transcriptionConversationIdRef.current=null;
   if(recording){
-   recording.setOnRecordingStatusUpdate(null);
-   await recording.stopAndUnloadAsync().catch(()=>undefined);
+   await cleanupGabrooTranscriptionRecording({
+    recording,
+    fallbackUri:uri,
+    deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
+    resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+   });
+  }else if(uri){
+   await cleanupGabrooTranscriptionAudioFile({
+    uri,
+    deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
+    resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+   });
+  }else{
+   await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   }
-  if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-  await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
