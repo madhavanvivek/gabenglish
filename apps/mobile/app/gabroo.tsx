@@ -671,20 +671,25 @@ export default function GabrooScreen(){
     setRecordingActive(true);
    }
   }catch(reason){
-   const recording=recordingRef.current;recordingRef.current=null;
+   const recording=recordingRef.current;
+   let cleanupComplete=true;
    if(recording){
-    await cleanupGabrooTranscriptionRecording({
+    const cleanup=await cleanupGabrooTranscriptionRecording({
      recording,
      fallbackUri:null,
      deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
     });
+    cleanupComplete=cleanup.statusCallbackDetached&&cleanup.recordingStopped&&cleanup.temporaryFileDeleted&&cleanup.audioModeRestored;
+    if(cleanupComplete&&recordingRef.current===recording)recordingRef.current=null;
    }else{
-    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+    try{await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true});}catch{cleanupComplete=false;}
    }
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setVoiceSessionState("error");
-    setSpeechNotice(reason instanceof Error?reason.message:"Could not start the microphone test.");
+    setSpeechNotice(cleanupComplete
+     ?reason instanceof Error?reason.message:"Could not start the microphone test."
+     :"The microphone test could not start and cleanup is incomplete. The recording reference has been retained; tap Retry cleanup before another capture.");
    }
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   }finally{
