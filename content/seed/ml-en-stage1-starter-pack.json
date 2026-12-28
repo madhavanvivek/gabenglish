@@ -2186,6 +2186,14 @@
               "Let's eat lunch together."
             ],
             "note_ml": "Let's-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുന്നു."
+          },
+          {
+            "prompt_ml": "ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
+            "target_en": "Would you like to come with us?",
+            "accepted_alternatives": [
+              "Would you like to join us?"
+            ],
+            "note_ml": "മറ്റൊരാളെ മാന്യമായി ക്ഷണിക്കാൻ Would you like to + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം."
           }
         ],
         "guided_practice": [
@@ -2209,7 +2217,8 @@
               "Let's drink tea together."
             ],
             "accepted_answers": [
-              "We can have tea together."
+              "Let's have a cup of tea together.",
+              "Let's drink tea together."
             ],
             "hint": "ഒരു നിർദ്ദേശത്തിന് Let's + ക്രിയ ഉപയോഗിക്കാം.",
             "feedback": "നന്നായി! Let's have tea together ഒരു സ്വാഭാവിക നിർദ്ദേശമാണ്.",
