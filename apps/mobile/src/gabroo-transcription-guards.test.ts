@@ -7,7 +7,7 @@ import {
  cleanupGabrooLocalMicrophoneTestRecording,
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
- retainGabrooTranscriptionCleanupUri,
+ retainGabrooTranscriptionCleanupUri,\n restoreGabrooAudioMode,
  takeGabrooTranscriptionResources,
  restoreGabrooAudioMode,
  withGabrooTranscriptionCleanupLock,
@@ -446,6 +446,19 @@ describe("Gabroo audio mode restoration",()=>{
   await expect(restoreGabrooAudioMode(resetAudioMode)).resolves.toBe(false);
   await expect(restoreGabrooAudioMode(resetAudioMode)).resolves.toBe(true);
   expect(resetAudioMode).toHaveBeenCalledTimes(2);
+ });
+});
+
+describe("Gabroo audio-mode restoration result",()=>{
+ it("confirms a successful audio-session reset",async()=>{
+  const resetAudioMode=vi.fn(async()=>undefined);
+  await expect(restoreGabrooAudioMode(resetAudioMode)).resolves.toBe(true);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+ it("reports a failed audio-session reset so the caller can retain retry state",async()=>{
+  const resetAudioMode=vi.fn(async()=>{throw new Error("audio session busy");});
+  await expect(restoreGabrooAudioMode(resetAudioMode)).resolves.toBe(false);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
  });
 });
 
