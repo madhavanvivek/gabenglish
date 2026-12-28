@@ -481,6 +481,18 @@ describe("Gabroo transcription audio cleanup result",()=>{
   expect(result).toEqual({temporaryFileDeleted:false,audioModeRestored:true});
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
+ it("reports audio restoration failure even when the temporary file was deleted",async()=>{
+  const deleteTemporaryFile=vi.fn(async()=>undefined);
+  const resetAudioMode=vi.fn(async()=>{throw new Error("audio session busy");});
+  const result=await cleanupGabrooTranscriptionAudioFile({
+   uri:"file:///temporary/audio-reset-retry.m4a",
+   deleteTemporaryFile,
+   resetAudioMode
+  });
+  expect(result).toEqual({temporaryFileDeleted:true,audioModeRestored:false});
+  expect(deleteTemporaryFile).toHaveBeenCalledOnce();
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
 });
 
 
