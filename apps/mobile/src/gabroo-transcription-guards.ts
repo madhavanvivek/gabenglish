@@ -117,6 +117,15 @@ export async function cleanupAbandonedGabrooTranscriptionStart(args:{
  });
 }
 
+/** Keep a previously known file URI available when a later native URI read fails. */
+export function retainGabrooTranscriptionCleanupUri(
+ uriRef:{current:string|null},
+ fallbackUri:string|null
+):string|null{
+ if(!uriRef.current&&fallbackUri)uriRef.current=fallbackUri;
+ return uriRef.current;
+}
+
 export type GabrooTranscriptionRecordingCleanupResult = {
  statusCallbackDetached:boolean;
  recordingStopped:boolean;
