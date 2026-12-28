@@ -272,6 +272,19 @@ describe("Gabroo local microphone test cleanup result",()=>{
   });
   expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:false});
  });
+ it("does not claim deletion when the final URI lookup fails and no fallback URI exists",async()=>{
+  let reads=0;
+  const result=await cleanupGabrooLocalMicrophoneTestRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>undefined,
+    stopAndUnloadAsync:async()=>undefined,
+    getURI:()=>{reads++;if(reads===1)return null;throw new Error("final URI unavailable");}
+   },
+   deleteTemporaryFile:async()=>undefined,
+   resetAudioMode:async()=>undefined
+  });
+  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:true});
+ });
  it("reports a native stop failure even if the file is deleted and audio mode is restored",async()=>{
   const result=await cleanupGabrooLocalMicrophoneTestRecording({
    recording:{
