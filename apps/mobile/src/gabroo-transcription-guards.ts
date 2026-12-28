@@ -242,6 +242,11 @@ export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
  return result;
 }
 
+/** Restore the shared audio session and report failure so callers can offer retry. */
+export async function restoreGabrooAudioMode(resetAudioMode:()=>Promise<unknown>):Promise<boolean>{
+ try{await resetAudioMode();return true;}catch{return false;}
+}
+
 /** Release an orphaned temporary audio file and restore the shared audio session. */
 export type GabrooTranscriptionAudioCleanupResult = {
  temporaryFileDeleted:boolean;
