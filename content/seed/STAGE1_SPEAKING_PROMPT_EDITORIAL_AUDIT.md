@@ -2,7 +2,7 @@
 
 ## Scope
 
-Read-only audit of `content/seed/ml-en-stage1-starter-pack.json` (32 lessons). No learner-facing wording was changed. This report records cases where the two speaking-prompt fields should be checked together by a Malayalam/English curriculum editor before the pack is approved.
+Audit of `content/seed/ml-en-stage1-starter-pack.json` (32 lessons). The companion seed change corrects one identified bilingual task mismatch; the report records remaining cases where prompt pairs and lesson outcomes should be checked together by a Malayalam/English curriculum editor before the pack is approved.
 
 The mapper presents `speaking_prompt_ml` as the learner instruction and `speaking_prompt` as the speaking task. A language/script check alone cannot establish that the two prompts describe the same activity.
 
@@ -10,13 +10,13 @@ The mapper presents `speaking_prompt_ml` as the learner instruction and `speakin
 
 The Stage 1 seed in the companion draft change now has English task text in all 32 `speaking_prompt` fields, with Malayalam learner guidance retained in `speaking_prompt_ml`. Thirteen task fields have proposed English draft translations. These translations have not received educator or Malayalam-editor sign-off; they must be checked for accuracy, naturalness and equivalence before use in an approved lesson.
 
-The alignment concerns below remain open: matching scripts do not prove that the two fields describe the same activity. In particular, the describing-people-and-things lesson still asks the learner to describe a friend in Malayalam guidance while the English task asks for an object at home. Keep this lesson pending human editorial review; do not treat the language correction as approval.
+The previously identified describing-people-and-things mismatch has been corrected in the current draft branch: both prompt fields now ask the learner to describe an object at home using two English adjectives. This is a wording-alignment correction only; a fluent Kerala Malayalam editor and English educator must still verify naturalness, accuracy and task equivalence. Keep the lesson pending human editorial review; do not treat the correction as approval.
 
 ## Priority review: apparent task mismatch
 
 | Lesson | Malayalam learner guidance (`speaking_prompt_ml`) | Speaking task (`speaking_prompt`) | Review concern |
 |---|---|---|---|
-| `ml-en.stage1.describing-people-and-things` | Describe a friend/acquaintance, including appearance and personality. | Describe an object at home using two adjectives. | Different subject and target vocabulary; likely a genuine task mismatch. |
+| `ml-en.stage1.describing-people-and-things` | Describe an object at home using two simple English adjectives. | Describe an object at home using two simple adjectives. | Subject and activity are now aligned in the draft; reviewer must confirm the Malayalam wording is natural and the two prompts are equivalent. |
 
 ## Additional alignment review
 
