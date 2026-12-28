@@ -1835,3 +1835,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Complete latest documentation-head CI verification. Then obtain redacted physical Android results against a non-production build for both learning directions, especially the newly added screen-blur and pending-start cases.
+
+
+## Automation continuation — 2026-12-28 (screen-blur cleanup exact-head CI green)
+
+- Rechecked PR #373 directly. It remains open, draft, mergeable and unmerged on `fix/gabroo-lesson-speaking-direction`; current head is `f38909b02d881cdc4da0f8d7c856a4572786e2f1`. No submitted human reviews or inline review threads were present.
+- Runtime change is at `6828e1b3aab14b482a75b51d2602aa893624334d`: screen-blur cleanup detaches the transcription recording, temporary URI and conversation association before asynchronous native stop/unload and file deletion. A unit test verifies that all three screen-owned refs are immediately cleared while their former resources are returned for cleanup.
+- Exact-head push workflow [#52244631294](https://github.com/madhavanvivek/gabenglish/actions/runs/52244631294) completed successfully; API and mobile jobs passed. Exact-head pull-request workflow [#52244633564](https://github.com/madhavanvivek/gabenglish/actions/runs/52244633564) also completed successfully; API and mobile jobs passed. Checks include API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Expo Android production-bundle smoke export.
+- The Android bundle export is not physical-device acceptance. The expanded runbook includes navigation away during active capture, native startup, stop/cleanup and upload. Physical Android acceptance remains not run.
+- Static review of transcription start/stop paths confirms pending native creation checks focus/conversation generation and discards late-created recordings; stop/cleanup rejects stale screen/conversation generations. No additional reproducible source defect was established in this review; no speculative runtime edit was made.
+- No paid provider activation/call, curriculum publication, learner progress/data mutation, merge or production deployment occurred. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Run the expanded bidirectional Android acceptance on a non-production build using an approved sandbox/mock recognizer. Record redacted evidence against the exact app SHA and fix only device-reproduced failures. Keep PR #373 draft until physical acceptance and human review pass; merge/deploy remain separate explicit decisions.
