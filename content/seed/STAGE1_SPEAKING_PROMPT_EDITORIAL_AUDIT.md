@@ -22,12 +22,12 @@ The previously identified describing-people-and-things mismatch has been correct
 
 The following pairs are related at a broad topic level but differ in scope, role-play details, or expected learner output. An editor should confirm that the difference is intentional and that the task shown to the learner matches the lesson objective.
 
-- `ml-en.stage1.places-and-weather` — nearby place and today's weather vs. where the learner lives and local weather.
+- `ml-en.stage1.places-and-weather` — both draft prompts now ask learners to name a familiar place, describe its location with a place word and describe today's weather; reviewer should verify Malayalam naturalness and Stage 1 suitability.
 - `ml-en.stage1.feelings-and-simple-needs` — current feeling plus one simple need vs. explaining a need if one exists.
 - `ml-en.stage1.plans-and-invitations` — both prompts now require a simple future plan, a “Let's …” shared-activity suggestion and a “Would you like to …?” invitation; reviewer should confirm naturalness and stage fit.
 - `ml-en.stage1.opinions-and-reasons` — food/book/place vs. food/movie/place.
 - `ml-en.stage1.transport-and-commuting` — both prompts now cover usual travel method, journey duration and a bus-stop enquiry; reviewer should confirm the Malayalam wording and Stage 1 suitability.
-- `ml-en.stage1.work-and-study` — describe work/study in two sentences vs. describe two daily activities.
+- `ml-en.stage1.work-and-study` — both draft prompts now ask learners to describe their job or studies and two regular work/study activities; the sentence frame and evidence reflect both activities. Reviewer should confirm the examples are inclusive of learners who are not currently employed.
 - `ml-en.stage1.phone-and-messages` — both prompt fields now require a phone opening, a hold request, leaving a short message and stating a callback time; reviewer should confirm naturalness and stage fit.
 - `ml-en.stage1.permissions-and-availability` — both prompts now require a polite permission request, an availability question and an alternative meeting time; reviewer should confirm Malayalam naturalness and Stage 1 suitability.
 - `ml-en.stage1.apologies-and-clarification` — ask for repetition after not hearing vs. apologise for being late and ask for clarification.
