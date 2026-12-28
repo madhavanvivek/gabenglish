@@ -189,9 +189,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
@@ -356,9 +356,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
@@ -525,9 +525,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
@@ -683,9 +683,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
@@ -857,9 +857,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "Converted from the editorial interchange pack; verify Malayalam, English naturalness, stage fit and speaking evidence before publication."
@@ -1022,9 +1022,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
@@ -1184,9 +1184,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
@@ -1340,9 +1340,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
@@ -1491,9 +1491,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
@@ -1650,9 +1650,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New draft lesson. Verify Malayalam idiom, English naturalness, progression and accepted alternatives with qualified educators before publication."
@@ -1804,7 +1804,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -1954,7 +1954,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -2127,7 +2127,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -2279,7 +2279,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -2429,7 +2429,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -2585,7 +2585,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -2738,7 +2738,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -2907,7 +2907,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -3063,7 +3063,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -3221,7 +3221,7 @@
         "reviewer_roles": [
           "kerala_malayalam_editor",
           "english_language_editor",
-          "audio_qa"
+          "learning_designer"
         ]
       },
       "status": "draft"
@@ -3380,9 +3380,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 continuation draft. Verify Malayalam register, natural English alternatives, answer acceptance and audio pronunciation before approval."
@@ -3544,9 +3544,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 restaurant interaction draft. Verify Kerala Malayalam register, article usage and natural ordering alternatives before approval; audio QA required."
@@ -3718,9 +3718,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 travel interaction draft. Verify Kerala Malayalam register, hotel terminology, natural English alternatives and answer acceptance before approval; audio QA required."
@@ -3889,9 +3889,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 everyday-problem draft. Verify Kerala Malayalam register, English tense and request patterns, natural alternatives and audio pronunciation before approval; educator review required."
@@ -4083,9 +4083,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 shopping return/exchange draft. Verify Kerala Malayalam register, past tense, singular/plural demonstratives, request patterns and audio pronunciation before approval; educator review required."
@@ -4251,9 +4251,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 everyday lost-item draft. Verify Kerala Malayalam register, present-perfect question pattern, natural alternatives and audio pronunciation before approval; educator review required."
@@ -4421,9 +4421,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 public-transport question lesson. Verify Malayalam naturalness, future question form, distinction between delayed/late and spoken pronunciation; educator review required."
@@ -4591,9 +4591,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 order-delivery conversation draft. Verify Kerala Malayalam register, question word order, natural customer-support phrasing and audio pronunciation before approval; educator review required."
@@ -4761,9 +4761,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 opening-hours conversation draft. Verify natural Kerala Malayalam, question forms, day-of-week plural usage and audio pronunciation before approval; educator review required."
@@ -4930,9 +4930,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 clothing-shop speaking draft. Verify natural Kerala Malayalam, clothing terminology, politeness and spoken pronunciation with qualified educators before approval."
@@ -5102,9 +5102,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 payment conversation draft. Verify natural Kerala Malayalam, payment terminology, politeness and spoken pronunciation with qualified educators before approval."
@@ -5277,9 +5277,9 @@
       "editorial": {
         "author": "Gabenglish curriculum team",
         "reviewer_roles": [
-          "English educator",
-          "Fluent Kerala Malayalam editor",
-          "Learning designer"
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
         ],
         "review_status": "pending",
         "source_notes": "New Stage 1 train-travel draft. Verify natural Kerala Malayalam, railway terminology, fare/platform phrasing, accepted alternatives and spoken pronunciation before approval."
