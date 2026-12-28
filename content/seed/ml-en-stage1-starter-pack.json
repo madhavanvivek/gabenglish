@@ -4196,20 +4196,24 @@
       ],
       "body": {
         "teaching_goal": "Explain that something is missing and ask for help finding it.",
-        "explanation_en": "Use I can't find ... when something is missing. Ask Have you seen ...? to check whether another person noticed it. Add I last had it ... to explain where you remember having the item.",
-        "explanation_ml": "ഒരു സാധനം കാണാനില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. മറ്റൊരാൾ അത് കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? എന്ന് ചോദിക്കാം. അവസാനമായി അത് എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... ഉപയോഗിക്കാം.",
+        "explanation_en": "Use I can't find ... when something is missing. Ask Have you seen ...? to check whether another person noticed it. Add I last had it ... to explain where you remember having the item. Use it for one item (my bag) and them for plural items (my keys). Keep the pronoun consistent in the question and the final sentence.",
+        "explanation_ml": "ഒരു സാധനം കാണാനില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. മറ്റൊരാൾ അത് കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? എന്ന് ചോദിക്കാം. അവസാനമായി അത് എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... ഉപയോഗിക്കാം. ഒരു സാധനത്തിന് it ഉപയോഗിക്കുക (my bag); ഒന്നിലധികം സാധനങ്ങൾക്ക് them ഉപയോഗിക്കുക (my keys). ചോദ്യത്തിലും അവസാന വാക്യത്തിലും അതേ pronoun ശരിയായി ഉപയോഗിക്കുക.",
         "examples": [
           {
             "en": "I can't find my keys.",
             "ml": "എന്റെ താക്കോൽ കാണാനില്ല."
           },
           {
-            "en": "Have you seen my bag?",
-            "ml": "എന്റെ ബാഗ് കണ്ടിരുന്നോ?"
+            "en": "Have you seen my keys?",
+            "ml": "എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ?"
           },
           {
             "en": "I last had it in the office.",
             "ml": "അവസാനമായി അത് എന്റെ കൈയിൽ ഓഫീസിലായിരുന്നു."
+          },
+          {
+            "en": "I last had them in the office.",
+            "ml": "അവസാനമായി അവ എന്റെ കൈയിൽ ഓഫീസിലായിരുന്നു."
           }
         ],
         "guided_practice": [
@@ -4228,12 +4232,14 @@
           {
             "prompt": "നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?",
             "answers": [
-              "Have you seen my bag?"
+              "Have you seen my bag?",
+              "Have you seen my keys?"
             ],
             "accepted_answers": [
-              "Have you seen the bag?"
+              "Have you seen the bag?",
+              "Have you seen them?"
             ],
-            "hint": "ഒരാൾ എന്തെങ്കിലും കണ്ടിട്ടുണ്ടോ എന്ന് ചോദിക്കാൻ Have you seen ...? ഉപയോഗിക്കുക.",
+            "hint": "ഒരു ബാഗിന് it ഉപയോഗിക്കാം; keys പോലുള്ള ബഹുവചനത്തിന് them ഉപയോഗിക്കുക.",
             "feedback": "നന്നായി! കണ്ടിട്ടുണ്ടോ എന്ന് സ്വാഭാവികമായി ചോദിച്ചു.",
             "stage_one_domain": "grammar_and_patterns"
           },
@@ -4250,12 +4256,12 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Imagine that you cannot find your keys or bag. Tell Gabroo what is missing, ask whether someone has seen it and say where you last had it.",
-        "speaking_sentence_frame": "I can't find ___. Have you seen it? I last had it ___.",
+        "speaking_prompt": "Imagine that you cannot find one item, such as your bag, or a pair of items, such as your keys. Tell Gabroo what is missing, ask whether someone has seen it or them, and say where you last had it or them.",
+        "speaking_sentence_frame": "I can't find ___. Have you seen it/them? I last had it/them ___.",
         "speaking_completion_evidence": [
-          "names_the_missing_item",
-          "asks_if_someone_has_seen_it",
-          "says_where_it_was_last_seen"
+          "names_the_missing_item_or_items",
+          "uses_it_for_one_item_or_them_for_plural_items",
+          "says_where_the_item_or_items_were_last_had"
         ],
         "quick_check": {
           "prompt": "എന്റെ വാലറ്റ് കാണാനില്ല. നിങ്ങൾ അത് കണ്ടിരുന്നോ?",
@@ -4285,6 +4291,14 @@
               "The last time I had it was in the office."
             ],
             "note_ml": "ഒരു സാധനം അവസാനമായി എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... എന്ന് തുടങ്ങാം."
+          },
+          {
+            "prompt_ml": "എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ?",
+            "target_en": "Have you seen my keys?",
+            "accepted_alternatives": [
+              "Have you seen them?"
+            ],
+            "note_ml": "keys ബഹുവചനമായതിനാൽ അതിനെ സൂചിപ്പിക്കാൻ them ഉപയോഗിക്കുക. ഒരു സാധനത്തിന് it ഉപയോഗിക്കാം."
           }
         ],
         "vocabulary": [
@@ -4307,7 +4321,7 @@
             "example_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ വീട്ടിലായിരുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ താക്കോലോ ബാഗോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയാണ് ഉണ്ടായിരുന്നതെന്നും പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ബാഗ് പോലുള്ള ഒരു സാധനമോ താക്കോലുകൾ പോലുള്ള ഒന്നിലധികം സാധനങ്ങളോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും അത് കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയായിരുന്നു എന്നും പറയൂ. ഒന്നിന് it-ഉം ബഹുവചനത്തിന് them-ഉം ശരിയായി ഉപയോഗിക്കൂ."
       },
       "accepted_alternatives": [
         "I cannot find my keys.",
