@@ -166,3 +166,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.asking-directions` — aligned the speaking task with the lesson's location-question and route-language teaching: learners now ask where a familiar place is, then give a simple route using `go straight` and `turn left` or `turn right`. Replaced generic completion evidence with those observable speaking outcomes. Educator review should verify that the Malayalam instruction is natural and the task remains beginner-appropriate.
 
 - `ml-en.stage1.work-and-study` — adjusted the Malayalam speaking instruction to retain the exact phrase `ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ` while keeping the three learner choices (work, studies, daily responsibilities) and the two-activity follow-up. This also satisfies the API seed projection's explicit wording assertion; editorial naturalness remains pending human review.
+
+
+- `ml-en.stage1.food-and-drinks` — expanded the speaking prompt and sentence frame to assess all three taught/practised outcomes: a food or drink preference, a polite order, and a food the learner does not eat. Replaced generic completion evidence with one observable criterion per outcome. Educator review should confirm that the Malayalam instruction is natural and that the dietary-preference task is inclusive.
