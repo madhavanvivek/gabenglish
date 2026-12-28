@@ -9,6 +9,7 @@ import {
  isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
  withGabrooTranscriptionCleanupLock,
+ withGabrooTranscriptionResourcesCleanupLock,
  type GabrooLocalMicrophoneTestReadiness,
  type GabrooTranscriptionCaptureReadiness
 } from "./gabroo-transcription-guards.js";
@@ -351,6 +352,25 @@ describe("Gabroo transcription cleanup lock",()=>{
   finish();
   await expect(first).resolves.toEqual({acquired:true,result:"cleaned"});
   expect(lock.current).toBe(false);
+ });
+
+ it("keeps recording resources attached when cleanup lock is busy, then detaches them on retry",async()=>{
+  const lock={current:true};
+  const refs={
+   recording:{current:{id:"recording-2"}},
+   uri:{current:"file:///temporary/retry.m4a"},
+   conversationId:{current:"conversation-2"}
+  };
+  const cleanup=vi.fn(async(resources)=>resources.uri);
+  await expect(withGabrooTranscriptionResourcesCleanupLock(lock,refs,cleanup)).resolves.toEqual({acquired:false});
+  expect(refs.recording.current).toEqual({id:"recording-2"});
+  expect(refs.uri.current).toBe("file:///temporary/retry.m4a");
+  expect(refs.conversationId.current).toBe("conversation-2");
+  expect(cleanup).not.toHaveBeenCalled();
+  lock.current=false;
+  await expect(withGabrooTranscriptionResourcesCleanupLock(lock,refs,cleanup)).resolves.toEqual({acquired:true,result:"file:///temporary/retry.m4a"});
+  expect(refs).toEqual({recording:{current:null},uri:{current:null},conversationId:{current:null}});
+  expect(cleanup).toHaveBeenCalledOnce();
  });
  it("releases the lock after cleanup rejects so a deliberate retry can run",async()=>{
   const lock={current:false};
