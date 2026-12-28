@@ -373,14 +373,18 @@ export default function GabrooScreen(){
   transcriptionRecordingRef.current=null;
   let temporaryAudioDeleted=true;
   transcriptionConversationIdRef.current=null;
+  let cleanupAudioModeRestored=true;
   if(recording){
-   transcriptionUriRef.current=null;
-   await cleanupGabrooTranscriptionRecording({
+   const cleanup=await cleanupGabrooTranscriptionRecording({
     recording,
     fallbackUri:uri,
     deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
    });
+   temporaryAudioDeleted=cleanup.temporaryFileDeleted;
+   cleanupAudioModeRestored=cleanup.audioModeRestored;
+   if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
+   if(!cleanup.recordingStopped)transcriptionRecordingRef.current=recording;
   }else if(uri){
    const cleanup=await cleanupGabrooTranscriptionAudioFile({
     uri,
@@ -397,6 +401,7 @@ export default function GabrooScreen(){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
    if(!temporaryAudioDeleted)setSpeechNotice("The temporary audio could not be deleted. It has been retained so Gabroo can retry cleanup; please try Discard recording again.");
+   else if(!cleanupAudioModeRestored)setSpeechNotice("The recording was deleted, but Android audio could not be reset. Close and reopen Gabroo before starting another voice capture.");
   }
  };
  const startTranscriptionCapture=async()=>{
@@ -781,8 +786,8 @@ export default function GabrooScreen(){
       </Pressable>
       {transcriptionRecording?<Text style={s.permissionGranted}>Recording… it will stop automatically after 15 seconds.</Text>:null}
       {transcriptionRecording?<Pressable disabled={transcriptionBusy} onPress={()=>void stopTranscriptionCapture()} style={s.captureButton}><Text style={s.buttonText}>Stop recording</Text></Pressable>:null}
-      {!transcriptionRecording&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
-      {transcriptionUriRef.current?<><Pressable disabled={transcriptionBusy} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,transcriptionBusy&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording</Text></Pressable></>:null}
+      {!transcriptionRecording&&!transcriptionRecordingRef.current&&!transcriptionUriRef.current&&!transcript?<Pressable disabled={!transcriptionConsent||transcriptionBusy} onPress={()=>void startTranscriptionCapture()} style={[s.permissionButton,(!transcriptionConsent||transcriptionBusy)&&s.disabled]}><Text style={s.buttonText}>Start voice recording</Text></Pressable>:null}
+      {transcriptionUriRef.current||transcriptionRecordingRef.current?<><Pressable disabled={transcriptionBusy||!transcriptionUriRef.current} onPress={()=>void reviewAndTranscribe()} style={[s.permissionButton,(transcriptionBusy||!transcriptionUriRef.current)&&s.disabled]}><Text style={s.buttonText}>Review & transcribe</Text></Pressable><Pressable disabled={transcriptionBusy} onPress={()=>void discardTranscriptionAudio()} style={s.permissionReset}><Text style={s.permissionResetText}>Discard recording / retry cleanup</Text></Pressable></>:null}
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>Review your words</Text>
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
