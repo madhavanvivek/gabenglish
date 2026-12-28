@@ -2971,8 +2971,8 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Ask a friend if they are free to meet this evening. If they are not, suggest tomorrow.",
-        "speaking_sentence_frame": "Are you free ____? If not, is ____ okay?",
+        "speaking_prompt": "Ask a friend politely if you may borrow their book. Then ask if they are free to meet this evening. If they are not, suggest meeting tomorrow.",
+        "speaking_sentence_frame": "May I borrow your ____? Are you free ____? If not, is ____ okay?",
         "quick_check": {
           "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
           "reference_answer": "It asks for permission."
@@ -3024,10 +3024,11 @@
           }
         ],
         "speaking_completion_evidence": [
+          "asks_for_permission_politely",
           "asks_about_availability",
-          "suggests_an_alternative_time"
+          "suggests_an_alternative_meeting_time"
         ],
-        "speaking_prompt_ml": "ഒരു സ്ഥലത്ത് എന്തെങ്കിലും ചെയ്യാൻ അനുവാദം ചോദിക്കുകയോ ഒരാൾക്ക് സമയം ഉണ്ടോ എന്ന് അന്വേഷിക്കുകയോ ചെയ്യൂ. വിനയമുള്ള ഇംഗ്ലീഷ് വാക്യങ്ങൾ ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനോട് അവരുടെ പുസ്തകം കടം വാങ്ങാമോ എന്ന് വിനയത്തോടെ ചോദിക്കൂ. തുടർന്ന് ഇന്ന് വൈകുന്നേരം കണ്ടുമുട്ടാൻ സമയമുണ്ടോ എന്ന് അന്വേഷിക്കൂ. കഴിയില്ലെങ്കിൽ നാളെ കണ്ടുമുട്ടാമെന്ന് നിർദ്ദേശിക്കൂ."
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
