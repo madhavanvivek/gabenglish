@@ -2,6 +2,7 @@ import {describe,expect,it} from "vitest";
 import {
  canStartGabrooLocalMicrophoneTest,
  canStartGabrooTranscriptionCapture,
+ takeGabrooTranscriptionResources,
  type GabrooLocalMicrophoneTestReadiness,
  type GabrooTranscriptionCaptureReadiness
 } from "./gabroo-transcription-guards.js";
@@ -47,5 +48,26 @@ describe("Gabroo local microphone-test guard",()=>{
   ["a transcription upload is unresolved",{transcriptionUploadInFlight:true}]
  ] as const)("blocks the local test when %s",(_reason,override)=>{
   expect(canStartGabrooLocalMicrophoneTest({...localReady,...override})).toBe(false);
+ });
+});
+
+
+describe("Gabroo transcription resource cleanup",()=>{
+ it("detaches the recording, temporary URI and conversation before async blur cleanup",()=>{
+  const refs={
+   recording:{current:{id:"recording-1"}},
+   uri:{current:"file:///temporary/gabroo.m4a"},
+   conversationId:{current:"conversation-1"}
+  };
+  expect(takeGabrooTranscriptionResources(refs)).toEqual({
+   recording:{id:"recording-1"},
+   uri:"file:///temporary/gabroo.m4a",
+   conversationId:"conversation-1"
+  });
+  expect(refs).toEqual({
+   recording:{current:null},
+   uri:{current:null},
+   conversationId:{current:null}
+  });
  });
 });
