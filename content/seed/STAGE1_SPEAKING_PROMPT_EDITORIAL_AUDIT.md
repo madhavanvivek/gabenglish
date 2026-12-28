@@ -93,3 +93,11 @@ This is a structural check only. It does not verify translation accuracy, Malaya
 
 
 - Follow-up cleanup for `ml-en.stage1.shopping-and-prices`: removed the leftover smaller-size guided-practice item as well, so all guided practice now stays within the lesson's price-and-purchase objective. Primary and accepted answers are separated without duplicate entries. This supersedes the earlier note that described the size request as removed from the speaking task only.
+
+
+## Individual-speaker frame consistency
+
+- `ml-en.stage1.restaurant-ordering` — changed the sentence frame from plural “we” to singular “I” so the learner can consistently role-play as one customer throughout the prompt and frame. The menu request, food-and-drink order and bill request remain intact.
+- `ml-en.stage1.ask-about-delivery` — replaced the ambiguous final blank with “my order” so the closing sentence directly expresses the stated outcome: the learner is still waiting for the order. The two status and arrival questions remain unchanged.
+
+These are draft clarity corrections only. Malayalam-language and English-teaching reviewers must confirm naturalness and suitability before approval.
