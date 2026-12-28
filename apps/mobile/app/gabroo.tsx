@@ -520,7 +520,14 @@ export default function GabrooScreen(){
    await discardTranscriptionAudio();
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice(reason instanceof Error?reason.message:"Could not finish the recording.");
   }finally{
-   await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+   // A successful native stop does not prove that the shared audio session
+   // was restored. Keep capture blocked and expose the existing retry path
+   // when this final reset fails instead of silently swallowing the error.
+   const audioModeRestored=await restoreGabrooAudioMode(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}));
+   if(!audioModeRestored){
+    setTranscriptionCleanupPending(true);
+    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current)setSpeechNotice("The recording stopped, but the device audio session could not be restored. Retry audio cleanup before starting another capture.");
+   }
    transcriptionOperationRef.current=false;if(focusGeneration===screenFocusGeneration.current)setTranscriptionBusy(false);
   }
  };
