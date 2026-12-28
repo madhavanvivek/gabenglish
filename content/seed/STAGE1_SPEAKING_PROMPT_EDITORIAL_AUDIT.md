@@ -123,3 +123,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Restaurant first-person consistency verification
 
 - `ml-en.stage1.restaurant-ordering` — reconciled the remaining singular/plural inconsistency across the explanation, vocabulary examples and Malayalam equivalents. Menu and bill examples now consistently use `Could I ...?` / `എനിക്ക് ...`; the task, sentence frame, teaching points and guided-practice already model one learner speaking as one customer. No learning objective or task scope changed. Malayalam editor should confirm the register before approval.
+
+## Shopping example scope consistency
+
+- `ml-en.stage1.shopping-and-prices` — replaced the unrelated clothing-size example (`Do you have a smaller size?`) with a purchase-intent example (`I would like to buy this notebook, please.` / `എനിക്ക് ഈ നോട്ട്ബുക്ക് വാങ്ങണം, ദയവായി.`). The lesson objective and speaking task focus on asking a price and saying what the learner wants to buy; the example set now reinforces that scope. Malayalam naturalness and suitability remain pending educator review.
