@@ -1768,3 +1768,20 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Obtain human review and complete the physical Android voice acceptance for both `ml_to_en` and `en_to_ml`; fix only reproducible device defects on this existing branch. Keep PR #373 draft until those gates are satisfied. Merge and production deployment still require separate explicit authorization.
+
+
+## Automation continuation — 2026-12-28 (shared microphone mutual exclusion)
+
+- Re-inspected PR #373 and the current voice capture implementation. Found a reproducible source-level race in the two microphone entry points: the optional local-only microphone test and speech-transcription capture both use Expo AV's shared audio/recording resources, but their readiness checks did not consistently include the other flow's in-progress asynchronous startup/stop operation.
+- The transcription start guard now also blocks while the local microphone test's operation ref is active (in addition to existing recording ownership checks).
+- Added a dedicated `canStartGabrooLocalMicrophoneTest` guard. It requires local consent and a ready voice session, and blocks while either local recording operation, transcription capture/stop, transcription review file, or transcription upload owns the shared resources.
+- Added table-driven unit tests for each local-test precondition and cross-flow conflict, while retaining the existing transcription guard matrix.
+- Runtime/test commits on the existing branch: guard helper and regression tests, followed by app integration commit `e438f4ba7729e47fb28c9108ddc1e9bd54966c4c`. No provider, API contract, curriculum, learner data or lesson progress behavior changed.
+- Exact-code-head push workflow [#52243418850](https://github.com/madhavanvivek/gabenglish/actions/runs/52243418850) completed successfully. API and mobile jobs passed; mobile typecheck, unit tests and Android bundle smoke export passed; API typecheck/tests and contracts typecheck/tests passed.
+- Exact-code-head pull-request workflow [#52243423473](https://github.com/madhavanvivek/gabenglish/actions/runs/52243423473) completed successfully with API and mobile jobs green.
+- PR #373 remains open, draft and unmerged. Human review and physical Android acceptance are still outstanding; CI bundle export is not device acceptance.
+- No paid provider calls, provider/voice selection, curriculum publication, learner data/progress mutation, merge or production deployment occurred. Stage 1 remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Validate the mutual-exclusion fix on Android with the runbook, especially rapid alternation between local microphone test and transcription start, then background/foreground and retry. Fix only device-reproduced defects; keep PR #373 draft pending human review and device acceptance.
