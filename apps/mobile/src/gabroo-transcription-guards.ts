@@ -137,6 +137,7 @@ export async function cleanupGabrooTranscriptionRecording(args:{
 }
 
 export type GabrooLocalCaptureCleanupResult = {
+ statusCallbackDetached:boolean;
  recordingStopped:boolean;
  temporaryFileDeleted:boolean;
  audioModeRestored:boolean;
