@@ -194,3 +194,5 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.ask-about-lost-item` — corrected a pronoun mismatch: the task used plural `keys` alongside singular `it`. Added explicit singular `it` / plural `them` guidance, a plural keys example, and a teaching point. Updated the speaking prompt, sentence frame and completion evidence so learners practise pronoun agreement across the missing-item question and last-known-location statement. Educator review should confirm Malayalam phrasing and beginner suitability.
+
+- `ml-en.stage1.make-appointments` — aligned the English and Malayalam speaking scenarios: both now ask learners to check available days and times, book an available slot, and politely request a change. Previously the Malayalam scenario mentioned days while the English version mentioned only times. Lesson remains draft and requires editorial review.
