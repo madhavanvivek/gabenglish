@@ -576,13 +576,15 @@
         ],
         "guided_practice": [
           {
-            "prompt": "നിങ്ങൾ എവിടെയാണ് ജോലി ചെയ്യുന്നത്?",
+            "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്?",
             "answers": [
-              "Where do you work?"
+              "Where do you live?"
             ],
-            "accepted_answers": [],
-            "hint": "Where do you ...? എന്ന ക്രമം ഉപയോഗിക്കുക.",
-            "feedback": "Where do you work?",
+            "accepted_answers": [
+              "Where do you stay?"
+            ],
+            "hint": "ഒരാൾ താമസിക്കുന്ന സ്ഥലം ചോദിക്കാൻ Where do you live? ഉപയോഗിക്കുക.",
+            "feedback": "നന്നായി! ഒരാൾ എവിടെയാണ് താമസിക്കുന്നതെന്ന് ചോദിച്ചു.",
             "stage_one_domain": "grammar_and_patterns"
           },
           {
@@ -1411,12 +1413,11 @@
             "stage_one_domain": "grammar_and_patterns"
           }
         ],
-        "speaking_prompt": "Introduce two people in your family to Gabroo.",
+        "speaking_prompt": "Tell Gabroo how many people are in your family and introduce one family member.",
         "speaking_sentence_frame": "There are ___ people in my family. This is my ___.",
         "speaking_completion_evidence": [
-          "communicates_the_intended_message",
-          "uses_a_clear_target_sentence",
-          "responds_to_a_simple_follow_up"
+          "states_the_number_of_people_in_their_family",
+          "introduces_one_family_member"
         ],
         "quick_check": {
           "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
@@ -1466,7 +1467,7 @@
             "example_ml": "ഞങ്ങൾ ഒരുമിച്ച് അത്താഴം കഴിക്കുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിലെ രണ്ട് പേരെ ഗബ്രൂവിന് പരിചയപ്പെടുത്തൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1666,15 +1667,15 @@
       "learning_objectives": [
         "Use common adjectives in short English sentences.",
         "Place a basic adjective before a noun.",
-        "Describe a familiar person or object in one or two sentences."
+        "Describe a familiar object in one or two sentences."
       ],
       "prerequisites": [
         "ml-en.stage1.family-and-people",
         "ml-en.stage1.food-and-drinks"
       ],
       "body": {
-        "explanation_ml": "ഒരു വ്യക്തിയെയോ വസ്തുവിനെയോ കുറിച്ച് കൂടുതൽ വിവരിക്കാൻ വിശേഷണങ്ങൾ ഉപയോഗിക്കാം. English-ൽ സാധാരണയായി adjective നാമത്തിന് മുമ്പാണ് വരുന്നത്: a small bag, a new phone. വാക്യത്തിൽ is ഉപയോഗിച്ചും വിശേഷണം പറയാം: The bag is small. ഒരാളെ വിവരിക്കുമ്പോൾ മാന്യവും പ്രസക്തവുമായ വാക്കുകൾ തിരഞ്ഞെടുക്കുക.",
-        "explanation_en": "Adjectives add useful detail. Put a basic adjective before a noun (a small bag, a new phone), or use be + adjective (The bag is small). Choose respectful, relevant descriptions of people.",
+        "explanation_ml": "ഒരു വസ്തുവിനെക്കുറിച്ച് കൂടുതൽ വിവരിക്കാൻ വിശേഷണങ്ങൾ ഉപയോഗിക്കാം. English-ൽ സാധാരണയായി adjective നാമത്തിന് മുമ്പാണ് വരുന്നത്: a small bag, a new phone. വാക്യത്തിൽ is ഉപയോഗിച്ചും വിശേഷണം പറയാം: The bag is small.",
+        "explanation_en": "Adjectives add useful detail when describing an object. Put a basic adjective before a noun (a small bag, a new phone), or use be + adjective (The bag is small).",
         "examples": [
           {
             "en": "This is a small bag.",
