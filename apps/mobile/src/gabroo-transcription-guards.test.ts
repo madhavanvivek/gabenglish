@@ -1,4 +1,4 @@
-import {describe,expect,it,vi} from "vitest";
+import {describe,expect,it,vi} from "vitest";,cleanupGabrooLocalMicrophoneTestRecording
 import {
  canStartGabrooLocalMicrophoneTest,
  cleanupAbandonedGabrooTranscriptionStart,
@@ -240,5 +240,47 @@ describe("Gabroo local capture startup failure cleanup",()=>{
   expect(deleteTemporaryFile).toHaveBeenCalledWith("file:///temporary/partial-capture.m4a");
   expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete:file:///temporary/partial-capture.m4a","reset-audio"]);
   expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+});
+
+
+describe("Gabroo local microphone test cleanup result",()=>{
+ it("confirms native stop, temporary-file deletion and audio restoration",async()=>{
+  const order:string[]=[];
+  const result=await cleanupGabrooLocalMicrophoneTestRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>{order.push("detach-status");},
+    stopAndUnloadAsync:async()=>{order.push("unload");},
+    getURI:()=>{order.push("get-uri");return "file:///temporary/local-test.m4a";}
+   },
+   deleteTemporaryFile:async uri=>{order.push("delete:"+uri);},
+   resetAudioMode:async()=>{order.push("reset-audio");}
+  });
+  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true});
+  expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete:file:///temporary/local-test.m4a","reset-audio"]);
+ });
+ it("reports failed file deletion and audio restoration instead of claiming success",async()=>{
+  const result=await cleanupGabrooLocalMicrophoneTestRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>undefined,
+    stopAndUnloadAsync:async()=>undefined,
+    getURI:()=>"file:///temporary/local-test.m4a"
+   },
+   deleteTemporaryFile:async()=>{throw new Error("delete failed");},
+   resetAudioMode:async()=>{throw new Error("audio reset failed");}
+  });
+  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:false});
+ });
+ it("reports a native stop failure even if the file is deleted and audio mode is restored",async()=>{
+  const result=await cleanupGabrooLocalMicrophoneTestRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>undefined,
+    stopAndUnloadAsync:async()=>{throw new Error("stop failed");},
+    getURI:()=>"file:///temporary/local-test.m4a"
+   },
+   deleteTemporaryFile:async()=>undefined,
+   resetAudioMode:async()=>undefined
+  });
+  expect(result).toEqual({recordingStopped:false,temporaryFileDeleted:true,audioModeRestored:true});
  });
 });
