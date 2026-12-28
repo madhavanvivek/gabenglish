@@ -14,7 +14,7 @@ export type GabrooCurriculumContextItem={
  roleplayFocusLanguage:"en"|"ml";
  roleplayFocus:string[];
  /** Private educator-authored speaking objectives; never projected into learner content or treated as scored evidence. */
- speakingCompletionEvidence:string[];
+ speakingCompletionEvidence?:string[];
  /** Server-only correction hints; never included in learner-facing content. */
  tutorCoaching?:{commonErrors:GabrooTutorCoachingError[]}|null;
 };
