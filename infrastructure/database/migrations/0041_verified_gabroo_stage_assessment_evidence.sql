@@ -32,7 +32,7 @@ BEGIN
       INTO session_activity,session_owner,session_status,linked_conversation_id,conversation_status,
            conversation_lesson_id,conversation_direction,conversation_target
       FROM speaking_sessions s
-      JOIN gabroo_conversations c ON c.learning_session_id=s.id
+      LEFT JOIN gabroo_conversations c ON c.learning_session_id=s.id
       WHERE s.id=NEW.learning_session_id AND c.user_id=s.user_id;
     IF session_owner IS DISTINCT FROM (SELECT user_id FROM learner_stage_assessments WHERE id=NEW.assessment_id) THEN
       RAISE EXCEPTION 'Stage assessment evidence session owner mismatch';
