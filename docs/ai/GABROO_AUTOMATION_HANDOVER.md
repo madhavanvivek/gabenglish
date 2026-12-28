@@ -2003,3 +2003,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Verify local microphone cleanup retry and app blur/background recovery on a non-production Android build, then continue the bidirectional voice acceptance checklist. Keep the PR draft until device evidence and human review are complete.
+
+
+## Automation continuation — 2026-12-28 (audio-mode restoration after interrupted startup)
+
+- Continued on the existing PR #373 branch. Code checkpoint: `f98e0490bb677757eb54986e8eb788baa568397d`.
+- Targeted review found that when the app lost focus while transcription or local microphone audio-mode setup was pending, the pre-native-recording cleanup path swallowed a failed audio-mode reset. That could leave the shared audio session in recording mode without exposing a retry state.
+- Added `restoreGabrooAudioMode` to report reset success/failure, route both stale-start paths through it, and set the shared cleanup-pending state when restoration fails.
+- Added a retry action that remains visible independently of recognition-provider availability. Retrying cleanup re-attempts audio-mode restoration before another capture can start.
+- Added a regression test for a failed audio reset followed by a successful retry. Existing callback, stop, file-deletion and cleanup-retry behavior remains unchanged.
+- Exact-head push workflow [#52259383044](https://github.com/madhavanvivek/gabenglish/actions/runs/52259383044) and pull-request workflow [#52259387626](https://github.com/madhavanvivek/gabenglish/actions/runs/52259387626) both completed successfully. Mobile typecheck, unit tests and Android bundle smoke export passed; API and contracts checks passed.
+- CI bundle export is not physical-device acceptance. Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- No paid provider call/activation, learner data or progress mutation, curriculum publication, merge or production deployment occurred. PR #373 remains draft/open/unmerged.
+
+### Next step
+
+- Run the Android voice acceptance checklist on a non-production build, including app background/blur during both microphone setup paths and the visible cleanup-retry action. Keep PR #373 draft until physical-device evidence and human review are complete.
