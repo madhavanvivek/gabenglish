@@ -80,3 +80,8 @@ This report is an audit aid, not an approval or an instruction to auto-rewrite c
 A source-level structural check was run across all 32 lessons in the current draft seed. It confirmed 32 unique lesson IDs; every lesson remains `draft` with editorial status `pending`; every lesson has English and Malayalam speaking prompts, a sentence frame and non-empty completion evidence; and the English/Malayalam prompt fields use the expected scripts. The editorial reviewer-role metadata on all 32 lessons is now aligned with the publication gate: `kerala_malayalam_editor`, `english_language_editor` and `learning_designer`.
 
 This is a structural check only. It does not verify translation accuracy, Malayalam naturalness, pedagogical quality, audio quality, or semantic equivalence. It does not record reviewer identities or approvals. The separate speaking-alignment register still contains 27 pending findings and remains a mandatory publication gate.
+
+
+## Additional sentence-frame alignment correction
+
+- `ml-en.stage1.hotel-check-in` — the sentence frame now spells out the check-out and Wi-Fi questions rather than leaving the learner to infer what belongs in generic blanks. The frame aligns with the English and Malayalam speaking prompts, examples and completion evidence. Reviewer should confirm the phrasing and Malayalam equivalence before approval.
