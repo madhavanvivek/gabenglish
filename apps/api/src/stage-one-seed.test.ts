@@ -180,6 +180,18 @@ describe("Stage 1 seed import mapping",()=>{
   noEnglishTarget.items[0].body.teaching_points[0].target_en=" ";
   expect(stageOneSeedSchema.safeParse(noEnglishTarget).success).toBe(false);
  });
+ it("keeps guided-practice accepted answers distinct from primary answers and each other",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const seed=stageOneSeedSchema.parse(raw);
+  const normalise=(value:string)=>value.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu," ");
+  for(const lesson of seed.items)for(const practice of lesson.body.guided_practice){
+   const primary=new Set(practice.answers.map(normalise));
+   const accepted=practice.accepted_answers??[];
+   const normalized=accepted.map(normalise);
+   expect(normalized.every(answer=>!primary.has(answer)),lesson.id+" accepted answers must add alternatives").toBe(true);
+   expect(new Set(normalized).size,lesson.id+" accepted answers must be unique").toBe(normalized.length);
+  }
+ });
  it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const duplicate=structuredClone(raw);duplicate.items[0].body.quick_check.accepted_answers=["my name is meera. i am from kerala!!!"];
