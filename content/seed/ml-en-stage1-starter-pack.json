@@ -4204,7 +4204,7 @@
         "examples": [
           {
             "en": "I can't find my keys.",
-            "ml": "എന്റെ താക്കോൽ കാണാനില്ല."
+            "ml": "എന്റെ താക്കോലുകൾ കാണാനില്ല."
           },
           {
             "en": "Have you seen my keys?",
@@ -4221,26 +4221,25 @@
         ],
         "guided_practice": [
           {
-            "prompt": "എന്റെ താക്കോൽ കാണാനില്ല.",
+            "prompt": "എന്റെ താക്കോലുകൾ കാണാനില്ല.",
             "answers": [
               "I can't find my keys."
             ],
             "accepted_answers": [
               "I cannot find my keys."
             ],
-            "hint": "ഒരു സാധനം കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കുക.",
+            "hint": "ഒന്നിലധികം സാധനങ്ങൾ കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കുക.",
             "feedback": "ശരി! എന്താണ് കാണാനില്ലാത്തതെന്ന് വ്യക്തമായി പറഞ്ഞു.",
             "stage_one_domain": "sentence_construction"
           },
           {
-            "prompt": "നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?",
+            "prompt": "നിങ്ങൾ എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ?",
             "answers": [
-              "Have you seen my bag?",
               "Have you seen my keys?"
             ],
             "accepted_answers": [
-              "Have you seen the bag?",
-              "Have you seen them?"
+              "Have you seen them?",
+              "Have you seen the keys?"
             ],
             "hint": "ഒരു ബാഗിന് it ഉപയോഗിക്കാം; keys പോലുള്ള ബഹുവചനത്തിന് them ഉപയോഗിക്കുക.",
             "feedback": "നന്നായി! കണ്ടിട്ടുണ്ടോ എന്ന് സ്വാഭാവികമായി ചോദിച്ചു.",
@@ -4272,12 +4271,12 @@
         },
         "teaching_points": [
           {
-            "prompt_ml": "എന്റെ താക്കോൽ കാണാനില്ല.",
+            "prompt_ml": "എന്റെ താക്കോലുകൾ കാണാനില്ല.",
             "target_en": "I can't find my keys.",
             "accepted_alternatives": [
               "I cannot find my keys."
             ],
-            "note_ml": "എന്തെങ്കിലും കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. Cannot എന്നതിന്റെ ചുരുക്കരൂപമാണ് can't."
+            "note_ml": "ഒന്നിലധികം സാധനങ്ങൾ കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. Cannot എന്നതിന്റെ ചുരുക്കരൂപമാണ് can't."
           },
           {
             "prompt_ml": "നിങ്ങൾ എന്റെ ബാഗ് കണ്ടിരുന്നോ?",
@@ -4309,7 +4308,7 @@
             "en": "find",
             "ml": "കണ്ടെത്തുക",
             "example": "I can't find my keys.",
-            "example_ml": "എന്റെ താക്കോൽ കണ്ടെത്താൻ കഴിയുന്നില്ല."
+            "example_ml": "എന്റെ താക്കോലുകൾ കണ്ടെത്താൻ കഴിയുന്നില്ല."
           },
           {
             "en": "keys",
