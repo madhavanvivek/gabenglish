@@ -1470,3 +1470,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify the new all-lesson answer-key projection regression on exact head `e7fe91f29726b6dc38eb8416da3dfb9e4bd23310`; fix any demonstrated failure, then continue the Stage 1 objective/task/evidence alignment audit without approving or publishing content.
+
+
+## Full-night follow-up — 2026-12-28 23:35 IST (curriculum fixture typecheck correction)
+
+- Inspected the failing API job logs for pre-regression head `ff041f40d787945ce188cea4f448bc07c7c2e719` (push run [52351568880](https://github.com/madhavanvivek/gabenglish/actions/runs/52351568880); PR run [52351576164](https://github.com/madhavanvivek/gabenglish/actions/runs/52351576164)). Curriculum validation and API typecheck failed because two `curriculum-admin.test.ts` fixture calls passed a lesson without the newly required `body.speaking_completion_evidence` field. Mobile passed. This is a fixture/schema contract mismatch, not a curriculum content failure.
+- Added `speaking_completion_evidence: ["says_one_personal_fact"]` to the shared approval-test fixture in commit `ac6643f546466c71abc3ad6506a331121d253c2c`, preserving the new required evidence contract.
+- The all-32-lesson learner-projection secrecy regression remains in `apps/api/src/stage-one-learner-projection.test.ts`, commit `e7fe91f29726b6dc38eb8416da3dfb9e4bd23310`. It verifies no authoring object, accepted answers, internal exercise domain or quick-check reference answer appears in learner-projected content.
+- The e7fe test-head workflows were in progress when inspected (push [52351735756](https://github.com/madhavanvivek/gabenglish/actions/runs/52351735756), PR [52351748370](https://github.com/madhavanvivek/gabenglish/actions/runs/52351748370)); docs-head workflows for `c6ead68f9b4381147c8df34563f4edc250712223` were queued (push [52351804871](https://github.com/madhavanvivek/gabenglish/actions/runs/52351804871), PR [52351810700](https://github.com/madhavanvivek/gabenglish/actions/runs/52351810700)). These are superseded by the new fixture correction; no CI result is claimed for the latest commit yet.
+- Latest code commit: `ac6643f546466c71abc3ad6506a331121d253c2c`. The new exact-head push and pull-request workflows must complete with API and mobile jobs passing before this branch is marked verified.
+- All Stage 1 lessons remain draft/pending. No reviewer state, staging import, publication, provider, voice, paid call, merge or deployment changed.
+
+### Single next implementation step
+- Verify exact-head API and mobile CI for `ac6643f546466c71abc3ad6506a331121d253c2c`; inspect and fix any remaining test or typecheck failures, then continue the objective/task/evidence consistency audit with all content still gated for educator review.
