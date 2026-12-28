@@ -28,6 +28,10 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>item.body.speaking_prompt.trim().length>0&&item.body.speaking_prompt.length<=500)).toBe(true);
   expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(32);
   expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
+  const yesterdayLesson=seed.items.find(item=>item.id==="ml-en.stage1.yesterday-and-past");
+  expect(yesterdayLesson?.body.speaking_prompt).toContain("three simple things");
+  expect(yesterdayLesson?.body.speaking_sentence_frame).toContain("After that");
+  expect(yesterdayLesson?.body.speaking_completion_evidence).toEqual(["describes_three_activities_from_yesterday","uses_simple_past_tense_for_each_activity","sequences_yesterdays_activities_clearly"]);
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
   expect(workStudyLesson?.body.speaking_prompt).toContain("regular daily responsibilities");
