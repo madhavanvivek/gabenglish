@@ -3431,7 +3431,7 @@
             "ml": "ദയവായി ഞങ്ങൾക്ക് മെനു കാണാമോ?"
           },
           {
-            "en": "I'd like a dosa and a tea, please.",
+            "en": "I'd like a dosa and a cup of tea, please.",
             "ml": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി."
           },
           {
@@ -3456,11 +3456,11 @@
           {
             "prompt": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി.",
             "answers": [
-              "I'd like a dosa and a tea, please."
+              "I'd like a dosa and a cup of tea, please."
             ],
             "accepted_answers": [
-              "I would like a dosa and a tea, please.",
-              "I'd like one dosa and one tea, please."
+              "I would like a dosa and a cup of tea, please.",
+              "I'd like one dosa and one cup of tea, please."
             ],
             "hint": "ഭക്ഷണം ഓർഡർ ചെയ്യാൻ I'd like ... എന്ന് തുടങ്ങാം.",
             "feedback": "ശരി! നിങ്ങളുടെ ഭക്ഷണ ഓർഡർ വ്യക്തമായി പറഞ്ഞു.",
@@ -3503,11 +3503,11 @@
           },
           {
             "prompt_ml": "എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം, ദയവായി.",
-            "target_en": "I'd like a dosa and a tea, please.",
+            "target_en": "I'd like a dosa and a cup of tea, please.",
             "accepted_alternatives": [
-              "I would like a dosa and a tea, please."
+              "I would like a dosa and a cup of tea, please."
             ],
-            "note_ml": "ഭക്ഷണം ഓർഡർ ചെയ്യാൻ I'd like + ഭക്ഷണത്തിന്റെ പേര് ഉപയോഗിക്കാം."
+            "note_ml": "ഭക്ഷണം ഓർഡർ ചെയ്യാൻ I'd like + ഭക്ഷണത്തിന്റെ പേര് ഉപയോഗിക്കാം. ചായ പോലുള്ള പാനീയത്തിന് a cup of tea എന്ന് പറയാം."
           },
           {
             "prompt_ml": "ദയവായി ഞങ്ങൾക്ക് ബിൽ തരാമോ?",
