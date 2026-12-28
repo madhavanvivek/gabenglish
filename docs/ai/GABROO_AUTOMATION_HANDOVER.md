@@ -1977,3 +1977,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Verify the local microphone blur/failed-cleanup retry path on a non-production Android build, then continue the bidirectional voice acceptance checklist. Keep the PR draft pending physical-device evidence and human review.
+
+
+## Automation continuation — 2026-12-28 (microphone busy-state recovery after blur)
+
+- Continued on the existing PR #373 branch. Code commit: `6b6bc1a1f9d4a8acd12a32f0c14fbb4e17ad5b11`.
+- Fixed a UI lifecycle edge case in the local-only microphone test: when native cleanup began during screen blur and completed after Gabroo regained focus, the old focus-generation check could skip clearing the recording busy indicator. The operation lock still blocks overlapping capture; the UI busy state now clears when the serialized operation actually releases.
+- Applied the same unconditional busy-state release to local microphone startup's finally path, before any follow-up blur cleanup is launched.
+- No consent, recording upload, recognition, learner message, lesson progress, curriculum, provider, or billing behavior changed.
+- Exact-head CI is pending; do not treat this change as verified until push and pull-request workflows complete successfully.
+- Physical Android acceptance remains outstanding for both learning directions. PR #373 remains draft/open/unmerged; no merge or production deployment occurred.
+
+### Next step
+
+- Verify exact-head push and pull-request CI, then test blur/reopen and failed-cleanup retry on a non-production Android build. Keep the PR draft pending physical-device evidence and human review.
