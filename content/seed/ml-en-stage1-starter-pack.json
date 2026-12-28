@@ -1862,6 +1862,14 @@
               "It's hot today."
             ],
             "note_ml": "കാലാവസ്ഥ പറയുമ്പോൾ It is എന്ന ഘടന ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ബസ് സ്റ്റോപ്പ് ബാങ്കിന്റെ എതിർവശത്താണ്.",
+            "target_en": "The bus stop is opposite the bank.",
+            "accepted_alternatives": [
+              "The bus stop is across from the bank."
+            ],
+            "note_ml": "ഒരു സ്ഥലത്തിന്റെ എതിർവശം സൂചിപ്പിക്കാൻ opposite അല്ലെങ്കിൽ across from ഉപയോഗിക്കാം."
           }
         ],
         "guided_practice": [
