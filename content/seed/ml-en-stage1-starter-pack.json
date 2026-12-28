@@ -2417,7 +2417,8 @@
         ],
         "speaking_completion_evidence": [
           "states_a_personal_preference",
-          "gives_a_simple_reason"
+          "gives_a_simple_reason",
+          "states_a_simple_opinion_using_i_think"
         ],
         "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. “I think …” ഉപയോഗിച്ച് നിങ്ങളുടെ അഭിപ്രായം പറയുക. തുടർന്ന് “because …” ഉപയോഗിച്ച് അത് ഇഷ്ടപ്പെടാനുള്ള കാരണം പറയുക."
       },
