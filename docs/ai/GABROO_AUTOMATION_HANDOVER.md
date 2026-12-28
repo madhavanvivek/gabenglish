@@ -1849,3 +1849,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the expanded bidirectional Android acceptance on a non-production build using an approved sandbox/mock recognizer. Record redacted evidence against the exact app SHA and fix only device-reproduced failures. Keep PR #373 draft until physical acceptance and human review pass; merge/deploy remain separate explicit decisions.
+
+
+## Automation continuation — 2026-12-28 (late native recording-start cleanup)
+
+- Static lifecycle review found a concrete edge case in `startTranscriptionCapture`: if the screen blurred or the app backgrounded while native `Audio.Recording.createAsync` was pending, the late-created recording was stopped and its file deleted, but the conversation ref could remain attached and the audio mode was not explicitly reset after that late-start cleanup.
+- Fixed in code commit `1f64ee0144984aea84f4dc481d5e8de1e719ae1d`: clear the matching conversation ref, detach the recording status callback, stop/unload the late recording, delete its temporary URI, and restore non-recording audio mode before returning.
+- This is a source-level lifecycle fix; it still requires exact-head CI and physical Android verification. No other audio/provider behavior changed.
+- PR #373 remains draft/open/unmerged. No merge, deployment, paid provider activation, curriculum publication or learner progress mutation.
+
+### Next step
+
+- Verify push and PR CI on the exact fix commit. On Android, repeat the pending-native-start interruption case and confirm a fresh local mic test and transcription capture both work after returning to Gabroo.
