@@ -632,37 +632,27 @@ export default function GabrooScreen(){
   if(!recording||recordingOperationRef.current)return;
   recordingOperationRef.current=true;
   setRecordingBusy(true);setSpeechNotice("");
-  let uri:string|null=null;
-  let deleted=false;
+  recordingRef.current=null;
   try{
-   uri=recording.getURI();
-   recording.setOnRecordingStatusUpdate(null);
-   await recording.stopAndUnloadAsync();
-   uri=recording.getURI()??uri;
-   recordingRef.current=null;
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current)setVoiceSessionState(current=>current==="listening"?transitionGabrooVoiceSession(current,{type:"capture_stopped"}):current);
-   if(uri){await FileSystem.deleteAsync(uri,{idempotent:true});deleted=true;}
-   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
-    setVoiceSessionState(current=>current==="transcribing"?transitionGabrooVoiceSession(current,{type:"capture_discarded"}):current);
-    setRecordingActive(false);
-    setSpeechNotice("Microphone test completed. The temporary recording was deleted from this device. No audio was uploaded or transcribed.");
-   }
-  }catch(reason){
    await cleanupGabrooTranscriptionRecording({
     recording,
-    fallbackUri:uri,
-    deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
+    fallbackUri:null,
+    deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
    });
-   recordingRef.current=null;
+   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
+    setVoiceSessionState(current=>current==="listening"?transitionGabrooVoiceSession(current,{type:"capture_stopped"}):current);
+    setVoiceSessionState(current=>current==="transcribing"?transitionGabrooVoiceSession(current,{type:"capture_discarded"}):current);
+    setRecordingActive(false);
+    setSpeechNotice("Microphone test completed. The temporary recording was discarded from this device. No audio was uploaded or transcribed.");
+   }
+  }catch(reason){
    if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current&&appIsActiveRef.current){
     setRecordingActive(false);
     setVoiceSessionState("error");
     setSpeechNotice(reason instanceof Error?reason.message:"Could not safely finish and discard the recording. Please check device storage.");
    }
   }finally{
-   if(uri&&!deleted)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-   await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
    recordingOperationRef.current=false;
    if(focusGeneration===screenFocusGeneration.current)setRecordingBusy(false);
   }
