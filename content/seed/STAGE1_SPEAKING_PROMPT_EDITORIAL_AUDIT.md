@@ -133,3 +133,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.work-and-study` — added separate guided-practice examples for two regular workplace activities and two regular study activities, plus a teaching point for joining two routine actions with `and`. This gives learners concrete practice for the existing objective and speaking frame, while retaining both employed and studying learner pathways. Educator review should check the examples' inclusiveness and Malayalam naturalness.
+
+
+- `ml-en.stage1.plans-and-invitations` — removed `We can have tea together` from accepted answers for the `Let's ...` suggestion exercise because it expresses a possibility rather than the requested direct suggestion. Added natural `Let's ...` alternatives and a missing teaching point for the polite `Would you like to ...?` invitation pattern. Reviewer should confirm Malayalam equivalence and beginner-level progression.
