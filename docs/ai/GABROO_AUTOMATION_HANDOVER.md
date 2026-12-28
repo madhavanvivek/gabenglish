@@ -2054,3 +2054,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the bidirectional Android voice checklist on a non-production device/build. Record redacted evidence against the exact tested SHA, fix only reproducible failures, and retain draft status until human review and device acceptance are complete.
+
+
+## Automation continuation — 2026-12-28 21:00 IST (latest repository and exact-head verification)
+
+- Re-inspected the repository rather than relying on the prior run summary. Default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Branch listing page 1 and page 2 were inspected; page 1 contains 100 refs and page 2 confirms further branches exist, so the inventory is not claimed exhaustive.
+- PR #373 remains open, draft, mergeable and unmerged. Head branch `fix/gabroo-lesson-speaking-direction`, base `fix/gabroo-roleplay-directional-language-guidance`; exact current head `e2b014e0915f85c58585df17c29d574a855bbeb9`. No submitted reviews and no inline review threads. The open-PR listing is paginated/limited and is not claimed exhaustive.
+- Latest code-bearing commit remains `e887ecbb25c048053b95f56a7705eb18e93eb45c` (explicit late local-microphone cleanup guard and regression tests). Subsequent commits `a20f53ea445e66db71c7a6d2652a8dee58d20c8c` and `e2b014e0915f85c58585df17c29d574a855bbeb9` update this handover only.
+- Exact current-head push workflow [#52262993204](https://github.com/madhavanvivek/gabenglish/actions/runs/52262993204) and pull-request workflow [#52263000748](https://github.com/madhavanvivek/gabenglish/actions/runs/52263000748) both completed successfully against `e2b014e0915f85c58585df17c29d574a855bbeb9`. Both API and mobile jobs passed in both runs. API curriculum/editorial gates, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle smoke export passed.
+- The latest code work also makes busy-state release unconditional when the serialized microphone operation releases, including startup finalization. No provider, recognition, learner message, lesson progress, curriculum, or billing behavior changed in that cleanup-state correction.
+- Physical Android acceptance has not been performed in this automation environment. The outstanding run requires a non-production build/device, dedicated test learner, approved sandbox/mock recognizer, and redacted evidence for both `ml_to_en` and `en_to_ml`, including permission/consent, transcript review/edit/send, blur/background during startup and recording, cleanup retry, interruption/retry, and lesson-progress boundaries.
+- Stage 1 remains unpublished pending educator, fluent Kerala Malayalam editorial, and learning-design approval. Provider and voice selection remain unapproved. PR #373 remains draft; no merge, production deployment, paid provider activation/call, or learner-progress mutation occurred.
+
+### Next step
+
+- Run the documented bidirectional Android voice acceptance on a non-production physical device/build with the approved sandbox/mock recognition setup; record redacted results against the exact tested SHA and fix only reproducible failures. Keep PR #373 draft until device evidence and human review are complete.
