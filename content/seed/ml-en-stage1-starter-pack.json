@@ -1541,6 +1541,19 @@
             "hint": "cook എന്ന ക്രിയയുടെ past form cooked ആണ്.",
             "feedback": "I cooked dinner at home.",
             "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ആദ്യം ഞാൻ ചന്തയിൽ പോയി. പിന്നീട് വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "answers": [
+              "First, I went to the market. Then I cooked dinner at home."
+            ],
+            "accepted_answers": [
+              "I went to the market first. After that, I cooked dinner at home.",
+              "First, I went to the market. After that, I made dinner at home."
+            ],
+            "hint": "സംഭവങ്ങളുടെ ക്രമം വ്യക്തമാക്കാൻ First, Then, After that എന്നിവ ഉപയോഗിക്കൂ. രണ്ട് ക്രിയകളും past tense-ൽ വേണം.",
+            "feedback": "നന്നായി! First, Then, After that ഉപയോഗിച്ച് കഴിഞ്ഞ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ പറഞ്ഞു.",
+            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Tell Gabroo three simple things you did yesterday in the order they happened. Use 'First', 'Then' and 'After that' to connect your sentences.",
