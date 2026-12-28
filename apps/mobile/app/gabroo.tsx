@@ -685,7 +685,9 @@ export default function GabrooScreen(){
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   }finally{
    recordingOperationRef.current=false;
-   if(focusGeneration===screenFocusGeneration.current)setRecordingBusy(false);
+   // Release the UI busy state even if the screen focus generation changed.
+   // The operation ref above still blocks a new capture until this point.
+   setRecordingBusy(false);
    if((!appIsActiveRef.current||!screenFocusedRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
   }
  };
@@ -721,7 +723,9 @@ export default function GabrooScreen(){
    }
   }finally{
    recordingOperationRef.current=false;
-   if(focusGeneration===screenFocusGeneration.current)setRecordingBusy(false);
+   // A blur-triggered cleanup can finish after Gabroo has regained focus.
+   // Always clear the UI indicator once this serialized operation releases.
+   setRecordingBusy(false);
   }
  }
  useEffect(()=>{
