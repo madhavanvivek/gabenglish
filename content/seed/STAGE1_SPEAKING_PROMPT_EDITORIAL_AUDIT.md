@@ -185,3 +185,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.yesterday-and-past` — the prior assessment expected learners to sequence three past actions, but the speaking instruction did not teach or request sequencing explicitly. Added an ordered narration instruction, a First/Then/After that sentence frame, and bilingual teaching guidance for those connectors. The three completion criteria now match the explicit speaking task; educator review should verify natural Malayalam and beginner load.
+
+
+- `ml-en.stage1.opinions-and-reasons` — removed the unassessed promise to teach both likes and dislikes. The speaking prompt, sentence frame and guided practice only elicit a positive preference with an opinion and reason, so the objective and bilingual explanation now describe that narrower scope accurately. Educator review should confirm the intended progression before publication.
