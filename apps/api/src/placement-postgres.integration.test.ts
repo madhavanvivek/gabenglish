@@ -1272,7 +1272,46 @@ integration("PostgreSQL placement session integration",()=>{
    };
    const validSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
    await insertConversation(validSession);
-   expect((await client.query("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[validSession])).rows).toHaveLength(1);
+   const linkedConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[validSession]);
+   expect(linkedConversation.rows).toHaveLength(1);
+
+   // A lesson-bound speaking session is not assessment evidence until it is
+   // closed/completed and has a consumed, transcript-hash-matched voice receipt.
+   const assessment=await client.query<{id:string}>(
+    "INSERT INTO learner_stage_assessments(user_id) VALUES($1) RETURNING id",
+    [learner.rows[0]!.id]
+   );
+   const learnerMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I am ready to speak.') RETURNING id",
+    [linkedConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I am ready to speak.','sha256'),'hex'),encode(digest('I am ready to speak.','sha256'),'hex'),'en',now(),$3,false)",
+    [learner.rows[0]!.id,linkedConversation.rows[0]!.id,learnerMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I am ready to speak.','en','en')",[validSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[validSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[linkedConversation.rows[0]!.id]);
+   const verifiedEvidence=await client.query<{id:string;review_status:string;rubric_score:number|null}>(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio') RETURNING id,review_status,rubric_score",
+    [assessment.rows[0]!.id,validSession]
+   );
+   expect(verifiedEvidence.rows[0]).toMatchObject({review_status:"pending",rubric_score:null});
+
+   // A completed session with a speaking turn but no consumed voice receipt is not verified.
+   const unverifiedSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(unverifiedSession);
+   const unverifiedConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[unverifiedSession]);
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[unverifiedSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[unverifiedSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[unverifiedConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT unverified_gabroo_speaking_evidence");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,unverifiedSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT unverified_gabroo_speaking_evidence");
+   await client.query("RELEASE SAVEPOINT unverified_gabroo_speaking_evidence");
 
    await client.query("SAVEPOINT linked_session_context_immutable");
    await expect(client.query("UPDATE speaking_sessions SET activity_type='listening' WHERE id=$1",[validSession])).rejects.toThrow("Linked Gabroo speaking session context is immutable");
