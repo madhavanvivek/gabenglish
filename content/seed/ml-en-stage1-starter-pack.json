@@ -787,8 +787,7 @@
         "speaking_sentence_frame": "Could you speak slowly, please? Could you repeat that? Could you give me a minute, please?",
         "speaking_completion_evidence": [
           "politely_requests_slower_speech_or_repetition",
-          "asks_for_time_politely",
-          "asks_for_clarification"
+          "asks_for_time_politely"
         ],
         "quick_check": {
           "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
