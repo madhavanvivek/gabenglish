@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,retainGabrooTranscriptionCleanupUri,withGabrooTranscriptionResourcesCleanupLock} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,retainGabrooTranscriptionCleanupUri,restoreGabrooAudioMode,withGabrooTranscriptionResourcesCleanupLock} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -438,7 +438,9 @@ export default function GabrooScreen(){
    await Audio.setAudioModeAsync({allowsRecordingIOS:true,playsInSilentModeIOS:true,shouldDuckAndroid:true});
    if(!isGabrooTranscriptionCaptureCurrent({captureConversationId,currentConversationId:transcriptionConversationIdRef.current,captureFocusGeneration:focusGeneration,currentFocusGeneration:screenFocusGeneration.current,screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current})){
     if(transcriptionConversationIdRef.current===captureConversationId)transcriptionConversationIdRef.current=null;
-    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+    const audioModeRestored=await restoreGabrooAudioMode(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}));
+    setTranscriptionCleanupPending(!audioModeRestored);
+    if(!audioModeRestored)setSpeechNotice("The app lost focus before recording started, and audio could not be reset. Return to Gabroo and retry cleanup before recording again.");
     return;
    }
    const created=await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
