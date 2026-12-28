@@ -1199,7 +1199,8 @@
         "travel"
       ],
       "learning_objectives": [
-        "Ask where a place is and understand basic directions."
+        "Ask where a familiar place is.",
+        "Give a simple route using go straight and turn left or right."
       ],
       "prerequisites": [
         "ml-en.stage1.simple-questions"
@@ -1208,7 +1209,7 @@
         "general"
       ],
       "body": {
-        "teaching_goal": "Ask where a place is and understand basic directions.",
+        "teaching_goal": "Ask for a location and give simple directions using familiar route phrases.",
         "explanation_ml": "ഒരു സ്ഥലം എവിടെയാണെന്ന് ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം. ഇടത്തോട്ട്, വലത്തോട്ട്, നേരെ എന്നീ നിർദ്ദേശങ്ങൾ left, right, straight ahead എന്നിങ്ങനെ പറയാം.",
         "explanation_en": "Use Where is ...? to ask for a location. Learn three common direction phrases: turn left, turn right and go straight ahead.",
         "examples": [
@@ -1260,12 +1261,12 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Ask Gabroo how to reach a nearby place and practise following directions.",
-        "speaking_sentence_frame": "Where is ___? Go straight and turn ___.",
+        "speaking_prompt": "Ask Gabroo where a nearby place is. Then explain how to reach another familiar place using a simple route with 'go straight' and 'turn left' or 'turn right'.",
+        "speaking_sentence_frame": "Where is the ___? Go straight ahead, then turn ___.",
         "speaking_completion_evidence": [
-          "communicates_the_intended_message",
-          "uses_a_clear_target_sentence",
-          "responds_to_a_simple_follow_up"
+          "asks_where_a_familiar_place_is",
+          "gives_a_route_using_go_straight",
+          "uses_left_or_right_to_complete_the_route"
         ],
         "quick_check": {
           "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
@@ -1317,7 +1318,7 @@
             "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
           }
         ],
-        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. ദിശകൾ സൂചിപ്പിക്കുന്ന ലളിതമായ വാക്കുകളും പരിശീലിക്കൂ."
+        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലം എവിടെയാണെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. തുടർന്ന് മറ്റൊരു പരിചിതമായ സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് 'go straight', 'turn left' അല്ലെങ്കിൽ 'turn right' ഉപയോഗിച്ച് ലളിതമായി വിശദീകരിക്കൂ."
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
