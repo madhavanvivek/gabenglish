@@ -169,6 +169,7 @@ export default function GabrooScreen(){
    conversationActionRequestId.current+=1;
    transcriptionRequestId.current+=1;
    const transcriptionUploadActive=transcriptionUploadControllerRef.current!==null;
+   if(transcriptionUploadActive||transcriptionRecordingRef.current||transcriptionUriRef.current)setTranscriptionCleanupPending(true);
    transcriptionUploadControllerRef.current?.abort();
    speechRateRequestId.current+=1;
    setSpeechSaving(false);
@@ -414,10 +415,10 @@ export default function GabrooScreen(){
    try{await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true});cleanupAudioModeRestored=true;}catch{cleanupAudioModeRestored=false;}
   }
   const cleanupPending=!temporaryAudioDeleted||!cleanupAudioModeRestored||!cleanupStatusCallbackDetached||!!transcriptionRecordingRef.current;
+  setTranscriptionCleanupPending(cleanupPending);
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
-   setTranscriptionCleanupPending(cleanupPending);
    if(!temporaryAudioDeleted)setSpeechNotice("The temporary audio could not be deleted. It has been retained so Gabroo can retry cleanup; please try Discard recording again.");
    else if(!cleanupAudioModeRestored)setSpeechNotice("The recording was deleted, but Android audio could not be reset. Try Discard recording again; if the problem persists, close and reopen Gabroo.");
    else if(!cleanupStatusCallbackDetached)setSpeechNotice("The native recording callback could not be detached. Retry cleanup before starting another capture.");
