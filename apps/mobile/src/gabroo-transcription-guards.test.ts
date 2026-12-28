@@ -530,4 +530,5 @@ describe("Gabroo abandoned startup cleanup retry",()=>{
   expect(stopAndUnloadAsync).toHaveBeenCalledOnce();
   expect(deleteTemporaryFile).toHaveBeenCalledOnce();
   expect(resetAudioMode).toHaveBeenCalledTimes(2);
- });});
+ });
+});
