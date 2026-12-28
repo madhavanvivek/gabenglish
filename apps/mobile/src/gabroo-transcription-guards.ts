@@ -101,21 +101,38 @@ export async function cleanupAbandonedGabrooTranscriptionStart(args:{
  try{await args.resetAudioMode();}catch{}
 }
 
+export type GabrooTranscriptionRecordingCleanupResult = {
+ recordingStopped:boolean;
+ temporaryFileDeleted:boolean;
+ audioModeRestored:boolean;
+ retainedUri:string|null;
+};
+
 /** Clean up a detached transcription recording without letting one failed native
- * operation prevent the remaining resource-release steps. */
+ * operation prevent the remaining resource-release steps. Preserve a URI when
+ * deletion fails so the caller can offer a deliberate retry. */
 export async function cleanupGabrooTranscriptionRecording(args:{
  recording:GabrooAbandonedTranscriptionRecording;
  fallbackUri:string|null;
  deleteTemporaryFile:(uri:string)=>Promise<unknown>;
  resetAudioMode:()=>Promise<unknown>;
-}):Promise<void>{
+}):Promise<GabrooTranscriptionRecordingCleanupResult>{
  let uri=args.fallbackUri;
+ let recordingStopped=false;
+ let finalUriReadSucceeded=false;
+ let temporaryFileDeleted=false;
+ let audioModeRestored=false;
  try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
  try{const currentUri=args.recording.getURI();if(currentUri)uri=currentUri;}catch{}
- try{await args.recording.stopAndUnloadAsync();}catch{}
- try{const currentUri=args.recording.getURI();if(currentUri)uri=currentUri;}catch{}
- try{if(uri)await args.deleteTemporaryFile(uri);}catch{}
- try{await args.resetAudioMode();}catch{}
+ try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
+ try{const currentUri=args.recording.getURI();finalUriReadSucceeded=true;if(currentUri)uri=currentUri;}catch{}
+ if(uri){
+  try{await args.deleteTemporaryFile(uri);temporaryFileDeleted=true;}catch{}
+ }else{
+  temporaryFileDeleted=finalUriReadSucceeded;
+ }
+ try{await args.resetAudioMode();audioModeRestored=true;}catch{}
+ return {recordingStopped,temporaryFileDeleted,audioModeRestored,retainedUri:temporaryFileDeleted?null:uri};
 }
 
 export type GabrooLocalCaptureCleanupResult = {
