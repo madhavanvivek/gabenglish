@@ -152,7 +152,7 @@ describe("Gabroo transcription blur cleanup",()=>{
  it("continues unloading, deleting and restoring audio when callback detachment and URI reads throw",async()=>{
   const order:string[]=[];
   const resetAudioMode=vi.fn(async()=>{order.push("reset-audio");});
-  await cleanupGabrooTranscriptionRecording({
+  const result=await cleanupGabrooTranscriptionRecording({
    recording:{
     setOnRecordingStatusUpdate:()=>{order.push("detach-status");throw new Error("callback detach failed");},
     stopAndUnloadAsync:async()=>{order.push("unload");},
@@ -162,6 +162,7 @@ describe("Gabroo transcription blur cleanup",()=>{
    deleteTemporaryFile:async uri=>{expect(uri).toBe("file:///temporary/fallback.m4a");order.push("delete-file");},
    resetAudioMode
   });
+  expect(result).toEqual({recordingStopped:true,temporaryFileDeleted:true,audioModeRestored:true,retainedUri:null});
   expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete-file","reset-audio"]);
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
@@ -178,7 +179,10 @@ describe("Gabroo transcription blur cleanup",()=>{
    fallbackUri:"file:///temporary/fallback.m4a",
    deleteTemporaryFile,
    resetAudioMode
-  })).resolves.toBeUndefined();
+  })).resolves.toEqual({
+   recordingStopped:true,temporaryFileDeleted:false,audioModeRestored:true,
+   retainedUri:"file:///temporary/recording.m4a"
+  });
   expect(deleteTemporaryFile).toHaveBeenCalledWith("file:///temporary/recording.m4a");
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
