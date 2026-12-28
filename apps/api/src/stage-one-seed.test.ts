@@ -79,7 +79,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(problemLesson?.body.guided_practice).toHaveLength(3);
   const returnLesson=seed.items.find(item=>item.id==="ml-en.stage1.return-or-exchange-item");
   expect(returnLesson).toMatchObject({title:"Return or exchange an item",prerequisites:["ml-en.stage1.shopping-and-prices","ml-en.stage1.polite-requests"],editorial:{review_status:"pending"},status:"draft"});
-  expect(returnLesson?.body.guided_practice).toHaveLength(3);
+  expect(returnLesson?.body.guided_practice).toHaveLength(4);
   expect(seed.items.every(item=>item.editorial.review_status==="pending"&&item.status==="draft")).toBe(true);
   expect(seed.items.every(item=>(item.body.teaching_points?.length??0)>=2)).toBe(true);
   expect(seed.items.every(item=>learnerLessonContentSchema.safeParse(mapStageOneSeedItem(item)).success)).toBe(true);
