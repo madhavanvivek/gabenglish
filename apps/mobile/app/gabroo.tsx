@@ -189,7 +189,9 @@ export default function GabrooScreen(){
       resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
      });
     }else if(transcriptionUri){
-     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
+     void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined).finally(()=>{
+      void Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
+     });
     }
    }
    const recording=recordingRef.current;
