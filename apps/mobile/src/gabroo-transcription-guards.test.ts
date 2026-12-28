@@ -9,6 +9,7 @@ import {
  isGabrooTranscriptionCaptureCurrent,
  retainGabrooTranscriptionCleanupUri,
  restoreGabrooAudioMode,
+ shouldCleanupGabrooLocalMicrophoneTestAfterStartup,
  takeGabrooTranscriptionResources,
  withGabrooTranscriptionCleanupLock,
  withGabrooTranscriptionResourcesCleanupLock,
@@ -43,6 +44,22 @@ const localReady:GabrooLocalMicrophoneTestReadiness={
  consentGranted:true,voiceSessionReady:true,localOperationBusy:false,localRecordingExists:false,
  transcriptionOperationBusy:false,transcriptionRecordingExists:false,transcriptionUploadInFlight:false,transcriptionCleanupPending:false
 };
+
+
+describe("Gabroo local microphone startup interruption",()=>{
+ it("requests cleanup when native recording creation resolves after the screen blurs",()=>{
+  expect(shouldCleanupGabrooLocalMicrophoneTestAfterStartup({recordingExists:true,screenFocused:false,appActive:true})).toBe(true);
+ });
+ it("requests cleanup when native recording creation resolves after the app backgrounds",()=>{
+  expect(shouldCleanupGabrooLocalMicrophoneTestAfterStartup({recordingExists:true,screenFocused:true,appActive:false})).toBe(true);
+ });
+ it("does not request interruption cleanup while the recording belongs to the active screen",()=>{
+  expect(shouldCleanupGabrooLocalMicrophoneTestAfterStartup({recordingExists:true,screenFocused:true,appActive:true})).toBe(false);
+ });
+ it("does not request cleanup when native recording creation did not produce a recording",()=>{
+  expect(shouldCleanupGabrooLocalMicrophoneTestAfterStartup({recordingExists:false,screenFocused:false,appActive:false})).toBe(false);
+ });
+});
 
 describe("Gabroo local microphone-test guard",()=>{
  it("allows a local test when no transcription operation owns the audio resources",()=>{
