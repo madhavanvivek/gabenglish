@@ -4709,7 +4709,8 @@
               "Are you open on Sundays?"
             ],
             "accepted_answers": [
-              "Do you open on Sundays?"
+              "Do you open on Sundays?",
+              "Are you open on Sunday?"
             ],
             "hint": "ഒരു ദിവസത്തെക്കുറിച്ച് ചോദിക്കാൻ Are you open on ...? ഉപയോഗിക്കാം.",
             "feedback": "വളരെ നന്നായി! ഞായറാഴ്ച തുറക്കുമോ എന്ന് ചോദിച്ചു.",
@@ -4748,9 +4749,10 @@
             "prompt_ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?",
             "target_en": "Are you open on Sundays?",
             "accepted_alternatives": [
-              "Do you open on Sundays?"
+              "Do you open on Sundays?",
+              "Are you open on Sunday?"
             ],
-            "note_ml": "ഒരു പ്രത്യേക ദിവസം തുറന്നിരിക്കുമോ എന്ന് ചോദിക്കാൻ Are you open on ...? ഉപയോഗിക്കാം."
+            "note_ml": "എല്ലാ ഞായറാഴ്ചകളെയും കുറിച്ച് ചോദിക്കുമ്പോൾ Are you open on Sundays? എന്നും ഒരു പ്രത്യേക ഞായറാഴ്ചയെ കുറിച്ച് ചോദിക്കുമ്പോൾ Are you open on Sunday? എന്നും ഉപയോഗിക്കാം."
           }
         ],
         "vocabulary": [
@@ -4778,7 +4780,8 @@
       "accepted_alternatives": [
         "When do you open?",
         "When do you close?",
-        "Do you open on Sundays?"
+        "Do you open on Sundays?",
+        "Are you open on Sunday?"
       ],
       "editorial": {
         "author": "Gabenglish curriculum team",
