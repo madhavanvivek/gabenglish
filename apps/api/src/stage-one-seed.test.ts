@@ -146,8 +146,8 @@ describe("Stage 1 seed import mapping",()=>{
   }
   expect(allQuickCheckIds).toHaveLength(32);
   expect(new Set(allQuickCheckIds).size).toBe(32);
-  expect(allMappedExerciseIds).toHaveLength(128);
-  expect(new Set(allMappedExerciseIds).size).toBe(128);
+  expect(allMappedExerciseIds).toHaveLength(131);
+  expect(new Set(allMappedExerciseIds).size).toBe(131);
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
