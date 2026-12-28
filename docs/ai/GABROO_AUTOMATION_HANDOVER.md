@@ -1919,3 +1919,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Verify push and PR workflows for the latest head; then continue Android device interruption/recovery acceptance for both learning directions.
+
+
+## Automation continuation — 2026-12-28 (cleanup result contract regression)
+
+- Latest verified PR #373 head: `7a7da9f39e983a5ec05481d339e6f3be7d35eff4`. The branch remains open, draft, mergeable and unmerged; no human reviews or inline review threads are present.
+- Recent mobile lifecycle commits hardened transcription blur/discard cleanup, orphaned temporary-file cleanup, transcription stop setup, and local microphone-test cleanup. Cleanup now exposes whether recording stop, temporary-file deletion and audio-mode restoration were confirmed; the local microphone test does not report success when any of these conditions is unverified. Transcription upload retains its URI when local deletion fails so the learner can retry cleanup.
+- The first test run on `f3f7add295c44bc040a06fbb7c6d690c8cd69f59` caught a stale expectation: `cleanupGabrooTranscriptionAudioFile` now returns an explicit cleanup result rather than `undefined`. Corrected the assertion in commit `7a7da9f39e983a5ec05481d339e6f3be7d35eff4`.
+- Exact-head push workflow [#52247047668](https://github.com/madhavanvivek/gabenglish/actions/runs/52247047668) and pull-request workflow [#52247055772](https://github.com/madhavanvivek/gabenglish/actions/runs/52247055772) both completed successfully. API and mobile jobs passed in both workflows, including mobile typecheck/unit tests/Android bundle export and API/contracts typechecks/tests.
+- CI does not replace physical Android acceptance. The non-production bidirectional voice runbook remains outstanding for both `ml_to_en` and `en_to_ml`, including blur/background, stop/discard, upload cancellation, cleanup failure and retry. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- No paid provider activation/call, curriculum publication, learner data/progress mutation, PR merge or production deployment occurred.
+
+### Next step
+
+- Run the existing bidirectional Android voice acceptance checklist on a non-production device/build with an approved sandbox/mock recognizer. Record redacted evidence and exact app SHA; address only reproducible device failures. Keep PR #373 draft pending human review and physical-device acceptance.
