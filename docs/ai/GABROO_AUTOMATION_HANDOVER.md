@@ -1753,3 +1753,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next step
 
 - Verify exact-head API and mobile CI for the new PR #373 head. If both pass, proceed with the documented physical Android acceptance for both learning directions; fix only reproducible device defects on the existing branch.
+
+
+## Automation continuation — 2026-12-28 (exact-head voice CI green)
+
+- Rechecked PR #373 from GitHub rather than relying on the previous handover snapshot. It is open, draft, mergeable and unmerged; current head is `cb2138419ef6c00604952f8959217f6c50162c58` on `fix/gabroo-lesson-speaking-direction`.
+- Exact-head push workflow [#52225026506](https://github.com/madhavanvivek/gabenglish/actions/runs/52225026506) completed successfully. API and mobile jobs both passed. API curriculum/prerequisite and editorial/audio-gate validations, API typecheck/tests, and contracts typecheck/tests passed. Mobile typecheck, unit tests and Expo Android production-bundle smoke export passed.
+- Exact-head pull-request workflow [#52225032112](https://github.com/madhavanvivek/gabenglish/actions/runs/52225032112) also completed successfully with both API and mobile jobs green.
+- Earlier runs #52113708465 and #52113710719 on the prior head failed the voice-receipt in-flight-close regression: the test expected 409 but received 200. Those results are superseded by the successful exact-current-head runs above; do not carry forward their failure as current CI status.
+- PR #373 body was refreshed with the exact head, both green workflow links and remaining release gates. Submitted human reviews and inline review threads remain empty.
+- The successful Android export is a CI smoke test, not physical-device acceptance. The bidirectional Android voice checklist remains not run and must be executed in non-production with a dedicated test learner and approved sandbox/mock recognizer.
+- Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval. No provider selection/activation, paid provider call, curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Obtain human review and complete the physical Android voice acceptance for both `ml_to_en` and `en_to_ml`; fix only reproducible device defects on this existing branch. Keep PR #373 draft until those gates are satisfied. Merge and production deployment still require separate explicit authorization.
