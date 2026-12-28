@@ -28,6 +28,13 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>item.body.speaking_prompt.trim().length>0&&item.body.speaking_prompt.length<=500)).toBe(true);
   expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(32);
   expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
+  const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
+  expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
+  expect(workStudyLesson?.body.speaking_prompt).toContain("regular daily responsibilities");
+  expect(workStudyLesson?.body.speaking_prompt_ml).toContain("ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ");
+  expect(workStudyLesson?.body.speaking_sentence_frame).toContain("I help with");
+  expect(workStudyLesson?.body.guided_practice.some(item=>item.answers.includes("I help at home and water the plants."))).toBe(true);
+  expect(workStudyLesson?.body.teaching_points.some(item=>item.target_en==="I help at home and water the plants.")).toBe(true);
   const roleplayFocus=seed.items.map(item=>{
    const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
    expect(projected).not.toBeNull();
