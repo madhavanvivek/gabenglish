@@ -33,7 +33,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.apologies-and-clarification` — ask for repetition after not hearing vs. apologise for being late and ask for clarification.
 - `ml-en.stage1.make-appointments` — both prompt fields now ask the learner to book an available appointment and politely request a different time. Reviewer must still verify the Malayalam wording, role-play naturalness and alignment with the lesson evidence.
 - `ml-en.stage1.restaurant-ordering` — order food, ask about the menu and bill vs. order one food and one drink and ask for the bill.
-- `ml-en.stage1.train-ticket-and-platform` — ask destination, train time and platform vs. buy a ticket to Kannur, ask price and platform.
+- `ml-en.stage1.train-ticket-and-platform` — both prompt fields now ask for a ticket to Kannur, the fare and the departure platform; reviewer should confirm the Malayalam wording is natural and equivalent.
 
 ## Cross-field alignment flags: objective, task and evidence
 
