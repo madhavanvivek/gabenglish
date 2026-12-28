@@ -188,3 +188,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.opinions-and-reasons` — removed the unassessed promise to teach both likes and dislikes. The speaking prompt, sentence frame and guided practice only elicit a positive preference with an opinion and reason, so the objective and bilingual explanation now describe that narrower scope accurately. Educator review should confirm the intended progression before publication.
+
+
+- `ml-en.stage1.ask-about-delivery` — tightened accepted answers for the final speaking outcome. The previous alternative `I am waiting for my order` omitted the explicit `still`/not-yet-arrived meaning in the prompt. Replaced it with `I am still waiting for my order to arrive` and `My order has not arrived yet` across guided practice, teaching points and lesson-level accepted alternatives. Educator review should confirm both retain the intended beginner-level meaning.
