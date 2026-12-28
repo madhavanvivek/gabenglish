@@ -9,6 +9,7 @@ import {
  isGabrooTranscriptionCaptureCurrent,
  retainGabrooTranscriptionCleanupUri,
  takeGabrooTranscriptionResources,
+ restoreGabrooAudioMode,
  withGabrooTranscriptionCleanupLock,
  withGabrooTranscriptionResourcesCleanupLock,
  type GabrooLocalMicrophoneTestReadiness,
@@ -436,6 +437,15 @@ describe("Gabroo local microphone test cleanup result",()=>{
    resetAudioMode:async()=>undefined
   });
   expect(result).toEqual({statusCallbackDetached:true,recordingStopped:false,temporaryFileDeleted:true,audioModeRestored:true});
+ });
+});
+
+describe("Gabroo audio mode restoration",()=>{
+ it("reports failure and permits a later successful retry",async()=>{
+  const resetAudioMode=vi.fn().mockRejectedValueOnce(new Error("audio session busy")).mockResolvedValueOnce(undefined);
+  await expect(restoreGabrooAudioMode(resetAudioMode)).resolves.toBe(false);
+  await expect(restoreGabrooAudioMode(resetAudioMode)).resolves.toBe(true);
+  expect(resetAudioMode).toHaveBeenCalledTimes(2);
  });
 });
 
