@@ -1,7 +1,6 @@
 import {describe,expect,it,vi} from "vitest";
 import {
  canStartGabrooLocalMicrophoneTest,
- cleanupGabrooLocalMicrophoneTestRecording,
  cleanupAbandonedGabrooTranscriptionStart,
  cleanupGabrooTranscriptionRecording,
  cleanupGabrooTranscriptionAudioFile,
