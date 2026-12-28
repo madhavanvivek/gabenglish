@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,retainGabrooTranscriptionCleanupUri,restoreGabrooAudioMode,withGabrooTranscriptionResourcesCleanupLock} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooLocalMicrophoneTestRecording,cleanupGabrooTranscriptionAudioFile,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,retainGabrooTranscriptionCleanupUri,restoreGabrooAudioMode,shouldCleanupGabrooLocalMicrophoneTestAfterStartup,withGabrooTranscriptionResourcesCleanupLock} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -704,7 +704,7 @@ export default function GabrooScreen(){
    // Release the UI busy state even if the screen focus generation changed.
    // The operation ref above still blocks a new capture until this point.
    setRecordingBusy(false);
-   if((!appIsActiveRef.current||!screenFocusedRef.current)&&recordingRef.current)void stopAndDiscardLocalCapture();
+   if(shouldCleanupGabrooLocalMicrophoneTestAfterStartup({recordingExists:Boolean(recordingRef.current),screenFocused:screenFocusedRef.current,appActive:appIsActiveRef.current}))void stopAndDiscardLocalCapture();
   }
  };
  async function stopAndDiscardLocalCapture(){
