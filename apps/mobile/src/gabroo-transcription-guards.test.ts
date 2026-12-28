@@ -1,5 +1,10 @@
 import {describe,expect,it} from "vitest";
-import {canStartGabrooTranscriptionCapture,type GabrooTranscriptionCaptureReadiness} from "./gabroo-transcription-guards.js";
+import {
+ canStartGabrooLocalMicrophoneTest,
+ canStartGabrooTranscriptionCapture,
+ type GabrooLocalMicrophoneTestReadiness,
+ type GabrooTranscriptionCaptureReadiness
+} from "./gabroo-transcription-guards.js";
 
 const ready:GabrooTranscriptionCaptureReadiness={
  hasConversation:true,consentGranted:true,recognitionAvailable:true,
@@ -20,5 +25,27 @@ describe("Gabroo transcription capture guard",()=>{
   ["a previous transcription upload is still unresolved",{uploadInFlight:true}]
  ] as const)("blocks capture when %s",(_reason,override)=>{
   expect(canStartGabrooTranscriptionCapture({...ready,...override})).toBe(false);
+ });
+});
+
+const localReady:GabrooLocalMicrophoneTestReadiness={
+ consentGranted:true,voiceSessionReady:true,localOperationBusy:false,localRecordingExists:false,
+ transcriptionOperationBusy:false,transcriptionRecordingExists:false,transcriptionUploadInFlight:false
+};
+
+describe("Gabroo local microphone-test guard",()=>{
+ it("allows a local test when no transcription operation owns the audio resources",()=>{
+  expect(canStartGabrooLocalMicrophoneTest(localReady)).toBe(true);
+ });
+ it.each([
+  ["local consent is absent",{consentGranted:false}],
+  ["voice session is not ready",{voiceSessionReady:false}],
+  ["another local capture operation is starting",{localOperationBusy:true}],
+  ["a local recording already exists",{localRecordingExists:true}],
+  ["transcription capture or stop is in progress",{transcriptionOperationBusy:true}],
+  ["a transcription recording or review file exists",{transcriptionRecordingExists:true}],
+  ["a transcription upload is unresolved",{transcriptionUploadInFlight:true}]
+ ] as const)("blocks the local test when %s",(_reason,override)=>{
+  expect(canStartGabrooLocalMicrophoneTest({...localReady,...override})).toBe(false);
  });
 });
