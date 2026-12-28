@@ -54,6 +54,8 @@ For each direction, use a short test utterance in the target language.
 Run these cases separately; reset to a clean conversation state between cases.
 
 - [ ] Background the app while recording. Capture stops or is discarded safely; returning does not resume an old recording.
+- [ ] Background the app immediately after tapping Start, while Android audio-mode setup or native recording creation may still be pending. If startup resolves after backgrounding, the app must discard/unload that late-created recording; returning must not show an active or resumable old recording.
+- [ ] Repeat the startup-interruption case several times, then start a fresh local microphone test and a fresh transcription capture independently to confirm the audio session is recoverable.
 - [ ] Background the app while transcription is in flight. The request is aborted/invalidated; a stale response is not shown as the current transcript.
 - [ ] Switch conversations during recording or transcription. The old capture/response cannot attach to the newly selected conversation.
 - [ ] Rapidly tap Start twice. Only one recording session is created.
