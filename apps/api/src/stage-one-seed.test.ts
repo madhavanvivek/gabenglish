@@ -29,6 +29,9 @@ describe("Stage 1 seed import mapping",()=>{
   expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(32);
   expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
   const yesterdayLesson=seed.items.find(item=>item.id==="ml-en.stage1.yesterday-and-past");
+  const mappedYesterday=mapStageOneSeedItem(yesterdayLesson!);
+  expect(mappedYesterday.authoring.speaking_completion_evidence).toEqual(yesterdayLesson?.body.speaking_completion_evidence);
+  expect(projectLearnerLessonContent(mappedYesterday)).not.toHaveProperty("authoring");
   expect(yesterdayLesson?.body.speaking_prompt).toContain("three simple things");
   expect(yesterdayLesson?.body.speaking_sentence_frame).toContain("After that");
   expect(yesterdayLesson?.body.speaking_completion_evidence).toEqual(["describes_three_activities_from_yesterday","uses_simple_past_tense_for_each_activity","sequences_yesterdays_activities_clearly"]);
@@ -159,6 +162,15 @@ describe("Stage 1 seed import mapping",()=>{
   expect(new Set(allQuickCheckIds).size).toBe(32);
   expect(allMappedExerciseIds).toHaveLength(133);
   expect(new Set(allMappedExerciseIds).size).toBe(133);
+ });
+ it("requires unique machine-readable speaking completion evidence tags",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);duplicate.items[0].body.speaking_completion_evidence[1]=duplicate.items[0].body.speaking_completion_evidence[0];
+  expect(stageOneSeedSchema.safeParse(duplicate).success).toBe(false);
+  const malformed=structuredClone(raw);malformed.items[0].body.speaking_completion_evidence[0]="Not a machine tag";
+  expect(stageOneSeedSchema.safeParse(malformed).success).toBe(false);
+  const missing=structuredClone(raw);delete missing.items[0].body.speaking_completion_evidence;
+  expect(stageOneSeedSchema.safeParse(missing).success).toBe(false);
  });
  it("requires a distinct Malayalam speaking instruction in the Stage 1 seed",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
