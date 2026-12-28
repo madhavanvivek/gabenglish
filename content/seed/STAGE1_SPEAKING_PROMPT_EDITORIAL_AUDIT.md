@@ -191,3 +191,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.ask-about-delivery` — tightened accepted answers for the final speaking outcome. The previous alternative `I am waiting for my order` omitted the explicit `still`/not-yet-arrived meaning in the prompt. Replaced it with `I am still waiting for my order to arrive` and `My order has not arrived yet` across guided practice, teaching points and lesson-level accepted alternatives. Educator review should confirm both retain the intended beginner-level meaning.
+
+
+- `ml-en.stage1.ask-about-lost-item` — corrected a pronoun mismatch: the task used plural `keys` alongside singular `it`. Added explicit singular `it` / plural `them` guidance, a plural keys example, and a teaching point. Updated the speaking prompt, sentence frame and completion evidence so learners practise pronoun agreement across the missing-item question and last-known-location statement. Educator review should confirm Malayalam phrasing and beginner suitability.
