@@ -9,7 +9,7 @@ import {ActivityIndicator,AppState,Pressable,ScrollView,StyleSheet,Text,TextInpu
 import {SafeAreaView} from "react-native-safe-area-context";
 import {colors} from "../src/theme";
 import {formatGabrooRecordingDuration,measureGabrooSpeechText} from "../src/gabroo-speech-usage";
-import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,isGabrooTranscriptionCaptureCurrent,takeGabrooTranscriptionResources} from "../src/gabroo-transcription-guards";
+import {canStartGabrooLocalMicrophoneTest,canStartGabrooTranscriptionCapture,cleanupAbandonedGabrooTranscriptionStart,cleanupGabrooTranscriptionRecording,isGabrooTranscriptionCaptureCurrent,takeGabrooTranscriptionResources} from "../src/gabroo-transcription-guards";
 import {addGabrooPlaybackSegment,emptyGabrooPlaybackUsage,type GabrooPlaybackSegmentOutcome,type GabrooPlaybackUsage} from "../src/gabroo-playback-usage";
 import {addGabrooLearnerSpeechTurn,emptyGabrooLearnerSpeechUsage,estimateGabrooConversationSpeech,type GabrooLearnerSpeechUsage} from "../src/gabroo-session-usage";
 import {adjustGabrooSpeechRate,getGabrooCompanionCopy,getGabrooConversationStarterCopy,getGabrooRecognitionLanguage,getGabrooRecognitionLanguageForSupportLanguage,resolveLearningDirection,type GabenglishLearningDirection} from "../src/learner-settings";
@@ -182,11 +182,12 @@ export default function GabrooScreen(){
      recording:transcriptionRecordingRef,uri:transcriptionUriRef,conversationId:transcriptionConversationIdRef
     });
     if(transcriptionRecording){
-     transcriptionRecording.setOnRecordingStatusUpdate(null);
-     const uri=transcriptionRecording.getURI()??transcriptionUri;
-     void transcriptionRecording.stopAndUnloadAsync().catch(()=>undefined).then(async()=>{
-      if(uri)await FileSystem.deleteAsync(uri,{idempotent:true}).catch(()=>undefined);
-     }).finally(()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined));
+     void cleanupGabrooTranscriptionRecording({
+      recording:transcriptionRecording,
+      fallbackUri:transcriptionUri,
+      deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
+      resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+     });
     }else if(transcriptionUri){
      void FileSystem.deleteAsync(transcriptionUri,{idempotent:true}).catch(()=>undefined);
     }
