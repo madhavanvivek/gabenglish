@@ -2,6 +2,7 @@ import {describe,expect,it,vi} from "vitest";
 import {
  canStartGabrooLocalMicrophoneTest,
  cleanupAbandonedGabrooTranscriptionStart,
+ cleanupGabrooTranscriptionRecording,
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
@@ -144,3 +145,39 @@ describe("Gabroo abandoned transcription startup cleanup",()=>{
   });
   expect(conversationIdRef.current).toBe("conversation-2");
  });
+
+describe("Gabroo transcription blur cleanup",()=>{
+ it("continues unloading, deleting and restoring audio when callback detachment and URI reads throw",async()=>{
+  const order:string[]=[];
+  const resetAudioMode=vi.fn(async()=>{order.push("reset-audio");});
+  await cleanupGabrooTranscriptionRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>{order.push("detach-status");throw new Error("callback detach failed");},
+    stopAndUnloadAsync:async()=>{order.push("unload");},
+    getURI:()=>{order.push("get-uri");throw new Error("URI unavailable");}
+   },
+   fallbackUri:"file:///temporary/fallback.m4a",
+   deleteTemporaryFile:async uri=>{expect(uri).toBe("file:///temporary/fallback.m4a");order.push("delete-file");},
+   resetAudioMode
+  });
+  expect(order).toEqual(["detach-status","get-uri","unload","get-uri","delete-file","reset-audio"]);
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+
+ it("uses the recording URI when available and still restores audio after file deletion fails",async()=>{
+  const resetAudioMode=vi.fn(async()=>undefined);
+  const deleteTemporaryFile=vi.fn(async()=>{throw new Error("delete failed");});
+  await expect(cleanupGabrooTranscriptionRecording({
+   recording:{
+    setOnRecordingStatusUpdate:()=>undefined,
+    stopAndUnloadAsync:async()=>undefined,
+    getURI:()=> "file:///temporary/recording.m4a"
+   },
+   fallbackUri:"file:///temporary/fallback.m4a",
+   deleteTemporaryFile,
+   resetAudioMode
+  })).resolves.toBeUndefined();
+  expect(deleteTemporaryFile).toHaveBeenCalledWith("file:///temporary/recording.m4a");
+  expect(resetAudioMode).toHaveBeenCalledOnce();
+ });
+});
