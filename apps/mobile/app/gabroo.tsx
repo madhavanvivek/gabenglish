@@ -188,6 +188,14 @@ export default function GabrooScreen(){
       fallbackUri:transcriptionUri,
       deleteTemporaryFile:uri=>FileSystem.deleteAsync(uri,{idempotent:true}),
       resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
+     }).then(cleanup=>{
+      if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
+      if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=transcriptionRecording;
+      const cleanupPending=!cleanup.recordingStopped||!cleanup.statusCallbackDetached||!cleanup.temporaryFileDeleted||!cleanup.audioModeRestored;
+      if(cleanupPending){
+       setTranscriptionCleanupPending(true);
+       setSpeechNotice("Voice capture cleanup was interrupted. Return to Gabroo and retry cleanup before recording again.");
+      }
      });
     }else if(transcriptionUri){
      void cleanupGabrooTranscriptionAudioFile({
