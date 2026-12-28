@@ -131,18 +131,18 @@ export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
  resetAudioMode:()=>Promise<unknown>;
 }):Promise<GabrooLocalCaptureCleanupResult>{
  let uri:string|null=null;
- let uriReadSucceeded=false;
+ let finalUriReadSucceeded=false;
  let recordingStopped=false;
  let temporaryFileDeleted=false;
  let audioModeRestored=false;
  try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
- try{uri=args.recording.getURI();uriReadSucceeded=true;}catch{}
+ try{uri=args.recording.getURI();}catch{}
  try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
- try{const finalUri=args.recording.getURI();uriReadSucceeded=true;if(finalUri)uri=finalUri;}catch{}
+ try{const finalUri=args.recording.getURI();finalUriReadSucceeded=true;if(finalUri)uri=finalUri;}catch{}
  if(uri){
   try{await args.deleteTemporaryFile(uri);temporaryFileDeleted=true;}catch{}
  }else{
-  temporaryFileDeleted=uriReadSucceeded;
+  temporaryFileDeleted=finalUriReadSucceeded;
  }
  try{await args.resetAudioMode();audioModeRestored=true;}catch{}
  return {recordingStopped,temporaryFileDeleted,audioModeRestored};
