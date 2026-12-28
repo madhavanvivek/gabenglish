@@ -29,7 +29,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.transport-and-commuting` — both prompts now cover usual travel method, journey duration and a bus-stop enquiry; reviewer should confirm the Malayalam wording and Stage 1 suitability.
 - `ml-en.stage1.work-and-study` — describe work/study in two sentences vs. describe two daily activities.
 - `ml-en.stage1.phone-and-messages` — both prompt fields now require a phone opening, a hold request, leaving a short message and stating a callback time; reviewer should confirm naturalness and stage fit.
-- `ml-en.stage1.permissions-and-availability` — ask a friend about meeting this evening and suggest tomorrow vs. ask permission or check availability in a place.
+- `ml-en.stage1.permissions-and-availability` — both prompts now require a polite permission request, an availability question and an alternative meeting time; reviewer should confirm Malayalam naturalness and Stage 1 suitability.
 - `ml-en.stage1.apologies-and-clarification` — ask for repetition after not hearing vs. apologise for being late and ask for clarification.
 - `ml-en.stage1.make-appointments` — both prompt fields now ask the learner to book an available appointment and politely request a different time. Reviewer must still verify the Malayalam wording, role-play naturalness and alignment with the lesson evidence.
 - `ml-en.stage1.restaurant-ordering` — order food, ask about the menu and bill vs. order one food and one drink and ask for the bill.
@@ -48,7 +48,7 @@ A second pass compared each lesson objective and teaching goal with its Malayala
 
 | `ml-en.stage1.transport-and-commuting` | Both prompt fields now ask the learner to describe their usual travel mode and journey duration, then ask where the bus stop is. The sentence frame and completion evidence include the same bus-stop question. | The draft task now covers all three objective elements. Reviewer should confirm the Malayalam wording and whether the bus-stop enquiry is an appropriate Stage 1 outcome. |
 | `ml-en.stage1.phone-and-messages` | The draft objective and both prompts now require a short callback message; the sentence frame and completion evidence include the message content, and guided practice models the callback message explicitly. | Confirm the Malayalam instruction is natural, and that the message wording and role-play sequence are suitable for Stage 1. |
-| `ml-en.stage1.permissions-and-availability` | The objective includes asking permission, but the English task and sentence frame assess whether a friend is free and proposing another time. The Malayalam instruction presents permission and availability as alternatives. | Confirm whether this lesson teaches permission, availability, or both. Make both prompt languages, the frame and completion evidence assess the same intended speech act(s). |
+| `ml-en.stage1.permissions-and-availability` | Both prompt fields, the sentence frame and completion evidence now require asking permission to borrow a book, checking meeting availability and suggesting an alternative time. | Confirm that the example is natural and appropriate for Stage 1, and that the Malayalam instruction is equivalent. |
 
 
 
