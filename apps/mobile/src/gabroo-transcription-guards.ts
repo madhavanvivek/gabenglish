@@ -118,6 +118,36 @@ export async function cleanupGabrooTranscriptionRecording(args:{
  try{await args.resetAudioMode();}catch{}
 }
 
+export type GabrooLocalCaptureCleanupResult = {
+ recordingStopped:boolean;
+ temporaryFileDeleted:boolean;
+ audioModeRestored:boolean;
+};
+
+/** Report whether a local-only microphone test was actually released and deleted. */
+export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
+ recording:GabrooAbandonedTranscriptionRecording;
+ deleteTemporaryFile:(uri:string)=>Promise<unknown>;
+ resetAudioMode:()=>Promise<unknown>;
+}):Promise<GabrooLocalCaptureCleanupResult>{
+ let uri:string|null=null;
+ let uriReadSucceeded=false;
+ let recordingStopped=false;
+ let temporaryFileDeleted=false;
+ let audioModeRestored=false;
+ try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
+ try{uri=args.recording.getURI();uriReadSucceeded=true;}catch{}
+ try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
+ try{const finalUri=args.recording.getURI();uriReadSucceeded=true;if(finalUri)uri=finalUri;}catch{}
+ if(uri){
+  try{await args.deleteTemporaryFile(uri);temporaryFileDeleted=true;}catch{}
+ }else{
+  temporaryFileDeleted=uriReadSucceeded;
+ }
+ try{await args.resetAudioMode();audioModeRestored=true;}catch{}
+ return {recordingStopped,temporaryFileDeleted,audioModeRestored};
+}
+
 /** Release an orphaned temporary audio file and restore the shared audio session. */
 export async function cleanupGabrooTranscriptionAudioFile(args:{
  uri:string;
