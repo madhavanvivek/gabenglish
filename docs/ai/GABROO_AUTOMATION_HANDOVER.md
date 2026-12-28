@@ -1933,3 +1933,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the existing bidirectional Android voice acceptance checklist on a non-production device/build with an approved sandbox/mock recognizer. Record redacted evidence and exact app SHA; address only reproducible device failures. Keep PR #373 draft pending human review and physical-device acceptance.
+
+
+## Automation continuation — 2026-12-28 (transcription discard retry safety)
+
+- Continued PR #373 on the existing branch; latest code checkpoint at this review is `5b349ce02a843659cbe84fd2ca3c2ba3ca3ded83`.
+- Found and fixed a concrete discard-path defect: when the native recording object still existed, cleanup swallowed temporary-file deletion failure and the caller could clear the only URI reference. Cleanup now reports callback detachment, native stop, file deletion and audio-session restoration separately, and returns a retained URI when deletion fails.
+- The Gabroo screen preserves the failed recording/URI for retry, exposes a “Discard recording / retry cleanup” action, disables transcription review when no verified file URI exists, and keeps capture blocked while cleanup remains pending. It surfaces distinct notices for file deletion, callback detachment, stop and audio-mode failures.
+- Regression tests cover callback-detachment failure, native stop failure, delayed URI availability after stop, successful cleanup, and failed deletion with retained URI. A typecheck regression caused by initially inconsistent cleanup result types was caught by CI and corrected; the result types and returned fields now align.
+- Exact-head push workflow [#52249706096](https://github.com/madhavanvivek/gabenglish/actions/runs/52249706096) and PR workflow [#52249711765](https://github.com/madhavanvivek/gabenglish/actions/runs/52249711765) both passed API and mobile jobs, including mobile typecheck/unit tests/Android bundle export and API/contracts typechecks/tests.
+- PR #373 remains draft/open/unmerged. Physical Android acceptance is still required for both `ml_to_en` and `en_to_ml`; CI bundle export is not device acceptance. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- No paid provider activation/call, curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Run the existing non-production Android voice acceptance checklist for both learning directions, including delete-failure retry and app blur/background. Keep the PR draft until physical-device evidence and human review are complete.
