@@ -28,7 +28,7 @@ The following pairs are related at a broad topic level but differ in scope, role
 - `ml-en.stage1.opinions-and-reasons` — food/book/place vs. food/movie/place.
 - `ml-en.stage1.transport-and-commuting` — both prompts now cover usual travel method, journey duration and a bus-stop enquiry; reviewer should confirm the Malayalam wording and Stage 1 suitability.
 - `ml-en.stage1.work-and-study` — describe work/study in two sentences vs. describe two daily activities.
-- `ml-en.stage1.phone-and-messages` — start a call, ask someone to wait, promise to call back vs. practise a message or call to a friend.
+- `ml-en.stage1.phone-and-messages` — both prompt fields now require a phone opening, a hold request, leaving a short message and stating a callback time; reviewer should confirm naturalness and stage fit.
 - `ml-en.stage1.permissions-and-availability` — ask a friend about meeting this evening and suggest tomorrow vs. ask permission or check availability in a place.
 - `ml-en.stage1.apologies-and-clarification` — ask for repetition after not hearing vs. apologise for being late and ask for clarification.
 - `ml-en.stage1.make-appointments` — both prompt fields now ask the learner to book an available appointment and politely request a different time. Reviewer must still verify the Malayalam wording, role-play naturalness and alignment with the lesson evidence.
