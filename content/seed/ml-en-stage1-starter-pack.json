@@ -2215,8 +2215,8 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "Invite a friend to do something with you tomorrow.",
-        "speaking_sentence_frame": "Would you like to ____ tomorrow? We can ____.",
+        "speaking_prompt": "Tell Gabroo one thing you will do tomorrow. Suggest a shared activity with “Let's …”, then invite a friend to join using “Would you like to …?”.",
+        "speaking_sentence_frame": "Tomorrow, I will ____. Let's ____. Would you like to ____?",
         "quick_check": {
           "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
           "reference_answer": "go."
@@ -2242,10 +2242,11 @@
           }
         ],
         "speaking_completion_evidence": [
-          "makes_a_clear_invitation",
-          "suggests_a_shared_activity"
+          "states_a_simple_future_plan",
+          "suggests_a_shared_activity_with_lets",
+          "makes_a_polite_invitation"
         ],
-        "speaking_prompt_ml": "നാളെയോ ഈ വാരാന്ത്യത്തിലോ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന കാര്യം ഗബ്രൂവിനോട് പറയൂ. ഒരു സുഹൃത്തിനെ കൂടെ വരാൻ ക്ഷണിക്കുന്നതും പരിശീലിക്കൂ."
+        "speaking_prompt_ml": "നാളെ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന ഒരു കാര്യം ഗബ്രൂവിനോട് പറയൂ. “Let's …” ഉപയോഗിച്ച് ഒരുമിച്ച് ചെയ്യാവുന്ന ഒരു കാര്യം നിർദ്ദേശിക്കൂ. തുടർന്ന് “Would you like to …?” ഉപയോഗിച്ച് ഒരു സുഹൃത്തിനെ ക്ഷണിക്കൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
