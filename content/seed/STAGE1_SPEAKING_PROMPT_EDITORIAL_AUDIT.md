@@ -179,3 +179,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 
 - `ml-en.stage1.daily-routine` — made the speaking prompt explicitly request the wake-up time already represented in the sentence frame. Clarified the three outcomes as a usual wake-up time, one usual morning activity and the learner's current condition. Updated the Malayalam prompt and teaching goal; educator review should confirm the wording and beginner progression.
+
+
+- `ml-en.stage1.family-and-people` — removed the unrelated occupation sentence (`My father works in a bank`) from examples, guided practice and teaching points. The speaking task and frame assess only the number of people in the learner's family and introducing one family member; the extra occupation grammar was not part of the objective or assessment. Educator review should confirm the resulting two-outcome scope and inclusive family wording.
