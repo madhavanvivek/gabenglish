@@ -1991,3 +1991,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Verify exact-head push and pull-request CI, then test blur/reopen and failed-cleanup retry on a non-production Android build. Keep the PR draft pending physical-device evidence and human review.
+
+
+## Automation continuation — 2026-12-28 (local microphone audio-reset retry)
+
+- Latest code/test checkpoint: `3af5e8656c7f51e029690bd2c06ba8e6ff416f99` on the existing PR #373 branch.
+- Added a regression test for retrying local-only microphone cleanup when the native recording has already stopped, its temporary file has already been deleted, but restoring the shared audio session failed. The retry must re-attempt audio restoration without repeating the successful native stop, callback detach or file deletion. The helper's per-recording cleanup progress cache is verified to make those operations independently retryable.
+- Exact-head push workflow [#52257888894](https://github.com/madhavanvivek/gabenglish/actions/runs/52257888894) and PR workflow [#52257897446](https://github.com/madhavanvivek/gabenglish/actions/runs/52257897446) both completed successfully. Mobile typecheck, unit tests and Android bundle smoke export passed; API and contracts typechecks/tests passed in both workflows.
+- No voice-provider activation/call, learner data/progress mutation, curriculum publication, merge or production deployment occurred. Physical Android acceptance remains outstanding for both learning directions; PR #373 remains draft/open/unmerged.
+
+### Next step
+
+- Verify local microphone cleanup retry and app blur/background recovery on a non-production Android build, then continue the bidirectional voice acceptance checklist. Keep the PR draft until device evidence and human review are complete.
