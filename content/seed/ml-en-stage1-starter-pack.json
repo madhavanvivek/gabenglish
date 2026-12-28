@@ -1106,6 +1106,19 @@
             "hint": "വാങ്ങാൻ ആഗ്രഹം പറയാൻ I would like to buy ... ഉപയോഗിക്കുക.",
             "feedback": "I would like to buy this shirt.",
             "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എനിക്ക് ഈ ആപ്പിൾ വാങ്ങണം.",
+            "answers": [
+              "I would like to buy this apple."
+            ],
+            "accepted_answers": [
+              "I'd like to buy this apple.",
+              "I want to buy this apple."
+            ],
+            "hint": "ഒരു സാധനം വാങ്ങാനുള്ള ആഗ്രഹം മാന്യമായി പറയാൻ I would like to buy ... ഉപയോഗിക്കുക.",
+            "feedback": "I would like to buy this apple.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Imagine you are buying one everyday item. Ask how much it costs, then say politely that you would like to buy it.",
