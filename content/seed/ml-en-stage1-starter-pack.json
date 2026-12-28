@@ -783,10 +783,11 @@
             "stage_one_domain": "functional_vocabulary"
           }
         ],
-        "speaking_prompt": "When Gabroo speaks too quickly, ask for a slower repeat. Asking for clarification is a useful communication skill.",
-        "speaking_sentence_frame": "Could you speak slowly, please? Could you repeat that?",
+        "speaking_prompt": "When Gabroo speaks too quickly, politely ask for a slower repeat. If you need time to think, ask Gabroo to give you a minute.",
+        "speaking_sentence_frame": "Could you speak slowly, please? Could you repeat that? Could you give me a minute, please?",
         "speaking_completion_evidence": [
-          "makes_a_polite_request",
+          "politely_requests_slower_speech_or_repetition",
+          "asks_for_time_politely",
           "asks_for_clarification"
         ],
         "quick_check": {
@@ -844,7 +845,7 @@
             "example_ml": "നിങ്ങളുടെ പേന എനിക്ക് കടം തരാമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ ആവശ്യപ്പെടൂ. മനസ്സിലാകാത്ത കാര്യം ചോദിച്ച് വ്യക്തമാക്കുന്നതും നല്ല ആശയവിനിമയമാണ്."
+        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടൂ. ചിന്തിക്കാൻ സമയം വേണമെങ്കിൽ ഒരു മിനിറ്റ് തരാമോ എന്നും ചോദിക്കൂ."
       },
       "accepted_alternatives": [
         "Please speak slowly.",
