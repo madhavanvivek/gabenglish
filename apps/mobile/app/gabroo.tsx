@@ -374,6 +374,7 @@ export default function GabrooScreen(){
   transcriptionRecordingRef.current=null;
   let temporaryAudioDeleted=true;
   let cleanupAudioModeRestored=true;
+  let cleanupStatusCallbackDetached=true;
   transcriptionConversationIdRef.current=null;
   if(recording){
    const cleanup=await cleanupGabrooTranscriptionRecording({
@@ -384,10 +385,10 @@ export default function GabrooScreen(){
    });
    temporaryAudioDeleted=cleanup.temporaryFileDeleted;
    cleanupAudioModeRestored=cleanup.audioModeRestored;
-   if(!cleanup.statusCallbackDetached)cleanupAudioModeRestored=false;
+   cleanupStatusCallbackDetached=cleanup.statusCallbackDetached;
    if(cleanup.retainedUri)transcriptionUriRef.current=cleanup.retainedUri;
    else if(cleanup.temporaryFileDeleted&&transcriptionUriRef.current===uri)transcriptionUriRef.current=null;
-   if(!cleanup.recordingStopped)transcriptionRecordingRef.current=recording;
+   if(!cleanup.recordingStopped||!cleanup.statusCallbackDetached)transcriptionRecordingRef.current=recording;
   }else if(uri){
    const cleanup=await cleanupGabrooTranscriptionAudioFile({
     uri,
@@ -401,13 +402,14 @@ export default function GabrooScreen(){
    transcriptionUriRef.current=null;
    try{await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true});cleanupAudioModeRestored=true;}catch{cleanupAudioModeRestored=false;}
   }
-  const cleanupPending=!temporaryAudioDeleted||!cleanupAudioModeRestored||!!transcriptionRecordingRef.current;
+  const cleanupPending=!temporaryAudioDeleted||!cleanupAudioModeRestored||!cleanupStatusCallbackDetached||!!transcriptionRecordingRef.current;
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
    setTranscriptionCleanupPending(cleanupPending);
    if(!temporaryAudioDeleted)setSpeechNotice("The temporary audio could not be deleted. It has been retained so Gabroo can retry cleanup; please try Discard recording again.");
    else if(!cleanupAudioModeRestored)setSpeechNotice("The recording was deleted, but Android audio could not be reset. Try Discard recording again; if the problem persists, close and reopen Gabroo.");
+   else if(!cleanupStatusCallbackDetached)setSpeechNotice("The native recording callback could not be detached. Retry cleanup before starting another capture.");
    else if(cleanupPending)setSpeechNotice("The recording could not be fully stopped. Retry cleanup before starting another capture.");
   }
  };
