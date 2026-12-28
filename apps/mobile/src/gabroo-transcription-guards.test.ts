@@ -216,7 +216,7 @@ describe("Gabroo orphaned transcription audio cleanup",()=>{
    uri:"file:///temporary/orphaned-gabroo.m4a",
    deleteTemporaryFile,
    resetAudioMode
-  })).resolves.toBeUndefined();
+  })).resolves.toEqual({temporaryFileDeleted:false,audioModeRestored:true});
   expect(order).toEqual(["delete:file:///temporary/orphaned-gabroo.m4a","reset-audio"]);
   expect(resetAudioMode).toHaveBeenCalledOnce();
  });
