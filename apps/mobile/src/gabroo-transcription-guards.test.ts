@@ -4,6 +4,7 @@ import {
  cleanupAbandonedGabrooTranscriptionStart,
  cleanupGabrooTranscriptionRecording,
  cleanupGabrooTranscriptionAudioFile,
+ cleanupGabrooLocalMicrophoneTestRecording,
  canStartGabrooTranscriptionCapture,
  isGabrooTranscriptionCaptureCurrent,
  takeGabrooTranscriptionResources,
