@@ -162,6 +162,13 @@ for (const file of files) {
       }
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
+      } else {
+        if (lesson.body.speaking_prompt.length > 500) {
+          errors.push(label + ": speaking_prompt must be at most 500 characters");
+        }
+        if (containsMalayalamScript(lesson.body.speaking_prompt)) {
+          errors.push(label + ": speaking_prompt must contain English task text, not Malayalam-script learner guidance");
+        }
       }
       if (typeof lesson.body?.speaking_prompt_ml !== "string"
         || !lesson.body.speaking_prompt_ml.trim()
