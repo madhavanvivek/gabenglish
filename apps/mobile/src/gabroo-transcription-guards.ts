@@ -100,3 +100,20 @@ export async function cleanupAbandonedGabrooTranscriptionStart(args:{
  try{const uri=args.recording.getURI();if(uri)await args.deleteTemporaryFile(uri);}catch{}
  try{await args.resetAudioMode();}catch{}
 }
+
+/** Clean up a detached transcription recording without letting one failed native
+ * operation prevent the remaining resource-release steps. */
+export async function cleanupGabrooTranscriptionRecording(args:{
+ recording:GabrooAbandonedTranscriptionRecording;
+ fallbackUri:string|null;
+ deleteTemporaryFile:(uri:string)=>Promise<unknown>;
+ resetAudioMode:()=>Promise<unknown>;
+}):Promise<void>{
+ let uri=args.fallbackUri;
+ try{args.recording.setOnRecordingStatusUpdate(null);}catch{}
+ try{const currentUri=args.recording.getURI();if(currentUri)uri=currentUri;}catch{}
+ try{await args.recording.stopAndUnloadAsync();}catch{}
+ try{const currentUri=args.recording.getURI();if(currentUri)uri=currentUri;}catch{}
+ try{if(uri)await args.deleteTemporaryFile(uri);}catch{}
+ try{await args.resetAudioMode();}catch{}
+}
