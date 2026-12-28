@@ -176,3 +176,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Past-tense speaking evidence alignment
 
 - `ml-en.stage1.yesterday-and-past` — replaced generic speaking evidence tags with observable checks for three activities from yesterday, simple past tense across the activities, and clear sequencing. The speaking task already asks for three actions and the sentence frame scaffolds them with `Yesterday`, `Then` and `After that`; this aligns assessment evidence with that intended output. This is a structural assessment correction only. English and Malayalam educators should still verify the examples, task load and naturalness before approval. The lesson remains draft/pending review.
+
+
+- `ml-en.stage1.daily-routine` — made the speaking prompt explicitly request the wake-up time already represented in the sentence frame. Clarified the three outcomes as a usual wake-up time, one usual morning activity and the learner's current condition. Updated the Malayalam prompt and teaching goal; educator review should confirm the wording and beginner progression.
