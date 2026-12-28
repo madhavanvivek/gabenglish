@@ -371,9 +371,10 @@ export default function GabrooScreen(){
   const recording=transcriptionRecordingRef.current;
   const uri=transcriptionUriRef.current;
   transcriptionRecordingRef.current=null;
-  transcriptionUriRef.current=null;
+  let temporaryAudioDeleted=true;
   transcriptionConversationIdRef.current=null;
   if(recording){
+   transcriptionUriRef.current=null;
    await cleanupGabrooTranscriptionRecording({
     recording,
     fallbackUri:uri,
@@ -381,17 +382,21 @@ export default function GabrooScreen(){
     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
    });
   }else if(uri){
-   await cleanupGabrooTranscriptionAudioFile({
+   const cleanup=await cleanupGabrooTranscriptionAudioFile({
     uri,
     deleteTemporaryFile:temporaryUri=>FileSystem.deleteAsync(temporaryUri,{idempotent:true}),
     resetAudioMode:()=>Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true})
    });
+   temporaryAudioDeleted=cleanup.temporaryFileDeleted;
+   if(cleanup.temporaryFileDeleted&&transcriptionUriRef.current===uri)transcriptionUriRef.current=null;
   }else{
+   transcriptionUriRef.current=null;
    await Audio.setAudioModeAsync({allowsRecordingIOS:false,playsInSilentModeIOS:true}).catch(()=>undefined);
   }
   if(focusGeneration===screenFocusGeneration.current&&screenFocusedRef.current){
    setTranscriptionRecording(false);
    setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);
+   if(!temporaryAudioDeleted)setSpeechNotice("The temporary audio could not be deleted. It has been retained so Gabroo can retry cleanup; please try Discard recording again.");
   }
  };
  const startTranscriptionCapture=async()=>{
