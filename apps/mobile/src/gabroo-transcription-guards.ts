@@ -170,28 +170,51 @@ export type GabrooLocalCaptureCleanupResult = {
 };
 
 /** Report whether a local-only microphone test was actually released and deleted. */
+type GabrooLocalCaptureCleanupProgress = {
+ statusCallbackDetached:boolean;
+ recordingStopped:boolean;
+ uri:string|null;
+ finalUriReadSucceeded:boolean;
+ temporaryFileDeleted:boolean;
+ audioModeRestored:boolean;
+};
+const localCaptureCleanupProgress = new WeakMap<object,GabrooLocalCaptureCleanupProgress>();
+
 export async function cleanupGabrooLocalMicrophoneTestRecording(args:{
  recording:GabrooAbandonedTranscriptionRecording;
  deleteTemporaryFile:(uri:string)=>Promise<unknown>;
  resetAudioMode:()=>Promise<unknown>;
 }):Promise<GabrooLocalCaptureCleanupResult>{
- let uri:string|null=null;
- let finalUriReadSucceeded=false;
- let statusCallbackDetached=false;
- let recordingStopped=false;
- let temporaryFileDeleted=false;
- let audioModeRestored=false;
- try{args.recording.setOnRecordingStatusUpdate(null);statusCallbackDetached=true;}catch{}
- try{uri=args.recording.getURI();}catch{}
- try{await args.recording.stopAndUnloadAsync();recordingStopped=true;}catch{}
- try{const finalUri=args.recording.getURI();finalUriReadSucceeded=true;if(finalUri)uri=finalUri;}catch{}
- if(uri){
-  try{await args.deleteTemporaryFile(uri);temporaryFileDeleted=true;}catch{}
- }else{
-  temporaryFileDeleted=finalUriReadSucceeded;
+ let progress=localCaptureCleanupProgress.get(args.recording as object);
+ if(!progress){
+  progress={statusCallbackDetached:false,recordingStopped:false,uri:null,finalUriReadSucceeded:false,temporaryFileDeleted:false,audioModeRestored:false};
+  localCaptureCleanupProgress.set(args.recording as object,progress);
  }
- try{await args.resetAudioMode();audioModeRestored=true;}catch{}
- return {statusCallbackDetached,recordingStopped,temporaryFileDeleted,audioModeRestored};
+ if(!progress.statusCallbackDetached){
+  try{args.recording.setOnRecordingStatusUpdate(null);progress.statusCallbackDetached=true;}catch{}
+ }
+ if(!progress.uri){
+  try{progress.uri=args.recording.getURI();}catch{}
+ }
+ if(!progress.recordingStopped){
+  try{await args.recording.stopAndUnloadAsync();progress.recordingStopped=true;}catch{}
+ }
+ if(!progress.finalUriReadSucceeded){
+  try{const finalUri=args.recording.getURI();progress.finalUriReadSucceeded=true;if(finalUri)progress.uri=finalUri;}catch{}
+ }
+ if(!progress.temporaryFileDeleted){
+  if(progress.uri){
+   try{await args.deleteTemporaryFile(progress.uri);progress.temporaryFileDeleted=true;}catch{}
+  }else{
+   progress.temporaryFileDeleted=progress.finalUriReadSucceeded;
+  }
+ }
+ if(!progress.audioModeRestored){
+  try{await args.resetAudioMode();progress.audioModeRestored=true;}catch{}
+ }
+ const result={statusCallbackDetached:progress.statusCallbackDetached,recordingStopped:progress.recordingStopped,temporaryFileDeleted:progress.temporaryFileDeleted,audioModeRestored:progress.audioModeRestored};
+ if(Object.values(result).every(Boolean))localCaptureCleanupProgress.delete(args.recording as object);
+ return result;
 }
 
 /** Release an orphaned temporary audio file and restore the shared audio session. */
