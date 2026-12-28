@@ -90,3 +90,6 @@ This is a structural check only. It does not verify translation accuracy, Malaya
 ## Additional shopping-task alignment correction
 
 - `ml-en.stage1.shopping-and-prices` — the speaking task and Malayalam instruction now focus on the lesson objective: ask the price of one item and politely state the intention to buy it. The sentence frame and completion evidence check those two actions; the unrelated optional size request was removed. The guided-practice accepted answers no longer repeat an answer already listed as a primary answer. Reviewer should confirm Malayalam naturalness and that the revised prompt remains suitable for Stage 1.
+
+
+- Follow-up cleanup for `ml-en.stage1.shopping-and-prices`: removed the leftover smaller-size guided-practice item as well, so all guided practice now stays within the lesson's price-and-purchase objective. Primary and accepted answers are separated without duplicate entries. This supersedes the earlier note that described the size request as removed from the speaking task only.
