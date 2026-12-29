@@ -3564,7 +3564,7 @@
         },
         {
           "speaker": "Bank employee",
-          "text": "Yes, please keep an identity document with you."
+          "text": "Please check the requirements with the staff at the service desk."
         }
       ],
       "checks": [
@@ -3610,27 +3610,27 @@
         },
         {
           "id": "document",
-          "prompt_ml": "ഉപഭോക്താവ് എന്താണ് കൈവശം വയ്ക്കേണ്ടത്?",
+          "prompt_ml": "തിരിച്ചറിയൽ രേഖയെക്കുറിച്ച് ജീവനക്കാരൻ എന്താണ് പറയുന്നത്?",
           "choices": [
             {
               "id": "a",
-              "label": "A train ticket"
+              "label": "Check the requirements at the service desk"
             },
             {
               "id": "b",
-              "label": "An identity document"
+              "label": "Buy a train ticket"
             },
             {
               "id": "c",
-              "label": "A shopping receipt"
+              "label": "Go to a restaurant"
             }
           ],
-          "correct_option_id": "b",
-          "evidence_tag": "identifies_an_identity_document_request"
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_advice_to_check_document_requirements"
         }
       ],
       "production_notes": [
-        "Keep service desk and identity document clearly intelligible.",
+        "Keep service desk and the advice to check local requirements clearly intelligible.",
         "Use a courteous, neutral bank-counter tone.",
         "Do not imply that every bank service has the same document requirements."
       ]
