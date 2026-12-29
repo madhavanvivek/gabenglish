@@ -2175,3 +2175,7 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Re-check push and pull-request CI for exact head `167aed86cda018d5f61238d4be2fa021e55eae73`; inspect the contracts job result and fix any remaining regression before proceeding with the existing learner-to-Gabroo voice path.
+
+### CI queue observation — 2026-12-29
+- Rechecked after the code fix: exact code head `167aed86cda018d5f61238d4be2fa021e55eae73` now has push workflow `52553141165` and pull-request workflow `52553148475` in progress. Neither is complete; no pass is claimed.
+- PR #391 branch head is now the handover-only commit `21d9a7c2343b869acf09133cc2efa801e0f832ba`. The code-bearing SHA remains the one CI is validating. No reviews have been submitted; PR remains draft/open/unmerged.
