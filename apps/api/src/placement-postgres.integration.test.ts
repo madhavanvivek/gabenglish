@@ -1214,7 +1214,7 @@ integration("PostgreSQL placement session integration",()=>{
    const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
-   expect(counts.rows[0]).toMatchObject({lessons:38,versions:38,exercises:162,drafts:38});
+   expect(counts.rows[0]).toMatchObject({lessons:39,versions:39,exercises:165,drafts:39});
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
    await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
@@ -1561,11 +1561,11 @@ integration("PostgreSQL placement session integration",()=>{
    expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:38,approved_count:38,publishable:true}));
    const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
    expect(published.statusCode).toBe(200);
-   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:38});
+   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:39});
    const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
     "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
    );
-   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:38,current_versions:38});
+   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:38,current_versions:39});
    const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
    expect(audit.rows).toHaveLength(1);
   }finally{
