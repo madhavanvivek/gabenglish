@@ -133,6 +133,10 @@ describe("Stage 1 seed import mapping",()=>{
   const train=seed.items.find(item=>item.id==="ml-en.stage1.train-ticket-and-platform");
   expect(train?.body.quick_check.reference_answer).toContain("How much is it?");
   expect(train?.body.quick_check.prompt).toContain("അതിന് എത്രയാണ്?");
+  expect(train?.body.speaking_prompt).toContain("a destination of your choice");
+  expect(train?.body.speaking_prompt).not.toContain("Kannur");
+  expect(train?.body.speaking_sentence_frame).toContain("ticket to ____");
+  expect(train?.accepted_alternatives).toContain("I would like a ticket to [destination], please.");
   const introductionPractice=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
   expect(introductionPractice?.body.guided_practice[0]?.accepted_answers).toContain("I'm Rahul.");
   expect(introductionPractice?.body.guided_practice[2]?.accepted_answers).toContain("I'm learning English.");
