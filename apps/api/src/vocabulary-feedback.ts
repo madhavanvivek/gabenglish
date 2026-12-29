@@ -9,7 +9,7 @@ const vocabularyFeedbackItemSchema = z.object({
   feedback: z.string().trim().min(1).max(500),
 }).strict();
 
-export type ValidatedVocabularyFeedback = z.infer<typeof vocabularyFeedbackSchema>[number];
+export type ValidatedVocabularyFeedback = z.infer<typeof vocabularyFeedbackItemSchema>;
 
 /**
  * Accept only bounded, structured feedback for vocabulary items that were
