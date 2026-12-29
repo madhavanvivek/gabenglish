@@ -44,6 +44,18 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.progressionDecision).toBe("not_made");
   });
 
+  it("normalizes evidence IDs so whitespace cannot inflate independent samples or sessions", () => {
+    const evidence = completeEvidence.filter((item) => item.domain !== "functional_vocabulary").concat([
+      { domain: "functional_vocabulary", sampleId: " sample-1 ", sessionId: " session-1 ", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-1", sessionId: "session-2", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-2", sessionId: "session-1", score: 4, educatorReviewed: true },
+    ]);
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 2, sessionCount: 1 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
   it("recommends targeted practice when a domain is below target", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "grammar_and_patterns" ? { ...item, score: 2 } : item,
