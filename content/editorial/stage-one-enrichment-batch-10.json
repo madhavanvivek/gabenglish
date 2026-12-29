@@ -357,6 +357,54 @@
           "Checks whether an identity document is required."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-teacher-about-class",
+      "independent_practice": {
+        "task_type": "ask_teacher_class_details",
+        "prompt_ml": "പുതിയ ക്ലാസിനെക്കുറിച്ച് അധ്യാപകനോട് ചോദിക്കുക. ക്ലാസ് തുടങ്ങുന്ന സമയം, ക്ലാസ് മുറി, കൊണ്ടുവരേണ്ട സാധനങ്ങൾ എന്നിവ അന്വേഷിക്കുക.",
+        "learner_instruction_en": "Ask a teacher for the class start time, classroom location and materials you should bring.",
+        "constraints": [
+          "Ask a clear question about the start time.",
+          "Ask where the class takes place.",
+          "Ask what materials to bring."
+        ],
+        "expected_evidence": [
+          "asks_class_start_time",
+          "asks_class_location",
+          "checks_what_to_bring"
+        ],
+        "feedback_policy": "Accept natural alternatives including 'When does the class start?' and 'What do I need to bring?'. Keep the role-play focused on basic class information."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "What time class starts?",
+          "correction_en": "What time does the class start?",
+          "explanation_ml": "നേരിട്ടുള്ള present simple ചോദ്യത്തിൽ does ഉപയോഗിച്ച് subject-ന് മുമ്പ് വയ്ക്കണം. അതിനാൽ What time does the class start? എന്നാണ് ചോദിക്കേണ്ടത്.",
+          "retry_prompt_ml": "ക്ലാസ് തുടങ്ങുന്ന സമയം What time does ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Where the class is?",
+          "correction_en": "Where is the class?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ is subject-ന് മുമ്പ് വരും. Where is the class? എന്ന ക്രമം ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ക്ലാസ് എവിടെയാണെന്ന് Where is ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "What I should bring?",
+          "correction_en": "What should I bring?",
+          "explanation_ml": "Should ഉപയോഗിക്കുന്ന നേരിട്ടുള്ള ചോദ്യത്തിൽ should subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "കൊണ്ടുവരേണ്ടത് എന്താണെന്ന് What should I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "മറ്റൊരു ക്ലാസിന് മുമ്പ് അധ്യാപകനോട് സമയം, സ്ഥലം, കൊണ്ടുവരേണ്ട സാധനങ്ങൾ എന്നിവ ചോദിക്കുക.",
+        "context": "A different class and room from the listening example.",
+        "success_criteria": [
+          "Asks when the class begins.",
+          "Checks where it will take place.",
+          "Asks which materials are needed."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
