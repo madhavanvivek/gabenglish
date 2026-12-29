@@ -134,6 +134,22 @@ test("curriculum validator normalizes Unicode compatibility forms before compari
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("Stage 1 object-description speaking task practises adjective-before-noun and be-adjective patterns",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+    assert.ok(lesson,"expected object-description lesson");
+    assert.match(lesson.body.speaking_prompt,/adjective before the noun/);
+    assert.match(lesson.body.speaking_prompt,/be \\+ adjective/);
+    assert.match(lesson.body.speaking_prompt_ml,/നാമത്തിന് മുമ്പ്/);
+    assert.match(lesson.body.speaking_prompt_ml,/be \\+ adjective/);
+    assert.equal(lesson.body.speaking_sentence_frame,"This is a ____ ____. It is ____.");
+    assert.equal(lesson.body.quick_check.reference_answer,"This is a new phone. It is black.");
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 function editFirstEnrichment(directory,edit){
   const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
   const batch=JSON.parse(readFileSync(path,"utf8"));
