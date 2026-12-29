@@ -815,3 +815,18 @@ test("Stage 1 curriculum requires enough speaking evidence tags for its objectiv
     assert.match(result.stderr,/speaking completion evidence must provide at least one evidence tag per learning objective/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 direction, family and past-tense practice accept natural answer variants",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const findPractice=(id,prompt)=>pack.items.find(item=>item.id===id)?.body.guided_practice.find(item=>item.prompt===prompt);
+    assert.ok(findPractice("ml-en.stage1.asking-directions","ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?").accepted_answers.includes("Where is the bus terminal?"));
+    assert.ok(findPractice("ml-en.stage1.asking-directions","അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക.").accepted_answers.includes("Take a left at the next street."));
+    assert.ok(findPractice("ml-en.stage1.family-and-people","ഇത് എന്റെ സഹോദരിയാണ്.").accepted_answers.includes("This is my sister."));
+    assert.ok(findPractice("ml-en.stage1.yesterday-and-past","ഞാൻ ചന്തയിൽ പോയി.").accepted_answers.includes("I visited the market."));
+    assert.ok(findPractice("ml-en.stage1.yesterday-and-past","ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.").accepted_answers.includes("I made dinner at home."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
