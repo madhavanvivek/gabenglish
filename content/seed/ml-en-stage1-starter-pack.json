@@ -5973,7 +5973,7 @@
             ],
             "hint": "സമയം ചോദിക്കാൻ What time does ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! ക്ലാസ് തുടങ്ങുന്ന സമയം ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "ക്ലാസ് എവിടെയാണ്?",
@@ -6155,7 +6155,7 @@
             ],
             "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are there any ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! ഒഴിവുള്ള സീറ്റുകളുണ്ടോ എന്ന് ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "എനിക്ക് എങ്ങനെ ചേരാം?",
@@ -6337,7 +6337,7 @@
             ],
             "hint": "ഒരു കാര്യം ചെയ്യേണ്ട രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! പാർസൽ അയക്കുന്ന രീതി ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "അയക്കാൻ എത്ര ചെലവാകും?",
