@@ -550,6 +550,41 @@ describe("Gabroo transcription cleanup lock",()=>{
   expect(lock.current).toBe(false);
   await expect(withGabrooTranscriptionCleanupLock(lock,async()=>"retry succeeded")).resolves.toEqual({acquired:true,result:"retry succeeded"});
  });
+
+ it("restores detached resources when asynchronous cleanup throws, without overwriting newer resources",async()=>{
+  const lock={current:false};
+  const refs={
+   recording:{current:{id:"recording-original"} as {id:string}|null},
+   uri:{current:"file:///temporary/original.m4a" as string|null},
+   conversationId:{current:"conversation-original" as string|null}
+  };
+  await expect(withGabrooTranscriptionResourcesCleanupLock(lock,refs,async()=>{
+   refs.recording.current={id:"recording-newer"};
+   refs.uri.current="file:///temporary/newer.m4a";
+   refs.conversationId.current="conversation-newer";
+   throw new Error("unexpected cleanup failure");
+  })).rejects.toThrow("unexpected cleanup failure");
+  expect(refs.recording.current).toEqual({id:"recording-newer"});
+  expect(refs.uri.current).toBe("file:///temporary/newer.m4a");
+  expect(refs.conversationId.current).toBe("conversation-newer");
+  expect(lock.current).toBe(false);
+ });
+
+ it("restores detached resources when cleanup throws and no newer resource has taken ownership",async()=>{
+  const lock={current:false};
+  const refs={
+   recording:{current:{id:"recording-original"} as {id:string}|null},
+   uri:{current:"file:///temporary/original.m4a" as string|null},
+   conversationId:{current:"conversation-original" as string|null}
+  };
+  await expect(withGabrooTranscriptionResourcesCleanupLock(lock,refs,async()=>{
+   throw new Error("unexpected cleanup failure");
+  })).rejects.toThrow("unexpected cleanup failure");
+  expect(refs.recording.current).toEqual({id:"recording-original"});
+  expect(refs.uri.current).toBe("file:///temporary/original.m4a");
+  expect(refs.conversationId.current).toBe("conversation-original");
+  expect(lock.current).toBe(false);
+ });
 });
 
 
