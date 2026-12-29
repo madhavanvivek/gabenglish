@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 
 const secureStore=vi.hoisted(()=>new Map<string,string>([["gabenglish.auth.access","test-access-token"]]));
-const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})}}));
+const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,ignoreCancel:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})}}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>secureStore.get(key)??null,
  setItemAsync:async(key:string,value:string)=>{secureStore.set(key,value);},
@@ -19,7 +19,7 @@ vi.mock("expo-file-system",()=>({
    uploadAsync:vi.fn(()=>uploadState.hang?new Promise((_resolve,reject)=>{rejectUpload=reject;}):Promise.resolve(uploadState.result)),
    cancelAsync:vi.fn(async()=>{
     task.cancelled=true;
-    rejectUpload(Object.assign(new Error("cancelled"),{name:"AbortError"}));
+    if(!uploadState.ignoreCancel)rejectUpload(Object.assign(new Error("cancelled"),{name:"AbortError"}));
    })
   };
   uploadState.tasks.push(task);
@@ -38,6 +38,7 @@ beforeEach(()=>{
  secureStore.set("gabenglish.auth.access","test-access-token");
  uploadState.tasks.length=0;
  uploadState.hang=false;
+ uploadState.ignoreCancel=false;
  uploadState.abortOnCreate=null;
  uploadState.result={status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})};
  vi.stubGlobal("fetch",vi.fn());
@@ -149,6 +150,53 @@ describe("Gabroo audio upload cancellation",()=>{
   controller.abort();
   await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
   expect(uploadState.tasks[0].cancelAsync).toHaveBeenCalledOnce();
+ });
+
+ it("rejects promptly if native upload cancellation does not settle the upload promise",async()=>{
+  uploadState.hang=true;
+  uploadState.ignoreCancel=true;
+  const controller=new AbortController();
+  const pending=recognizeGabrooAudio({...input,signal:controller.signal});
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(uploadState.tasks).toHaveLength(1);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks[0].cancelAsync).toHaveBeenCalledOnce();
+ });
+
+
+
+ it("removes the abort listener after a successful recognition upload",async()=>{
+  const controller=new AbortController();
+  await expect(recognizeGabrooAudio({...input,signal:controller.signal})).resolves.toMatchObject({review_required:true});
+  expect(uploadState.tasks).toHaveLength(1);
+  controller.abort();
+  expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
+ });
+
+ it("removes the abort listener after a failed recognition upload",async()=>{
+  uploadState.result={status:503,body:JSON.stringify({error:{message:"Speech recognition is unavailable."}})};
+  const controller=new AbortController();
+  await expect(recognizeGabrooAudio({...input,signal:controller.signal})).rejects.toMatchObject({name:"AuthApiError",status:503});
+  expect(uploadState.tasks).toHaveLength(1);
+  controller.abort();
+  expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
+ });
+
+ it("does not retry recognition if cancellation occurs while refreshing an expired session",async()=>{
+  secureStore.set("gabenglish.auth.refresh","test-refresh-token");
+  uploadState.result={status:401,body:JSON.stringify({error:{message:"Session expired."}})};
+  let resolveRefresh:(response:Response)=>void=()=>{};
+  vi.mocked(fetch).mockImplementation(()=>new Promise<Response>(resolve=>{resolveRefresh=resolve;}));
+  const controller=new AbortController();
+  const pending=recognizeGabrooAudio({...input,signal:controller.signal});
+  await vi.waitFor(()=>expect(fetch).toHaveBeenCalledOnce());
+  controller.abort();
+  resolveRefresh(new Response(JSON.stringify({access_token:"refreshed-access-token-value",refresh_token:"refreshed-refresh-token-value-long-enough",token_type:"Bearer",expires_in:3600}),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks).toHaveLength(1);
+  expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
  });
 
  it("does not create an upload task for an already-cancelled request",async()=>{

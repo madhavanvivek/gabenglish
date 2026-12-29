@@ -110,6 +110,7 @@ describe("Gabroo pending transcription startup",()=>{
  });
  it.each([
   ["the learner switched conversations",{currentConversationId:"conversation-2"}],
+  ["the conversation association was cleared",{currentConversationId:null}],
   ["the screen focus generation changed",{currentFocusGeneration:5}],
   ["the Gabroo screen blurred",{screenFocused:false}],
   ["the app moved to the background",{appActive:false}]

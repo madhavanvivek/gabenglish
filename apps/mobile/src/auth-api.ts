@@ -141,6 +141,18 @@ export type SubscriptionStatus={access:"free"|"paid";active:boolean;entitlement:
  * returns an unconfirmed transcript only; the UI must show it for review.
  * This helper never submits transcript text to a conversation.
  */
+async function waitForRecognitionAbort<T>(operation:Promise<T>,signal?:AbortSignal):Promise<T>{
+ if(!signal)return operation;
+ if(signal.aborted)throw new AuthApiError("Speech recognition was cancelled.");
+ let onAbort:(()=>void)|undefined;
+ const cancelled=new Promise<never>((_,reject)=>{
+  onAbort=()=>reject(new AuthApiError("Speech recognition was cancelled."));
+  signal.addEventListener("abort",onAbort,{once:true});
+ });
+ try{return await Promise.race([operation,cancelled]);}
+ finally{if(onAbort)signal.removeEventListener("abort",onAbort);}
+}
+
 export async function recognizeGabrooAudio(input:{
  uri:string;
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
@@ -164,14 +176,19 @@ export async function recognizeGabrooAudio(input:{
     "x-gabroo-conversation-id":input.conversationId
    }
   });
-  const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
+  let rejectCancellation:(reason:AuthApiError)=>void=()=>{};
+  const cancellation=new Promise<never>((_,reject)=>{rejectCancellation=reject;});
+  const cancel=()=>{
+   void task.cancelAsync().catch(()=>undefined);
+   rejectCancellation(new AuthApiError("Speech recognition was cancelled."));
+  };
   input.signal?.addEventListener("abort",cancel,{once:true});
   if(input.signal?.aborted){
    input.signal.removeEventListener("abort",cancel);
    throw new AuthApiError("Speech recognition was cancelled.");
   }
   let result:Awaited<ReturnType<typeof task.uploadAsync>>;
-  try{result=await task.uploadAsync();}
+  try{result=await Promise.race([task.uploadAsync(),cancellation]);}
   catch(error){
    if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    throw error;
@@ -197,7 +214,7 @@ export async function recognizeGabrooAudio(input:{
   catch(error){
    if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    if(!(error instanceof AuthApiError)||error.status!==401)throw error;
-   await renewSession();
+   await waitForRecognitionAbort(renewSession(),input.signal);
    if(input.signal?.aborted)throw new AuthApiError("Speech recognition was cancelled.");
    const refreshed=await SecureStore.getItemAsync(ACCESS_KEY);
    if(!refreshed)throw new AuthApiError("Your session has expired. Please sign in again.",401);
