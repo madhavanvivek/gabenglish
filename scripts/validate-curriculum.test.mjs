@@ -809,7 +809,7 @@ test("Stage 1 curriculum requires enough speaking evidence tags for its objectiv
     const lesson=pack.items.find(item=>item.id==="ml-en.stage1.daily-routine");
     assert.ok(lesson,"expected daily-routine lesson");
     lesson.body.speaking_completion_evidence=lesson.body.speaking_completion_evidence.slice(0,2);
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/speaking completion evidence must provide at least one evidence tag per learning objective/);
