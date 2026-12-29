@@ -1687,3 +1687,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Verify exact-head CI, then inspect the route-param handling on the Gabroo screen to confirm the new prompt is applied only to the intended lesson-transfer session and cannot leak into a resumed unrelated conversation.
+
+## 2026-12-29 — Listening handoff CI correction
+
+- The first listening-handoff push run [#52523699608](https://github.com/madhavanvivek/gabenglish/actions/runs/52523699608) exposed a mobile typecheck failure: the new listening prompt builder was used in tests but omitted from the test-file import.
+- Corrected the import in `apps/mobile/src/gabroo-independent-practice.test.ts` (commit `f749d5d64bc3234779121f2b7f2efd5fbc65edb3`). No runtime behaviour was changed by this correction.
+- The previous run's API job remained in progress when inspected; its result must not be inferred.
+- New exact-head push workflow [#52523908944](https://github.com/madhavanvivek/gabenglish/actions/runs/52523908944) is running API and mobile jobs. Await both results before treating the listening handoff as verified.
+- Audited the Gabroo route application: the initial lesson prompt is bounded to 1,200 characters and is applied only through the existing lesson-transfer prompt gate while no active conversation is loaded. This supports the intended handoff; it is not a substitute for device acceptance.
