@@ -95,6 +95,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(dailyRoutine?.body.quick_check.prompt).toContain("തുടർന്ന് നടക്കാൻ പോകും");
   const politeRequests=seed.items.find(item=>item.id==="ml-en.stage1.polite-requests");
   expect(politeRequests?.body.quick_check.reference_answer).toContain("Could you say that again");
+  expect(politeRequests?.body.speaking_sentence_frame).toContain("Could you speak ____ , please?");
   const describingObjects=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
   expect(describingObjects?.body.quick_check.reference_answer).toContain("My phone is new and black.");
   const apologies=seed.items.find(item=>item.id==="ml-en.stage1.apologies-and-clarification");
@@ -131,8 +132,10 @@ describe("Stage 1 seed import mapping",()=>{
   const delivery=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
   expect(delivery?.body.quick_check.reference_answer).toContain("I am still waiting for my order.");
   expect(delivery?.body.quick_check.accepted_answers).toContain("Where is my order? When is it due to arrive? I am still waiting for it.");
+  expect(delivery?.body.speaking_sentence_frame).toContain("Where is my ____?");
   const clothing=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-clothing-size-colour");
   expect(clothing?.body.quick_check.reference_answer).toContain("Do you have it in blue?");
+  expect(clothing?.body.speaking_sentence_frame).toContain("Can I try it ____?");
   const train=seed.items.find(item=>item.id==="ml-en.stage1.train-ticket-and-platform");
   expect(train?.body.quick_check.reference_answer).toContain("How much is it?");
   expect(train?.body.quick_check.accepted_answers).toContain("May I have a ticket to Kannur, please? What is the fare? Which platform does the train depart from?");
