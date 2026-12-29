@@ -144,7 +144,7 @@ test("Stage 1 object-description speaking task practises adjective-before-noun a
     assert.match(lesson.body.speaking_prompt,/adjective before the noun/);
     assert.ok(lesson.body.speaking_prompt.includes("be + adjective"));
     assert.match(lesson.body.speaking_prompt_ml,/നാമത്തിന് മുമ്പ്/);
-    assert.match(lesson.body.speaking_prompt_ml,/be \+ adjective/);
+    assert.ok(lesson.body.speaking_prompt_ml.includes("be + adjective"));
     assert.equal(lesson.body.speaking_sentence_frame,"This is a ____ ____. It is ____.");
     assert.equal(lesson.body.quick_check.reference_answer,"This is a new phone. It is black.");
   }finally{rmSync(directory,{recursive:true,force:true});}
