@@ -2129,8 +2129,11 @@
         "speaking_prompt": "Tell Gabroo how you feel now using “I feel …” or “I am …”. State one simple need, then politely ask for help or a little rest.",
         "speaking_sentence_frame": "I feel ____ / I am ____. I need ____. Could you help me, please? / Could I have a little rest, please?",
         "quick_check": {
-          "prompt": "ഇന്ന് എനിക്ക് ക്ഷീണം തോന്നുന്നു. ഞാൻ തിരക്കിലാണ്. ദയവായി എനിക്ക് കുറച്ച് വിശ്രമം എടുക്കാമോ?",
-          "reference_answer": "I feel tired today. I am busy. Could I get some rest, please?"
+          "prompt": "ഇന്ന് എനിക്ക് ക്ഷീണം തോന്നുന്നു. എനിക്ക് കുറച്ച് വെള്ളം വേണം. ദയവായി എന്നെ സഹായിക്കാമോ?",
+          "reference_answer": "I feel tired today. I need some water. Could you help me, please?",
+          "accepted_answers": [
+            "I'm tired today. I need some water. Can you help me, please?"
+          ]
         },
         "vocabulary": [
           {
