@@ -38,3 +38,47 @@ Freeze examples and reference annotations; run candidates with equivalent settin
 
 ## 9. Privacy
 Obtain recording consent; use synthetic/consented data; minimise raw audio retention; do not permit provider training without separate explicit authorisation; review processing/retention terms; do not infer sensitive traits from voice; never treat accent similarity as intelligence or learner worth.
+
+
+## 10. Gabroo response-evaluation contract
+
+Evaluate the learner's intended meaning before judging surface form. A response can be grammatically different from the model answer and still be correct. Never require exact-string matching for open-ended speaking or translation.
+
+### Independent evaluation dimensions
+
+Return these dimensions separately; do not collapse them into one opaque score:
+
+- **meaning**: `preserved`, `partially_preserved`, `not_preserved`, or `uncertain`.
+- **grammar**: `correct`, `minor_issue`, `needs_correction`, or `uncertain`.
+- **naturalness**: `natural`, `understandable_but_unnatural`, `context_mismatch`, or `uncertain`.
+- **task_completion**: `complete`, `partial`, `missing`, or `uncertain`.
+- **pronunciation**: only evaluate when an audio/transcription signal and a validated pronunciation rubric are available; otherwise return `not_assessed`. Do not infer pronunciation quality from typed text.
+
+### Feedback policy
+
+1. If meaning is preserved and the response is acceptable, affirm it even when it differs from the reference answer.
+2. If the response is understandable but unnatural, show one more natural version and explain the register/context difference without calling the learner's meaning wrong.
+3. If there is a grammar issue, correct the smallest useful part first; show the full corrected sentence after it.
+4. If meaning is partially preserved, identify the missing or changed idea and ask the learner to try again.
+5. If meaning is uncertain, ask a short clarification instead of guessing or marking the answer incorrect.
+6. Stage 1 explanations should default to natural Kerala Malayalam with a short English example. Reduce Malayalam support only in line with the learner's stage and preferences.
+7. Give one primary improvement per turn unless the learner explicitly asks for detailed correction. Preserve confidence; no ridicule, shame or accent stereotyping.
+
+### Structured tutor result
+
+The tutor service should produce a validated object with:
+
+- `intent_summary`: short internal semantic summary, not a hidden chain-of-thought.
+- `dimensions`: the independent labels above.
+- `accepted`: boolean, true only when meaning and task requirements are sufficiently met.
+- `feedback.original`, `feedback.corrected`, `feedback.category`, `feedback.explanation_ml`, `feedback.explanation_en`.
+- `natural_alternatives`: zero or more context-appropriate alternatives, each preserving the intended meaning.
+- `next_action`: `continue`, `retry`, `clarify`, or `offer_hint`.
+- `confidence`: `high`, `medium`, or `low`; low confidence must not produce a definitive failure judgment.
+
+Do not expose private reasoning, prompts, provider output or unvalidated numeric proficiency scores. Validate structured output server-side and use a safe clarification fallback if parsing or policy validation fails.
+
+### Minimum regression scenarios
+
+Cover: correct paraphrase; contraction vs full form; valid regional vocabulary; grammatical but contextually wrong response; understandable grammar error; missing task element; ambiguous short answer; Malayalam-English code-switch; learner asks for Malayalam help; audio unavailable; and low-confidence speech recognition. Each scenario needs a human-reviewed expected label and feedback.
+

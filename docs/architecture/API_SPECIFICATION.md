@@ -44,3 +44,53 @@ Request fields: session_id; input.type (text or audio reference); input.text whe
 
 ## 11. Required next contracts
 OpenAPI 3.x; request/response schemas; auth and role matrix; error catalogue; pagination/filter conventions; rate limits; idempotency; contract tests and generated-client strategy.
+
+
+## 11. Tutor evaluation response contract
+
+For `POST /tutor/respond` and speaking-turn evaluation, return a stable, validated result rather than a free-form model blob.
+
+Suggested response shape (field names are normative; enum values are illustrative and versioned):
+
+```json
+{
+  "turn_id": "opaque-id",
+  "reply": {
+    "text": "That works! You can also say: I enjoy tea.",
+    "language": "en",
+    "audio_asset_id": null
+  },
+  "evaluation": {
+    "accepted": true,
+    "confidence": "high",
+    "dimensions": {
+      "meaning": "preserved",
+      "grammar": "correct",
+      "naturalness": "natural",
+      "task_completion": "complete",
+      "pronunciation": "not_assessed"
+    },
+    "feedback": {
+      "original": "I enjoy tea.",
+      "corrected": null,
+      "category": null,
+      "explanation_ml": "ഇതും ശരിയായും സ്വാഭാവികമായും പറയാം.",
+      "explanation_en": "This is also a natural way to express your preference."
+    },
+    "natural_alternatives": [],
+    "next_action": "continue"
+  }
+}
+```
+
+Contract requirements:
+
+- Keep meaning, grammar, naturalness, task completion and pronunciation as separate dimensions.
+- `pronunciation` must be `not_assessed` for text-only turns.
+- Do not reject a valid paraphrase merely because it differs from a reference answer.
+- When confidence is low or meaning is uncertain, ask a clarification; do not issue a definitive wrong-answer verdict.
+- Return one priority correction by default; detailed correction is opt-in.
+- Keep learner-facing Malayalam explanations stage-aware and user-safe.
+- Validate enums, lengths and required fields server-side; do not return provider raw payloads, hidden prompts or internal reasoning.
+- Version the response schema and add contract tests for each evaluation scenario before provider integration.
+
