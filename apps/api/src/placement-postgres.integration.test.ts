@@ -1310,6 +1310,15 @@ integration("PostgreSQL placement session integration",()=>{
     [assessment.rows[0]!.id,validSession]
    );
    expect(verifiedEvidence.rows[0]).toMatchObject({review_status:"pending",rubric_score:null});
+   // A single completed Gabroo session can contribute at most one evidence row
+   // to the same assessment; retries must not duplicate learner evidence.
+   await client.query("SAVEPOINT duplicate_gabroo_session_evidence");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,validSession]
+   )).rejects.toThrow("learner_stage_assessment_one_gabroo_session_evidence_uq");
+   await client.query("ROLLBACK TO SAVEPOINT duplicate_gabroo_session_evidence");
+   await client.query("RELEASE SAVEPOINT duplicate_gabroo_session_evidence");
 
    // A completed session with a speaking turn but no consumed voice receipt is not verified.
    const unverifiedSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
