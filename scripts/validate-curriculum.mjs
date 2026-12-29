@@ -148,7 +148,7 @@ for (const file of files) {
             errors.push(objectiveLabel + ": objective must be non-empty text of at most 200 characters");
             continue;
           }
-          const normalizedObjective = objective.normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("en");
+          const normalizedObjective = objective.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en");
           if (objectiveSet.has(normalizedObjective)) {
             errors.push(objectiveLabel + ": duplicate learning objective");
           }
