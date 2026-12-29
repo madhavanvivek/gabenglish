@@ -246,6 +246,13 @@ for (const file of files) {
           errors.push(label + ": speaking_sentence_frame must include at least one fill-in placeholder");
         }
       }
+      const objectiveCount = Array.isArray(lesson.learning_objectives) ? lesson.learning_objectives.length : 0;
+      const evidenceCount = Array.isArray(lesson.body?.speaking_completion_evidence)
+        ? lesson.body.speaking_completion_evidence.length
+        : 0;
+      if (objectiveCount > 0 && evidenceCount < objectiveCount) {
+        errors.push(label + ": speaking completion evidence must provide at least one evidence tag per learning objective");
+      }
       const speakingEvidence = lesson.body?.speaking_completion_evidence;
       if (!Array.isArray(speakingEvidence) || speakingEvidence.length < 1 || speakingEvidence.length > 8) {
         errors.push(label + ": Stage 1 requires 1–8 speaking completion evidence tags");
