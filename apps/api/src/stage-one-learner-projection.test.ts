@@ -22,6 +22,16 @@ describe("Stage 1 learner projection answer-key boundary",()=>{
       expect(learner,item.id+" must produce learner-safe content").not.toBeNull();
       expect(learner).not.toHaveProperty("authoring");
 
+      const speakingBlock=learner!.blocks.find(block=>block.type==="speaking");
+      expect(speakingBlock,item.id+" must retain its learner-facing Gabroo speaking task").toBeDefined();
+      if(speakingBlock?.type==="speaking"){
+        expect(speakingBlock.id).toBe(item.id.replace(/[^a-z0-9_-]/gi,"-")+"-speaking");
+        expect(speakingBlock.instruction).toBe(item.body.speaking_prompt_ml);
+        expect(speakingBlock.prompt).toBe(item.body.speaking_prompt);
+        expect(speakingBlock.sentence_frame).toBe(item.body.speaking_sentence_frame);
+        expect(speakingBlock).not.toHaveProperty("speaking_completion_evidence");
+      }
+
       for(const block of learner!.blocks){
         if(block.type==="exercise"){
           expect(block,item.id+" exercise must not expose accepted answers").not.toHaveProperty("accepted_answers");
