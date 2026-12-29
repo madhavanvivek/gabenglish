@@ -607,7 +607,10 @@
             "answers": [
               "How much is this pen?"
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "How much does this pen cost?",
+              "What's the price of this pen?"
+            ],
             "hint": "വില ചോദിക്കാൻ How much ഉപയോഗിക്കുക.",
             "feedback": "How much is this pen?",
             "stage_one_domain": "functional_vocabulary"
@@ -642,7 +645,10 @@
           {
             "prompt_ml": "ഇതിന് എത്രയാണ്?",
             "target_en": "How much is this?",
-            "accepted_alternatives": [],
+            "accepted_alternatives": [
+              "How much does this cost?",
+              "What's the price of this?"
+            ],
             "note_ml": "വില ചോദിക്കാൻ സാധാരണ ഉപയോഗിക്കുന്ന ചോദ്യം."
           }
         ],
@@ -1394,7 +1400,9 @@
             "answers": [
               "There are four people in my family."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "There are four members in my family."
+            ],
             "hint": "എണ്ണം പറയാൻ There are ... ഉപയോഗിക്കുക.",
             "feedback": "There are four people in my family.",
             "stage_one_domain": "sentence_construction"
@@ -1414,7 +1422,9 @@
             "answers": [
               "My mother is a teacher."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "My mum is a teacher."
+            ],
             "hint": "കുടുംബാംഗത്തെക്കുറിച്ച് ഒരു കാര്യം പറയാൻ My ... is a ... ഉപയോഗിക്കുക.",
             "feedback": "My mother is a teacher.",
             "stage_one_domain": "sentence_construction"
@@ -4382,12 +4392,12 @@
             "note_ml": "ഒന്നിലധികം സാധനങ്ങൾ കണ്ടെത്താൻ കഴിയുന്നില്ലെന്ന് പറയാൻ I can't find ... ഉപയോഗിക്കാം. Cannot എന്നതിന്റെ ചുരുക്കരൂപമാണ് can't."
           },
           {
-            "prompt_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ ഓഫീസിലായിരുന്നു.",
-            "target_en": "I last had it in the office.",
+            "prompt_ml": "അവസാനമായി അവ എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
+            "target_en": "I last had them in the car.",
             "accepted_alternatives": [
-              "The last time I had it was in the office."
+              "The last time I had them was in the car."
             ],
-            "note_ml": "ഒരു സാധനം അവസാനമായി എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... എന്ന് തുടങ്ങാം."
+            "note_ml": "Keys ബഹുവചനമായതിനാൽ അവയെ സൂചിപ്പിക്കാൻ them ഉപയോഗിക്കുക. അവസാനമായി അവ എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had them ... എന്ന് തുടങ്ങാം."
           },
           {
             "prompt_ml": "എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ?",
