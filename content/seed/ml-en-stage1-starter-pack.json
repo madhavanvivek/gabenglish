@@ -1607,10 +1607,11 @@
           "sequences_yesterdays_activities_clearly"
         ],
         "quick_check": {
-          "prompt": "ഞാൻ ഇന്നലെ വീട്ടിൽ നിന്നു. ഞാൻ ഒരു പുസ്തകം വായിച്ചു.",
-          "reference_answer": "I stayed at home yesterday. I read a book.",
+          "prompt": "ഇന്നലെ ഞാൻ വീട്ടിൽ നിന്നു. ആദ്യം മുറി വൃത്തിയാക്കി. പിന്നീട് ഒരു പുസ്തകം വായിച്ചു. അതിനുശേഷം അത്താഴം പാകം ചെയ്തു.",
+          "reference_answer": "I stayed at home yesterday. First, I cleaned my room. Then I read a book. After that, I cooked dinner.",
           "accepted_answers": [
-            "I was at home yesterday. I read a book."
+            "I was at home yesterday. First, I cleaned my room. Then I read a book. After that, I made dinner.",
+            "Yesterday, I stayed home. First, I tidied my room. Then I read a book. After that, I cooked dinner."
           ]
         },
         "teaching_points": [
