@@ -1799,8 +1799,8 @@
         "speaking_prompt": "Describe an object in your home using two simple adjectives.",
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
-          "prompt": "ഇത് ഒരു ചെറിയ ബാഗാണ്. എന്റെ മുറി വൃത്തിയുള്ളതാണ്. അവൾക്ക് ഒരു പുതിയ ഫോൺ ഉണ്ട്.",
-          "reference_answer": "This is a small bag. My room is clean. She has a new phone."
+          "prompt": "My phone is new and black എന്ന വാക്യത്തിലെ രണ്ട് വിശേഷണങ്ങൾ ഏതെല്ലാം?",
+          "reference_answer": "new, black"
         },
         "vocabulary": [
           {
