@@ -1417,9 +1417,7 @@
             "answers": [
               "This is my sister."
             ],
-            "accepted_answers": [
-              "This is my sister."
-            ],
+            "accepted_answers": [],
             "hint": "ഒരാളെ പരിചയപ്പെടുത്താൻ This is my ... ഉപയോഗിക്കുക.",
             "feedback": "This is my sister.",
             "stage_one_domain": "functional_vocabulary"
@@ -1862,7 +1860,8 @@
         ],
         "speaking_completion_evidence": [
           "identifies_the_object_being_described",
-          "uses_two_appropriate_describing_words"
+          "uses_two_appropriate_describing_words",
+          "places_an_adjective_before_a_noun"
         ],
         "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് രണ്ട് ചെറിയ ഇംഗ്ലീഷ് വാക്യങ്ങൾ പറയൂ. 'a small bag' എന്നതുപോലെ നാമത്തിന് മുമ്പ് ഒരു വിശേഷണം ഉപയോഗിക്കൂ. തുടർന്ന് 'The bag is heavy' എന്നതുപോലെ be + adjective ഉപയോഗിച്ച് മറ്റൊരു വിശേഷണം പറയൂ."
       },
