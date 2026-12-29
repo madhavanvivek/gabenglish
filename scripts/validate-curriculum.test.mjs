@@ -142,7 +142,7 @@ test("Stage 1 object-description speaking task practises adjective-before-noun a
     const lesson=pack.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
     assert.ok(lesson,"expected object-description lesson");
     assert.match(lesson.body.speaking_prompt,/adjective before the noun/);
-    assert.match(lesson.body.speaking_prompt,/be \+ adjective/);
+    assert.ok(lesson.body.speaking_prompt.includes("be + adjective"));
     assert.match(lesson.body.speaking_prompt_ml,/നാമത്തിന് മുമ്പ്/);
     assert.match(lesson.body.speaking_prompt_ml,/be \+ adjective/);
     assert.equal(lesson.body.speaking_sentence_frame,"This is a ____ ____. It is ____.");
