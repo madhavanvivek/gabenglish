@@ -148,7 +148,7 @@ describe("Stage 1 seed import mapping",()=>{
   const requests=seed.items.find(item=>item.id==="ml-en.stage1.polite-requests");
   expect(requests?.body.guided_practice[1]?.accepted_answers).toContain("Could you speak slowly, please?");
   const shopping=seed.items.find(item=>item.id==="ml-en.stage1.shopping-and-prices");
-  expect(shopping?.body.guided_practice[0]?.accepted_answers).toContain("How much does this bag cost?");
+  expect(shopping?.body.guided_practice[0]?.accepted_answers).toContain("What's the price of this?");
   const commuting=seed.items.find(item=>item.id==="ml-en.stage1.transport-and-commuting");
   expect(commuting?.body.guided_practice[0]?.accepted_answers).toContain("I go by train.");
   const payment=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-payment-methods-receipt");
