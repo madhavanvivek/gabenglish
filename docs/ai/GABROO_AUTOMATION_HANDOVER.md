@@ -1674,3 +1674,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue the learner-facing lesson-to-Gabroo handoff audit, especially the listening activity path, and verify that Gabroo receives only task instructions and not transcripts, answer keys or private correction notes. Keep physical Android acceptance and human editorial approval as separate release gates.
+
+## 2026-12-29 — Listening activity to Gabroo handoff
+
+- Added a learner-facing “Practise what you heard with Gabroo” link to listening activities in `apps/mobile/app/lesson/[id].tsx`.
+- The handoff sends only the activity title, authored learner instruction and linked comprehension question. It does not send the listening transcript or answer key.
+- Added a bounded prompt builder in `apps/mobile/src/gabroo-independent-practice.ts` that asks Gabroo to elicit the learner's own understanding, offer a small hint when needed, and guide one question at a time.
+- Explicit safeguards prohibit transcript/answer-key disclosure, answering the comprehension question for the learner, scoring, mastery/CEFR claims and lesson-answer submission.
+- Added unit tests for the listening handoff content, guardrails and prompt-length bound.
+- Exact-head CI for this handoff change is pending; do not claim validation until push and pull-request API/mobile jobs complete.
+- PR #384 remains draft/unmerged. No audio recording, transcript publication, provider activation, learner-data mutation or production deployment occurred.
+
+### Next step
+- Verify exact-head CI, then inspect the route-param handling on the Gabroo screen to confirm the new prompt is applied only to the intended lesson-transfer session and cannot leak into a resumed unrelated conversation.
