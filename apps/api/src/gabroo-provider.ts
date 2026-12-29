@@ -106,7 +106,7 @@ function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_patte
   // English coaching fields must remain English after truncation; Malayalam
   // explanations and retry prompts are checked independently below.
   const hasLatinOnlyText=(value:string)=>/\p{Script=Latin}/u.test(value)
-    &&!(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}]/u.test(value));
+    &&!(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}\p{S}\u200D]/u.test(value));
   if(!hasLatinOnlyText(learnerPattern)||!hasLatinOnlyText(correction))continue;
   if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
   commonErrors.push({
