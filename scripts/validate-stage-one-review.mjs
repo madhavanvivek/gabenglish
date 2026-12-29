@@ -49,6 +49,13 @@ for(const asset of listeningAssets){
   }
  }
 }
+if(listeningAssets.length!==40)fail(`Stage 1 listening script pack must contain 40 scripts; found ${listeningAssets.length}.`);
+const lessonsWithListening=new Set(listeningAssets.map(asset=>asset.lesson_id));
+for(const lessonId of lessonIds)if(!lessonsWithListening.has(lessonId))fail(`Stage 1 lesson ${lessonId} has no listening script.`);
+for(const asset of listeningAssets){
+ if(asset.audio_url!==undefined||asset.audio_file!==undefined||asset.recording_url!==undefined)fail(`Script-only listening activity ${asset.id} must not contain a playable audio reference.`);
+ if(asset.audio_status==="script_only"&&asset.recorded_at!==undefined)fail(`Script-only listening activity ${asset.id} must not contain recording provenance.`);
+}
 const requiredLessonRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
 const requiredListeningRoles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"];
 const requiredEnrichmentRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
