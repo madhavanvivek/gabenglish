@@ -732,3 +732,20 @@ describe("Gabroo semantic policy across every conversation mode",()=>{
   }
  });
 });
+
+
+describe("Gabroo regional language and code-switch safeguards",()=>{
+ const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
+ it.each([
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const}
+ ])("does not treat regional language or understandable code-switching as an automatic error for $direction",({direction,support,target})=>{
+  for(const mode of modes){
+   const policy=buildGabrooTeachingPolicy({mode,supportLanguage:support,learningDirection:direction,targetLanguage:target,stage:1});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("Do not label a valid regional expression or an understandable code-switch as wrong merely because it differs from the model phrase.");
+   expect(guidance).toContain("If the learner's meaning or the task requirement is genuinely ambiguous, ask one short clarification");
+   expect(guidance).toContain("Preserve the learner's meaning");
+  }
+ });
+});
