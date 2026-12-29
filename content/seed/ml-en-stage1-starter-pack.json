@@ -6269,6 +6269,188 @@
         "source_notes": "Stage 1 general school/course office enquiry draft. Verify Kerala Malayalam phrasing and regional spelling preferences for enrol/enroll; do not imply a specific institution's admission rules."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.send-a-parcel-at-post-office",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Send a parcel at the post office",
+      "summary": "Ask how to send a parcel, check the delivery cost and confirm the expected delivery time.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "post-office",
+        "sending-parcels",
+        "everyday-services",
+        "asking-for-information",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask how to send a parcel.",
+        "Ask how much delivery costs.",
+        "Check when the parcel is expected to arrive."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.ask-about-payment-methods-receipt",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use simple polite questions to send a parcel and understand basic postage information.",
+        "explanation_en": "At a post office, tell the staff member that you want to send a parcel. Ask How can I send this parcel? Check the price with How much does it cost to send? Ask about the delivery time with When will it arrive? The staff member may ask for the destination and parcel details. Give only the information requested and ask for a receipt if you need one.",
+        "explanation_ml": "പോസ്റ്റ് ഓഫീസിൽ ഒരു പാർസൽ അയക്കണമെന്ന് ജീവനക്കാരനോട് പറയാം. അയക്കുന്ന രീതി അറിയാൻ How can I send this parcel? എന്ന് ചോദിക്കാം. ചെലവ് അറിയാൻ How much does it cost to send? എന്ന് ചോദിക്കാം. എത്തുന്ന സമയം അറിയാൻ When will it arrive? എന്ന് ചോദിക്കാം. ജീവനക്കാരൻ ലക്ഷ്യസ്ഥലവും പാർസലിന്റെ വിവരങ്ങളും ചോദിച്ചേക്കാം. ആവശ്യപ്പെട്ട വിവരങ്ങൾ മാത്രം നൽകുക. ആവശ്യമെങ്കിൽ രസീത് ചോദിക്കാം.",
+        "examples": [
+          {
+            "en": "How can I send this parcel?",
+            "ml": "എനിക്ക് ഈ പാർസൽ എങ്ങനെ അയക്കാം?"
+          },
+          {
+            "en": "How much does it cost to send?",
+            "ml": "അയക്കാൻ എത്ര ചെലവാകും?"
+          },
+          {
+            "en": "When will it arrive?",
+            "ml": "ഇത് എപ്പോൾ എത്തും?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഈ പാർസൽ എങ്ങനെ അയക്കാം?",
+            "answers": [
+              "How can I send this parcel?"
+            ],
+            "accepted_answers": [
+              "How do I send this parcel?",
+              "What is the way to send this parcel?"
+            ],
+            "hint": "ഒരു കാര്യം ചെയ്യേണ്ട രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! പാർസൽ അയക്കുന്ന രീതി ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "അയക്കാൻ എത്ര ചെലവാകും?",
+            "answers": [
+              "How much does it cost to send?"
+            ],
+            "accepted_answers": [
+              "How much will it cost to send?",
+              "What is the cost of sending it?"
+            ],
+            "hint": "വിലയോ ചെലവോ ചോദിക്കാൻ How much does it cost ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! അയക്കാനുള്ള ചെലവ് ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഇത് എപ്പോൾ എത്തും?",
+            "answers": [
+              "When will it arrive?"
+            ],
+            "accepted_answers": [
+              "When will the parcel arrive?",
+              "When can I expect it to arrive?"
+            ],
+            "hint": "ഭാവിയിലെ സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! എത്തുന്ന സമയം ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you are at a post office with a parcel. Ask how to send it, check the delivery cost and ask when it will arrive.",
+        "speaking_sentence_frame": "How can I send this ___? How much does it cost to ___? When will it ___?",
+        "speaking_completion_evidence": [
+          "asks_parcel_sending_process",
+          "checks_postage_cost",
+          "checks_expected_arrival"
+        ],
+        "quick_check": {
+          "prompt": "ഈ പാർസൽ എങ്ങനെ അയക്കാം? എത്ര ചെലവാകും? എപ്പോൾ എത്തും?",
+          "reference_answer": "How can I send this parcel? How much does it cost to send? When will it arrive?",
+          "accepted_answers": [
+            "How do I send this parcel? How much will it cost to send? When will the parcel arrive?",
+            "What is the way to send this parcel? What is the cost of sending it? When can I expect it to arrive?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഈ പാർസൽ എങ്ങനെ അയക്കാം?",
+            "target_en": "How can I send this parcel?",
+            "accepted_alternatives": [
+              "How do I send this parcel?",
+              "What is the way to send this parcel?"
+            ],
+            "note_ml": "ഒരു കാര്യം ചെയ്യേണ്ട രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "അയക്കാൻ എത്ര ചെലവാകും?",
+            "target_en": "How much does it cost to send?",
+            "accepted_alternatives": [
+              "How much will it cost to send?",
+              "What is the cost of sending it?"
+            ],
+            "note_ml": "ചെലവ് ചോദിക്കാൻ How much does it cost ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഇത് എപ്പോൾ എത്തും?",
+            "target_en": "When will it arrive?",
+            "accepted_alternatives": [
+              "When will the parcel arrive?",
+              "When can I expect it to arrive?"
+            ],
+            "note_ml": "ഭാവിയിൽ എത്തുന്ന സമയം ചോദിക്കാൻ When will ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "parcel",
+            "ml": "പാർസൽ",
+            "example": "I want to send a parcel.",
+            "example_ml": "എനിക്ക് ഒരു പാർസൽ അയക്കണം."
+          },
+          {
+            "en": "cost",
+            "ml": "ചെലവ് / വില",
+            "example": "How much does it cost?",
+            "example_ml": "ഇതിന് എത്ര ചെലവാകും?"
+          },
+          {
+            "en": "arrive",
+            "ml": "എത്തുക",
+            "example": "When will the parcel arrive?",
+            "example_ml": "പാർസൽ എപ്പോൾ എത്തും?"
+          }
+        ],
+        "speaking_prompt_ml": "ഒരു പാർസലുമായി പോസ്റ്റ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. അത് എങ്ങനെ അയക്കാം, എത്ര ചെലവാകും, എപ്പോൾ എത്തും എന്നിവ ചോദിക്കൂ."
+      },
+      "accepted_alternatives": [
+        "How do I send this parcel?",
+        "What is the way to send this parcel?",
+        "How much will it cost to send?",
+        "What is the cost of sending it?",
+        "When will the parcel arrive?",
+        "When can I expect it to arrive?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "General post-office parcel enquiry draft. Verify natural Kerala Malayalam and avoid implying a universal delivery price, service level or arrival guarantee."
+      },
+      "status": "draft"
     }
   ]
 }

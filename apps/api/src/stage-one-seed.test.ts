@@ -16,19 +16,19 @@ describe("Stage 1 seed import mapping",()=>{
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  expect(seed.items).toHaveLength(36);
+  expect(seed.items).toHaveLength(37);
   const describingLesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
   expect(describingLesson?.body.quick_check.reference_answer).toBe("This is a new phone. It is black.");
   expect(describingLesson?.body.quick_check.prompt).toBe("ഇത് ഒരു പുതിയ ഫോണാണ്. ഇത് കറുത്തതാണ്.");
   expect(describingLesson?.body.quick_check.accepted_answers).toContain("This is a new mobile phone. It is black.");
-  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(118);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(121);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
-  expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(36);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(37);
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_prompt)&&!/[ഀ-ൿ]/u.test(item.body.speaking_prompt))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt.trim().length>0&&item.body.speaking_prompt.length<=500)).toBe(true);
-  expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(36);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(37);
   expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
   const yesterdayLesson=seed.items.find(item=>item.id==="ml-en.stage1.yesterday-and-past");
   const mappedYesterday=mapStageOneSeedItem(yesterdayLesson!);
@@ -196,22 +196,29 @@ describe("Stage 1 seed import mapping",()=>{
   expect(enrolment?.body.guided_practice[1]?.accepted_answers).toContain("How do I enrol?");
   expect(enrolment?.body.guided_practice[2]?.accepted_answers).toContain("What documents do I need?");
   expect(enrolment?.body.speaking_completion_evidence).toEqual(["checks_course_availability","asks_enrolment_process","checks_required_documents"]);
+  const parcelLesson=seed.items.find(item=>item.id==="ml-en.stage1.send-a-parcel-at-post-office");
+  expect(parcelLesson).toMatchObject({title:"Send a parcel at the post office",status:"draft",editorial:{review_status:"pending"}});
+  expect(parcelLesson?.body.guided_practice).toHaveLength(3);
+  expect(parcelLesson?.body.guided_practice[0]?.answers).toContain("How can I send this parcel?");
+  expect(parcelLesson?.body.guided_practice[1]?.accepted_answers).toContain("How much will it cost to send?");
+  expect(parcelLesson?.body.guided_practice[2]?.accepted_answers).toContain("When will the parcel arrive?");
+  expect(parcelLesson?.body.speaking_completion_evidence).toEqual(["asks_parcel_sending_process","checks_postage_cost","checks_expected_arrival"]);
   const roleplayFocus=seed.items.map(item=>{
    const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
    expect(projected).not.toBeNull();
    return buildGabrooLessonRoleplayFocus(projected!,"ml_to_en");
   });
-  expect(roleplayFocus).toHaveLength(36);
+  expect(roleplayFocus).toHaveLength(37);
   expect(roleplayFocus.every(focus=>focus.length>0&&focus.length<=3)).toBe(true);
   expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
 
 
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(109);
-  expect(new Set(seed.items.map(item=>item.id)).size).toBe(36);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(112);
+  expect(new Set(seed.items.map(item=>item.id)).size).toBe(37);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(118);
+  expect(new Set(exerciseIds).size).toBe(121);
   const appointmentStructure=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentStructure).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentStructure?.body.guided_practice).toHaveLength(4);
@@ -313,8 +320,8 @@ describe("Stage 1 seed import mapping",()=>{
     expect(evaluateAuthoredExercise(quickCheckExercise!,acceptedAnswer)).toMatchObject({correct:true});
    }
   }
-  expect(allQuickCheckIds).toHaveLength(36);
-  expect(new Set(allQuickCheckIds).size).toBe(36);
+  expect(allQuickCheckIds).toHaveLength(37);
+  expect(new Set(allQuickCheckIds).size).toBe(37);
   expect(allMappedExerciseIds).toHaveLength(138);
   expect(new Set(allMappedExerciseIds).size).toBe(138);
  });
