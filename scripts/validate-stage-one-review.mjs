@@ -50,6 +50,7 @@ for(const asset of listeningAssets){
   for(const check of asset.checks){
    if(typeof check.id!=="string"||!check.id.trim())fail(`Listening script ${asset.id} has a comprehension check with a missing or invalid ID.`);
    if(typeof check.prompt_ml!=="string"||!check.prompt_ml.trim())fail(`Listening script ${asset.id} check ${check.id} is missing its Malayalam prompt.`);
+   else if(!/[ഀ-ൿ]/u.test(check.prompt_ml))fail(`Listening script ${asset.id} check ${check.id} prompt must contain Malayalam text.`);
    if(!Array.isArray(check.choices)||check.choices.length<2||check.choices.length>4)fail(`Listening script ${asset.id} check ${check.id} must contain between two and four choices.`);
    else{
     unique(check.choices.map(choice=>choice.id),`Listening script ${asset.id} check ${check.id} choices`);
