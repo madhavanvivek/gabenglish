@@ -961,3 +961,24 @@ test("Stage 1 service quick checks accept natural alternatives for clarification
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 core everyday quick checks accept natural beginner-friendly response variants",()=>{
+  const directory=makeFixture();
+  try{
+    const packPath=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(packPath,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const expected={
+      "ml-en.stage1.introductions":"I'm Meera, and I'm from Kerala. I'm learning to speak English.",
+      "ml-en.stage1.daily-routine":"I get up at 6 a.m. Then I go for a walk. I'm busy today.",
+      "ml-en.stage1.needs-and-wants":"I don't understand this word. Could you help me, please?",
+      "ml-en.stage1.polite-requests":"Could you repeat that, please? Could you talk a little more slowly? Could you give me a little time?"
+    };
+    for(const [id,answer] of Object.entries(expected)){
+      assert.ok(byId.get(id).body.quick_check.accepted_answers.includes(answer),id);
+    }
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
