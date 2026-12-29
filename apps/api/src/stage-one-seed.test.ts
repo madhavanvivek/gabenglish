@@ -135,6 +135,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(clothing?.body.quick_check.reference_answer).toContain("Do you have it in blue?");
   const train=seed.items.find(item=>item.id==="ml-en.stage1.train-ticket-and-platform");
   expect(train?.body.quick_check.reference_answer).toContain("How much is it?");
+  expect(train?.body.quick_check.accepted_answers).toContain("May I have a ticket to Kannur, please? What is the fare? Which platform does the train depart from?");
   expect(train?.body.quick_check.prompt).toContain("അതിന് എത്രയാണ്?");
   expect(train?.body.speaking_prompt).toContain("a destination of your choice");
   expect(train?.body.speaking_prompt).not.toContain("Kannur");
