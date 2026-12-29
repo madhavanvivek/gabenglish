@@ -670,7 +670,8 @@ test("Stage 1 lost-item teaching point keeps plural keys, pronouns and location 
     assert.ok(lesson,"expected lost-item lesson");
     const point=lesson.body.teaching_points.find(item=>item.target_en==="I last had them in the car.");
     assert.ok(point,"expected plural keys teaching point");
-    assert.match(point.prompt_ml,/താക്കോലുകൾ/);
+    assert.match(point.prompt_ml,/അവ/);
+    assert.match(point.note_ml,/ബഹുവചനമായതിനാൽ/);
     assert.ok(point.accepted_alternatives.includes("The last time I had them was in the car."));
     assert.doesNotMatch(point.target_en,/\\bit\\b/u);
   }finally{rmSync(directory,{recursive:true,force:true});}
