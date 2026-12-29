@@ -91,7 +91,7 @@ test("review validator requires every recording release-policy safeguard to rema
     const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
     const manifest=JSON.parse(readFileSync(path,"utf8"));
     manifest.release_policy.no_recording_before_script_editorial_approval=false;
-    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/release policy no_recording_before_script_editorial_approval must remain enabled/);
