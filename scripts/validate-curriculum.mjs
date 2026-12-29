@@ -116,7 +116,7 @@ for (const file of files) {
             || exercise.accepted_answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
             errors.push(`${exerciseLabel}: accepted_answers must contain only non-empty strings`);
           } else if (Array.isArray(answers)) {
-            const normalizedAnswers = [...answers, ...exercise.accepted_answers]
+            const normalizedAnswers = [...(Array.isArray(exercise.answers) ? exercise.answers : []), ...exercise.accepted_answers]
               .map((answer) => answer.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " "));
             if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
               errors.push(`${exerciseLabel}: accepted_answers must not duplicate a primary or alternate answer`);
@@ -171,7 +171,7 @@ for (const file of files) {
               || point.accepted_alternatives.some((answer) => typeof answer !== "string" || !answer.trim()))) {
             errors.push(pointLabel + ": accepted_alternatives must contain only non-empty strings");
           }
-          if (Array.isArray(point?.accepted_alternatives)
+          if (typeof point?.target_en === "string" && Array.isArray(point?.accepted_alternatives)
             && point.accepted_alternatives.every((answer) => typeof answer === "string" && answer.trim())) {
             const normalizedAnswers = [point.target_en, ...point.accepted_alternatives]
               .map((answer) => answer.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " "));
