@@ -64,6 +64,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(feelingsLesson?.body.quick_check.reference_answer).toContain("Could you help me, please?");
   const plansLesson=seed.items.find(item=>item.id==="ml-en.stage1.plans-and-invitations");
   expect(plansLesson?.body.quick_check.reference_answer).toContain("Would you like to join us?");
+  expect(plansLesson?.body.quick_check.accepted_answers).toContain("I will call you tomorrow. Let's have tea together. Would you like to come with us?");
   expect(plansLesson?.body.guided_practice[2].answers).toContain("Would you like to join us?");
   expect(plansLesson?.body.quick_check.prompt).toContain("ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?");
   const transportLesson=seed.items.find(item=>item.id==="ml-en.stage1.transport-and-commuting");
