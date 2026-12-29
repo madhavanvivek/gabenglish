@@ -89,6 +89,13 @@ describe("Gabroo teaching policy",()=>{
   expect(memory[1]?.content).toHaveLength(500);
   expect(memory.every(item=>item.memoryKey.trim().length>0&&item.content.trim().length>0)).toBe(true);
  });
+ it("does not split a Unicode surrogate pair when bounding learner memory",()=>{
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",learnerMemory:[{category:"learning_note",memoryKey:"emoji",content:"a".repeat(499)+"😀"}]});
+  const content=policy.learnerMemory[0]?.content??"";
+  expect(content).toBe("a".repeat(499));
+  const lastCodeUnit=content.charCodeAt(content.length-1);
+  expect(lastCodeUnit>=0xd800&&lastCodeUnit<=0xdbff).toBe(false);
+ });
  it("rejects malformed or unsupported runtime learner-memory entries safely",()=>{
   const malformed=[
    null,
