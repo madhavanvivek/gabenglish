@@ -1616,9 +1616,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Verification and release gates
 - The previous exact-head CI failure was inspected from both API job logs. The failing step was `pnpm validate:curriculum`; API tests/typecheck were skipped after that failure. Mobile checks passed.
-- New exact-head CI for `44f45b178421067f6cfdb9aa2bc3f79cc115aba4` was not returned at the time of this handover update. Do not claim the repair passes until the new push and PR workflows complete with API and mobile jobs successful.
+- No workflow runs were returned for source head `44f45b178421067f6cfdb9aa2bc3f79cc115aba4` or the subsequent handover-only head `e17b98a992cf421a1e5086a65c082cadd06cb05f`. Do not claim the repair passes until push and PR workflows complete with API and mobile jobs successful.
 - All new content remains draft/pending. Malayalam register, English naturalness, audio intelligibility and learning-design alignment require human review. No recording, staging import, publication, learner-data mutation, provider selection, paid API call, voice approval, merge or production deployment occurred.
 
 ### Single next implementation step
 - Verify curriculum validation and the complete API/mobile workflow against the exact latest PR #377 head. Inspect any remaining failures and correct only demonstrated issues; then continue the learner-to-Gabroo lesson projection checks without changing editorial approval status.
 
+
+
+### Follow-up verification — 2026-12-29
+- PR #377 current head at this check: `e17b98a992cf421a1e5086a65c082cadd06cb05f` (handover-only commit after the three content/register commits).
+- Re-fetched and parsed the four affected JSON files from the current branch. Structural cross-file check found 34 Stage 1 lessons, 35 listening scripts, 34 lesson review entries, 35 listening review entries and 47 enrichment review entries. No Stage 1 lesson was missing a listening script, lesson-review entry or enrichment-review entry; review-register summary counts matched these totals.
+- This was a structural cross-file check, not execution of `pnpm validate:curriculum`. Exact-head GitHub Actions lookup returned no runs for the content commit or current docs head; CI remains unverified.
+- The new script and enrichment copy is draft authoring material only. All reviewer states remain pending and approved counts remain zero.
