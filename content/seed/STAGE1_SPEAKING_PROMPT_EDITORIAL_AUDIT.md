@@ -212,3 +212,5 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.plans-and-invitations` — removed `We could have tea together` from accepted answers to the Malayalam prompt asking for a `Let's ...` suggestion. That response expresses a possibility rather than the requested direct shared suggestion. Replaced it with alternatives that retain the `Let's + base verb` speech act. Lesson remains draft pending language and learning-design review.
 
 - `ml-en.stage1.describing-people-and-things` — aligned the lesson's title, summary, examples and guided practice with its home-object speaking task. Replaced unrelated room/possession examples with a chair description and a phone described using two adjectives; added a matching two-adjective teaching point. Lesson remains draft pending Malayalam, English and learning-design review.
+
+- `ml-en.stage1.describing-people-and-things` — aligned the quick check with the revised speaking objective by asking learners to identify both adjectives in `My phone is new and black`, rather than identifying a single adjective in an unrelated sentence. Lesson remains draft pending human editorial review.
