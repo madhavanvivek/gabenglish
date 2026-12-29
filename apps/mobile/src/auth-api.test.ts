@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 
 const secureStore=vi.hoisted(()=>new Map<string,string>([["gabenglish.auth.access","test-access-token"]]));
-const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})}}));
+const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})}}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>secureStore.get(key)??null,
  setItemAsync:async(key:string,value:string)=>{secureStore.set(key,value);},
@@ -115,7 +115,7 @@ describe("Gabroo message request resilience",()=>{
 });
 
 describe("Gabroo audio upload cancellation",()=>{
- const input={uri:"file:///cache/gabroo.m4a",mimeType:"audio/mp4" as const,language:"ml-en" as const,consentGranted:true as const};
+ const input={uri:"file:///cache/gabroo.m4a",mimeType:"audio/mp4" as const,language:"ml-en" as const,consentGranted:true as const,conversationId};
 
  it("uploads with the learner consent headers and validates the unconfirmed transcript",async()=>{
   await expect(recognizeGabrooAudio(input)).resolves.toMatchObject({review_required:true,transcript:{text:"Hello Gabroo"}});
@@ -127,7 +127,8 @@ describe("Gabroo audio upload cancellation",()=>{
     authorization:"Bearer test-access-token",
     "content-type":"audio/mp4",
     "x-gabroo-consent":"true",
-    "x-gabroo-language":"ml-en"
+    "x-gabroo-language":"ml-en",
+    "x-gabroo-conversation-id":conversationId
    }
   });
  });
