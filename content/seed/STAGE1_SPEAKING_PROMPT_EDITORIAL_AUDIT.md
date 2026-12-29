@@ -236,3 +236,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.ask-about-lost-item` — aligned the final guided-practice item and quick check with the plural `keys` scenario. Malayalam prompts and English answers now use plural reference consistently (`അവ` / `them`), avoiding the prior singular `it` mismatch.
 - Regression tests now assert the complete phone-message sequence, the matching phone problem, and plural-key reference. The object-description test was also updated to assert its corrected one-object quick check, and duplicate test variable names were renamed where found.
 - All wording remains draft pending qualified Malayalam, English and learning-design review.
+
+## Explicit need in the feelings quick check
+
+- `ml-en.stage1.feelings-and-simple-needs` — corrected the quick check so it now explicitly states a simple need (`I need some water`) before asking politely for help. The previous example said `I am busy` but did not express the required need, despite the lesson objective and speaking prompt asking learners to state one. A regression assertion checks both the need and the polite request. Draft status and human editorial review requirements are unchanged.
