@@ -565,7 +565,7 @@ test("Stage 1 starter pack contains Malayalam speaking guidance for all 35 lesso
     const pack=JSON.parse(readFileSync(path,"utf8"));
     assert.equal(pack.items.length,35);
     const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
-    assert.equal(enriched.length,34);
+    assert.equal(enriched.length,35);
     assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,34,"each lesson needs its own speaking instruction");
     for(const lesson of enriched){
       assert.ok(/[\u0D00-\u0D7F]/u.test(lesson.body.speaking_prompt_ml),lesson.id);
