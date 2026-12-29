@@ -67,6 +67,36 @@ test("review validator rejects playable audio references in script-only content"
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("review validator rejects a listening script with only one speaker",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.turns.forEach(turn=>{turn.speaker="Narrator";});});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must contain at least two distinct speakers/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects blank listening check IDs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.checks[0].id="   ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/comprehension check with a missing or invalid ID/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects blank listening choice IDs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.checks[0].choices[0].id="   ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/contains a missing or invalid choice ID/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects a listening script without speaker guidance",()=>{
   const directory=makeFixture();
   try{
