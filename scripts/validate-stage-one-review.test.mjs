@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {cpSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+import {copyFileSync,cpSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -19,7 +19,8 @@ function makeFixture(){
   ]){
     const destination=join(directory,path);
     mkdirSync(join(destination,".."),{recursive:true});
-    cpSync(join(root,path),destination,{recursive:true});
+    if(path==="content/editorial")cpSync(join(root,path),destination,{recursive:true});
+    else copyFileSync(join(root,path),destination);
   }
   return directory;
 }
