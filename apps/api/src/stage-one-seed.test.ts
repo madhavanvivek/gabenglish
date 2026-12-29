@@ -333,7 +333,7 @@ describe("Stage 1 seed import mapping",()=>{
  });
  it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
-  const duplicate=structuredClone(raw);duplicate.items[0].body.quick_check.accepted_answers=["my name is meera. i am from kerala. i am learning english!!!"];
+  const duplicate=structuredClone(raw);const reference=duplicate.items[0].body.quick_check.reference_answer;duplicate.items[0].body.quick_check.accepted_answers=[reference.toLocaleLowerCase("en").replace(/[.!?]+$/u,"!!!")];
   expect(stageOneSeedSchema.safeParse(duplicate).success).toBe(false);
  });
  it("rejects Malayalam-script quick-check answer keys",async()=>{
