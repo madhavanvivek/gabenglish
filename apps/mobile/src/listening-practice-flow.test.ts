@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {canAttemptListeningComprehension,canRequestListeningTranscript} from "./listening-practice-flow.js";
+import {canAttemptListeningComprehension,canRequestListeningTranscript,preserveListeningPlaybackCompletion} from "./listening-practice-flow.js";
 
 describe("listening comprehension gate",()=>{
  it("keeps the first question locked before a complete listen",()=>{
@@ -53,5 +53,20 @@ describe("listening transcript request guard",()=>{
   expect(canRequestListeningTranscript(true,0 as never,false)).toBe(false);
   expect(canRequestListeningTranscript(true,false,0 as never)).toBe(false);
   expect(canRequestListeningTranscript(true,false,null as never)).toBe(false);
+ });
+});
+
+describe("listening completion remains available after replay",()=>{
+ it("records completion after the first full listen",()=>{
+  expect(preserveListeningPlaybackCompletion(false,true)).toBe(true);
+ });
+ it("does not revoke completion when replay is started, paused or in progress",()=>{
+  expect(preserveListeningPlaybackCompletion(true,false)).toBe(true);
+ });
+ it("keeps completion after another completed replay",()=>{
+  expect(preserveListeningPlaybackCompletion(true,true)).toBe(true);
+ });
+ it("does not unlock before any playback has completed",()=>{
+  expect(preserveListeningPlaybackCompletion(false,false)).toBe(false);
  });
 });
