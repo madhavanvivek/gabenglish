@@ -31,7 +31,7 @@ export function getSafeExerciseAttempts(value:unknown):SafeExerciseAttempt[]{
  return value.filter((attempt):attempt is SafeExerciseAttempt=>{
   if(typeof attempt!=="object"||attempt===null)return false;
   const item=attempt as Record<string,unknown>;
-  return typeof item.response==="string"&&
+  return typeof item.response==="string"&&item.response.trim().length>0&&
    typeof item.is_correct==="boolean"&&
    (typeof item.feedback==="string"||item.feedback===null)&&
    isValidAttemptTimestamp(item.attempted_at)&&
