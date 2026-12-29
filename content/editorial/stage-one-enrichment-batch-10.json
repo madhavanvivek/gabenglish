@@ -9,7 +9,7 @@
   ],
   "direction": "ml_to_en",
   "stage": 1,
-  "purpose": "Authoring-only enrichment for the final Stage 1 lessons 28–32. Not part of the learner import seed.",
+  "purpose": "Authoring-only enrichment for 12 Stage 1 lessons (lessons 28–39). Not part of the learner import seed.",
   "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
   "status": "draft",
   "editorial": {
@@ -599,5 +599,5 @@
       }
     }
   ],
-  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+  "release_note": "Draft authoring-only enrichment for 12 Stage 1 lessons (lessons 28–39). Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
 }
