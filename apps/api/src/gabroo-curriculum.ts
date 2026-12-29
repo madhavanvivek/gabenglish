@@ -58,6 +58,7 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
  const raw=(coaching as Record<string,unknown>).common_errors;
  if(!Array.isArray(raw))return null;
  const errors:GabrooTutorCoachingError[]=[];
+ const bounded=(value:string,maxCodePoints:number)=>Array.from(value.trim()).slice(0,maxCodePoints).join("");
  for(const candidate of raw.slice(0,18)){
   if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
   const item=candidate as Record<string,unknown>;
@@ -66,7 +67,12 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
   const explanation=item.explanation_ml as string;
   const retry=item.retry_prompt_ml as string;
   if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
-  errors.push({learner_pattern:(item.learner_pattern as string).trim().slice(0,200),correction_en:(item.correction_en as string).trim().slice(0,300),explanation_ml:explanation.trim().slice(0,400),retry_prompt_ml:retry.trim().slice(0,300)});
+  errors.push({
+   learner_pattern:bounded(item.learner_pattern as string,200),
+   correction_en:bounded(item.correction_en as string,300),
+   explanation_ml:bounded(explanation,400),
+   retry_prompt_ml:bounded(retry,300)
+  });
  }
  return errors.length?{commonErrors:errors}:null;
 }
