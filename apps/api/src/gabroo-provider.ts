@@ -87,6 +87,29 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
  try{return JSON.parse(body) as unknown;}catch{throw new Error("Gabroo provider returned invalid JSON");}
 }
 
+function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>}|null{
+ if(!input||typeof input!=="object"||Array.isArray(input))return null;
+ const raw=(input as Record<string,unknown>).commonErrors;
+ if(!Array.isArray(raw))return null;
+ const commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>=[];
+ for(const candidate of raw.slice(0,18)){
+  if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
+  const item=candidate as Record<string,unknown>;
+  const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
+  if(fields.some(field=>typeof item[field]!=="string"||!(item[field] as string).trim()))continue;
+  const explanation=(item.explanation_ml as string).trim();
+  const retry=(item.retry_prompt_ml as string).trim();
+  if(!/[\\u0D00-\\u0D7F]/u.test(explanation)||!/[\\u0D00-\\u0D7F]/u.test(retry))continue;
+  commonErrors.push({
+   learner_pattern:(item.learner_pattern as string).trim().slice(0,200),
+   correction_en:(item.correction_en as string).trim().slice(0,300),
+   explanation_ml:explanation.slice(0,400),
+   retry_prompt_ml:retry.slice(0,300)
+  });
+ }
+ return commonErrors.length?{commonErrors}:null;
+}
+
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
  const curriculumCandidates=input.curriculumContext.flatMap(item=>{
@@ -97,7 +120,7 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
   if(!content)return [];
   return [{
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
-   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),speakingCompletionEvidence:item.speakingCompletionEvidence??[],tutorCoaching:item.tutorCoaching??null,content
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),speakingCompletionEvidence:item.speakingCompletionEvidence??[],tutorCoaching:sanitizeTutorCoaching(item.tutorCoaching),content
   }];
  });
  // A role-play session is anchored to one selected lesson. Keep related lessons
