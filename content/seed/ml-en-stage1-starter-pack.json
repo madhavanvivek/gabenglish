@@ -1799,13 +1799,13 @@
             "stage_one_domain": "sentence_construction"
           }
         ],
-        "speaking_prompt": "Describe an object in your home using two simple adjectives.",
-        "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
+        "speaking_prompt": "Describe one object in your home in two short sentences. Put one adjective before the noun, as in 'a small bag', then use be + adjective, as in 'The bag is heavy'.",
+        "speaking_sentence_frame": "This is a ____ ____. It is ____.",
         "quick_check": {
-          "prompt": "എന്റെ ഫോൺ പുതിയതും കറുത്ത നിറത്തിലുള്ളതുമാണ്.",
-          "reference_answer": "My phone is new and black.",
+          "prompt": "ഇത് ഒരു പുതിയ ഫോണാണ്. ഇത് കറുത്തതാണ്.",
+          "reference_answer": "This is a new phone. It is black.",
           "accepted_answers": [
-            "My mobile phone is new and black."
+            "This is a new mobile phone. It is black."
           ]
         },
         "vocabulary": [
@@ -1832,7 +1832,7 @@
           "identifies_the_object_being_described",
           "uses_two_appropriate_describing_words"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെ തിരഞ്ഞെടുക്കൂ. അതിന്റെ വലുപ്പം, നിറം അല്ലെങ്കിൽ അവസ്ഥ വിവരിക്കാൻ രണ്ട് ലളിതമായ ഇംഗ്ലീഷ് വിശേഷണങ്ങൾ ഉപയോഗിച്ച് ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് രണ്ട് ചെറിയ ഇംഗ്ലീഷ് വാക്യങ്ങൾ പറയൂ. 'a small bag' എന്നതുപോലെ നാമത്തിന് മുമ്പ് ഒരു വിശേഷണം ഉപയോഗിക്കൂ. തുടർന്ന് 'The bag is heavy' എന്നതുപോലെ be + adjective ഉപയോഗിച്ച് മറ്റൊരു വിശേഷണം പറയൂ."
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
