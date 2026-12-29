@@ -45,7 +45,7 @@ describe("detectVocabularyUsage", () => {
     ]);
   });
   it("matches multi-word vocabulary when learner spacing is irregular", () => {
-    expect(detectVocabularyUsage("I will look\tafter my younger sister every day.", candidates)).toEqual([
+    expect(detectVocabularyUsage("I will look   after my younger sister every day.", candidates)).toEqual([
       { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
     ]);
     expect(detectVocabularyUsage("I will look\tafter my younger sister every day.", candidates)).toEqual([
