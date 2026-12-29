@@ -69,7 +69,7 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
   const retry=bounded(item.retry_prompt_ml as string,300);
   // Validate the final bounded values, not the unbounded source: Malayalam
   // appearing only beyond the truncation limit must not pass this boundary.
-  if(!/[\\u0D00-\\u0D7F]/u.test(explanation)||!/[\\u0D00-\\u0D7F]/u.test(retry))continue;
+  if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
   errors.push({
    learner_pattern:bounded(item.learner_pattern as string,200),
    correction_en:bounded(item.correction_en as string,300),
