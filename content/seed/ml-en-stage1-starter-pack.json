@@ -5726,6 +5726,186 @@
         "source_notes": "New Stage 1 clinic-reception communication draft. Verify Kerala Malayalam register, English naturalness, learner accessibility and audio pronunciation before approval. Contains communication phrases only, not medical advice; educator review required."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.bank-counter",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for a service at a bank",
+      "summary": "Ask a bank employee about a basic service, request help and check what document is needed.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "bank",
+        "everyday-services",
+        "polite-requests",
+        "asking-for-information"
+      ],
+      "learning_objectives": [
+        "Ask a bank employee where to get help with a basic service.",
+        "Ask whether an identity document is needed.",
+        "Check whether a service can be completed at the counter."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.polite-requests",
+        "ml-en.stage1.ask-about-payment-methods-receipt"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use short, polite English questions to ask for routine help at a bank. The lesson teaches communication phrases, not financial advice.",
+        "explanation_en": "At a bank, you can ask where to get help and what you need to bring. Use Could you help me, please? to begin politely. Ask Which counter should I go to? for directions and Do I need to bring my ID? to check a requirement. The exact documents and services depend on the bank.",
+        "explanation_ml": "ബാങ്കിൽ ഒരു സേവനത്തിനായി സഹായം ചോദിക്കുമ്പോൾ Could you help me, please? എന്ന് വിനയത്തോടെ തുടങ്ങാം. ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അറിയാൻ Which counter should I go to? എന്ന് ചോദിക്കാം. തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരണോ എന്ന് അറിയാൻ Do I need to bring my ID? ഉപയോഗിക്കാം. ആവശ്യമായ രേഖകളും നടപടികളും ബാങ്കിനനുസരിച്ച് മാറാം.",
+        "examples": [
+          {
+            "en": "Could you help me, please?",
+            "ml": "ദയവായി എന്നെ സഹായിക്കാമോ?"
+          },
+          {
+            "en": "Which counter should I go to?",
+            "ml": "ഞാൻ ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടത്?"
+          },
+          {
+            "en": "Do I need to bring my ID?",
+            "ml": "ഞാൻ തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ദയവായി എന്നെ സഹായിക്കാമോ?",
+            "answers": [
+              "Could you help me, please?"
+            ],
+            "accepted_answers": [
+              "Can you help me, please?",
+              "Could you please help me?"
+            ],
+            "hint": "വിനയത്തോടെ സഹായം ചോദിക്കാൻ Could you help me ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "ശരി! സഹായം വിനയത്തോടെ ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഞാൻ ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടത്?",
+            "answers": [
+              "Which counter should I go to?"
+            ],
+            "accepted_answers": [
+              "What counter should I go to?",
+              "Which counter do I need to go to?"
+            ],
+            "hint": "ഏത് കൗണ്ടർ എന്ന് ചോദിക്കാൻ Which counter ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! പോകേണ്ട കൗണ്ടർ ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ?",
+            "answers": [
+              "Do I need to bring my ID?"
+            ],
+            "accepted_answers": [
+              "Should I bring my ID?",
+              "Do I have to bring my identity card?"
+            ],
+            "hint": "ആവശ്യമുണ്ടോ എന്ന് ചോദിക്കാൻ Do I need to ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ആവശ്യമായ രേഖയെക്കുറിച്ച് ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you are at a bank and need help with a routine service. Ask an employee for help, find out which counter to visit and check whether you need to bring your ID.",
+        "speaking_sentence_frame": "Could you help me, please? Which counter should I go to? Do I need to bring my ___?",
+        "speaking_completion_evidence": [
+          "asks_a_bank_employee_for_help",
+          "asks_which_counter_to_visit",
+          "checks_whether_an_id_document_is_needed"
+        ],
+        "quick_check": {
+          "prompt": "ദയവായി എന്നെ സഹായിക്കാമോ? ഞാൻ ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടത്? തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ?",
+          "reference_answer": "Could you help me, please? Which counter should I go to? Do I need to bring my ID?",
+          "accepted_answers": [
+            "Can you help me, please? What counter do I need to go to? Should I bring my identity card?",
+            "Could you please help me? Which counter should I visit? Do I have to bring my ID?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ദയവായി എന്നെ സഹായിക്കാമോ?",
+            "target_en": "Could you help me, please?",
+            "accepted_alternatives": [
+              "Can you help me, please?",
+              "Could you please help me?"
+            ],
+            "note_ml": "സഹായം മാന്യമായി ചോദിക്കാൻ Could you ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടത്?",
+            "target_en": "Which counter should I go to?",
+            "accepted_alternatives": [
+              "Which counter do I need to go to?",
+              "What counter should I go to?"
+            ],
+            "note_ml": "ഒരു സ്ഥലത്തേക്ക് പോകേണ്ട വഴി അല്ലെങ്കിൽ കൗണ്ടർ ചോദിക്കാൻ Which ... should I ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ?",
+            "target_en": "Do I need to bring my ID?",
+            "accepted_alternatives": [
+              "Should I bring my ID?",
+              "Do I have to bring my identity card?"
+            ],
+            "note_ml": "ഒരു കാര്യം ആവശ്യമാണോ എന്ന് ചോദിക്കാൻ Do I need to ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "counter",
+            "ml": "കൗണ്ടർ",
+            "example": "Please go to counter two.",
+            "example_ml": "ദയവായി രണ്ടാം കൗണ്ടറിലേക്ക് പോകൂ."
+          },
+          {
+            "en": "ID",
+            "ml": "തിരിച്ചറിയൽ രേഖ",
+            "example": "Do I need my ID?",
+            "example_ml": "എനിക്ക് തിരിച്ചറിയൽ രേഖ ആവശ്യമുണ്ടോ?"
+          },
+          {
+            "en": "service",
+            "ml": "സേവനം",
+            "example": "I need help with a bank service.",
+            "example_ml": "എനിക്ക് ബാങ്കിലെ ഒരു സേവനവുമായി ബന്ധപ്പെട്ട് സഹായം വേണം."
+          }
+        ],
+        "speaking_prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം വേണമെന്ന് കരുതൂ. ജീവനക്കാരനോട് സഹായം ചോദിക്കൂ, ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കൂ, തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരണോ എന്നും ചോദിക്കൂ."
+      },
+      "accepted_alternatives": [
+        "Can you help me, please?",
+        "Could you please help me?",
+        "Which counter do I need to go to?",
+        "Should I bring my ID?",
+        "Do I have to bring my identity card?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 bank-counter communication draft. Verify natural Kerala Malayalam, English naturalness, local terminology and audio pronunciation. Teaches communication only; does not advise on financial products or transactions."
+      },
+      "status": "draft"
     }
   ]
 }
