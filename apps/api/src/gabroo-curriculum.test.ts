@@ -91,12 +91,13 @@ describe("Gabroo approved curriculum context",()=>{
   expect(projected[0]?.roleplayFocus).toEqual(["I am ready.","I am calm.","ready"]);
  });
  
- it("truncates focus phrases without splitting Unicode surrogate pairs",()=>{
+ it("omits overlong focus phrases without truncating their learner-facing text",()=>{
   const phrase="a".repeat(239)+"😀"+"tail";
-  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"examples",items:[{target:phrase}]}]}})], "ml_to_en");
-  const focus=projected[0]?.roleplayFocus[0]??"";
-  expect(Array.from(focus)).toHaveLength(240);
-  expect(focus.endsWith("😀")).toBe(true);
+  const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"examples",items:[
+   {target:phrase},
+   {target:"I am ready."}
+  ]}]}})], "ml_to_en");
+  expect(projected[0]?.roleplayFocus).toEqual(["I am ready."]);
  });
  it("returns an empty focus when content has no examples or vocabulary",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"text",heading:"Intro",body:"Read the lesson."}]}})], "ml_to_en");

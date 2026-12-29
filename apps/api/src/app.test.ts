@@ -98,6 +98,180 @@ describe("API foundation",()=>{
   expect(r.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
   await app.close();
  });
+ it("requires an active conversation before consuming voice quota or invoking recognition",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   return {rows:[]};
+  }} as any;
+  let providerCalls=0;
+  const provider={transcribe:async()=>{providerCalls++;return {text:"hello",languageDetected:"en" as const};}};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  const response=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{
+   authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+   "content-type":"audio/mp4",
+   "x-gabroo-consent":"true",
+   "x-gabroo-language":"en-IN"
+  },payload:Buffer.from([1,2,3])});
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("CONVERSATION_REQUIRED");
+  expect(providerCalls).toBe(0);
+  expect(queries.some(sql=>sql.includes("gabroo_recognition_rate_limits"))).toBe(false);
+  expect(queries.some(sql=>sql.includes("FROM gabroo_conversations"))).toBe(false);
+  await app.close();
+ });
+ it.each([
+  {direction:"en_to_ml" as const,requestedLanguage:"en-IN" as const},
+  {direction:"ml_to_en" as const,requestedLanguage:"ml-IN" as const}
+ ])("rejects $requestedLanguage when it conflicts with the saved $direction conversation before quota or provider use",async({direction,requestedLanguage})=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:direction}]};
+   return {rows:[]};
+  }} as any;
+  let providerCalls=0;
+  const provider={transcribe:async()=>{providerCalls++;return {text:"hello",languageDetected:"en" as const};}};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  const response=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{
+   authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+   "content-type":"audio/mp4",
+   "x-gabroo-consent":"true",
+   "x-gabroo-language":requestedLanguage,
+   "x-gabroo-conversation-id":conversationId
+  },payload:Buffer.from([1,2,3])});
+  expect(response.statusCode).toBe(400);
+  expect(response.json().error.code).toBe("RECOGNITION_LANGUAGE_MISMATCH");
+  expect(providerCalls).toBe(0);
+  expect(queries.some(sql=>sql.includes("FROM gabroo_conversations"))).toBe(true);
+  expect(queries.some(sql=>sql.includes("gabroo_recognition_rate_limits"))).toBe(false);
+  await app.close();
+ });
+ it("does not issue a voice receipt if the conversation closes while recognition is in flight",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("INSERT INTO gabroo_voice_recognition_receipts"))return {rows:[]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:"ml_to_en"}]};
+   if(sql.includes("gabroo_recognition_rate_limits"))return {rows:[{minute_count:1,hour_count:1}]};
+   return {rows:[]};
+  }} as any;
+  let providerCalls=0;
+  const provider={transcribe:async()=>{providerCalls++;return {text:"hello there",languageDetected:"en" as const};}};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  const response=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{
+   authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+   "content-type":"audio/mp4",
+   "x-gabroo-consent":"true",
+   "x-gabroo-language":"en-IN",
+   "x-gabroo-conversation-id":conversationId
+  },payload:Buffer.from([1,2,3])});
+  expect(response.statusCode).toBe(409);
+  expect(response.json().error.code).toBe("CONVERSATION_NOT_AVAILABLE");
+  expect(response.json()).not.toHaveProperty("receipt_id");
+  expect(providerCalls).toBe(1);
+  expect(queries.some(sql=>sql.includes("gabroo_recognition_rate_limits"))).toBe(true);
+  const receiptInsert=queries.find(sql=>sql.includes("INSERT INTO gabroo_voice_recognition_receipts"));
+  expect(receiptInsert).toContain("WHERE EXISTS");
+  expect(receiptInsert).toContain("status='open'");
+  await app.close();
+ });
+ it("aborts provider recognition when the HTTP client disconnects after upload",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:"ml_to_en"}]};
+   if(sql.includes("gabroo_recognition_rate_limits"))return {rows:[{minute_count:1,hour_count:1}]};
+   return {rows:[]};
+  }} as any;
+  let providerStarted!:()=>void;
+  const started=new Promise<void>(resolve=>{providerStarted=resolve;});
+  let providerAborted!:()=>void;
+  const aborted=new Promise<void>(resolve=>{providerAborted=resolve;});
+  let providerSignal:AbortSignal|undefined;
+  const provider={transcribe:async(input:{signal?:AbortSignal})=>{
+   const signal=input.signal;
+   if(!signal)throw new Error("Expected request cancellation signal");
+   providerSignal=signal;
+   providerStarted();
+   return await new Promise<never>((_resolve,reject)=>{
+    if(signal.aborted){providerAborted();reject(new Error("provider aborted"));return;}
+    signal.addEventListener("abort",()=>{providerAborted();reject(new Error("provider aborted"));},{once:true});
+   });
+  }};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not expose a TCP address");
+  const controller=new AbortController();
+  try{
+   const pending=fetch(`http://127.0.0.1:${address.port}/api/v1/gabroo/recognition`,{
+    method:"POST",
+    headers:{
+     authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+     "content-type":"audio/mp4",
+     "x-gabroo-consent":"true",
+     "x-gabroo-language":"en-IN",
+     "x-gabroo-conversation-id":conversationId
+    },
+    body:Buffer.from([1,2,3]),
+    signal:controller.signal
+   }).catch(error=>error);
+   await started;
+   expect(providerSignal?.aborted).toBe(false);
+   controller.abort();
+   await aborted;
+   await pending;
+   expect(providerSignal?.aborted).toBe(true);
+   expect(queries.some(sql=>sql.includes("INSERT INTO gabroo_voice_recognition_receipts"))).toBe(false);
+  }finally{
+   controller.abort();
+   await app.close();
+  }
+ });
+ it("rejects a closed, missing, or non-owned voice conversation before quota or provider use",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[]};
+   return {rows:[]};
+  }} as any;
+  let providerCalls=0;
+  const provider={transcribe:async()=>{providerCalls++;return {text:"hello",languageDetected:"en" as const};}};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  const response=await app.inject({method:"POST",url:"/api/v1/gabroo/recognition",headers:{
+   authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+   "content-type":"audio/mp4",
+   "x-gabroo-consent":"true",
+   "x-gabroo-language":"en-IN",
+   "x-gabroo-conversation-id":conversationId
+  },payload:Buffer.from([1,2,3])});
+  expect(response.statusCode).toBe(404);
+  expect(response.json().error.code).toBe("CONVERSATION_NOT_FOUND");
+  expect(providerCalls).toBe(0);
+  expect(queries.some(sql=>sql.includes("FROM gabroo_conversations"))).toBe(true);
+  expect(queries.some(sql=>sql.includes("gabroo_recognition_rate_limits"))).toBe(false);
+  await app.close();
+ });
  it("enforces the 10 MB audio upload limit before route processing",async()=>{
   const pool={query:async()=>({rows:[]})} as any;
   const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);

@@ -9,6 +9,8 @@ import {
   filterVocabularyItems,
   getGabrooCompanionCopy,
   getGabrooConversationStarterCopy,
+  getGabrooRecognitionLanguage,
+  getGabrooRecognitionLanguageForSupportLanguage,
 } from "./learner-settings";
 
 describe("Gabroo speech-rate preference", () => {
@@ -71,6 +73,16 @@ describe("Gabroo direction-aware conversation starter", () => {
   });
 });
 
+describe("Gabroo speech recognition language", () => {
+  it("recognizes Malayalam when the learner is acquiring Malayalam", () => {
+    expect(getGabrooRecognitionLanguage("en_to_ml")).toBe("ml-IN");
+  });
+
+  it("recognizes English when the learner is acquiring English", () => {
+    expect(getGabrooRecognitionLanguage("ml_to_en")).toBe("en-IN");
+  });
+});
+
 describe("learner learning-direction safeguards", () => {
   it("keeps existing and incomplete profiles on English through Malayalam", () => {
     expect(resolveLearningDirection(undefined)).toBe("ml_to_en");
@@ -117,5 +129,16 @@ describe("saved vocabulary search", () => {
   it("normalizes Unicode text and ignores repeated whitespace in the query", () => {
     expect(filterVocabularyItems(words, "  thank   YOU  ").map((word) => word.id)).toEqual(["3"]);
     expect(filterVocabularyItems(words, "  no   match ")).toEqual([]);
+  });
+});
+
+
+describe("Gabroo conversation-bound recognition language", () => {
+  it("recognizes English for a conversation whose saved support language is Malayalam", () => {
+    expect(getGabrooRecognitionLanguageForSupportLanguage("ml")).toBe("en-IN");
+  });
+
+  it("recognizes Malayalam for a conversation whose saved support language is English", () => {
+    expect(getGabrooRecognitionLanguageForSupportLanguage("en")).toBe("ml-IN");
   });
 });

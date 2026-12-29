@@ -28,6 +28,11 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("fresh, everyday situation that is different from the lesson examples");
   expect(guidance).toContain("invite the learner to answer in simple English");
   expect(guidance).toContain("do not mark an exercise complete");
+  const malayalamLearner=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",learningDirection:"en_to_ml",targetLanguage:"ml",stage:1,lessonContext:[{title:"Introducing yourself"}]});
+  const malayalamGuidance=malayalamLearner.responseGuidance.join(" ");
+  expect(malayalamGuidance).toContain("Ask one short question in English");
+  expect(malayalamGuidance).toContain("answer in simple Malayalam using Malayalam script");
+  expect(malayalamGuidance).not.toContain("invite the learner to answer in simple English");
   expect(buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",lessonContext:[{title:"Introducing yourself"}],currentExerciseId:"exercise-1"}).responseGuidance.join(" ")).not.toContain("lesson-linked speaking conversation, not a lesson-completion action");
  });
  it("keeps free-flow conversation natural and correction-light",()=>{

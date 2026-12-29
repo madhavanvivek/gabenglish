@@ -41,9 +41,12 @@ export function buildGabrooLessonRoleplayFocus(content:NonNullable<ReturnType<ty
  const focus:string[]=[];
  for(const candidate of candidates){
   const normalized=candidate.normalize("NFKC").trim().replace(/\s+/gu," ");
-  // Limit Unicode code points, not UTF-16 code units, so emoji and other
-  // supplementary characters are never cut in half at the provider boundary.
-  const phrase=Array.from(normalized).slice(0,240).join("");
+  // Preserve complete learner-facing phrases. Truncating a long example can
+  // change its meaning or leave malformed Malayalam/English text at the
+  // provider boundary, so omit overlong anchors instead of cutting them.
+  const codePoints=Array.from(normalized);
+  if(codePoints.length>240)continue;
+  const phrase=normalized;
   const key=phrase.toLocaleLowerCase("en");
   if(!phrase||seen.has(key))continue;
   seen.add(key);

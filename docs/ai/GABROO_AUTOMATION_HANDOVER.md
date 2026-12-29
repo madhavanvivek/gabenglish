@@ -1544,3 +1544,614 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Run the existing learner-to-Gabroo flow on an Android device/emulator and capture evidence for both learning directions, Stage 1 role-play prompts, transcript review, upload interruption/return and retry. Fix only a reproduced device defect with a focused regression on the existing relevant PR branch; do not add another stacked PR merely to extend policy coverage.
+
+
+## Automation continuation — 2026-12-27 (lesson-linked speaking direction)
+
+- Fresh repository inspection: `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Open-PR search surfaced PR #373 as the newest change, alongside #372 and #371. Branch search returned 100 entries with a continuation cursor, so the branch inventory is partial. PR #373 is a draft, open and mergeable, with no submitted reviews or inline review threads at inspection time.
+- Inspected PR #373, “Match lesson-linked speaking prompts to learning direction” (`fix/gabroo-lesson-speaking-direction`, exact code head `c5543a91016db2f1cc0893c880f6cfe482deadc6`). It fixes a real policy mismatch: lesson-linked topic practice previously always asked in Malayalam and expected English, even for learners acquiring Malayalam. The implementation now derives the practice prompt from the normalized learning direction: ml→en uses Malayalam prompt support and English learner response; en→ml uses English prompt support and Malayalam-script learner response. The focused regression protects the en→ml path while preserving the existing ml→en contract and the rule that this conversation does not mark lesson progress complete.
+- Exact-head CI for PR #373 was queried for both push and pull_request events. At inspection both workflow runs were still `in_progress` (push run 52104848873; pull-request run 52104862963). Do not claim this head passed until both complete successfully against the same SHA. PR #372's exact-head pull-request run 51999557072 is completed successfully. PR #371 and #372 remain unreviewed in the current review listing.
+- Source-level review of PR #368's transcription capture guard confirms it blocks new capture when consent, recognition, microphone permission, operation, recording ownership, or upload state is not ready. Its async abort/re-entry behavior still requires real Android lifecycle evidence; no device/emulator is attached to this automation environment. No device acceptance is claimed.
+- This run did not add another runtime change: PR #373 already addresses the newly identified lesson-linked speaking-direction defect with a focused regression, and additional speculative edits would create unnecessary stacked work. The next action is to wait for exact-head CI on #373, then continue physical Android acceptance of the learner-to-Gabroo flow for both learning directions (consent, capture, transcript review, send, interruption/return/retry and lesson return).
+- No paid provider calls, provider/voice selection, curriculum publication, learner data or answer-key changes, PR merge, or production deployment occurred. Stage 1 remains gated on educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Single next implementation step
+
+- Verify both PR #373 workflow runs against the exact final head SHA. If green, retain the draft pending review and move to real Android device/emulator acceptance; if red, inspect failing jobs and fix only the demonstrated defect.
+
+
+## Automation continuation — 2026-12-27 (bidirectional lesson-speaking stage matrix)
+
+- Re-inspected repository state and PR #373. The prior implementation commit `e4f4dadbf93944478f53e1284210bc9e1b1ea102` passed both push and pull-request CI runs (#52104985850 and #52104991943), including API checks and mobile typecheck/unit tests/Expo Android production-bundle smoke test. The subsequent test-only commit `30f261ffadba1b91c6f94a6bb908e425bd225d34` added English-to-Malayalam topic-practice checks across stages 1–5 plus unspecified stage; its CI was observed in progress at inspection.
+- Source review confirmed `buildGabrooTeachingPolicy` treats `learningDirection` as authoritative over a stale target-language override. Lesson-linked topic-practice guidance is direction-derived only when lesson context exists and no focused exercise is active; it preserves the guard that conversation practice does not mark lesson progress complete.
+- Added a complementary test-only matrix on the same PR branch for Malayalam-to-English topic practice across stages 1–5 plus unspecified stage, including a stale Malayalam target-language override. It asserts Malayalam prompt support, English learner responses, correct normalized target language, and absence of the opposite-direction prompt. Commit: `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. No runtime behavior changed in this iteration.
+- At the time of this handover update, the latest commit's workflow runs were not yet returned by the commit-workflow lookup; do not claim this latest test commit passed until CI is verified against exact head `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. PR #373 remains draft, unmerged, and awaiting human review. No submitted reviews or inline threads were present at last review lookup.
+- Re-inspected PR #368 transcription lifecycle source and its capture-readiness guard. The guard checks conversation, consent, recognition availability, microphone permission, active operation, recording ownership and upload-in-flight state. Existing source handles abort/re-entry guards, but actual background/foreground and microphone behavior still needs a physical Android device/emulator; none is attached to this automation session. CI Android bundle generation is not device acceptance.
+- No paid provider/API call, provider/voice selection, curriculum publication, learner-data or answer-key change, merge, or production deployment occurred. Stage 1 remains blocked on educator review, fluent Kerala Malayalam editorial review and learning-design approval.
+ 
+### Single next implementation step
+
+- Verify API and mobile CI for exact head `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. If green, request human review and move to physical Android acceptance for both language directions; if red, fix only the demonstrated failing assertion or code defect. Do not merge or deploy without explicit authorization.
+
+
+## Verification follow-up — 2026-12-27
+
+- Rechecked workflow job details for commit `30f261ffadba1b91c6f94a6bb908e425bd225d34`: both API and mobile jobs completed successfully in push run #52105513387 and pull-request run #52105519981. API curriculum/editorial validation, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Expo Android bundle smoke test all passed.
+- The complementary test matrix for Malayalam-to-English across stages 1–5 plus unspecified stage was added afterward in commit `74129483d1945c9dcbc5e9cc1c9d35d198853f55`. The GitHub Actions lookup returned no workflow runs for that exact commit at this check, so this new test is not yet CI-verified. The current PR head `3f0abb9422e036cbc5af6c3f13aa0311aee75dcb` is the documentation-only handover commit on top of it. Do not describe the latest complete branch head as fully CI-green.
+- PR #373 description was corrected to distinguish the successful earlier exact-head runs from the subsequently added test-only commit awaiting CI. PR #373 remains draft/open/unmerged; no human reviews or inline threads were found.
+- No new runtime change was made in this follow-up. The next work remains to obtain CI evidence for the latest test commit, then physical Android lifecycle acceptance. No physical-device evidence is available in this environment.
+
+
+## Automation continuation — 2026-12-27 (target-language voice transcription)
+
+- Fresh repository inspection: PR #373 remains open/draft/unmerged, head branch `fix/gabroo-lesson-speaking-direction`, based on `fix/gabroo-roleplay-directional-language-guidance`. No human reviews or inline review threads were present. Branch listing returned 100 entries with a continuation cursor and is therefore partial.
+- Identified a concrete learner-flow defect in the mobile voice path: `reviewAndTranscribe` always sent `language: "ml-en"` to speech recognition, regardless of the learner's configured learning direction. This used mixed-language recognition even when the learner was specifically practising one target language.
+- Implemented a provider-independent direction helper, `getGabrooRecognitionLanguage`: Malayalam acquisition (`en_to_ml`) selects `ml-IN`; English acquisition (`ml_to_en`) selects `en-IN`. Updated the Gabroo recording-review upload to pass this selected language. This aligns with the shared recognition contract, which explicitly supports both `ml-IN` and `en-IN`; no provider selection or paid API call was made.
+- Added focused mobile unit tests for both direction mappings. Commits: helper `ce61f856134edad097eb5a70fd9b0a500b37ee6e`; tests `9e1a6342c43488c359f82ee0e2793b1927c9ef78`; screen integration `8675c18341aeb9246b7c4aa4033d982c06952b72`. Latest PR head at handover: `8675c18341aeb9246b7c4aa4033d982c06952b72`.
+- CI lookup for this latest exact head returned no workflow runs yet. Earlier CI for commit `30f261ffadba1b91c6f94a6bb908e425bd225d34` passed API and mobile jobs in both push run #52105513387 and pull-request run #52105519981, but that does not verify the newer voice-language changes or the subsequently added opposite-direction stage test. Do not claim latest-head CI passed until exact-head jobs finish.
+- Physical Android testing remains outstanding for both directions, including microphone permission, consent, transcript language, transcript review/edit, upload interruption and retry. Android bundle smoke tests do not replace device acceptance.
+- No learner data, curriculum, scores, progress, answer keys, publication, provider/voice selection, merge, or production deployment was changed. Stage 1 still requires educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Single next implementation step
+
+- Verify API and mobile CI on exact PR head `8675c18341aeb9246b7c4aa4033d982c06952b72`. If green, proceed to physical Android acceptance for target-language recognition in both learning directions; if red, fix only the demonstrated failure.
+
+
+## Verification follow-up — 2026-12-27 (target-language recognition CI)
+
+- Rechecked the exact current PR #373 head `bc332091b31a8a4a63c57d74aece2c165dc26d98`. Both exact-head workflows completed successfully: push run [#52105863877](https://github.com/madhavanvivek/gabenglish/actions/runs/52105863877) and pull-request run [#52105870380](https://github.com/madhavanvivek/gabenglish/actions/runs/52105870380).
+- Both runs passed API and mobile jobs. API included curriculum/review validation, API typecheck/tests and contracts typecheck/tests. Mobile included typecheck, unit tests and Expo Android production-bundle smoke test.
+- The passing exact-head CI verifies the target-language recognition helper and Gabroo screen integration in the current branch. It does not verify physical microphone behavior, device lifecycle, real speech recognition quality or actual transcript language on Android.
+- Updated PR #373 description with exact-head CI evidence. PR remains draft, open and unmerged. No deployment or curriculum publication.
+- Next action remains real Android acceptance for both directions (microphone permission, consent, capture, transcript review/edit, send, interruption/return/retry and lesson return). If no device is available in this automation environment, request device evidence rather than claiming acceptance.
+
+
+## CI verification and transport coverage — 2026-12-27
+
+- Exact PR head `bc332091b31a8a4a63c57d74aece2c165dc26d98` completed successfully in both workflow events: push run #52105863877 and pull-request run #52105870380. Both API and mobile jobs passed. This verifies the direction-aware recognition helper and screen integration present at that SHA.
+- Added an additional mobile API transport regression on the same branch: `apps/mobile/src/auth-api.test.ts` now checks that both `ml-IN` and `en-IN` are preserved in the recognition upload's `x-gabroo-language` header. Commit: `075f28549cdca97ea37d304359fa10da9c7fb68f`.
+- The transport-test commit is newer than the successful workflow runs and is not yet CI-verified. Do not describe the latest branch head as green until exact-head CI completes.
+- No runtime behavior changed in this follow-up; it strengthens coverage around the just-fixed voice path. No provider selection, paid call, curriculum publication, learner-data change, merge, or deployment occurred.
+- Physical Android acceptance remains required for microphone permission, both target-language modes, transcript review/edit, cancellation, background/foreground and retry.
+
+### Single next implementation step
+
+- Verify API and mobile CI for exact current head after the transport test commit. If green, keep PR #373 draft awaiting human review and arrange Android device acceptance; if red, fix only the failing check.
+
+
+## Exact-head CI confirmation — 2026-12-27
+
+- Latest PR #373 head `80b5b2ad3e2a99e07ca961fd1369eca94206990b` is now verified by both GitHub Actions events: push run #52106148351 and pull-request run #52106155625. Both API and mobile jobs completed successfully.
+- This exact head includes the new transport tests in `apps/mobile/src/auth-api.test.ts`, which assert that `ml-IN` and `en-IN` are passed through unchanged in the audio upload language header, along with the direction helper and Gabroo screen integration.
+- The source-level review of recording, app-background interruption, upload cancellation, transcript review and explicit send was completed. No source defect was established from this review; avoid speculative lifecycle changes without device evidence.
+- Physical Android acceptance remains outstanding. Required checks: microphone permission and explicit consent, capture and stop, correct recognition language for both learner directions, transcript review/edit before send, background interruption, cancellation and retry. CI's Android bundle export is not a substitute.
+- PR #373 remains draft/open/unmerged. No provider/voice selection, paid API calls, curriculum publication, learner-data change, merge or production deployment occurred.
+
+### Single next implementation step
+
+- Obtain physical Android device/emulator acceptance evidence for the bidirectional voice flow. If device testing is unavailable, continue with independently testable learner-facing improvements without claiming device readiness; keep PR #373 draft until human review and acceptance gates are met.
+
+
+
+## Exact-head CI confirmation — 2026-12-27 (lesson-linked speaking direction)
+
+- Rechecked the current PR #373 head `7bb6a5ccda1a60bae869a6fe3302229fc81287d6`. Both GitHub Actions events completed successfully for this exact SHA: push run #52106322953 and pull-request run #52106327300.
+- Both workflows completed successfully, with the API and mobile jobs passing. This verifies the lesson-linked topic-practice direction policy, its stage/direction regression matrix, target-language recognition selection, and audio-upload header tests at the current PR head.
+- The mobile workflow's Expo Android production-bundle smoke test is CI evidence only; it does not replace physical Android microphone, permission, interruption, or recognition acceptance.
+- PR #373 remains open, draft and unmerged. No submitted human reviews are present in the latest review listing.
+- No curriculum publication, learner-data/progress write, paid provider call, provider/voice selection, merge or production deployment occurred.
+
+### Next step
+
+- Keep PR #373 draft pending human review and physical Android acceptance. Continue with an independently testable learner-facing improvement only when source inspection identifies a concrete gap; do not invent or publish Malayalam lesson content without fluent editorial and educator approval.
+
+
+
+## Exact-head CI confirmation — 2026-12-27 (recognition provider forwarding)
+
+- Current code head `770b7798a9e5d6315e8ae505af83cd55b2e404ba` adds a server-side regression proving the selected recognition locale is forwarded unchanged to the injected recognition provider for both `ml-IN` and `en-IN`.
+- Exact-head push workflow [#52106597585](https://github.com/madhavanvivek/gabenglish/actions/runs/52106597585) and pull-request workflow [#52106603261](https://github.com/madhavanvivek/gabenglish/actions/runs/52106603261) both completed successfully. API and mobile jobs passed in both workflows.
+- The recognition test uses an injected provider and does not call a paid external provider. Existing explicit-consent, audio metadata validation and learner transcript review boundaries remain in place.
+- PR #373 remains open, draft and unmerged; no submitted human reviews were found. No curriculum publication, learner data/progress write, provider/voice selection, merge or production deployment occurred.
+- Physical Android acceptance is still outstanding. CI's Expo Android bundle smoke test does not prove microphone permissions, actual speech quality, device lifecycle or transcription correctness.
+
+### Next step
+
+- Continue with a focused, testable learner-feedback improvement only when a concrete gap is identified in the teaching policy or its integration. Preserve attempt-first feedback, learner meaning, one useful correction at a time, and never expose exercise answer keys.
+
+
+## Automation continuation — 2026-12-27 (exact-head verification and feedback-policy review)
+
+- Verified exact PR #373 code head `770b7798a9e5d6315e8ae505af83cd55b2e404ba`: push workflow #52106597585 and pull-request workflow #52106603261 both completed successfully. API and mobile jobs passed in both events. The new API regression verifies that `ml-IN` and `en-IN` are forwarded unchanged to the injected recognition provider.
+- Re-reviewed the current teaching-policy feedback branches for first attempts, verified correct/incorrect checks, progressive hints, revision attempts, educator-authored feedback categories, and recurring practice themes. The current safeguards preserve attempt-first coaching, avoid answer-key disclosure, distinguish checker-confirmed correctness from conversational feedback, and limit corrections. No reproducible policy defect was established in this source review; no speculative runtime change was made.
+- Re-reviewed the voice recognition request path: explicit consent, authenticated learner and entitlement checks, supported MIME/language validation, per-learner quota, abort propagation, learner-owned open-conversation validation, transcript receipt creation, and review-before-send remain enforced in the inspected route/service flow.
+- PR #373 remains draft/open/unmerged. Physical Android acceptance remains outstanding for both learning directions, including microphone permission, actual recognition language/quality, transcript review/edit, app interruption, cancellation and retry. CI bundle smoke tests do not substitute for device evidence.
+- No external paid provider call, voice/provider activation, curriculum publication, learner data/progress write, merge, or production deployment occurred.
+
+### Next step
+
+- Keep PR #373 draft pending human review and physical Android acceptance. Continue with a new runtime change only when device evidence or a reproducible source/test defect identifies a concrete fix; retain the Stage 1 educator, fluent Kerala Malayalam editorial, and learning-design release gates.
+
+
+## Exact-head CI confirmation — 2026-12-27 (server-side recognition direction enforcement)
+
+- Current PR #373 code head `337554a8d36791d1f08472416072f6520cdcf2a8` passed both exact-head workflow events: push run [#52108490347](https://github.com/madhavanvivek/gabenglish/actions/runs/52108490347) and pull-request run [#52108492307](https://github.com/madhavanvivek/gabenglish/actions/runs/52108492307).
+- Both runs completed successfully with both API and mobile jobs passing. API included curriculum seed/prerequisite validation, Stage 1 editorial-review register/audio gate validation, API typecheck/tests, and contracts typecheck/tests. Mobile included typecheck, unit tests, and Expo Android production-bundle smoke test.
+- The new API regression verifies that when a conversation saved as `en_to_ml` receives an `en-IN` recognition locale, the route returns `RECOGNITION_LANGUAGE_MISMATCH` before provider invocation; the test asserts the provider spy remains at zero calls. The server derives the expected locale from the owned open conversation's saved learning direction (`ml_to_en` → `en-IN`; `en_to_ml` → `ml-IN`).
+- This closes the client/server consistency gap without changing provider selection or making paid provider calls. Legacy no-conversation `ml-en` behavior remains for compatibility.
+- PR #373 remains open, draft and unmerged. No human reviews or inline review threads were present at this check. No production deployment, curriculum publication, learner data/progress mutation, or answer-key change occurred.
+- CI Android bundle export is not physical-device acceptance. Real Android testing remains required for microphone permission/consent, capture/stop, both recognition directions, transcript review/edit/send, app background interruption, cancellation/retry and lesson return. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Arrange real Android device/emulator acceptance for the bidirectional voice flow. Keep PR #373 draft until human review and device acceptance gates are met; do not merge or deploy without explicit authorization.
+
+
+## Exact-head CI confirmation — 2026-12-27 (bidirectional mismatch and quota guard)
+
+- Current PR #373 code head `15ef7f67c13eaf9efc90d215d87371df752c0940` passed exact-head push workflow [#52112515265](https://github.com/madhavanvivek/gabenglish/actions/runs/52112515265) and pull-request workflow [#52112520942](https://github.com/madhavanvivek/gabenglish/actions/runs/52112520942).
+- Both workflow runs completed successfully. The API and mobile jobs passed in both events; the mobile workflow included typecheck, unit tests and the Expo Android production-bundle smoke test.
+- The API regression now exercises both invalid combinations: an `en_to_ml` conversation receiving `en-IN`, and an `ml_to_en` conversation receiving `ml-IN`. Each must return `RECOGNITION_LANGUAGE_MISMATCH`, invoke no recognition provider, and avoid any write to `gabroo_recognition_rate_limits`. This protects learners from losing a recognition slot when the client submits a locale inconsistent with the saved conversation direction.
+- The change is test-only beyond the already-reviewed server-side direction enforcement. No provider selection or paid provider call was introduced.
+- PR #373 remains open and draft. At this checkpoint no human reviews or inline review threads were present. No curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+- CI's Expo Android bundle smoke test is not physical-device acceptance. Real Android testing is still required for both directions: permission and explicit consent, capture/stop, correct locale, transcript review/edit/send, background interruption, cancellation/retry and lesson return. Stage 1 remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Obtain physical Android acceptance evidence for the bidirectional learner-to-Gabroo voice flow. Keep PR #373 draft until human review and device acceptance gates are satisfied; do not merge or deploy without explicit authorization.
+
+
+## Android acceptance runbook added — 2026-12-27
+
+- Added `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` on the active PR #373 branch. It is a step-by-step device acceptance checklist for both `ml_to_en` and `en_to_ml`, covering microphone permission vs explicit transcription consent, capture/stop, locale selection, transcript review-before-send, discard, app backgrounding, cancellation/retry, conversation switching, lesson return, and the no-lesson-progress-write boundary.
+- The runbook requires a non-production environment, dedicated test learner accounts, and an approved sandbox/mock recognition provider. It explicitly prohibits production learner data, raw audio in evidence, and unapproved paid-provider usage.
+- It includes a result record, redacted evidence guidance, defect reproduction template, and release-gate criteria. It does not claim that any physical test has been run.
+- Runbook commit: `7d93ae84e6aabf6d0e7c25b8a24d53a6c343cce4`. Exact-head push workflow #52113006251 and pull-request workflow #52113012546 are in progress at the time of this update.
+- Physical Android acceptance remains not run. PR #373 remains draft/open/unmerged; no merge, production deployment, curriculum publication, or paid provider activation occurred.
+
+### Next step
+
+- Use the new runbook on a physical Android device against the exact reviewed build and non-production sandbox/mock environment. Record both direction results and any reproducible defect before changing runtime code.
+
+
+## Voice receipt race regression — 2026-12-27
+
+- Freshly inspected PR #373 at head `c565463a38106bed46702d2db8450ea9c2d94d32`; its exact-head push and pull-request workflows both completed successfully (#52113345927 and #52113352748). No human reviews or inline review threads were present.
+- The recognition route validates that the learner owns an open conversation before quota/provider use, then performs a second conditional `INSERT ... SELECT ... WHERE EXISTS` before issuing a receipt. That second check protects against a conversation being closed or otherwise becoming unavailable while recognition is in flight.
+- Added a focused API regression in `apps/api/src/app.test.ts` for that race: the initial owned/open conversation lookup succeeds, the injected provider completes, but the conditional receipt insert returns no row as it would if the conversation closed in the meantime. The route must return `409 CONVERSATION_NOT_AVAILABLE`, omit a receipt, and never claim a usable voice session. The test uses an injected provider and makes no external/paid provider call.
+- Regression commit: `48b1cbb03b9eb6c8d23869a5daf0e025814e0e4a`. Exact-head CI is pending; do not call it green until both push and pull-request events complete.
+- No runtime behavior, curriculum, learner scores/progress, production data, provider selection, paid provider activation, merge or deployment was changed.
+- Physical Android acceptance remains outstanding; use `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` on a non-production build with an approved sandbox/mock provider. PR #373 remains draft pending human review and Android acceptance.
+
+### Next step
+
+- Verify exact-head CI for the regression commit. If green, retain the regression and continue to require device evidence before declaring the voice flow release-ready.
+
+
+## Automation continuation — 2026-12-27 night (voice receipt race-test fix verified)
+
+- Re-inspected repository branches (first 100 returned with continuation cursor) and open PR search (up to 100 requested; results are sorted by update time). PR #373 is the active learner-to-Gabroo voice-direction slice; it remains open, draft, unmerged and mergeable, based on `fix/gabroo-roleplay-directional-language-guidance`.
+- Exact current PR #373 head: `e004c77641e9e6989346d8815f8787874133d753` on `fix/gabroo-lesson-speaking-direction`. Submitted review list and inline review-thread list are both empty.
+- The latest change corrects the race-test SQL mock ordering: the specific voice-receipt INSERT matcher must precede the generic conversation-table matcher, otherwise the latter incorrectly intercepts the INSERT...SELECT and returns the wrong fixture row. This is a test-double correction; the runtime race guard remains unchanged.
+- Exact-head push workflow [#52113892291](https://github.com/madhavanvivek/gabenglish/actions/runs/52113892291) and pull-request workflow [#52113896074](https://github.com/madhavanvivek/gabenglish/actions/runs/52113896074) both completed successfully on the exact SHA above. Both API and mobile jobs passed in both events. API steps included curriculum/prerequisite and editorial/audio-gate validation, API typecheck/tests, and contracts typecheck/tests. Mobile steps included typecheck, unit tests and Expo Android production-bundle smoke export.
+- The runbook `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` exists on this branch and still states physical Android acceptance is not run. Bundle export is not device acceptance.
+- No provider was selected, no paid recognition call was made, no curriculum was published, and no learner data/progress or answer keys were changed. No merge or deployment occurred.
+
+### Single next step
+
+- Execute the documented bidirectional Android voice acceptance against a non-production environment and approved sandbox/mock recognizer; record redacted device evidence for permission/consent, capture, recognition locale, transcript review/edit/send, interruption/retry and lesson-return boundaries. Fix only reproducible defects in this existing PR branch.
+
+## Automation continuation — 2026-12-28 (preserve complete role-play focus phrases)
+
+- Repository checkpoint: default branch remains `main` at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The active bidirectional lesson-speaking work remains PR #373, open/draft/unmerged on `fix/gabroo-lesson-speaking-direction`, based on PR #371's `fix/gabroo-roleplay-directional-language-guidance` at base SHA `c6a1c6b3f0089f7b3b8de5f4a3a0b45bb14fd00c`. The branch inventory returned 100 entries and was not paginated to completion. The open-PR list returned the current first page; PR #373 is the latest-updated relevant speaking slice. No submitted review or inline review thread was present for #373.
+- Exact PR #373 head before this change was `7ae88b98bc465e3fe25e2e14cb2c03654a19190a`. Its pull-request workflow #52130944322 completed successfully on that exact SHA; both API and mobile jobs passed. Mobile included typecheck, unit tests and Android bundle export. The export is not physical Android acceptance.
+- Code inspection found `buildGabrooLessonRoleplayFocus` truncated target-language examples/vocabulary phrases at 240 Unicode code points. Although this avoided splitting UTF-16 surrogate pairs, it could still cut a word or sentence and send a misleading fragment to Gabroo. The safe behavior is to omit an overlong anchor and continue considering later complete anchors.
+- Implementation commit: `6b54ca1d64a6bb81f6ad6d3dc5885aabe2191540` in `apps/api/src/gabroo-curriculum.ts`. Regression commit: `8b217e36f699567dd9aaa8ecd89a0a8c4a5f39cd` in `apps/api/src/gabroo-curriculum.test.ts`. The test proves an overlong Unicode phrase is omitted intact and a subsequent valid phrase remains eligible.
+- No local test command was run in this automation environment. CI for the new code/test commits has not yet been verified; do not carry forward the parent SHA's successful workflow result. The exact current PR head will be the handover commit created immediately after this entry; inspect that SHA's push and pull-request runs before claiming success.
+- No curriculum was authored or published, no answer keys or learner data were changed, no provider was selected, and no paid API call, merge or production deployment occurred. The existing physical Android voice acceptance runbook remains not run; use a non-production environment and approved sandbox/mock recognizer only.
+ 
+### Single next step
+
+- Verify exact-head API and mobile CI for the new PR #373 head. If both pass, proceed with the documented physical Android acceptance for both learning directions; fix only reproducible device defects on the existing branch.
+
+
+## Automation continuation — 2026-12-28 (exact-head voice CI green)
+
+- Rechecked PR #373 from GitHub rather than relying on the previous handover snapshot. It is open, draft, mergeable and unmerged; current head is `cb2138419ef6c00604952f8959217f6c50162c58` on `fix/gabroo-lesson-speaking-direction`.
+- Exact-head push workflow [#52225026506](https://github.com/madhavanvivek/gabenglish/actions/runs/52225026506) completed successfully. API and mobile jobs both passed. API curriculum/prerequisite and editorial/audio-gate validations, API typecheck/tests, and contracts typecheck/tests passed. Mobile typecheck, unit tests and Expo Android production-bundle smoke export passed.
+- Exact-head pull-request workflow [#52225032112](https://github.com/madhavanvivek/gabenglish/actions/runs/52225032112) also completed successfully with both API and mobile jobs green.
+- Earlier runs #52113708465 and #52113710719 on the prior head failed the voice-receipt in-flight-close regression: the test expected 409 but received 200. Those results are superseded by the successful exact-current-head runs above; do not carry forward their failure as current CI status.
+- PR #373 body was refreshed with the exact head, both green workflow links and remaining release gates. Submitted human reviews and inline review threads remain empty.
+- The successful Android export is a CI smoke test, not physical-device acceptance. The bidirectional Android voice checklist remains not run and must be executed in non-production with a dedicated test learner and approved sandbox/mock recognizer.
+- Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval. No provider selection/activation, paid provider call, curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Obtain human review and complete the physical Android voice acceptance for both `ml_to_en` and `en_to_ml`; fix only reproducible device defects on this existing branch. Keep PR #373 draft until those gates are satisfied. Merge and production deployment still require separate explicit authorization.
+
+
+## Automation continuation — 2026-12-28 (shared microphone mutual exclusion)
+
+- Re-inspected PR #373 and the current voice capture implementation. Found a reproducible source-level race in the two microphone entry points: the optional local-only microphone test and speech-transcription capture both use Expo AV's shared audio/recording resources, but their readiness checks did not consistently include the other flow's in-progress asynchronous startup/stop operation.
+- The transcription start guard now also blocks while the local microphone test's operation ref is active (in addition to existing recording ownership checks).
+- Added a dedicated `canStartGabrooLocalMicrophoneTest` guard. It requires local consent and a ready voice session, and blocks while either local recording operation, transcription capture/stop, transcription review file, or transcription upload owns the shared resources.
+- Added table-driven unit tests for each local-test precondition and cross-flow conflict, while retaining the existing transcription guard matrix.
+- Runtime/test commits on the existing branch: guard helper and regression tests, followed by app integration commit `e438f4ba7729e47fb28c9108ddc1e9bd54966c4c`. No provider, API contract, curriculum, learner data or lesson progress behavior changed.
+- Exact-code-head push workflow [#52243418850](https://github.com/madhavanvivek/gabenglish/actions/runs/52243418850) completed successfully. API and mobile jobs passed; mobile typecheck, unit tests and Android bundle smoke export passed; API typecheck/tests and contracts typecheck/tests passed.
+- Exact-code-head pull-request workflow [#52243423473](https://github.com/madhavanvivek/gabenglish/actions/runs/52243423473) completed successfully with API and mobile jobs green.
+- PR #373 remains open, draft and unmerged. Human review and physical Android acceptance are still outstanding; CI bundle export is not device acceptance.
+- No paid provider calls, provider/voice selection, curriculum publication, learner data/progress mutation, merge or production deployment occurred. Stage 1 remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Validate the mutual-exclusion fix on Android with the runbook, especially rapid alternation between local microphone test and transcription start, then background/foreground and retry. Fix only device-reproduced defects; keep PR #373 draft pending human review and device acceptance.
+
+## Automation continuation — 2026-12-28 (microphone startup-interruption acceptance)
+
+- Rechecked PR #373 from GitHub: it remains open, draft, mergeable and unmerged. Current branch was based on the last documented head 57313b72ef3a22d6f48a76210370075bb58f8692; no human reviews or inline review threads have been submitted.
+- Exact code commit e438f4ba7729e47fb28c9108ddc1e9bd54966c4c has successful push and pull-request workflows (#52243418850 and #52243423473), with both API and mobile jobs green. The later handover commit is documentation-only.
+- Re-reviewed the current local-test and transcription guards plus the microphone start/stop/background lifecycle. The new cross-flow guards are wired into both entry points. No additional source-code defect was established from static inspection; do not manufacture a code change without device evidence.
+- Strengthened docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md with an explicit startup-interruption test: background immediately after tapping Start while audio-mode setup/native recording creation may still be pending; verify any late-created recording is unloaded/discarded and that returning does not resume it. Repeat and verify both capture modes can start cleanly afterward.
+- Documentation commit: cb7dd0178f87cbd3d8b1301ec33a106ebc97cdb8. This changes only the Android QA runbook. The exact code head remains the previously CI-verified e438f4ba7729e47fb28c9108ddc1e9bd54966c4c; the documentation-only commit has no separate CI result unless one is observed.
+- Physical Android acceptance is still outstanding. No curriculum publication, provider selection/activation, paid provider call, learner data/progress mutation, merge or deployment occurred.
+
+### Next step
+
+- Run the expanded physical Android checklist against a non-production build and approved sandbox/mock recognizer, paying particular attention to interruption during the asynchronous microphone-start window. Only make further runtime changes for reproducible failures.
+
+## Automation continuation — 2026-12-28 (latest PR-head CI verified)
+
+- Rechecked PR #373 directly: it remains open, draft, mergeable and unmerged on `fix/gabroo-lesson-speaking-direction`, based on `fix/gabroo-roleplay-directional-language-guidance`. Exact current head at this checkpoint: `55cb8d54748a05a42965cb9b8930b49849c1244e`.
+- The latest commit `55cb8d5` changes only this handover document. Exact-head push workflow [#52243819096](https://github.com/madhavanvivek/gabenglish/actions/runs/52243819096) and pull-request workflow [#52243824684](https://github.com/madhavanvivek/gabenglish/actions/runs/52243824684) both completed successfully. API and mobile jobs passed in both runs.
+- The current PR contains the direction-aware lesson-speaking and recognition changes, conversation ownership/close-race safeguards, microphone mutual-exclusion guards, regression tests, and the Android acceptance runbook. The verified CI includes API and mobile checks and Android bundle export; it is not physical-device acceptance.
+- No further runtime defect is established by the latest source review. Avoid speculative code changes until a physical-device failure is reproducible.
+- Physical Android acceptance remains not run. Human review remains outstanding. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval. No paid provider activation/calls, curriculum publication, learner progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Obtain redacted physical Android acceptance evidence for both `ml_to_en` and `en_to_ml` using a non-production build and approved sandbox/mock recognizer. Record failures with exact build SHA and reproduction steps; implement only verified defects. Keep PR #373 draft until human review and device gates pass; merge/deploy still require separate explicit authorization.
+
+
+## Automation continuation — 2026-12-28 (screen-blur transcription cleanup)
+
+- PR #373 advanced to code head `6828e1b3aab14b482a75b51d2602aa893624334d` with commit `fix(mobile): release transcription refs on screen blur`.
+- The mobile cleanup now detaches the transcription recording, temporary URI and conversation association from screen-owned refs before asynchronous blur cleanup, then stops/unloads and deletes the temporary audio. A focused unit test verifies the detach operation clears all three refs immediately.
+- Added explicit physical Android acceptance cases for navigation/blur during active recording, pending native recording startup, transcription stop/cleanup and upload. These complement the existing background/interruption cases; CI does not replace device evidence.
+- Exact-head push workflow [#52244501547](https://github.com/madhavanvivek/gabenglish/actions/runs/52244501547) and pull-request workflow [#52244504425](https://github.com/madhavanvivek/gabenglish/actions/runs/52244504425) were still running at this checkpoint; do not treat this code head as green until both API and mobile jobs complete successfully.
+- PR #373 remains draft, open and unmerged. Physical Android acceptance and human review remain outstanding. No merge, deployment, provider activation, curriculum publication or learner progress mutation occurred.
+
+### Next step
+
+- Finish exact-head CI verification, then run the updated non-production Android checklist on the same build SHA. Implement additional runtime fixes only for reproducible device failures.
+
+
+## Automation continuation — 2026-12-28 (voice-cleanup CI completion)
+
+- Rechecked code-bearing commit `6828e1b3aab14b482a75b51d2602aa893624334d`: push workflow [#52244501547](https://github.com/madhavanvivek/gabenglish/actions/runs/52244501547) and pull-request workflow [#52244504425](https://github.com/madhavanvivek/gabenglish/actions/runs/52244504425) both completed successfully; API and mobile jobs passed in each.
+- The latest branch head remains documentation-only commit `f38909b02d881cdc4da0f8d7c856a4572786e2f1`, which adds the navigation/blur voice-cleanup cases to the Android acceptance runbook and records the code-head result. Its own push workflow [#52244631294](https://github.com/madhavanvivek/gabenglish/actions/runs/52244631294) and PR workflow [#52244633564](https://github.com/madhavanvivek/gabenglish/actions/runs/52244633564) were still running at this checkpoint; mobile jobs passed and API jobs were in progress.
+- PR #373 has no submitted human reviews or review threads at this checkpoint. It remains draft/open/unmerged. Physical Android acceptance remains not run; no human sign-off, merge or production deployment is implied.
+- No new source-code defect is established by static inspection beyond the already implemented resource detachment. Do not make speculative changes in the absence of device evidence.
+
+### Next step
+
+- Complete latest documentation-head CI verification. Then obtain redacted physical Android results against a non-production build for both learning directions, especially the newly added screen-blur and pending-start cases.
+
+
+## Automation continuation — 2026-12-28 (screen-blur cleanup exact-head CI green)
+
+- Rechecked PR #373 directly. It remains open, draft, mergeable and unmerged on `fix/gabroo-lesson-speaking-direction`; current head is `f38909b02d881cdc4da0f8d7c856a4572786e2f1`. No submitted human reviews or inline review threads were present.
+- Runtime change is at `6828e1b3aab14b482a75b51d2602aa893624334d`: screen-blur cleanup detaches the transcription recording, temporary URI and conversation association before asynchronous native stop/unload and file deletion. A unit test verifies that all three screen-owned refs are immediately cleared while their former resources are returned for cleanup.
+- Exact-head push workflow [#52244631294](https://github.com/madhavanvivek/gabenglish/actions/runs/52244631294) completed successfully; API and mobile jobs passed. Exact-head pull-request workflow [#52244633564](https://github.com/madhavanvivek/gabenglish/actions/runs/52244633564) also completed successfully; API and mobile jobs passed. Checks include API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Expo Android production-bundle smoke export.
+- The Android bundle export is not physical-device acceptance. The expanded runbook includes navigation away during active capture, native startup, stop/cleanup and upload. Physical Android acceptance remains not run.
+- Static review of transcription start/stop paths confirms pending native creation checks focus/conversation generation and discards late-created recordings; stop/cleanup rejects stale screen/conversation generations. No additional reproducible source defect was established in this review; no speculative runtime edit was made.
+- No paid provider activation/call, curriculum publication, learner progress/data mutation, merge or production deployment occurred. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+
+### Next step
+
+- Run the expanded bidirectional Android acceptance on a non-production build using an approved sandbox/mock recognizer. Record redacted evidence against the exact app SHA and fix only device-reproduced failures. Keep PR #373 draft until physical acceptance and human review pass; merge/deploy remain separate explicit decisions.
+
+
+## Automation continuation — 2026-12-28 (late native recording-start cleanup)
+
+- Static lifecycle review found a concrete edge case in `startTranscriptionCapture`: if the screen blurred or the app backgrounded while native `Audio.Recording.createAsync` was pending, the late-created recording was stopped and its file deleted, but the conversation ref could remain attached and the audio mode was not explicitly reset after that late-start cleanup.
+- Fixed in code commit `1f64ee0144984aea84f4dc481d5e8de1e719ae1d`: clear the matching conversation ref, detach the recording status callback, stop/unload the late recording, delete its temporary URI, and restore non-recording audio mode before returning.
+- This is a source-level lifecycle fix; it still requires exact-head CI and physical Android verification. No other audio/provider behavior changed.
+- PR #373 remains draft/open/unmerged. No merge, deployment, paid provider activation, curriculum publication or learner progress mutation.
+
+### Next step
+
+- Verify push and PR CI on the exact fix commit. On Android, repeat the pending-native-start interruption case and confirm a fresh local mic test and transcription capture both work after returning to Gabroo.
+
+
+## Automation continuation — 2026-12-28 (testable late-start cleanup)
+- Rechecked PR #373 after a concurrent branch advance: exact parent head `bdbeb0d69ada90b5da79ea96d4805ba208ccac12`. PR remains open/draft/unmerged. The head's push workflow 52245262808 and pull-request workflow 52245271067 were in progress at inspection.
+- Extracted late-native-start cleanup into `cleanupAbandonedGabrooTranscriptionStart` in `apps/mobile/src/gabroo-transcription-guards.ts`. The Gabroo screen delegates to this helper when native recording creation resolves after focus/conversation validity is lost.
+- Added unit coverage for cleanup ordering: clear only the matching conversation association, detach status callbacks, stop/unload the recording, delete its temporary file, and restore non-recording audio mode. A failure-path test proves audio-mode restoration is still attempted when native unload and file deletion reject.
+- No provider, recognition locale, paid service, curriculum, learner progress or answer-key behavior changed. Physical Android acceptance remains not run.
+
+### Next step
+- Verify exact-head push and PR CI for this cleanup helper. Then run the bidirectional physical Android checklist against the exact non-production build SHA; implement further audio lifecycle changes only for reproducible device failures.
+
+## Automation continuation — 2026-12-28 (late-start validity regression coverage)
+
+- The documentation checkpoint `60c537bf7fe6bf5059c155c8611610a7e31c75d1` records the late native-start cleanup in code commit `1f64ee0144984aea84f4dc481d5e8de1e719ae1d`. Its push workflow [#52245033141](https://github.com/madhavanvivek/gabenglish/actions/runs/52245033141) and PR workflow [#52245040311](https://github.com/madhavanvivek/gabenglish/actions/runs/52245040311) both completed successfully; API and mobile jobs passed.
+- Added a pure validity guard, `isGabrooTranscriptionCaptureCurrent`, and table-driven regression coverage for four stale-start conditions: conversation switch, screen-focus generation change, screen blur and app background. The live capture path now uses the same guard both after audio-mode setup and after native recording creation.
+- Test and integration commits: `8a04fdee0274f78a03e2a36eb92106beb66bf15f`, `f5e3a0fa2bc992d679628fabec71ad61d9522955`, and `bdbeb0d69ada90b5da79ea96d4805ba208ccac12`.
+- Exact code-head push workflow [#52245262808](https://github.com/madhavanvivek/gabenglish/actions/runs/52245262808) and PR workflow [#52245271067](https://github.com/madhavanvivek/gabenglish/actions/runs/52245271067) both completed successfully. Mobile typecheck, unit tests and Expo Android bundle smoke export passed; API and contracts typechecks/tests passed.
+- This verifies the pure interruption-validity logic and the bundled app build, not the native Android runtime. Physical device acceptance is still required for both learning directions.
+- PR #373 remains draft, open and unmerged. No paid provider activation, curriculum publication, learner progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Execute the expanded Android runbook on a non-production device/build with an approved sandbox/mock recognizer. Specifically interrupt `Audio.Recording.createAsync` by navigating away and by backgrounding the app; confirm the late recording is stopped/unloaded, its file deleted, refs cleared, audio mode reset, and a new local mic test plus transcription capture can start afterward.
+
+- Additional ownership regression: late cleanup for conversation A must not clear the active association for conversation B. This is covered by a dedicated unit test on the current branch.
+
+
+## Automation continuation — 2026-12-28 (late-start cleanup helper and ownership regression)
+- PR #373 remains open/draft/mergeable/unmerged. Exact implementation head before this handover update: `78298c794b3effcb85db6e073c34663fa657a033`.
+- Commit `f4299a231cd083b80eb10f1a0052824a12cf2887` extracted the late native recording-start cleanup into `cleanupAbandonedGabrooTranscriptionStart`, used by the Gabroo screen after native recording creation resolves for a stale screen/conversation.
+- Unit tests verify the ordered best-effort cleanup: clear only the matching conversation association, detach the status callback, stop/unload the recording, delete the temporary URI, and restore non-recording audio mode. A failure-path test verifies audio-mode restoration is attempted when native unload and file deletion fail.
+- Commit `78298c794b3effcb85db6e073c34663fa657a033` adds an ownership regression: cleanup from an old conversation must not clear a newer conversation association. The immediately preceding handover checkpoint `cfb2c74c13134eacff44188fff45f47c4b632183` records successful parent-head CI for the stale-start validity guard.
+- Exact current-head push workflow [#52245513253](https://github.com/madhavanvivek/gabenglish/actions/runs/52245513253) is in progress; PR workflow [#52245521774](https://github.com/madhavanvivek/gabenglish/actions/runs/52245521774) is queued. Do not claim this new test commit is CI-verified until both complete successfully.
+- No local device test was possible in this run. Physical Android acceptance remains not run; use the existing non-production bidirectional runbook with a sandbox/mock recognizer. No paid provider calls, provider selection, voice approval, curriculum publication, learner progress mutation, merge or deployment occurred.
+
+### Next step
+- Verify both CI workflows against the final PR head after this handover commit. Then execute physical Android interruption/recovery tests for both `ml_to_en` and `en_to_ml`, recording only redacted evidence and the exact app SHA.
+
+
+## Automation continuation — 2026-12-28 (recording URI finalization regression)
+- Continued from exact PR #373 head `db1d1a572eb825c1f9b6dbaaa93b05b18b5dd9aa`; the PR remains open/draft/unmerged and production branch remains untouched.
+- Added a focused regression test for a native recording whose URI is unavailable before `stopAndUnloadAsync` but becomes available after native stop completes. The shared cleanup helper must re-read the URI after stop, delete the finalized temporary file, and restore audio mode.
+- This covers the local microphone blur cleanup and transcription cleanup helper's shared behavior without changing capture consent, upload, recognition, or learner message semantics.
+- Latest-head CI must be checked after this commit; no result is assumed. Physical Android acceptance remains pending on both learning directions.
+
+### Next step
+- Verify the latest-head push and PR workflows, then continue the non-production Android interruption/retry acceptance run.
+
+
+## Automation continuation — 2026-12-28 (local microphone startup failure cleanup)
+- Continued from exact PR #373 head `91b4d29369bf1b25cd14b67670af83287cb8bba2`.
+- Replaced the local microphone startup catch path's inline cleanup with the shared best-effort `cleanupGabrooTranscriptionRecording` helper. Previously, a rejected native `stopAndUnloadAsync` could skip the subsequent temporary-URI read and deletion; the shared helper isolates each cleanup step and still restores audio mode.
+- Added a regression test proving a known partial-capture URI is deleted and audio mode restored even when native stop rejects.
+- This does not change microphone consent, transcription upload, recognition, or message sending. No physical Android acceptance, merge or production deployment is claimed.
+- CI for the new code/test head must complete before treating this change as verified.
+
+### Next step
+- Verify push and PR workflows for the latest head; then continue Android device interruption/recovery acceptance for both learning directions.
+
+
+## Automation continuation — 2026-12-28 (cleanup result contract regression)
+
+- Latest verified PR #373 head: `7a7da9f39e983a5ec05481d339e6f3be7d35eff4`. The branch remains open, draft, mergeable and unmerged; no human reviews or inline review threads are present.
+- Recent mobile lifecycle commits hardened transcription blur/discard cleanup, orphaned temporary-file cleanup, transcription stop setup, and local microphone-test cleanup. Cleanup now exposes whether recording stop, temporary-file deletion and audio-mode restoration were confirmed; the local microphone test does not report success when any of these conditions is unverified. Transcription upload retains its URI when local deletion fails so the learner can retry cleanup.
+- The first test run on `f3f7add295c44bc040a06fbb7c6d690c8cd69f59` caught a stale expectation: `cleanupGabrooTranscriptionAudioFile` now returns an explicit cleanup result rather than `undefined`. Corrected the assertion in commit `7a7da9f39e983a5ec05481d339e6f3be7d35eff4`.
+- Exact-head push workflow [#52247047668](https://github.com/madhavanvivek/gabenglish/actions/runs/52247047668) and pull-request workflow [#52247055772](https://github.com/madhavanvivek/gabenglish/actions/runs/52247055772) both completed successfully. API and mobile jobs passed in both workflows, including mobile typecheck/unit tests/Android bundle export and API/contracts typechecks/tests.
+- CI does not replace physical Android acceptance. The non-production bidirectional voice runbook remains outstanding for both `ml_to_en` and `en_to_ml`, including blur/background, stop/discard, upload cancellation, cleanup failure and retry. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- No paid provider activation/call, curriculum publication, learner data/progress mutation, PR merge or production deployment occurred.
+
+### Next step
+
+- Run the existing bidirectional Android voice acceptance checklist on a non-production device/build with an approved sandbox/mock recognizer. Record redacted evidence and exact app SHA; address only reproducible device failures. Keep PR #373 draft pending human review and physical-device acceptance.
+
+
+## Automation continuation — 2026-12-28 (transcription discard retry safety)
+
+- Continued PR #373 on the existing branch; latest code checkpoint at this review is `5b349ce02a843659cbe84fd2ca3c2ba3ca3ded83`.
+- Found and fixed a concrete discard-path defect: when the native recording object still existed, cleanup swallowed temporary-file deletion failure and the caller could clear the only URI reference. Cleanup now reports callback detachment, native stop, file deletion and audio-session restoration separately, and returns a retained URI when deletion fails.
+- The Gabroo screen preserves the failed recording/URI for retry, exposes a “Discard recording / retry cleanup” action, disables transcription review when no verified file URI exists, and keeps capture blocked while cleanup remains pending. It surfaces distinct notices for file deletion, callback detachment, stop and audio-mode failures.
+- Regression tests cover callback-detachment failure, native stop failure, delayed URI availability after stop, successful cleanup, and failed deletion with retained URI. A typecheck regression caused by initially inconsistent cleanup result types was caught by CI and corrected; the result types and returned fields now align.
+- Exact-head push workflow [#52249706096](https://github.com/madhavanvivek/gabenglish/actions/runs/52249706096) and PR workflow [#52249711765](https://github.com/madhavanvivek/gabenglish/actions/runs/52249711765) both passed API and mobile jobs, including mobile typecheck/unit tests/Android bundle export and API/contracts typechecks/tests.
+- PR #373 remains draft/open/unmerged. Physical Android acceptance is still required for both `ml_to_en` and `en_to_ml`; CI bundle export is not device acceptance. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- No paid provider activation/call, curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Run the existing non-production Android voice acceptance checklist for both learning directions, including delete-failure retry and app blur/background. Keep the PR draft until physical-device evidence and human review are complete.
+
+
+## Automation continuation — 2026-12-28 (serialized transcription cleanup)
+
+- Latest code/test checkpoint: `3b5f01cb14d8f4a8948fce10f3274edcba56c044` on the existing PR #373 branch.
+- Added a shared asynchronous cleanup lock for transcription blur cleanup and learner-triggered discard/retry. A second cleanup attempt is rejected while the first is pending; the lock is released in `finally`, including after a rejected cleanup, so deliberate retry remains possible.
+- Both transcription capture and the local-only microphone test now treat cleanup-in-flight as a resource conflict. The Retry cleanup action is disabled while blur cleanup still owns the resources. This prevents a newly focused Gabroo screen from starting a new microphone operation or racing the older cleanup's URI/recording restoration.
+- Added regression tests for concurrent cleanup rejection and lock release after failure. Mobile CI first exposed a stale expected operation order in the existing late-start cleanup test; updated the assertion to include the initial URI read performed by the shared cleanup helper.
+- Exact-head push workflow [#52255909364](https://github.com/madhavanvivek/gabenglish/actions/runs/52255909364) and PR workflow [#52255915841](https://github.com/madhavanvivek/gabenglish/actions/runs/52255915841) both passed. Mobile typecheck, unit tests and Android bundle smoke export passed; API and contracts checks passed.
+- Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`. CI bundle export is not device acceptance. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- PR #373 remains draft/open/unmerged. No paid provider activation/call, curriculum publication, learner data/progress mutation, merge or production deployment occurred.
+
+### Next step
+
+- Continue targeted review of bidirectional voice interruption/recovery and run the physical Android acceptance checklist with a non-production build and approved sandbox/mock recognizer. Keep PR #373 draft until human review and device evidence are complete.
+
+
+## Automation continuation — 2026-12-28 (local microphone blur cleanup retry)
+
+- Continued on the existing PR #373 branch. Code commit: `d3f1d0c348f5972fba0c30c95b3af2c98ef17380`.
+- Found a concrete local-only microphone cleanup gap: the Gabroo screen-blur path detached the local recording reference and called a generic cleanup helper without inspecting its result. If callback detachment, native stop, temporary-file deletion or audio-mode restoration failed, the learner could return without the recording reference needed by the existing Retry cleanup action.
+- Routed blur cleanup through the same `stopAndDiscardLocalCapture` path used by the explicit stop/retry action. It retains the native recording reference unless every cleanup condition is confirmed, and presents the existing retry state when the learner returns. The helper is now a function declaration so the focus cleanup callback can safely invoke it.
+- No transcription consent, provider upload, recognition, learner message, lesson progress, curriculum publication or billing behavior changed.
+- Exact-head push workflow [#52256904968](https://github.com/madhavanvivek/gabenglish/actions/runs/52256904968) and pull-request workflow [#52256912366](https://github.com/madhavanvivek/gabenglish/actions/runs/52256912366) both completed successfully. Mobile and API jobs passed in both workflows; API/contracts typechecks and tests passed, and mobile typecheck, unit tests and Android bundle smoke export passed.
+- Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`. PR #373 remains draft/open/unmerged; no merge or production deployment occurred.
+
+### Next step
+
+- Verify the local microphone blur/failed-cleanup retry path on a non-production Android build, then continue the bidirectional voice acceptance checklist. Keep the PR draft pending physical-device evidence and human review.
+
+
+## Automation continuation — 2026-12-28 (microphone busy-state recovery after blur)
+
+- Continued on the existing PR #373 branch. Code commit: `6b6bc1a1f9d4a8acd12a32f0c14fbb4e17ad5b11`.
+- Fixed a UI lifecycle edge case in the local-only microphone test: when native cleanup began during screen blur and completed after Gabroo regained focus, the old focus-generation check could skip clearing the recording busy indicator. The operation lock still blocks overlapping capture; the UI busy state now clears when the serialized operation actually releases.
+- Applied the same unconditional busy-state release to local microphone startup's finally path, before any follow-up blur cleanup is launched.
+- No consent, recording upload, recognition, learner message, lesson progress, curriculum, provider, or billing behavior changed.
+- Exact-head CI is pending; do not treat this change as verified until push and pull-request workflows complete successfully.
+- Physical Android acceptance remains outstanding for both learning directions. PR #373 remains draft/open/unmerged; no merge or production deployment occurred.
+
+### Next step
+
+- Verify exact-head push and pull-request CI, then test blur/reopen and failed-cleanup retry on a non-production Android build. Keep the PR draft pending physical-device evidence and human review.
+
+
+## Automation continuation — 2026-12-28 (local microphone audio-reset retry)
+
+- Latest code/test checkpoint: `3af5e8656c7f51e029690bd2c06ba8e6ff416f99` on the existing PR #373 branch.
+- Added a regression test for retrying local-only microphone cleanup when the native recording has already stopped, its temporary file has already been deleted, but restoring the shared audio session failed. The retry must re-attempt audio restoration without repeating the successful native stop, callback detach or file deletion. The helper's per-recording cleanup progress cache is verified to make those operations independently retryable.
+- Exact-head push workflow [#52257888894](https://github.com/madhavanvivek/gabenglish/actions/runs/52257888894) and PR workflow [#52257897446](https://github.com/madhavanvivek/gabenglish/actions/runs/52257897446) both completed successfully. Mobile typecheck, unit tests and Android bundle smoke export passed; API and contracts typechecks/tests passed in both workflows.
+- No voice-provider activation/call, learner data/progress mutation, curriculum publication, merge or production deployment occurred. Physical Android acceptance remains outstanding for both learning directions; PR #373 remains draft/open/unmerged.
+
+### Next step
+
+- Verify local microphone cleanup retry and app blur/background recovery on a non-production Android build, then continue the bidirectional voice acceptance checklist. Keep the PR draft until device evidence and human review are complete.
+
+
+## Automation continuation — 2026-12-28 (audio-mode restoration after interrupted startup)
+
+- Continued on the existing PR #373 branch. Code checkpoint: `f98e0490bb677757eb54986e8eb788baa568397d`.
+- Targeted review found that when the app lost focus while transcription or local microphone audio-mode setup was pending, the pre-native-recording cleanup path swallowed a failed audio-mode reset. That could leave the shared audio session in recording mode without exposing a retry state.
+- Added `restoreGabrooAudioMode` to report reset success/failure, route both stale-start paths through it, and set the shared cleanup-pending state when restoration fails.
+- Added a retry action that remains visible independently of recognition-provider availability. Retrying cleanup re-attempts audio-mode restoration before another capture can start.
+- Added a regression test for a failed audio reset followed by a successful retry. Existing callback, stop, file-deletion and cleanup-retry behavior remains unchanged.
+- Exact-head push workflow [#52259383044](https://github.com/madhavanvivek/gabenglish/actions/runs/52259383044) and pull-request workflow [#52259387626](https://github.com/madhavanvivek/gabenglish/actions/runs/52259387626) both completed successfully. Mobile typecheck, unit tests and Android bundle smoke export passed; API and contracts checks passed.
+- CI bundle export is not physical-device acceptance. Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`. Stage 1 curriculum remains draft pending educator, fluent Kerala Malayalam editorial and learning-design approval.
+- No paid provider call/activation, learner data or progress mutation, curriculum publication, merge or production deployment occurred. PR #373 remains draft/open/unmerged.
+
+### Next step
+
+- Run the Android voice acceptance checklist on a non-production build, including app background/blur during both microphone setup paths and the visible cleanup-retry action. Keep PR #373 draft until physical-device evidence and human review are complete.
+
+## Automation continuation — 2026-12-28 (local microphone interrupted audio setup retry)
+
+- Continued on the existing PR #373 branch. Code commit: `8e18a65cfd9182ac2cd93daef54c26dff0bed759`.
+- Closed a related local-only microphone test gap: if the screen loses focus while `Audio.setAudioModeAsync` is pending, the stale-start branch now uses `restoreGabrooAudioMode` instead of swallowing reset failures.
+- A failed reset sets the existing cleanup-pending state and surfaces a retry instruction when Gabroo returns. The capture guard continues to block another microphone operation until cleanup succeeds.
+- Push workflow [#52261241388](https://github.com/madhavanvivek/gabenglish/actions/runs/52261241388) and PR workflow [#52261249425](https://github.com/madhavanvivek/gabenglish/actions/runs/52261249425) have mobile jobs completed successfully; API jobs were still running at the time of this update. Do not treat exact-head CI as fully passed until both API jobs finish.
+- No provider upload, learner message/progress mutation, curriculum publication, merge or production deployment occurred. Physical Android acceptance remains outstanding for both learning directions; PR #373 remains draft/open/unmerged.
+
+### Next step
+
+- Confirm both exact-head API CI jobs complete successfully, then run the interrupted local microphone startup and retry path on a non-production Android device. Keep PR #373 draft pending physical-device evidence and human review.
+
+## Automation continuation — 2026-12-28 (explicit late local-microphone cleanup guard)
+
+- Follow-up review confirmed the existing `startLocalCapture` `finally` block already discards a recording if native creation resolves after screen blur or app background. The earlier concern was therefore not a missing runtime cleanup path.
+- Made that existing condition explicit as `shouldCleanupGabrooLocalMicrophoneTestAfterStartup`, used by the local capture finalizer, and added focused regression tests for blur, background, active-screen, and no-recording cases.
+- This is a regression-hardening change, not a newly discovered production defect. It preserves the existing serialized cleanup path and retry behavior.
+- Code checkpoint: `e887ecbb25c048053b95f56a7705eb18e93eb45c`. Exact-head push workflow [#52261886043](https://github.com/madhavanvivek/gabenglish/actions/runs/52261886043) and pull-request workflow [#52261892793](https://github.com/madhavanvivek/gabenglish/actions/runs/52261892793) were running when this note was written.
+- No provider activation, learner data/progress mutation, curriculum publication, merge or production deployment. Physical Android acceptance remains outstanding.
+
+
+## Automation continuation — 2026-12-28 (verified checkpoint refresh)
+
+- Current PR #373 branch head: `a20f53ea445e66db71c7a6d2652a8dee58d20c8c`; this latest commit updates this handover document only.
+- Latest code-bearing checkpoint recorded on the branch: `e887ecbb25c048053b95f56a7705eb18e93eb45c`. It makes the existing late local-microphone cleanup condition explicit and adds regression coverage for blur, background, active-screen and no-recording states.
+- Exact code-head push workflow [#52261886043](https://github.com/madhavanvivek/gabenglish/actions/runs/52261886043) and pull-request workflow [#52261892793](https://github.com/madhavanvivek/gabenglish/actions/runs/52261892793) completed successfully.
+- Exact current documentation-head push workflow [#52261938802](https://github.com/madhavanvivek/gabenglish/actions/runs/52261938802) and pull-request workflow [#52261945197](https://github.com/madhavanvivek/gabenglish/actions/runs/52261945197) completed successfully.
+- Automated CI is green for the latest code-bearing checkpoint and current docs head. This does not replace physical Android acceptance.
+- Physical-device acceptance is still not run for either `ml_to_en` or `en_to_ml`. The checklist requires a non-production build, dedicated test learner, and approved sandbox/mock recognizer. No paid provider call or production learner data is required.
+- PR #373 remains draft/open/unmerged. Human review and physical Android evidence remain outstanding. No merge, production deployment, curriculum publication, or learner-progress mutation is authorized by this checkpoint.
+
+### Next step
+
+- Run the bidirectional Android voice checklist on a non-production device/build. Record redacted evidence against the exact tested SHA, fix only reproducible failures, and retain draft status until human review and device acceptance are complete.
+
+
+## Automation continuation — 2026-12-28 21:00 IST (latest repository and exact-head verification)
+
+- Re-inspected the repository rather than relying on the prior run summary. Default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. Branch listing page 1 and page 2 were inspected; page 1 contains 100 refs and page 2 confirms further branches exist, so the inventory is not claimed exhaustive.
+- PR #373 remains open, draft, mergeable and unmerged. Head branch `fix/gabroo-lesson-speaking-direction`, base `fix/gabroo-roleplay-directional-language-guidance`; exact current head `e2b014e0915f85c58585df17c29d574a855bbeb9`. No submitted reviews and no inline review threads. The open-PR listing is paginated/limited and is not claimed exhaustive.
+- Latest code-bearing commit remains `e887ecbb25c048053b95f56a7705eb18e93eb45c` (explicit late local-microphone cleanup guard and regression tests). Subsequent commits `a20f53ea445e66db71c7a6d2652a8dee58d20c8c` and `e2b014e0915f85c58585df17c29d574a855bbeb9` update this handover only.
+- Exact current-head push workflow [#52262993204](https://github.com/madhavanvivek/gabenglish/actions/runs/52262993204) and pull-request workflow [#52263000748](https://github.com/madhavanvivek/gabenglish/actions/runs/52263000748) both completed successfully against `e2b014e0915f85c58585df17c29d574a855bbeb9`. Both API and mobile jobs passed in both runs. API curriculum/editorial gates, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle smoke export passed.
+- The latest code work also makes busy-state release unconditional when the serialized microphone operation releases, including startup finalization. No provider, recognition, learner message, lesson progress, curriculum, or billing behavior changed in that cleanup-state correction.
+- Physical Android acceptance has not been performed in this automation environment. The outstanding run requires a non-production build/device, dedicated test learner, approved sandbox/mock recognizer, and redacted evidence for both `ml_to_en` and `en_to_ml`, including permission/consent, transcript review/edit/send, blur/background during startup and recording, cleanup retry, interruption/retry, and lesson-progress boundaries.
+- Stage 1 remains unpublished pending educator, fluent Kerala Malayalam editorial, and learning-design approval. Provider and voice selection remain unapproved. PR #373 remains draft; no merge, production deployment, paid provider activation/call, or learner-progress mutation occurred.
+
+### Next step
+
+- Run the documented bidirectional Android voice acceptance on a non-production physical device/build with the approved sandbox/mock recognition setup; record redacted results against the exact tested SHA and fix only reproducible failures. Keep PR #373 draft until device evidence and human review are complete.
+
+
+## Automation continuation — 2026-12-29 (voice CI and Stage 1 structural audit)
+
+- Re-verified PR #373 at code head `9509c5391346fe2e633c40809e06cdac6623dc3b`. Push workflow [#52454266960](https://github.com/madhavanvivek/gabenglish/actions/runs/52454266960) completed successfully: API tests and mobile typecheck/unit tests/Android bundle export passed. This is CI evidence only; it is not physical-device acceptance.
+- Re-checked `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`: the bidirectional physical Android checklist remains **Not run**. No device evidence was available in this development session. Both `ml_to_en` and `en_to_ml` still require non-production device acceptance with the approved sandbox/mock recognizer.
+- Separately audited the current Stage 1 seed on PR #357 head `04e4791f57e8aa3054a719be1bb1ed74489947cd`: 32 unique lessons, 106 guided-practice exercises, all 32 lessons draft/pending, no accepted-answer duplicates against primary answers or within accepted alternatives, all speaking frames contain learner-fillable blanks, and all lessons have completion evidence. This is structural validation, not translation, naturalness, pedagogical or audio sign-off.
+- PR #357 exact-head workflow [#52454295418](https://github.com/madhavanvivek/gabenglish/actions/runs/52454295418) was still running at this checkpoint; do not mark it green until both API and mobile jobs finish successfully.
+- PR #335 and PR #361 remain open drafts with previously successful exact-head API/mobile workflows. No merge, deployment, paid provider activation, curriculum publication or learner-progress mutation occurred.
+
+### Next step
+
+- Continue monitoring PR #357 until its exact-head CI completes. For PR #373, obtain the required physical Android acceptance evidence on a non-production build before changing its draft status. Keep all branches unmerged and unpublished pending explicit review and authorization.
+
+
+## 2026-12-29 — Per-recording transcription consent reset
+- Re-inspected PR #373 at head `d7fec6b63379f87a73848f95b857554a122498e1`. Exact-head push workflow [#52461743419](https://github.com/madhavanvivek/gabenglish/actions/runs/52461743419) and pull-request workflow [#52461748915](https://github.com/madhavanvivek/gabenglish/actions/runs/52461748915) both passed API and mobile jobs. PR remains open/draft; no submitted reviews or inline threads.
+- Found a privacy UX gap: the transcription checkbox says consent applies to “this recording”, but the discard/cleanup handler did not clear the checkbox. That could carry consent from a discarded recording into a later capture.
+- Updated `apps/mobile/app/gabroo.tsx` so entering the discard/cleanup path immediately clears transcription consent, including when cleanup is already in progress. A subsequent recording therefore requires a fresh explicit opt-in. Commit: `eea186007b04355debefb7d70e046aa37f20d3f7`.
+- Updated `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` to require checking fresh consent after discard, cancellation and failed recognition. Commit: `5e3ae3cd17d174464b733dc193c2b21ac96e15d5`.
+- This is a narrow privacy-state correction; it does not change provider, quota, transcript, or learner-message behavior. Exact-head CI must be checked after the latest code commit. Physical Android acceptance remains NOT RUN and is required for both learning directions with a non-production test account and sandbox/mock recognition.
+- No paid provider call, production learner data, merge, curriculum publication or deployment occurred.
+
+
+## Automation continuation — 2026-12-29 (voice CI recovery and curriculum audit)
+
+- Re-inspected PR #373 after the required conversation ID was added to the mobile recognition API. The first follow-up mobile typecheck exposed stale test calls and a reset fixture that omitted the new receipt field. Updated the recognition test inputs, asserted the conversation header, and kept the successful response fixture consistent. Latest code-bearing commit: `fbb5150a055a82f1c65b1fbc9835fb46792847cb`.
+- Exact-head pull-request workflow [#52470519328](https://github.com/madhavanvivek/gabenglish/actions/runs/52470519328) completed successfully: API and mobile jobs passed. API seed/prerequisite validation, editorial register/audio gate validation, strict review timestamp checks, reviewer-command smoke test, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests, and Expo Android production-bundle smoke export all passed. This is automated CI evidence only, not physical Android acceptance.
+- Audited the Stage 1 starter pack on PR #384 branch `content/stage1-change-train-ticket`: 39 lesson items; all passed the focused structural checks for Malayalam explanation, speaking prompt, speaking completion evidence, at least two guided practice items, learner-fillable sentence frame where supplied, unique guided prompts, and no duplicate answer strings within an exercise. The new train-ticket change enquiry includes three guided questions, three speaking evidence points, a matching script with three comprehension checks, independent practice, common-error guidance and spaced review. This audit is structural and does not certify translation naturalness, railway-policy accuracy, pedagogical suitability or audio quality.
+- Stage 1 review register remains at 0 approved lessons, 0 approved listening scripts and 0 approved enrichment entries. The lesson and script remain draft/script-only; no audio recording, learner import, curriculum publication or review status was changed.
+- Physical Android acceptance remains NOT RUN for both `ml_to_en` and `en_to_ml`. Use the documented runbook with a non-production build, test learner and approved sandbox/mock recognizer. No paid provider call, production learner data mutation, merge or deployment occurred.
+- PR #373 remains draft/open/unmerged; PR #384 remains draft/open/unmerged. Human review and physical-device evidence remain outstanding. Merge, production deployment and curriculum publication require separate explicit authorization.
+
+### Next steps
+
+- Continue with the exact-head checks for subsequent code changes, then obtain bidirectional physical Android acceptance evidence.
+- Obtain educator, fluent Kerala Malayalam editorial, English-language and learning-design review before Stage 1 approval; keep recording slots blocked until script approval and audio QA.
+
+## Automation continuation — 2026-12-29 (cancellation coverage and exact-head CI)
+
+- Re-verified PR #373 latest head `4a2118791361b49a301c88bb317316c96b8cc2b6`: push workflow [#52470712041](https://github.com/madhavanvivek/gabenglish/actions/runs/52470712041) and pull-request workflow [#52470718414](https://github.com/madhavanvivek/gabenglish/actions/runs/52470718414) both completed successfully; API and mobile jobs passed in both workflows.
+- Verified stacked test-only PR #375 current head `d272d1f6b1e96ad8700a86e3394c5f9689ac5b9b`. Push workflow [#52462266505](https://github.com/madhavanvivek/gabenglish/actions/runs/52462266505) and pull-request workflow [#52462274937](https://github.com/madhavanvivek/gabenglish/actions/runs/52462274937) both completed successfully; API and mobile jobs passed.
+- Inspected the PR #375 diff: it changes only `apps/api/src/gabroo-recognition-service.test.ts`, adding coverage for request-abort propagation, prompt cancellation when a provider ignores its signal, timeout enforcement, invalid timeout rejection before provider invocation, listener cleanup after success, and already-aborted requests. No production provider, audio, transcript, learner, curriculum, billing, or configuration behavior is changed.
+- PR #375 is open/draft/unmerged, stacked on PR #373. No submitted reviews or inline review threads are present. PR #373 and #384 also remain open/draft/unmerged; no merge or deployment was performed.
+- Stage 1 remains pending educator, fluent Kerala Malayalam, English-language and learning-design approval. The structural audit is not editorial sign-off. Physical Android voice acceptance remains NOT RUN for both `ml_to_en` and `en_to_ml`; it still requires a non-production build/device, dedicated test learner, approved sandbox/mock recognizer, and redacted evidence.
+- No paid provider activation/calls, curriculum publication, production learner-data mutation, merge, or production deployment occurred.
+
+### Next steps
+
+- Keep PR #373 and stacked PR #375 draft until human review and bidirectional physical Android acceptance are complete. Fix only reproducible device defects on a new exact-head branch and rerun CI.
+- Continue Stage 1 educator/editorial/learning-design review separately; do not mark lesson or audio assets approved based on structural checks or CI.
+
+## Automation continuation — 2026-12-29 (Stage 1 listening asset audit)
+
+- Audited `content/seed/stage-one-listening-script-pack.json` on PR #384 branch `content/stage1-change-train-ticket`, blob `3e4dabe3923aecf1ff3687eda2bb82a9f479fbb3`.
+- Confirmed 40 unique listening asset IDs cover all 39 Stage 1 lesson IDs (the train-ticket-and-platform lesson has two variants). All 40 are explicitly `script_only`; none is an attached or learner-playable recording.
+- Structural checks passed across all 40 scripts: each references an existing lesson, has at least two dialogue turns and at least two comprehension checks; each check has unique choice labels, a valid correct-option ID and an evidence tag. Total: 116 comprehension checks, zero structural issues.
+- The final train-ticket change enquiry script retains cautious wording: availability/process depend on ticket and booking conditions, and a fee may apply depending on current ticket rules. No universal eligibility, fee or deadline is claimed.
+- This is a structural integrity audit only. It does not certify Kerala Malayalam naturalness, English level, audio pronunciation, assessment quality or pedagogical suitability. The listening review register remains 40 pending and approved count remains zero; recording/playback remains blocked pending required educator/editorial/listening-design review, recording and audio QA.
+- No listening asset, review status, learner import, curriculum publication, paid provider, production data, merge or deployment was changed.
+
+### Next step
+
+- Keep the listening scripts unavailable to learners until the required reviewers approve the content and the recording/audio QA gate is completed. Continue exact-head CI and Android device acceptance separately.
+
+
+## HTTP disconnect cancellation integration checkpoint — 2026-12-29
+- Added an API integration regression test in `apps/api/src/app.test.ts` that starts a real local HTTP recognition request, waits for the injected provider to begin, aborts the client request, and asserts the provider signal is aborted and no voice receipt is inserted.
+- Code commit: `9873e3451ac41e0766ba48a12a8a2dde87e875e0`.
+- Exact-head push workflow [#52512797430](https://github.com/madhavanvivek/gabenglish/actions/runs/52512797430) and pull-request workflow [#52512804387](https://github.com/madhavanvivek/gabenglish/actions/runs/52512804387) both completed successfully; API and mobile jobs passed in both.
+- This adds automated API route-level coverage; it is not physical-device acceptance and does not establish cancellation behavior on every Android/network stack.
+- PR #373 remains draft/open/unmerged. No provider activation, learner-data changes, curriculum publication, merge or deployment.
+
+## Automation continuation — 2026-12-29 (current-branch cancellation regression and CI)
+
+- PR #387 adds mobile cancellation regression coverage on top of the current voice-direction branch. It verifies prompt rejection when the native upload does not settle after cancellation, abort-listener cleanup after success/failure, cancellation during session refresh preventing a second upload, and rejection of a late capture after its conversation association is cleared.
+- PR #387 exact head: `968716ed811e1adbe13bd698437360a787bdbd41`. Push workflow [#52516057283](https://github.com/madhavanvivek/gabenglish/actions/runs/52516057283) and pull-request workflow [#52516064871](https://github.com/madhavanvivek/gabenglish/actions/runs/52516064871) both completed successfully; API and mobile jobs passed in both.
+- PR #384 exact head: `3815f2403f3a6afaaf6986340c629055b8894cac`. Push workflow [#52516220033](https://github.com/madhavanvivek/gabenglish/actions/runs/52516220033) and pull-request workflow [#52516230159](https://github.com/madhavanvivek/gabenglish/actions/runs/52516230159) both completed successfully; API and mobile jobs passed in both. This head includes the Stage 1 reviewer handoff guide.
+- No submitted reviews or inline review threads were found on PR #387 or PR #384. Both remain draft/open/unmerged; PR #373 remains the base voice-direction workstream.
+- These checks are CI evidence only. Physical Android acceptance remains NOT RUN for both `ml_to_en` and `en_to_ml`. Stage 1 editorial review register remains pending with no approvals; listening assets remain script-only.
+- No paid provider activation/calls, production learner-data mutation, curriculum publication, merge or production deployment occurred.
+
+### Next steps
+
+- Obtain human code review and physical Android acceptance evidence for the voice path using the documented non-production runbook.
+- Obtain educator, fluent Kerala Malayalam, English-language and learning-design review for Stage 1; keep recordings blocked until script approval and audio QA.

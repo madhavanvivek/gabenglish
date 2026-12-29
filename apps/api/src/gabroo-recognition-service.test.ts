@@ -59,3 +59,23 @@ describe("Gabroo recognition service consent boundary",()=>{
   expect(transcribe).not.toHaveBeenCalled();
  });
 });
+
+
+describe("Gabroo recognition target-language forwarding",()=>{
+ it.each(["ml-IN","en-IN"] as const)("forwards the selected %s language unchanged to the recognition provider",async language=>{
+  const transcribe=vi.fn(async (_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>transcript);
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  await expect(recognizeGabrooAudio({
+   audio,
+   metadata:{...metadata,language},
+   consentGranted:true,
+   provider
+  })).resolves.toEqual(transcript);
+  expect(transcribe).toHaveBeenCalledTimes(1);
+  expect(transcribe.mock.calls[0]?.[0]).toMatchObject({
+   audio,
+   mimeType:"audio/mp4",
+   language
+  });
+ });
+});
