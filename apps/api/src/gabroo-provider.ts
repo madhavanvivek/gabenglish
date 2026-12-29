@@ -93,7 +93,8 @@ function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_patte
  if(!Array.isArray(raw))return null;
  const commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>=[];
  const bounded=(value:string,maxCodePoints:number)=>Array.from(value.trim()).slice(0,maxCodePoints).join("");
- for(const candidate of raw.slice(0,18)){
+ for(const candidate of raw){
+  if(commonErrors.length>=18)break;
   if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
   const item=candidate as Record<string,unknown>;
   const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
