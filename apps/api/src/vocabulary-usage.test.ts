@@ -13,6 +13,18 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 11, contextTokenCount: 9, usageKind: "sentence_attempt" },
     ]);
   });
+  it("matches typographic apostrophes and Unicode dashes consistently", () => {
+    expect(detectVocabularyUsage("I don’t give up when learning English.", [
+      { id: "4", targetTerm: "don't give up" },
+    ])).toEqual([
+      { vocabularyItemId: "4", matchedTerm: "don't give up", messageTokenCount: 7, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+    expect(detectVocabularyUsage("This is a well-known phrase.", [
+      { id: "5", targetTerm: "well-known" },
+    ])).toEqual([
+      { vocabularyItemId: "5", matchedTerm: "well-known", messageTokenCount: 5, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("matches Malayalam script with Unicode boundaries", () => {
     expect(detectVocabularyUsage("ഇന്ന് എനിക്ക് സന്തോഷം തോന്നുന്നു", candidates)).toEqual([
       { vocabularyItemId: "3", matchedTerm: "സന്തോഷം", messageTokenCount: 4, contextTokenCount: 3, usageKind: "mention" },
