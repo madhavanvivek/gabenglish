@@ -262,6 +262,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(exercises).toHaveLength(4);
   expect(exercises[0]).toMatchObject({response_type:"text",accepted_answers:["My name is Rahul.","I'm Rahul."]});
   expect(exercises[3]).toMatchObject({id:"ml-en-stage1-introductions-quick-check",prompt:seed.items[0].body.quick_check.prompt,accepted_answers:[seed.items[0].body.quick_check.reference_answer,...(seed.items[0].body.quick_check.accepted_answers??[])]});
+  expect(seed.items[0].body.quick_check.accepted_answers).toContain("I'm Meera. I'm from Kerala. I'm learning English.");
   const projected=projectLearnerLessonContent(content);
   expect(projected).not.toBeNull();
   const projectedExamples=projectLearnerLessonContent(mappedAlternativeContent)?.blocks.find((block)=>block.type==="examples");
