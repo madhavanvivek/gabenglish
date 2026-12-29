@@ -204,12 +204,14 @@ describe("API foundation",()=>{
   let providerAborted!:()=>void;
   const aborted=new Promise<void>(resolve=>{providerAborted=resolve;});
   let providerSignal:AbortSignal|undefined;
-  const provider={transcribe:async(input:{signal:AbortSignal})=>{
-   providerSignal=input.signal;
+  const provider={transcribe:async(input:{signal?:AbortSignal})=>{
+   const signal=input.signal;
+   if(!signal)throw new Error("Expected request cancellation signal");
+   providerSignal=signal;
    providerStarted();
    return await new Promise<never>((_resolve,reject)=>{
-    if(input.signal.aborted){providerAborted();reject(new Error("provider aborted"));return;}
-    input.signal.addEventListener("abort",()=>{providerAborted();reject(new Error("provider aborted"));},{once:true});
+    if(signal.aborted){providerAborted();reject(new Error("provider aborted"));return;}
+    signal.addEventListener("abort",()=>{providerAborted();reject(new Error("provider aborted"));},{once:true});
    });
   }};
   const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
