@@ -32,7 +32,7 @@ test("curriculum validator accepts the current draft seed and listening pack",()
   try{
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stdout,/65 lessons and 34 listening scripts/);
+    assert.match(result.stdout,/66 lessons and 35 listening scripts/);
     assert.doesNotMatch(result.stderr,/speaking prompt has no Malayalam learner instruction/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
@@ -558,7 +558,7 @@ test("curriculum validator rejects an oversized Malayalam speaking instruction",
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("Stage 1 starter pack contains Malayalam speaking guidance for all 33 lessons",()=>{
+test("Stage 1 starter pack contains Malayalam speaking guidance for all 34 lessons",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
@@ -621,7 +621,7 @@ test("curriculum validator requires a review record for every Stage 1 enrichment
   try{
     const path=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(path,"utf8"));
-    assert.equal(register.enrichment_reviews.length,46);
+    assert.equal(register.enrichment_reviews.length,47);
     register.enrichment_reviews.shift();
     register.summary.enrichment_entry_count=45;
     writeFileSync(path,JSON.stringify(register,null,2)+"\n");
