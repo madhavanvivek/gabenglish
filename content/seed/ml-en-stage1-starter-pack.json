@@ -2303,7 +2303,11 @@
         "speaking_sentence_frame": "Tomorrow, I will ____. Let's ____. Would you like to ____?",
         "quick_check": {
           "prompt": "ഞാൻ നാളെ നിന്നെ വിളിക്കും. നമുക്ക് ഒരുമിച്ച് ചായ കുടിക്കാം. ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?",
-          "reference_answer": "I will call you tomorrow. Let's have tea together. Would you like to join us?"
+          "reference_answer": "I will call you tomorrow. Let's have tea together. Would you like to join us?",
+          "accepted_answers": [
+            "I will call you tomorrow. Let's have tea together. Would you like to come with us?",
+            "I'll call you tomorrow. Let's have a cup of tea together. Would you like to join us?"
+          ]
         },
         "vocabulary": [
           {
