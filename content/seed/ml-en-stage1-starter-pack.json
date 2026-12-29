@@ -3353,7 +3353,10 @@
         "speaking_sentence_frame": "I'm sorry, I didn't hear ____. Could you repeat that, please? Do you mean ____?",
         "quick_check": {
           "prompt": "എനിക്ക് അത് കേൾക്കാനായില്ല, ക്ഷമിക്കണം. ദയവായി അത് വീണ്ടും പറയാമോ? നിങ്ങൾ ഉദ്ദേശിച്ചത് ഈ പുസ്തകമാണോ?",
-          "reference_answer": "I couldn't hear that, sorry. Could you say it again, please? Do you mean this book?"
+          "reference_answer": "I couldn't hear that, sorry. Could you say it again, please? Do you mean this book?",
+          "accepted_answers": [
+            "I didn't hear that, sorry. Could you say it again, please? Are you talking about this book?"
+          ]
         },
         "teaching_points": [
           {
@@ -4235,7 +4238,10 @@
         ],
         "quick_check": {
           "prompt": "ഞാൻ ഈ ഷർട്ട് ഇന്നലെ വാങ്ങി. ഇത് വളരെ വലുതാണ്. ചെറിയ വലുപ്പത്തിലേക്ക് മാറ്റി തരാമോ?",
-          "reference_answer": "I bought this shirt yesterday. It is too large. Could I exchange it for a smaller size, please?"
+          "reference_answer": "I bought this shirt yesterday. It is too large. Could I exchange it for a smaller size, please?",
+          "accepted_answers": [
+            "I bought this shirt yesterday. It's too big. Could I swap it for a smaller one, please?"
+          ]
         },
         "teaching_points": [
           {
@@ -4416,7 +4422,8 @@
           "prompt": "എന്റെ താക്കോലുകൾ കാണാനില്ല. നിങ്ങൾ അവ കണ്ടിരുന്നോ? അവസാനമായി അവ എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
           "reference_answer": "I can't find my keys. Have you seen them? I last had them in the car.",
           "accepted_answers": [
-            "I cannot find my keys. Have you seen the keys? The last time I had them was in the car."
+            "I cannot find my keys. Have you seen the keys? The last time I had them was in the car.",
+            "I've lost my keys. Have you seen them? I last saw them in the car."
           ]
         },
         "teaching_points": [
@@ -5105,7 +5112,10 @@
         ],
         "quick_check": {
           "prompt": "ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ? ഇത് നീല നിറത്തിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
-          "reference_answer": "Do you have this in a medium? Do you have it in blue? Can I try it on?"
+          "reference_answer": "Do you have this in a medium? Do you have it in blue? Can I try it on?",
+          "accepted_answers": [
+            "Is this available in medium? Do you have it in blue? Can I try it on?"
+          ]
         },
         "teaching_points": [
           {
@@ -5279,7 +5289,8 @@
           "reference_answer": "Do you accept cards? Can I pay in cash? Could I have a receipt, please?",
           "accepted_answers": [
             "Do you take cards? May I pay in cash? Can I get a receipt, please?",
-            "Can I pay by card? Can I pay cash? Could I have a receipt, please?"
+            "Can I pay by card? Can I pay cash? Could I have a receipt, please?",
+            "Can I pay with a card? Is cash okay? Could you give me a receipt, please?"
           ]
         },
         "teaching_points": [
