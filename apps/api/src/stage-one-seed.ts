@@ -31,6 +31,7 @@ const seedItemSchema=z.object({
  learning_objectives:z.array(z.string().min(1)).min(1),
  prerequisites:z.array(z.string()),
  body:z.object({
+  teaching_goal:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English teaching goal"),
   explanation_ml:z.string().trim().min(1).refine(hasMalayalam,"must contain Malayalam-script teaching text"),
   explanation_en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain English teaching text"),
   examples:z.array(z.object({en:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English example"),ml:z.string().trim().min(1).refine(hasMalayalam,"must contain a Malayalam example translation")})).min(1),
