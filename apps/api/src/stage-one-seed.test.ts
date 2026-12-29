@@ -198,7 +198,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
 
 
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(97);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(103);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(34);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
