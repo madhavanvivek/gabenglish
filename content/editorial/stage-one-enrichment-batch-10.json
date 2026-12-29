@@ -357,6 +357,54 @@
           "Checks whether an identity document is required."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.bus-route-and-fare",
+      "independent_practice": {
+        "task_type": "bus_route_fare_and_stop_enquiry",
+        "prompt_ml": "നിങ്ങൾ ഒരു ബസ് സ്റ്റോപ്പിലാണെന്ന് കരുതുക. ബസ് നിങ്ങളുടെ ലക്ഷ്യസ്ഥാനത്തേക്ക് പോകുമോ എന്ന് ചോദിക്കുക. നിരക്ക് എങ്ങനെ അറിയാമെന്ന് അന്വേഷിക്കുക. എവിടെയാണ് ഇറങ്ങേണ്ടതെന്ന് ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, check whether the bus goes to your destination, ask how to check the fare, and ask where you should get off.",
+        "constraints": [
+          "Use Does this bus go to ...? or another natural destination question.",
+          "Use How much is the fare? or ask where the fare is displayed; do not invent a fare.",
+          "Use Where should I get off? or a natural alternative."
+        ],
+        "expected_evidence": [
+          "checks_bus_destination",
+          "asks_about_fare",
+          "asks_where_to_get_off"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'Does this bus go to the station?', 'What is the fare?', and 'Which stop should I get off at?'. Do not mark valid variations wrong; do not supply a real fare or route fact."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Does this bus goes to the station?",
+          "correction_en": "Does this bus go to the station?",
+          "explanation_ml": "Does വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് ഉപയോഗിക്കേണ്ടത്. അതിനാൽ goes അല്ല, go ആണ് ശരി.",
+          "retry_prompt_ml": "ഈ ബസ് ആശുപത്രിയിലേക്ക് പോകുമോ എന്ന് Does this bus ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "How much the fare is?",
+          "correction_en": "How much is the fare?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ is subject-ന് മുമ്പ് വരണം. അതിനാൽ How much is the fare? എന്നാണ് ചോദിക്കേണ്ടത്.",
+          "retry_prompt_ml": "ടൗണിലേക്കുള്ള നിരക്ക് എത്രയാണെന്ന് How much is ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Where I should get off?",
+          "correction_en": "Where should I get off?",
+          "explanation_ml": "Should പോലുള്ള modal verb നേരിട്ടുള്ള ചോദ്യത്തിൽ subject-ന് മുമ്പ് വരും. അതിനാൽ Where should I get off? എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "നിങ്ങൾ എവിടെയാണ് ഇറങ്ങേണ്ടതെന്ന് Where should I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "നിങ്ങൾ ഒരു പുതിയ ബസ് റൂട്ടിലാണ്. ബസ് മാർക്കറ്റിലേക്ക് പോകുമോ എന്ന് ചോദിക്കുക, യാത്രാനിരക്ക് എവിടെ കാണാമെന്ന് അന്വേഷിക്കുക, ശരിയായ സ്റ്റോപ്പ് ചോദിക്കുക.",
+        "context": "A new destination and fare-board context, rather than the railway station example.",
+        "success_criteria": [
+          "Asks whether the bus serves the new destination.",
+          "Uses natural question word order for the fare.",
+          "Asks clearly where to get off."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
