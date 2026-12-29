@@ -80,6 +80,23 @@ describe("Gabroo approved curriculum context",()=>{
   expect(Array.from(coaching?.explanation_ml??"")).toHaveLength(400);
   expect(coaching?.explanation_ml.endsWith("😀")).toBe(true);
  });
+ it("preserves Unicode code points at every private coaching field boundary",()=>{
+  const commonError={
+   learner_pattern:"P".repeat(199)+"😀"+"tail",
+   correction_en:"C".repeat(299)+"😀"+"tail",
+   explanation_ml:"മ".repeat(399)+"😀"+"tail",
+   retry_prompt_ml:"വ".repeat(299)+"😀"+"tail"
+  };
+  const coaching=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:[commonError]}}}})],"ml_to_en")[0]?.tutorCoaching?.commonErrors[0];
+  expect(Array.from(coaching?.learner_pattern??"")).toHaveLength(200);
+  expect(coaching?.learner_pattern.endsWith("😀")).toBe(true);
+  expect(Array.from(coaching?.correction_en??"")).toHaveLength(300);
+  expect(coaching?.correction_en.endsWith("😀")).toBe(true);
+  expect(Array.from(coaching?.explanation_ml??"")).toHaveLength(400);
+  expect(coaching?.explanation_ml.endsWith("😀")).toBe(true);
+  expect(Array.from(coaching?.retry_prompt_ml??"")).toHaveLength(300);
+  expect(coaching?.retry_prompt_ml.endsWith("😀")).toBe(true);
+ });
  it("ignores malformed tutor-only coaching metadata",()=>{
   const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:[{learner_pattern:"broken",correction_en:"I am ready.",explanation_ml:"No Malayalam",retry_prompt_ml:"Retry"}]}}}});
   expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching).toBeNull();
