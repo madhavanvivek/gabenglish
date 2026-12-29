@@ -176,9 +176,27 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
  app.delete("/api/v1/gabroo/conversations/:id",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);if(!learner)return error(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account.");
   const parsed=idSchema.safeParse((request.params as {id?:string}).id);if(!parsed.success)return error(reply,request.id,400,"VALIDATION_ERROR","Invalid conversation id.");
-  const deleted=await pool.query("DELETE FROM gabroo_conversations WHERE id=$1 AND user_id=$2 RETURNING id",[parsed.data,learner.id]);
-  if(!deleted.rows[0])return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");
-  return reply.code(204).send();
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const found=await client.query<{id:string;learning_session_id:string|null}>(
+    "SELECT id,learning_session_id FROM gabroo_conversations WHERE id=$1 AND user_id=$2 FOR UPDATE",
+    [parsed.data,learner.id]
+   );
+   const conversation=found.rows[0];
+   if(!conversation){await client.query("ROLLBACK");return error(reply,request.id,404,"CONVERSATION_NOT_FOUND","This conversation is not available.");}
+   if(conversation.learning_session_id){
+    await client.query(
+     "UPDATE speaking_sessions SET status='completed',ended_at=COALESCE(ended_at,now()) WHERE id=$1 AND user_id=$2 AND status='active'",
+     [conversation.learning_session_id,learner.id]
+    );
+   }
+   const deleted=await client.query("DELETE FROM gabroo_conversations WHERE id=$1 AND user_id=$2 RETURNING id",[conversation.id,learner.id]);
+   if(!deleted.rows[0])throw new Error("Gabroo conversation disappeared during deletion");
+   await client.query("COMMIT");
+   return reply.code(204).send();
+  }catch(cause){await client.query("ROLLBACK").catch(()=>undefined);throw cause;}
+  finally{client.release();}
  });
  app.post("/api/v1/gabroo/conversations/:id/messages",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);if(!learner)return error(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account.");
