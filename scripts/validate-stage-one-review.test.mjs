@@ -77,6 +77,16 @@ test("review validator rejects a listening script with only one speaker",()=>{
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("review validator rejects a listening comprehension prompt without Malayalam text",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.checks[0].prompt_ml="What does the customer want?";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prompt must contain Malayalam text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects blank listening check IDs",()=>{
   const directory=makeFixture();
   try{
