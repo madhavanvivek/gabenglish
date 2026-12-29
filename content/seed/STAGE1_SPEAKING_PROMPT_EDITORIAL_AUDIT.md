@@ -240,3 +240,9 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Explicit need in the feelings quick check
 
 - `ml-en.stage1.feelings-and-simple-needs` — corrected the quick check so it now explicitly states a simple need (`I need some water`) before asking politely for help. The previous example said `I am busy` but did not express the required need, despite the lesson objective and speaking prompt asking learners to state one. A regression assertion checks both the need and the polite request. Draft status and human editorial review requirements are unchanged.
+
+## Opinion referent and directions destination alignment
+
+- `ml-en.stage1.opinions-and-reasons` — aligned the quick check so both the `I think ...` opinion and the `I like ... because ...` reason refer to the same place. The prior example switched from “this place” to “this book”, which did not model the single chosen subject in the speaking task or the `I like it because ...` sentence frame.
+- `ml-en.stage1.asking-directions` — made the destination explicit in the route-giving quick check (`To get to the bank ...`) while retaining the railway-station location question, straight-ahead instruction and right turn. This better demonstrates the task's request to explain how to reach another familiar place.
+- Added regression assertions for the shared opinion referent and explicit directions destination. Both lessons remain draft pending qualified language and learning-design review.
