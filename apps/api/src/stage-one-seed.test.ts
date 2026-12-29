@@ -188,6 +188,14 @@ describe("Stage 1 seed import mapping",()=>{
   expect(workStudyLesson?.body.speaking_sentence_frame).toContain("I help with");
   expect(workStudyLesson?.body.guided_practice.some(item=>item.answers.includes("I help at home and water the plants."))).toBe(true);
   expect(workStudyLesson?.body.teaching_points.some(item=>item.target_en==="I help at home and water the plants.")).toBe(true);
+  const enrolment=seed.items.find(item=>item.id==="ml-en.stage1.ask-school-office-about-enrolment");
+  expect(enrolment).toMatchObject({title:"Ask a school office about enrolment",status:"draft",editorial:{review_status:"pending"}});
+  expect(enrolment?.prerequisites).toContain("ml-en.stage1.ask-teacher-about-class");
+  expect(enrolment?.body.guided_practice).toHaveLength(3);
+  expect(enrolment?.body.guided_practice[0]?.answers).toContain("Are there any places available in the course?");
+  expect(enrolment?.body.guided_practice[1]?.accepted_answers).toContain("How do I enrol?");
+  expect(enrolment?.body.guided_practice[2]?.accepted_answers).toContain("What documents do I need?");
+  expect(enrolment?.body.speaking_completion_evidence).toEqual(["checks_course_availability","asks_enrolment_process","checks_required_documents"]);
   const roleplayFocus=seed.items.map(item=>{
    const projected=projectLearnerLessonContent(mapStageOneSeedItem(item));
    expect(projected).not.toBeNull();
