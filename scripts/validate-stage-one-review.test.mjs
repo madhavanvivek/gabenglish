@@ -87,6 +87,26 @@ test("review validator rejects a listening comprehension prompt without Malayala
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("review validator rejects Malayalam text in an English listening dialogue",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.turns[0].text="നമസ്കാരം. Can I help you?";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must contain English dialogue text only/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects duplicate listening answer labels",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.checks[0].choices[1].label=asset.checks[0].choices[0].label.toUpperCase();});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/contains duplicate choice labels/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects blank listening check IDs",()=>{
   const directory=makeFixture();
   try{
