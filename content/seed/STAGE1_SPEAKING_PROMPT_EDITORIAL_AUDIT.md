@@ -221,3 +221,6 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.restaurant-ordering` — changed the quick-check order from the less natural `a tea` to `a cup of tea`, consistent with the lesson's existing example and guided-practice wording.
 
 - `ml-en.stage1.describing-people-and-things` — aligned the quick check to the actual one-object speaking task. The previous check combined a two-adjective phone description with a second, unrelated bag-identification sentence, which could encourage a two-object response. It now asks for one familiar object described with two adjectives; the reference and accepted answer model that exact outcome. Lesson remains draft/pending review.
+
+- `ml-en.stage1.transport-and-commuting` — corrected the quick-check prompt so it states a journey duration (`അരമണിക്കൂർ`) rather than asking how long the journey takes, matching the task's requirement to say how long travel takes. The reference answer now includes travel mode, duration and the bus-stop question.
+- `ml-en.stage1.places-and-weather` — removed an extra bus-stop location statement from the quick check. The remaining two sentences assess the stated task outcomes: locate one familiar place and describe today's weather. Both changes remain draft wording for Malayalam, English and learning-design review.
