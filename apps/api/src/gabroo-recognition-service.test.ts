@@ -102,6 +102,23 @@ describe("Gabroo recognition cancellation boundary",()=>{
   expect(providerSignal?.aborted).toBe(true);
  });
 
+ it("rejects promptly when a provider ignores the cancellation signal",async()=>{
+  const requestController=new AbortController();
+  let providerSignal:AbortSignal|undefined;
+  const transcribe=vi.fn((_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>{
+   providerSignal=_input.signal;
+   return new Promise<typeof transcript>(()=>{});
+  });
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  const pending=recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,signal:requestController.signal
+  });
+  expect(transcribe).toHaveBeenCalledTimes(1);
+  requestController.abort();
+  await expect(pending).rejects.toMatchObject({code:"PROVIDER_FAILED"});
+  expect(providerSignal?.aborted).toBe(true);
+ });
+
  it("does not invoke the provider when the request is already cancelled",async()=>{
   const requestController=new AbortController();
   requestController.abort();
