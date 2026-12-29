@@ -3846,6 +3846,112 @@
         "Do not imply these documents are universally required; they are details for this listening scenario.",
         "Keep the word enrol clear for beginner listeners."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.send-a-parcel-at-post-office",
+      "lesson_id": "ml-en.stage1.send-a-parcel-at-post-office",
+      "title": "Sending a parcel at the post office",
+      "purpose": "Understand the basic process, postage cost and expected arrival time in a post-office conversation.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A learner asks a post-office staff member three concise questions. Staff answers are simple and do not promise universal delivery times or prices.",
+      "turns": [
+        {
+          "speaker": "Learner",
+          "text": "Good morning. How can I send this parcel?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Please place it on the counter. I will check the destination and weight."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Thank you. How much does it cost to send?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "The delivery charge depends on the destination and weight. I can check it for you."
+        },
+        {
+          "speaker": "Learner",
+          "text": "When will it arrive?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "I can tell you the estimated delivery time after checking the service."
+        }
+      ],
+      "checks": [
+        {
+          "id": "process",
+          "prompt_ml": "പാർസൽ അയക്കാൻ ജീവനക്കാരൻ ആദ്യം എന്താണ് ചെയ്യുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Checks the destination and weight"
+            },
+            {
+              "id": "b",
+              "label": "Asks the learner to open the parcel"
+            },
+            {
+              "id": "c",
+              "label": "Sends it without checking"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_parcel_process"
+        },
+        {
+          "id": "cost",
+          "prompt_ml": "അയക്കാനുള്ള ചെലവ് എന്തിനെ ആശ്രയിച്ചിരിക്കുന്നു?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The learner's age"
+            },
+            {
+              "id": "b",
+              "label": "The destination and weight"
+            },
+            {
+              "id": "c",
+              "label": "The day of the week only"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_postage_cost_factors"
+        },
+        {
+          "id": "arrival",
+          "prompt_ml": "എത്തുന്ന സമയം എപ്പോൾ അറിയാൻ കഴിയും?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "After checking the service"
+            },
+            {
+              "id": "b",
+              "label": "Before giving any details"
+            },
+            {
+              "id": "c",
+              "label": "It is always the next day"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_estimated_arrival"
+        }
+      ],
+      "production_notes": [
+        "Do not state a fixed price or guaranteed delivery date.",
+        "Make clear that charges depend on destination and parcel weight.",
+        "The arrival time is an estimate confirmed after checking the selected service."
+      ]
     }
   ]
 }
