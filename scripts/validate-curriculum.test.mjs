@@ -723,3 +723,33 @@ test("Stage 1 describing and opinion lessons provide three aligned teaching poin
     assert.ok(opinions.body.teaching_points.some(point=>point.target_en==="I think this place is beautiful."));
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 speaking sentence frames require concise English fill-in templates",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.introductions");
+    assert.ok(lesson,"expected introductions lesson");
+    lesson.body.speaking_sentence_frame="എന്റെ പേര് ___.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_sentence_frame must contain English learner-facing text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 speaking sentence frames reject missing fill-in placeholders",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.introductions");
+    assert.ok(lesson,"expected introductions lesson");
+    lesson.body.speaking_sentence_frame="My name is Alex. I am from Kerala.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_sentence_frame must include at least one fill-in placeholder/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
