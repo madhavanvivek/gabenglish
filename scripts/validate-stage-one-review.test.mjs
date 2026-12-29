@@ -131,6 +131,39 @@ test("review validator rejects QA reviewer metadata on a slot blocked before scr
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("review validator rejects QA outcomes before QA starts",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.checks.pronunciation_checked="passed";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must keep all QA checks pending until QA starts/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects requested QA changes without matching recording status",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/test.wav";
+      slot.checksum_sha256="c".repeat(64);
+      slot.duration_ms=1100;
+      slot.recorded_by="test operator";
+      slot.recorded_at="2026-12-29T10:00:00Z";
+      slot.qa_status="changes_requested";
+      slot.qa_reviewer="test reviewer";
+      slot.qa_reviewed_at="2026-12-29T10:05:00Z";
+      slot.checks.pronunciation_checked="failed";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/cannot record requested QA changes while its recording status is recorded_pending_qa/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects recording provenance without an audio file",()=>{
   const directory=makeFixture();
   try{
