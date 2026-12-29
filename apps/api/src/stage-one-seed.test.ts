@@ -75,6 +75,11 @@ describe("Stage 1 seed import mapping",()=>{
   expect(permissionFollowup?.body.quick_check.reference_answer).toContain("Are you available to meet this evening?");
   const introductions=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
   expect(introductions?.body.quick_check.reference_answer).toContain("I am learning English.");
+  const mappedIntroductions=mapStageOneSeedItem(introductions!);
+  const mappedIntroFirstExercise=mappedIntroductions.blocks.find(block=>block.type==="exercise"&&block.id.endsWith("-01"));
+  expect(mappedIntroFirstExercise?.accepted_answers).toContain("I'm Rahul.");
+  expect(mappedIntroFirstExercise?.accepted_answers).toContain("My name is Meera.");
+  expect(projectLearnerLessonContent(mappedIntroductions)).not.toHaveProperty("authoring");
   const dailyRoutine=seed.items.find(item=>item.id==="ml-en.stage1.daily-routine");
   expect(dailyRoutine?.body.quick_check.reference_answer).toContain("I go for a walk in the morning.");
   const politeRequests=seed.items.find(item=>item.id==="ml-en.stage1.polite-requests");
