@@ -678,7 +678,7 @@ describe("Gabroo incomplete-thought handling at the provider boundary",()=>{
   expect(userMessage.content).toBe(learnerText);
   expect(system).toContain("unfinished clause or fragment");
   expect(system).toContain("do not complete it on their behalf");
-  expect(system).toContain("do not infer the intended meaning");
+  expect(system).toContain("infer the intended meaning, score it");
   expect(system).toContain("ask one short supportive follow-up in the configured support language");
   expect(system).toContain("offer a small phrase starter or two simple choices");
   expect(system).toContain("let them produce the rest");
