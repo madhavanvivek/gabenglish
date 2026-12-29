@@ -228,3 +228,11 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.phone-and-messages` — expanded the quick check to cover the complete phone task: opening the call, asking the other person to hold, asking to leave a message, and specifying a callback time. The earlier check only covered waiting and calling back.
 - `ml-en.stage1.report-a-problem` — changed the quick-check example from a laptop problem to the phone-not-charging scenario already specified in the speaking prompt and guided practice.
 - `ml-en.stage1.ask-about-lost-item` — corrected the plural-key pronoun mismatch in the final guided-practice item and quick check. The Malayalam prompt now uses plural reference, and the English answers use `them` consistently rather than singular `it`. Human language review remains required.
+
+## Phone dialogue, problem scenario and plural-pronoun follow-up
+
+- `ml-en.stage1.phone-and-messages` — the quick check now exercises the complete speaking task: opening a call, asking the other person to hold, asking to leave a message, and specifying a callback time. The previous check omitted the greeting and explicit message request.
+- `ml-en.stage1.report-a-problem` — changed the quick-check scenario to the phone-not-charging example used by the speaking prompt and guided practice, rather than introducing an unrelated laptop.
+- `ml-en.stage1.ask-about-lost-item` — aligned the final guided-practice item and quick check with the plural `keys` scenario. Malayalam prompts and English answers now use plural reference consistently (`അവ` / `them`), avoiding the prior singular `it` mismatch.
+- Regression tests now assert the complete phone-message sequence, the matching phone problem, and plural-key reference. The object-description test was also updated to assert its corrected one-object quick check, and duplicate test variable names were renamed where found.
+- All wording remains draft pending qualified Malayalam, English and learning-design review.
