@@ -2129,8 +2129,8 @@
         "speaking_prompt": "Tell Gabroo how you feel now using “I feel …” or “I am …”. State one simple need, then politely ask for help or a little rest.",
         "speaking_sentence_frame": "I feel ____ / I am ____. I need ____. Could you help me, please? / Could I have a little rest, please?",
         "quick_check": {
-          "prompt": "I feel happy എന്നതിൽ feeling പറയുന്ന വാക്ക് ഏതാണ്?",
-          "reference_answer": "happy."
+          "prompt": "ഇന്ന് എനിക്ക് ക്ഷീണം തോന്നുന്നു. ഞാൻ തിരക്കിലാണ്. ദയവായി എനിക്ക് കുറച്ച് വിശ്രമം എടുക്കാമോ?",
+          "reference_answer": "I feel tired today. I am busy. Could I get some rest, please?"
         },
         "vocabulary": [
           {
@@ -2290,8 +2290,8 @@
         "speaking_prompt": "Tell Gabroo one thing you will do tomorrow. Suggest a shared activity with “Let's …”, then invite a friend to join using “Would you like to …?”.",
         "speaking_sentence_frame": "Tomorrow, I will ____. Let's ____. Would you like to ____?",
         "quick_check": {
-          "prompt": "Let's-ന് ശേഷം go ആണോ going ആണോ ഉപയോഗിക്കുന്നത്?",
-          "reference_answer": "go."
+          "prompt": "ഞാൻ നാളെ നിന്നെ വിളിക്കും. നമുക്ക് ഒരുമിച്ച് ചായ കുടിക്കാം. ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
+          "reference_answer": "I will call you tomorrow. Let's have tea together. Would you like to come with us?"
         },
         "vocabulary": [
           {
@@ -2582,8 +2582,8 @@
         "speaking_prompt": "Say how you usually travel and how long the journey takes. Then ask where the bus stop is.",
         "speaking_sentence_frame": "I travel by ____. It takes ____ minutes. Where is the bus stop?",
         "quick_check": {
-          "prompt": "by bus എന്നതിൽ by എന്താണ് സൂചിപ്പിക്കുന്നത്?",
-          "reference_answer": "It shows the way we travel."
+          "prompt": "ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്. ഇവിടെ എത്താൻ എത്ര സമയം എടുക്കും? ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
+          "reference_answer": "I travel by train. How long does it take to get here? Where is the bus stop?"
         },
         "teaching_points": [
           {
@@ -2778,8 +2778,8 @@
         "speaking_prompt": "Tell Gabroo about your work, studies, or regular daily responsibilities. Then describe two things you usually do in that context.",
         "speaking_sentence_frame": "I work as a ____ / I study ____ / I help with ____. I usually ____. I also ____.",
         "quick_check": {
-          "prompt": "I work as a teacher എന്നതിൽ ജോലി/പദവി പറയുന്ന ഭാഗം ഏതാണ്?",
-          "reference_answer": "as a teacher."
+          "prompt": "ഞാൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു. ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുകയും ഫോൺ കോളുകൾക്ക് മറുപടി നൽകുകയും ചെയ്യുന്നു.",
+          "reference_answer": "I work in a shop. I help customers and answer phone calls."
         },
         "teaching_points": [
           {
@@ -2959,8 +2959,8 @@
         "speaking_prompt": "Start a phone conversation, ask the other person to hold for a moment, leave a short message for someone who is unavailable, and say when you will call back.",
         "speaking_sentence_frame": "Hello, this is ____. Please hold on for a moment. Can I leave a message? Please tell ____ that ____. I'll call back ____.",
         "quick_check": {
-          "prompt": "I'll call you back എന്നതിൽ I'll എന്നതിന്റെ പൂർണ്ണരൂപം എന്താണ്?",
-          "reference_answer": "I will."
+          "prompt": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ. ഞാൻ നിങ്ങളെ തിരിച്ചു വിളിക്കാം. ദയവായി അവരോട് ഞാൻ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
+          "reference_answer": "Please wait a moment. I will call you back. Please tell them I will call back."
         },
         "teaching_points": [
           {
@@ -3117,8 +3117,8 @@
         "speaking_prompt": "Ask a friend politely if you may borrow their book. Then ask if they are free to meet this evening. If they are not, suggest meeting tomorrow.",
         "speaking_sentence_frame": "May I borrow your ____? Are you free ____? If not, is ____ okay?",
         "quick_check": {
-          "prompt": "May I sit here എന്നത് അനുമതി ചോദിക്കലാണോ ഉത്തരവിടലാണോ?",
-          "reference_answer": "It asks for permission."
+          "prompt": "എനിക്ക് നിങ്ങളുടെ പുസ്തകം കടം വാങ്ങാമോ? ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് കണ്ടുമുട്ടാൻ സമയമുണ്ടോ?",
+          "reference_answer": "May I borrow your book? Are you available to meet this evening?"
         },
         "teaching_points": [
           {
