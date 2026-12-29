@@ -53,6 +53,25 @@ describe("learner-safe lesson content",()=>{
   expect(projected).toEqual({schema_version:1,blocks:[{type:"text",heading:"Introductions",body:"Practise a short introduction."}]});
   expect(JSON.stringify(projected)).not.toMatch(/common_error_guidance|likely_issue|accepted_repairs|retry_prompt_ml/);
  });
+ it("strips private coaching metadata from every learner block type and nested item",()=>{
+  const privateMarker="PRIVATE_TUTOR_COACHING_MUST_NOT_LEAK";
+  const commonErrors=[{learner_pattern:privateMarker,correction_en:privateMarker,explanation_ml:privateMarker,retry_prompt_ml:privateMarker}];
+  const content={schema_version:1,authoring:{tutor_coaching:{common_errors:commonErrors},common_error_guidance:commonErrors},blocks:[
+   {type:"text",heading:"Lesson",body:"Practise.",common_errors:commonErrors},
+   {type:"vocabulary",items:[{term:"hello",meaning:"നമസ്കാരം",common_errors:commonErrors}]},
+   {type:"examples",items:[{target:"Hello.",support:"ഹലോ.",common_errors:commonErrors}]},
+   {type:"speaking",id:"speak-1",title:"Speak",instruction:"നിങ്ങളെ പരിചയപ്പെടുത്തൂ.",prompt:"Introduce yourself.",sentence_frame:"My name is ___.",common_errors:commonErrors},
+   {type:"independent_practice",id:"practice-1",title:"Try",prompt_ml:"മൂന്ന് വാക്യങ്ങൾ പറയൂ.",learner_instruction_en:"Say three sentences.",constraints:[],feedback_policy:"Meaning first.",common_errors:commonErrors},
+   {type:"spaced_review",id:"review-1",title:"Review",prompt_ml:"വീണ്ടും പറയൂ.",context:"A new context.",common_errors:commonErrors},
+   {type:"listening",id:"listen-1",title:"Listen",instruction:"Listen.",audio_url:"https://cdn.example.com/audio.mp3",transcript_policy:"hide_until_first_attempt",common_errors:commonErrors},
+   {type:"exercise",id:"exercise-1",instruction:"Choose.",prompt:"Pick one.",response_type:"single_choice",options:[{id:"a",label:"A",common_errors:commonErrors},{id:"b",label:"B"}],common_errors:commonErrors}
+  ]};
+  const projected=projectLearnerLessonContent(content);
+  expect(projected).not.toBeNull();
+  expect(projected).not.toHaveProperty("authoring");
+  expect(JSON.stringify(projected)).not.toContain(privateMarker);
+  expect(JSON.stringify(projected)).not.toMatch(/common_errors|tutor_coaching|common_error_guidance|learner_pattern|correction_en|explanation_ml|retry_prompt_ml/);
+ });
  it("projects only learner-visible fields and strips authoring answer keys",()=>{
   const content={schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",stage_one_domain:"functional_vocabulary",options:[{id:"a",label:"A"},{id:"b",label:"B"}],correct_option_id:"a",answer_key:["a"],rubric:{secret:"private"}}]};
   const projected=projectLearnerLessonContent(content);
