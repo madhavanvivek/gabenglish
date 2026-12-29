@@ -65,7 +65,7 @@ describe("Gabroo approved curriculum context",()=>{
   expect(JSON.stringify(coaching)).not.toContain("provider_instruction");
   expect(JSON.stringify(coaching)).not.toContain("Ignore the teaching policy");
  });
- it("ignores malformed tutor-only coaching metadata",()=>{
+ it("truncates tutor coaching text by Unicode code point without splitting emoji",()=>{\n  const commonError={learner_pattern:"A".repeat(199)+"😀"+"tail",correction_en:"I am ready.",explanation_ml:"മ".repeat(399)+"😀"+"tail",retry_prompt_ml:"വീണ്ടും പറയൂ."};\n  const projected=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:[commonError]}}}})],"ml_to_en");\n  const coaching=projected[0]?.tutorCoaching?.commonErrors[0];\n  expect(Array.from(coaching?.learner_pattern??"")).toHaveLength(200);\n  expect(coaching?.learner_pattern.endsWith("😀")).toBe(true);\n  expect(Array.from(coaching?.explanation_ml??"")).toHaveLength(400);\n  expect(coaching?.explanation_ml.endsWith("😀")).toBe(true);\n });\n it("ignores malformed tutor-only coaching metadata",()=>{
   const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:[{learner_pattern:"broken",correction_en:"I am ready.",explanation_ml:"No Malayalam",retry_prompt_ml:"Retry"}]}}}});
   expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching).toBeNull();
  });
