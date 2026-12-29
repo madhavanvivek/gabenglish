@@ -110,6 +110,6 @@ test("review validator requires a review record for every enrichment entry",()=>
     writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/Enrichment review count 44 does not match enrichment entry count 46/);
+    assert.match(result.stderr,/Enrichment review count 45 does not match enrichment entry count 46/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
