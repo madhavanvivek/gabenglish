@@ -120,6 +120,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(restaurant?.body.quick_check.reference_answer).toContain("Could I have the bill");
   const hotel=seed.items.find(item=>item.id==="ml-en.stage1.hotel-check-in");
   expect(hotel?.body.quick_check.reference_answer).toContain("Is Wi-Fi available in the room?");
+  expect(hotel?.body.quick_check.accepted_answers).toContain("My booking is under Anu Nair. What time is check-out? Do you have Wi-Fi in the room?");
   const lostItem=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-lost-item");
   expect(lostItem?.body.quick_check.reference_answer).toContain("Have you seen them?");
   expect(lostItem?.body.quick_check.reference_answer).toContain("I last had them in the car.");
