@@ -1620,3 +1620,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The 39-lesson assertions passed, including the superadmin publication-readiness integration test. CI then exposed two further stale exercise totals: the added train-ticket lesson contributes three guided-practice exercises and one quick-check exercise.
 - Updated the Stage 1 guided-practice total from 124 to 127, the mapped exercise total from 165 to 166, and the PostgreSQL seed-import exercise count to 166. These updates reflect the actual seed content; lesson content was not altered.
 - Latest API and mobile CI must be checked on the newest branch head before marking validation complete. The PR remains draft and no merge, publication, or deployment has occurred.
+
+
+## 2026-12-29 — Stage 1 vocabulary-total CI follow-up
+- Exact-head push run [#52465162716](https://github.com/madhavanvivek/gabenglish/actions/runs/52465162716) and pull-request run [#52465172647](https://github.com/madhavanvivek/gabenglish/actions/runs/52465172647) both completed with mobile jobs passing and API jobs failing in `apps/api/src/stage-one-seed.test.ts`.
+- The sole API assertion failure was the aggregate Stage 1 vocabulary total: actual seed content has 118 vocabulary entries, while the test still expected 115. The 39-lesson and 127 guided-practice checks were not the failing assertions; PostgreSQL integration tests and the other API suites passed in that run.
+- Updated only the aggregate vocabulary expectation from 115 to 118. No learner-facing content was changed. Commit: `e8c20051c05120fd6f52a5ecc6efaf1e9840c028`.
+- Exact-head CI has not yet run to completion for this correction. Do not claim green until both API and mobile jobs pass.
+- PR #384 remains draft; no merge, publication, or production deployment was performed. Educator/fluent Kerala Malayalam editorial review remains required.
