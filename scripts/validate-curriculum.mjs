@@ -271,6 +271,29 @@ for (const file of files) {
       if (typeof lesson.body?.quick_check?.prompt !== "string" || !lesson.body.quick_check.prompt.trim()
         || typeof lesson.body?.quick_check?.reference_answer !== "string" || !lesson.body.quick_check.reference_answer.trim()) {
         errors.push(label + ": Stage 1 requires a quick-check prompt and authoring reference answer");
+      } else {
+        const quickCheck = lesson.body.quick_check;
+        if (!containsMalayalamScript(quickCheck.prompt)) {
+          errors.push(label + ": quick-check prompt must contain Malayalam-script learner input");
+        }
+        if (containsMalayalamScript(quickCheck.reference_answer)) {
+          errors.push(label + ": quick-check reference_answer must be target-language English");
+        }
+        if (quickCheck.accepted_answers !== undefined) {
+          if (!Array.isArray(quickCheck.accepted_answers)
+            || quickCheck.accepted_answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
+            errors.push(label + ": quick-check accepted_answers must contain only non-empty English strings");
+          } else {
+            if (quickCheck.accepted_answers.some((answer) => containsMalayalamScript(answer))) {
+              errors.push(label + ": quick-check accepted_answers must use target-language English");
+            }
+            const normalizedAnswers = [quickCheck.reference_answer, ...quickCheck.accepted_answers]
+              .map((answer) => normalizeAcceptedAnswer(answer));
+            if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
+              errors.push(label + ": quick-check accepted_answers must not duplicate the reference answer or each other");
+            }
+          }
+        }
       }
     }
     lessons.push({ ...lesson, _source: file });
