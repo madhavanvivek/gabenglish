@@ -3824,7 +3824,11 @@
         ],
         "quick_check": {
           "prompt": "അനു നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്? മുറിയിൽ വൈ-ഫൈ ലഭ്യമാണോ?",
-          "reference_answer": "I have a reservation under Anu Nair. What time is check-out? Is Wi-Fi available in the room?"
+          "reference_answer": "I have a reservation under Anu Nair. What time is check-out? Is Wi-Fi available in the room?",
+          "accepted_answers": [
+            "My booking is under Anu Nair. What time is check-out? Do you have Wi-Fi in the room?",
+            "The reservation is under Anu Nair. Could you tell me the check-out time? Is there Wi-Fi in the room?"
+          ]
         },
         "teaching_points": [
           {
