@@ -63,6 +63,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(plansLesson?.body.quick_check.reference_answer).toContain("Would you like to come with us?");
   const transportLesson=seed.items.find(item=>item.id==="ml-en.stage1.transport-and-commuting");
   expect(transportLesson?.body.quick_check.reference_answer).toContain("Where is the bus stop?");
+  expect(transportLesson?.body.quick_check.reference_answer).toContain("It takes half an hour");
+  expect(transportLesson?.body.quick_check.prompt).toContain("അരമണിക്കൂർ");
   const workStudy=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudy?.body.quick_check.reference_answer).toContain("I help customers and answer phone calls.");
   const phoneLesson=seed.items.find(item=>item.id==="ml-en.stage1.phone-and-messages");
@@ -87,6 +89,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(directions?.body.quick_check.reference_answer).toContain("Go straight.");
   const places=seed.items.find(item=>item.id==="ml-en.stage1.places-and-weather");
   expect(places?.body.quick_check.reference_answer).toContain("It is hot today.");
+  expect(places?.body.quick_check.reference_answer).toBe("The shop is near my house. It is hot today.");
+  expect(places?.body.quick_check.reference_answer).not.toContain("bus stop");
   const opinions=seed.items.find(item=>item.id==="ml-en.stage1.opinions-and-reasons");
   expect(opinions?.body.quick_check.reference_answer).toContain("because it is interesting.");
   const appointments=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
