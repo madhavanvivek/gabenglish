@@ -695,3 +695,17 @@ test("Stage 1 price and family practice retain natural accepted answers",()=>{
     assert.ok(occupation.accepted_answers.includes("My mum is a teacher."));
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 need teaching point does not accept a different want meaning",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.needs-and-wants");
+    assert.ok(lesson,"expected needs-and-wants lesson");
+    const point=lesson.body.teaching_points.find(item=>item.target_en==="I need some water.");
+    assert.ok(point,"expected need-water teaching point");
+    assert.ok(!point.accepted_alternatives.includes("I want some water."));
+    assert.ok(lesson.body.guided_practice.some(item=>item.prompt==="എനിക്ക് കുറച്ച് സമയം വേണം."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
