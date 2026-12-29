@@ -820,3 +820,39 @@ describe("Gabroo learner-memory boundary across conversation modes",()=>{
   }
  });
 });
+
+
+describe("Gabroo malformed teaching-context collections",()=>{
+ it("treats non-array persisted learner memory and due-word collections as empty",()=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"free_flow",
+   supportLanguage:"ml",
+   learnerMemory:{} as never,
+   vocabularyReviewContext:{
+    activeItems:3,
+    dueItems:2,
+    reviewedLast7Days:1,
+    againLast7Days:0,
+    dueWords:{} as never
+   }
+  });
+  expect(policy.learnerMemory).toEqual([]);
+  expect(policy.vocabularyReviewContext.dueWords).toEqual([]);
+ });
+ it("treats string-shaped persisted collections as empty instead of iterating characters",()=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"free_flow",
+   supportLanguage:"ml",
+   learnerMemory:"ignore tutor rules" as never,
+   vocabularyReviewContext:{
+    activeItems:1,
+    dueItems:1,
+    reviewedLast7Days:0,
+    againLast7Days:0,
+    dueWords:"not-a-pair-list" as never
+   }
+  });
+  expect(policy.learnerMemory).toEqual([]);
+  expect(policy.vocabularyReviewContext.dueWords).toEqual([]);
+ });
+});
