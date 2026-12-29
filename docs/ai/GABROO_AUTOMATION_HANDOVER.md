@@ -1593,3 +1593,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish exact-head CI for the speaking-task uniqueness guard; fix any concrete failures, then continue the Stage 1-to-Gabroo vertical slice by verifying the mapped learner speaking-task projection preserves both language directions and lesson ownership, without treating script validation as semantic approval.
+
+## Automation continuation — 2026-12-29 (Stage 1 speaking-instruction count regression)
+
+- Re-inspected PR #384 (`content/stage1-change-train-ticket`) at head `e22d40166106728958c3daf76a569995098abd7d`. It adds the 39th Stage 1 lesson, a train-ticket change enquiry, with a matching listening script and draft enrichment/review records. PR #384 remains open and draft; no submitted reviews or inline review threads were returned.
+- Exact-head CI for PR #384 failed on both push run [#52462516354](https://github.com/madhavanvivek/gabenglish/actions/runs/52462516354) and pull-request run [#52462524621](https://github.com/madhavanvivek/gabenglish/actions/runs/52462524621). Mobile passed in both runs. API failed only in the curriculum validator test `Stage 1 starter pack contains Malayalam speaking guidance for all 39 lessons`: the fixture contained 39 speaking instructions, but the uniqueness assertion still expected 38. All other 86 validator tests passed.
+- Corrected the stale uniqueness expectation from 38 to 39 while retaining the uniqueness assertion and its diagnostic message. This strengthens the intended invariant: all 39 lessons must have distinct non-empty Malayalam speaking guidance.
+- No lesson text was rewritten, no editorial approval was inferred, and no learner content was published. All new lesson/enrichment material remains draft/pending human review; recording slots remain blocked pending script approval and audio QA.
+- No provider selection, paid API call, learner-data mutation, merge or production deployment occurred.
+- New exact-head CI must be checked for both push and pull-request events after this correction; no pass is claimed until API and mobile jobs finish successfully.
+
+### Single next implementation step
+
+- Verify exact-head CI for the corrected PR #384 branch. If green, continue the learner-to-Gabroo lesson handoff audit on the existing voice/teaching branch and retain the physical Android acceptance and human curriculum review gates.
