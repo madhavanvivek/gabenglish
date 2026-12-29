@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {GabrooRecognitionError,type GabrooSpeechRecognitionProvider} from "@gabenglish/contracts";
+import {GABROO_RECOGNITION_MAX_TIMEOUT_MS,GabrooRecognitionError,type GabrooSpeechRecognitionProvider} from "@gabenglish/contracts";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
 
 const audio=new Uint8Array([1,2,3]);
@@ -77,5 +77,98 @@ describe("Gabroo recognition target-language forwarding",()=>{
    mimeType:"audio/mp4",
    language
   });
+ });
+});
+
+
+describe("Gabroo recognition cancellation boundary",()=>{
+ it("forwards request cancellation to the provider and rejects the pending transcript",async()=>{
+  const requestController=new AbortController();
+  let providerSignal:AbortSignal|undefined;
+  const transcribe=vi.fn((input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>{
+   providerSignal=input.signal;
+   return new Promise<never>((_resolve,reject)=>{
+    input.signal.addEventListener("abort",()=>reject(new Error("provider aborted")),{once:true});
+   });
+  });
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  const pending=recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,signal:requestController.signal
+  });
+  expect(transcribe).toHaveBeenCalledTimes(1);
+  expect(providerSignal?.aborted).toBe(false);
+  requestController.abort();
+  await expect(pending).rejects.toMatchObject({code:"PROVIDER_FAILED"});
+  expect(providerSignal?.aborted).toBe(true);
+ });
+
+ it("rejects promptly when a provider ignores the cancellation signal",async()=>{
+  const requestController=new AbortController();
+  let providerSignal:AbortSignal|undefined;
+  const transcribe=vi.fn((_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>{
+   providerSignal=_input.signal;
+   return new Promise<typeof transcript>(()=>{});
+  });
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  const pending=recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,signal:requestController.signal
+  });
+  expect(transcribe).toHaveBeenCalledTimes(1);
+  requestController.abort();
+  await expect(pending).rejects.toMatchObject({code:"PROVIDER_FAILED"});
+  expect(providerSignal?.aborted).toBe(true);
+ });
+
+ it("enforces the timeout when a provider ignores its abort signal",async()=>{
+  let providerSignal:AbortSignal|undefined;
+  const transcribe=vi.fn((_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>{
+   providerSignal=_input.signal;
+   return new Promise<typeof transcript>(()=>{});
+  });
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,timeoutMs:5
+  })).rejects.toMatchObject({code:"PROVIDER_TIMEOUT"});
+  expect(transcribe).toHaveBeenCalledTimes(1);
+  expect(providerSignal?.aborted).toBe(true);
+ });
+
+ it.each([
+  ["zero",0],
+  ["fractional",1.5],
+  ["above the supported maximum",GABROO_RECOGNITION_MAX_TIMEOUT_MS+1]
+ ] as const)("rejects an invalid %s timeout before provider invocation",async(_label,timeoutMs)=>{
+  const transcribe=vi.fn(async (_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>transcript);
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,timeoutMs
+  })).rejects.toMatchObject({code:"INVALID_TIMEOUT"});
+  expect(transcribe).not.toHaveBeenCalled();
+ });
+
+ it("removes the request cancellation listener after recognition succeeds",async()=>{
+  const requestController=new AbortController();
+  let providerSignal:AbortSignal|undefined;
+  const provider:GabrooSpeechRecognitionProvider={transcribe:async input=>{
+   providerSignal=input.signal;
+   return transcript;
+  }};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,signal:requestController.signal
+  })).resolves.toEqual(transcript);
+  expect(providerSignal?.aborted).toBe(false);
+  requestController.abort();
+  expect(providerSignal?.aborted).toBe(false);
+ });
+
+ it("does not invoke the provider when the request is already cancelled",async()=>{
+  const requestController=new AbortController();
+  requestController.abort();
+  const transcribe=vi.fn(async (_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>transcript);
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,signal:requestController.signal
+  })).rejects.toMatchObject({code:"PROVIDER_FAILED"});
+  expect(transcribe).not.toHaveBeenCalled();
  });
 });
