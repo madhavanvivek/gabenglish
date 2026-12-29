@@ -61,6 +61,12 @@ describe("Stage 1 seed import mapping",()=>{
   expect(familyLesson?.body.speaking_prompt).toContain("one simple fact");
   expect(familyLesson?.body.speaking_sentence_frame).toContain("is a");
   expect(familyLesson?.body.speaking_completion_evidence).toContain("shares_one_simple_fact_about_a_family_member");
+  const describingLesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+  expect(describingLesson?.title).toBe("Describe objects at home");
+  expect(describingLesson?.body.speaking_prompt).toContain("object in your home");
+  expect(describingLesson?.body.guided_practice[1]).toMatchObject({prompt:"എന്റെ കസേര സുഖകരമാണ്.",answers:["My chair is comfortable."]});
+  expect(describingLesson?.body.guided_practice[2]).toMatchObject({prompt:"എന്റെ ഫോൺ പുതിയതും കറുത്തതുമാണ്.",answers:["My phone is new and black."]});
+  expect(describingLesson?.body.teaching_points[1]?.target_en).toBe("My phone is new and black.");
   expect(familyLesson?.body.quick_check.reference_answer).toContain("My mother is a teacher.");
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
