@@ -20,33 +20,33 @@
 | Lessons with a dedicated common-error field (`common_errors`, `common_mistakes`, or `error_patterns`) | 0/39 |
 | Lessons with a dedicated review field (`review_prompt`, `spaced_review`, or `review`) | 0/39 |
 
-## Cross-check against existing spaced-repetition implementation
+## Cross-check against existing review implementation
 
-A follow-up repository inspection found that spaced repetition is **not wholly absent**:
+A repository cross-check confirms that the vocabulary spaced-review foundation and learner-facing mobile flow already exist:
 
 - `apps/api/src/spaced-repetition.ts` implements deterministic Again/Hard/Good/Easy scheduling, including a 10-minute retry for Again and progressively spaced successful recall.
-- `apps/api/src/vocabulary-review-schedule.ts` maps vocabulary ratings into that shared scheduler.
+- `apps/api/src/vocabulary-review-schedule.ts` maps vocabulary ratings into the shared scheduler.
 - `docs/learning/SPACED_REPETITION.md` documents persisted vocabulary review endpoints, transactional review history and due-item retrieval.
-- The same design document explicitly identifies the Android learner experience (due queue, reveal/answer interaction, rating controls, progress feedback and Gabroo coaching) as remaining integration work.
-- `apps/mobile/src/vocabulary-review-feedback.ts` formats next-review timing, but this helper alone is not a complete learner-facing review queue.
+- `apps/mobile/app/vocabulary.tsx` implements a Due now / Saved view, meaning reveal, example hints, Again/Hard/Good/Easy controls, progress feedback, audio playback, review history, priority guidance and Gabroo adaptive practice.
+- `apps/mobile/app/revision.tsx` provides a published-lesson revision library with saved exercise attempts and retry links.
 
-Therefore the gap is more precise: the 39 lesson seed records do not declare lesson-specific review prompts or links to reviewable concepts, and the documented Android due-review experience remains to be integrated and device-tested. The API scheduling/persistence foundation already exists.
+Therefore it would be inaccurate to say that Android spaced repetition is not integrated. The remaining gap identified here is narrower: lesson seed records do not carry dedicated lesson-specific common-error guidance or explicit links from lesson concepts/quick checks into the saved vocabulary review collection. This audit does not establish whether all lesson vocabulary is saved automatically or whether each quick check is appropriately represented in the due-review queue.
 
 ## Interpretation
 
-1. Existing `quick_check` items provide immediate retrieval checkpoints; it would be inaccurate to call independent practice wholly missing. This audit does not establish whether each quick check is sufficiently varied or whether lesson-specific quick-check concepts are connected to the saved vocabulary review system.
+1. Existing `quick_check` items provide immediate retrieval checkpoints; independent practice is not wholly missing.
 2. Guided-practice feedback exists in every lesson, but no dedicated common-error inventory or misconception-specific response field was found. Generic answer feedback is not equivalent to explaining a likely learner error and how to repair it.
-3. The scheduler and API review persistence exist, but the seed has no dedicated lesson review metadata and the documented Android review queue remains a product integration gap.
+3. Vocabulary review scheduling, API persistence and mobile due-review interaction already exist. The seed-level opportunity is to connect reviewed lesson concepts to that existing system without creating a second scheduler.
 4. These are structural findings only. They do not imply that content has passed Malayalam, English, learning-design or audio review.
 
 ## Recommended next implementation
 
 - Define a small, versioned common-error schema: observable learner response, intended meaning, likely misconception, supportive Malayalam explanation and short retry prompt.
-- Define lesson-to-vocabulary/concept review links separately from the immediate quick check. Reuse the existing scheduler rather than inventing a competing schedule.
-- Verify the due-review API contract, then implement the Android due queue, reveal/answer flow, Again/Hard/Good/Easy rating controls and accessible progress feedback.
-- Add validator tests for missing/empty/malformed error guidance and review links once the schema is agreed.
+- Audit whether the lesson-save flow reliably creates vocabulary review items for each intended lesson term. Add explicit lesson-to-vocabulary/concept links only where that mapping is currently absent.
+- Reuse the existing vocabulary scheduler and mobile review flow; do not create a parallel lesson review schedule.
+- Add validator tests for missing/empty/malformed error guidance and lesson-to-review links once the schema is agreed.
 - Pilot the content schema on introductions, daily routine and simple questions before applying it to all 39 lessons.
-- Keep every lesson draft and review-pending until qualified Kerala Malayalam and English educators approve the content and learning design. Device acceptance must also be completed before release.
+- Keep every lesson draft and review-pending until qualified Kerala Malayalam and English educators approve the content and learning design. Device acceptance remains a separate release gate.
 
 ## Release boundary
 
