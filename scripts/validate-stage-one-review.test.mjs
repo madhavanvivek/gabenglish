@@ -106,6 +106,18 @@ test("review validator requires every recording release-policy safeguard to rema
   }
 });
 
+test("review validator rejects completed QA checks on a slot blocked before script approval",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.checks.pronunciation_checked="passed";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must keep every audio QA check pending until script approval/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects recording provenance on a slot blocked before script approval",()=>{
   const directory=makeFixture();
   try{
