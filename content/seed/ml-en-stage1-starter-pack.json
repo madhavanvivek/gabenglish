@@ -1426,8 +1426,8 @@
           "shares_one_simple_fact_about_a_family_member"
         ],
         "quick_check": {
-          "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്.",
-          "reference_answer": "There are three people in my family. This is my mother."
+          "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്. എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.",
+          "reference_answer": "There are three people in my family. This is my mother. My mother is a teacher."
         },
         "teaching_points": [
           {
