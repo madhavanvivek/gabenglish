@@ -290,3 +290,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Train ticket counter: complete natural alternative
 
 - `ml-en.stage1.train-ticket-and-platform` — added `May I have a ticket to Kannur, please? What is the fare? Which platform does the train depart from?` as a complete quick-check alternative. It preserves all three objectives: request the ticket politely, ask the fare, and ask the departure platform. Canonical reference unchanged; regression assertion added. Lesson remains draft and pending human review.
+
+## Introductions: complete quick-check alternative
+
+- `ml-en.stage1.introductions` — added `I'm Meera. I'm from Kerala. I'm learning English.` as a complete accepted quick-check alternative. This preserves all three objectives (name, origin and current learning activity); the earlier partial contraction-only variant omitted the learning activity and was not retained. Canonical reference unchanged. Added learner-content mapping and exact-answer regression assertions. Lesson remains draft and pending human review.
