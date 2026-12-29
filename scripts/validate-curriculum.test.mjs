@@ -150,6 +150,34 @@ test("Stage 1 object-description speaking task practises adjective-before-noun a
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator reports a malformed teaching-point target without crashing duplicate checks",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.teaching_points[0].target_en=null;
+      lesson.body.teaching_points[0].accepted_alternatives=["A small bag."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/target_en must contain English teaching text/);
+    assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed guided-practice accepted-answer arrays",()=>{
+  for(const invalidValue of [null,"A natural alternative",["   ",42]]){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{
+        lesson.body.guided_practice[0].accepted_answers=invalidValue;
+      });
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/accepted_answers must contain only non-empty strings/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
 function editFirstEnrichment(directory,edit){
   const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
   const batch=JSON.parse(readFileSync(path,"utf8"));
