@@ -299,3 +299,11 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Food and drinks: accept natural polite water requests
 
 - `ml-en.stage1.food-and-drinks` — added `I'd like some water, please.` and `Could I have some water, please?` as accepted guided-practice alternatives for the Malayalam water-request prompt. Both preserve the lesson's polite-request objective and match its existing teaching point; canonical answer unchanged. Added a regression assertion. Lesson remains draft and pending human review.
+
+
+## Directions, family and past-tense practice: natural answer variants
+
+- `ml-en.stage1.asking-directions` — added `Where is the bus terminal?` as a natural alternative for the bus-station location question and `Take a left at the next street.` for the left-turn instruction.
+- `ml-en.stage1.family-and-people` — added `This is my sister.` to the accepted-answer list alongside its canonical reference answer.
+- `ml-en.stage1.yesterday-and-past` — added `I visited the market.` and `I made dinner at home.` as natural past-tense alternatives.
+- Added regression assertions for all five alternatives. Canonical answers and task objectives unchanged; lessons remain draft and pending human review.
