@@ -1606,3 +1606,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Single next implementation step
 
 - Verify exact-head CI for the corrected PR #384 branch. If green, continue the learner-to-Gabroo lesson handoff audit on the existing voice/teaching branch and retain the physical Android acceptance and human curriculum review gates.
+
+
+## 2026-12-29 — Stage 1 39-lesson CI follow-up
+- Exact-head CI for the prior 39-lesson uniqueness assertion correction exposed four remaining stale 38-lesson expectations across the Stage 1 seed, learner projection, PostgreSQL import, and superadmin publish-readiness integration tests.
+- Updated the remaining count assertions and publish readiness/state expectations to 39 lessons. The seed import return value is also asserted as 39 on repeat-safe imports; expected exercise and draft totals remain unchanged where the fixtures confirm them.
+- Changes are committed on `content/stage1-change-train-ticket`; CI will rerun against the latest head. Do not infer success until both API and mobile jobs complete.
+- No learner-facing lesson content was rewritten, no editorial review was approved, and no lesson/course was published. PR remains draft; no merge or deployment performed.
+- Next: inspect exact-head CI. If green, continue the learner-to-Gabroo lesson handoff and Android voice acceptance audit; keep educator review and Android acceptance as release gates.
