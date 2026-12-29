@@ -2,6 +2,17 @@ import type {GabrooConversationMode} from "./gabroo-conversations.js";
 
 export type GabrooExerciseFeedbackCategory="grammar"|"vocabulary"|"spelling"|"meaning"|"word_order"|"other";
 
+/** Bound user text without leaving a dangling UTF-16 surrogate at the truncation edge. */
+function boundedTextPrefix(value:string,maxChars:number):string{
+ let end=Math.min(value.length,maxChars);
+ if(end>0&&end<value.length){
+  const last=value.charCodeAt(end-1);
+  const next=value.charCodeAt(end);
+  if(last>=0xd800&&last<=0xdbff&&next>=0xdc00&&next<=0xdfff)end--;
+ }
+ return value.slice(0,end);
+}
+
 /** Treat malformed persisted counters as absent instead of leaking NaN or Infinity into teaching context. */
 function nonNegativeInteger(value:number|undefined):number {
  return typeof value==="number"&&Number.isFinite(value)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,Math.floor(value))):0;
@@ -85,7 +96,7 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   // Treat runtime data as untrusted even though callers are statically typed.
   if(!item||typeof item!=="object"||!allowedMemoryCategories.has(item.category)||typeof item.memoryKey!=="string"||typeof item.content!=="string")return [];
   const memoryKey=item.memoryKey.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,80);
-  const content=item.content.trim().slice(0,500);
+  const content=boundedTextPrefix(item.content.trim(),500);
   if(!memoryKey||!content)return [];
   return [{category:item.category,memoryKey,content}];
  }).filter(item=>{
