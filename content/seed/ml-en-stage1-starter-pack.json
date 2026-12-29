@@ -5973,7 +5973,7 @@
             ],
             "hint": "സമയം ചോദിക്കാൻ What time does ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! ക്ലാസ് തുടങ്ങുന്ന സമയം ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "grammar_and_patterns"
           },
           {
             "prompt": "ക്ലാസ് എവിടെയാണ്?",
