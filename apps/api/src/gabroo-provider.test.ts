@@ -701,4 +701,27 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain("Do not turn the objectives into a checklist, reveal their labels, announce completion");
  });
 
+ it("rejects coaching whose Malayalam appears only beyond the truncation boundary",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const lesson:any={
+   lessonId:"lesson-truncation-boundary",slug:"truncation-boundary",title:"Truncation boundary",version:1,stage:1,
+   learningDirection:"ml_to_en",roleplayFocusLanguage:"en",roleplayFocus:[],
+   tutorCoaching:{commonErrors:[{
+    learner_pattern:"BOUNDARY_ONLY_MALAYALAM",
+    correction_en:"I am ready.",
+    explanation_ml:"A".repeat(401)+"മലയാളം",
+    retry_prompt_ml:"വീണ്ടും പറയൂ."
+   }]},
+   content:{schema_version:1,blocks:[{type:"text",body:"A safe lesson."}]}
+  };
+  await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const system=body.messages[0].content as string;
+  expect(system).not.toContain("BOUNDARY_ONLY_MALAYALAM");
+  expect(system).not.toContain('"commonErrors"');
+ });
 });
