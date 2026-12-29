@@ -123,7 +123,7 @@ describe("safe exercise attempt history",()=>{
  });
 
  it("rejects blank learner responses even when marked correct",()=>{
-  for(const response of ["","   ","\\n\\t"]){
+  for(const response of ["","   ","\n\t"]){
    expect(getSafeExerciseAttempts([{response,is_correct:true,feedback:null,attempted_at:"2026-12-14T12:00:00Z"}])).toEqual([]);
   }
  });
