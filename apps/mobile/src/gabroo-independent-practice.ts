@@ -50,3 +50,18 @@ export function buildGabrooSpacedReviewPrompt(review:GabrooSpacedReview):string{
  const guardrail="This is supportive formative revision only. Do not score, grade, claim mastery or CEFR level, or treat it as formal assessment evidence.";
  return task.slice(0,1150-guardrail.length-1).trimEnd()+"\n"+guardrail;
 }
+
+
+/** Hand off listening practice without exposing the transcript or answer key. */
+export function buildGabrooListeningPracticePrompt(input:{title:string;instruction:string;questionPrompt?:string|null}):string{
+ const task=[
+  "Gabroo, help the learner practise understanding this Malayalam-to-English listening activity.",
+  "Listening activity: "+clean(input.title,100),
+  "Learner instruction: "+clean(input.instruction,260),
+  input.questionPrompt? "Linked comprehension question: "+clean(input.questionPrompt,240):"",
+  "Ask the learner to explain in their own English what they understood. Let them try before offering a small hint. If they struggle, guide them with one focused question at a time.",
+  "Do not reveal, request or reconstruct the hidden transcript or answer key. Do not answer the linked comprehension question for the learner."
+ ].filter(Boolean).join("\n");
+ const guardrail="This is supportive speaking/listening practice only. Do not score, grade, claim mastery or CEFR level, or submit a lesson answer.";
+ return task.slice(0,1150-guardrail.length-1).trimEnd()+"\n"+guardrail;
+}
