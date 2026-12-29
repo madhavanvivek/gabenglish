@@ -84,6 +84,36 @@ test("review validator keeps recording blocked until every listening reviewer ap
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+
+test("review validator requires every recording release-policy safeguard to remain enabled",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+    const manifest=JSON.parse(readFileSync(path,"utf8"));
+    manifest.release_policy.no_recording_before_script_editorial_approval=false;
+    writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/release policy no_recording_before_script_editorial_approval must remain enabled/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects recording provenance on a slot blocked before script approval",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.audio_file="recordings/premature.wav";
+      slot.checksum_sha256="a".repeat(64);
+      slot.duration_ms=1200;
+      slot.recorded_by="test operator";
+      slot.recorded_at="2026-12-29T10:00:00Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must not contain recording or QA evidence before script approval/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects an audio QA approval without real recording and reviewer evidence",()=>{
   const directory=makeFixture();
   try{
