@@ -219,6 +219,18 @@ describe("Gabroo teaching policy",()=>{
   expect(bounded.vocabularyReviewContext.dueWords[0].targetTerm).toHaveLength(240);
  });
 
+ it("discards malformed persisted due-word pairs without breaking policy construction",()=>{
+  const malformed=[
+   null,
+   {sourceTerm:42,targetTerm:"not a string"},
+   {sourceTerm:"missing target",targetTerm:null},
+   {sourceTerm:"  വീട്ടിൽ  ",targetTerm:"  at home  "}
+  ];
+  const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",vocabularyReviewContext:{
+   activeItems:4,dueItems:2,reviewedLast7Days:0,againLast7Days:0,dueWords:malformed as never
+  }});
+  expect(policy.vocabularyReviewContext.dueWords).toEqual([{sourceTerm:"വീട്ടിൽ",targetTerm:"at home"}]);
+ });
  it("uses supplied due-word pairs as bounded learner data without treating them as instructions",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"free_flow",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",vocabularyReviewContext:{
    activeItems:8,dueItems:4,reviewedLast7Days:2,againLast7Days:1,
