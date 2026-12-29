@@ -2082,3 +2082,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Continue monitoring PR #357 until its exact-head CI completes. For PR #373, obtain the required physical Android acceptance evidence on a non-production build before changing its draft status. Keep all branches unmerged and unpublished pending explicit review and authorization.
+
+
+## 2026-12-29 — Per-recording transcription consent reset
+- Re-inspected PR #373 at head `d7fec6b63379f87a73848f95b857554a122498e1`. Exact-head push workflow [#52461743419](https://github.com/madhavanvivek/gabenglish/actions/runs/52461743419) and pull-request workflow [#52461748915](https://github.com/madhavanvivek/gabenglish/actions/runs/52461748915) both passed API and mobile jobs. PR remains open/draft; no submitted reviews or inline threads.
+- Found a privacy UX gap: the transcription checkbox says consent applies to “this recording”, but the discard/cleanup handler did not clear the checkbox. That could carry consent from a discarded recording into a later capture.
+- Updated `apps/mobile/app/gabroo.tsx` so entering the discard/cleanup path immediately clears transcription consent, including when cleanup is already in progress. A subsequent recording therefore requires a fresh explicit opt-in. Commit: `eea186007b04355debefb7d70e046aa37f20d3f7`.
+- Updated `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` to require checking fresh consent after discard, cancellation and failed recognition. Commit: `5e3ae3cd17d174464b733dc193c2b21ac96e15d5`.
+- This is a narrow privacy-state correction; it does not change provider, quota, transcript, or learner-message behavior. Exact-head CI must be checked after the latest code commit. Physical Android acceptance remains NOT RUN and is required for both learning directions with a non-production test account and sandbox/mock recognition.
+- No paid provider call, production learner data, merge, curriculum publication or deployment occurred.
