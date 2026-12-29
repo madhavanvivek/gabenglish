@@ -193,7 +193,7 @@ describe("Gabroo audio upload cancellation",()=>{
   const pending=recognizeGabrooAudio({...input,signal:controller.signal});
   await vi.waitFor(()=>expect(fetch).toHaveBeenCalledOnce());
   controller.abort();
-  resolveRefresh(new Response(JSON.stringify({access_token:"refreshed-access",refresh_token:"refreshed-refresh"}),{status:200,headers:{"content-type":"application/json"}}));
+  resolveRefresh(new Response(JSON.stringify({access_token:"refreshed-access-token-value",refresh_token:"refreshed-refresh-token-value-long-enough",token_type:"Bearer",expires_in:3600}),{status:200,headers:{"content-type":"application/json"}}));
   await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
   expect(uploadState.tasks).toHaveLength(1);
   expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
