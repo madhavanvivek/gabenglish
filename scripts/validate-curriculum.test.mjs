@@ -753,3 +753,35 @@ test("Stage 1 speaking sentence frames reject missing fill-in placeholders",()=>
     assert.match(result.stderr,/speaking_sentence_frame must include at least one fill-in placeholder/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 curriculum rejects blank learning objectives",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{lesson.learning_objectives[0]="   ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/objective must be non-empty text of at most 200 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 curriculum rejects duplicate learning objectives after normalization",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.learning_objectives=["Say your name.","  SAY   YOUR NAME. "];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate learning objective/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 curriculum rejects overlong learning objectives",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{lesson.learning_objectives[0]="A".repeat(201);});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/objective must be non-empty text of at most 200 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
