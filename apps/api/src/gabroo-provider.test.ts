@@ -569,4 +569,21 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).not.toContain("I need water.");
  });
 
+ it("uses private speaking objectives to shape a role-play without exposing or scoring them",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"നിങ്ങൾ രാവിലെ എന്താണ് ചെയ്യുന്നത്?"}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const lesson={lessonId:"daily-routine",slug:"daily-routine",title:"Daily routine",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I wake up at seven."],speakingCompletionEvidence:["describes_a_daily_routine","uses_present_simple"],content:{schema_version:1 as const,blocks:[{type:"speaking" as const,id:"routine-speaking",title:"Daily routine",instruction:"രാവിലെ ചെയ്യുന്ന കാര്യങ്ങൾ പറയൂ.",prompt:"Tell Gabroo about your morning routine."}]}};
+  await provider.reply({mode:"role_play",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const system=body.messages[0].content as string;
+  expect(system).toContain("use them only to shape the role-play situation and the next natural question");
+  expect(system).toContain("let the learner respond in their own words");
+  expect(system).toContain('"speakingCompletionEvidence":["describes_a_daily_routine","uses_present_simple"]');
+  expect(system).toContain("Do not turn the objectives into a checklist");
+  expect(system).toContain("Do not turn the objectives into a checklist, reveal their labels, announce completion");
+ });
+
 });
