@@ -24,6 +24,19 @@ describe("detectVocabularyUsage", () => {
   it("does not count substrings inside longer words", () => {
     expect(detectVocabularyUsage("Unhappiness is different; I looked after them.", candidates)).toEqual([]);
   });
+  it("requires five words in the same sentence before classifying a vocabulary use as a sentence attempt", () => {
+    expect(detectVocabularyUsage("I like happiness.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" },
+    ]);
+    expect(detectVocabularyUsage("I find happiness in helping others.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 6, contextTokenCount: 5, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("does not combine separate sentences to manufacture sentence-context evidence", () => {
+    expect(detectVocabularyUsage("Happiness matters. I help my family every day.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
+    ]);
+  });
   it("classifies a short question as a mention, not a sentence attempt", () => {
     expect(detectVocabularyUsage("What is happiness?", candidates)).toEqual([
       { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" },
