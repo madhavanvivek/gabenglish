@@ -101,6 +101,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(problem?.body.quick_check.reference_answer).toContain("My phone isn't charging.");
   const openingHours=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-opening-hours");
   expect(openingHours?.body.quick_check.reference_answer).toContain("What time do you close?");
+  expect(openingHours?.body.quick_check.accepted_answers).toContain("What time does the shop open? What time does it close? Is it open on Sundays?");
   const directions=seed.items.find(item=>item.id==="ml-en.stage1.asking-directions");
   expect(directions?.body.quick_check.reference_answer).toContain("To get to the bank");
   expect(directions?.body.quick_check.reference_answer).toContain("Turn right at the next road.");
