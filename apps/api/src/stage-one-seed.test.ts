@@ -113,9 +113,9 @@ describe("Stage 1 seed import mapping",()=>{
   expect(clothing?.body.quick_check.reference_answer).toContain("Do you have it in blue?");
   const train=seed.items.find(item=>item.id==="ml-en.stage1.train-ticket-and-platform");
   expect(train?.body.quick_check.reference_answer).toContain("How much is a ticket to Kannur?");
-  const introductions=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
-  expect(introductions?.body.guided_practice[0]?.accepted_answers).toContain("I'm Rahul.");
-  expect(introductions?.body.guided_practice[2]?.accepted_answers).toContain("I'm learning English.");
+  const introductionPractice=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
+  expect(introductionPractice?.body.guided_practice[0]?.accepted_answers).toContain("I'm Rahul.");
+  expect(introductionPractice?.body.guided_practice[2]?.accepted_answers).toContain("I'm learning English.");
   const needs=seed.items.find(item=>item.id==="ml-en.stage1.needs-and-wants");
   expect(needs?.body.guided_practice[1]?.accepted_answers).toContain("I need some help.");
   const requests=seed.items.find(item=>item.id==="ml-en.stage1.polite-requests");
@@ -126,8 +126,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(commuting?.body.guided_practice[0]?.accepted_answers).toContain("I go by train.");
   const payment=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-payment-methods-receipt");
   expect(payment?.body.guided_practice[1]?.accepted_answers).toContain("May I pay in cash?");
-  const delivery=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
-  expect(delivery?.body.guided_practice[1]?.accepted_answers).toContain("When is it coming?");
+  const deliveryPractice=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
+  expect(deliveryPractice?.body.guided_practice[1]?.accepted_answers).toContain("When is it coming?");
   const bus=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-bus-delay");
   expect(bus?.body.guided_practice[1]?.accepted_answers).toContain("Is the bus late?");
   const hours=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-opening-hours");
@@ -148,8 +148,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(describingLesson?.body.guided_practice[1]).toMatchObject({prompt:"എന്റെ കസേര സുഖകരമാണ്.",answers:["My chair is comfortable."]});
   expect(describingLesson?.body.guided_practice[2]).toMatchObject({prompt:"എന്റെ ഫോൺ പുതിയതും കറുത്തതുമാണ്.",answers:["My phone is new and black."]});
   expect(describingLesson?.body.teaching_points[1]?.target_en).toBe("My phone is new and black.");
-  expect(describingLesson?.body.quick_check.reference_answer).toContain("My phone is new and black.");
-  expect(describingLesson?.body.quick_check.reference_answer).toContain("This is a small bag.");
+  expect(describingLesson?.body.quick_check.reference_answer).toBe("My phone is new and black.");
   expect(familyLesson?.body.quick_check.reference_answer).toContain("My mother is a teacher.");
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
