@@ -67,6 +67,37 @@ test("curriculum validator rejects duplicate listening choice identifiers",()=>{
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+function editFirstStageOneLesson(directory,edit){
+  const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  edit(pack.items[0]);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+}
+
+test("curriculum validator rejects duplicate guided-practice alternate answers",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["My name is Rahul."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_answers must not duplicate a primary or alternate answer/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects teaching-point alternatives that repeat the target",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.teaching_points[0].accepted_alternatives=["My name is Anu."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_alternatives must not duplicate the target or each other/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 function editFirstEnrichment(directory,edit){
   const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
   const batch=JSON.parse(readFileSync(path,"utf8"));
