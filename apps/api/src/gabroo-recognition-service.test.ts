@@ -146,6 +146,21 @@ describe("Gabroo recognition cancellation boundary",()=>{
   expect(transcribe).not.toHaveBeenCalled();
  });
 
+ it("removes the request cancellation listener after recognition succeeds",async()=>{
+  const requestController=new AbortController();
+  let providerSignal:AbortSignal|undefined;
+  const provider:GabrooSpeechRecognitionProvider={transcribe:async input=>{
+   providerSignal=input.signal;
+   return transcript;
+  }};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,signal:requestController.signal
+  })).resolves.toEqual(transcript);
+  expect(providerSignal?.aborted).toBe(false);
+  requestController.abort();
+  expect(providerSignal?.aborted).toBe(false);
+ });
+
  it("does not invoke the provider when the request is already cancelled",async()=>{
   const requestController=new AbortController();
   requestController.abort();
