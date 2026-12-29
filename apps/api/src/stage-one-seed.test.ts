@@ -111,7 +111,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(opinions?.body.quick_check.reference_answer).toContain("I think this place is beautiful.");
   expect(opinions?.body.quick_check.reference_answer).toContain("I like this place because it is peaceful.");
   const appointments=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
-  expect(appointments?.body.quick_check.reference_answer).toContain("Could you give me another time");
+  expect(appointments?.body.quick_check.reference_answer).toContain("Could I change it to another time, please?");
   const restaurant=seed.items.find(item=>item.id==="ml-en.stage1.restaurant-ordering");
   expect(restaurant?.body.quick_check.reference_answer).toContain("Could I have the bill");
   const hotel=seed.items.find(item=>item.id==="ml-en.stage1.hotel-check-in");
