@@ -17,8 +17,8 @@ const listeningAssets = [];
 const speakingPromptOwners = new Map();
 
 function isLatinScriptText(value) {
-  return /\\p{Script=Latin}/u.test(value)
-    && !/[^\\p{Script=Latin}\\p{M}\\p{N}\\p{P}\\p{Zs}]/u.test(value);
+  return /\p{Script=Latin}/u.test(value)
+    && !/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}]/u.test(value);
 }
 
 function normalizeAcceptedAnswer(answer) {
