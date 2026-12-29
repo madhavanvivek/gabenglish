@@ -25,10 +25,10 @@ describe("Stage 1 seed import mapping",()=>{
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
-  expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(32);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt_ml.trim())).size).toBe(36);
   expect(seed.items.every(item=>/[A-Za-z]/u.test(item.body.speaking_prompt)&&!/[ഀ-ൿ]/u.test(item.body.speaking_prompt))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt.trim().length>0&&item.body.speaking_prompt.length<=500)).toBe(true);
-  expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(32);
+  expect(new Set(seed.items.map(item=>item.body.speaking_prompt.trim())).size).toBe(36);
   expect(seed.items.every(item=>item.body.speaking_sentence_frame.trim().length>0)).toBe(true);
   const yesterdayLesson=seed.items.find(item=>item.id==="ml-en.stage1.yesterday-and-past");
   const mappedYesterday=mapStageOneSeedItem(yesterdayLesson!);
@@ -193,13 +193,13 @@ describe("Stage 1 seed import mapping",()=>{
    expect(projected).not.toBeNull();
    return buildGabrooLessonRoleplayFocus(projected!,"ml_to_en");
   });
-  expect(roleplayFocus).toHaveLength(32);
+  expect(roleplayFocus).toHaveLength(36);
   expect(roleplayFocus.every(focus=>focus.length>0&&focus.length<=3)).toBe(true);
   expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
 
 
   expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(109);
-  expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
+  expect(new Set(seed.items.map(item=>item.id)).size).toBe(36);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
@@ -305,8 +305,8 @@ describe("Stage 1 seed import mapping",()=>{
     expect(evaluateAuthoredExercise(quickCheckExercise!,acceptedAnswer)).toMatchObject({correct:true});
    }
   }
-  expect(allQuickCheckIds).toHaveLength(32);
-  expect(new Set(allQuickCheckIds).size).toBe(32);
+  expect(allQuickCheckIds).toHaveLength(36);
+  expect(new Set(allQuickCheckIds).size).toBe(36);
   expect(allMappedExerciseIds).toHaveLength(138);
   expect(new Set(allMappedExerciseIds).size).toBe(138);
  });
