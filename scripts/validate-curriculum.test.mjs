@@ -1036,7 +1036,8 @@ test("Stage 1 validator rejects malformed common-error guidance and does not cra
     {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"Explanation without Malayalam",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
     {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"Try again",accepted_repairs:["I am from home."]},
     {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["ഞാൻ വീട്ടിൽ നിന്നാണ്."]},
-    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["मैं घर से हूँ।"]}
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["मैं घर से हूँ।"]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from घर."]}
   ];
   for(const entry of invalidEntries){
     const directory=makeFixture();
