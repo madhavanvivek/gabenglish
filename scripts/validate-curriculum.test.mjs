@@ -245,7 +245,7 @@ test("curriculum validator scopes repeated learner-error warnings to the same le
     });
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
+    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -468,11 +468,11 @@ test("curriculum validator rejects duplicate English speaking tasks after Unicod
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
-    pack.items[1].body.speaking_prompt="  "+pack.items[0].body.speaking_prompt.toLocaleUpperCase("en").replace(/\\s+/gu,"   ")+"  ";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    pack.items[1].body.speaking_prompt="  "+pack.items[0].body.speaking_prompt.toLocaleUpperCase("en").replace(/\s+/gu,"   ")+"  ";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/speaking_prompt duplicates the task already used by ml-en\\.stage1\\.introductions/);
+    assert.match(result.stderr,/speaking_prompt duplicates the task already used by ml-en\.stage1\.introductions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
