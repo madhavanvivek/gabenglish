@@ -30,12 +30,12 @@ function countWords(value: string): number {
  */
 export function detectVocabularyUsage(message: string, candidates: VocabularyUsageCandidate[]): VocabularyUsageMatch[] {
   const normalizedMessage = normalizeVocabularyText(message);
-  const sentenceSegments = normalizedMessage.split(/[.!?؟。\n]+/u).map(segment => segment.trim().replace(/\s+/gu, " ")).filter(Boolean);
+  const sentenceSegments = normalizedMessage.split(/[.!?؟。؛;\n]+/u).map(segment => segment.trim().replace(/\s+/gu, " ")).filter(Boolean);
   const segments = sentenceSegments.length > 0 ? sentenceSegments : [normalizedMessage];
   const seen = new Set<string>();
   const matches: VocabularyUsageMatch[] = [];
   for (const candidate of candidates) {
-    const term = candidate.targetTerm.normalize("NFKC").trim().replace(/\s+/gu, " ");
+    const term = normalizeVocabularyText(candidate.targetTerm);
     if (!candidate.id || !term || seen.has(candidate.id)) continue;
     const pattern = new RegExp("(^|[^\\p{L}\\p{M}\\p{N}])" + escapeRegex(term.toLocaleLowerCase("en")) + "($|[^\\p{L}\\p{M}\\p{N}])", "iu");
     const containingSegments = segments.filter(segment => pattern.test(segment));
