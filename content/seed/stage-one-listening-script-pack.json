@@ -3528,6 +3528,112 @@
         "Make the direction go straight, then turn left unambiguous.",
         "Keep the visitor's questions polite and the receptionist's instructions concise."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.bank-counter",
+      "lesson_id": "ml-en.stage1.bank-counter",
+      "title": "Asking for help at a bank",
+      "purpose": "Understand a routine request for help, a question about the right counter and an identity-document check.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A customer asks a bank employee where to get help with a routine service. Calm, clear and courteous delivery; no advice about financial products.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Good morning. Could you help me, please?"
+        },
+        {
+          "speaker": "Bank employee",
+          "text": "Of course. What do you need help with?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "I need help with a bank service. Which counter should I go to?"
+        },
+        {
+          "speaker": "Bank employee",
+          "text": "Please check with the service desk first."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Do I need to bring my ID?"
+        },
+        {
+          "speaker": "Bank employee",
+          "text": "Yes, please keep an identity document with you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "request",
+          "prompt_ml": "ഉപഭോക്താവ് ആദ്യം എന്താണ് ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "For help"
+            },
+            {
+              "id": "b",
+              "label": "For a train ticket"
+            },
+            {
+              "id": "c",
+              "label": "For a meal"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_request_for_help"
+        },
+        {
+          "id": "counter",
+          "prompt_ml": "ആദ്യം എവിടെ അന്വേഷിക്കാനാണ് ജീവനക്കാരൻ പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "At the service desk"
+            },
+            {
+              "id": "b",
+              "label": "At the bus stop"
+            },
+            {
+              "id": "c",
+              "label": "At the restaurant"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_the_suggested_service_desk"
+        },
+        {
+          "id": "document",
+          "prompt_ml": "ഉപഭോക്താവ് എന്താണ് കൈവശം വയ്ക്കേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A train ticket"
+            },
+            {
+              "id": "b",
+              "label": "An identity document"
+            },
+            {
+              "id": "c",
+              "label": "A shopping receipt"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_an_identity_document_request"
+        }
+      ],
+      "production_notes": [
+        "Keep service desk and identity document clearly intelligible.",
+        "Use a courteous, neutral bank-counter tone.",
+        "Do not imply that every bank service has the same document requirements."
+      ]
     }
   ]
 }
