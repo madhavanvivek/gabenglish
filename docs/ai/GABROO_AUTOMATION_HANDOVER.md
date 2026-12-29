@@ -1653,3 +1653,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next implementation step
 - Resolve the stacked curriculum branch history safely, then obtain exact-head CI for the current PR #384 head. Keep human educator/fluent Kerala Malayalam/learning-design review and physical Android acceptance as independent release gates.
+
+## 2026-12-29 listening replay and review-summary checkpoint
+
+- PR #384 head `e96dc5cbe81c5954b037f0cd5ad6c5d23fa04147` adds runtime validation for listening review summaries and malformed attempt-history regression tests.
+- Exact-head push workflow #52522131500: API and mobile passed.
+- Exact-head pull-request workflow #52522139335: API and mobile passed.
+- Replay persistence integration coverage now verifies that a correct first attempt and incorrect replay are stored as two independent rows, and that transcript access remains available after replay.
+- Listening summary parsing fails closed for malformed containers or non-boolean `is_correct` values; it does not calculate misleading accuracy from malformed history.
+- Gabroo lesson-linked exercise support remains a separate formative coaching path. It does not automatically submit lesson answers or convert speaking practice into formal assessment evidence.
+- PR #384 remains draft and unmerged. No curriculum publication, audio approval, paid provider activation, learner-data mutation or production deployment is authorized by this checkpoint.
