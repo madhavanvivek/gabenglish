@@ -29,7 +29,7 @@ vi.mock("expo-file-system",()=>({
 }));
 
 vi.stubEnv("EXPO_PUBLIC_API_BASE_URL","https://api.gabenglish.test");
-const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary}=await import("./auth-api");
+const {createGabrooConversation,sendGabrooMessage,recognizeGabrooAudio,getPriorityLearnerVocabulary,getLearningListeningTranscript}=await import("./auth-api");
 
 const conversationId="123e4567-e89b-42d3-a456-426614174000";
 const requestId="223e4567-e89b-42d3-a456-426614174000";
@@ -157,5 +157,21 @@ describe("Gabroo audio upload cancellation",()=>{
   expect(uploadState.tasks).toHaveLength(1);
   expect(uploadState.tasks[0].uploadAsync).not.toHaveBeenCalled();
   expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
+ });
+});
+
+
+describe("Listening transcript API contract",()=>{
+ it("reads the activity identifier returned by the authenticated transcript endpoint",async()=>{
+  const lessonId="323e4567-e89b-42d3-a456-426614174000";
+  const activityId="listen-station-enquiry";
+  const response={lesson_id:lessonId,lesson_version_id:"423e4567-e89b-42d3-a456-426614174000",listening_activity_id:activityId,transcript:"Clerk: Good morning. Passenger: Hello."};
+  const fetchMock=vi.mocked(fetch);
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(response),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(getLearningListeningTranscript(lessonId,activityId)).resolves.toEqual(response);
+  expect(fetchMock).toHaveBeenCalledOnce();
+  const [url,init]=fetchMock.mock.calls[0] as unknown as [string,RequestInit];
+  expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/listening/"+activityId+"/transcript");
+  expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
  });
 });
