@@ -4868,7 +4868,12 @@
         ],
         "quick_check": {
           "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? നിങ്ങൾ എത്ര മണിക്കാണ് അടയ്ക്കുന്നത്? ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?",
-          "reference_answer": "What time do you open? What time do you close? Are you open on Sundays?"
+          "reference_answer": "What time do you open? What time do you close? Are you open on Sundays?",
+          "accepted_answers": [
+            "What time does the shop open? What time does it close? Is it open on Sundays?",
+            "When do you open? When do you close? Do you open on Sundays?",
+            "What time do you open? What time do you close? Are you open on Sunday?"
+          ]
         },
         "teaching_points": [
           {
