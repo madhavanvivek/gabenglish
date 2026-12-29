@@ -103,6 +103,9 @@ if(register.summary?.approved_enrichment_entries!==approvedEnrichments)fail("Rev
 
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")fail("Unsupported listening recording manifest schema_version.");
 if(manifest.status!=="planning_only")fail("Listening recording manifest must remain planning_only until a separately approved production workflow exists.");
+for(const key of ["no_recording_before_script_editorial_approval","no_learner_playback_before_audio_qa_approval","no_provider_or_paid_generation_authorized","preserve_exact_approved_script_wording"]){
+ if(manifest.release_policy?.[key]!==true)fail(`Listening recording release policy ${key} must remain enabled.`);
+}
 const assets=manifest.assets??[];
 if(assets.length!==listening.audio_assets.length*2)fail(`Expected two recording slots per listening script; found ${assets.length}.`);
 unique(assets.map(x=>x.id),"Listening recording manifest");
@@ -125,6 +128,7 @@ for(const asset of assets){
  const qaCheckValues=asset.checks&&typeof asset.checks==="object"?Object.entries(asset.checks):[];
  if(requiredQaChecks.some(key=>!Object.hasOwn(asset.checks??{},key)))fail(`Recording slot ${asset.id} is missing one or more required audio QA checks.`);
  if(qaCheckValues.some(([key,value])=>!requiredQaChecks.includes(key)||!["pending","passed","failed","not_applicable"].includes(value)))fail(`Recording slot ${asset.id} contains an unknown QA check or outcome.`);
+ if(asset.status==="blocked_pending_script_approval"&&(asset.audio_file!==null||asset.checksum_sha256!==null||asset.duration_ms!==null||asset.recorded_by!==null||asset.recorded_at!==null||asset.qa_status!=="not_started"||asset.qa_reviewer!==null||asset.qa_reviewed_at!==null))fail(`Blocked recording slot ${asset.id} must not contain recording or QA evidence before script approval.`);
  if(asset.status==="qa_approved"&&asset.qa_status!=="approved")fail(`QA-approved slot ${asset.id} must have approved QA status.`);
  if(asset.qa_status==="approved"&&asset.status!=="qa_approved")fail(`Slot ${asset.id} cannot record approved QA while its recording status is not qa_approved.`);
  if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
