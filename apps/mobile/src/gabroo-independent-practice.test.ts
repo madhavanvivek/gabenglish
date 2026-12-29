@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {buildGabrooIndependentPracticePrompt,buildGabrooSpacedReviewPrompt} from "./gabroo-independent-practice";
+import {buildGabrooIndependentPracticePrompt,buildGabrooListeningPracticePrompt,buildGabrooSpacedReviewPrompt} from "./gabroo-independent-practice";
 
 describe("Gabroo independent-practice handoff",()=>{
  it("invites an independent attempt and limits feedback to formative coaching",()=>{
