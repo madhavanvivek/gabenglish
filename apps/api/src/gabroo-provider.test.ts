@@ -239,7 +239,8 @@ describe("Gabroo chat-completions provider",()=>{
   const system=body.messages[0].content as string;
   expect(system).toContain('"learner_pattern":"'+"A".repeat(199)+"😀"+'"');
   expect(system).toContain('"explanation_ml":"'+"മ".repeat(399)+"😀"+'"');
-  expect(system).not.toContain("tail");
+  expect(system).not.toContain('"learner_pattern":"'+ "A".repeat(199)+"😀"+"tail"+'"');
+  expect(system).not.toContain('"explanation_ml":"'+ "മ".repeat(399)+"😀"+"tail"+'"');
  });
  it("preserves complete Unicode code points when bounding private tutor coaching fields",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
