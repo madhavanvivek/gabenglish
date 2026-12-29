@@ -1263,8 +1263,11 @@
           "uses_left_or_right_to_complete_the_route"
         ],
         "quick_check": {
-          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? നേരെ പോകുക. അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
-          "reference_answer": "Where is the railway station? Go straight. Turn right at the next road."
+          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? ബാങ്കിലേക്ക് പോകാൻ നേരെ പോകുക. അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
+          "reference_answer": "Where is the railway station? To get to the bank, go straight ahead. Turn right at the next road.",
+          "accepted_answers": [
+            "Where is the railway station? Go straight. Turn right at the next road to reach the bank."
+          ]
         },
         "teaching_points": [
           {
@@ -2455,8 +2458,11 @@
         "speaking_prompt": "Choose a food, book or place. Give your opinion using “I think …”. Then say that you like it and explain why using “because …”.",
         "speaking_sentence_frame": "I think ____ is ____. I like it because ____.",
         "quick_check": {
-          "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു. എനിക്ക് ഈ പുസ്തകം ഇഷ്ടമാണ്, കാരണം ഇത് രസകരമാണ്.",
-          "reference_answer": "I think this place is beautiful. I like this book because it is interesting."
+          "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു. എനിക്ക് ഈ സ്ഥലം ഇഷ്ടമാണ്, കാരണം ഇത് ശാന്തമാണ്.",
+          "reference_answer": "I think this place is beautiful. I like this place because it is peaceful.",
+          "accepted_answers": [
+            "I think this is a beautiful place. I like it because it is quiet."
+          ]
         },
         "vocabulary": [
           {
