@@ -921,3 +921,21 @@ test("Stage 1 guided-practice answers must use English target-language text",()=
     assert.match(result.stderr,/accepted answers must use target-language English, not Malayalam-script support text/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 quick checks retain natural full-response alternatives for everyday questions and family/work introductions",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const questions=byId.get("ml-en.stage1.simple-questions");
+    const family=byId.get("ml-en.stage1.family-and-people");
+    const work=byId.get("ml-en.stage1.work-and-study");
+    assert.ok(questions.body.quick_check.accepted_answers.includes("Where do you live? How are you? How much does this book cost?"));
+    assert.ok(family.body.quick_check.accepted_answers.includes("There are three of us in my family. This is my mother. She is a teacher."));
+    assert.ok(work.body.quick_check.accepted_answers.includes("I work at a shop. I help customers and take phone calls."));
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
