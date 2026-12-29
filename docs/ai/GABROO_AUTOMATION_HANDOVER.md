@@ -1663,3 +1663,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Listening summary parsing fails closed for malformed containers or non-boolean `is_correct` values; it does not calculate misleading accuracy from malformed history.
 - Gabroo lesson-linked exercise support remains a separate formative coaching path. It does not automatically submit lesson answers or convert speaking practice into formal assessment evidence.
 - PR #384 remains draft and unmerged. No curriculum publication, audio approval, paid provider activation, learner-data mutation or production deployment is authorized by this checkpoint.
+
+## 2026-12-29 — Gabroo independent-practice handoff refinement
+
+- Refined `apps/mobile/src/gabroo-independent-practice.ts`: lesson-transfer prompts now include the authored task title, clean and number only non-empty constraints, and retain bounded learner instructions, Malayalam guidance and formative-only safeguards.
+- Spaced-review prompts include the lesson title when provided and retain a bounded recall-first instruction. Neither handoff exposes an answer key or turns practice into scored assessment.
+- Added regression coverage in `apps/mobile/src/gabroo-independent-practice.test.ts` for task-title inclusion and blank-constraint removal.
+- Exact-head push workflow [#52522521114](https://github.com/madhavanvivek/gabenglish/actions/runs/52522521114) and pull-request workflow [#52522529769](https://github.com/madhavanvivek/gabenglish/actions/runs/52522529769) both completed successfully; API and mobile jobs passed on code/test head `28a5b1d0eff1e6ee84b4552d51604b64b9cdd3e3`.
+- PR #384 remains open, draft and unmerged. No curriculum publication, recording, provider activation, learner-data mutation or production deployment occurred.
+
+### Next step
+- Continue the learner-facing lesson-to-Gabroo handoff audit, especially the listening activity path, and verify that Gabroo receives only task instructions and not transcripts, answer keys or private correction notes. Keep physical Android acceptance and human editorial approval as separate release gates.
