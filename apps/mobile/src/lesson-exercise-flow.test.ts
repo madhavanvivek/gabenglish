@@ -122,6 +122,11 @@ describe("safe exercise attempt history",()=>{
   }
  });
 
+ it("rejects blank learner responses even when marked correct",()=>{
+  for(const response of ["","   ","\\n\\t"]){
+   expect(getSafeExerciseAttempts([{response,is_correct:true,feedback:null,attempted_at:"2026-12-14T12:00:00Z"}])).toEqual([]);
+  }
+ });
  it("returns an empty list for absent or malformed history containers",()=>{
   expect(getSafeExerciseAttempts(null)).toEqual([]);
   expect(getSafeExerciseAttempts({response:"not-an-array"})).toEqual([]);
