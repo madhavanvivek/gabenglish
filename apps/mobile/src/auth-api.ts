@@ -505,7 +505,7 @@ export async function submitLearningExerciseAttempt(lessonId:string,exerciseId:s
 }
 
 
-export type ListeningTranscriptResponse={lesson_id:string;lesson_version_id:string;activity_id:string;transcript:string};
+export type ListeningTranscriptResponse={lesson_id:string;lesson_version_id:string;listening_activity_id:string;transcript:string};
 export async function getLearningListeningTranscript(lessonId:string,activityId:string){
  return await authorized(
   "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/listening/"+encodeURIComponent(activityId)+"/transcript",
