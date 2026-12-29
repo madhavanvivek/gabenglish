@@ -1,7 +1,7 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 
 const secureStore=vi.hoisted(()=>new Map<string,string>([["gabenglish.auth.access","test-access-token"]]));
-const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})}}));
+const uploadState=vi.hoisted(()=>({tasks:[] as Array<any>,hang:false,ignoreCancel:false,abortOnCreate:null as AbortController|null,result:{status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})}}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>secureStore.get(key)??null,
  setItemAsync:async(key:string,value:string)=>{secureStore.set(key,value);},
@@ -19,7 +19,7 @@ vi.mock("expo-file-system",()=>({
    uploadAsync:vi.fn(()=>uploadState.hang?new Promise((_resolve,reject)=>{rejectUpload=reject;}):Promise.resolve(uploadState.result)),
    cancelAsync:vi.fn(async()=>{
     task.cancelled=true;
-    rejectUpload(Object.assign(new Error("cancelled"),{name:"AbortError"}));
+    if(!uploadState.ignoreCancel)rejectUpload(Object.assign(new Error("cancelled"),{name:"AbortError"}));
    })
   };
   uploadState.tasks.push(task);
@@ -38,6 +38,7 @@ beforeEach(()=>{
  secureStore.set("gabenglish.auth.access","test-access-token");
  uploadState.tasks.length=0;
  uploadState.hang=false;
+ uploadState.ignoreCancel=false;
  uploadState.abortOnCreate=null;
  uploadState.result={status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})};
  vi.stubGlobal("fetch",vi.fn());
@@ -141,6 +142,19 @@ describe("Gabroo audio upload cancellation",()=>{
 
  it("cancels the native upload promptly when the app aborts transcription",async()=>{
   uploadState.hang=true;
+  const controller=new AbortController();
+  const pending=recognizeGabrooAudio({...input,signal:controller.signal});
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(uploadState.tasks).toHaveLength(1);
+  controller.abort();
+  await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks[0].cancelAsync).toHaveBeenCalledOnce();
+ });
+
+ it("rejects promptly if native upload cancellation does not settle the upload promise",async()=>{
+  uploadState.hang=true;
+  uploadState.ignoreCancel=true;
   const controller=new AbortController();
   const pending=recognizeGabrooAudio({...input,signal:controller.signal});
   await Promise.resolve();
