@@ -67,6 +67,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(describingLesson?.body.guided_practice[1]).toMatchObject({prompt:"എന്റെ കസേര സുഖകരമാണ്.",answers:["My chair is comfortable."]});
   expect(describingLesson?.body.guided_practice[2]).toMatchObject({prompt:"എന്റെ ഫോൺ പുതിയതും കറുത്തതുമാണ്.",answers:["My phone is new and black."]});
   expect(describingLesson?.body.teaching_points[1]?.target_en).toBe("My phone is new and black.");
+  expect(describingLesson?.body.quick_check).toMatchObject({prompt:"My phone is new and black എന്ന വാക്യത്തിലെ രണ്ട് വിശേഷണങ്ങൾ ഏതെല്ലാം?",reference_answer:"new, black"});
   expect(familyLesson?.body.quick_check.reference_answer).toContain("My mother is a teacher.");
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
