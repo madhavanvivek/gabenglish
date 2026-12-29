@@ -5906,6 +5906,182 @@
         "source_notes": "New Stage 1 bank-counter communication draft. Verify natural Kerala Malayalam, English naturalness, local terminology and audio pronunciation. Teaches communication only; does not advise on financial products or transactions."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.bus-route-and-fare",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about a bus route and fare",
+      "summary": "Ask whether a bus goes to a destination, check the fare and clarify where to get off.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "public-transport",
+        "bus",
+        "asking-for-information",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask whether a bus goes to a destination.",
+        "Ask how much the bus fare is.",
+        "Check where to get off for a destination."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.transport-and-commuting",
+        "ml-en.stage1.asking-directions"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use short, polite English questions to check a bus route, fare and stop. The lesson practises communication only; routes, fares and services vary by operator and location.",
+        "explanation_en": "At a bus stop, ask Does this bus go to ...? to check the destination. Ask How much is the fare to ...? to check the price. If you are unsure where to get off, ask Where should I get off? Check the route and fare with the bus operator because they can vary.",
+        "explanation_ml": "ബസ് ഏത് സ്ഥലത്തേക്കാണ് പോകുന്നതെന്ന് അറിയാൻ Does this bus go to ...? എന്ന് ചോദിക്കാം. യാത്രാച്ചെലവ് അറിയാൻ How much is the fare to ...? ഉപയോഗിക്കാം. എവിടെയാണ് ഇറങ്ങേണ്ടതെന്ന് ഉറപ്പില്ലെങ്കിൽ Where should I get off? എന്ന് ചോദിക്കാം. റൂട്ടും നിരക്കും ബസ് സർവീസിനും സ്ഥലത്തിനും അനുസരിച്ച് മാറാം.",
+        "examples": [
+          {
+            "en": "Does this bus go to the railway station?",
+            "ml": "ഈ ബസ് റെയിൽവേ സ്റ്റേഷനിലേക്ക് പോകുമോ?"
+          },
+          {
+            "en": "How much is the fare to town?",
+            "ml": "ടൗണിലേക്കുള്ള നിരക്ക് എത്രയാണ്?"
+          },
+          {
+            "en": "Where should I get off?",
+            "ml": "ഞാൻ എവിടെയാണ് ഇറങ്ങേണ്ടത്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഈ ബസ് മെഡിക്കൽ കോളേജിലേക്ക് പോകുമോ?",
+            "answers": [
+              "Does this bus go to the medical college?"
+            ],
+            "accepted_answers": [
+              "Does this bus go to the Medical College?"
+            ],
+            "hint": "ബസ് ഒരു സ്ഥലത്തേക്ക് പോകുമോ എന്ന് ചോദിക്കാൻ Does this bus go to ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ബസിന്റെ ലക്ഷ്യസ്ഥാനം ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ബസ് നിരക്ക് എത്രയാണ്?",
+            "answers": [
+              "How much is the bus fare?"
+            ],
+            "accepted_answers": [
+              "What is the bus fare?"
+            ],
+            "hint": "വിലയോ നിരക്കോ ചോദിക്കാൻ How much is ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! യാത്രാനിരക്ക് ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ എവിടെയാണ് ഇറങ്ങേണ്ടത്?",
+            "answers": [
+              "Where should I get off?"
+            ],
+            "accepted_answers": [
+              "Where do I get off?"
+            ],
+            "hint": "ഇറങ്ങേണ്ട സ്ഥലം ചോദിക്കാൻ Where should I get off? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ഇറങ്ങേണ്ട സ്ഥലം ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you are at a bus stop. Check whether the bus goes to your destination, ask about the fare and find out where you should get off.",
+        "speaking_sentence_frame": "Does this bus go to ___? How much is the fare? Where should I get off?",
+        "speaking_completion_evidence": [
+          "checks_whether_bus_serves_destination",
+          "asks_about_bus_fare",
+          "checks_where_to_get_off"
+        ],
+        "quick_check": {
+          "prompt": "ഈ ബസ് ബീച്ചിലേക്ക് പോകുമോ? നിരക്ക് എത്രയാണ്? ഞാൻ എവിടെയാണ് ഇറങ്ങേണ്ടത്?",
+          "reference_answer": "Does this bus go to the beach? How much is the fare? Where should I get off?",
+          "accepted_answers": [
+            "Does this bus go to the beach? What is the fare? Where do I get off?",
+            "Does this bus go to the beach? How much is the ticket? Where should I get off?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഈ ബസ് റെയിൽവേ സ്റ്റേഷനിലേക്ക് പോകുമോ?",
+            "target_en": "Does this bus go to the railway station?",
+            "accepted_alternatives": [
+              "Does this bus go to the station?"
+            ],
+            "note_ml": "Does വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപമായ go ഉപയോഗിക്കണം."
+          },
+          {
+            "prompt_ml": "ടൗണിലേക്കുള്ള നിരക്ക് എത്രയാണ്?",
+            "target_en": "How much is the fare to town?",
+            "accepted_alternatives": [
+              "What is the fare to town?",
+              "How much does it cost to get to town?"
+            ],
+            "note_ml": "യാത്രാനിരക്ക് ചോദിക്കാൻ fare എന്ന വാക്ക് ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ എവിടെയാണ് ഇറങ്ങേണ്ടത്?",
+            "target_en": "Where should I get off?",
+            "accepted_alternatives": [
+              "Where do I get off?",
+              "Which stop should I get off at?"
+            ],
+            "note_ml": "ബസിൽ നിന്ന് ഇറങ്ങേണ്ട സ്ഥലം ചോദിക്കാൻ get off ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "fare",
+            "ml": "യാത്രാനിരക്ക്",
+            "example": "How much is the fare?",
+            "example_ml": "യാത്രാനിരക്ക് എത്രയാണ്?"
+          },
+          {
+            "en": "destination",
+            "ml": "ലക്ഷ്യസ്ഥാനം",
+            "example": "What is your destination?",
+            "example_ml": "നിങ്ങളുടെ ലക്ഷ്യസ്ഥാനം ഏതാണ്?"
+          },
+          {
+            "en": "get off",
+            "ml": "ഇറങ്ങുക",
+            "example": "I get off at the next stop.",
+            "example_ml": "ഞാൻ അടുത്ത സ്റ്റോപ്പിൽ ഇറങ്ങും."
+          }
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ബസ് സ്റ്റോപ്പിലാണെന്ന് കരുതൂ. ബസ് നിങ്ങളുടെ ലക്ഷ്യസ്ഥാനത്തേക്ക് പോകുമോ എന്ന് ചോദിക്കൂ, നിരക്ക് അന്വേഷിക്കൂ, എവിടെയാണ് ഇറങ്ങേണ്ടതെന്ന് അറിയൂ."
+      },
+      "accepted_alternatives": [
+        "Does this bus go to the station?",
+        "What is the fare to town?",
+        "How much does it cost to get to town?",
+        "Where do I get off?",
+        "Which stop should I get off at?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 public-transport communication draft. Verify natural Kerala Malayalam, English naturalness, local bus terminology and audio pronunciation. Routes and fares vary; this lesson teaches questions only."
+      },
+      "status": "draft"
     }
   ]
 }
