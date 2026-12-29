@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {GabrooRecognitionError,type GabrooSpeechRecognitionProvider} from "@gabenglish/contracts";
+import {GABROO_RECOGNITION_MAX_TIMEOUT_MS,GabrooRecognitionError,type GabrooSpeechRecognitionProvider} from "@gabenglish/contracts";
 import {recognizeGabrooAudio} from "./gabroo-recognition-service.js";
 
 const audio=new Uint8Array([1,2,3]);
@@ -131,6 +131,19 @@ describe("Gabroo recognition cancellation boundary",()=>{
   })).rejects.toMatchObject({code:"PROVIDER_TIMEOUT"});
   expect(transcribe).toHaveBeenCalledTimes(1);
   expect(providerSignal?.aborted).toBe(true);
+ });
+
+ it.each([
+  ["zero",0],
+  ["fractional",1.5],
+  ["above the supported maximum",GABROO_RECOGNITION_MAX_TIMEOUT_MS+1]
+ ] as const)("rejects an invalid %s timeout before provider invocation",async(_label,timeoutMs)=>{
+  const transcribe=vi.fn(async (_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>transcript);
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,timeoutMs
+  })).rejects.toMatchObject({code:"INVALID_TIMEOUT"});
+  expect(transcribe).not.toHaveBeenCalled();
  });
 
  it("does not invoke the provider when the request is already cancelled",async()=>{
