@@ -436,7 +436,8 @@
             ],
             "accepted_answers": [
               "I didn't understand the question.",
-              "I did not understand that question."
+              "I did not understand that question.",
+              "I did not understand the question."
             ],
             "hint": "didn't + understand എന്ന ക്രമം ശ്രദ്ധിക്കുക.",
             "feedback": "I didn't understand that question.",
@@ -1061,7 +1062,8 @@
               "How much does this cost?"
             ],
             "accepted_answers": [
-              "What's the price of this?"
+              "What's the price of this?",
+              "How much does this bag cost?"
             ],
             "hint": "വില ചോദിക്കാൻ How much ...? എന്ന് തുടങ്ങാം.",
             "feedback": "How much is this?",
@@ -1074,7 +1076,8 @@
             ],
             "accepted_answers": [
               "I'd like to buy this shirt.",
-              "I want to buy this shirt."
+              "I want to buy this shirt.",
+              "I want to buy it, please."
             ],
             "hint": "വാങ്ങാൻ ആഗ്രഹം പറയാൻ I would like to buy ... ഉപയോഗിക്കുക.",
             "feedback": "I would like to buy this shirt.",
