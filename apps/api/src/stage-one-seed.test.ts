@@ -37,9 +37,9 @@ describe("Stage 1 seed import mapping",()=>{
   expect(yesterdayLesson?.body.speaking_completion_evidence).toEqual(["describes_three_activities_from_yesterday","uses_simple_past_tense_for_each_activity","sequences_yesterdays_activities_clearly"]);
   const familyLesson=seed.items.find(item=>item.id==="ml-en.stage1.family-and-people");
   expect(familyLesson?.body.examples).toHaveLength(3);
-  expect(familyLesson?.body.examples.some(example=>example.en==="This is my mother."&&example.ml==="ഇത് എന്റെ അമ്മയാണ്.")).toBe(true);
+  expect(familyLesson?.body.examples.some(example=>example.en==="This is my sister."&&example.ml==="ഇത് എന്റെ സഹോദരിയാണ്.")).toBe(true);
   expect(familyLesson?.body.guided_practice).toHaveLength(3);
-  expect(familyLesson?.body.guided_practice[2]?.answers).toContain("This is my mother.");
+  expect(familyLesson?.body.guided_practice[2]?.answers).toContain("My mother is a teacher.");
   expect(familyLesson?.body.vocabulary).toHaveLength(4);
   expect(familyLesson?.learning_objectives.join(" ")).toContain("one simple fact");
   expect(familyLesson?.body.speaking_prompt).toContain("one simple fact");
