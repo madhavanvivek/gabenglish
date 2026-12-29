@@ -685,3 +685,29 @@ describe("Gabroo teaching policy",()=>{
  });
 
 });
+
+
+describe("Gabroo meaning-first response policy",()=>{
+ it.each([
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const}
+ ])("accepts valid paraphrases and separates meaning from grammar for $direction",({direction,support,target})=>{
+  const policy=buildGabrooTeachingPolicy({
+   mode:"gentle_correction",supportLanguage:support,learningDirection:direction,targetLanguage:target,stage:1
+  });
+  const guidance=policy.responseGuidance.join(" ");
+  expect(guidance).toContain("Evaluate the learner's intended meaning and task completion separately from grammar");
+  expect(guidance).toContain("Accept a clear, contextually valid paraphrase");
+  expect(guidance).toContain("acknowledge the message first");
+  expect(guidance).toContain("configured support language instead of guessing");
+  expect(guidance).toContain("Never infer pronunciation quality from typed text");
+ });
+ it("does not require exact reference wording in free-flow or role-play",()=>{
+  for(const mode of ["free_flow","role_play"] as const){
+   const policy=buildGabrooTeachingPolicy({mode,supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en"});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("never use exact-string matching as the standard for open-ended conversation");
+   expect(guidance).toContain("ask one short clarification");
+  }
+ });
+});
