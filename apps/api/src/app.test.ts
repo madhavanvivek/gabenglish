@@ -187,6 +187,61 @@ describe("API foundation",()=>{
   expect(receiptInsert).toContain("status='open'");
   await app.close();
  });
+ it("aborts provider recognition when the HTTP client disconnects after upload",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const conversationId="00000000-0000-4000-8000-000000000099";
+  const queries:string[]=[];
+  const pool={query:async(sql:string)=>{
+   queries.push(sql);
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_direction:"ml_to_en"}]};
+   if(sql.includes("gabroo_recognition_rate_limits"))return {rows:[{minute_count:1,hour_count:1}]};
+   return {rows:[]};
+  }} as any;
+  let providerStarted!:()=>void;
+  const started=new Promise<void>(resolve=>{providerStarted=resolve;});
+  let providerAborted!:()=>void;
+  const aborted=new Promise<void>(resolve=>{providerAborted=resolve;});
+  let providerSignal:AbortSignal|undefined;
+  const provider={transcribe:async(input:{signal:AbortSignal})=>{
+   providerSignal=input.signal;
+   providerStarted();
+   return await new Promise<never>((_resolve,reject)=>{
+    if(input.signal.aborted){providerAborted();reject(new Error("provider aborted"));return;}
+    input.signal.addEventListener("abort",()=>{providerAborted();reject(new Error("provider aborted"));},{once:true});
+   });
+  }};
+  const app=await buildApp(config,async()=>true,pool,undefined,undefined,provider);
+  await app.listen({host:"127.0.0.1",port:0});
+  const address=app.server.address();
+  if(!address||typeof address==="string")throw new Error("Test server did not expose a TCP address");
+  const controller=new AbortController();
+  try{
+   const pending=fetch(`http://127.0.0.1:${address.port}/api/v1/gabroo/recognition`,{
+    method:"POST",
+    headers:{
+     authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET),
+     "content-type":"audio/mp4",
+     "x-gabroo-consent":"true",
+     "x-gabroo-language":"en-IN",
+     "x-gabroo-conversation-id":conversationId
+    },
+    body:Buffer.from([1,2,3]),
+    signal:controller.signal
+   }).catch(error=>error);
+   await started;
+   expect(providerSignal?.aborted).toBe(false);
+   controller.abort();
+   await aborted;
+   await pending;
+   expect(providerSignal?.aborted).toBe(true);
+   expect(queries.some(sql=>sql.includes("INSERT INTO gabroo_voice_recognition_receipts"))).toBe(false);
+  }finally{
+   controller.abort();
+   await app.close();
+  }
+ });
  it("rejects a closed, missing, or non-owned voice conversation before quota or provider use",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const conversationId="00000000-0000-4000-8000-000000000099";
