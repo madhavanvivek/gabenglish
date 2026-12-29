@@ -134,8 +134,18 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
   const edited=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"നമസ്കാരം, how are you doing?",confirmed:true});
   expect(edited).toEqual({text:"നമസ്കാരം, how are you doing?",languageDetected:"mixed",edited:true,confirmed:true});
  });
- it("does not create a reviewed transcript without explicit confirmation",()=>{
-  expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:transcript.text,confirmed:false})).toThrow("Explicit learner confirmation");
+ it("does not create a reviewed transcript without literal boolean confirmation",()=>{
+  for(const confirmed of [false,undefined,"true",1,null]){
+   expect(()=>confirmGabrooTranscript({
+    providerTranscript:transcript,
+    reviewedText:transcript.text,
+    confirmed:confirmed as unknown as boolean
+   })).toThrow("Explicit learner confirmation");
+  }
+ });
+ it("fails closed when the confirmation input itself is missing",()=>{
+  expect(()=>confirmGabrooTranscript(null as unknown as Parameters<typeof confirmGabrooTranscript>[0]))
+   .toThrow("Explicit learner confirmation");
  });
  it("rejects an empty learner-edited transcript",()=>{
   expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"   ",confirmed:true})).toThrow();
