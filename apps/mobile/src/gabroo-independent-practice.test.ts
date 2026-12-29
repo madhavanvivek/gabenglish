@@ -10,6 +10,12 @@ describe("Gabroo independent-practice handoff",()=>{
   expect(prompt).not.toMatch(/correct answer|answer key|score the learner/iu);
   expect(prompt.length).toBeLessThanOrEqual(1150);
  });
+ it("includes the authored task title and removes blank constraints",()=>{
+  const prompt=buildGabrooIndependentPracticePrompt({title:"Ask for directions",prompt_ml:"വഴി ചോദിക്കൂ.",learner_instruction_en:"Ask someone for directions.",constraints:["  ","Use a polite question.","   "],feedback_policy:"Correct one useful pattern."});
+  expect(prompt).toContain("Lesson task: Ask for directions");
+  expect(prompt).toContain("1. Use a polite question.");
+  expect(prompt).not.toContain("2. ");
+ });
  it("never embeds private correction answers in the learner-visible route prompt",()=>{
   const prompt=buildGabrooIndependentPracticePrompt({title:"Introductions",prompt_ml:"നിങ്ങളുടെ സ്വദേശം പറയൂ.",learner_instruction_en:"Say where you are from.",constraints:["Use your own district."],feedback_policy:"Correct one useful pattern at a time."});
   expect(prompt).not.toContain("Private coaching notes");
