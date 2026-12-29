@@ -262,3 +262,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Plans and invitations: align the invitation target
 
 - `ml-en.stage1.plans-and-invitations` — aligned the Malayalam prompt, English reference, teaching point and guided-practice answer around `Would you like to join us?` / `ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?`. `Would you like to come with us?` remains an accepted equivalent. This avoids switching between “join us” and “come with us” in the same practice sequence. Regression assertions cover the reference answer, guided-practice target and Malayalam prompt. Draft status and human-review requirements are unchanged.
+
+## Plans and invitations: accept equivalent natural phrasing
+
+- `ml-en.stage1.plans-and-invitations` — added accepted final-answer variants for `Would you like to come with us?` and a contraction in `I'll call you tomorrow`, while retaining the canonical reference answer. This gives the speaking checker room to accept natural equivalents without changing the target skill. A regression assertion covers the invitation alternative. Lesson remains draft and pending human review.
