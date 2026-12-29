@@ -939,3 +939,25 @@ test("Stage 1 quick checks retain natural full-response alternatives for everyda
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 service quick checks accept natural alternatives for clarification, returns, lost items, clothing and payment",()=>{
+  const directory=makeFixture();
+  try{
+    const packPath=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(packPath,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const expected={
+      "ml-en.stage1.apologies-and-clarification":"I didn't hear that, sorry. Could you say it again, please? Are you talking about this book?",
+      "ml-en.stage1.return-or-exchange-item":"I bought this shirt yesterday. It's too big. Could I swap it for a smaller one, please?",
+      "ml-en.stage1.ask-about-lost-item":"I've lost my keys. Have you seen them? I last saw them in the car.",
+      "ml-en.stage1.ask-about-clothing-size-colour":"Is this available in medium? Do you have it in blue? Can I try it on?",
+      "ml-en.stage1.ask-about-payment-methods-receipt":"Can I pay with a card? Is cash okay? Could you give me a receipt, please?"
+    };
+    for(const [id,answer] of Object.entries(expected)){
+      assert.ok(byId.get(id).body.quick_check.accepted_answers.includes(answer),id);
+    }
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
