@@ -11,3 +11,8 @@ export function canAttemptListeningComprehension(progress:ListeningComprehension
 export function canRequestListeningTranscript(unlocked:boolean,hasTranscript:boolean,requestInFlight:boolean):boolean{
  return unlocked===true&&hasTranscript===false&&requestInFlight===false;
 }
+
+/** Once a learner has completed a listen, replaying or pausing must not revoke that achievement. */
+export function preserveListeningPlaybackCompletion(previouslyCompleted:boolean,didJustFinish:boolean):boolean{
+ return previouslyCompleted===true||didJustFinish===true;
+}
