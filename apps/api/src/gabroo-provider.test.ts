@@ -1,7 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {loadConfig} from "./config.js";
 import {createGabrooChatCompletionsProvider} from "./gabroo-provider.js";
-import type {GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
+import {buildGabrooTeachingPolicy,type GabrooTeachingPolicy} from "./gabroo-teaching-policy.js";
 
 const policy:GabrooTeachingPolicy={
  mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
@@ -563,5 +563,35 @@ describe("Gabroo meaning-first policy reaches the model boundary",()=>{
   expect(system).toContain("never use exact-string matching as the standard for open-ended conversation");
   expect(system).toContain("ask one short clarification in the configured support language instead of guessing");
   expect(system).toContain("Never infer pronunciation quality from typed text");
+ });
+});
+
+
+describe("Gabroo semantic policy integration",()=>{
+ it.each([
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const,stage:1 as const},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const,stage:1 as const}
+ ])("carries the real teaching-policy builder output into the provider system message for $direction",async({direction,support,target,stage})=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let requestBody:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   requestBody=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Good effort. Try another sentence."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const teachingPolicy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:support,learningDirection:direction,targetLanguage:target,stage});
+  await provider.reply({
+   mode:"gentle_correction",supportLanguage:support,learningDirection:direction,targetLanguage:target,
+   currentLessonId:null,history:[{role:"user",content:"I am ready."}],
+   signal:new AbortController().signal,teachingPolicy,curriculumContext:[]
+  });
+  const system=requestBody.messages[0].content as string;
+  for(const rule of [
+   "Evaluate the learner's intended meaning and task completion separately from grammar, vocabulary and naturalness.",
+   "Accept a clear, contextually valid paraphrase",
+   "ask one short clarification in the configured support language",
+   "Never infer pronunciation quality from typed text or transcript spelling alone."
+  ])expect(system).toContain(rule);
+  expect(system).toContain(direction==="ml_to_en"?"Malayalam-speaking learner practising English":"English-speaking learner practising Malayalam");
+  expect(system).toContain("Structured teaching policy (JSON):");
  });
 });
