@@ -178,13 +178,18 @@ export function createGabrooChatCompletionsProvider(config:AppConfig,fetchImpl:F
    let vocabularyEvaluations:unknown;
    if(input.vocabularyEvaluationTargets?.length){
     try{
-     const structured=JSON.parse(content) as {reply?:unknown;vocabulary_evaluations?:unknown};
-     if(typeof structured.reply==="string"&&structured.reply.trim()){
-      content=structured.reply.trim();
-      vocabularyEvaluations=structured.vocabulary_evaluations;
+     const structured=JSON.parse(content) as unknown;
+     if(typeof structured==="object"&&structured!==null){
+      const candidate=structured as {reply?:unknown;vocabulary_evaluations?:unknown};
+      if(typeof candidate.reply!=="string"||!candidate.reply.trim()){
+       throw new Error("Gabroo provider returned an invalid structured reply");
+      }
+      content=candidate.reply.trim();
+      vocabularyEvaluations=candidate.vocabulary_evaluations;
      }
-    }catch{
-     // Preserve a normal conversational reply if the provider ignores the JSON-mode request;
+    }catch(error){
+     if(error instanceof Error&&error.message==="Gabroo provider returned an invalid structured reply")throw error;
+     // Preserve ordinary conversational text if the provider ignores JSON mode;
      // no structured feedback is persisted unless its payload validates in the API layer.
     }
    }
