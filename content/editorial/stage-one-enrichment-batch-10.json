@@ -405,6 +405,54 @@
           "Asks which materials are needed."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-school-office-about-enrolment",
+      "independent_practice": {
+        "task_type": "ask_course_office_enrolment_details",
+        "prompt_ml": "ഒരു കോഴ്സ് ഓഫീസിൽ ഒഴിവുണ്ടോ, എങ്ങനെ ചേരാം, ഏതെല്ലാം രേഖകൾ വേണം എന്ന് ചോദിക്കുക.",
+        "learner_instruction_en": "Ask the office whether places are available, how to enrol and which documents are needed.",
+        "constraints": [
+          "Ask whether a place is available.",
+          "Ask how to enrol or register.",
+          "Ask which documents are needed."
+        ],
+        "expected_evidence": [
+          "checks_course_availability",
+          "asks_enrolment_process",
+          "checks_required_documents"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'Are there any seats available?', 'How do I enrol?' and 'What documents do I need?'. Do not invent institutional requirements."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Are any place available?",
+          "correction_en": "Are any places available?",
+          "explanation_ml": "ഒന്നിലധികം ഒഴിവുകളെക്കുറിച്ച് ചോദിക്കുമ്പോൾ place എന്നതിന് places എന്ന് plural ഉപയോഗിക്കുക.",
+          "retry_prompt_ml": "ഒഴിവുള്ള സീറ്റുകളുണ്ടോ എന്ന് Are there any ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "How I can enrol?",
+          "correction_en": "How can I enrol?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "ചേരുന്ന രീതി How can I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Which documents I need?",
+          "correction_en": "Which documents do I need?",
+          "explanation_ml": "Present simple ചോദ്യത്തിൽ I എന്ന subject-നൊപ്പം do ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "ആവശ്യമായ രേഖകൾ Which documents do I need? എന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "മറ്റൊരു കോഴ്സിന്റെ ഓഫീസിൽ പോയി ഒഴിവ്, രജിസ്ട്രേഷൻ രീതി, ആവശ്യമായ രേഖകൾ എന്നിവ ചോദിക്കുക.",
+        "context": "A different course and a different office staff member.",
+        "success_criteria": [
+          "Checks whether a place is available.",
+          "Asks how to enrol.",
+          "Checks which documents are required."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."

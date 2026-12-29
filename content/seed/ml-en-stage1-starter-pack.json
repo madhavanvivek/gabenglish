@@ -5973,7 +5973,7 @@
             ],
             "hint": "സമയം ചോദിക്കാൻ What time does ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! ക്ലാസ് തുടങ്ങുന്ന സമയം ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "ക്ലാസ് എവിടെയാണ്?",
@@ -6085,6 +6085,188 @@
         ],
         "review_status": "pending",
         "source_notes": "Stage 1 classroom communication draft. Verify natural Kerala Malayalam and English; keep the scenario general and avoid implying school-specific requirements."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-school-office-about-enrolment",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask a school office about enrolment",
+      "summary": "Ask a school office for basic information about joining a class or course.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "education",
+        "school-office",
+        "enrolment",
+        "asking-for-information",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask whether a course has available places.",
+        "Ask how to enrol.",
+        "Check which documents are needed."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.ask-teacher-about-class",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use clear, polite questions to get basic enrolment information from a school or course office.",
+        "explanation_en": "When you visit a school or course office, you can ask if there is a place available. Say Are there any places available in the course? Ask how to join with How can I enrol? Check the required documents with Which documents do I need? If you do not understand, ask the staff member to repeat the information slowly.",
+        "explanation_ml": "ഒരു സ്കൂളിലോ കോഴ്സ് ഓഫീസിലോ പോകുമ്പോൾ ഒഴിവുള്ള സീറ്റുകളുണ്ടോ എന്ന് വിനയത്തോടെ ചോദിക്കാം. Are there any places available in the course? എന്ന് ചോദിക്കാം. ചേരുന്ന രീതി അറിയാൻ How can I enrol? ഉപയോഗിക്കാം. ആവശ്യമായ രേഖകൾ അറിയാൻ Which documents do I need? എന്ന് ചോദിക്കാം. മനസ്സിലായില്ലെങ്കിൽ വിവരം പതുക്കെ വീണ്ടും പറയാൻ ആവശ്യപ്പെടാം.",
+        "examples": [
+          {
+            "en": "Are there any places available in the course?",
+            "ml": "ഈ കോഴ്സിൽ ഒഴിവുള്ള സീറ്റുകളുണ്ടോ?"
+          },
+          {
+            "en": "How can I enrol?",
+            "ml": "എനിക്ക് എങ്ങനെ ചേരാം?"
+          },
+          {
+            "en": "Which documents do I need?",
+            "ml": "എനിക്ക് ഏതെല്ലാം രേഖകൾ വേണം?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ഈ കോഴ്സിൽ ഒഴിവുള്ള സീറ്റുകളുണ്ടോ?",
+            "answers": [
+              "Are there any places available in the course?"
+            ],
+            "accepted_answers": [
+              "Are there any seats available in the course?",
+              "Is there a place available in the course?"
+            ],
+            "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are there any ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ഒഴിവുള്ള സീറ്റുകളുണ്ടോ എന്ന് ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എനിക്ക് എങ്ങനെ ചേരാം?",
+            "answers": [
+              "How can I enrol?"
+            ],
+            "accepted_answers": [
+              "How do I enrol?",
+              "How can I register?"
+            ],
+            "hint": "രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ചേരുന്ന രീതി ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് ഏതെല്ലാം രേഖകൾ വേണം?",
+            "answers": [
+              "Which documents do I need?"
+            ],
+            "accepted_answers": [
+              "What documents do I need?",
+              "Which documents are required?"
+            ],
+            "hint": "ആവശ്യമായ രേഖകൾ ചോദിക്കാൻ Which documents ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ആവശ്യമായ രേഖകൾ ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you are visiting a school or course office. Ask if places are available, how to enrol and which documents you need.",
+        "speaking_sentence_frame": "Are there any ___ available? How can I ___? Which documents do I ___?",
+        "speaking_completion_evidence": [
+          "checks_course_availability",
+          "asks_enrolment_process",
+          "checks_required_documents"
+        ],
+        "quick_check": {
+          "prompt": "ഈ കോഴ്സിൽ ഒഴിവുണ്ടോ? എനിക്ക് എങ്ങനെ ചേരാം? ഏതെല്ലാം രേഖകൾ വേണം?",
+          "reference_answer": "Are there any places available in the course? How can I enrol? Which documents do I need?",
+          "accepted_answers": [
+            "Are there any seats available in the course? How do I enrol? What documents do I need?",
+            "Is there a place available in the course? How can I register? Which documents are required?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ഈ കോഴ്സിൽ ഒഴിവുള്ള സീറ്റുകളുണ്ടോ?",
+            "target_en": "Are there any places available in the course?",
+            "accepted_alternatives": [
+              "Are there any seats available in the course?",
+              "Is there a place available in the course?"
+            ],
+            "note_ml": "ഒഴിവുണ്ടോ എന്ന് ചോദിക്കാൻ Are there any ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് എങ്ങനെ ചേരാം?",
+            "target_en": "How can I enrol?",
+            "accepted_alternatives": [
+              "How do I enrol?",
+              "How can I register?"
+            ],
+            "note_ml": "ഒരു പ്രക്രിയയുടെ രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഏതെല്ലാം രേഖകൾ വേണം?",
+            "target_en": "Which documents do I need?",
+            "accepted_alternatives": [
+              "What documents do I need?",
+              "Which documents are required?"
+            ],
+            "note_ml": "ആവശ്യമായ രേഖകൾ ഏതെന്ന് ചോദിക്കാൻ Which documents ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "enrol",
+            "ml": "ചേരുക / പേര് രജിസ്റ്റർ ചെയ്യുക",
+            "example": "I want to enrol in the course.",
+            "example_ml": "എനിക്ക് കോഴ്സിൽ ചേരണം."
+          },
+          {
+            "en": "available",
+            "ml": "ലഭ്യമായ / ഒഴിവുള്ള",
+            "example": "Are any places available?",
+            "example_ml": "ഒഴിവുള്ള സ്ഥലങ്ങളുണ്ടോ?"
+          },
+          {
+            "en": "document",
+            "ml": "രേഖ",
+            "example": "Please bring the required documents.",
+            "example_ml": "ആവശ്യമായ രേഖകൾ കൊണ്ടുവരിക."
+          }
+        ],
+        "speaking_prompt_ml": "ഒരു സ്കൂൾ അല്ലെങ്കിൽ കോഴ്സ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. ഒഴിവുണ്ടോ, എങ്ങനെ ചേരാം, ഏതെല്ലാം രേഖകൾ വേണം എന്നിവ ചോദിക്കൂ."
+      },
+      "accepted_alternatives": [
+        "Are there any seats available in the course?",
+        "Is there a place available in the course?",
+        "How do I enrol?",
+        "How can I register?",
+        "What documents do I need?",
+        "Which documents are required?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Stage 1 general school/course office enquiry draft. Verify Kerala Malayalam phrasing and regional spelling preferences for enrol/enroll; do not imply a specific institution's admission rules."
       },
       "status": "draft"
     }
