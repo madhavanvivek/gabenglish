@@ -1270,8 +1270,8 @@
           "uses_left_or_right_to_complete_the_route"
         ],
         "quick_check": {
-          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
-          "reference_answer": "Where is the railway station? Turn right at the next road."
+          "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? നേരെ പോകുക. അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
+          "reference_answer": "Where is the railway station? Go straight. Turn right at the next road."
         },
         "teaching_points": [
           {
@@ -1799,8 +1799,8 @@
         "speaking_prompt": "Describe an object in your home using two simple adjectives.",
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
-          "prompt": "The book is old എന്ന വാക്യത്തിൽ adjective ഏതാണ്?",
-          "reference_answer": "old."
+          "prompt": "ഇത് ഒരു ചെറിയ ബാഗാണ്. എന്റെ മുറി വൃത്തിയുള്ളതാണ്. അവൾക്ക് ഒരു പുതിയ ഫോൺ ഉണ്ട്.",
+          "reference_answer": "This is a small bag. My room is clean. She has a new phone."
         },
         "vocabulary": [
           {
@@ -1956,8 +1956,8 @@
         "speaking_prompt": "Describe one familiar place and say where it is using a place word such as near, in or opposite. Then describe today's weather in a short sentence.",
         "speaking_sentence_frame": "The ____ is ____ my ____. It is ____ today.",
         "quick_check": {
-          "prompt": "The school is opposite the park എന്നതിൽ opposite എന്താണ് സൂചിപ്പിക്കുന്നത്?",
-          "reference_answer": "It means on the other side of something."
+          "prompt": "കട എന്റെ വീടിന്റെ അടുത്താണ്. ഇന്ന് നല്ല ചൂടാണ്. ബസ് സ്റ്റോപ്പ് ബാങ്കിന്റെ എതിർവശത്താണ്.",
+          "reference_answer": "The shop is near my house. It is hot today. The bus stop is opposite the bank."
         },
         "vocabulary": [
           {
@@ -2452,8 +2452,8 @@
         "speaking_prompt": "Choose a food, book or place. Give your opinion using “I think …”. Then say that you like it and explain why using “because …”.",
         "speaking_sentence_frame": "I think ____ is ____. I like it because ____.",
         "quick_check": {
-          "prompt": "because ഉപയോഗിക്കുന്നത് എന്തിനാണ്?",
-          "reference_answer": "It gives a reason."
+          "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു. എനിക്ക് ഈ പുസ്തകം ഇഷ്ടമാണ്, കാരണം ഇത് രസകരമാണ്.",
+          "reference_answer": "I think this place is beautiful. I like this book because it is interesting."
         },
         "vocabulary": [
           {
@@ -3454,8 +3454,8 @@
           "asks_to_change_a_time_politely"
         ],
         "quick_check": {
-          "prompt": "I'd like to make an appointment എന്ന വാക്യം എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
-          "reference_answer": "It politely asks to arrange a meeting."
+          "prompt": "രാവിലെ പത്ത് മണിക്ക് സമയം ലഭ്യമാണോ? എനിക്ക് ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം. ദയവായി എനിക്ക് മറ്റൊരു സമയം തരാമോ?",
+          "reference_answer": "Is ten in the morning available? I would like to make an appointment. Could you give me another time, please?"
         },
         "teaching_points": [
           {
@@ -3625,8 +3625,8 @@
           "requests_the_bill_politely"
         ],
         "quick_check": {
-          "prompt": "ഭക്ഷണം ഓർഡർ ചെയ്യുമ്പോൾ I'd like ... ഉപയോഗിക്കുന്നത് എന്തുകൊണ്ട്?",
-          "reference_answer": "It makes a polite request."
+          "prompt": "ദയവായി എനിക്ക് മെനു കാണാമോ? എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം. ദയവായി എനിക്ക് ബിൽ തരാമോ?",
+          "reference_answer": "Could I see the menu, please? I would like a dosa and a tea, please. Could I have the bill, please?"
         },
         "teaching_points": [
           {
@@ -3789,8 +3789,8 @@
           "asks_about_a_hotel_facility"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് രാഹുൽ മേനോൻ എന്ന പേരിൽ ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?",
-          "reference_answer": "I have a reservation under Rahul Menon. What time is check-out?"
+          "prompt": "അനു നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്. ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്? മുറിയിൽ വൈ-ഫൈ ലഭ്യമാണോ?",
+          "reference_answer": "I have a reservation under Anu Nair. What time is check-out? Is Wi-Fi available in the room?"
         },
         "teaching_points": [
           {
@@ -4322,8 +4322,8 @@
           "says_where_the_item_or_items_were_last_had"
         ],
         "quick_check": {
-          "prompt": "എന്റെ വാലറ്റ് കാണാനില്ല. നിങ്ങൾ അത് കണ്ടിരുന്നോ?",
-          "reference_answer": "I can't find my wallet. Have you seen it?"
+          "prompt": "എന്റെ താക്കോലുകൾ കാണാനില്ല. നിങ്ങൾ എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ? അവസാനമായി അത് എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
+          "reference_answer": "I can't find my keys. Have you seen my keys? I last had them in the car."
         },
         "teaching_points": [
           {
@@ -4489,8 +4489,8 @@
           "states_destination"
         ],
         "quick_check": {
-          "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും? എനിക്ക് ആശുപത്രിയിൽ എത്തണം.",
-          "reference_answer": "When will the next bus arrive? I need to get to the hospital."
+          "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും? ബസ് വൈകുന്നുണ്ടോ? എനിക്ക് റെയിൽവേ സ്റ്റേഷനിൽ എത്തണം.",
+          "reference_answer": "When will the next bus arrive? Is the bus delayed? I need to get to the railway station."
         },
         "teaching_points": [
           {
@@ -4657,8 +4657,8 @@
           "explains_order_is_still_awaited"
         ],
         "quick_check": {
-          "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും?",
-          "reference_answer": "Where is my order? When will it arrive?"
+          "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും? ഞാൻ ഇപ്പോഴും എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്.",
+          "reference_answer": "Where is my order? When will it arrive? I am still waiting for my order."
         },
         "teaching_points": [
           {
@@ -4997,8 +4997,8 @@
           "politely_requests_to_try_on"
         ],
         "quick_check": {
-          "prompt": "ഇത് ലാർജ് സൈസിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
-          "reference_answer": "Do you have this in a large? Can I try this on?"
+          "prompt": "ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ? ഇത് നീല നിറത്തിൽ ഉണ്ടോ? എനിക്ക് ഇത് ഇട്ടുനോക്കാമോ?",
+          "reference_answer": "Do you have this in a medium? Do you have it in blue? Can I try it on?"
         },
         "teaching_points": [
           {
@@ -5341,8 +5341,8 @@
           "asks_which_platform_to_use"
         ],
         "quick_check": {
-          "prompt": "ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് എങ്ങനെ ചോദിക്കും?",
-          "reference_answer": "Which platform does the train leave from?"
+          "prompt": "എനിക്ക് കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് വേണം. കണ്ണൂരിലേക്കുള്ള ടിക്കറ്റിന് എത്രയാണ്? ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
+          "reference_answer": "I would like a ticket to Kannur, please. How much is a ticket to Kannur? Which platform does the train leave from?"
         },
         "teaching_points": [
           {
