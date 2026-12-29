@@ -65,14 +65,16 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
   const item=candidate as Record<string,unknown>;
   const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
   if(fields.some(field=>typeof item[field]!=="string"||!(item[field] as string).trim()))continue;
-  const explanation=item.explanation_ml as string;
-  const retry=item.retry_prompt_ml as string;
-  if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
+  const explanation=bounded(item.explanation_ml as string,400);
+  const retry=bounded(item.retry_prompt_ml as string,300);
+  // Validate the final bounded values, not the unbounded source: Malayalam
+  // appearing only beyond the truncation limit must not pass this boundary.
+  if(!/[\\u0D00-\\u0D7F]/u.test(explanation)||!/[\\u0D00-\\u0D7F]/u.test(retry))continue;
   errors.push({
    learner_pattern:bounded(item.learner_pattern as string,200),
    correction_en:bounded(item.correction_en as string,300),
-   explanation_ml:bounded(explanation,400),
-   retry_prompt_ml:bounded(retry,300)
+   explanation_ml:explanation,
+   retry_prompt_ml:retry
   });
  }
  return errors.length?{commonErrors:errors}:null;
