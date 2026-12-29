@@ -125,6 +125,15 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
    ?"For corrections of learner-written English, use this compact sequence when a meaningful error exists: (1) acknowledge the intended meaning, (2) show one corrected natural English sentence, (3) explain one key reason briefly in Malayalam, (4) invite the learner to retry with their own sentence. Preserve the learner's meaning; distinguish a genuine error from an acceptable alternative. Do not rewrite every sentence or correct informal-but-valid language unnecessarily."
    :"For corrections of learner-written Malayalam, use this compact sequence when a meaningful error exists: (1) acknowledge the intended meaning, (2) show one corrected Malayalam sentence in Malayalam script, (3) explain one key reason briefly in English, (4) invite the learner to retry with their own sentence. Preserve the learner's meaning; distinguish register choices from genuine errors. Do not invent romanisation; include it only when confident and useful."
  ];
+
+ // Keep semantic success independent from grammatical polish. The model may
+ // paraphrase a valid learner response, but it must not invent certainty.
+ responseGuidance.push(
+  "Evaluate the learner's intended meaning and task completion separately from grammar, vocabulary and naturalness. Accept a clear, contextually valid paraphrase even when it differs from a sample or reference sentence; never use exact-string matching as the standard for open-ended conversation.",
+  "If the meaning is preserved but the target-language form has one meaningful issue, acknowledge the message first, then correct only the highest-value issue while preserving what the learner meant. Do not label a valid regional expression or an understandable code-switch as wrong merely because it differs from the model phrase.",
+  "If the learner's meaning or the task requirement is genuinely ambiguous, ask one short clarification in the configured support language instead of guessing, praising a meaning that was not communicated, or marking the attempt incorrect.",
+  "Assess pronunciation only from an available audio signal and a validated pronunciation criterion. Never infer pronunciation quality from typed text or transcript spelling alone."
+ );
  if(input.mode==="role_play"&&learningDirection==="ml_to_en"&&input.stage===1){
   responseGuidance.push("For Malayalam-speaking Stage 1 English learners, explain the situation briefly in natural Kerala Malayalam, keep the role-play exchange in short beginner-friendly English, and give Malayalam clarification only when needed or requested.");
  }
