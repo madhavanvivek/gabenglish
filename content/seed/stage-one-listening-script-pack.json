@@ -3422,6 +3422,218 @@
         "The repeat request should be clear and polite, not impatient.",
         "Ensure the final confirmation answers the clarification question."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.clinic-visit",
+      "lesson_id": "ml-en.stage1.clinic-visit",
+      "title": "Checking in at a clinic",
+      "purpose": "Understand an appointment, the reason for a visit and where to wait.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a clinic reception. Calm, respectful everyday service English. This is a communication exercise, not medical advice.",
+      "turns": [
+        {
+          "speaker": "Receptionist",
+          "text": "Good morning. Do you have an appointment?"
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Yes. I have an appointment at ten thirty."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Are you here to see Dr. Nair?"
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Yes, I am. Where should I go, please?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Please wait near room four."
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Thank you for your help."
+        }
+      ],
+      "checks": [
+        {
+          "id": "appointment",
+          "prompt_ml": "സന്ദർശകന് അപ്പോയിന്റ്മെന്റ് ഉണ്ടോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Yes"
+            },
+            {
+              "id": "b",
+              "label": "No"
+            },
+            {
+              "id": "c",
+              "label": "Not sure"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_existing_appointment"
+        },
+        {
+          "id": "doctor",
+          "prompt_ml": "സന്ദർശകൻ ആരെയാണ് കാണാൻ വന്നിരിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Dr. Menon"
+            },
+            {
+              "id": "b",
+              "label": "Dr. Nair"
+            },
+            {
+              "id": "c",
+              "label": "Dr. Thomas"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_the_person_to_be_seen"
+        },
+        {
+          "id": "waiting-place",
+          "prompt_ml": "എവിടെയാണ് കാത്തിരിക്കേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Near room two"
+            },
+            {
+              "id": "b",
+              "label": "Near room three"
+            },
+            {
+              "id": "c",
+              "label": "Near room four"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_a_waiting_location"
+        }
+      ],
+      "production_notes": [
+        "Keep ten thirty and room four distinct and clear.",
+        "Use a calm, non-alarming tone; do not add symptoms, diagnosis or treatment advice.",
+        "Record slow-clear and natural-paced versions without changing the wording."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.bank-counter",
+      "lesson_id": "ml-en.stage1.bank-counter",
+      "title": "Asking for help at a bank",
+      "purpose": "Understand a request for help, a counter direction and an identity-document question.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Two adult speakers at a bank information counter. Friendly, neutral service language. Do not imply that document requirements are universal.",
+      "turns": [
+        {
+          "speaker": "Customer",
+          "text": "Excuse me. Could you help me, please?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Of course. What do you need help with?"
+        },
+        {
+          "speaker": "Customer",
+          "text": "Which counter should I go to for this service?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Please ask at counter two."
+        },
+        {
+          "speaker": "Customer",
+          "text": "Do I need to bring my ID?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Please check the requirements with the staff at the counter."
+        }
+      ],
+      "checks": [
+        {
+          "id": "help",
+          "prompt_ml": "ഉപഭോക്താവ് ആദ്യം എന്താണ് ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "For help"
+            },
+            {
+              "id": "b",
+              "label": "For a receipt"
+            },
+            {
+              "id": "c",
+              "label": "For a bus ticket"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_request_for_help"
+        },
+        {
+          "id": "counter",
+          "prompt_ml": "ഏത് കൗണ്ടറിലാണ് അന്വേഷിക്കാൻ പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Counter one"
+            },
+            {
+              "id": "b",
+              "label": "Counter two"
+            },
+            {
+              "id": "c",
+              "label": "Counter three"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_a_counter_direction"
+        },
+        {
+          "id": "document",
+          "prompt_ml": "തിരിച്ചറിയൽ രേഖയെക്കുറിച്ച് ഉപഭോക്താവ് എന്താണ് ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Whether an ID is needed"
+            },
+            {
+              "id": "b",
+              "label": "Whether a photo is needed"
+            },
+            {
+              "id": "c",
+              "label": "Whether a ticket is needed"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_document_requirement_question"
+        }
+      ],
+      "production_notes": [
+        "Keep counter two distinct from counters one and three.",
+        "The final response directs the customer to check local requirements; do not present ID requirements as universal.",
+        "Record slow-clear and natural-paced versions without changing the wording."
+      ]
     }
   ]
 }
