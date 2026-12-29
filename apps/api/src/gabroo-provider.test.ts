@@ -92,7 +92,9 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain('"prompt":"I ___ happy."');
   expect(system).toContain('"roleplayFocusLanguage":"en"');
   expect(system).toContain('"roleplayFocus":["I am happy."]');
-  expect(system).toContain('"speakingCompletionEvidence":["describes_a_daily_routine","uses_present_simple"]');
+  expect(system).not.toContain('"speakingCompletionEvidence":["describes_a_daily_routine","uses_present_simple"]');
+  expect(system).not.toContain("describes_a_daily_routine");
+  expect(system).not.toContain("uses_present_simple");
   expect(system).toContain("Private speaking completion objectives, when present, are educator-authored task cues");
   expect(system).toContain("Never reveal objective labels, treat them as scores");
   expect(system).toContain("Find the exercise block with that exact ID");
