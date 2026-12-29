@@ -81,11 +81,14 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
  const dueWordKeys=new Set<string>();
- const dueWords=(vocabulary.dueWords??[]).map(word=>({
-  sourceTerm:word.sourceTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,160),
-  targetTerm:word.targetTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240)
- })).filter(word=>word.sourceTerm.length>0&&word.targetTerm.length>0).filter(word=>{
-  const key=`${word.sourceTerm.toLocaleLowerCase("en")}\u0000${word.targetTerm.toLocaleLowerCase("en")}`;
+ const dueWords=(vocabulary.dueWords??[]).flatMap(word=>{
+  // Persisted vocabulary context is runtime data; discard malformed pairs safely.
+  if(!word||typeof word!=="object"||typeof word.sourceTerm!=="string"||typeof word.targetTerm!=="string")return [];
+  const sourceTerm=word.sourceTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,160);
+  const targetTerm=word.targetTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,240);
+  return sourceTerm&&targetTerm?[{sourceTerm,targetTerm}]:[];
+ }).filter(word=>{
+  const key=word.sourceTerm.toLocaleLowerCase("en")+"\u0000"+word.targetTerm.toLocaleLowerCase("en");
   if(dueWordKeys.has(key))return false;
   dueWordKeys.add(key);
   return true;
