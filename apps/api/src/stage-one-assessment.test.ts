@@ -73,6 +73,30 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.progressionDecision).toBe("not_made");
   });
 
+  it("treats missing or malformed evidence arrays as insufficient evidence", () => {
+    for (const malformed of [
+      null,
+      {},
+      { evidence: null, learnerConfidenceConfirmed: true },
+      { evidence: "not-an-array", learnerConfidenceConfirmed: true },
+    ]) {
+      const result = evaluateStageOneAssessment(malformed as unknown as Parameters<typeof evaluateStageOneAssessment>[0]);
+      expect(result.status).toBe("insufficient_evidence");
+      expect(result.missingDomains).toHaveLength(stageOneAssessmentDomains.length);
+      expect(result.progressionDecision).toBe("not_made");
+    }
+  });
+
+  it("requires learner confidence to be the literal boolean true", () => {
+    const result = evaluateStageOneAssessment({
+      evidence: completeEvidence,
+      learnerConfidenceConfirmed: "true" as unknown as boolean,
+    });
+    expect(result.status).toBe("more_practice_recommended");
+    expect(result.reasons.some((reason) => reason.includes("confidence"))).toBe(true);
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
   it("recommends targeted practice when a domain is below target", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "grammar_and_patterns" ? { ...item, score: 2 } : item,
