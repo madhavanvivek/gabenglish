@@ -39,6 +39,18 @@ describe("Stage 1 seed import mapping",()=>{
   expect(yesterdayLesson?.body.quick_check.reference_answer).toContain("Then");
   expect(yesterdayLesson?.body.quick_check.reference_answer).toContain("After that");
   expect(yesterdayLesson?.body.quick_check.accepted_answers?.length).toBeGreaterThan(0);
+  const permissionLesson=seed.items.find(item=>item.id==="ml-en.stage1.permissions-and-availability");
+  expect(permissionLesson?.body.quick_check.reference_answer).toContain("If not");
+  expect(permissionLesson?.body.quick_check.reference_answer).toContain("tomorrow");
+  const appointmentLesson=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
+  expect(appointmentLesson?.body.quick_check.reference_answer).toContain("Which days and times");
+  expect(appointmentLesson?.body.quick_check.reference_answer).toContain("Could I book");
+  expect(appointmentLesson?.body.quick_check.reference_answer).toContain("Could I change");
+  const paymentLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-payment-methods-receipt");
+  expect(paymentLesson?.body.quick_check.reference_answer).toContain("pay in cash");
+  expect(paymentLesson?.body.quick_check.reference_answer).toContain("receipt");
+  const restaurantLesson=seed.items.find(item=>item.id==="ml-en.stage1.restaurant-ordering");
+  expect(restaurantLesson?.body.quick_check.reference_answer).toContain("a cup of tea");
   const simpleQuestions=seed.items.find(item=>item.id==="ml-en.stage1.simple-questions");
   expect(simpleQuestions?.body.quick_check.reference_answer).toContain("How much is this book?");
   const foodLesson=seed.items.find(item=>item.id==="ml-en.stage1.food-and-drinks");
