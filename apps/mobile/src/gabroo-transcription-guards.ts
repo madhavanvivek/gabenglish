@@ -274,7 +274,18 @@ export async function withGabrooTranscriptionResourcesCleanupLock<T, R>(
  refs:GabrooTranscriptionResourceRefs<T>,
  cleanup:(resources:{recording:T|null;uri:string|null;conversationId:string|null})=>Promise<R>
 ):Promise<{acquired:boolean;result?:R}>{
- return withGabrooTranscriptionCleanupLock(lock,async()=>cleanup(takeGabrooTranscriptionResources(refs)));
+ return withGabrooTranscriptionCleanupLock(lock,async()=>{
+  const resources=takeGabrooTranscriptionResources(refs);
+  try{return await cleanup(resources);}
+  catch(error){
+   // A thrown cleanup must not orphan the detached native recording or file.
+   // Preserve any newer resource already attached by a subsequent operation.
+   if(refs.recording.current===null)refs.recording.current=resources.recording;
+   if(refs.uri.current===null)refs.uri.current=resources.uri;
+   if(refs.conversationId.current===null)refs.conversationId.current=resources.conversationId;
+   throw error;
+  }
+ });
 }
 
 /** A local microphone recording created after blur/background must be discarded. */
