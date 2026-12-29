@@ -86,16 +86,24 @@ test("review validator keeps recording blocked until every listening reviewer ap
 
 
 test("review validator requires every recording release-policy safeguard to remain enabled",()=>{
-  const directory=makeFixture();
-  try{
-    const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
-    const manifest=JSON.parse(readFileSync(path,"utf8"));
-    manifest.release_policy.no_recording_before_script_editorial_approval=false;
-    writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
-    const result=runValidator(directory);
-    assert.notEqual(result.status,0);
-    assert.match(result.stderr,/release policy no_recording_before_script_editorial_approval must remain enabled/);
-  }finally{rmSync(directory,{recursive:true,force:true});}
+  const safeguards=[
+    "no_recording_before_script_editorial_approval",
+    "no_learner_playback_before_audio_qa_approval",
+    "no_provider_or_paid_generation_authorized",
+    "preserve_exact_approved_script_wording"
+  ];
+  for(const safeguard of safeguards){
+    const directory=makeFixture();
+    try{
+      const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
+      const manifest=JSON.parse(readFileSync(path,"utf8"));
+      manifest.release_policy[safeguard]=false;
+      writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0,`validator accepted disabled safeguard ${safeguard}`);
+      assert.match(result.stderr,new RegExp(`release policy ${safeguard} must remain enabled`));
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
 });
 
 test("review validator rejects recording provenance on a slot blocked before script approval",()=>{
