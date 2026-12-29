@@ -234,6 +234,13 @@ describe("Stage 1 seed import mapping",()=>{
   const busDelayLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-bus-delay");
   expect(busDelayLesson).toMatchObject({title:"Ask about a delayed bus",prerequisites:["ml-en.stage1.transport-and-commuting","ml-en.stage1.simple-questions"],editorial:{review_status:"pending"},status:"draft"});
   expect(busDelayLesson?.body.guided_practice).toHaveLength(3);
+  const ticketChangeLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-changing-train-ticket");
+  expect(ticketChangeLesson).toMatchObject({title:"Ask about changing a train ticket",status:"draft",editorial:{review_status:"pending"}});
+  expect(ticketChangeLesson?.body.guided_practice).toHaveLength(3);
+  expect(ticketChangeLesson?.body.guided_practice[0]?.answers).toContain("Can I change this ticket?");
+  expect(ticketChangeLesson?.body.guided_practice[1]?.accepted_answers).toContain("What is the process to change it?");
+  expect(ticketChangeLesson?.body.guided_practice[2]?.answers).toContain("Is there a fee for changing the ticket?");
+  expect(ticketChangeLesson?.body.speaking_completion_evidence).toEqual(["asks_ticket_change_availability","checks_ticket_change_process","checks_change_fee"]);
   const libraryLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-library-membership");
   expect(libraryLesson).toMatchObject({title:"Ask about library membership",status:"draft",editorial:{review_status:"pending"}});
   expect(libraryLesson?.body.guided_practice).toHaveLength(3);
@@ -329,8 +336,8 @@ describe("Stage 1 seed import mapping",()=>{
   }
   expect(allQuickCheckIds).toHaveLength(38);
   expect(new Set(allQuickCheckIds).size).toBe(38);
-  expect(allMappedExerciseIds).toHaveLength(162);
-  expect(new Set(allMappedExerciseIds).size).toBe(162);
+  expect(allMappedExerciseIds).toHaveLength(165);
+  expect(new Set(allMappedExerciseIds).size).toBe(165);
  });
  it("requires unique machine-readable speaking completion evidence tags",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
