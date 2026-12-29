@@ -5216,7 +5216,8 @@
           "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് പണമായി നൽകാമോ? ദയവായി ഒരു രസീത് തരാമോ?",
           "reference_answer": "Do you accept cards? Can I pay in cash? Could I have a receipt, please?",
           "accepted_answers": [
-            "Do you take cards? May I pay by cash? Can I get a receipt, please?"
+            "Do you take cards? May I pay in cash? Can I get a receipt, please?",
+            "Can I pay by card? Can I pay cash? Could I have a receipt, please?"
           ]
         },
         "teaching_points": [
