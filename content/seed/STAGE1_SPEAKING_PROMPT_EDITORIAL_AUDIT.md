@@ -307,3 +307,14 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.family-and-people` — added `This is my sister.` to the accepted-answer list alongside its canonical reference answer.
 - `ml-en.stage1.yesterday-and-past` — added `I visited the market.` and `I made dinner at home.` as natural past-tense alternatives.
 - Added regression assertions for all five alternatives. Canonical answers and task objectives unchanged; lessons remain draft and pending human review.
+
+
+## Accepted-answer naturalness and meaning corrections
+
+A targeted review found three alternatives that were awkward or subtly changed the Malayalam source meaning. Updated the guided-practice accepted answers:
+
+- `ml-en.stage1.food-and-drinks`: replaced the unnatural `Tea is what I like.` with `I enjoy tea.`
+- `ml-en.stage1.describing-people-and-things`: replaced `This chair is comfortable.` with `My chair feels comfortable.`, preserving the first-person possessive in the Malayalam prompt.
+- `ml-en.stage1.ask-about-clothing-size-colour`: replaced the article-deficient `Do you have this in medium?` with `Is this available in a medium?`
+
+Added regression assertions for the new answers and for removal of the two incorrect alternatives. Canonical reference answers and lesson objectives are unchanged. Lessons remain draft pending educator review.
