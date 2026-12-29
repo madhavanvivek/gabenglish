@@ -785,3 +785,18 @@ test("Stage 1 curriculum rejects overlong learning objectives",()=>{
     assert.match(result.stderr,/objective must be non-empty text of at most 200 characters/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 food-and-drinks practice accepts natural polite water requests",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.food-and-drinks");
+    assert.ok(lesson,"expected food-and-drinks lesson");
+    const water=lesson.body.guided_practice.find(item=>item.prompt==="എനിക്ക് കുറച്ച് വെള്ളം വേണം.");
+    assert.ok(water,"expected water-request practice");
+    assert.ok(water.accepted_answers.includes("I'd like some water, please."));
+    assert.ok(water.accepted_answers.includes("Could I have some water, please?"));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
