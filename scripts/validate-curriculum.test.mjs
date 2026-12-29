@@ -982,3 +982,30 @@ test("Stage 1 core everyday quick checks accept natural beginner-friendly respon
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 everyday conversation quick checks accept natural alternative responses across ten lesson topics",()=>{
+  const directory=makeFixture();
+  try{
+    const packPath=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(packPath,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const expected={
+      "ml-en.stage1.food-and-drinks":"I enjoy coffee. Could I have some water, please? I don't eat fish.",
+      "ml-en.stage1.shopping-and-prices":"How much does this bag cost? I'd like to purchase it, please.",
+      "ml-en.stage1.asking-directions":"Excuse me, how do I get to the railway station? Go straight and turn right at the next road.",
+      "ml-en.stage1.describing-people-and-things":"This phone is new and black.",
+      "ml-en.stage1.places-and-weather":"The shop is close to my house. It's really hot today.",
+      "ml-en.stage1.feelings-and-simple-needs":"I'm feeling tired today. I'd like some water. Could you please help me?",
+      "ml-en.stage1.opinions-and-reasons":"I think this place is lovely. I like it because it's quiet.",
+      "ml-en.stage1.transport-and-commuting":"I take the train. The journey here takes about thirty minutes. Where can I find the bus stop?",
+      "ml-en.stage1.phone-and-messages":"Hello, Anu speaking. Could you hold for a moment? May I leave a message? Please tell them I'll call back this evening.",
+      "ml-en.stage1.permissions-and-availability":"Can I borrow your book? Do you have time to meet this evening? If not, can we meet tomorrow?"
+    };
+    for(const [id,answer] of Object.entries(expected)){
+      assert.ok(byId.get(id).body.quick_check.accepted_answers.includes(answer),id);
+    }
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
