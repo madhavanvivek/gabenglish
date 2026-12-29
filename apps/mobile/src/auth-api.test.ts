@@ -165,6 +165,16 @@ describe("Gabroo audio upload cancellation",()=>{
   expect(uploadState.tasks[0].cancelAsync).toHaveBeenCalledOnce();
  });
 
+
+
+ it("removes the abort listener after a successful recognition upload",async()=>{
+  const controller=new AbortController();
+  await expect(recognizeGabrooAudio({...input,signal:controller.signal})).resolves.toMatchObject({review_required:true});
+  expect(uploadState.tasks).toHaveLength(1);
+  controller.abort();
+  expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
+ });
+
  it("does not create an upload task for an already-cancelled request",async()=>{
   const controller=new AbortController();controller.abort();
   await expect(recognizeGabrooAudio({...input,signal:controller.signal})).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
