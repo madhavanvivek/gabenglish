@@ -42,6 +42,31 @@ function editFirstListeningAsset(directory,edit){
   writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
 
+test("review validator rejects a Stage 1 lesson without listening coverage",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const removed=pack.audio_assets.pop();
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must contain 40 scripts/);
+    assert.match(result.stderr,new RegExp(`has no listening script`));
+    assert.ok(removed.lesson_id);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects playable audio references in script-only content",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.audio_url="https://example.invalid/audio.mp3";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must not contain a playable audio reference/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects a listening check whose correct option is missing",()=>{
   const directory=makeFixture();
   try{
