@@ -1062,8 +1062,7 @@
               "How much does this cost?"
             ],
             "accepted_answers": [
-              "What's the price of this?",
-              "How much does this bag cost?"
+              "What's the price of this?"
             ],
             "hint": "വില ചോദിക്കാൻ How much ...? എന്ന് തുടങ്ങാം.",
             "feedback": "How much is this?",
