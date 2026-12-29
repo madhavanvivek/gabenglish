@@ -1769,6 +1769,14 @@
               "My mobile phone is new and black."
             ],
             "note_ml": "new, black എന്നീ രണ്ട് വിശേഷണങ്ങളും is-ന് ശേഷം വരുന്നു."
+          },
+          {
+            "prompt_ml": "എന്റെ കസേര സുഖകരമാണ്.",
+            "target_en": "My chair is comfortable.",
+            "accepted_alternatives": [
+              "This chair is comfortable."
+            ],
+            "note_ml": "ഒരു വസ്തുവിന്റെ അവസ്ഥയോ ഗുണമോ പറയാൻ subject + is + adjective ഉപയോഗിക്കാം."
           }
         ],
         "guided_practice": [
@@ -2423,6 +2431,14 @@
               "I like this book because it's interesting."
             ],
             "note_ml": "because ഉപയോഗിച്ച് ഇഷ്ടത്തിനുള്ള കാരണം ചേർക്കാം."
+          },
+          {
+            "prompt_ml": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു.",
+            "target_en": "I think this place is beautiful.",
+            "accepted_alternatives": [
+              "I think this is a beautiful place."
+            ],
+            "note_ml": "I think ഉപയോഗിച്ചശേഷം നിങ്ങളുടെ അഭിപ്രായം പൂർണ്ണമായ വാക്യമായി പറയാം."
           }
         ],
         "guided_practice": [
