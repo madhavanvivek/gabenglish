@@ -332,3 +332,9 @@ Added regression assertions for the new answers and for removal of the two incor
 - `work-and-study`: corrected `I help at home and water the flowers.` to `I help at home and water the plants.` so the alternative preserves the Malayalam prompt's `ചെടികൾ` (plants), rather than narrowing it to flowers.
 - `ask-about-clothing-size-colour`: corrected `Is this available in a medium.` to `Is this available in a medium?` so the accepted question has proper punctuation.
 - These are accepted-answer-only edits; primary answers and lesson objectives are unchanged. Added regression assertions for both.
+
+
+## Regression-suite follow-up
+
+- Corrected the punctuation regression assertion to expect the question mark in `Is this available in a medium?` (the previous assertion still expected the old period).
+- Added a focused test ensuring the object-description lesson's adjective-before-noun objective remains represented in its speaking completion evidence.
