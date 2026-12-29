@@ -161,6 +161,9 @@ describe("Stage 1 seed import mapping",()=>{
   expect(deliveryPractice?.body.guided_practice[1]?.accepted_answers).toContain("When is it coming?");
   const bus=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-bus-delay");
   expect(bus?.body.guided_practice[1]?.accepted_answers).toContain("Is the bus late?");
+  const busRoute=seed.items.find(item=>item.id==="ml-en.stage1.bus-route-and-fare");
+  expect(busRoute?.body.guided_practice[0]?.accepted_answers).toContain("Does this bus stop at the medical college?");
+  expect(busRoute?.body.guided_practice[0]?.accepted_answers).not.toContain("Can you help me, please?");
   const hours=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-opening-hours");
   expect(hours?.body.guided_practice[1]?.accepted_answers).toContain("When do you close?");
   const familyLesson=seed.items.find(item=>item.id==="ml-en.stage1.family-and-people");
