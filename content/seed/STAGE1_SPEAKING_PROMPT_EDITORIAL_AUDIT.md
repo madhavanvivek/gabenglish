@@ -258,3 +258,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Food and drink: explicit polite order
 
 - `ml-en.stage1.food-and-drinks` — changed the water request from a plain statement of wanting water to a natural service interaction: `Could I have a glass of water, please?` The Malayalam prompt now explicitly asks politely for the water. Added regression assertions for both language strings. Lesson remains draft and pending human review.
+
+## Plans and invitations: align the invitation target
+
+- `ml-en.stage1.plans-and-invitations` — aligned the Malayalam prompt, English reference, teaching point and guided-practice answer around `Would you like to join us?` / `ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?`. `Would you like to come with us?` remains an accepted equivalent. This avoids switching between “join us” and “come with us” in the same practice sequence. Regression assertions cover the reference answer, guided-practice target and Malayalam prompt. Draft status and human-review requirements are unchanged.
