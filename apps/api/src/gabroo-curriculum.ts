@@ -65,14 +65,18 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
   const item=candidate as Record<string,unknown>;
   const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
   if(fields.some(field=>typeof item[field]!=="string"||!(item[field] as string).trim()))continue;
+  const learnerPattern=bounded(item.learner_pattern as string,200);
+  const correction=bounded(item.correction_en as string,300);
   const explanation=bounded(item.explanation_ml as string,400);
   const retry=bounded(item.retry_prompt_ml as string,300);
-  // Validate the final bounded values, not the unbounded source: Malayalam
-  // appearing only beyond the truncation limit must not pass this boundary.
+  // English coaching fields must remain English after truncation; Malayalam
+  // explanations and retry prompts are checked independently below.
+  if(!/\p{Script=Latin}/u.test(learnerPattern)||/\p{Script=Malayalam}/u.test(learnerPattern)
+    ||!/\p{Script=Latin}/u.test(correction)||/\p{Script=Malayalam}/u.test(correction))continue;
   if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
   errors.push({
-   learner_pattern:bounded(item.learner_pattern as string,200),
-   correction_en:bounded(item.correction_en as string,300),
+   learner_pattern:learnerPattern,
+   correction_en:correction,
    explanation_ml:explanation,
    retry_prompt_ml:retry
   });
