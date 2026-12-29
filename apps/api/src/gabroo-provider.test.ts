@@ -595,3 +595,37 @@ describe("Gabroo semantic policy integration",()=>{
   expect(system).toContain("Structured teaching policy (JSON):");
  });
 });
+
+
+describe("Gabroo beginner response evidence at the provider boundary",()=>{
+ const cases=[
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const,learnerText:"I went to the shop yesterday.",meaning:"clear beginner English paraphrase"},
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const,learnerText:"Yesterday I go shop.",meaning:"understandable message with a meaningful tense/article issue"},
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const,learnerText:"I need help with this word.",meaning:"clear practical request"},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const,learnerText:"എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",meaning:"clear Malayalam request in script"},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const,learnerText:"നാളെ ഞാൻ വരും.",meaning:"clear Malayalam future statement in script"}
+ ];
+ it.each(cases)("preserves the learner's exact $meaning input while forwarding semantic safeguards for $direction",async({direction,support,target,learnerText})=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let requestBody:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   requestBody=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"നന്നായി. One more try."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const teachingPolicy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:support,learningDirection:direction,targetLanguage:target,stage:1});
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:support,learningDirection:direction,targetLanguage:target,
+   currentLessonId:null,history:[{role:"user",content:learnerText}],
+   signal:new AbortController().signal,teachingPolicy,curriculumContext:[]
+  });
+  const userMessage=requestBody.messages.find((message:any)=>message.role==="user");
+  const system=requestBody.messages.find((message:any)=>message.role==="system")?.content as string;
+  expect(result.content).toBe("നന്നായി. One more try.");
+  expect(userMessage.content).toBe(learnerText);
+  expect(system).toContain("Evaluate the learner's intended meaning and task completion separately from grammar, vocabulary and naturalness.");
+  expect(system).toContain("Accept a clear, contextually valid paraphrase");
+  expect(system).toContain("ask one short clarification in the configured support language instead of guessing");
+  expect(system).toContain("Never infer pronunciation quality from typed text or transcript spelling alone.");
+  expect(system).toContain(direction==="ml_to_en"?"Malayalam-speaking learner practising English":"English-speaking learner practising Malayalam");
+ });
+});
