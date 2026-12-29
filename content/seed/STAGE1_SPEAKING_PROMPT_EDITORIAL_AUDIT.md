@@ -294,3 +294,8 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Introductions: complete quick-check alternative
 
 - `ml-en.stage1.introductions` — added `I'm Meera. I'm from Kerala. I'm learning English.` as a complete accepted quick-check alternative. This preserves all three objectives (name, origin and current learning activity); the earlier partial contraction-only variant omitted the learning activity and was not retained. Canonical reference unchanged. Added learner-content mapping and exact-answer regression assertions. Lesson remains draft and pending human review.
+
+
+## Food and drinks: accept natural polite water requests
+
+- `ml-en.stage1.food-and-drinks` — added `I'd like some water, please.` and `Could I have some water, please?` as accepted guided-practice alternatives for the Malayalam water-request prompt. Both preserve the lesson's polite-request objective and match its existing teaching point; canonical answer unchanged. Added a regression assertion. Lesson remains draft and pending human review.
