@@ -74,9 +74,9 @@ function editLessonById(directory,id,edit){
   const lesson=pack.items.find(item=>item.id===id);
   assert.ok(lesson,"expected lesson "+id);
   edit(lesson);
-  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
-\nfunction editFirstStageOneLesson(directory,edit){
+function editFirstStageOneLesson(directory,edit){
   const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
   const pack=JSON.parse(readFileSync(path,"utf8"));
   edit(pack.items[0]);
