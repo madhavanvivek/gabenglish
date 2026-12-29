@@ -35,11 +35,11 @@
   },
   "summary": {
     "lesson_count": 35,
-    "listening_script_count": 35,
+    "listening_script_count": 36,
     "lesson_items": 35,
     "approved_lessons": 0,
     "approved_listening_scripts": 0,
-    "enrichment_entry_count": 47,
+    "enrichment_entry_count": 48,
     "approved_enrichment_entries": 0
   },
   "lesson_reviews": [
@@ -2284,6 +2284,41 @@
       "decision": null,
       "decision_notes": [],
       "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.listen.bus-route-and-fare",
+      "title": "Checking a bus route and fare",
+      "kind": "listening_script",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "listening_assessment_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "audio_qa": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
     }
   ],
   "enrichment_reviews": [
@@ -3719,6 +3754,37 @@
       "kind": "enrichment",
       "source": "content/editorial/stage-one-enrichment-batch-10.json",
       "lesson_id": "ml-en.stage1.bank-counter",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.bus-route-and-fare",
+      "title": "Batch 10 — Ask about a bus route and fare",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.bus-route-and-fare",
       "status": "pending_review",
       "reviewers": {
         "kerala_malayalam_editor": {
