@@ -146,7 +146,7 @@ export async function recognizeGabrooAudio(input:{
  mimeType:"audio/mp4"|"audio/m4a"|"audio/wav"|"audio/x-wav"|"audio/webm"|"audio/ogg";
  language:GabrooRecognitionLanguage;
  consentGranted:true;
- conversationId?:string;
+ conversationId:string;
  signal?:AbortSignal;
 }):Promise<GabrooRecognitionResponse>{
  if(input.consentGranted!==true)throw new AuthApiError("Explicit microphone and transcription consent is required.");
@@ -161,7 +161,7 @@ export async function recognizeGabrooAudio(input:{
     accept:"application/json",
     "x-gabroo-consent":"true",
     "x-gabroo-language":input.language,
-    ...(input.conversationId?{"x-gabroo-conversation-id":input.conversationId}:{})
+    "x-gabroo-conversation-id":input.conversationId
    }
   });
   const cancel=()=>{void task.cancelAsync().catch(()=>undefined);};
