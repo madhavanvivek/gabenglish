@@ -830,3 +830,17 @@ test("Stage 1 direction, family and past-tense practice accept natural answer va
     assert.ok(findPractice("ml-en.stage1.yesterday-and-past","ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.").accepted_answers.includes("I made dinner at home."));
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 accepted answers preserve meaning and natural English",()=>{
+  const directory=makeFixture();
+  try{
+    const pack=JSON.parse(readFileSync(join(directory,"content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+    const findPractice=(id,prompt)=>pack.items.find(item=>item.id===id)?.body.guided_practice.find(item=>item.prompt===prompt);
+    assert.ok(findPractice("ml-en.stage1.food-and-drinks","എനിക്ക് ചായ ഇഷ്ടമാണ്.").accepted_answers.includes("I enjoy tea."));
+    assert.ok(findPractice("ml-en.stage1.describing-people-and-things","എന്റെ കസേര സുഖകരമാണ്.").accepted_answers.includes("My chair feels comfortable."));
+    assert.ok(findPractice("ml-en.stage1.ask-about-clothing-size-colour","ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?").accepted_answers.includes("Is this available in a medium."));
+    assert.ok(!findPractice("ml-en.stage1.describing-people-and-things","എന്റെ കസേര സുഖകരമാണ്.").accepted_answers.includes("This chair is comfortable."));
+    assert.ok(!findPractice("ml-en.stage1.ask-about-clothing-size-colour","ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?").accepted_answers.includes("Do you have this in medium?"));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
