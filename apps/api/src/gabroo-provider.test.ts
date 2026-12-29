@@ -652,3 +652,35 @@ it("preserves a Malayalam-English code-switched learner message and forwards the
  expect(system).toContain("Do not label a valid regional expression or an understandable code-switch as wrong merely because it differs from the model phrase.");
  expect(system).toContain("The learner is learning English");
 });
+
+
+describe("Gabroo incomplete-thought handling at the provider boundary",()=>{
+ const cases=[
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const,learnerText:"Yesterday I…"},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const,learnerText:"എനിക്ക്…"}
+ ];
+ it.each(cases)("forwards supportive completion guidance without changing the learner's unfinished input for $direction",async({direction,support,target,learnerText})=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let requestBody:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   requestBody=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Take your time. What happened next?"}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const teachingPolicy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:support,learningDirection:direction,targetLanguage:target,stage:1});
+  const result=await provider.reply({
+   mode:"topic_practice",supportLanguage:support,learningDirection:direction,targetLanguage:target,
+   currentLessonId:null,history:[{role:"user",content:learnerText}],
+   signal:new AbortController().signal,teachingPolicy,curriculumContext:[]
+  });
+  const system=requestBody.messages.find((message:any)=>message.role==="system")?.content as string;
+  const userMessage=requestBody.messages.find((message:any)=>message.role==="user");
+  expect(result.content).toBe("Take your time. What happened next?");
+  expect(userMessage.content).toBe(learnerText);
+  expect(system).toContain("unfinished clause or fragment");
+  expect(system).toContain("do not complete it on their behalf");
+  expect(system).toContain("do not infer the intended meaning");
+  expect(system).toContain("ask one short supportive follow-up in the configured support language");
+  expect(system).toContain("offer a small phrase starter or two simple choices");
+  expect(system).toContain("let them produce the rest");
+ });
+});
