@@ -16,12 +16,12 @@ describe("Stage 1 seed import mapping",()=>{
  it("maps the complete starter pack into learner content while retaining private answer keys",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const seed=stageOneSeedSchema.parse(raw);
-  expect(seed.items).toHaveLength(32);
+  expect(seed.items).toHaveLength(36);
   const describingLesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
   expect(describingLesson?.body.quick_check.reference_answer).toBe("This is a new phone. It is black.");
   expect(describingLesson?.body.quick_check.prompt).toBe("ഇത് ഒരു പുതിയ ഫോണാണ്. ഇത് കറുത്തതാണ്.");
   expect(describingLesson?.body.quick_check.accepted_answers).toContain("This is a new mobile phone. It is black.");
-  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(106);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(118);
   expect(seed.items.every(item=>item.body.vocabulary.length>=3)).toBe(true);
   expect(seed.items.every(item=>/[ഀ-ൿ]/u.test(item.body.speaking_prompt_ml))).toBe(true);
   expect(seed.items.every(item=>item.body.speaking_prompt_ml.length<=500)).toBe(true);
@@ -198,12 +198,12 @@ describe("Stage 1 seed import mapping",()=>{
   expect(roleplayFocus.every(focus=>focus.every(phrase=>/[A-Za-z]/u.test(phrase)&&!/[ഀ-ൿ]/u.test(phrase)))).toBe(true);
 
 
-  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(97);
+  expect(seed.items.reduce((sum,item)=>sum+item.body.vocabulary.length,0)).toBe(109);
   expect(new Set(seed.items.map(item=>item.id)).size).toBe(32);
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(106);
+  expect(new Set(exerciseIds).size).toBe(118);
   const appointmentStructure=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentStructure).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentStructure?.body.guided_practice).toHaveLength(4);
