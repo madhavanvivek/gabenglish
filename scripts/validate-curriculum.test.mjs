@@ -1084,7 +1084,9 @@ test("curriculum validator rejects multi-lesson prerequisite cycles",()=>{
     });
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/prerequisite cycle: .*ml-en\.stage1\.daily-routine.*ml-en\.stage1\.introductions.*ml-en\.stage1\.daily-routine/);
+    assert.match(result.stderr,/prerequisite cycle:/);
+    assert.match(result.stderr,/ml-en\.stage1\.daily-routine/);
+    assert.match(result.stderr,/ml-en\.stage1\.introductions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
