@@ -122,11 +122,8 @@
           "communicates_the_learning_activity"
         ],
         "quick_check": {
-          "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്.",
-          "reference_answer": "My name is Meera. I am from Kerala.",
-          "accepted_answers": [
-            "I’m Meera. I’m from Kerala."
-          ]
+          "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്. ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
+          "reference_answer": "My name is Meera. I am from Kerala. I am learning English."
         },
         "teaching_points": [
           {
@@ -293,11 +290,8 @@
           "states_a_current_condition"
         ],
         "quick_check": {
-          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
-          "reference_answer": "I wake up at six in the morning. I'm busy today.",
-          "accepted_answers": [
-            "I get up at six in the morning. I'm busy today."
-          ]
+          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഞാൻ രാവിലെ നടക്കാൻ പോകും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
+          "reference_answer": "I wake up at six in the morning. I go for a walk in the morning. I am busy today."
         },
         "teaching_points": [
           {
@@ -777,11 +771,8 @@
           "asks_for_time_politely"
         ],
         "quick_check": {
-          "prompt": "ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം വേണം.",
-          "reference_answer": "Could you speak slowly, please? I need a little time.",
-          "accepted_answers": [
-            "Could you speak more slowly, please? I need some time."
-          ]
+          "prompt": "ദയവായി വീണ്ടും പറയാമോ? ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം തരാമോ?",
+          "reference_answer": "Could you say that again, please? Could you speak slowly, please? Could you give me a little time?"
         },
         "teaching_points": [
           {
@@ -1800,8 +1791,8 @@
         "speaking_prompt": "Describe an object in your home using two simple adjectives.",
         "speaking_sentence_frame": "This is my ____. It is ____ and ____.",
         "quick_check": {
-          "prompt": "My phone is new and black എന്ന വാക്യത്തിലെ രണ്ട് വിശേഷണങ്ങൾ ഏതെല്ലാം?",
-          "reference_answer": "new, black"
+          "prompt": "എന്റെ ഫോൺ പുതിയതും കറുത്ത നിറത്തിലുള്ളതുമാണ്. ഇത് ഒരു ചെറിയ ബാഗാണ്.",
+          "reference_answer": "My phone is new and black. This is a small bag."
         },
         "vocabulary": [
           {
@@ -3275,8 +3266,8 @@
         "speaking_prompt": "Imagine you did not hear an important detail. Apologise, ask the other person to repeat it, then check what they mean.",
         "speaking_sentence_frame": "I'm sorry, I didn't hear ____. Could you repeat that, please? Do you mean ____?",
         "quick_check": {
-          "prompt": "Could you repeat that, please? എന്തിനാണ് ഉപയോഗിക്കുന്നത്?",
-          "reference_answer": "It asks someone to say it again."
+          "prompt": "എനിക്ക് അത് കേൾക്കാനായില്ല, ക്ഷമിക്കണം. ദയവായി അത് വീണ്ടും പറയാമോ? നിങ്ങൾ ഉദ്ദേശിച്ചത് ഈ പുസ്തകമാണോ?",
+          "reference_answer": "I couldn't hear that, sorry. Could you say it again, please? Do you mean this book?"
         },
         "teaching_points": [
           {
@@ -3960,8 +3951,8 @@
           "asks_for_help_politely"
         ],
         "quick_check": {
-          "prompt": "എന്റെ ലാപ്ടോപ്പിൽ ഒരു പ്രശ്നമുണ്ട്. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?",
-          "reference_answer": "There is a problem with my laptop. Could you help me check it?"
+          "prompt": "എന്റെ ലാപ്ടോപ്പ് പ്രവർത്തിക്കുന്നില്ല. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?",
+          "reference_answer": "My laptop is not working. Could you help me check it?"
         },
         "teaching_points": [
           {
@@ -4828,8 +4819,8 @@
           "checks_specific_day"
         ],
         "quick_check": {
-          "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? ഞായറാഴ്ച തുറക്കുമോ?",
-          "reference_answer": "What time do you open? Are you open on Sundays?"
+          "prompt": "നിങ്ങൾ എത്ര മണിക്കാണ് തുറക്കുന്നത്? നിങ്ങൾ എത്ര മണിക്കാണ് അടയ്ക്കുന്നത്? ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?",
+          "reference_answer": "What time do you open? What time do you close? Are you open on Sundays?"
         },
         "teaching_points": [
           {
