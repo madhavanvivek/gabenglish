@@ -47,6 +47,7 @@ export function confirmGabrooTranscript(input:{
  confirmed:boolean;
 }):GabrooReviewedTranscript{
  if(input?.confirmed!==true)throw new Error("Explicit learner confirmation is required.");
+ if(typeof input.reviewedText!=="string")throw new Error("A valid learner-reviewed transcript is required.");
  const original=gabrooTranscriptSchema.parse(input.providerTranscript);
  const reviewedText=input.reviewedText.trim();
  return gabrooReviewedTranscriptSchema.parse({
