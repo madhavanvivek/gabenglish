@@ -603,6 +603,18 @@ describe("Gabroo teaching policy",()=>{
    expect(policy.recentExerciseFocus).toEqual([]);
   }
  });
+ it("ignores malformed persisted exercise-focus records without losing valid summaries",()=>{
+  const malformed=[
+   null,
+   "not-an-object",
+   {category:"unknown",affectedExercises:9},
+   {category:"grammar",affectedExercises:Number.NaN},
+   {category:"vocabulary",affectedExercises:3},
+   {category:"meaning",affectedExercises:1}
+  ] as unknown as Array<{category:string;affectedExercises:number}>;
+  const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",recentExerciseFocus:malformed});
+  expect(policy.recentExerciseFocus).toEqual([{category:"vocabulary",affectedExercises:3}]);
+ });
  it("clamps incorrect attempt counters to their corresponding total",()=>{
   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"en",
    exerciseAttemptContext:{attemptCount:2,incorrectAttemptCount:9,lastAttemptCorrect:false},
