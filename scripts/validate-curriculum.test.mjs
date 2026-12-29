@@ -732,7 +732,7 @@ test("Stage 1 speaking sentence frames require concise English fill-in templates
     const lesson=pack.items.find(item=>item.id==="ml-en.stage1.introductions");
     assert.ok(lesson,"expected introductions lesson");
     lesson.body.speaking_sentence_frame="എന്റെ പേര് ___.";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/speaking_sentence_frame must contain English learner-facing text/);
@@ -747,7 +747,7 @@ test("Stage 1 speaking sentence frames reject missing fill-in placeholders",()=>
     const lesson=pack.items.find(item=>item.id==="ml-en.stage1.introductions");
     assert.ok(lesson,"expected introductions lesson");
     lesson.body.speaking_sentence_frame="My name is Alex. I am from Kerala.";
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/speaking_sentence_frame must include at least one fill-in placeholder/);
