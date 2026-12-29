@@ -304,6 +304,52 @@ for (const file of files) {
         }
       }
     }
+    // Optional, authoring-only misconception guidance. Keep it out of learner
+    // runtime projections until reviewed and deliberately mapped into feedback.
+    if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1
+      && lesson.body?.common_error_guidance !== undefined) {
+      const guidance = lesson.body.common_error_guidance;
+      const guidanceLabel = (lesson.id || label) + " common_error_guidance";
+      if (!Array.isArray(guidance) || guidance.length < 1 || guidance.length > 5) {
+        errors.push(guidanceLabel + ": must contain 1–5 guidance entries when supplied");
+      } else {
+        const guidanceIds = new Set();
+        for (const [guidanceIndex, entry] of guidance.entries()) {
+          const entryLabel = guidanceLabel + "[" + guidanceIndex + "]";
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+            errors.push(entryLabel + ": expected an object");
+            continue;
+          }
+          if (typeof entry.id !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(entry.id)) {
+            errors.push(entryLabel + ": id must be a lowercase machine-readable identifier");
+          } else if (guidanceIds.has(entry.id)) {
+            errors.push(entryLabel + ": duplicate common-error guidance id " + entry.id);
+          } else {
+            guidanceIds.add(entry.id);
+          }
+          for (const [field, maxLength] of [["learner_response_pattern", 240], ["likely_issue", 240]]) {
+            if (typeof entry[field] !== "string" || !entry[field].trim() || entry[field].length > maxLength) {
+              errors.push(entryLabel + ": " + field + " must be non-empty text of at most " + maxLength + " characters");
+            }
+          }
+          for (const field of ["explanation_ml", "retry_prompt_ml"]) {
+            if (typeof entry[field] !== "string" || !entry[field].trim() || entry[field].length > 500
+              || !containsMalayalamScript(entry[field])) {
+              errors.push(entryLabel + ": " + field + " must contain Malayalam-script text of at most 500 characters");
+            }
+          }
+          if (!Array.isArray(entry.accepted_repairs) || entry.accepted_repairs.length < 1 || entry.accepted_repairs.length > 5
+            || entry.accepted_repairs.some(answer => typeof answer !== "string" || !answer.trim() || answer.length > 240 || containsMalayalamScript(answer))) {
+            errors.push(entryLabel + ": accepted_repairs must contain 1–5 non-empty English examples of at most 240 characters");
+          } else {
+            const normalizedRepairs = entry.accepted_repairs.map(normalizeAcceptedAnswer);
+            if (new Set(normalizedRepairs).size !== normalizedRepairs.length) {
+              errors.push(entryLabel + ": accepted_repairs must not contain duplicate examples");
+            }
+          }
+        }
+      }
+    }
     lessons.push({ ...lesson, _source: file });
   }
 
