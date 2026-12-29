@@ -92,24 +92,24 @@ function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_patte
  const raw=(input as Record<string,unknown>).commonErrors;
  if(!Array.isArray(raw))return null;
  const commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>=[];
+ const bounded=(value:string,maxCodePoints:number)=>Array.from(value.trim()).slice(0,maxCodePoints).join("");
  for(const candidate of raw.slice(0,18)){
   if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
   const item=candidate as Record<string,unknown>;
   const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
   if(fields.some(field=>typeof item[field]!=="string"||!(item[field] as string).trim()))continue;
-  const explanation=(item.explanation_ml as string).trim();
-  const retry=(item.retry_prompt_ml as string).trim();
-  if(!/[\\u0D00-\\u0D7F]/u.test(explanation)||!/[\\u0D00-\\u0D7F]/u.test(retry))continue;
+  const explanation=item.explanation_ml as string;
+  const retry=item.retry_prompt_ml as string;
+  if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
   commonErrors.push({
-   learner_pattern:(item.learner_pattern as string).trim().slice(0,200),
-   correction_en:(item.correction_en as string).trim().slice(0,300),
-   explanation_ml:explanation.slice(0,400),
-   retry_prompt_ml:retry.slice(0,300)
+   learner_pattern:bounded(item.learner_pattern as string,200),
+   correction_en:bounded(item.correction_en as string,300),
+   explanation_ml:bounded(explanation,400),
+   retry_prompt_ml:bounded(retry,300)
   });
  }
  return commonErrors.length?{commonErrors}:null;
 }
-
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
  const curriculumCandidates=input.curriculumContext.flatMap(item=>{
