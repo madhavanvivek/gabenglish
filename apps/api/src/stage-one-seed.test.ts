@@ -45,6 +45,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(familyLesson?.body.speaking_prompt).toContain("one simple fact");
   expect(familyLesson?.body.speaking_sentence_frame).toContain("is a");
   expect(familyLesson?.body.speaking_completion_evidence).toContain("shares_one_simple_fact_about_a_family_member");
+  expect(familyLesson?.body.quick_check.reference_answer).toContain("My mother is a teacher.");
   const workStudyLesson=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudyLesson?.learning_objectives.join(" ")).toContain("regular daily responsibilities");
   expect(workStudyLesson?.body.speaking_prompt).toContain("regular daily responsibilities");
