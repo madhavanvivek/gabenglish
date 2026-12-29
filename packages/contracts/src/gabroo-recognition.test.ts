@@ -147,8 +147,14 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
   expect(()=>confirmGabrooTranscript(null as unknown as Parameters<typeof confirmGabrooTranscript>[0]))
    .toThrow("Explicit learner confirmation");
  });
- it("rejects an empty learner-edited transcript",()=>{
-  expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"   ",confirmed:true})).toThrow();
+ it("rejects empty or malformed learner-edited transcript text",()=>{
+  for(const reviewedText of ["   ",null,undefined,42,{}]){
+   expect(()=>confirmGabrooTranscript({
+    providerTranscript:transcript,
+    reviewedText:reviewedText as unknown as string,
+    confirmed:true
+   })).toThrow("valid learner-reviewed transcript");
+  }
  });
 
 });
