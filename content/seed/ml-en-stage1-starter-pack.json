@@ -125,7 +125,8 @@
           "prompt": "എന്റെ പേര് മീര ആണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ്. ഞാൻ ഇംഗ്ലീഷ് പഠിക്കുകയാണ്.",
           "reference_answer": "My name is Meera. I am from Kerala. I am learning English.",
           "accepted_answers": [
-            "I'm Meera. I'm from Kerala. I'm learning English."
+            "I'm Meera. I'm from Kerala. I'm learning English.",
+            "I'm Meera, and I'm from Kerala. I'm learning to speak English."
           ]
         },
         "teaching_points": [
@@ -296,7 +297,8 @@
           "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. തുടർന്ന് നടക്കാൻ പോകും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
           "reference_answer": "I wake up at six in the morning. Then I go for a walk. I am busy today.",
           "accepted_answers": [
-            "I get up at six in the morning. Then I go for a walk. I am busy today."
+            "I get up at six in the morning. Then I go for a walk. I am busy today.",
+            "I get up at 6 a.m. Then I go walking. I'm busy today."
           ]
         },
         "teaching_points": [
@@ -460,7 +462,8 @@
           "prompt": "എനിക്ക് ഈ വാക്ക് മനസ്സിലായില്ല. എനിക്ക് സഹായം വേണം.",
           "reference_answer": "I didn't understand this word. I need help.",
           "accepted_answers": [
-            "I didn't understand this word. I need some help."
+            "I didn't understand this word. I need some help.",
+            "I don't understand this word. Could you help me, please?"
           ]
         },
         "teaching_points": [
@@ -787,7 +790,10 @@
         ],
         "quick_check": {
           "prompt": "ദയവായി വീണ്ടും പറയാമോ? ദയവായി പതുക്കെ സംസാരിക്കാമോ? എനിക്ക് കുറച്ച് സമയം തരാമോ?",
-          "reference_answer": "Could you say that again, please? Could you speak slowly, please? Could you give me a little time?"
+          "reference_answer": "Could you say that again, please? Could you speak slowly, please? Could you give me a little time?",
+          "accepted_answers": [
+            "Could you repeat that, please? Could you talk a little more slowly? Could you give me a little time?"
+          ]
         },
         "teaching_points": [
           {
