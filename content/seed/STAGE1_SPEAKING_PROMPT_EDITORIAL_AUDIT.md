@@ -2,13 +2,13 @@
 
 ## Scope
 
-Audit of `content/seed/ml-en-stage1-starter-pack.json` (32 lessons). The companion seed change corrects one identified bilingual task mismatch; the report records remaining cases where prompt pairs and lesson outcomes should be checked together by a Malayalam/English curriculum editor before the pack is approved.
+Audit of `content/seed/ml-en-stage1-starter-pack.json` (33 lessons). The companion seed change corrects one identified bilingual task mismatch; the report records remaining cases where prompt pairs and lesson outcomes should be checked together by a Malayalam/English curriculum editor before the pack is approved.
 
 The mapper presents `speaking_prompt_ml` as the learner instruction and `speaking_prompt` as the speaking task. A language/script check alone cannot establish that the two prompts describe the same activity.
 
 ## Follow-up after bilingual field correction
 
-The Stage 1 seed in the companion draft change now has English task text in all 32 `speaking_prompt` fields, with Malayalam learner guidance retained in `speaking_prompt_ml`. Thirteen task fields have proposed English draft translations. These translations have not received educator or Malayalam-editor sign-off; they must be checked for accuracy, naturalness and equivalence before use in an approved lesson.
+The Stage 1 seed in the companion draft change now has English task text in all 33 `speaking_prompt` fields, with Malayalam learner guidance retained in `speaking_prompt_ml`. Thirteen task fields have proposed English draft translations. These translations have not received educator or Malayalam-editor sign-off; they must be checked for accuracy, naturalness and equivalence before use in an approved lesson.
 
 The previously identified describing-people-and-things mismatch has been corrected in the current draft branch: both prompt fields now ask the learner to describe an object at home using two English adjectives. This is a wording-alignment correction only; a fluent Kerala Malayalam editor and English educator must still verify naturalness, accuracy and task equivalence. Keep the lesson pending human editorial review; do not treat the correction as approval.
 
@@ -77,7 +77,7 @@ This report is an audit aid, not an approval or an instruction to auto-rewrite c
 
 ## Automated Stage 1 structural sweep
 
-A source-level structural check was run across all 32 lessons in the current draft seed. It confirmed 32 unique lesson IDs; every lesson remains `draft` with editorial status `pending`; every lesson has English and Malayalam speaking prompts, a sentence frame and non-empty completion evidence; and the English/Malayalam prompt fields use the expected scripts. The editorial reviewer-role metadata on all 32 lessons is now aligned with the publication gate: `kerala_malayalam_editor`, `english_language_editor` and `learning_designer`.
+A source-level structural check was run across all 33 lessons in the current draft seed. It confirmed 33 unique lesson IDs; every lesson remains `draft` with editorial status `pending`; every lesson has English and Malayalam speaking prompts, a sentence frame and non-empty completion evidence; and the English/Malayalam prompt fields use the expected scripts. The editorial reviewer-role metadata on all 33 lessons is now aligned with the publication gate: `kerala_malayalam_editor`, `english_language_editor` and `learning_designer`.
 
 This is a structural check only. It does not verify translation accuracy, Malayalam naturalness, pedagogical quality, audio quality, or semantic equivalence. It does not record reviewer identities or approvals. The separate speaking-alignment register still contains 27 pending findings and remains a mandatory publication gate.
 
@@ -354,3 +354,12 @@ Added regression assertions for the new answers and for removal of the two incor
 - Re-audited the 32-lesson seed at this head: 106 guided-practice exercises, 97 vocabulary entries, all speaking sentence frames contain learner-fillable blanks, and all speaking prompts remain within the schema length limit.
 - Automated structural checks do not establish Malayalam accuracy, English naturalness, age/stage suitability, audio quality, or pedagogical approval. Qualified Kerala Malayalam, English-language and learning-design review remains required.
 - All 32 lessons remain `draft`, with editorial review `pending`. CI success is not authorization to import, publish, merge or deploy.
+
+
+## Clinic-visit lesson and exact-head test follow-up — 2026-12-29
+
+- Added `ml-en.stage1.clinic-visit` as the thirty-third Stage 1 lesson. Its speaking task asks the learner to check in for an appointment, say who they are there to see, and ask for simple directions. The Malayalam instruction, English task, sentence frame and completion-evidence tags describe the same reception scenario.
+- Added the matching authoring-only listening script, with three comprehension checks, and a separate editorial enrichment entry. The script remains `script_only`; both recording profiles remain blocked pending script approval and audio QA.
+- Updated the review register to include the new lesson, listening script and enrichment item. The register now tracks 33 lessons, 34 listening scripts and 46 enrichment entries. No item has been approved.
+- Updated stale regression-test expectations to match the current draft inventory. This is a test-fixture/count correction, not a relaxation of curriculum validation.
+- All 33 lessons remain draft and pending human review. The clinic scenario is a communication exercise only and does not provide medical advice. No audio generation, staging import, publication, merge or deployment is authorized by this audit update.
