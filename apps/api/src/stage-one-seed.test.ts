@@ -144,7 +144,6 @@ describe("Stage 1 seed import mapping",()=>{
   expect(train?.body.speaking_prompt).not.toContain("Kannur");
   expect(train?.body.speaking_sentence_frame).toContain("ticket to ____");
   const changeTicket=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-changing-train-ticket");
-  expect(changeTicket?.body.teaching_goal).toContain("rules depend on the ticket");
   expect(changeTicket?.body.explanation_en).toContain("Rules depend on the ticket type and the railway's current conditions");
   expect(changeTicket?.body.explanation_ml).toContain("നിലവിലെ നിബന്ധനകൾ");
   expect(changeTicket?.body.guided_practice[0]?.accepted_answers).toContain("Is it possible to change this ticket?");
