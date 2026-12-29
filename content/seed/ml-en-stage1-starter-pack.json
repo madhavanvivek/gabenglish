@@ -5374,8 +5374,11 @@
           "asks_which_platform_to_use"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് വേണം. കണ്ണൂരിലേക്കുള്ള ടിക്കറ്റിന് എത്രയാണ്? ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
-          "reference_answer": "I would like a ticket to Kannur, please. How much is a ticket to Kannur? Which platform does the train leave from?"
+          "prompt": "എനിക്ക് കണ്ണൂരിലേക്ക് ഒരു ടിക്കറ്റ് വേണം. അതിന് എത്രയാണ്? ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നത്?",
+          "reference_answer": "I would like a ticket to Kannur, please. How much is it? Which platform does the train leave from?",
+          "accepted_answers": [
+            "Can I have a ticket to Kannur, please? How much does it cost? Which platform will the train leave from?"
+          ]
         },
         "teaching_points": [
           {
