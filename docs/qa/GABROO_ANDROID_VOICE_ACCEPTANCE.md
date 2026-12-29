@@ -47,6 +47,7 @@ For each direction, use a short test utterance in the target language.
 - [ ] No transcript is sent to Gabroo automatically when recognition completes.
 - [ ] Explicit Send sends the reviewed text once. Verify there is one learner message and one corresponding Gabroo turn.
 - [ ] Discard/cancel removes the local capture and returns to a safe idle state; it does not send a message.
+- [ ] After discard, cancellation or a failed recognition attempt, the per-recording transcription consent is cleared; a fresh explicit opt-in is required before the next recording can start.
 - [ ] Empty, unsupported, too-long, or failed recognition responses produce a clear recovery path without fabricating transcript text.
 
 ## 4. Interruption, cancellation, and retry
