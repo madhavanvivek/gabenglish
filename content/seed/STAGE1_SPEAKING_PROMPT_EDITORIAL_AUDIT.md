@@ -282,3 +282,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Delayed bus: accept natural arrival and delay questions
 
 - `ml-en.stage1.ask-about-bus-delay` — added complete accepted-answer variants for asking when the next bus is due, checking whether it is running late, and stating the railway-station destination. Alternatives preserve all three task intents and keep the canonical answer unchanged. Added a regression assertion for the complete variant. Lesson remains draft and pending human review.
+
+## Delivery support: natural order-status alternatives
+
+- `ml-en.stage1.ask-about-delivery` — added complete accepted-answer variants for asking where an order is, checking its expected arrival, and explaining that it has not arrived. Alternatives include `When is it coming?`, `When is it due to arrive?`, and `I am still waiting for it.` All three task intents remain represented; canonical reference unchanged. Added a regression assertion. Lesson remains draft and pending human review.
