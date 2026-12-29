@@ -3109,8 +3109,11 @@
         "speaking_prompt": "Ask a friend politely if you may borrow their book. Then ask if they are free to meet this evening. If they are not, suggest meeting tomorrow.",
         "speaking_sentence_frame": "May I borrow your ____? Are you free ____? If not, is ____ okay?",
         "quick_check": {
-          "prompt": "എനിക്ക് നിങ്ങളുടെ പുസ്തകം കടം വാങ്ങാമോ? ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് കണ്ടുമുട്ടാൻ സമയമുണ്ടോ?",
-          "reference_answer": "May I borrow your book? Are you available to meet this evening?"
+          "prompt": "എനിക്ക് നിങ്ങളുടെ പുസ്തകം കടം വാങ്ങാമോ? ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് കണ്ടുമുട്ടാൻ സമയമുണ്ടോ? ഇല്ലെങ്കിൽ നമുക്ക് നാളെ കണ്ടുമുട്ടാമോ?",
+          "reference_answer": "May I borrow your book? Are you free to meet this evening? If not, could we meet tomorrow?",
+          "accepted_answers": [
+            "Could I borrow your book? Are you available to meet this evening? If not, shall we meet tomorrow?"
+          ]
         },
         "teaching_points": [
           {
@@ -3446,8 +3449,11 @@
           "asks_to_change_a_time_politely"
         ],
         "quick_check": {
-          "prompt": "രാവിലെ പത്ത് മണിക്ക് സമയം ലഭ്യമാണോ? എനിക്ക് ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം. ദയവായി എനിക്ക് മറ്റൊരു സമയം തരാമോ?",
-          "reference_answer": "Is ten in the morning available? I would like to make an appointment. Could you give me another time, please?"
+          "prompt": "ഏത് ദിവസങ്ങളിലും സമയങ്ങളിലുമാണ് ഒഴിവുള്ളത്? ചൊവ്വാഴ്ച രാവിലെ പത്ത് മണിക്ക് സമയം ലഭ്യമാണോ? ആ സമയം എനിക്ക് ബുക്ക് ചെയ്യാമോ? പകരം മറ്റൊരു സമയത്തേക്ക് മാറ്റാമോ?",
+          "reference_answer": "Which days and times are available? Is Tuesday at ten in the morning available? Could I book that time? Could I change it to another time, please?",
+          "accepted_answers": [
+            "What days and times are available? Is Tuesday at 10 a.m. free? May I book that slot? Could I change it to a different time, please?"
+          ]
         },
         "teaching_points": [
           {
@@ -3618,7 +3624,10 @@
         ],
         "quick_check": {
           "prompt": "ദയവായി എനിക്ക് മെനു കാണാമോ? എനിക്ക് ഒരു ദോശയും ഒരു ചായയും വേണം. ദയവായി എനിക്ക് ബിൽ തരാമോ?",
-          "reference_answer": "Could I see the menu, please? I would like a dosa and a tea, please. Could I have the bill, please?"
+          "reference_answer": "Could I see the menu, please? I would like a dosa and a cup of tea, please. Could I have the bill, please?",
+          "accepted_answers": [
+            "May I see the menu, please? I would like a dosa and a cup of tea, please. Could I have the bill, please?"
+          ]
         },
         "teaching_points": [
           {
@@ -5160,8 +5169,11 @@
           "politely_requests_receipt"
         ],
         "quick_check": {
-          "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് ഒരു രസീത് തരാമോ?",
-          "reference_answer": "Do you accept cards? Can I have a receipt, please?"
+          "prompt": "നിങ്ങൾ കാർഡ് സ്വീകരിക്കുമോ? എനിക്ക് പണമായി നൽകാമോ? ദയവായി ഒരു രസീത് തരാമോ?",
+          "reference_answer": "Do you accept cards? Can I pay in cash? Could I have a receipt, please?",
+          "accepted_answers": [
+            "Do you take cards? May I pay by cash? Can I get a receipt, please?"
+          ]
         },
         "teaching_points": [
           {
