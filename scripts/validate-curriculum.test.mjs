@@ -1087,3 +1087,16 @@ test("curriculum validator rejects multi-lesson prerequisite cycles",()=>{
     assert.match(result.stderr,/prerequisite cycle: .*ml-en\\.stage1\\.daily-routine.*ml-en\\.stage1\\.introductions.*ml-en\\.stage1\\.daily-routine/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects unresolved prerequisite lesson IDs",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.lesson-that-does-not-exist"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/unresolved prerequisite ml-en\\.stage1\\.lesson-that-does-not-exist/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
