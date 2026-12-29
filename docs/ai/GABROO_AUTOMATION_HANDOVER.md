@@ -2133,3 +2133,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Keep the listening scripts unavailable to learners until the required reviewers approve the content and the recording/audio QA gate is completed. Continue exact-head CI and Android device acceptance separately.
+
+
+## HTTP disconnect cancellation integration checkpoint — 2026-12-29
+- Added an API integration regression test in `apps/api/src/app.test.ts` that starts a real local HTTP recognition request, waits for the injected provider to begin, aborts the client request, and asserts the provider signal is aborted and no voice receipt is inserted.
+- Code commit: `9873e3451ac41e0766ba48a12a8a2dde87e875e0`.
+- Exact-head push workflow [#52512797430](https://github.com/madhavanvivek/gabenglish/actions/runs/52512797430) and pull-request workflow [#52512804387](https://github.com/madhavanvivek/gabenglish/actions/runs/52512804387) both completed successfully; API and mobile jobs passed in both.
+- This adds automated API route-level coverage; it is not physical-device acceptance and does not establish cancellation behavior on every Android/network stack.
+- PR #373 remains draft/open/unmerged. No provider activation, learner-data changes, curriculum publication, merge or deployment.
