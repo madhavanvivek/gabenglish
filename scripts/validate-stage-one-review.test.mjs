@@ -67,7 +67,27 @@ test("review validator rejects playable audio references in script-only content"
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("review validator rejects a listening check whose correct option is missing",()=>{
+test("review validator rejects a listening script without speaker guidance",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.speaker_notes="   ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/is missing speaker guidance/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects listening scripts without production notes",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.production_notes=[];});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must include non-empty production notes/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
   const directory=makeFixture();
   try{
     editFirstListeningAsset(directory,asset=>{asset.checks[0].correct_option_id="missing";});
