@@ -65,7 +65,11 @@ export function evaluateStageOneAssessment(
       if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
           typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
       if (!Number.isInteger(item.score) || item.score < 0 || item.score > 4) continue;
-      if (!unique.has(item.sampleId)) unique.set(item.sampleId, item);
+      // IDs are opaque, but surrounding whitespace must not create a second
+      // sample or session and inflate the educator-review evidence threshold.
+      const sampleId = item.sampleId.trim();
+      const sessionId = item.sessionId.trim();
+      if (!unique.has(sampleId)) unique.set(sampleId, { ...item, sampleId, sessionId });
     }
     const entries = [...unique.values()];
     const samples = entries.length;
