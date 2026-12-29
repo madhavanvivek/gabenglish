@@ -2141,3 +2141,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact-head push workflow [#52512797430](https://github.com/madhavanvivek/gabenglish/actions/runs/52512797430) and pull-request workflow [#52512804387](https://github.com/madhavanvivek/gabenglish/actions/runs/52512804387) both completed successfully; API and mobile jobs passed in both.
 - This adds automated API route-level coverage; it is not physical-device acceptance and does not establish cancellation behavior on every Android/network stack.
 - PR #373 remains draft/open/unmerged. No provider activation, learner-data changes, curriculum publication, merge or deployment.
+
+## Automation continuation — 2026-12-29 (current-branch cancellation regression and CI)
+
+- PR #387 adds mobile cancellation regression coverage on top of the current voice-direction branch. It verifies prompt rejection when the native upload does not settle after cancellation, abort-listener cleanup after success/failure, cancellation during session refresh preventing a second upload, and rejection of a late capture after its conversation association is cleared.
+- PR #387 exact head: `968716ed811e1adbe13bd698437360a787bdbd41`. Push workflow [#52516057283](https://github.com/madhavanvivek/gabenglish/actions/runs/52516057283) and pull-request workflow [#52516064871](https://github.com/madhavanvivek/gabenglish/actions/runs/52516064871) both completed successfully; API and mobile jobs passed in both.
+- PR #384 exact head: `3815f2403f3a6afaaf6986340c629055b8894cac`. Push workflow [#52516220033](https://github.com/madhavanvivek/gabenglish/actions/runs/52516220033) and pull-request workflow [#52516230159](https://github.com/madhavanvivek/gabenglish/actions/runs/52516230159) both completed successfully; API and mobile jobs passed in both. This head includes the Stage 1 reviewer handoff guide.
+- No submitted reviews or inline review threads were found on PR #387 or PR #384. Both remain draft/open/unmerged; PR #373 remains the base voice-direction workstream.
+- These checks are CI evidence only. Physical Android acceptance remains NOT RUN for both `ml_to_en` and `en_to_ml`. Stage 1 editorial review register remains pending with no approvals; listening assets remain script-only.
+- No paid provider activation/calls, production learner-data mutation, curriculum publication, merge or production deployment occurred.
+
+### Next steps
+
+- Obtain human code review and physical Android acceptance evidence for the voice path using the documented non-production runbook.
+- Obtain educator, fluent Kerala Malayalam, English-language and learning-design review for Stage 1; keep recordings blocked until script approval and audio QA.
