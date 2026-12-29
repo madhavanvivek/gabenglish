@@ -3634,6 +3634,112 @@
         "Use a courteous, neutral bank-counter tone.",
         "Do not imply that every bank service has the same document requirements."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.ask-teacher-about-class",
+      "lesson_id": "ml-en.stage1.ask-teacher-about-class",
+      "title": "Checking class details with a teacher",
+      "purpose": "Understand a class start time, classroom location and a reminder about what to bring.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A learner asks a teacher for basic class details. Friendly, patient and clear delivery.",
+      "turns": [
+        {
+          "speaker": "Learner",
+          "text": "Good morning. What time does the class start?"
+        },
+        {
+          "speaker": "Teacher",
+          "text": "It starts at ten o'clock."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Thank you. Where is the class?"
+        },
+        {
+          "speaker": "Teacher",
+          "text": "It is in room six, near the library."
+        },
+        {
+          "speaker": "Learner",
+          "text": "What should I bring?"
+        },
+        {
+          "speaker": "Teacher",
+          "text": "Please bring your notebook and a pen."
+        }
+      ],
+      "checks": [
+        {
+          "id": "start-time",
+          "prompt_ml": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Nine o'clock"
+            },
+            {
+              "id": "b",
+              "label": "Ten o'clock"
+            },
+            {
+              "id": "c",
+              "label": "Eleven o'clock"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_class_start_time"
+        },
+        {
+          "id": "room",
+          "prompt_ml": "ക്ലാസ് ഏത് മുറിയിലാണ്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Room four"
+            },
+            {
+              "id": "b",
+              "label": "Room five"
+            },
+            {
+              "id": "c",
+              "label": "Room six"
+            }
+          ],
+          "correct_option_id": "c",
+          "evidence_tag": "identifies_classroom_location"
+        },
+        {
+          "id": "materials",
+          "prompt_ml": "വിദ്യാർത്ഥി എന്തൊക്കെയാണ് കൊണ്ടുവരേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A notebook and a pen"
+            },
+            {
+              "id": "b",
+              "label": "A ticket and a bag"
+            },
+            {
+              "id": "c",
+              "label": "A book and a phone"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_class_materials"
+        }
+      ],
+      "production_notes": [
+        "Keep room six distinct from room sixteen.",
+        "Use a patient, encouraging teacher voice.",
+        "Do not add extra materials beyond the scripted reminder."
+      ]
     }
   ]
 }
