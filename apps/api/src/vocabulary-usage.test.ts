@@ -52,6 +52,23 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
     ]);
   });
+  it("does not combine clauses separated by semicolons into sentence-context evidence", () => {
+    expect(detectVocabularyUsage("Happiness matters; I help my family every day.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
+    ]);
+  });
+  it("normalizes typographic punctuation in saved terms as well as learner messages", () => {
+    expect(detectVocabularyUsage("I don’t give up when learning English.", [
+      { id: "4", targetTerm: "don’t give up" },
+    ])).toEqual([
+      { vocabularyItemId: "4", matchedTerm: "don't give up", messageTokenCount: 8, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+    expect(detectVocabularyUsage("This is a well–known phrase.", [
+      { id: "5", targetTerm: "well–known" },
+    ])).toEqual([
+      { vocabularyItemId: "5", matchedTerm: "well-known", messageTokenCount: 6, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("does not combine separate sentences to manufacture sentence-context evidence", () => {
     expect(detectVocabularyUsage("Happiness matters. I help my family every day.", candidates)).toEqual([
       { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
