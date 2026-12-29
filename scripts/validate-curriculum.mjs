@@ -216,6 +216,17 @@ for (const file of files) {
       }
       if (typeof lesson.body?.speaking_sentence_frame !== "string" || !lesson.body.speaking_sentence_frame.trim()) {
         errors.push(label + ": Stage 1 requires a speaking sentence frame");
+      } else {
+        const sentenceFrame = lesson.body.speaking_sentence_frame;
+        if (sentenceFrame.length > 500) {
+          errors.push(label + ": speaking_sentence_frame must be at most 500 characters");
+        }
+        if (containsMalayalamScript(sentenceFrame)) {
+          errors.push(label + ": speaking_sentence_frame must contain English learner-facing text, not Malayalam-script instructions");
+        }
+        if (!/_{2,}/u.test(sentenceFrame)) {
+          errors.push(label + ": speaking_sentence_frame must include at least one fill-in placeholder");
+        }
       }
       const speakingEvidence = lesson.body?.speaking_completion_evidence;
       if (!Array.isArray(speakingEvidence) || speakingEvidence.length < 1 || speakingEvidence.length > 8) {
