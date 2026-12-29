@@ -1570,3 +1570,26 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish exact-head API and mobile CI for `365a7204f2fe7258dbcbfd281ca7d25106342563`. Inspect the PostgreSQL integration test output first; fix only concrete failures, then verify the same voice-evidence path end-to-end on staging and Android before any rollout.
+
+
+## Automation continuation — 2026-12-29 (Stage 1 speaking-task uniqueness guard)
+
+### Repository and PR checkpoint
+- Re-inspected the repository on this run. PR #357, `content/stage1-english-speaking-task-prompts`, remains open and draft; current source/test head before this handover note: `8d8fec66481cadcc11f30364fd0aaf8a9637a613`. No submitted reviews or inline review threads were returned for PR #357.
+- Exact-head push workflow [#52449249370](https://github.com/madhavanvivek/gabenglish/actions/runs/52449249370) and pull-request workflow [#52449251928](https://github.com/madhavanvivek/gabenglish/actions/runs/52449251928) were queued when this note was prepared. Do not claim the new validation change is green until both runs complete with API and mobile jobs successful.
+- PR #373 remains open/draft/unmerged at `9509c5391346fe2e633c40809e06cdac6623dc3b`; exact-head push [#52326813744](https://github.com/madhavanvivek/gabenglish/actions/runs/52326813744) and PR [#52326825441](https://github.com/madhavanvivek/gabenglish/actions/runs/52326825441) both completed successfully, with API and mobile jobs passed. Physical Android acceptance remains outstanding.
+- The branch search returned 100 branches plus a continuation cursor, so this is a partial branch inventory, not an exhaustive list. The open-PR query returned the 30 most recent open PRs; it is likewise not claimed exhaustive.
+
+### Completed source-level change
+- `scripts/validate-curriculum.mjs` now rejects duplicate English `speaking_prompt` tasks across the seed lesson set after NFKC normalization, trimming, English-locale case folding and whitespace collapsing. The error identifies the prior lesson ID.
+- `scripts/validate-curriculum.test.mjs` now mutates a fixture to duplicate a task using different case and whitespace and asserts the validator rejects it. The current 32 English speaking tasks were checked and are unique under the same normalization.
+- Commits: validator `81f49424369d4c3b1b814fa6b2cb64c4394a8ce1`; regression test `8d8fec66481cadcc11f30364fd0aaf8a9637a613`.
+- This is a structural copy/paste safeguard only. It does not claim that English tasks are semantically equivalent to Malayalam instructions, nor does it replace editorial review.
+
+### Remaining gates
+- PR #357's Stage 1 content remains draft/pending educator, fluent Kerala Malayalam editorial and learning-design review. The editorial audit still records pending alignment findings; no approval or publication is inferred.
+- PR #373's bidirectional voice flow still requires physical Android acceptance for `ml_to_en` and `en_to_ml`.
+- No provider selection, paid service/API call, voice approval, learner-data mutation, merge or production deployment occurred.
+
+### Single next implementation step
+- Finish exact-head CI for the speaking-task uniqueness guard; fix any concrete failures, then continue the Stage 1-to-Gabroo vertical slice by verifying the mapped learner speaking-task projection preserves both language directions and lesson ownership, without treating script validation as semantic approval.
