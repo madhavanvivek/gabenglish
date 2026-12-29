@@ -10,7 +10,7 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
-import {buildGabrooIndependentPracticePrompt,buildGabrooSpacedReviewPrompt} from "../../src/gabroo-independent-practice";
+import {buildGabrooIndependentPracticePrompt,buildGabrooListeningPracticePrompt,buildGabrooSpacedReviewPrompt} from "../../src/gabroo-independent-practice";
 import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
@@ -211,6 +211,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Text style={s.saveWordText}>{loading?"Loading audio…":starting?"Starting audio…":changingSpeed?"Changing speed…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
   <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
+  <Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooListeningPracticePrompt({title,instruction,questionPrompt:linkedQuestionPrompt})}}} accessibilityRole="link" style={s.saveWordText}>Practise what you heard with Gabroo →</Link>
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
    <View style={{gap:7,marginTop:6}}>
