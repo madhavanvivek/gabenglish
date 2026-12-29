@@ -39,7 +39,7 @@ beforeEach(()=>{
  uploadState.tasks.length=0;
  uploadState.hang=false;
  uploadState.abortOnCreate=null;
- uploadState.result={status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1"})};
+ uploadState.result={status:200,body:JSON.stringify({transcript:{text:"Hello Gabroo",languageDetected:"en"},review_required:true,request_id:"recognition-1",receipt_id:"423e4567-e89b-42d3-a456-426614174000"})};
  vi.stubGlobal("fetch",vi.fn());
 });
 afterEach(()=>{
