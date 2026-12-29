@@ -709,3 +709,17 @@ test("Stage 1 need teaching point does not accept a different want meaning",()=>
     assert.ok(lesson.body.guided_practice.some(item=>item.prompt==="എനിക്ക് കുറച്ച് സമയം വേണം."));
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 describing and opinion lessons provide three aligned teaching points",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const describe=pack.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+    const opinions=pack.items.find(item=>item.id==="ml-en.stage1.opinions-and-reasons");
+    assert.equal(describe.body.teaching_points.length,3);
+    assert.ok(describe.body.teaching_points.some(point=>point.target_en==="My chair is comfortable."));
+    assert.equal(opinions.body.teaching_points.length,3);
+    assert.ok(opinions.body.teaching_points.some(point=>point.target_en==="I think this place is beautiful."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
