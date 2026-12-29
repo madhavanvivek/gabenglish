@@ -1192,3 +1192,45 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
  });
 
 });
+
+ it("closes an owned Gabroo conversation and completes its linked speaking session atomically",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000010";
+  const statements:Array<{sql:string;values?:unknown[]}>= [];
+  const pool={
+   query:async(sql:string)=>{
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    return {rows:[]};
+   },
+   connect:async()=>({
+    query:async(sql:string,values?:unknown[])=>{
+     statements.push({sql,values});
+     if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+     if(sql.includes("SELECT id,learning_session_id,status FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_session_id:"00000000-0000-4000-8000-000000000050",status:"open"}]};
+     if(sql.includes("UPDATE gabroo_conversations SET status='closed'"))return {rows:[],rowCount:1};
+     if(sql.includes("UPDATE speaking_sessions SET status='completed'"))return {rows:[],rowCount:1};
+     throw new Error("Unexpected query in Gabroo close lifecycle test: "+sql);
+    },
+    release:()=>undefined
+   })
+  } as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"POST",
+    url:"/api/v1/gabroo/conversations/"+conversationId+"/close",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}
+   });
+   expect(response.statusCode).toBe(200);
+   expect(response.json()).toEqual({conversation_id:conversationId,status:"closed"});
+   const conversationUpdate=statements.find(item=>item.sql.includes("UPDATE gabroo_conversations SET status='closed'"));
+   const sessionUpdate=statements.find(item=>item.sql.includes("UPDATE speaking_sessions SET status='completed'"));
+   expect(conversationUpdate?.values).toEqual([conversationId,learnerId]);
+   expect(sessionUpdate?.values).toEqual(["00000000-0000-4000-8000-000000000050",learnerId]);
+   expect(statements.findIndex(item=>item.sql==="BEGIN")).toBeLessThan(statements.indexOf(conversationUpdate!));
+   expect(statements.indexOf(conversationUpdate!)).toBeLessThan(statements.indexOf(sessionUpdate!));
+   expect(statements.findIndex(item=>item.sql==="COMMIT")).toBeGreaterThan(statements.indexOf(sessionUpdate!));
+  }finally{await app.close();}
+ });
+\n
