@@ -290,8 +290,11 @@
           "states_a_current_condition"
         ],
         "quick_check": {
-          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. ഞാൻ രാവിലെ നടക്കാൻ പോകും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
-          "reference_answer": "I wake up at six in the morning. I go for a walk in the morning. I am busy today."
+          "prompt": "ഞാൻ രാവിലെ ആറിന് എഴുന്നേൽക്കും. തുടർന്ന് നടക്കാൻ പോകും. ഇന്ന് ഞാൻ തിരക്കിലാണ്.",
+          "reference_answer": "I wake up at six in the morning. Then I go for a walk. I am busy today.",
+          "accepted_answers": [
+            "I get up at six in the morning. Then I go for a walk. I am busy today."
+          ]
         },
         "teaching_points": [
           {
