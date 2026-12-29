@@ -61,7 +61,9 @@ export function evaluateStageOneAssessment(
   const domainResults = stageOneAssessmentDomains.map((domain) => {
     const unique = new Map<string, ReviewedDomainEvidence>();
     for (const item of input.evidence) {
-      if (item.domain !== domain || !item.educatorReviewed) continue;
+      // Runtime inputs can be malformed even when callers use the typed API.
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      if (item.domain !== domain || item.educatorReviewed !== true) continue;
       if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
           typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
       if (!Number.isInteger(item.score) || item.score < 0 || item.score > 4) continue;
