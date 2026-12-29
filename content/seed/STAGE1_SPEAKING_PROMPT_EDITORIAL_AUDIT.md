@@ -286,3 +286,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Delivery support: natural order-status alternatives
 
 - `ml-en.stage1.ask-about-delivery` — added complete accepted-answer variants for asking where an order is, checking its expected arrival, and explaining that it has not arrived. Alternatives include `When is it coming?`, `When is it due to arrive?`, and `I am still waiting for it.` All three task intents remain represented; canonical reference unchanged. Added a regression assertion. Lesson remains draft and pending human review.
+
+## Train ticket counter: complete natural alternative
+
+- `ml-en.stage1.train-ticket-and-platform` — added `May I have a ticket to Kannur, please? What is the fare? Which platform does the train depart from?` as a complete quick-check alternative. It preserves all three objectives: request the ticket politely, ask the fare, and ask the departure platform. Canonical reference unchanged; regression assertion added. Lesson remains draft and pending human review.
