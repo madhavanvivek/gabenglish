@@ -28,6 +28,10 @@ unique(listeningAssets.map(asset=>asset.id),"Listening script pack");
 for(const asset of listeningAssets){
  if(!lessonIds.has(asset.lesson_id))fail(`Listening script ${asset.id} references unknown lesson ${asset.lesson_id}.`);
  if(asset.audio_status!=="script_only")fail(`Listening script ${asset.id} must remain script_only until recording and QA are authorised.`);
+ if(typeof asset.title!=="string"||!asset.title.trim())fail(`Listening script ${asset.id} is missing a learner-facing title.`);
+ if(typeof asset.purpose!=="string"||!asset.purpose.trim())fail(`Listening script ${asset.id} is missing its learning purpose.`);
+ if(typeof asset.speaker_notes!=="string"||!asset.speaker_notes.trim())fail(`Listening script ${asset.id} is missing speaker guidance.`);
+ if(!Array.isArray(asset.production_notes)||asset.production_notes.length===0||asset.production_notes.some(note=>typeof note!=="string"||!note.trim()))fail(`Listening script ${asset.id} must include non-empty production notes.`);
  if(asset.transcript_policy!=="hide_until_first_attempt")fail(`Listening script ${asset.id} must hide its transcript until the first attempt.`);
  if(!Array.isArray(asset.playback_profiles)||asset.playback_profiles.length!==2||!asset.playback_profiles.includes("slow_clear")||!asset.playback_profiles.includes("natural_paced"))fail(`Listening script ${asset.id} must define slow_clear and natural_paced playback profiles.`);
  if(!Array.isArray(asset.turns)||asset.turns.length<2)fail(`Listening script ${asset.id} must contain at least two dialogue turns.`);
