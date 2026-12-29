@@ -18,7 +18,7 @@ describe("Stage 1 seed import mapping",()=>{
   const seed=stageOneSeedSchema.parse(raw);
   expect(seed.items).toHaveLength(32);
   const describingLesson=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
-  expect(describingLesson?.body.quick_check.reference_answer).toBe("My phone is new and black.");
+  expect(describingLesson?.body.quick_check.reference_answer).toBe("This is a new phone. It is black.");
   expect(describingLesson?.body.quick_check.prompt).toContain("എന്റെ ഫോൺ");
   expect(describingLesson?.body.quick_check.accepted_answers).toContain("My mobile phone is new and black.");
   expect(seed.items.reduce((sum,item)=>sum+item.body.guided_practice.length,0)).toBe(106);
