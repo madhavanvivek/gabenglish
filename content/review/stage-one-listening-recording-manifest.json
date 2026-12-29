@@ -2066,6 +2066,66 @@
         "transcript_timing_verified": "pending"
       },
       "notes": []
+    },
+    {
+      "id": "ml-en.stage1.listen.bank-counter.slow_clear",
+      "listening_script_id": "ml-en.stage1.listen.bank-counter",
+      "lesson_id": "ml-en.stage1.bank-counter",
+      "profile": "slow_clear",
+      "status": "blocked_pending_script_approval",
+      "audio_file": null,
+      "checksum_sha256": null,
+      "duration_ms": null,
+      "recorded_by": null,
+      "recorded_at": null,
+      "qa_status": "not_started",
+      "qa_reviewer": null,
+      "qa_reviewed_at": null,
+      "checks": {
+        "script_approved": "pending",
+        "speaker_assignment_confirmed": "pending",
+        "wording_matches_approved_script": "pending",
+        "pronunciation_checked": "pending",
+        "intelligibility_phone_speaker": "pending",
+        "intelligibility_headphones": "pending",
+        "no_clipping_or_distortion": "pending",
+        "noise_floor_acceptable": "pending",
+        "leading_trailing_silence_checked": "pending",
+        "loudness_consistent": "pending",
+        "playback_profile_verified": "pending",
+        "transcript_timing_verified": "pending"
+      },
+      "notes": []
+    },
+    {
+      "id": "ml-en.stage1.listen.bank-counter.natural_paced",
+      "listening_script_id": "ml-en.stage1.listen.bank-counter",
+      "lesson_id": "ml-en.stage1.bank-counter",
+      "profile": "natural_paced",
+      "status": "blocked_pending_script_approval",
+      "audio_file": null,
+      "checksum_sha256": null,
+      "duration_ms": null,
+      "recorded_by": null,
+      "recorded_at": null,
+      "qa_status": "not_started",
+      "qa_reviewer": null,
+      "qa_reviewed_at": null,
+      "checks": {
+        "script_approved": "pending",
+        "speaker_assignment_confirmed": "pending",
+        "wording_matches_approved_script": "pending",
+        "pronunciation_checked": "pending",
+        "intelligibility_phone_speaker": "pending",
+        "intelligibility_headphones": "pending",
+        "no_clipping_or_distortion": "pending",
+        "noise_floor_acceptable": "pending",
+        "leading_trailing_silence_checked": "pending",
+        "loudness_consistent": "pending",
+        "playback_profile_verified": "pending",
+        "transcript_timing_verified": "pending"
+      },
+      "notes": []
     }
   ]
 }
