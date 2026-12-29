@@ -217,6 +217,30 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).not.toContain('"explanation_ml":"No Malayalam"');
   expect((system.match(/"learner_pattern"/gu)??[]).length).toBe(18);
  });
+ it("bounds provider coaching by Unicode code points without splitting emoji",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const lesson:any={
+   lessonId:"lesson-unicode-coaching",slug:"unicode-coaching",title:"Unicode coaching",version:1,stage:1,
+   learningDirection:"ml_to_en",roleplayFocusLanguage:"en",roleplayFocus:[],
+   tutorCoaching:{commonErrors:[{
+    learner_pattern:"A".repeat(199)+"😀"+"tail",
+    correction_en:"I am ready.",
+    explanation_ml:"മ".repeat(399)+"😀"+"tail",
+    retry_prompt_ml:"വീണ്ടും പറയൂ."
+   }]},
+   content:{schema_version:1,blocks:[{type:"text",body:"A safe lesson."}]}
+  };
+  await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const system=body.messages[0].content as string;
+  expect(system).toContain('"learner_pattern":"'+"A".repeat(199)+"😀"+'"');
+  expect(system).toContain('"explanation_ml":"'+"മ".repeat(399)+"😀"+'"');
+  expect(system).not.toContain("tail");
+ });
  it("places trusted policy boundaries before hostile learner-owned context",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   let body:any;
