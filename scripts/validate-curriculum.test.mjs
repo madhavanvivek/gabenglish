@@ -675,3 +675,22 @@ test("Stage 1 lost-item teaching point keeps plural keys, pronouns and location 
     assert.doesNotMatch(point.target_en,/\\bit\\b/u);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 price and family practice retain natural accepted answers",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const questions=pack.items.find(item=>item.id==="ml-en.stage1.simple-questions");
+    assert.ok(questions,"expected simple-questions lesson");
+    const price=questions.body.guided_practice.find(item=>item.prompt==="ഈ പേനയ്ക്ക് എത്രയാണ്?");
+    assert.ok(price,"expected pen-price practice");
+    assert.ok(price.accepted_answers.includes("How much does this pen cost?"));
+    const family=pack.items.find(item=>item.id==="ml-en.stage1.family-and-people");
+    assert.ok(family,"expected family lesson");
+    const size=family.body.guided_practice.find(item=>item.prompt==="എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്.");
+    const occupation=family.body.guided_practice.find(item=>item.prompt==="എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.");
+    assert.ok(size.accepted_answers.includes("There are four members in my family."));
+    assert.ok(occupation.accepted_answers.includes("My mum is a teacher."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
