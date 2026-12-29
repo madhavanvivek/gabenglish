@@ -34,9 +34,9 @@
     "enrichment_batches": "content/editorial/stage-one-enrichment-batch-*.json"
   },
   "summary": {
-    "lesson_count": 34,
+    "lesson_count": 35,
     "listening_script_count": 35,
-    "lesson_items": 34,
+    "lesson_items": 35,
     "approved_lessons": 0,
     "approved_listening_scripts": 0,
     "enrichment_entry_count": 47,
@@ -1003,6 +1003,35 @@
     {
       "id": "ml-en.stage1.bank-counter",
       "title": "Ask for a service at a bank",
+      "kind": "lesson",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.bus-route-and-fare",
+      "title": "Ask about a bus route and fare",
       "kind": "lesson",
       "status": "pending_review",
       "reviewers": {
