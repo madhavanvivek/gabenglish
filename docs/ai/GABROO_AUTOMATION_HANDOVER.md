@@ -1695,3 +1695,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - The previous run's API job remained in progress when inspected; its result must not be inferred.
 - New exact-head push workflow [#52523908944](https://github.com/madhavanvivek/gabenglish/actions/runs/52523908944) is running API and mobile jobs. Await both results before treating the listening handoff as verified.
 - Audited the Gabroo route application: the initial lesson prompt is bounded to 1,200 characters and is applied only through the existing lesson-transfer prompt gate while no active conversation is loaded. This supports the intended handoff; it is not a substitute for device acceptance.
+
+## 2026-12-29 — Listening handoff playback gate
+
+- The corrected listening handoff head `f749d5d64bc3234779121f2b7f2efd5fbc65edb3` passed both API and mobile jobs in push workflow [#52523908944](https://github.com/madhavanvivek/gabenglish/actions/runs/52523908944).
+- Added a learner-facing UX gate: the “Practise what you heard with Gabroo” link appears only after the listening audio reports completion. Before completion, the screen explains that finishing playback unlocks speaking practice.
+- This is a client-side navigation affordance only. It does not claim tamper-proof playback evidence or change server transcript authorization.
+- Latest head `516b5d5051bf5c66f82af0c0875f93914256ca2f` contains this UI gate; exact-head CI is pending.
+- No audio recording, transcript publication, paid provider activation, learner-data mutation, merge or production deployment occurred.
