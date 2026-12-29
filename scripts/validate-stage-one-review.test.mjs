@@ -35,6 +35,56 @@ function editFirstLesson(directory,edit){
   writeFileSync(path,JSON.stringify(register,null,2)+"\n");
 }
 
+function editFirstListeningAsset(directory,edit){
+  const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  edit(pack.audio_assets[0]);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+}
+
+test("review validator rejects a listening check whose correct option is missing",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.checks[0].correct_option_id="missing";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/references a correct option that does not exist/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects a listening script linked to an unknown lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.lesson_id="ml-en.stage1.unknown-lesson";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/references unknown lesson/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects duplicate listening script IDs",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.audio_assets[1].id=pack.audio_assets[0].id;
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Listening script pack contains duplicate ID/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects a listening check with duplicate choice IDs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstListeningAsset(directory,asset=>{asset.checks[0].choices[1].id=asset.checks[0].choices[0].id;});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/choices contains duplicate ID/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator accepts the current draft register and recording plan",()=>{
   const directory=makeFixture();
   try{
