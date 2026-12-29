@@ -17,8 +17,10 @@ export type VerifiedGabrooSpeakingTurn={
  */
 export async function recordVerifiedGabrooSpeakingTurn(client:PoolClient,input:VerifiedGabrooSpeakingTurn):Promise<void>{
  // Validate runtime values before acquiring locks or writing learner history.
- if(!input.learnerId.trim()||!input.learningSessionId.trim())throw new Error("Lesson speaking session identity is unavailable");
- if(!input.learnerTranscript.trim()||!input.gabrooReply.trim())throw new Error("Lesson speaking turn text is unavailable");
+ const identityValues=[input.learnerId,input.learningSessionId];
+ if(identityValues.some(value=>typeof value!=="string"||!value.trim()))throw new Error("Lesson speaking session identity is unavailable");
+ const textValues=[input.learnerTranscript,input.gabrooReply];
+ if(textValues.some(value=>typeof value!=="string"||!value.trim()))throw new Error("Lesson speaking turn text is unavailable");
  if(!["ml","en","mixed","unknown"].includes(input.inputLanguage)||!["ml","en"].includes(input.supportLanguage))throw new Error("Lesson speaking turn language is unsupported");
  const active=await client.query<{id:string}>(
   "SELECT id FROM speaking_sessions WHERE id=$1 AND user_id=$2 AND activity_type='speaking' AND status='active' FOR UPDATE",
