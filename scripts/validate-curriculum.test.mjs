@@ -32,7 +32,7 @@ test("curriculum validator accepts the current draft seed and listening pack",()
   try{
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stdout,/64 lessons and 33 listening scripts/);
+    assert.match(result.stdout,/65 lessons and 34 listening scripts/);
     assert.doesNotMatch(result.stderr,/speaking prompt has no Malayalam learner instruction/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
@@ -558,15 +558,15 @@ test("curriculum validator rejects an oversized Malayalam speaking instruction",
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lessons",()=>{
+test("Stage 1 starter pack contains Malayalam speaking guidance for all 33 lessons",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
-    assert.equal(pack.items.length,32);
+    assert.equal(pack.items.length,33);
     const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
-    assert.equal(enriched.length,32);
-    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,32,"each lesson needs its own speaking instruction");
+    assert.equal(enriched.length,33);
+    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,33,"each lesson needs its own speaking instruction");
     for(const lesson of enriched){
       assert.ok(/[\u0D00-\u0D7F]/u.test(lesson.body.speaking_prompt_ml),lesson.id);
       assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
@@ -621,7 +621,7 @@ test("curriculum validator requires a review record for every Stage 1 enrichment
   try{
     const path=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(path,"utf8"));
-    assert.equal(register.enrichment_reviews.length,45);
+    assert.equal(register.enrichment_reviews.length,46);
     register.enrichment_reviews.shift();
     register.summary.enrichment_entry_count=44;
     writeFileSync(path,JSON.stringify(register,null,2)+"\n");
