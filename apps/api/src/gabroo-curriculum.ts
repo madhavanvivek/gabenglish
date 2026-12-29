@@ -59,7 +59,8 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
  if(!Array.isArray(raw))return null;
  const errors:GabrooTutorCoachingError[]=[];
  const bounded=(value:string,maxCodePoints:number)=>Array.from(value.trim()).slice(0,maxCodePoints).join("");
- for(const candidate of raw.slice(0,18)){
+ for(const candidate of raw){
+  if(errors.length>=18)break;
   if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
   const item=candidate as Record<string,unknown>;
   const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
