@@ -5906,6 +5906,187 @@
         "source_notes": "New Stage 1 bank-counter communication draft. Verify natural Kerala Malayalam, English naturalness, local terminology and audio pronunciation. Teaches communication only; does not advise on financial products or transactions."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-teacher-about-class",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask a teacher about a class",
+      "summary": "Ask a teacher when a class starts, where it takes place and what to bring.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "education",
+        "classroom",
+        "asking-for-information",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask when a class starts.",
+        "Ask where the class takes place.",
+        "Check what materials to bring to class."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.ask-about-opening-hours",
+        "ml-en.stage1.polite-requests"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use short, polite questions to get basic class information from a teacher.",
+        "explanation_en": "You can ask a teacher for simple information about a class. Use What time does the class start? to ask about the start time. Ask Where is the class? to find the room. Use What should I bring? to check which materials you need. Listen carefully and ask the teacher to repeat information if needed.",
+        "explanation_ml": "ക്ലാസിനെക്കുറിച്ചുള്ള വിവരങ്ങൾ അധ്യാപകനോട് വിനയത്തോടെ ചോദിക്കാം. ക്ലാസ് എപ്പോൾ തുടങ്ങുമെന്ന് അറിയാൻ What time does the class start? എന്ന് ചോദിക്കാം. ക്ലാസ് എവിടെയാണെന്ന് അറിയാൻ Where is the class? ഉപയോഗിക്കാം. എന്തൊക്കെ കൊണ്ടുവരണമെന്ന് അറിയാൻ What should I bring? എന്ന് ചോദിക്കാം. വിവരം മനസ്സിലായില്ലെങ്കിൽ വീണ്ടും പറയാൻ ആവശ്യപ്പെടാം.",
+        "examples": [
+          {
+            "en": "What time does the class start?",
+            "ml": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?"
+          },
+          {
+            "en": "Where is the class?",
+            "ml": "ക്ലാസ് എവിടെയാണ്?"
+          },
+          {
+            "en": "What should I bring?",
+            "ml": "ഞാൻ എന്താണ് കൊണ്ടുവരേണ്ടത്?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?",
+            "answers": [
+              "What time does the class start?"
+            ],
+            "accepted_answers": [
+              "When does the class start?",
+              "What time will the class start?"
+            ],
+            "hint": "സമയം ചോദിക്കാൻ What time does ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ക്ലാസ് തുടങ്ങുന്ന സമയം ചോദിച്ചു.",
+            "stage_one_domain": "question_formation"
+          },
+          {
+            "prompt": "ക്ലാസ് എവിടെയാണ്?",
+            "answers": [
+              "Where is the class?"
+            ],
+            "accepted_answers": [
+              "Where will the class be?",
+              "Where is the classroom?"
+            ],
+            "hint": "സ്ഥലം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ക്ലാസ് നടക്കുന്ന സ്ഥലം ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഞാൻ എന്താണ് കൊണ്ടുവരേണ്ടത്?",
+            "answers": [
+              "What should I bring?"
+            ],
+            "accepted_answers": [
+              "What do I need to bring?",
+              "Which things should I bring?"
+            ],
+            "hint": "എന്ത് ചെയ്യണം എന്ന് ചോദിക്കാൻ What should I ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! കൊണ്ടുവരേണ്ട സാധനങ്ങൾ ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you are speaking to a teacher before a new class. Ask when it starts, where it takes place and what you should bring.",
+        "speaking_sentence_frame": "What time does the class ___? Where is the ___? What should I ___?",
+        "speaking_completion_evidence": [
+          "asks_class_start_time",
+          "asks_class_location",
+          "checks_what_to_bring"
+        ],
+        "quick_check": {
+          "prompt": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്? ക്ലാസ് എവിടെയാണ്? ഞാൻ എന്താണ് കൊണ്ടുവരേണ്ടത്?",
+          "reference_answer": "What time does the class start? Where is the class? What should I bring?",
+          "accepted_answers": [
+            "When does the class start? Where is the classroom? What do I need to bring?",
+            "What time will the class start? Where will the class be? Which things should I bring?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്?",
+            "target_en": "What time does the class start?",
+            "accepted_alternatives": [
+              "When does the class start?",
+              "What time will the class start?"
+            ],
+            "note_ml": "സമയത്തെക്കുറിച്ച് ചോദിക്കാൻ What time ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ക്ലാസ് എവിടെയാണ്?",
+            "target_en": "Where is the class?",
+            "accepted_alternatives": [
+              "Where is the classroom?",
+              "Where will the class be?"
+            ],
+            "note_ml": "സ്ഥലം ചോദിക്കാൻ Where is ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ എന്താണ് കൊണ്ടുവരേണ്ടത്?",
+            "target_en": "What should I bring?",
+            "accepted_alternatives": [
+              "What do I need to bring?",
+              "Which things should I bring?"
+            ],
+            "note_ml": "ആവശ്യമുള്ള കാര്യങ്ങൾ ചോദിക്കാൻ What should I ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "class",
+            "ml": "ക്ലാസ്",
+            "example": "The class starts at ten.",
+            "example_ml": "ക്ലാസ് പത്തിന് തുടങ്ങും."
+          },
+          {
+            "en": "classroom",
+            "ml": "ക്ലാസ് മുറി",
+            "example": "The classroom is upstairs.",
+            "example_ml": "ക്ലാസ് മുറി മുകളിലാണ്."
+          },
+          {
+            "en": "bring",
+            "ml": "കൊണ്ടുവരുക",
+            "example": "Please bring your notebook.",
+            "example_ml": "ദയവായി നിങ്ങളുടെ നോട്ട്‌ബുക്ക് കൊണ്ടുവരൂ."
+          }
+        ],
+        "speaking_prompt_ml": "പുതിയ ക്ലാസിന് മുമ്പ് അധ്യാപകനോട് സംസാരിക്കുകയാണെന്ന് കരുതൂ. ക്ലാസ് എപ്പോൾ തുടങ്ങുമെന്ന്, എവിടെയാണ് നടക്കുന്നതെന്ന്, എന്താണ് കൊണ്ടുവരേണ്ടതെന്ന് ചോദിക്കൂ."
+      },
+      "accepted_alternatives": [
+        "When does the class start?",
+        "What time will the class start?",
+        "Where is the classroom?",
+        "Where will the class be?",
+        "What do I need to bring?",
+        "Which things should I bring?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "Stage 1 classroom communication draft. Verify natural Kerala Malayalam and English; keep the scenario general and avoid implying school-specific requirements."
+      },
+      "status": "draft"
     }
   ]
 }
