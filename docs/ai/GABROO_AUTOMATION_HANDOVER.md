@@ -1614,3 +1614,9 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Changes are committed on `content/stage1-change-train-ticket`; CI will rerun against the latest head. Do not infer success until both API and mobile jobs complete.
 - No learner-facing lesson content was rewritten, no editorial review was approved, and no lesson/course was published. PR remains draft; no merge or deployment performed.
 - Next: inspect exact-head CI. If green, continue the learner-to-Gabroo lesson handoff and Android voice acceptance audit; keep educator review and Android acceptance as release gates.
+
+
+## 2026-12-29 — Stage 1 exercise-count CI follow-up
+- The 39-lesson assertions passed, including the superadmin publication-readiness integration test. CI then exposed two further stale exercise totals: the added train-ticket lesson contributes three guided-practice exercises and one quick-check exercise.
+- Updated the Stage 1 guided-practice total from 124 to 127, the mapped exercise total from 165 to 166, and the PostgreSQL seed-import exercise count to 166. These updates reflect the actual seed content; lesson content was not altered.
+- Latest API and mobile CI must be checked on the newest branch head before marking validation complete. The PR remains draft and no merge, publication, or deployment has occurred.
