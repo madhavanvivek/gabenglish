@@ -111,6 +111,18 @@ for (const file of files) {
         if (!Array.isArray(answers) || answers.length === 0 || answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
           errors.push(`${exerciseLabel}: one or more accepted answers are required`);
         }
+        if (exercise.accepted_answers !== undefined) {
+          if (!Array.isArray(exercise.accepted_answers)
+            || exercise.accepted_answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
+            errors.push(`${exerciseLabel}: accepted_answers must contain only non-empty strings`);
+          } else if (Array.isArray(answers)) {
+            const normalizedAnswers = [...answers, ...exercise.accepted_answers]
+              .map((answer) => answer.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " "));
+            if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
+              errors.push(`${exerciseLabel}: accepted_answers must not duplicate a primary or alternate answer`);
+            }
+          }
+        }
       }
     }
     // Enforce the learner-facing completeness contract for the dedicated
@@ -158,6 +170,14 @@ for (const file of files) {
             && (!Array.isArray(point.accepted_alternatives)
               || point.accepted_alternatives.some((answer) => typeof answer !== "string" || !answer.trim()))) {
             errors.push(pointLabel + ": accepted_alternatives must contain only non-empty strings");
+          }
+          if (Array.isArray(point?.accepted_alternatives)
+            && point.accepted_alternatives.every((answer) => typeof answer === "string" && answer.trim())) {
+            const normalizedAnswers = [point.target_en, ...point.accepted_alternatives]
+              .map((answer) => answer.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " "));
+            if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
+              errors.push(pointLabel + ": accepted_alternatives must not duplicate the target or each other");
+            }
           }
         }
       }
