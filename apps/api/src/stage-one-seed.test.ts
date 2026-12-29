@@ -121,7 +121,8 @@ describe("Stage 1 seed import mapping",()=>{
   const clothing=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-clothing-size-colour");
   expect(clothing?.body.quick_check.reference_answer).toContain("Do you have it in blue?");
   const train=seed.items.find(item=>item.id==="ml-en.stage1.train-ticket-and-platform");
-  expect(train?.body.quick_check.reference_answer).toContain("How much is a ticket to Kannur?");
+  expect(train?.body.quick_check.reference_answer).toContain("How much is it?");
+  expect(train?.body.quick_check.prompt).toContain("അതിന് എത്രയാണ്?");
   const introductionPractice=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
   expect(introductionPractice?.body.guided_practice[0]?.accepted_answers).toContain("I'm Rahul.");
   expect(introductionPractice?.body.guided_practice[2]?.accepted_answers).toContain("I'm learning English.");
