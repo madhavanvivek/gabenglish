@@ -48,6 +48,6 @@ Example structure (illustrative only; the wording is not approved curriculum):
 
 ## Validation and rollout
 
-The seed validator checks entry count, identifiers, required fields, Malayalam-script explanation and retry text, English repair examples, and normalized duplicate repairs. The field remains optional so existing draft lessons continue to validate.
+The seed validator checks entry count, identifiers, required fields, Malayalam-script explanation and retry text, English repair examples, and normalized duplicate repairs. Each repair must contain at least one Latin-script letter; Latin-script diacritics, numbers, punctuation and spaces are allowed, while non-Latin letters and emoji are rejected. This is a script-integrity check, not a language-quality or grammaticality assessment. The field remains optional so existing draft lessons continue to validate.
 
 Pilot content should be authored only after the schema is reviewed, and each Malayalam explanation and repair set must receive Kerala Malayalam editor, English language editor and learning-design review. No entries are bulk-generated for the 39-lesson pack in this implementation. Runtime projection/integration is deliberately out of scope until the editorial content and learner-feedback mapping are approved.
