@@ -408,7 +408,7 @@ for (const lesson of stageOneLessons) {
 }
 
 for (const lesson of lessons) {
-  const prerequisites = lesson.prerequisites ?? [];
+  const prerequisites = Array.isArray(lesson.prerequisites) ? lesson.prerequisites : [];
   const seenPrerequisites = new Set();
   for (const [index, prerequisite] of prerequisites.entries()) {
     if (typeof prerequisite !== "string" || !prerequisite.trim()) {
