@@ -42,6 +42,7 @@ for(const asset of listeningAssets){
   if(speakers.size<2)fail(`Listening script ${asset.id} must contain at least two distinct speakers.`);
   for(const [index,turn] of asset.turns.entries()){
   if(typeof turn.speaker!=="string"||!turn.speaker.trim()||typeof turn.text!=="string"||!turn.text.trim())fail(`Listening script ${asset.id} has an incomplete dialogue turn at index ${index}.`);
+  else if(!/[A-Za-z]/u.test(turn.text)||/[ഀ-ൿ]/u.test(turn.text))fail(`Listening script ${asset.id} turn ${index} must contain English dialogue text only.`);
   }
  }
  if(!Array.isArray(asset.checks)||asset.checks.length<2||asset.checks.length>4)fail(`Listening script ${asset.id} must contain between two and four comprehension checks.`);
@@ -56,6 +57,11 @@ for(const asset of listeningAssets){
     unique(check.choices.map(choice=>choice.id),`Listening script ${asset.id} check ${check.id} choices`);
     if(check.choices.some(choice=>typeof choice.id!=="string"||!choice.id.trim()))fail(`Listening script ${asset.id} check ${check.id} contains a missing or invalid choice ID.`);
     if(check.choices.some(choice=>typeof choice.label!=="string"||!choice.label.trim()))fail(`Listening script ${asset.id} check ${check.id} contains an empty choice label.`);
+    else{
+     if(check.choices.some(choice=>!/[A-Za-z]/u.test(choice.label)||/[ഀ-ൿ]/u.test(choice.label)))fail(`Listening script ${asset.id} check ${check.id} choices must contain English labels only.`);
+     const labels=check.choices.map(choice=>choice.label.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu," "));
+     if(new Set(labels).size!==labels.length)fail(`Listening script ${asset.id} check ${check.id} contains duplicate choice labels.`);
+    }
     if(!check.choices.some(choice=>choice.id===check.correct_option_id))fail(`Listening script ${asset.id} check ${check.id} references a correct option that does not exist.`);
    }
    if(typeof check.evidence_tag!=="string"||!check.evidence_tag.trim())fail(`Listening script ${asset.id} check ${check.id} is missing its evidence tag.`);
