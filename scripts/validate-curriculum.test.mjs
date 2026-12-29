@@ -852,7 +852,7 @@ test("Stage 1 accepted answers preserve plant meaning and question punctuation",
   try{
     const pack=JSON.parse(readFileSync(join(directory,"content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
     const findPractice=(id,prompt)=>pack.items.find(item=>item.id===id)?.body.guided_practice.find(item=>item.prompt===prompt);
-    assert.ok(findPractice("ml-en.stage1.work-and-study","ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.").accepted_answers.includes("I help at home and water the plants."));
+    assert.ok(findPractice("ml-en.stage1.work-and-study","ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.").accepted_answers.includes("I help around the house and water the plants."));
     assert.ok(!findPractice("ml-en.stage1.work-and-study","ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.").accepted_answers.includes("I help at home and water the flowers."));
     assert.ok(findPractice("ml-en.stage1.ask-about-clothing-size-colour","ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?").accepted_answers.includes("Is this available in a medium?"));
   }finally{rmSync(directory,{recursive:true,force:true});}
