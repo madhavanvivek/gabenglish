@@ -278,3 +278,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Hotel check-in: accept natural booking and amenity phrasing
 
 - `ml-en.stage1.hotel-check-in` — added complete accepted-answer alternatives for the three task requirements: identify the booking name, ask the check-out time, and check room Wi-Fi. Alternatives include `My booking is under Anu Nair` and `Do you have Wi-Fi in the room?`, while retaining the canonical reference. Added a regression assertion. Lesson remains draft and pending human review.
+
+## Delayed bus: accept natural arrival and delay questions
+
+- `ml-en.stage1.ask-about-bus-delay` — added complete accepted-answer variants for asking when the next bus is due, checking whether it is running late, and stating the railway-station destination. Alternatives preserve all three task intents and keep the canonical answer unchanged. Added a regression assertion for the complete variant. Lesson remains draft and pending human review.
