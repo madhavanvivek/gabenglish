@@ -23,6 +23,19 @@ describe("Gabroo independent-practice handoff",()=>{
   expect(prompt).toContain("formative");
   expect(prompt.length).toBeLessThanOrEqual(1150);
  });
+ it("creates a listening handoff without transcript or answer-key access",()=>{
+  const prompt=buildGabrooListeningPracticePrompt({title:"At the railway station",instruction:"Listen to the conversation and identify the platform.",questionPrompt:"Which platform should the passenger use?"});
+  expect(prompt).toContain("Listening activity: At the railway station");
+  expect(prompt).toContain("Which platform should the passenger use?");
+  expect(prompt).toContain("Do not reveal, request or reconstruct the hidden transcript or answer key");
+  expect(prompt).toContain("Do not score, grade");
+  expect(prompt.length).toBeLessThanOrEqual(1150);
+ });
+ it("bounds listening handoff text and keeps its release guardrail",()=>{
+  const prompt=buildGabrooListeningPracticePrompt({title:"Long".repeat(100),instruction:"Listen ".repeat(200),questionPrompt:"Which? ".repeat(100)});
+  expect(prompt.length).toBeLessThanOrEqual(1150);
+  expect(prompt).toContain("or submit a lesson answer");
+ });
  it("builds delayed spaced revision as supportive recall, not an assessment",()=>{
   const prompt=buildGabrooSpacedReviewPrompt({prompt_ml:"നിങ്ങളുടെ പേര്, താമസിക്കുന്ന സ്ഥലം, പഠിക്കുന്ന കാര്യം എന്നിവ പറയൂ.",context:"A short introduction at a community class; use a different place."});
   expect(prompt).toContain("attempt from memory");
