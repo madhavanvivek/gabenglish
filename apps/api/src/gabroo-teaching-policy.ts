@@ -81,7 +81,8 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  const lessonTitles=(input.lessonContext??[]).slice(0,3).map(item=>item.title.trim().slice(0,160)).filter(Boolean);
  const reviewDifficulty=reviewedLast7Days>=3&&againLast7Days/reviewedLast7Days>=0.4;
  const dueWordKeys=new Set<string>();
- const dueWords=(vocabulary.dueWords??[]).flatMap(word=>{
+ const dueWordInput=Array.isArray(vocabulary.dueWords)?vocabulary.dueWords:[];
+ const dueWords=dueWordInput.flatMap(word=>{
   // Persisted vocabulary context is runtime data; discard malformed pairs safely.
   if(!word||typeof word!=="object"||typeof word.sourceTerm!=="string"||typeof word.targetTerm!=="string")return [];
   const sourceTerm=word.sourceTerm.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,160);
@@ -95,7 +96,8 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
  }).slice(0,5);
  const memoryKeys=new Set<string>();
  const allowedMemoryCategories=new Set<GabrooTeachingPolicy["learnerMemory"][number]["category"]>(["goal","interest","saved_phrase","learning_note"]);
- const learnerMemory=(input.learnerMemory??[]).flatMap(item=>{
+ const learnerMemoryInput=Array.isArray(input.learnerMemory)?input.learnerMemory:[];
+ const learnerMemory=learnerMemoryInput.flatMap(item=>{
   // Treat runtime data as untrusted even though callers are statically typed.
   if(!item||typeof item!=="object"||!allowedMemoryCategories.has(item.category)||typeof item.memoryKey!=="string"||typeof item.content!=="string")return [];
   const memoryKey=item.memoryKey.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,80);
