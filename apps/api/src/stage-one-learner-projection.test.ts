@@ -9,7 +9,7 @@ describe("Stage 1 learner projection answer-key boundary",()=>{
     const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
     const seed=stageOneSeedSchema.parse(raw);
 
-    expect(seed.items).toHaveLength(36);
+    expect(seed.items).toHaveLength(37);
     for(const item of seed.items){
       const authored=mapStageOneSeedItem(item);
       expect(authored.authoring).toHaveProperty("quick_check_reference_answer");
