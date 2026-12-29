@@ -1028,6 +1028,24 @@ test("Stage 1 validator accepts a complete optional common-error guidance entry"
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("Stage 1 validator accepts accented Latin-script English repair examples",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"place_name_accent",
+        learner_response_pattern:"I am from Malaga.",
+        likely_issue:"A place name may include an accented Latin letter.",
+        explanation_ml:"ചില സ്ഥലനാമങ്ങളിൽ പ്രത്യേക അക്ഷരങ്ങൾ ഉണ്ടാകാം.",
+        retry_prompt_ml:"ഞാൻ മലാഗയിൽ നിന്നാണ്. ഇംഗ്ലീഷിൽ പറയൂ.",
+        accepted_repairs:["I'm from Málaga."]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("Stage 1 validator rejects malformed common-error guidance and does not crash",()=>{
   const invalidEntries=[
     null,
