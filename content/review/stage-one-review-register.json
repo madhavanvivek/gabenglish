@@ -34,12 +34,12 @@
     "enrichment_batches": "content/editorial/stage-one-enrichment-batch-*.json"
   },
   "summary": {
-    "lesson_count": 35,
-    "listening_script_count": 36,
+    "lesson_count": 36,
+    "listening_script_count": 37,
     "lesson_items": 33,
     "approved_lessons": 0,
     "approved_listening_scripts": 0,
-    "enrichment_entry_count": 48,
+    "enrichment_entry_count": 49,
     "approved_enrichment_entries": 0
   },
   "lesson_reviews": [
@@ -1032,6 +1032,35 @@
     {
       "id": "ml-en.stage1.ask-teacher-about-class",
       "title": "Ask a teacher about a class",
+      "kind": "lesson",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.ask-school-office-about-enrolment",
+      "title": "Ask a school office about enrolment",
       "kind": "lesson",
       "status": "pending_review",
       "reviewers": {
@@ -2288,6 +2317,41 @@
     {
       "id": "ml-en.stage1.listen.ask-teacher-about-class",
       "title": "Checking class details with a teacher",
+      "kind": "listening_script",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "listening_assessment_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "audio_qa": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.listen.ask-school-office-about-enrolment",
+      "title": "Asking at a course office",
       "kind": "listening_script",
       "status": "pending_review",
       "reviewers": {
@@ -3785,6 +3849,37 @@
       "kind": "enrichment",
       "source": "content/editorial/stage-one-enrichment-batch-10.json",
       "lesson_id": "ml-en.stage1.ask-teacher-about-class",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.ask-school-office-about-enrolment",
+      "title": "Batch 10 — Ask a school office about enrolment",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.ask-school-office-about-enrolment",
       "status": "pending_review",
       "reviewers": {
         "kerala_malayalam_editor": {
