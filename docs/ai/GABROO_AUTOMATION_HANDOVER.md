@@ -2120,3 +2120,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - Keep PR #373 and stacked PR #375 draft until human review and bidirectional physical Android acceptance are complete. Fix only reproducible device defects on a new exact-head branch and rerun CI.
 - Continue Stage 1 educator/editorial/learning-design review separately; do not mark lesson or audio assets approved based on structural checks or CI.
+
+## Automation continuation — 2026-12-29 (Stage 1 listening asset audit)
+
+- Audited `content/seed/stage-one-listening-script-pack.json` on PR #384 branch `content/stage1-change-train-ticket`, blob `3e4dabe3923aecf1ff3687eda2bb82a9f479fbb3`.
+- Confirmed 40 unique listening asset IDs cover all 39 Stage 1 lesson IDs (the train-ticket-and-platform lesson has two variants). All 40 are explicitly `script_only`; none is an attached or learner-playable recording.
+- Structural checks passed across all 40 scripts: each references an existing lesson, has at least two dialogue turns and at least two comprehension checks; each check has unique choice labels, a valid correct-option ID and an evidence tag. Total: 116 comprehension checks, zero structural issues.
+- The final train-ticket change enquiry script retains cautious wording: availability/process depend on ticket and booking conditions, and a fee may apply depending on current ticket rules. No universal eligibility, fee or deadline is claimed.
+- This is a structural integrity audit only. It does not certify Kerala Malayalam naturalness, English level, audio pronunciation, assessment quality or pedagogical suitability. The listening review register remains 40 pending and approved count remains zero; recording/playback remains blocked pending required educator/editorial/listening-design review, recording and audio QA.
+- No listening asset, review status, learner import, curriculum publication, paid provider, production data, merge or deployment was changed.
+
+### Next step
+
+- Keep the listening scripts unavailable to learners until the required reviewers approve the content and the recording/audio QA gate is completed. Continue exact-head CI and Android device acceptance separately.
