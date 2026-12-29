@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0",
+  "content_id": "ml-en-stage1-enrichment-batch-11",
+  "version": "0.1.0",
+  "locale": "ml-IN",
+  "language_pair": [
+    "ml",
+    "en"
+  ],
+  "direction": "ml_to_en",
+  "stage": 1,
+  "purpose": "Authoring-only enrichment for the clinic-visit and bank-counter lessons. Not part of the learner import seed.",
+  "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
+  "status": "draft",
+  "editorial": {
+    "review_status": "pending",
+    "reviewer_roles": [
+      "English educator",
+      "Fluent Kerala Malayalam editor",
+      "Learning designer"
+    ],
+    "review_note": "Review the Kerala Malayalam register, service terminology, English naturalness and objective-to-evidence alignment. The clinic item is communication-only, not medical advice; the bank item is communication-only, not financial advice. Keep both authoring-only until approval."
+  },
+  "lessons": [
+    {
+      "lesson_id": "ml-en.stage1.clinic-visit",
+      "independent_practice": {
+        "task_type": "clinic_reception_check_in",
+        "prompt_ml": "ക്ലിനിക്കിൽ അപ്പോയിന്റ്മെന്റിനായി എത്തിയതായി കരുതി, അപ്പോയിന്റ്മെന്റ് ഉണ്ടെന്ന് പറയുക. ഡോക്ടറെ കാണാനാണ് വന്നതെന്ന് വ്യക്തമാക്കുക. തുടർന്ന് എവിടേക്ക് പോകണമെന്ന് മാന്യമായി ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, say that you have an appointment, explain that you are there to see the doctor, and ask where to go.",
+        "constraints": [
+          "Use I have an appointment or a natural equivalent.",
+          "Use I am here to see ... to explain the purpose of the visit.",
+          "Use a polite direct question to ask where to go."
+        ],
+        "expected_evidence": [
+          "states_that_they_have_an_appointment",
+          "explains_who_they_are_there_to_see",
+          "asks_for_simple_directions_politely"
+        ],
+        "feedback_policy": "Accept contractions such as I've got an appointment and I'm here to see the doctor. Do not ask the learner to disclose symptoms or give medical advice."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I have appointment.",
+          "correction_en": "I have an appointment.",
+          "explanation_ml": "Appointment ഇവിടെ ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ അതിന് മുമ്പ് an ചേർക്കണം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഒരു കൂടിക്കാഴ്ച നിശ്ചയിച്ചിട്ടുണ്ടെന്ന് I have ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "I am here for see the doctor.",
+          "correction_en": "I am here to see the doctor.",
+          "explanation_ml": "ഒരു കാര്യം ചെയ്യാനാണ് വന്നത് എന്ന് പറയാൻ ഇവിടെ to + verb ഉപയോഗിക്കാം: here to see.",
+          "retry_prompt_ml": "നിങ്ങൾ ഒരു അധ്യാപകനെ കാണാനാണ് വന്നതെന്ന് I am here to ... ഉപയോഗിച്ച് പറയൂ."
+        },
+        {
+          "learner_pattern": "Where I should go?",
+          "correction_en": "Where should I go?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ should എന്ന modal verb subject-ന് മുമ്പ് വരും: Where should I go?",
+          "retry_prompt_ml": "അടുത്തതായി എവിടേക്ക് പോകണമെന്ന് Where should I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു ലൈബ്രറിയിൽ മുൻകൂട്ടി നിശ്ചയിച്ച സന്ദർശനത്തിനായി എത്തിയതായി കരുതി, ആരെയാണ് കാണാൻ വന്നതെന്ന് പറയുക. തുടർന്ന് എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുക.",
+        "context": "A library visit rather than a clinic; keep the same appointment and direction language.",
+        "success_criteria": [
+          "States that an appointment or arranged visit exists.",
+          "Explains the purpose of the visit clearly.",
+          "Uses natural question word order to ask where to go."
+        ]
+      }
+    },
+    {
+      "lesson_id": "ml-en.stage1.bank-counter",
+      "independent_practice": {
+        "task_type": "bank_service_help_and_counter_enquiry",
+        "prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം ചോദിക്കുക. ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കുക. തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ എന്നും ചോദിക്കുക.",
+        "learner_instruction_en": "Without looking at the examples, ask a bank employee for help, find out which counter to visit, and ask whether you need to bring your ID.",
+        "constraints": [
+          "Use Could you help me, please? or another polite request.",
+          "Use Which counter should I go to? or a natural alternative.",
+          "Use Do I need to bring my ID? or another clear document question."
+        ],
+        "expected_evidence": [
+          "asks_a_bank_employee_for_help",
+          "asks_which_counter_to_visit",
+          "checks_whether_an_id_document_is_needed"
+        ],
+        "feedback_policy": "Accept Can you help me, please? and Could you please help me? as natural alternatives. Do not state that every bank or service requires the same identity document; encourage the learner to ask staff."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Could you help me please?",
+          "correction_en": "Could you help me, please?",
+          "explanation_ml": "ഈ വാക്യത്തിൽ please എന്നതിന് മുമ്പ് ചെറിയ ഇടവേള കാണിക്കാൻ comma ഉപയോഗിക്കാം. സംസാരത്തിൽ വിനയമുള്ള സ്വാഭാവിക സ്വരഭാവം ശ്രദ്ധിക്കുക.",
+          "retry_prompt_ml": "സഹായം വിനയത്തോടെ ചോദിക്കുന്ന വാക്യം വീണ്ടും പറയൂ."
+        },
+        {
+          "learner_pattern": "Which counter I should go to?",
+          "correction_en": "Which counter should I go to?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ should subject-ന് മുമ്പ് വരണം: Which counter should I go to?",
+          "retry_prompt_ml": "ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് Which counter should I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Do I need bring my ID?",
+          "correction_en": "Do I need to bring my ID?",
+          "explanation_ml": "Need-ന് ശേഷം ഒരു പ്രവൃത്തി പറയുമ്പോൾ need to + verb ഉപയോഗിക്കണം. അതിനാൽ need bring എന്നതിന് പകരം need to bring പറയുക.",
+          "retry_prompt_ml": "തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ എന്ന് Do I need to ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പൊതുസേവന കേന്ദ്രത്തിൽ സഹായം ചോദിക്കുക. ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കുകയും ഒരു തിരിച്ചറിയൽ രേഖ ആവശ്യമാണോ എന്ന് ചോദിക്കുകയും ചെയ്യുക.",
+        "context": "A public service desk rather than a bank; keep the request and document enquiry.",
+        "success_criteria": [
+          "Makes a polite request for help.",
+          "Asks a clear counter/location question.",
+          "Checks document requirements without assuming a universal rule."
+        ]
+      }
+    }
+  ],
+  "release_note": "Draft authoring-only enrichment for clinic and bank communication lessons. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+}
