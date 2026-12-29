@@ -318,3 +318,10 @@ A targeted review found three alternatives that were awkward or subtly changed t
 - `ml-en.stage1.ask-about-clothing-size-colour`: replaced the article-deficient `Do you have this in medium?` with `Is this available in a medium?`
 
 Added regression assertions for the new answers and for removal of the two incorrect alternatives. Canonical reference answers and lesson objectives are unchanged. Lessons remain draft pending educator review.
+
+
+## Exact-head CI corrections: accepted-answer duplication and evidence coverage
+
+- Removed the duplicate `This is my sister.` from `family-and-people` accepted answers because it is already the primary answer. Updated the regression test to assert it remains the primary answer and is not duplicated as an alternative.
+- Added `places_an_adjective_before_a_noun` to `describing-people-and-things` speaking completion evidence. This lesson has three learning objectives; the existing evidence covered object identification and describing words but did not explicitly cover adjective-before-noun placement.
+- These are validation-alignment corrections only; no canonical answer or lesson objective changed. Draft status and human-review requirements remain unchanged.
