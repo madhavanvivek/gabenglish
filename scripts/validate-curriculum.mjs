@@ -21,7 +21,7 @@ function normalizeAcceptedAnswer(answer) {
     .replace(/[’‘‛＇]/gu, "'")
     .replace(/[‐-‒–—―]/gu, "-")
     .trim()
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .toLocaleLowerCase("en");
 }
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
