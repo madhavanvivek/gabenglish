@@ -623,7 +623,11 @@
         ],
         "quick_check": {
           "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ? ഈ പുസ്തകത്തിന് എത്രയാണ്?",
-          "reference_answer": "Where do you live? Are you okay? How much is this book?"
+          "reference_answer": "Where do you live? Are you okay? How much is this book?",
+          "accepted_answers": [
+            "Where do you live? How are you? How much does this book cost?",
+            "Where are you living? Are you doing well? What's the price of this book?"
+          ]
         },
         "teaching_points": [
           {
@@ -1444,7 +1448,11 @@
         ],
         "quick_check": {
           "prompt": "എന്റെ കുടുംബത്തിൽ മൂന്ന് പേരുണ്ട്. ഇത് എന്റെ അമ്മയാണ്. എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.",
-          "reference_answer": "There are three people in my family. This is my mother. My mother is a teacher."
+          "reference_answer": "There are three people in my family. This is my mother. My mother is a teacher.",
+          "accepted_answers": [
+            "There are three of us in my family. This is my mother. She is a teacher.",
+            "My family has three people. This is my mum. She is a teacher."
+          ]
         },
         "teaching_points": [
           {
@@ -2840,7 +2848,10 @@
         "speaking_sentence_frame": "I work as a ____ / I study ____ / I help with ____. I usually ____. I also ____.",
         "quick_check": {
           "prompt": "ഞാൻ ഒരു കടയിൽ ജോലി ചെയ്യുന്നു. ഞാൻ ഉപഭോക്താക്കളെ സഹായിക്കുകയും ഫോൺ കോളുകൾക്ക് മറുപടി നൽകുകയും ചെയ്യുന്നു.",
-          "reference_answer": "I work in a shop. I help customers and answer phone calls."
+          "reference_answer": "I work in a shop. I help customers and answer phone calls.",
+          "accepted_answers": [
+            "I work at a shop. I help customers and take phone calls."
+          ]
         },
         "teaching_points": [
           {
