@@ -4534,7 +4534,11 @@
         ],
         "quick_check": {
           "prompt": "അടുത്ത ബസ് എപ്പോൾ എത്തും? ബസ് വൈകുന്നുണ്ടോ? എനിക്ക് റെയിൽവേ സ്റ്റേഷനിൽ എത്തണം.",
-          "reference_answer": "When will the next bus arrive? Is the bus delayed? I need to get to the railway station."
+          "reference_answer": "When will the next bus arrive? Is the bus delayed? I need to get to the railway station.",
+          "accepted_answers": [
+            "When is the next bus coming? Is the bus late? I have to go to the railway station.",
+            "When is the next bus due? Is it running late? I need to go to the railway station."
+          ]
         },
         "teaching_points": [
           {
