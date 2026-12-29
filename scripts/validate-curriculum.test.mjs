@@ -800,3 +800,18 @@ test("Stage 1 food-and-drinks practice accepts natural polite water requests",()
     assert.ok(water.accepted_answers.includes("Could I have some water, please?"));
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 curriculum requires enough speaking evidence tags for its objectives",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.daily-routine");
+    assert.ok(lesson,"expected daily-routine lesson");
+    lesson.body.speaking_completion_evidence=lesson.body.speaking_completion_evidence.slice(0,2);
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking completion evidence must provide at least one evidence tag per learning objective/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
