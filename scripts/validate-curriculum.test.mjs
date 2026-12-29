@@ -1071,3 +1071,19 @@ test("curriculum validator rejects a non-array prerequisite collection without c
     assert.doesNotMatch(result.stderr,/TypeError|entries is not a function/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects multi-lesson prerequisite cycles",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.introductions"];
+    });
+    editLessonById(directory,"ml-en.stage1.introductions",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.daily-routine"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prerequisite cycle: .*ml-en\\.stage1\\.daily-routine.*ml-en\\.stage1\\.introductions.*ml-en\\.stage1\\.daily-routine/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
