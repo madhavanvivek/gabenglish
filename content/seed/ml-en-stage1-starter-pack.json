@@ -925,7 +925,10 @@
               "I would like some water.",
               "I want some water."
             ],
-            "accepted_answers": [],
+            "accepted_answers": [
+              "I'd like some water, please.",
+              "Could I have some water, please?"
+            ],
             "hint": "വിനയത്തോടെ ചോദിക്കാൻ I would like ... ഉപയോഗിക്കാം.",
             "feedback": "I would like some water.",
             "stage_one_domain": "sentence_construction"
