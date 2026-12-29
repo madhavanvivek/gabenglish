@@ -270,3 +270,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Opening hours: accept equivalent question forms
 
 - `ml-en.stage1.ask-about-opening-hours` — added complete accepted-answer alternatives for the same three communicative goals: opening time, closing time and Sunday availability. Alternatives cover direct questions to staff (`When do you open?`) and third-person shop phrasing (`What time does the shop open?`). The canonical answer remains unchanged; a regression assertion covers the complete third-person variant. Lesson remains draft and pending human review.
+
+## Payment methods: natural cash-payment wording
+
+- `ml-en.stage1.ask-about-payment-methods-receipt` — corrected the accepted alternative `May I pay by cash?` to the natural `May I pay in cash?`. Added complete alternatives that preserve all three task intents: ask about cards, ask to pay in cash, and request a receipt. Added regression assertions for the natural phrase and to reject the incorrect preposition in accepted answers. Canonical answer unchanged; lesson remains draft and pending human review.
