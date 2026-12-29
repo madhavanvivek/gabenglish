@@ -1102,3 +1102,33 @@ test("Stage 1 validator enforces common-error guidance count and field-size limi
     }finally{rmSync(directory,{recursive:true,force:true});}
   }
 });
+
+test("Stage 1 validator accepts accented Latin-script repairs and rejects punctuation-only or emoji-mixed repairs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"accented_english",
+        learner_response_pattern:"I am from home.",
+        likely_issue:"The repair may need a natural English form.",
+        explanation_ml:"ഇംഗ്ലീഷിൽ സ്വാഭാവികമായ വാക്യരൂപം ഉപയോഗിക്കുക.",
+        retry_prompt_ml:"വീണ്ടും ഒരു ഇംഗ്ലീഷ് വാക്യം പറയൂ.",
+        accepted_repairs:["Café is near the station."]
+      }];
+    });
+    const accepted=runValidator(directory);
+    assert.equal(accepted.status,0,accepted.stderr);
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance[0].accepted_repairs=["!!!"];
+    });
+    const punctuationOnly=runValidator(directory);
+    assert.notEqual(punctuationOnly.status,0);
+    assert.match(punctuationOnly.stderr,/accepted_repairs must contain 1–5/);
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance[0].accepted_repairs=["I am ready 😀"];
+    });
+    const emojiMixed=runValidator(directory);
+    assert.notEqual(emojiMixed.status,0);
+    assert.match(emojiMixed.stderr,/accepted_repairs must contain 1–5/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
