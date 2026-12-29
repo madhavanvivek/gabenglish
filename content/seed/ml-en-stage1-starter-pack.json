@@ -776,7 +776,7 @@
           }
         ],
         "speaking_prompt": "When Gabroo speaks too quickly, politely ask for a slower repeat. If you need time to think, ask Gabroo to give you a minute.",
-        "speaking_sentence_frame": "Could you speak slowly, please? Could you repeat that? Could you give me a minute, please?",
+        "speaking_sentence_frame": "Could you speak ____ , please? Could you repeat ____? Could you give me ____?",
         "speaking_completion_evidence": [
           "politely_requests_slower_speech_or_repetition",
           "asks_for_time_politely"
@@ -4725,7 +4725,7 @@
           }
         ],
         "speaking_prompt": "Imagine you are chatting with a shop's customer-support team because your order has not arrived. Ask where it is, ask when it will arrive and explain that you are still waiting.",
-        "speaking_sentence_frame": "Where is my order? When will it arrive? I am still waiting for my order.",
+        "speaking_sentence_frame": "Where is my ____? When will it ____? I am still waiting for my ____.",
         "speaking_completion_evidence": [
           "asks_for_order_status",
           "asks_expected_delivery_time",
@@ -5074,7 +5074,7 @@
           }
         ],
         "speaking_prompt": "Role-play choosing a shirt in a clothing shop. Ask for a different size, check another colour and ask to try it on.",
-        "speaking_sentence_frame": "Do you have this shirt in a different size? Do you have it in another colour? Can I try it on?",
+        "speaking_sentence_frame": "Do you have this shirt in a different ____? Do you have it in another ____? Can I try it ____?",
         "speaking_completion_evidence": [
           "asks_for_a_different_size",
           "asks_for_a_different_colour",
