@@ -2155,3 +2155,23 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - Obtain human code review and physical Android acceptance evidence for the voice path using the documented non-production runbook.
 - Obtain educator, fluent Kerala Malayalam, English-language and learning-design review for Stage 1; keep recordings blocked until script approval and audio QA.
+
+## Automation continuation — 2026-12-29 (explicit transcript confirmation regression)
+
+- Repository default branch remains `main` at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281` (latest commit observed: remove educator screen from default branch, 2026-12-07). Repository is public; branch inventory returned 100 entries and may be incomplete. The recent commit list and PR listing were checked; there are many open draft PRs and no submitted reviews on the voice PRs inspected.
+- The requested handover file is still absent from `main` (404 at `docs/ai/GABROO_AUTOMATION_HANDOVER.md`) but exists on the active voice branch stack. This checkpoint is being recorded on PR #391's branch so continuity remains durable without changing `main`.
+- PR #391, `fix(voice): require explicit learner transcript confirmation`, is open, draft, unmerged, mergeable, with no submitted reviews. Exact head before this run: `a015c4513c6103ec616dd83ac5d46871d5724b13`; base `fix/gabroo-lesson-speaking-direction` at `356d9bceb5a79033904dec1813de779e3d548e46`.
+- Exact-head CI on `a015c4513c6103ec616dd83ac5d46871d5724b13`: push run `52524397257` and pull-request run `52524401495` both failed in contracts tests. API typecheck/tests and mobile typecheck/unit tests/Android bundle export passed. The one failure was `packages/contracts/src/gabroo-recognition.test.ts` — whitespace-only reviewed text reached Zod and raised its schema error instead of the stable learner-reviewed-transcript validation error expected by the new regression test.
+- Fixed the runtime guard in `packages/contracts/src/gabroo-recognition.ts`: normalize only string input, trim it, and reject empty/non-string text before schema parsing. This keeps malformed/blank learner text fail-closed and gives a stable boundary error. Existing regression cases cover whitespace, null, undefined, numeric and object inputs. Commit: `167aed86cda018d5f61238d4be2fa021e55eae73`.
+- Exact-head workflow lookup for the new code commit returned no push or PR runs yet. CI is therefore pending/unverified for `167aed86cda018d5f61238d4be2fa021e55eae73`; do not claim it passed. No local checkout/test runner was available in this automation session.
+- No provider was selected, no paid API call or audio persistence was made, no learner progression or production data was changed, no curriculum was published, and no merge/deployment occurred.
+
+### Blockers and approvals
+- PR #391 needs exact-head push and PR CI to complete successfully, followed by human code review. The PR remains draft/open/unmerged.
+- PR #373's bidirectional physical Android voice acceptance remains outstanding; CI bundle export is not device acceptance. Use the documented non-production runbook with an approved sandbox/mock recognizer.
+- Stage 1 beginner content remains draft pending English educator, fluent Kerala Malayalam editor and learning-design approval. Do not publish.
+- Provider/voice selection, paid usage, merge and production deployment remain explicit user-approval gates.
+
+### Single next implementation step
+
+- Re-check push and pull-request CI for exact head `167aed86cda018d5f61238d4be2fa021e55eae73`; inspect the contracts job result and fix any remaining regression before proceeding with the existing learner-to-Gabroo voice path.
