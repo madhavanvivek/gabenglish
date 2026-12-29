@@ -2250,10 +2250,10 @@
             "note_ml": "Let's-ന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുന്നു."
           },
           {
-            "prompt_ml": "ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
-            "target_en": "Would you like to come with us?",
+            "prompt_ml": "ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?",
+            "target_en": "Would you like to join us?",
             "accepted_alternatives": [
-              "Would you like to join us?"
+              "Would you like to come with us?"
             ],
             "note_ml": "മറ്റൊരാളെ മാന്യമായി ക്ഷണിക്കാൻ Would you like to + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം."
           }
@@ -2287,23 +2287,23 @@
             "stage_one_domain": "sentence_construction"
           },
           {
-            "prompt": "ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
+            "prompt": "ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?",
             "answers": [
-              "Would you like to come with us?"
-            ],
-            "accepted_answers": [
               "Would you like to join us?"
             ],
+            "accepted_answers": [
+              "Would you like to come with us?"
+            ],
             "hint": "Would you like to + verb എന്ന ക്ഷണരീതി ഉപയോഗിക്കൂ.",
-            "feedback": "ശരി! ഇത് മാന്യമായ ക്ഷണമാണ്.",
+            "feedback": "ശരി! Would you like to join us? എന്നത് മാന്യമായ ക്ഷണമാണ്.",
             "stage_one_domain": "functional_vocabulary"
           }
         ],
         "speaking_prompt": "Tell Gabroo one thing you will do tomorrow. Suggest a shared activity with “Let's …”, then invite a friend to join using “Would you like to …?”.",
         "speaking_sentence_frame": "Tomorrow, I will ____. Let's ____. Would you like to ____?",
         "quick_check": {
-          "prompt": "ഞാൻ നാളെ നിന്നെ വിളിക്കും. നമുക്ക് ഒരുമിച്ച് ചായ കുടിക്കാം. ഞങ്ങളോടൊപ്പം വരാൻ താൽപര്യമുണ്ടോ?",
-          "reference_answer": "I will call you tomorrow. Let's have tea together. Would you like to come with us?"
+          "prompt": "ഞാൻ നാളെ നിന്നെ വിളിക്കും. നമുക്ക് ഒരുമിച്ച് ചായ കുടിക്കാം. ഞങ്ങളോടൊപ്പം ചേരാൻ താൽപര്യമുണ്ടോ?",
+          "reference_answer": "I will call you tomorrow. Let's have tea together. Would you like to join us?"
         },
         "vocabulary": [
           {
