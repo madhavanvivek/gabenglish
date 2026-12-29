@@ -274,3 +274,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Payment methods: natural cash-payment wording
 
 - `ml-en.stage1.ask-about-payment-methods-receipt` — corrected the accepted alternative `May I pay by cash?` to the natural `May I pay in cash?`. Added complete alternatives that preserve all three task intents: ask about cards, ask to pay in cash, and request a receipt. Added regression assertions for the natural phrase and to reject the incorrect preposition in accepted answers. Canonical answer unchanged; lesson remains draft and pending human review.
+
+## Hotel check-in: accept natural booking and amenity phrasing
+
+- `ml-en.stage1.hotel-check-in` — added complete accepted-answer alternatives for the three task requirements: identify the booking name, ask the check-out time, and check room Wi-Fi. Alternatives include `My booking is under Anu Nair` and `Do you have Wi-Fi in the room?`, while retaining the canonical reference. Added a regression assertion. Lesson remains draft and pending human review.
