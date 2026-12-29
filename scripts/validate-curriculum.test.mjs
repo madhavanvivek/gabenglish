@@ -908,3 +908,16 @@ test("Stage 1 quick-check prompts must remain Malayalam learner input",()=>{
     assert.match(result.stderr,/quick-check prompt must contain Malayalam-script learner input/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 guided-practice answers must use English target-language text",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["ഞാൻ തയ്യാറാണ്."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted answers must use target-language English, not Malayalam-script support text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
