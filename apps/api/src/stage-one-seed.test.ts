@@ -127,6 +127,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(lostItem?.body.guided_practice[2].answers[0]).toBe("I last had them in the car.");
   const busDelay=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-bus-delay");
   expect(busDelay?.body.quick_check.reference_answer).toContain("Is the bus delayed?");
+  expect(busDelay?.body.quick_check.accepted_answers).toContain("When is the next bus due? Is it running late? I need to go to the railway station.");
   const delivery=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
   expect(delivery?.body.quick_check.reference_answer).toContain("I am still waiting for my order.");
   const clothing=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-clothing-size-colour");
