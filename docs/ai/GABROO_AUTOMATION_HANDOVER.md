@@ -2091,3 +2091,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Updated `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` to require checking fresh consent after discard, cancellation and failed recognition. Commit: `5e3ae3cd17d174464b733dc193c2b21ac96e15d5`.
 - This is a narrow privacy-state correction; it does not change provider, quota, transcript, or learner-message behavior. Exact-head CI must be checked after the latest code commit. Physical Android acceptance remains NOT RUN and is required for both learning directions with a non-production test account and sandbox/mock recognition.
 - No paid provider call, production learner data, merge, curriculum publication or deployment occurred.
+
+
+## Automation continuation — 2026-12-29 (voice CI recovery and curriculum audit)
+
+- Re-inspected PR #373 after the required conversation ID was added to the mobile recognition API. The first follow-up mobile typecheck exposed stale test calls and a reset fixture that omitted the new receipt field. Updated the recognition test inputs, asserted the conversation header, and kept the successful response fixture consistent. Latest code-bearing commit: `fbb5150a055a82f1c65b1fbc9835fb46792847cb`.
+- Exact-head pull-request workflow [#52470519328](https://github.com/madhavanvivek/gabenglish/actions/runs/52470519328) completed successfully: API and mobile jobs passed. API seed/prerequisite validation, editorial register/audio gate validation, strict review timestamp checks, reviewer-command smoke test, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests, and Expo Android production-bundle smoke export all passed. This is automated CI evidence only, not physical Android acceptance.
+- Audited the Stage 1 starter pack on PR #384 branch `content/stage1-change-train-ticket`: 39 lesson items; all passed the focused structural checks for Malayalam explanation, speaking prompt, speaking completion evidence, at least two guided practice items, learner-fillable sentence frame where supplied, unique guided prompts, and no duplicate answer strings within an exercise. The new train-ticket change enquiry includes three guided questions, three speaking evidence points, a matching script with three comprehension checks, independent practice, common-error guidance and spaced review. This audit is structural and does not certify translation naturalness, railway-policy accuracy, pedagogical suitability or audio quality.
+- Stage 1 review register remains at 0 approved lessons, 0 approved listening scripts and 0 approved enrichment entries. The lesson and script remain draft/script-only; no audio recording, learner import, curriculum publication or review status was changed.
+- Physical Android acceptance remains NOT RUN for both `ml_to_en` and `en_to_ml`. Use the documented runbook with a non-production build, test learner and approved sandbox/mock recognizer. No paid provider call, production learner data mutation, merge or deployment occurred.
+- PR #373 remains draft/open/unmerged; PR #384 remains draft/open/unmerged. Human review and physical-device evidence remain outstanding. Merge, production deployment and curriculum publication require separate explicit authorization.
+
+### Next steps
+
+- Continue with the exact-head checks for subsequent code changes, then obtain bidirectional physical Android acceptance evidence.
+- Obtain educator, fluent Kerala Malayalam editorial, English-language and learning-design review before Stage 1 approval; keep recording slots blocked until script approval and audio QA.
