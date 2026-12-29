@@ -311,16 +311,20 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("never as a proficiency score");
  });
 
- it("helps learners finish incomplete thoughts without guessing, scoring or revealing the sentence",()=>{
+ it("helps learners finish incomplete thoughts without guessing, scoring or revealing the sentence in every mode and direction",()=>{
+  const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
   for(const direction of ["ml_to_en","en_to_ml"] as const){
-   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:direction==="ml_to_en"?"ml":"en",learningDirection:direction,stage:1});
-   const guidance=policy.responseGuidance.join(" ");
-   expect(guidance).toContain("unfinished clause or fragment");
-   expect(guidance).toContain("do not complete it on their behalf");
-   expect(guidance).toContain("infer the intended meaning, score it");
-   expect(guidance).toContain("ask one short supportive follow-up in the configured support language");
-   expect(guidance).toContain("offer a small phrase starter or two simple choices");
-   expect(guidance).toContain("let them produce the rest");
+   for(const mode of modes){
+    const policy=buildGabrooTeachingPolicy({mode,supportLanguage:direction==="ml_to_en"?"ml":"en",learningDirection:direction,stage:1});
+    const guidance=policy.responseGuidance.join(" ");
+    expect(policy.learningDirection).toBe(direction);
+    expect(guidance).toContain("unfinished clause or fragment");
+    expect(guidance).toContain("do not complete it on their behalf");
+    expect(guidance).toContain("infer the intended meaning, score it");
+    expect(guidance).toContain("ask one short supportive follow-up in the configured support language");
+    expect(guidance).toContain("offer a small phrase starter or two simple choices");
+    expect(guidance).toContain("let them produce the rest");
+   }
   }
  });
 
