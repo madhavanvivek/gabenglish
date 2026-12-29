@@ -59,7 +59,7 @@ for(const asset of listeningAssets){
     if(check.choices.some(choice=>typeof choice.label!=="string"||!choice.label.trim()))fail(`Listening script ${asset.id} check ${check.id} contains an empty choice label.`);
     else{
      if(check.choices.some(choice=>!/[A-Za-z]/u.test(choice.label)||/[ഀ-ൿ]/u.test(choice.label)))fail(`Listening script ${asset.id} check ${check.id} choices must contain English labels only.`);
-     const labels=check.choices.map(choice=>choice.label.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu," "));
+     const labels=check.choices.map(choice=>choice.label.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," "));
      if(new Set(labels).size!==labels.length)fail(`Listening script ${asset.id} check ${check.id} contains duplicate choice labels.`);
     }
     if(!check.choices.some(choice=>choice.id===check.correct_option_id))fail(`Listening script ${asset.id} check ${check.id} references a correct option that does not exist.`);
