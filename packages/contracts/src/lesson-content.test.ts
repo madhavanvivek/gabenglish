@@ -47,6 +47,12 @@ describe("learner-safe lesson content",()=>{
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage_one_domain:"listening_comprehension"}]}).success).toBe(false);
   expect(learnerLessonContentSchema.safeParse({schema_version:1,blocks:[{...base,stage_one_domain:"guided_conversation"}]}).success).toBe(false);
  });
+ it("does not expose authoring-only common-error guidance through learner lesson projection",()=>{
+  const content={schema_version:1,authoring:{common_error_guidance:[{id:"missing_be_verb",likely_issue:"Possible omitted linking verb",explanation_ml:"മലയാളം വിശദീകരണം",retry_prompt_ml:"വീണ്ടും ശ്രമിക്കൂ",accepted_repairs:["I am from Kerala."]}]},blocks:[{type:"text",heading:"Introductions",body:"Practise a short introduction.",common_error_guidance:[{id:"missing_be_verb",likely_issue:"Possible omitted linking verb"}]}]};
+  const projected=projectLearnerLessonContent(content);
+  expect(projected).toEqual({schema_version:1,blocks:[{type:"text",heading:"Introductions",body:"Practise a short introduction."}]});
+  expect(JSON.stringify(projected)).not.toMatch(/common_error_guidance|likely_issue|accepted_repairs|retry_prompt_ml/);
+ });
  it("projects only learner-visible fields and strips authoring answer keys",()=>{
   const content={schema_version:1,blocks:[{type:"exercise",id:"q1",instruction:"Choose",prompt:"Pick one",response_type:"single_choice",stage_one_domain:"functional_vocabulary",options:[{id:"a",label:"A"},{id:"b",label:"B"}],correct_option_id:"a",answer_key:["a"],rubric:{secret:"private"}}]};
   const projected=projectLearnerLessonContent(content);
