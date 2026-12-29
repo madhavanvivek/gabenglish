@@ -943,8 +943,11 @@
           "states_a_food_they_do_not_eat"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം. ഞാൻ മീൻ കഴിക്കാറില്ല.",
-          "reference_answer": "I like coffee. I would like a glass of water, please. I do not eat fish."
+          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. ദയവായി എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം തരാമോ? ഞാൻ മീൻ കഴിക്കാറില്ല.",
+          "reference_answer": "I like coffee. Could I have a glass of water, please? I do not eat fish.",
+          "accepted_answers": [
+            "I like coffee. Can I have a glass of water, please? I do not eat fish."
+          ]
         },
         "teaching_points": [
           {
