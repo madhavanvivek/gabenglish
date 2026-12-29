@@ -14,6 +14,7 @@ const errors = [];
 const warnings = [];
 const lessons = [];
 const listeningAssets = [];
+const speakingPromptOwners = new Map();
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
 
 if (files.length === 0) {
@@ -168,6 +169,13 @@ for (const file of files) {
         }
         if (containsMalayalamScript(lesson.body.speaking_prompt)) {
           errors.push(label + ": speaking_prompt must contain English task text, not Malayalam-script learner guidance");
+        }
+        const normalizedSpeakingPrompt = lesson.body.speaking_prompt.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " ");
+        const previousSpeakingPromptLesson = speakingPromptOwners.get(normalizedSpeakingPrompt);
+        if (previousSpeakingPromptLesson) {
+          errors.push(label + ": speaking_prompt duplicates the task already used by " + previousSpeakingPromptLesson);
+        } else {
+          speakingPromptOwners.set(normalizedSpeakingPrompt, lesson.id || label);
         }
       }
       if (typeof lesson.body?.speaking_prompt_ml !== "string"
