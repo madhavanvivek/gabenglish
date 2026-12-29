@@ -26,6 +26,8 @@ const scriptIds=new Set(listening.audio_assets.map(item=>item.id));
 const listeningAssets=listening.audio_assets??[];
 unique(listeningAssets.map(asset=>asset.id),"Listening script pack");
 for(const asset of listeningAssets){
+ if(typeof asset.id!=="string"||!asset.id.trim())fail("Listening script has a missing or invalid ID.");
+ if(typeof asset.lesson_id!=="string"||!asset.lesson_id.trim())fail(`Listening script ${asset.id} has a missing or invalid lesson ID.`);
  if(!lessonIds.has(asset.lesson_id))fail(`Listening script ${asset.id} references unknown lesson ${asset.lesson_id}.`);
  if(asset.audio_status!=="script_only")fail(`Listening script ${asset.id} must remain script_only until recording and QA are authorised.`);
  if(typeof asset.title!=="string"||!asset.title.trim())fail(`Listening script ${asset.id} is missing a learner-facing title.`);
@@ -35,17 +37,23 @@ for(const asset of listeningAssets){
  if(asset.transcript_policy!=="hide_until_first_attempt")fail(`Listening script ${asset.id} must hide its transcript until the first attempt.`);
  if(!Array.isArray(asset.playback_profiles)||asset.playback_profiles.length!==2||!asset.playback_profiles.includes("slow_clear")||!asset.playback_profiles.includes("natural_paced"))fail(`Listening script ${asset.id} must define slow_clear and natural_paced playback profiles.`);
  if(!Array.isArray(asset.turns)||asset.turns.length<2)fail(`Listening script ${asset.id} must contain at least two dialogue turns.`);
- else for(const [index,turn] of asset.turns.entries()){
+ else{
+  const speakers=new Set(asset.turns.map(turn=>turn.speaker).filter(speaker=>typeof speaker==="string"&&speaker.trim()));
+  if(speakers.size<2)fail(`Listening script ${asset.id} must contain at least two distinct speakers.`);
+  for(const [index,turn] of asset.turns.entries()){
   if(typeof turn.speaker!=="string"||!turn.speaker.trim()||typeof turn.text!=="string"||!turn.text.trim())fail(`Listening script ${asset.id} has an incomplete dialogue turn at index ${index}.`);
+  }
  }
  if(!Array.isArray(asset.checks)||asset.checks.length<2||asset.checks.length>4)fail(`Listening script ${asset.id} must contain between two and four comprehension checks.`);
  else{
   unique(asset.checks.map(check=>check.id),`Listening script ${asset.id} check set`);
   for(const check of asset.checks){
+   if(typeof check.id!=="string"||!check.id.trim())fail(`Listening script ${asset.id} has a comprehension check with a missing or invalid ID.`);
    if(typeof check.prompt_ml!=="string"||!check.prompt_ml.trim())fail(`Listening script ${asset.id} check ${check.id} is missing its Malayalam prompt.`);
    if(!Array.isArray(check.choices)||check.choices.length<2||check.choices.length>4)fail(`Listening script ${asset.id} check ${check.id} must contain between two and four choices.`);
    else{
     unique(check.choices.map(choice=>choice.id),`Listening script ${asset.id} check ${check.id} choices`);
+    if(check.choices.some(choice=>typeof choice.id!=="string"||!choice.id.trim()))fail(`Listening script ${asset.id} check ${check.id} contains a missing or invalid choice ID.`);
     if(check.choices.some(choice=>typeof choice.label!=="string"||!choice.label.trim()))fail(`Listening script ${asset.id} check ${check.id} contains an empty choice label.`);
     if(!check.choices.some(choice=>choice.id===check.correct_option_id))fail(`Listening script ${asset.id} check ${check.id} references a correct option that does not exist.`);
    }
