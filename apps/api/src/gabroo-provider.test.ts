@@ -250,6 +250,26 @@ describe("Gabroo chat-completions provider",()=>{
   expect(result.vocabularyEvaluations).toBeUndefined();
  });
 
+ it("rejects structured JSON without a usable learner-facing reply",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({reply:"   ",vocabulary_evaluations:[]})}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
+  await expect(provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],
+   signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}]
+  })).rejects.toThrow("invalid structured reply");
+ });
+
+ it("does not expose parseable provider metadata objects as learner replies",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:JSON.stringify({diagnostic:"upstream internal detail"})}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
+  await expect(provider.reply({
+   mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],
+   signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[],
+   vocabularyEvaluationTargets:[{vocabularyItemId:"11111111-1111-4111-8111-111111111111",matchedTerm:"happiness"}]
+  })).rejects.toThrow("invalid structured reply");
+ });
+
  it("keeps a conversational reply when the provider ignores structured JSON mode",async()=>{
   const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
   const provider=createGabrooChatCompletionsProvider(config,async()=>new Response(JSON.stringify({choices:[{message:{content:"Nice try! Let's practise once more."}}]}),{status:200,headers:{"content-type":"application/json"}}))!;
