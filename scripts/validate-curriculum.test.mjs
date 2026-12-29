@@ -122,6 +122,18 @@ test("curriculum validator rejects duplicate alternatives within a teaching-poin
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator normalizes Unicode compatibility forms before comparing answers",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["Ｍｙ　ｎａｍｅ　ｉｓ　Ｒａｈｕｌ．"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_answers must not duplicate a primary or alternate answer/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 function editFirstEnrichment(directory,edit){
   const path=join(directory,"content/editorial/stage-one-enrichment-batch-01.json");
   const batch=JSON.parse(readFileSync(path,"utf8"));
