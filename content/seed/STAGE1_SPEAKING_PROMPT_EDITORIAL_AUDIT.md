@@ -143,7 +143,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.work-and-study` — broadened the learner's choice from work or studies to work, studies, or regular daily responsibilities. Added a simple household-responsibility example (`I help at home and water the plants.`) and a matching teaching point, while retaining the existing work and study examples. The objective, bilingual speaking prompt, sentence frame and completion evidence now refer to the selected context. This remains draft wording; a fluent Kerala Malayalam editor and English educator must verify naturalness, equivalence and Stage 1 suitability. All lessons remain draft/pending review.
 
 
-- `ml-en.stage1.train-ticket-and-platform` — changed the speaking scenario from a fixed ticket to Kannur to a destination chosen by the learner, matching the blank destination slot in the sentence frame and the objective's general destination wording. The guided-practice examples remain fixed to Kannur as a worked example. Reviewer should verify that the Malayalam instruction is natural and that the prompt/frame provide enough context for the fare question.
+- `ml-en.stage1.train-ticket-and-platform` — changed the main speaking scenario from a fixed ticket to Kannur to a destination chosen by the learner, matching the blank destination slot in the sentence frame and the objective's general destination wording. Guided-practice examples and the quick-check translation exercise retain Kannur as a concrete worked example; they do not change the open-ended speaking task. Reviewer should verify that the Malayalam instruction is natural and that the prompt/frame provide enough context for the fare question.
 
 ## Objective, practice and speaking-evidence alignment follow-up
 
@@ -153,7 +153,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - These are structural/content-alignment corrections only. Malayalam and English naturalness, pedagogy and Stage 1 suitability remain subject to human editorial review; lessons remain draft/pending.
 
 
-- Follow-up for `ml-en.stage1.train-ticket-and-platform`: generalized the lesson-level `accepted_alternatives` list to use `[destination]` rather than hard-coding Kannur. The speaking prompt now permits learner-selected destinations, so the reusable accepted-answer metadata must not imply that every learner must travel to Kannur. The guided-practice Kannur examples remain fixed as examples.
+- Follow-up for `ml-en.stage1.train-ticket-and-platform`: generalized the lesson-level `accepted_alternatives` list to use `[destination]` rather than hard-coding Kannur. The speaking prompt permits learner-selected destinations, so reusable accepted-answer metadata does not imply that every learner must travel to Kannur. Guided-practice and quick-check items retain Kannur as explicit sample answers.
 
 
 - `ml-en.stage1.ask-about-opening-hours` — clarified the distinction between recurring Sunday opening (`Are you open on Sundays?`) and asking about one specific Sunday (`Are you open on Sunday?`). Added the singular form to guided-practice and lesson-level accepted alternatives, and expanded the Malayalam teaching note to explain the distinction. Educator review should confirm the Malayalam wording and whether both forms suit the intended scenario.
