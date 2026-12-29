@@ -711,3 +711,24 @@ describe("Gabroo meaning-first response policy",()=>{
   }
  });
 });
+
+
+describe("Gabroo semantic policy across every conversation mode",()=>{
+ const modes=["free_flow","gentle_correction","detailed_correction","topic_practice","role_play","vocabulary_building","confidence_practice"] as const;
+ const directions=[
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const}
+ ];
+ it.each(directions)("preserves meaning-first safeguards for both learning directions in every mode: $direction",({direction,support,target})=>{
+  for(const mode of modes){
+   const policy=buildGabrooTeachingPolicy({mode,supportLanguage:support,learningDirection:direction,targetLanguage:target,stage:1});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(policy.learningDirection).toBe(direction);
+   expect(policy.targetLanguage).toBe(target);
+   expect(guidance).toContain("Evaluate the learner's intended meaning and task completion separately from grammar, vocabulary and naturalness.");
+   expect(guidance).toContain("Accept a clear, contextually valid paraphrase");
+   expect(guidance).toContain("ask one short clarification in the configured support language");
+   expect(guidance).toContain("Never infer pronunciation quality from typed text or transcript spelling alone.");
+  }
+ });
+});
