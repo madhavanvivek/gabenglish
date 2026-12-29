@@ -250,3 +250,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Train-ticket fare follow-up wording
 
 - `ml-en.stage1.train-ticket-and-platform` — changed the fare question in the quick check from repeating “How much is a ticket to Kannur?” immediately after asking for a ticket to the more natural conversational follow-up “How much is it?”, matching the lesson's sentence frame. The Malayalam prompt now uses the corresponding referential question. Regression assertions cover both the English and Malayalam wording. The lesson remains draft/pending human editorial review.
+
+## Daily routine sequencing and natural phrasing
+
+- `ml-en.stage1.daily-routine` — removed the repeated “in the morning” phrase from the second sentence. The quick check now models the sequence naturally: wake-up time, `Then I go for a walk`, and current condition. The Malayalam prompt uses the corresponding `തുടർന്ന്` transition. Regression checks cover the English transition and Malayalam prompt. Draft and human-review status are unchanged.
