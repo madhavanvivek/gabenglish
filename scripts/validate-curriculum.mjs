@@ -137,6 +137,24 @@ for (const file of files) {
     // Enforce the learner-facing completeness contract for the dedicated
     // Malayalam-to-English Stage 1 pack, without constraining other seed packs.
     if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1) {
+      const objectives = lesson.learning_objectives;
+      if (!Array.isArray(objectives) || objectives.length === 0) {
+        errors.push(label + ": Stage 1 requires at least one learning objective");
+      } else {
+        const objectiveSet = new Set();
+        for (const [objectiveIndex, objective] of objectives.entries()) {
+          const objectiveLabel = label + " learning_objectives[" + objectiveIndex + "]";
+          if (typeof objective !== "string" || !objective.trim() || objective.length > 200) {
+            errors.push(objectiveLabel + ": objective must be non-empty text of at most 200 characters");
+            continue;
+          }
+          const normalizedObjective = objective.normalize("NFKC").trim().replace(/\\s+/gu, " ").toLocaleLowerCase("en");
+          if (objectiveSet.has(normalizedObjective)) {
+            errors.push(objectiveLabel + ": duplicate learning objective");
+          }
+          objectiveSet.add(normalizedObjective);
+        }
+      }
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
         errors.push(label + ": Stage 1 requires at least three bilingual examples");
