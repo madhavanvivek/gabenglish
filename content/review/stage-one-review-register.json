@@ -34,12 +34,12 @@
     "enrichment_batches": "content/editorial/stage-one-enrichment-batch-*.json"
   },
   "summary": {
-    "lesson_count": 36,
-    "listening_script_count": 37,
-    "lesson_items": 36,
+    "lesson_count": 37,
+    "listening_script_count": 38,
+    "lesson_items": 37,
     "approved_lessons": 0,
     "approved_listening_scripts": 0,
-    "enrichment_entry_count": 49,
+    "enrichment_entry_count": 50,
     "approved_enrichment_entries": 0
   },
   "lesson_reviews": [
@@ -1061,6 +1061,35 @@
     {
       "id": "ml-en.stage1.ask-school-office-about-enrolment",
       "title": "Ask a school office about enrolment",
+      "kind": "lesson",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.send-a-parcel-at-post-office",
+      "title": "Send a parcel at the post office",
       "kind": "lesson",
       "status": "pending_review",
       "reviewers": {
@@ -2352,6 +2381,41 @@
     {
       "id": "ml-en.stage1.listen.ask-school-office-about-enrolment",
       "title": "Asking at a course office",
+      "kind": "listening_script",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "listening_assessment_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "audio_qa": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.listen.send-a-parcel-at-post-office",
+      "title": "Sending a parcel at the post office",
       "kind": "listening_script",
       "status": "pending_review",
       "reviewers": {
@@ -3880,6 +3944,37 @@
       "kind": "enrichment",
       "source": "content/editorial/stage-one-enrichment-batch-10.json",
       "lesson_id": "ml-en.stage1.ask-school-office-about-enrolment",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-10::ml-en.stage1.send-a-parcel-at-post-office",
+      "title": "Batch 10 — Send a parcel at the post office",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-10.json",
+      "lesson_id": "ml-en.stage1.send-a-parcel-at-post-office",
       "status": "pending_review",
       "reviewers": {
         "kerala_malayalam_editor": {
