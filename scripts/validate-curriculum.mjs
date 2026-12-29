@@ -172,9 +172,17 @@ for (const file of files) {
         errors.push(label + ": Stage 1 requires at least three guided practice turns");
       } else {
         for (const [exerciseIndex, exercise] of exercises.entries()) {
+          const exerciseLabel = label + " guided_practice[" + exerciseIndex + "]";
           const prompt = exercise?.prompt ?? exercise?.prompt_en;
           if (!containsMalayalamScript(prompt)) {
-            errors.push(label + " guided_practice[" + exerciseIndex + "]: prompt must include Malayalam-script learner input");
+            errors.push(exerciseLabel + ": prompt must include Malayalam-script learner input");
+          }
+          const answers = [
+            ...(Array.isArray(exercise?.answers) ? exercise.answers : []),
+            ...(Array.isArray(exercise?.accepted_answers) ? exercise.accepted_answers : [])
+          ];
+          if (answers.some((answer) => typeof answer === "string" && containsMalayalamScript(answer))) {
+            errors.push(exerciseLabel + ": accepted answers must use target-language English, not Malayalam-script support text");
           }
         }
       }
