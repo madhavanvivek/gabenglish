@@ -83,7 +83,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(mappedIntroSecondExercise?.accepted_answers).toContain("I'm from Kannur.");
   expect(projectLearnerLessonContent(mappedIntroductions)).not.toHaveProperty("authoring");
   const dailyRoutine=seed.items.find(item=>item.id==="ml-en.stage1.daily-routine");
-  expect(dailyRoutine?.body.quick_check.reference_answer).toContain("I go for a walk in the morning.");
+  expect(dailyRoutine?.body.quick_check.reference_answer).toContain("Then I go for a walk.");
+  expect(dailyRoutine?.body.quick_check.prompt).toContain("തുടർന്ന് നടക്കാൻ പോകും");
   const politeRequests=seed.items.find(item=>item.id==="ml-en.stage1.polite-requests");
   expect(politeRequests?.body.quick_check.reference_answer).toContain("Could you say that again");
   const describingObjects=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
