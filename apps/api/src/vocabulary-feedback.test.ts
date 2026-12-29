@@ -29,6 +29,20 @@ describe("validateVocabularyFeedback", () => {
     expect(validateVocabularyFeedback([valid, { ...valid, grammar: "appropriate" }], [eligibleId])).toEqual([valid]);
   });
 
+  it("keeps valid evaluations when a sibling evaluation is malformed", () => {
+    const malformed = { ...valid, vocabulary_item_id: otherId, grammar: "mastered" };
+    expect(validateVocabularyFeedback([malformed, valid], [eligibleId])).toEqual([valid]);
+  });
+
+  it("ignores malformed entries without allowing them to reserve an eligible item ID", () => {
+    const malformed = { ...valid, feedback: " " };
+    expect(validateVocabularyFeedback([malformed, valid], [eligibleId])).toEqual([valid]);
+  });
+
+  it("rejects an oversized evaluation array", () => {
+    expect(validateVocabularyFeedback(Array.from({ length: 26 }, () => valid), [eligibleId])).toEqual([]);
+  });
+
   it("rejects a non-array payload", () => {
     expect(validateVocabularyFeedback(valid, [eligibleId])).toEqual([]);
   });
