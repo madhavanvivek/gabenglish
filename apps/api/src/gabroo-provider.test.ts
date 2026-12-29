@@ -519,3 +519,49 @@ describe("Gabroo chat-completions provider",()=>{
    feedback:"The current sentence communicates the intended meaning."
   }]);
  });
+
+
+describe("Gabroo meaning-first policy reaches the model boundary",()=>{
+ it.each([
+  {direction:"ml_to_en" as const,support:"ml" as const,target:"en" as const},
+  {direction:"en_to_ml" as const,support:"en" as const,target:"ml" as const}
+ ])("forwards semantic evaluation rules as server-authored system guidance for $direction",async({direction,support,target})=>{
+  const config=loadConfig({
+   NODE_ENV:"test",
+   GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",
+   GABROO_PROVIDER_API_KEY:"test-secret",
+   GABROO_PROVIDER_MODEL:"gabroo-test"
+  });
+  let requestBody:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   requestBody=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"നന്നായി. One more try!"}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const semanticPolicy:GabrooTeachingPolicy={
+   ...policy,
+   supportLanguage:support,
+   learningDirection:direction,
+   targetLanguage:target,
+   responseGuidance:[
+    ...policy.responseGuidance,
+    "Evaluate the learner's intended meaning and task completion separately from grammar, vocabulary and naturalness.",
+    "Accept a clear, contextually valid paraphrase even when it differs from a sample or reference sentence; never use exact-string matching as the standard for open-ended conversation.",
+    "If the learner's meaning or the task requirement is genuinely ambiguous, ask one short clarification in the configured support language instead of guessing.",
+    "Never infer pronunciation quality from typed text or transcript spelling alone."
+   ]
+  };
+  const result=await provider.reply({
+   mode:"gentle_correction",supportLanguage:support,learningDirection:direction,targetLanguage:target,
+   currentLessonId:null,history:[{role:"user",content:direction==="ml_to_en"?"I go to work yesterday.":"I want to say hello."}],
+   signal:new AbortController().signal,teachingPolicy:semanticPolicy,curriculumContext:[]
+  });
+  const system=requestBody.messages[0].content as string;
+  expect(result.content).toBe("നന്നായി. One more try!");
+  expect(requestBody.messages[0].role).toBe("system");
+  expect(system).toContain("server-authored responseGuidance");
+  expect(system).toContain("Evaluate the learner's intended meaning and task completion separately from grammar");
+  expect(system).toContain("never use exact-string matching as the standard for open-ended conversation");
+  expect(system).toContain("ask one short clarification in the configured support language instead of guessing");
+  expect(system).toContain("Never infer pronunciation quality from typed text");
+ });
+});
