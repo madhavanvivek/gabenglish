@@ -4706,7 +4706,11 @@
         ],
         "quick_check": {
           "prompt": "എന്റെ ഓർഡർ എവിടെയാണ്? അത് എപ്പോൾ എത്തും? ഞാൻ ഇപ്പോഴും എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്.",
-          "reference_answer": "Where is my order? When will it arrive? I am still waiting for my order."
+          "reference_answer": "Where is my order? When will it arrive? I am still waiting for my order.",
+          "accepted_answers": [
+            "Can you tell me where my order is? When is it coming? My order has not arrived yet.",
+            "Where is my order? When is it due to arrive? I am still waiting for it."
+          ]
         },
         "teaching_points": [
           {
