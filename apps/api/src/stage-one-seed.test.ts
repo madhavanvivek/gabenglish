@@ -130,6 +130,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(busDelay?.body.quick_check.accepted_answers).toContain("When is the next bus due? Is it running late? I need to go to the railway station.");
   const delivery=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
   expect(delivery?.body.quick_check.reference_answer).toContain("I am still waiting for my order.");
+  expect(delivery?.body.quick_check.accepted_answers).toContain("Where is my order? When is it due to arrive? I am still waiting for it.");
   const clothing=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-clothing-size-colour");
   expect(clothing?.body.quick_check.reference_answer).toContain("Do you have it in blue?");
   const train=seed.items.find(item=>item.id==="ml-en.stage1.train-ticket-and-platform");
