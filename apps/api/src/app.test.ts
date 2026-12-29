@@ -1308,4 +1308,45 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   }finally{await app.close();}
  });
 
+ it("completes the linked speaking session before deleting an owned Gabroo conversation",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000013";
+  const sessionId="00000000-0000-4000-8000-000000000052";
+  const statements:Array<{sql:string;values?:unknown[]}>= [];
+  const pool={
+   query:async(sql:string)=>{
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    return {rows:[]};
+   },
+   connect:async()=>({
+    query:async(sql:string,values?:unknown[])=>{
+     statements.push({sql,values});
+     if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+     if(sql.includes("SELECT id,learning_session_id FROM gabroo_conversations"))return {rows:[{id:conversationId,learning_session_id:sessionId}]};
+     if(sql.includes("UPDATE speaking_sessions SET status='completed'"))return {rows:[],rowCount:1};
+     if(sql.includes("DELETE FROM gabroo_conversations"))return {rows:[{id:conversationId}],rowCount:1};
+     throw new Error("Unexpected query in Gabroo conversation deletion test: "+sql);
+    },
+    release:()=>undefined
+   })
+  } as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"DELETE",
+    url:"/api/v1/gabroo/conversations/"+conversationId,
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}
+   });
+   expect(response.statusCode).toBe(204);
+   const sessionUpdate=statements.find(item=>item.sql.includes("UPDATE speaking_sessions SET status='completed'"));
+   const conversationDelete=statements.find(item=>item.sql.includes("DELETE FROM gabroo_conversations"));
+   expect(sessionUpdate?.values).toEqual([sessionId,learnerId]);
+   expect(conversationDelete?.values).toEqual([conversationId,learnerId]);
+   expect(statements.findIndex(item=>item.sql==="BEGIN")).toBeLessThan(statements.indexOf(sessionUpdate!));
+   expect(statements.indexOf(sessionUpdate!)).toBeLessThan(statements.indexOf(conversationDelete!));
+   expect(statements.findIndex(item=>item.sql==="COMMIT")).toBeGreaterThan(statements.indexOf(conversationDelete!));
+  }finally{await app.close();}
+ });
+
 });
