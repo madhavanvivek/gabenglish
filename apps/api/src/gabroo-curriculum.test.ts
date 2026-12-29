@@ -240,4 +240,14 @@ describe("Gabroo role-play lesson selection",()=>{
  it("uses one relevant lesson when role-play was not started from a lesson",()=>{
   expect(selectGabrooRoleplayCurriculumContext(context,null).map(item=>item.lessonId)).toEqual(["selected"]);
  });
+ it("rejects curriculum coaching when Malayalam is truncated away before validation",()=>{
+  const commonError={
+   learner_pattern:"TRUNCATED_MALAYALAM_ONLY",
+   correction_en:"I am ready.",
+   explanation_ml:"A".repeat(401)+"മലയാളം",
+   retry_prompt_ml:"വീണ്ടും പറയൂ."
+  };
+  const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:[commonError]}}}});
+  expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching).toBeNull();
+ });
 });
