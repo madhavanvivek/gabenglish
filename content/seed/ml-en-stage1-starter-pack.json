@@ -5968,7 +5968,8 @@
               "Does this bus go to the medical college?"
             ],
             "accepted_answers": [
-              "Does this bus go to the Medical College?"
+              "Can you help me, please?",
+              "Could you please help me?"
             ],
             "hint": "ബസ് ഒരു സ്ഥലത്തേക്ക് പോകുമോ എന്ന് ചോദിക്കാൻ Does this bus go to ...? ഉപയോഗിക്കാം.",
             "feedback": "നന്നായി! ബസിന്റെ ലക്ഷ്യസ്ഥാനം ചോദിച്ചു.",
