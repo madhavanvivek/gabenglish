@@ -142,6 +142,8 @@ for(const asset of assets){
  const recordingEvidencePresent=asset.checksum_sha256!==null||asset.duration_ms!==null||asset.recorded_by!==null||asset.recorded_at!==null;
  if(recordingEvidencePresent&&!asset.audio_file)fail(`Recording slot ${asset.id} contains recording provenance without an audio file.`);
  if(asset.qa_status==="not_started"&&(asset.qa_reviewer!==null||asset.qa_reviewed_at!==null))fail(`Recording slot ${asset.id} must not contain QA reviewer metadata before QA starts.`);
+ if(asset.qa_status==="not_started"&&qaCheckValues.some(([,value])=>value!=="pending"))fail(`Recording slot ${asset.id} must keep all QA checks pending until QA starts.`);
+ if(asset.qa_status==="changes_requested"&&asset.status!=="qa_changes_requested")fail(`Slot ${asset.id} cannot record requested QA changes while its recording status is ${asset.status}.`);
  if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&(!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`Recording slot ${asset.id} needs reviewer identity and timestamp for its active or completed QA status.`);
  const review=scripts.find(x=>x.id===asset.listening_script_id);
  const scriptApproved=review?.status==="approved"&&review.decision==="approved"&&requiredListeningRoles.every(role=>review.reviewers?.[role]?.status==="approved");
