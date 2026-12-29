@@ -1070,3 +1070,33 @@ test("Stage 1 validator leaves common-error guidance optional for existing draft
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 validator enforces common-error guidance count and field-size limits",()=>{
+  const validEntry={
+    id:"missing_be_verb",
+    learner_response_pattern:"I from home.",
+    likely_issue:"Missing be verb",
+    explanation_ml:"വ്യാഖ്യാനം",
+    retry_prompt_ml:"വീണ്ടും പറയൂ",
+    accepted_repairs:["I am from home."]
+  };
+  const cases=[
+    {guidance:[],expected:/must contain 1–5 guidance entries/},
+    {guidance:Array.from({length:6},(_,index)=>({...validEntry,id:"guidance_"+index})),expected:/must contain 1–5 guidance entries/},
+    {guidance:[{...validEntry,learner_response_pattern:"x".repeat(241)}],expected:/learner_response_pattern must be non-empty text/},
+    {guidance:[{...validEntry,likely_issue:"x".repeat(241)}],expected:/likely_issue must be non-empty text/},
+    {guidance:[{...validEntry,explanation_ml:"മ".repeat(501)}],expected:/explanation_ml must contain Malayalam-script text/},
+    {guidance:[{...validEntry,retry_prompt_ml:"വ".repeat(501)}],expected:/retry_prompt_ml must contain Malayalam-script text/},
+    {guidance:[{...validEntry,accepted_repairs:Array.from({length:6},(_,index)=>"I am from place "+index+".")}],expected:/accepted_repairs must contain 1–5/}
+  ];
+  for(const item of cases){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{lesson.body.common_error_guidance=item.guidance;});
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,item.expected);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
