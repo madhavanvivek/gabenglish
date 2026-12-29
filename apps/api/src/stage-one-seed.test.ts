@@ -203,7 +203,7 @@ describe("Stage 1 seed import mapping",()=>{
   const ids=new Set(seed.items.map(item=>item.id));
   for(const item of seed.items)for(const prerequisite of item.prerequisites)expect(ids.has(prerequisite)).toBe(true);
   const exerciseIds=seed.items.flatMap(item=>item.body.guided_practice.map((_,index)=>item.id+"-"+index));
-  expect(new Set(exerciseIds).size).toBe(106);
+  expect(new Set(exerciseIds).size).toBe(115);
   const appointmentStructure=seed.items.find(item=>item.id==="ml-en.stage1.make-appointments");
   expect(appointmentStructure).toMatchObject({title:"Make a simple appointment",prerequisites:["ml-en.stage1.permissions-and-availability","ml-en.stage1.plans-and-invitations"],editorial:{review_status:"pending"},status:"draft"});
   expect(appointmentStructure?.body.guided_practice).toHaveLength(4);
