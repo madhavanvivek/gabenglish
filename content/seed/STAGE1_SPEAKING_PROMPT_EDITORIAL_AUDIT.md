@@ -338,3 +338,11 @@ Added regression assertions for the new answers and for removal of the two incor
 
 - Corrected the punctuation regression assertion to expect the question mark in `Is this available in a medium?` (the previous assertion still expected the old period).
 - Added a focused test ensuring the object-description lesson's adjective-before-noun objective remains represented in its speaking completion evidence.
+
+
+## Regression-test follow-up — accepted-answer uniqueness
+
+- `ml-en.stage1.work-and-study` — the guided-practice accepted answer for the home-responsibilities prompt is now a distinct alternative (`I help around the house and water the plants.`), while the primary answer remains `I help at home and water the plants.`
+- Updated the curriculum-validator regression assertion to expect the distinct accepted alternative. This resolves the stale test expectation identified in CI; the latest CI run must still pass before the branch is considered green.
+- Structural verification on the latest audited seed found no accepted-answer duplicates against primary answers, no repeated accepted alternatives within an exercise, all 32 sentence frames with learner-fillable blanks, and evidence-tag counts covering learning-objective counts.
+- All 32 lessons remain `draft` with editorial review `pending`. This update records a test/content consistency correction only; it is not Malayalam/English editorial approval or permission to publish.
