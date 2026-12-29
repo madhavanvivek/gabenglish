@@ -966,7 +966,8 @@
           "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. ദയവായി എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം തരാമോ? ഞാൻ മീൻ കഴിക്കാറില്ല.",
           "reference_answer": "I like coffee. Could I have a glass of water, please? I do not eat fish.",
           "accepted_answers": [
-            "I like coffee. Can I have a glass of water, please? I do not eat fish."
+            "I like coffee. Can I have a glass of water, please? I do not eat fish.",
+            "I enjoy coffee. Could I have some water, please? I don't eat fish."
           ]
         },
         "teaching_points": [
@@ -1132,7 +1133,8 @@
           "prompt": "ഈ ബാഗിന് എത്രയാണ്? എനിക്ക് ഇത് വാങ്ങണം.",
           "reference_answer": "How much is this bag? I would like to buy it.",
           "accepted_answers": [
-            "How much does this bag cost? I'd like to buy it."
+            "How much does this bag cost? I'd like to buy it.",
+            "How much does this bag cost? I'd like to purchase it, please."
           ]
         },
         "teaching_points": [
@@ -1296,7 +1298,8 @@
           "prompt": "റെയിൽവേ സ്റ്റേഷൻ എവിടെയാണ്? ബാങ്കിലേക്ക് പോകാൻ നേരെ പോകുക. അടുത്ത റോഡിൽ വലത്തോട്ട് തിരിയുക.",
           "reference_answer": "Where is the railway station? To get to the bank, go straight ahead. Turn right at the next road.",
           "accepted_answers": [
-            "Where is the railway station? Go straight. Turn right at the next road to reach the bank."
+            "Where is the railway station? Go straight. Turn right at the next road to reach the bank.",
+            "Excuse me, how do I get to the railway station? Go straight and turn right at the next road."
           ]
         },
         "teaching_points": [
@@ -1849,7 +1852,8 @@
           "prompt": "ഇത് ഒരു പുതിയ ഫോണാണ്. ഇത് കറുത്തതാണ്.",
           "reference_answer": "This is a new phone. It is black.",
           "accepted_answers": [
-            "This is a new mobile phone. It is black."
+            "This is a new mobile phone. It is black.",
+            "This phone is new and black."
           ]
         },
         "vocabulary": [
@@ -2010,7 +2014,8 @@
           "prompt": "കട എന്റെ വീടിന്റെ അടുത്താണ്. ഇന്ന് നല്ല ചൂടാണ്.",
           "reference_answer": "The shop is near my house. It is hot today.",
           "accepted_answers": [
-            "There is a shop near my house. It is very hot today."
+            "There is a shop near my house. It is very hot today.",
+            "The shop is close to my house. It's really hot today."
           ]
         },
         "vocabulary": [
@@ -2186,7 +2191,8 @@
           "prompt": "ഇന്ന് എനിക്ക് ക്ഷീണം തോന്നുന്നു. എനിക്ക് കുറച്ച് വെള്ളം വേണം. ദയവായി എന്നെ സഹായിക്കാമോ?",
           "reference_answer": "I feel tired today. I need some water. Could you help me, please?",
           "accepted_answers": [
-            "I'm tired today. I need some water. Can you help me, please?"
+            "I'm tired today. I need some water. Can you help me, please?",
+            "I'm feeling tired today. I'd like some water. Could you please help me?"
           ]
         },
         "vocabulary": [
@@ -2524,7 +2530,8 @@
           "prompt": "ഈ സ്ഥലം മനോഹരമാണെന്ന് ഞാൻ കരുതുന്നു. എനിക്ക് ഈ സ്ഥലം ഇഷ്ടമാണ്, കാരണം ഇത് ശാന്തമാണ്.",
           "reference_answer": "I think this place is beautiful. I like this place because it is peaceful.",
           "accepted_answers": [
-            "I think this is a beautiful place. I like it because it is quiet."
+            "I think this is a beautiful place. I like it because it is quiet.",
+            "I think this place is lovely. I like it because it's quiet."
           ]
         },
         "vocabulary": [
@@ -2657,7 +2664,8 @@
           "prompt": "ഞാൻ ട്രെയിനിൽ യാത്ര ചെയ്യുന്നു. ഇവിടെ എത്താൻ അരമണിക്കൂർ എടുക്കും. ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
           "reference_answer": "I travel by train. It takes half an hour to get here. Where is the bus stop?",
           "accepted_answers": [
-            "I go by train. It takes thirty minutes to get here. Where is the bus stop?"
+            "I go by train. It takes thirty minutes to get here. Where is the bus stop?",
+            "I take the train. The journey here takes about thirty minutes. Where can I find the bus stop?"
           ]
         },
         "teaching_points": [
@@ -3040,7 +3048,8 @@
           "prompt": "ഹലോ, ഇത് അനു ആണ്. ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ. എനിക്ക് ഒരു സന്ദേശം നൽകാമോ? ദയവായി അവരോട് ഞാൻ വൈകിട്ട് തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
           "reference_answer": "Hello, this is Anu. Please hold on for a moment. Can I leave a message? Please tell them I will call back this evening.",
           "accepted_answers": [
-            "Hello, this is Anu. Please wait a moment. May I leave a message? Please tell them I will call back this evening."
+            "Hello, this is Anu. Please wait a moment. May I leave a message? Please tell them I will call back this evening.",
+            "Hello, Anu speaking. Could you hold for a moment? May I leave a message? Please tell them I'll call back this evening."
           ]
         },
         "teaching_points": [
@@ -3201,7 +3210,8 @@
           "prompt": "എനിക്ക് നിങ്ങളുടെ പുസ്തകം കടം വാങ്ങാമോ? ഇന്ന് വൈകുന്നേരം നിങ്ങൾക്ക് കണ്ടുമുട്ടാൻ സമയമുണ്ടോ? ഇല്ലെങ്കിൽ നമുക്ക് നാളെ കണ്ടുമുട്ടാമോ?",
           "reference_answer": "May I borrow your book? Are you free to meet this evening? If not, could we meet tomorrow?",
           "accepted_answers": [
-            "Could I borrow your book? Are you available to meet this evening? If not, shall we meet tomorrow?"
+            "Could I borrow your book? Are you available to meet this evening? If not, shall we meet tomorrow?",
+            "Can I borrow your book? Do you have time to meet this evening? If not, can we meet tomorrow?"
           ]
         },
         "teaching_points": [
