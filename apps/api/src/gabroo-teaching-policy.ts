@@ -80,11 +80,15 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   return true;
  }).slice(0,5);
  const memoryKeys=new Set<string>();
- const learnerMemory=(input.learnerMemory??[]).map(item=>({
-  category:item.category,
-  memoryKey:item.memoryKey.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,80),
-  content:item.content.trim().slice(0,500)
- })).filter(item=>item.memoryKey.length>0&&item.content.length>0).filter(item=>{
+ const allowedMemoryCategories=new Set<GabrooTeachingPolicy["learnerMemory"][number]["category"]>(["goal","interest","saved_phrase","learning_note"]);
+ const learnerMemory=(input.learnerMemory??[]).flatMap(item=>{
+  // Treat runtime data as untrusted even though callers are statically typed.
+  if(!item||typeof item!=="object"||!allowedMemoryCategories.has(item.category)||typeof item.memoryKey!=="string"||typeof item.content!=="string")return [];
+  const memoryKey=item.memoryKey.normalize("NFKC").trim().replace(/\s+/gu," ").slice(0,80);
+  const content=item.content.trim().slice(0,500);
+  if(!memoryKey||!content)return [];
+  return [{category:item.category,memoryKey,content}];
+ }).filter(item=>{
   const key=`${item.category}:${item.memoryKey.normalize("NFKC").toLocaleLowerCase("en")}`;
   if(memoryKeys.has(key))return false;
   memoryKeys.add(key);
