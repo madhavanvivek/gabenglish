@@ -1402,6 +1402,31 @@ integration("PostgreSQL placement session integration",()=>{
    await client.query("ROLLBACK TO SAVEPOINT assistant_message_voice_receipt");
    await client.query("RELEASE SAVEPOINT assistant_message_voice_receipt");
 
+
+   // A valid learner receipt must be tied to the exact transcript persisted as
+   // the speaking turn; an unrelated turn cannot satisfy the evidence guard.
+   const unrelatedTurnSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(unrelatedTurnSession);
+   const unrelatedTurnConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[unrelatedTurnSession]);
+   const unrelatedTurnMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I like tea.') RETURNING id",
+    [unrelatedTurnConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like tea.','sha256'),'hex'),'en',now(),$3,false)",
+    [learner.rows[0]!.id,unrelatedTurnConversation.rows[0]!.id,unrelatedTurnMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like coffee.','en','en')",[unrelatedTurnSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[unrelatedTurnSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[unrelatedTurnConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT unrelated_speaking_turn_transcript");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,unrelatedTurnSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT unrelated_speaking_turn_transcript");
+   await client.query("RELEASE SAVEPOINT unrelated_speaking_turn_transcript");
+
    const expiredReceiptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
    await insertConversation(expiredReceiptSession);
    const expiredReceiptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[expiredReceiptSession]);
