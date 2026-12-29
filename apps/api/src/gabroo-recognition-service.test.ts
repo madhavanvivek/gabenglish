@@ -119,6 +119,20 @@ describe("Gabroo recognition cancellation boundary",()=>{
   expect(providerSignal?.aborted).toBe(true);
  });
 
+ it("enforces the timeout when a provider ignores its abort signal",async()=>{
+  let providerSignal:AbortSignal|undefined;
+  const transcribe=vi.fn((_input:Parameters<GabrooSpeechRecognitionProvider["transcribe"]>[0])=>{
+   providerSignal=_input.signal;
+   return new Promise<typeof transcript>(()=>{});
+  });
+  const provider:GabrooSpeechRecognitionProvider={transcribe};
+  await expect(recognizeGabrooAudio({
+   audio,metadata,consentGranted:true,provider,timeoutMs:5
+  })).rejects.toMatchObject({code:"PROVIDER_TIMEOUT"});
+  expect(transcribe).toHaveBeenCalledTimes(1);
+  expect(providerSignal?.aborted).toBe(true);
+ });
+
  it("does not invoke the provider when the request is already cancelled",async()=>{
   const requestController=new AbortController();
   requestController.abort();
