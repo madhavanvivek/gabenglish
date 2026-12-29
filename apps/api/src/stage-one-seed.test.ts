@@ -51,6 +51,8 @@ describe("Stage 1 seed import mapping",()=>{
   const paymentLesson=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-payment-methods-receipt");
   expect(paymentLesson?.body.quick_check.reference_answer).toContain("pay in cash");
   expect(paymentLesson?.body.quick_check.reference_answer).toContain("receipt");
+  expect(paymentLesson?.body.quick_check.accepted_answers).toContain("Do you take cards? May I pay in cash? Can I get a receipt, please?");
+  expect(paymentLesson?.body.quick_check.accepted_answers?.join(" ")).not.toContain("pay by cash");
   const restaurantLesson=seed.items.find(item=>item.id==="ml-en.stage1.restaurant-ordering");
   expect(restaurantLesson?.body.quick_check.reference_answer).toContain("a cup of tea");
   const simpleQuestions=seed.items.find(item=>item.id==="ml-en.stage1.simple-questions");
