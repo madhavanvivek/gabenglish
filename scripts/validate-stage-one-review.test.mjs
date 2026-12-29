@@ -88,6 +88,7 @@ test("review validator rejects listening scripts without production notes",()=>{
 });
 
 
+test("review validator rejects a listening check whose correct option is missing",()=>{
   const directory=makeFixture();
   try{
     editFirstListeningAsset(directory,asset=>{asset.checks[0].correct_option_id="missing";});
