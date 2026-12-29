@@ -453,6 +453,54 @@
           "Checks which documents are required."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.send-a-parcel-at-post-office",
+      "independent_practice": {
+        "task_type": "ask_post_office_parcel_details",
+        "prompt_ml": "പോസ്റ്റ് ഓഫീസിൽ ഒരു പാർസൽ അയക്കാൻ എത്തിയതായി കരുതി. അയക്കുന്ന രീതി, ചെലവ്, എത്തുന്ന സമയം എന്നിവ ചോദിക്കുക.",
+        "learner_instruction_en": "At a post office, ask how to send a parcel, how much it costs and when it is expected to arrive.",
+        "constraints": [
+          "Ask how to send the parcel.",
+          "Ask about the delivery charge.",
+          "Ask about the estimated arrival time."
+        ],
+        "expected_evidence": [
+          "asks_parcel_sending_process",
+          "checks_postage_cost",
+          "checks_expected_arrival"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'How do I send this parcel?', 'How much will it cost?' and 'When will the parcel arrive?'. Never invent a fixed price or guaranteed delivery date."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "How I can send this parcel?",
+          "correction_en": "How can I send this parcel?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "പാർസൽ അയക്കുന്ന രീതി How can I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "How much it costs to send?",
+          "correction_en": "How much does it cost to send?",
+          "explanation_ml": "Present simple ചോദ്യത്തിൽ it എന്ന subject-നൊപ്പം does ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "ചെലവ് How much does it cost ...? എന്ന് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "When it will arrive?",
+          "correction_en": "When will it arrive?",
+          "explanation_ml": "Will ഉപയോഗിക്കുന്ന നേരിട്ടുള്ള ചോദ്യത്തിൽ will subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "എത്തുന്ന സമയം When will ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "മറ്റൊരു സ്ഥലത്തേക്ക് പോകുന്ന പാർസലിനെക്കുറിച്ച് പോസ്റ്റ് ഓഫീസിൽ ചോദിക്കുക. അയക്കുന്ന രീതി, ചെലവ്, പ്രതീക്ഷിക്കുന്ന സമയം എന്നിവ അന്വേഷിക്കുക.",
+        "context": "Use a different destination and parcel from the listening example.",
+        "success_criteria": [
+          "Asks how to send the parcel.",
+          "Checks the cost without assuming a fixed rate.",
+          "Asks for an estimated arrival time."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
