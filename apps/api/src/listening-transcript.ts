@@ -4,9 +4,11 @@ export function findListeningTranscriptActivity(content:unknown,activityId:strin
  if(!content||typeof content!=="object"||Array.isArray(content))return null;
  const raw=(content as {blocks?:unknown}).blocks;
  if(!Array.isArray(raw))return null;
- const activity=raw.find((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null
+ const activities=raw.filter((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null
   &&(block as Record<string,unknown>).type==="listening"&&(block as Record<string,unknown>).id===activityId);
- if(!activity||typeof activity.transcript!=="string"||!activity.transcript.trim())return null;
+ if(activities.length!==1)return null;
+ const activity=activities[0]!;
+ if(typeof activity.transcript!=="string"||!activity.transcript.trim())return null;
  const exerciseIds=raw.filter((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null
   &&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).listening_activity_id===activityId)
   .map(block=>block.id).filter((value):value is string=>typeof value==="string"&&value.length>0);
