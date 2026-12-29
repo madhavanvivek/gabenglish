@@ -68,7 +68,9 @@ describe("Stage 1 seed import mapping",()=>{
   const workStudy=seed.items.find(item=>item.id==="ml-en.stage1.work-and-study");
   expect(workStudy?.body.quick_check.reference_answer).toContain("I help customers and answer phone calls.");
   const phoneLesson=seed.items.find(item=>item.id==="ml-en.stage1.phone-and-messages");
-  expect(phoneLesson?.body.quick_check.reference_answer).toContain("Please wait a moment.");
+  expect(phoneLesson?.body.quick_check.reference_answer).toContain("Hello, this is Anu.");
+  expect(phoneLesson?.body.quick_check.reference_answer).toContain("Can I leave a message?");
+  expect(phoneLesson?.body.quick_check.reference_answer).toContain("call back this evening");
   const permissionLesson=seed.items.find(item=>item.id==="ml-en.stage1.permissions-and-availability");
   expect(permissionLesson?.body.quick_check.reference_answer).toContain("Are you available to meet this evening?");
   const introductions=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
@@ -82,7 +84,7 @@ describe("Stage 1 seed import mapping",()=>{
   const apologies=seed.items.find(item=>item.id==="ml-en.stage1.apologies-and-clarification");
   expect(apologies?.body.quick_check.reference_answer).toContain("Do you mean this book?");
   const problem=seed.items.find(item=>item.id==="ml-en.stage1.report-a-problem");
-  expect(problem?.body.quick_check.reference_answer).toContain("My laptop is not working.");
+  expect(problem?.body.quick_check.reference_answer).toContain("My phone isn't charging.");
   const openingHours=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-opening-hours");
   expect(openingHours?.body.quick_check.reference_answer).toContain("What time do you close?");
   const directions=seed.items.find(item=>item.id==="ml-en.stage1.asking-directions");
@@ -100,7 +102,9 @@ describe("Stage 1 seed import mapping",()=>{
   const hotel=seed.items.find(item=>item.id==="ml-en.stage1.hotel-check-in");
   expect(hotel?.body.quick_check.reference_answer).toContain("Is Wi-Fi available in the room?");
   const lostItem=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-lost-item");
+  expect(lostItem?.body.quick_check.reference_answer).toContain("Have you seen them?");
   expect(lostItem?.body.quick_check.reference_answer).toContain("I last had them in the car.");
+  expect(lostItem?.body.guided_practice[2].answers[0]).toBe("I last had them in the car.");
   const busDelay=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-bus-delay");
   expect(busDelay?.body.quick_check.reference_answer).toContain("Is the bus delayed?");
   const delivery=seed.items.find(item=>item.id==="ml-en.stage1.ask-about-delivery");
