@@ -8,14 +8,15 @@ export type VocabularyUsageMatch = {
 };
 
 function escapeRegex(value: string): string {
-  return value.split("").map(character => /[|\\{}()[\]^$+*?.-]/.test(character) ? "\\" + character : character).join("");
+  const special = ".^$*+?()[]{}|\\";
+  return value.split("").map(character => special.includes(character) ? "\\" + character : character).join("");
 }
 
 function normalizeVocabularyText(value: string): string {
   return value.normalize("NFKC")
     .replace(/[’‘‛＇]/gu, "'")
     .replace(/[‐‑‒–—―]/gu, "-")
-    .replace(/\\s+/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim()
     .toLocaleLowerCase("en");
 }
