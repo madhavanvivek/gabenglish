@@ -2,7 +2,7 @@
 
 ## Purpose and release boundary
 
-This contract defines the learner flow for the five draft listening scripts in `content/seed/stage-one-listening-script-pack.json`. It does not approve those scripts, create audio, publish lessons, or make listening results count toward Stage 1 progression.
+This contract defines the learner flow for the 40 authoring-only Stage 1 listening scripts in `content/seed/stage-one-listening-script-pack.json`, covering all 39 Stage 1 lessons (with two script variants for train-ticket-and-platform). It does not approve those scripts, create audio, publish lessons, or make listening results count toward Stage 1 progression.
 
 A listening activity may enter a learner lesson only after its recording, transcript, Malayalam prompts, answer keys and audio QA have been approved. Never use a placeholder URL or a sample CDN URL in seed content.
 
@@ -61,4 +61,4 @@ The API now exposes the authenticated endpoint:
 
 The endpoint resolves only the current published, educator-approved lesson version for the learner's selected direction. It checks prerequisites, finds the authoring listening block and its associated exercise IDs (`listening_activity_id`), then checks for a persisted attempt belonging to the same learner, lesson, version and direction. Without a matching attempt it returns `LISTENING_TRANSCRIPT_LOCKED`; after an attempt it returns only the transcript and stable activity/version identifiers.
 
-The learner lesson projection continues to strip the transcript. The API integration suite now covers the locked-before-attempt and unlocked-after-submission path. The authoring association and transcript content are not yet populated in the five draft scripts; they remain draft-only until recording and editorial approval.
+The learner lesson projection continues to strip the transcript. The API integration suite now covers the locked-before-attempt and unlocked-after-submission path. The listening pack currently contains 40 authoring-only scripts. Their learner-facing exercise associations and approved recordings are not yet integrated; all scripts remain draft-only until editorial, audio-QA and publication gates are satisfied.
