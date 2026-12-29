@@ -808,6 +808,24 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(unlocked.statusCode).toBe(200);
   expect(unlocked.json()).toMatchObject({listening_activity_id:"listen-gate",transcript:"Passenger: Which platform? Staff: Platform three."});
 
+  // A replay submission is appended as a second attempt; it must not overwrite the first result.
+  const replayed=await app.inject({method:"POST",url:lessonUrl+"/exercises/listen-platform/attempts",headers,payload:{response:"a"}});
+  expect(replayed.statusCode).toBe(200);
+  expect(replayed.json().result.correct).toBe(false);
+  const persistedAttempts=await pool.query<{attempt_count:number;correct_count:number;incorrect_count:number}>(
+   `SELECT COUNT(*)::int AS attempt_count,
+     COUNT(*) FILTER (WHERE is_correct=true)::int AS correct_count,
+     COUNT(*) FILTER (WHERE is_correct=false)::int AS incorrect_count
+    FROM learner_exercise_attempts
+    WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
+      AND learning_direction='ml_to_en' AND exercise_id='listen-platform'`,
+   [ids.user,ids.lesson,ids.version2]
+  );
+  expect(persistedAttempts.rows[0]).toEqual({attempt_count:2,correct_count:1,incorrect_count:1});
+  const transcriptAfterReplay=await app.inject({method:"GET",url:transcriptUrl,headers});
+  expect(transcriptAfterReplay.statusCode).toBe(200);
+  expect(transcriptAfterReplay.json().transcript).toBe("Passenger: Which platform? Staff: Platform three.");
+
   // A different authenticated learner with an active subscription cannot reuse this learner's attempt.
   const otherSuffix=randomUUID();
   await pool.query(
