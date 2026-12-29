@@ -357,6 +357,15 @@ describe("Stage 1 seed import mapping",()=>{
   expect(result.success).toBe(false);
   if(!result.success)expect(result.error.issues.some(issue=>issue.message==="Guided-practice answers must be unique after answer normalisation.")).toBe(true);
  });
+ it("rejects curly-apostrophe variants of contracted guided-practice answers",async()=>{
+  const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+  const duplicate=structuredClone(raw);
+  const lesson=duplicate.items.find((item:any)=>item.id==="ml-en.stage1.daily-routine");
+  lesson.body.guided_practice[2].accepted_answers=["I’m busy today."];
+  const result=stageOneSeedSchema.safeParse(duplicate);
+  expect(result.success).toBe(false);
+  if(!result.success)expect(result.error.issues.some(issue=>issue.message==="Guided-practice answers must be unique after answer normalisation.")).toBe(true);
+ });
  it("rejects duplicate quick-check alternatives after answer normalisation",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
   const duplicate=structuredClone(raw);const reference=duplicate.items[0].body.quick_check.reference_answer;duplicate.items[0].body.quick_check.accepted_answers=[reference.toLocaleLowerCase("en").replace(/[.!?]+$/u,"!!!")];
