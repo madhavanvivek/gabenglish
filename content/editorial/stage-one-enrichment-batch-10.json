@@ -501,6 +501,54 @@
           "Asks for an estimated arrival time."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-library-membership",
+      "independent_practice": {
+        "task_type": "ask_public_library_membership_details",
+        "prompt_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എത്തിയതായി കരുതി. കാർഡ് എങ്ങനെ ലഭിക്കും, എന്തെല്ലാം രേഖകൾ വേണം, എത്ര പുസ്തകങ്ങൾ എടുക്കാം എന്നിവ ചോദിക്കുക.",
+        "learner_instruction_en": "At a public library, ask how to get a library card, what documents are needed and how many books you may borrow.",
+        "constraints": [
+          "Ask how to get a library card.",
+          "Ask which documents are needed.",
+          "Ask about the borrowing limit."
+        ],
+        "expected_evidence": [
+          "asks_library_membership_process",
+          "checks_membership_requirements",
+          "checks_borrowing_limit"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'How do I get a library card?', 'What do I need to bring?' and 'How many books may I borrow?'. Do not invent local library rules."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "How I can get a library card?",
+          "correction_en": "How can I get a library card?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "ലൈബ്രറി കാർഡ് ലഭിക്കുന്ന രീതി How can I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "How many book can I borrow?",
+          "correction_en": "How many books can I borrow?",
+          "explanation_ml": "How many-ന് ശേഷം എണ്ണാവുന്ന നാമം plural രൂപത്തിൽ ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "പുസ്തകങ്ങളുടെ എണ്ണം ചോദിക്കുമ്പോൾ books എന്ന് plural ഉപയോഗിക്കൂ."
+        },
+        {
+          "learner_pattern": "How long I can keep the books?",
+          "correction_en": "How long can I keep the books?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "കാലാവധി How long can I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "മറ്റൊരു പൊതു ലൈബ്രറിയിൽ അംഗത്വം എടുക്കുന്നതായി കരുതി. കാർഡ്, ആവശ്യമായ രേഖകൾ, പുസ്തകങ്ങൾ എടുക്കാനുള്ള പ്രാദേശിക നിയമങ്ങൾ എന്നിവ ചോദിക്കുക.",
+        "context": "Use a different library and do not assume the same rules as the listening example.",
+        "success_criteria": [
+          "Asks how to get a library card.",
+          "Checks the library's current membership requirements.",
+          "Asks about the local borrowing limit."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."

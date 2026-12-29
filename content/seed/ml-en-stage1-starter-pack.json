@@ -5973,7 +5973,7 @@
             ],
             "hint": "സമയം ചോദിക്കാൻ What time does ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! ക്ലാസ് തുടങ്ങുന്ന സമയം ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "ക്ലാസ് എവിടെയാണ്?",
@@ -6155,7 +6155,7 @@
             ],
             "hint": "ഉണ്ടോ എന്ന് ചോദിക്കാൻ Are there any ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! ഒഴിവുള്ള സീറ്റുകളുണ്ടോ എന്ന് ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "എനിക്ക് എങ്ങനെ ചേരാം?",
@@ -6337,7 +6337,7 @@
             ],
             "hint": "ഒരു കാര്യം ചെയ്യേണ്ട രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം.",
             "feedback": "ശരി! പാർസൽ അയക്കുന്ന രീതി ചോദിച്ചു.",
-            "stage_one_domain": "question_formation"
+            "stage_one_domain": "sentence_construction"
           },
           {
             "prompt": "അയക്കാൻ എത്ര ചെലവാകും?",
@@ -6449,6 +6449,192 @@
         ],
         "review_status": "pending",
         "source_notes": "General post-office parcel enquiry draft. Verify natural Kerala Malayalam and avoid implying a universal delivery price, service level or arrival guarantee."
+      },
+      "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-library-membership",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about library membership",
+      "summary": "Ask how to join a public library, what details are needed and when you can borrow books.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "public-library",
+        "membership",
+        "borrowing-books",
+        "everyday-services",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask how to get a library membership.",
+        "Check what information or documents are needed.",
+        "Ask how many books you can borrow and for how long."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.ask-school-office-about-enrolment",
+        "ml-en.stage1.ask-about-payment-methods-receipt"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use simple polite questions to understand basic public-library membership and borrowing arrangements.",
+        "explanation_en": "At a public library, you can ask how to become a member. Say How can I get a library card? Ask what you need with What documents do I need? Library rules can differ, so check the local borrowing limit with How many books can I borrow? You can also ask how long you may keep them: How long can I keep the books? Follow the rules explained by that library.",
+        "explanation_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എങ്ങനെ കഴിയുമെന്ന് ചോദിക്കാം. How can I get a library card? എന്ന് ചോദിക്കാം. എന്തെല്ലാം രേഖകൾ വേണമെന്ന് അറിയാൻ What documents do I need? എന്ന് ചോദിക്കാം. ഓരോ ലൈബ്രറിയുടെയും നിയമങ്ങൾ വ്യത്യസ്തമായിരിക്കാം. എത്ര പുസ്തകങ്ങൾ എടുക്കാമെന്ന് How many books can I borrow? എന്ന് ചോദിക്കാം. പുസ്തകങ്ങൾ എത്ര ദിവസം കൈവശം വയ്ക്കാമെന്ന് How long can I keep the books? എന്നും ചോദിക്കാം. ആ ലൈബ്രറിയുടെ നിയമങ്ങൾ പാലിക്കുക.",
+        "examples": [
+          {
+            "en": "How can I get a library card?",
+            "ml": "എനിക്ക് എങ്ങനെ ലൈബ്രറി കാർഡ് ലഭിക്കും?"
+          },
+          {
+            "en": "What documents do I need?",
+            "ml": "എനിക്ക് ഏതെല്ലാം രേഖകൾ വേണം?"
+          },
+          {
+            "en": "How many books can I borrow?",
+            "ml": "എനിക്ക് എത്ര പുസ്തകങ്ങൾ എടുക്കാം?"
+          },
+          {
+            "en": "How long can I keep the books?",
+            "ml": "പുസ്തകങ്ങൾ എത്ര ദിവസം കൈവശം വയ്ക്കാം?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് എങ്ങനെ ലൈബ്രറി കാർഡ് ലഭിക്കും?",
+            "answers": [
+              "How can I get a library card?"
+            ],
+            "accepted_answers": [
+              "How do I get a library card?",
+              "How can I become a library member?"
+            ],
+            "hint": "ഒരു കാര്യം നേടുന്ന രീതി ചോദിക്കാൻ How can I get ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! അംഗത്വം എടുക്കുന്ന രീതി ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എനിക്ക് ഏതെല്ലാം രേഖകൾ വേണം?",
+            "answers": [
+              "What documents do I need?"
+            ],
+            "accepted_answers": [
+              "Which documents do I need?",
+              "What do I need to bring?"
+            ],
+            "hint": "ആവശ്യമായ കാര്യങ്ങൾ ചോദിക്കാൻ What do I need ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! ആവശ്യമായ രേഖകൾ ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "എനിക്ക് എത്ര പുസ്തകങ്ങൾ എടുക്കാം?",
+            "answers": [
+              "How many books can I borrow?"
+            ],
+            "accepted_answers": [
+              "How many books may I borrow?",
+              "How many books can I take out?"
+            ],
+            "hint": "എണ്ണാവുന്ന വസ്തുക്കളുടെ എണ്ണം ചോദിക്കാൻ How many ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! പുസ്തകങ്ങളുടെ എണ്ണം ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you are visiting a public library. Ask how to get a library card, what documents are needed and how many books you may borrow.",
+        "speaking_sentence_frame": "How can I get a ___? What documents do I ___? How many books can I ___?",
+        "speaking_completion_evidence": [
+          "asks_library_membership_process",
+          "checks_membership_requirements",
+          "checks_borrowing_limit"
+        ],
+        "quick_check": {
+          "prompt": "ലൈബ്രറി കാർഡ് എങ്ങനെ ലഭിക്കും? എന്തെല്ലാം രേഖകൾ വേണം? എത്ര പുസ്തകങ്ങൾ എടുക്കാം?",
+          "reference_answer": "How can I get a library card? What documents do I need? How many books can I borrow?",
+          "accepted_answers": [
+            "How do I get a library card? Which documents do I need? How many books may I borrow?",
+            "How can I become a library member? What do I need to bring? How many books can I take out?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് എങ്ങനെ ലൈബ്രറി കാർഡ് ലഭിക്കും?",
+            "target_en": "How can I get a library card?",
+            "accepted_alternatives": [
+              "How do I get a library card?",
+              "How can I become a library member?"
+            ],
+            "note_ml": "ഒരു കാര്യം നേടുന്ന രീതി ചോദിക്കാൻ How can I get ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഏതെല്ലാം രേഖകൾ വേണം?",
+            "target_en": "What documents do I need?",
+            "accepted_alternatives": [
+              "Which documents do I need?",
+              "What do I need to bring?"
+            ],
+            "note_ml": "ആവശ്യമായ രേഖകൾ ചോദിക്കാൻ What documents do I need? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് എത്ര പുസ്തകങ്ങൾ എടുക്കാം?",
+            "target_en": "How many books can I borrow?",
+            "accepted_alternatives": [
+              "How many books may I borrow?",
+              "How many books can I take out?"
+            ],
+            "note_ml": "എണ്ണാവുന്ന വസ്തുക്കളുടെ എണ്ണം ചോദിക്കാൻ How many ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "library card",
+            "ml": "ലൈബ്രറി കാർഡ്",
+            "example": "I need a library card.",
+            "example_ml": "എനിക്ക് ഒരു ലൈബ്രറി കാർഡ് വേണം."
+          },
+          {
+            "en": "borrow",
+            "ml": "വായിക്കാൻ കടം എടുക്കുക",
+            "example": "Can I borrow this book?",
+            "example_ml": "എനിക്ക് ഈ പുസ്തകം വായിക്കാൻ എടുക്കാമോ?"
+          },
+          {
+            "en": "membership",
+            "ml": "അംഗത്വം",
+            "example": "How can I get a membership?",
+            "example_ml": "എനിക്ക് എങ്ങനെ അംഗത്വം ലഭിക്കും?"
+          }
+        ],
+        "speaking_prompt_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എത്തിയതായി കരുതൂ. ലൈബ്രറി കാർഡ് എങ്ങനെ ലഭിക്കും, എന്തെല്ലാം രേഖകൾ വേണം, എത്ര പുസ്തകങ്ങൾ എടുക്കാം എന്നിവ ചോദിക്കൂ."
+      },
+      "accepted_alternatives": [
+        "How do I get a library card?",
+        "How can I become a library member?",
+        "Which documents do I need?",
+        "What do I need to bring?",
+        "How many books may I borrow?",
+        "How many books can I take out?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "General public-library membership enquiry draft. Verify Kerala Malayalam phrasing and do not imply a universal document list, borrowing limit or loan period; these vary by library."
       },
       "status": "draft"
     }

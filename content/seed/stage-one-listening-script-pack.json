@@ -3952,6 +3952,120 @@
         "Make clear that charges depend on destination and parcel weight.",
         "The arrival time is an estimate confirmed after checking the selected service."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.ask-about-library-membership",
+      "lesson_id": "ml-en.stage1.ask-about-library-membership",
+      "title": "Asking about library membership",
+      "purpose": "Understand how to join a public library and ask about local borrowing rules.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Learner asks about membership, documents and borrowing. Staff makes clear that local rules vary and avoids asserting a universal limit.",
+      "turns": [
+        {
+          "speaker": "Learner",
+          "text": "Hello. How can I get a library card?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "You can fill in a membership form at the desk. I can explain what is needed."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Thank you. What documents do I need?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "The requirements depend on this library. I can give you the current list."
+        },
+        {
+          "speaker": "Learner",
+          "text": "How many books can I borrow?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "The borrowing limit and loan period are set by the library. I can show you the rules."
+        },
+        {
+          "speaker": "Learner",
+          "text": "How long can I keep the books?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "I will show you the loan period for each type of membership."
+        }
+      ],
+      "checks": [
+        {
+          "id": "membership",
+          "prompt_ml": "ലൈബ്രറി കാർഡ് ലഭിക്കാൻ പഠിതാവ് ആദ്യം എന്ത് ചെയ്യണം?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Fill in a membership form"
+            },
+            {
+              "id": "b",
+              "label": "Buy a book"
+            },
+            {
+              "id": "c",
+              "label": "Return a parcel"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_membership_process"
+        },
+        {
+          "id": "documents",
+          "prompt_ml": "രേഖകളുടെ ആവശ്യകതയെക്കുറിച്ച് ജീവനക്കാരൻ എന്താണ് പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Every library has exactly the same rules"
+            },
+            {
+              "id": "b",
+              "label": "Requirements depend on the library"
+            },
+            {
+              "id": "c",
+              "label": "No library needs any information"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_local_membership_requirements"
+        },
+        {
+          "id": "borrowing",
+          "prompt_ml": "പുസ്തകങ്ങളുടെ എണ്ണം, കാലാവധി എന്നിവ എവിടെ നിന്നാണ് അറിയുക?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "From the library's borrowing rules"
+            },
+            {
+              "id": "b",
+              "label": "From a bus timetable"
+            },
+            {
+              "id": "c",
+              "label": "They are always the same everywhere"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_local_borrowing_rules"
+        }
+      ],
+      "production_notes": [
+        "Do not claim that all libraries require the same documents.",
+        "Do not state a universal borrowing limit or loan period.",
+        "Direct learners to the specific library's current membership and borrowing rules."
+      ]
     }
   ]
 }
