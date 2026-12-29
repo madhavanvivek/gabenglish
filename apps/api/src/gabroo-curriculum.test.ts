@@ -103,6 +103,9 @@ describe("Gabroo approved curriculum context",()=>{
    {...valid,learner_pattern:"ഞാൻ കോഴിക്കോട് നിന്നാണ്."},
    {...valid,correction_en:"I am കോഴിക്കോട് from."},
    {...valid,correction_en:"മലയാളം മാത്രം"},
+   {...valid,learner_pattern:"Я из Козьмодема."},
+   {...valid,correction_en:"I am from القاهرة."},
+   {...valid,learner_pattern:"I am from home 😀"},
    valid
   ];
   const projected=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:commonErrors}}}})],"ml_to_en");
