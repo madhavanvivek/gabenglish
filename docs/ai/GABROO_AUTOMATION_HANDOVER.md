@@ -2069,3 +2069,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Run the documented bidirectional Android voice acceptance on a non-production physical device/build with the approved sandbox/mock recognition setup; record redacted results against the exact tested SHA and fix only reproducible failures. Keep PR #373 draft until device evidence and human review are complete.
+
+
+## Automation continuation — 2026-12-29 (voice CI and Stage 1 structural audit)
+
+- Re-verified PR #373 at code head `9509c5391346fe2e633c40809e06cdac6623dc3b`. Push workflow [#52454266960](https://github.com/madhavanvivek/gabenglish/actions/runs/52454266960) completed successfully: API tests and mobile typecheck/unit tests/Android bundle export passed. This is CI evidence only; it is not physical-device acceptance.
+- Re-checked `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`: the bidirectional physical Android checklist remains **Not run**. No device evidence was available in this development session. Both `ml_to_en` and `en_to_ml` still require non-production device acceptance with the approved sandbox/mock recognizer.
+- Separately audited the current Stage 1 seed on PR #357 head `04e4791f57e8aa3054a719be1bb1ed74489947cd`: 32 unique lessons, 106 guided-practice exercises, all 32 lessons draft/pending, no accepted-answer duplicates against primary answers or within accepted alternatives, all speaking frames contain learner-fillable blanks, and all lessons have completion evidence. This is structural validation, not translation, naturalness, pedagogical or audio sign-off.
+- PR #357 exact-head workflow [#52454295418](https://github.com/madhavanvivek/gabenglish/actions/runs/52454295418) was still running at this checkpoint; do not mark it green until both API and mobile jobs finish successfully.
+- PR #335 and PR #361 remain open drafts with previously successful exact-head API/mobile workflows. No merge, deployment, paid provider activation, curriculum publication or learner-progress mutation occurred.
+
+### Next step
+
+- Continue monitoring PR #357 until its exact-head CI completes. For PR #373, obtain the required physical Android acceptance evidence on a non-production build before changing its draft status. Keep all branches unmerged and unpublished pending explicit review and authorization.
