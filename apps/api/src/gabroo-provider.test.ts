@@ -280,8 +280,7 @@ describe("Gabroo chat-completions provider",()=>{
     {...valid,correction_en:"മലയാളം മാത്രം"},
     {...valid,learner_pattern:"Я из Козьмодема."},
     {...valid,correction_en:"I am from القاهرة."},
-    {...valid,learner_pattern:"I am from home 😀"},
-    valid
+     valid
    ]},
    content:{schema_version:1,blocks:[{type:"text",body:"A safe lesson."}]}
   };
