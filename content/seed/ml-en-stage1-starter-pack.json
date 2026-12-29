@@ -620,8 +620,8 @@
           "asks_an_item_price"
         ],
         "quick_check": {
-          "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ?",
-          "reference_answer": "Where do you live? Are you okay?"
+          "prompt": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത്? നിങ്ങൾക്ക് സുഖമാണോ? ഈ പുസ്തകത്തിന് എത്രയാണ്?",
+          "reference_answer": "Where do you live? Are you okay? How much is this book?"
         },
         "teaching_points": [
           {
@@ -948,11 +948,8 @@
           "states_a_food_they_do_not_eat"
         ],
         "quick_check": {
-          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം.",
-          "reference_answer": "I like coffee. I would like a glass of water, please.",
-          "accepted_answers": [
-            "I like coffee. I'd like a glass of water, please."
-          ]
+          "prompt": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. എനിക്ക് ഒരു ഗ്ലാസ് വെള്ളം വേണം. ഞാൻ മീൻ കഴിക്കാറില്ല.",
+          "reference_answer": "I like coffee. I would like a glass of water, please. I do not eat fish."
         },
         "teaching_points": [
           {
