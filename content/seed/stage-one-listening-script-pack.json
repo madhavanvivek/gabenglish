@@ -3634,6 +3634,112 @@
         "Use a courteous, neutral bank-counter tone.",
         "Do not imply that every bank service has the same document requirements."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.bus-route-and-fare",
+      "lesson_id": "ml-en.stage1.bus-route-and-fare",
+      "title": "Checking a bus route and fare",
+      "purpose": "Understand a passenger's destination question, fare enquiry and request for the correct stop.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A passenger asks a bus conductor for route and fare information. Use clear, courteous everyday English; keep the exchange short and realistic.",
+      "turns": [
+        {
+          "speaker": "Passenger",
+          "text": "Excuse me. Does this bus go to the railway station?"
+        },
+        {
+          "speaker": "Conductor",
+          "text": "Yes, it does. Are you going there now?"
+        },
+        {
+          "speaker": "Passenger",
+          "text": "Yes. How much is the fare?"
+        },
+        {
+          "speaker": "Conductor",
+          "text": "The fare is shown on the fare board. Please check it before you pay."
+        },
+        {
+          "speaker": "Passenger",
+          "text": "Where should I get off?"
+        },
+        {
+          "speaker": "Conductor",
+          "text": "Please ask me again when we get closer to the station."
+        }
+      ],
+      "checks": [
+        {
+          "id": "destination",
+          "prompt_ml": "യാത്രക്കാരൻ എവിടേക്കാണ് പോകുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The railway station"
+            },
+            {
+              "id": "b",
+              "label": "The airport"
+            },
+            {
+              "id": "c",
+              "label": "The hospital"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_a_bus_destination"
+        },
+        {
+          "id": "fare",
+          "prompt_ml": "നിരക്ക് എവിടെ പരിശോധിക്കാനാണ് കണ്ടക്ടർ പറയുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "On the fare board"
+            },
+            {
+              "id": "b",
+              "label": "On a restaurant menu"
+            },
+            {
+              "id": "c",
+              "label": "On a train platform"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_where_to_check_the_fare"
+        },
+        {
+          "id": "stop",
+          "prompt_ml": "എവിടെ ഇറങ്ങണമെന്ന് യാത്രക്കാരൻ എന്താണ് ചോദിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Where should I get off?"
+            },
+            {
+              "id": "b",
+              "label": "Where can I buy food?"
+            },
+            {
+              "id": "c",
+              "label": "What time is it?"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "recognises_a_question_about_the_correct_stop"
+        }
+      ],
+      "production_notes": [
+        "Keep railway station clearly intelligible.",
+        "Do not state a specific fare; fares vary by route and operator.",
+        "Keep the final response as a request to check again nearer the stop, not a promise of automatic announcements."
+      ]
     }
   ]
 }
