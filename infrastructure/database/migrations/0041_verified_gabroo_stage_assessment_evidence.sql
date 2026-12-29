@@ -55,7 +55,11 @@ BEGIN
         AND r.consumed_at<=r.expires_at
         AND r.language_detected IN ('en','mixed')
         AND r.reviewed_transcript_hash=encode(digest(m.content,'sha256'),'hex')
-        AND m.role='user';
+        AND m.role='user'
+        AND EXISTS (
+          SELECT 1 FROM speaking_turns st
+          WHERE st.session_id=NEW.learning_session_id AND st.input_text=m.content
+        );
     SELECT count(*)::int INTO persisted_turn_count
       FROM speaking_turns WHERE session_id=NEW.learning_session_id;
     IF verified_turn_count<1 OR persisted_turn_count<1 THEN
