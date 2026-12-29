@@ -118,6 +118,19 @@ test("review validator rejects completed QA checks on a slot blocked before scri
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("review validator rejects QA reviewer metadata on a slot blocked before script approval",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.qa_reviewer="test reviewer";
+      slot.qa_reviewed_at="2026-12-29T10:00:00Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/must not contain recording or QA evidence before script approval/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator rejects recording provenance on a slot blocked before script approval",()=>{
   const directory=makeFixture();
   try{
