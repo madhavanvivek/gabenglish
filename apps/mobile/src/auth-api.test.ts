@@ -184,6 +184,21 @@ describe("Gabroo audio upload cancellation",()=>{
   expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
  });
 
+ it("does not retry recognition if cancellation occurs while refreshing an expired session",async()=>{
+  secureStore.set("gabenglish.auth.refresh","test-refresh-token");
+  uploadState.result={status:401,body:JSON.stringify({error:{message:"Session expired."}})};
+  let resolveRefresh:(response:Response)=>void=()=>{};
+  vi.mocked(fetch).mockImplementation(()=>new Promise<Response>(resolve=>{resolveRefresh=resolve;}));
+  const controller=new AbortController();
+  const pending=recognizeGabrooAudio({...input,signal:controller.signal});
+  await vi.waitFor(()=>expect(fetch).toHaveBeenCalledOnce());
+  controller.abort();
+  resolveRefresh(new Response(JSON.stringify({access_token:"refreshed-access",refresh_token:"refreshed-refresh"}),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(pending).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
+  expect(uploadState.tasks).toHaveLength(1);
+  expect(uploadState.tasks[0].cancelAsync).not.toHaveBeenCalled();
+ });
+
  it("does not create an upload task for an already-cancelled request",async()=>{
   const controller=new AbortController();controller.abort();
   await expect(recognizeGabrooAudio({...input,signal:controller.signal})).rejects.toMatchObject({name:"AuthApiError",message:"Speech recognition was cancelled."});
