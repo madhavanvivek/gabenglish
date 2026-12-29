@@ -9,6 +9,11 @@ const seedExerciseSchema=z.object({
  hint:z.string().optional(),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
+}).superRefine((value,ctx)=>{
+ const answers=[...value.answers,...(value.accepted_answers??[])].map(normaliseQuickCheckAnswer);
+ if(new Set(answers).size!==answers.length){
+  ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Guided-practice answers must be unique after answer normalisation."});
+ }
 });
 const seedItemSchema=z.object({
  id:z.string().regex(/^[a-z0-9._-]{1,100}$/i),
