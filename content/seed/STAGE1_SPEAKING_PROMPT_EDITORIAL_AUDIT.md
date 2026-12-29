@@ -346,3 +346,11 @@ Added regression assertions for the new answers and for removal of the two incor
 - Updated the curriculum-validator regression assertion to expect the distinct accepted alternative. This resolves the stale test expectation identified in CI; the latest CI run must still pass before the branch is considered green.
 - Structural verification on the latest audited seed found no accepted-answer duplicates against primary answers, no repeated accepted alternatives within an exercise, all 32 sentence frames with learner-fillable blanks, and evidence-tag counts covering learning-objective counts.
 - All 32 lessons remain `draft` with editorial review `pending`. This update records a test/content consistency correction only; it is not Malayalam/English editorial approval or permission to publish.
+
+
+## Exact-head automated verification — 2026-12-29
+
+- Stage 1 PR head `333f301979a3a658fc30bf3aede08f7bb5f8493f` completed push workflow [#52454526208](https://github.com/madhavanvivek/gabenglish/actions/runs/52454526208) successfully: API and mobile jobs passed. The preceding incomplete-introduction quick-check assertion was corrected to require all three requested meaning elements; answer evaluation was not weakened.
+- Re-audited the 32-lesson seed at this head: 106 guided-practice exercises, 97 vocabulary entries, all speaking sentence frames contain learner-fillable blanks, and all speaking prompts remain within the schema length limit.
+- Automated structural checks do not establish Malayalam accuracy, English naturalness, age/stage suitability, audio quality, or pedagogical approval. Qualified Kerala Malayalam, English-language and learning-design review remains required.
+- All 32 lessons remain `draft`, with editorial review `pending`. CI success is not authorization to import, publish, merge or deploy.
