@@ -463,6 +463,19 @@ test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lesso
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator rejects duplicate English speaking tasks after Unicode and whitespace normalisation",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[1].body.speaking_prompt="  "+pack.items[0].body.speaking_prompt.toLocaleUpperCase("en").replace(/\\s+/gu,"   ")+"  ";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt duplicates the task already used by ml-en\\.stage1\\.introductions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("curriculum validator requires Malayalam speaking instructions",()=>{
   const directory=makeFixture();
   try{
