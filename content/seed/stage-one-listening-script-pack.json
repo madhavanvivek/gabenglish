@@ -3740,6 +3740,112 @@
         "Use a patient, encouraging teacher voice.",
         "Do not add extra materials beyond the scripted reminder."
       ]
+    },
+    {
+      "id": "ml-en.stage1.listen.ask-school-office-about-enrolment",
+      "lesson_id": "ml-en.stage1.ask-school-office-about-enrolment",
+      "title": "Asking at a course office",
+      "purpose": "Understand course availability, the enrolment process and required documents.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A learner asks an office staff member three short questions. Calm, helpful and clear delivery.",
+      "turns": [
+        {
+          "speaker": "Learner",
+          "text": "Good morning. Are there any places available in the English course?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Yes, there are a few places available."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Thank you. How can I enrol?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "You can fill in this form at the office."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Which documents do I need?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "Please bring a photo ID and one passport-size photograph."
+        }
+      ],
+      "checks": [
+        {
+          "id": "availability",
+          "prompt_ml": "കോഴ്സിൽ ഒഴിവുണ്ടോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "No places"
+            },
+            {
+              "id": "b",
+              "label": "A few places"
+            },
+            {
+              "id": "c",
+              "label": "The course is full"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_course_availability"
+        },
+        {
+          "id": "process",
+          "prompt_ml": "എങ്ങനെ ചേരാം?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Fill in a form at the office"
+            },
+            {
+              "id": "b",
+              "label": "Call the teacher at home"
+            },
+            {
+              "id": "c",
+              "label": "Buy a course book first"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_enrolment_process"
+        },
+        {
+          "id": "documents",
+          "prompt_ml": "ഏതെല്ലാം രേഖകളാണ് കൊണ്ടുവരേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A driving licence and two photos"
+            },
+            {
+              "id": "b",
+              "label": "A photo ID and one passport-size photograph"
+            },
+            {
+              "id": "c",
+              "label": "A notebook and a pen"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_required_documents"
+        }
+      ],
+      "production_notes": [
+        "Keep the staff member's answer limited to the documents named in the script.",
+        "Do not imply these documents are universally required; they are details for this listening scenario.",
+        "Keep the word enrol clear for beginner listeners."
+      ]
     }
   ]
 }
