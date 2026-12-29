@@ -2106,3 +2106,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 - Continue with the exact-head checks for subsequent code changes, then obtain bidirectional physical Android acceptance evidence.
 - Obtain educator, fluent Kerala Malayalam editorial, English-language and learning-design review before Stage 1 approval; keep recording slots blocked until script approval and audio QA.
+
+## Automation continuation — 2026-12-29 (cancellation coverage and exact-head CI)
+
+- Re-verified PR #373 latest head `4a2118791361b49a301c88bb317316c96b8cc2b6`: push workflow [#52470712041](https://github.com/madhavanvivek/gabenglish/actions/runs/52470712041) and pull-request workflow [#52470718414](https://github.com/madhavanvivek/gabenglish/actions/runs/52470718414) both completed successfully; API and mobile jobs passed in both workflows.
+- Verified stacked test-only PR #375 current head `d272d1f6b1e96ad8700a86e3394c5f9689ac5b9b`. Push workflow [#52462266505](https://github.com/madhavanvivek/gabenglish/actions/runs/52462266505) and pull-request workflow [#52462274937](https://github.com/madhavanvivek/gabenglish/actions/runs/52462274937) both completed successfully; API and mobile jobs passed.
+- Inspected the PR #375 diff: it changes only `apps/api/src/gabroo-recognition-service.test.ts`, adding coverage for request-abort propagation, prompt cancellation when a provider ignores its signal, timeout enforcement, invalid timeout rejection before provider invocation, listener cleanup after success, and already-aborted requests. No production provider, audio, transcript, learner, curriculum, billing, or configuration behavior is changed.
+- PR #375 is open/draft/unmerged, stacked on PR #373. No submitted reviews or inline review threads are present. PR #373 and #384 also remain open/draft/unmerged; no merge or deployment was performed.
+- Stage 1 remains pending educator, fluent Kerala Malayalam, English-language and learning-design approval. The structural audit is not editorial sign-off. Physical Android voice acceptance remains NOT RUN for both `ml_to_en` and `en_to_ml`; it still requires a non-production build/device, dedicated test learner, approved sandbox/mock recognizer, and redacted evidence.
+- No paid provider activation/calls, curriculum publication, production learner-data mutation, merge, or production deployment occurred.
+
+### Next steps
+
+- Keep PR #373 and stacked PR #375 draft until human review and bidirectional physical Android acceptance are complete. Fix only reproducible device defects on a new exact-head branch and rerun CI.
+- Continue Stage 1 educator/editorial/learning-design review separately; do not mark lesson or audio assets approved based on structural checks or CI.
