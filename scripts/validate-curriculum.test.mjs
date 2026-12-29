@@ -365,7 +365,7 @@ test("curriculum validator scopes repeated learner-error warnings to the same le
     });
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
+    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\] common_errors\[0\]: repeated learner error pattern/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -1028,7 +1028,7 @@ test("curriculum validator rejects duplicate prerequisite IDs",()=>{
     });
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/duplicate prerequisite ml-en\\.stage1\\.introductions/);
+    assert.match(result.stderr,/duplicate prerequisite ml-en\.stage1\.introductions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -1040,9 +1040,9 @@ test("curriculum validator rejects malformed prerequisite entries",()=>{
     });
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/prerequisites\\[1\\] must be a non-empty lesson id/);
-    assert.match(result.stderr,/prerequisites\\[2\\] must be a non-empty lesson id/);
-    assert.match(result.stderr,/prerequisites\\[3\\] must be a non-empty lesson id/);
+    assert.match(result.stderr,/prerequisites\[1\] must be a non-empty lesson id/);
+    assert.match(result.stderr,/prerequisites\[2\] must be a non-empty lesson id/);
+    assert.match(result.stderr,/prerequisites\[3\] must be a non-empty lesson id/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
