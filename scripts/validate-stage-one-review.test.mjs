@@ -39,7 +39,7 @@ function editFirstListeningAsset(directory,edit){
   const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
   const pack=JSON.parse(readFileSync(path,"utf8"));
   edit(pack.audio_assets[0]);
-  writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
 }
 
 test("review validator rejects a listening check whose correct option is missing",()=>{
@@ -68,7 +68,7 @@ test("review validator rejects duplicate listening script IDs",()=>{
     const path=join(directory,"content/seed/stage-one-listening-script-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
     pack.audio_assets[1].id=pack.audio_assets[0].id;
-    writeFileSync(path,JSON.stringify(pack,null,2)+"\\n");
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/Listening script pack contains duplicate ID/);
