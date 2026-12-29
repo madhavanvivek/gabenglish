@@ -155,6 +155,35 @@ describe("Gabroo approved curriculum context",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"text",heading:"Intro",body:"Read the lesson."}]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);
  });
+ it("preserves the selected lesson's bilingual Gabroo speaking task while keeping evidence private",()=>{
+  const speakingContent={
+   schema_version:1,
+   blocks:[
+    {type:"speaking",id:"stage-one-speaking",title:"Speak with Gabroo",instruction:"ഇംഗ്ലീഷിൽ മറുപടി പറയൂ.",prompt:"Tell Gabroo what you do every morning.",sentence_frame:"Every morning, I ..."}
+   ],
+   authoring:{speaking_completion_evidence:["describes_a_daily_routine","uses_present_simple"]}
+  };
+  const projected=buildGabrooCurriculumContext([row({content:speakingContent})],"ml_to_en");
+  expect(projected).toHaveLength(1);
+  expect(projected[0]?.content.blocks).toContainEqual(speakingContent.blocks[0]);
+  expect(projected[0]?.speakingCompletionEvidence).toEqual(["describes_a_daily_routine","uses_present_simple"]);
+  expect(JSON.stringify(projected[0]?.content)).not.toContain("speaking_completion_evidence");
+  expect(JSON.stringify(projected[0]?.content)).not.toContain("describes_a_daily_routine");
+ });
+
+ it("keeps the English-to-Malayalam speaking prompt in its target language",()=>{
+  const speakingContent={
+   schema_version:1,
+   blocks:[
+    {type:"speaking",id:"reverse-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ മറുപടി പറയൂ.",prompt:"നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ച് പറയൂ.",sentence_frame:"എന്റെ കുടുംബത്തിൽ ..."}
+   ]
+  };
+  const projected=buildGabrooCurriculumContext([row({learning_direction:"en_to_ml",content:speakingContent})],"en_to_ml");
+  expect(projected).toHaveLength(1);
+  expect(projected[0]?.content.blocks).toContainEqual(speakingContent.blocks[0]);
+  expect(projected[0]?.roleplayFocusLanguage).toBe("ml");
+ });
+
  it("does not derive role-play targets from exercises or hidden answers",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",id:"ex-1",instruction:"Choose",prompt:"I ___ ready.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}] }]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);
