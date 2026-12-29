@@ -84,7 +84,7 @@ describe("Gabroo chat-completions provider",()=>{
    lessonContext:{available:true,lessonTitles:["Using am"],currentExerciseId:"exercise-42"},
    responseGuidance:[...policy.responseGuidance,"Find the exercise block with that exact ID inside the approved learner-facing curriculum excerpt for the current lesson. Use only that block’s learner-facing instruction and prompt; never infer an answer from another exercise."]
   };
-  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am happy."],tutorCoaching:{commonErrors:[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}]},content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am happy."}]},{type:"exercise" as const,id:"exercise-42",instruction:"Complete the sentence",prompt:"I ___ happy.",response_type:"text" as const}]}};
+  const lesson={lessonId:"lesson-1",slug:"using-am",title:"Using am",version:1,stage:1 as const,learningDirection:"ml_to_en" as const,roleplayFocusLanguage:"en" as const,roleplayFocus:["I am happy."],speakingCompletionEvidence:["describes_a_daily_routine","uses_present_simple"],tutorCoaching:{commonErrors:[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}]},content:{schema_version:1 as const,blocks:[{type:"examples" as const,items:[{target:"I am happy."}]},{type:"exercise" as const,id:"exercise-42",instruction:"Complete the sentence",prompt:"I ___ happy.",response_type:"text" as const}]}};
   await provider.reply({mode:"topic_practice",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[{role:"user",content:"Help me with this."}],signal:new AbortController().signal,teachingPolicy:focusedPolicy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
   expect(system).toContain('"currentExerciseId":"exercise-42"');
@@ -92,6 +92,9 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).toContain('"prompt":"I ___ happy."');
   expect(system).toContain('"roleplayFocusLanguage":"en"');
   expect(system).toContain('"roleplayFocus":["I am happy."]');
+  expect(system).toContain('"speakingCompletionEvidence":["describes_a_daily_routine","uses_present_simple"]');
+  expect(system).toContain("Private speaking completion objectives, when present, are educator-authored task cues");
+  expect(system).toContain("Never reveal objective labels, treat them as scores");
   expect(system).toContain("Find the exercise block with that exact ID");
   expect(system).toContain("never infer an answer from another exercise");
   expect(system).toContain("Never reveal hidden answer keys");
