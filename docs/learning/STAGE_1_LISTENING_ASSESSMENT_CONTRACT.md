@@ -16,8 +16,8 @@ A listening activity may enter a learner lesson only after its recording, transc
 
 ## Attempt and transcript behaviour
 
-1. The learner starts the listening activity and the app records an activity attempt boundary for that learner, lesson version and listening activity ID.
-2. The learner submits each comprehension response to the existing authenticated, server-graded exercise-attempt route. The server validates the published lesson version, exercise association, option ID and answer key, then persists the attempt.
+1. The learner starts the listening activity. The mobile app requires one complete playback before enabling the first comprehension response; this is a local learner-experience gate, not a server-verifiable proof of listening. Playback completion is not currently persisted as a server activity attempt.
+2. The learner submits each comprehension response to the existing authenticated, server-graded exercise-attempt route. The server validates the published lesson version, exercise association, option ID and answer key, then persists the attempt. The server does not currently enforce the one-playback prerequisite, so clients must not describe that prerequisite as tamper-proof or use it as formal assessment evidence.
 3. A first submitted response—correct or incorrect—unlocks transcript access for that learner and that exact listening activity/lesson version. Merely opening or playing the audio does not unlock it.
 4. Transcript access must be checked server-side against the authenticated learner and a persisted attempt for the same listening activity and published lesson version. Never trust a client flag such as `has_attempted`.
 5. Return only the transcript after the gate is satisfied. Do not return answer keys, private feedback notes, speaker notes or other authoring metadata.
@@ -36,6 +36,7 @@ A listening activity may enter a learner lesson only after its recording, transc
 - Learner projection includes the approved audio URL and learner-visible questions but strips transcript, correct option IDs, answer keys and authoring notes.
 - Invalid or non-HTTPS audio URLs are rejected.
 - The exercise attempt route rejects an exercise that is not associated with the requested listening activity.
+- Mobile requires one complete playback before the first comprehension response; tests cover the local gate and saved-attempt retry path. This is a client-side UX rule until a privacy-reviewed, server-persisted playback event is designed and implemented.
 - Correct and incorrect first attempts are both persisted and both unlock transcript access.
 - An authenticated learner without an attempt receives no transcript; another learner cannot use the first learner's attempt.
 - An attempt against an older lesson version does not unlock a newer version's transcript.
@@ -45,6 +46,7 @@ A listening activity may enter a learner lesson only after its recording, transc
 ## Implementation order
 
 1. Extend the authoring schema and validator with the listening-to-exercise association.
+2. If server-enforced playback evidence is later required, design a privacy-reviewed playback event with replay/idempotency semantics before adding a server gate; do not treat client-reported completion as trusted evidence.
 2. Extend the learner projection and authenticated lesson response to expose only learner-safe activity metadata and questions.
 3. Add the attempt-aware transcript endpoint with learner, lesson-version and activity ownership checks.
 4. Add API integration tests for attempt persistence, transcript gating, version isolation and answer-key secrecy.
