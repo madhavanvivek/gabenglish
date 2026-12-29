@@ -307,8 +307,8 @@ describe("Stage 1 seed import mapping",()=>{
   }
   expect(allQuickCheckIds).toHaveLength(34);
   expect(new Set(allQuickCheckIds).size).toBe(34);
-  expect(allMappedExerciseIds).toHaveLength(142);
-  expect(new Set(allMappedExerciseIds).size).toBe(142);
+  expect(allMappedExerciseIds).toHaveLength(146);
+  expect(new Set(allMappedExerciseIds).size).toBe(146);
  });
  it("requires unique machine-readable speaking completion evidence tags",async()=>{
   const raw=JSON.parse(await readFile(resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
