@@ -2743,6 +2743,18 @@
             "hint": "രണ്ട് പതിവ് പ്രവർത്തനങ്ങൾ ബന്ധിപ്പിക്കാൻ and ഉപയോഗിക്കൂ.",
             "feedback": "നന്നായി! വീട്ടിലെ രണ്ട് പതിവ് ഉത്തരവാദിത്തങ്ങളും വ്യക്തമായി പറഞ്ഞു.",
             "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഞാൻ ക്ലാസിൽ പങ്കെടുക്കുകയും കുറിപ്പുകൾ എഴുതുകയും ചെയ്യുന്നു.",
+            "answers": [
+              "I attend classes and take notes."
+            ],
+            "accepted_answers": [
+              "I go to classes and take notes."
+            ],
+            "hint": "പഠനവുമായി ബന്ധപ്പെട്ട രണ്ട് പതിവ് പ്രവർത്തനങ്ങൾ ബന്ധിപ്പിക്കാൻ and ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! പഠനവുമായി ബന്ധപ്പെട്ട രണ്ട് പതിവ് പ്രവർത്തനങ്ങൾ ഒരുമിച്ച് പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
           }
         ],
         "speaking_prompt": "Tell Gabroo about your work, studies, or regular daily responsibilities. Then describe two things you usually do in that context.",
