@@ -1057,3 +1057,17 @@ test("curriculum validator reports self-dependencies directly",()=>{
     assert.match(result.stderr,/a lesson cannot depend on itself/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator rejects a non-array prerequisite collection without crashing",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites="ml-en.stage1.introductions";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prerequisites must be an array/);
+    assert.doesNotMatch(result.stderr,/TypeError|entries is not a function/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
