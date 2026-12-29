@@ -1232,4 +1232,42 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   }finally{await app.close();}
  });
 
+
+ it("does not close another learner's Gabroo conversation or complete its speaking session",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const conversationId="00000000-0000-4000-8000-000000000011";
+  const statements:string[]=[];
+  const pool={
+   query:async(sql:string)=>{
+    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+    return {rows:[]};
+   },
+   connect:async()=>({
+    query:async(sql:string)=>{
+     statements.push(sql);
+     if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+     if(sql.includes("SELECT id,learning_session_id,status FROM gabroo_conversations"))return {rows:[]};
+     throw new Error("Unexpected query in Gabroo close ownership test: "+sql);
+    },
+    release:()=>undefined
+   })
+  } as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"POST",
+    url:"/api/v1/gabroo/conversations/"+conversationId+"/close",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}
+   });
+   expect(response.statusCode).toBe(404);
+   expect(response.json().error.code).toBe("CONVERSATION_NOT_FOUND");
+   expect(statements).toContain("BEGIN");
+   expect(statements).toContain("ROLLBACK");
+   expect(statements).not.toContain("COMMIT");
+   expect(statements.some(sql=>sql.includes("UPDATE gabroo_conversations"))).toBe(false);
+   expect(statements.some(sql=>sql.includes("UPDATE speaking_sessions"))).toBe(false);
+  }finally{await app.close();}
+ });
+
 });
