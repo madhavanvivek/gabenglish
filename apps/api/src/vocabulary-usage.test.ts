@@ -32,6 +32,14 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 6, contextTokenCount: 5, usageKind: "sentence_attempt" },
     ]);
   });
+  it("matches multi-word vocabulary when learner spacing is irregular", () => {
+    expect(detectVocabularyUsage("I will look   after my younger sister every day.", candidates)).toEqual([
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+    expect(detectVocabularyUsage("I will look\\tafter my younger sister every day.", candidates)).toEqual([
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("does not combine separate sentences to manufacture sentence-context evidence", () => {
     expect(detectVocabularyUsage("Happiness matters. I help my family every day.", candidates)).toEqual([
       { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
