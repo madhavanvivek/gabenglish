@@ -1584,6 +1584,19 @@
             "hint": "സംഭവങ്ങളുടെ ക്രമം വ്യക്തമാക്കാൻ First, Then, After that എന്നിവ ഉപയോഗിക്കൂ. രണ്ട് ക്രിയകളും past tense-ൽ വേണം.",
             "feedback": "നന്നായി! First, Then, After that ഉപയോഗിച്ച് കഴിഞ്ഞ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ പറഞ്ഞു.",
             "stage_one_domain": "grammar_and_patterns"
+          },
+          {
+            "prompt": "ആദ്യം ഞാൻ ചന്തയിൽ പോയി. പിന്നീട് ഞാൻ സുഹൃത്തിനെ കണ്ടു. അതിനുശേഷം വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "answers": [
+              "First, I went to the market. Then I met my friend. After that, I cooked dinner at home."
+            ],
+            "accepted_answers": [
+              "I went to the market first. Then I met my friend. After that, I cooked dinner at home.",
+              "First, I visited the market. Then I met my friend. After that, I made dinner at home."
+            ],
+            "hint": "മൂന്ന് കാര്യങ്ങളും നടന്ന ക്രമത്തിൽ പറയുക. First, Then, After that എന്നിവയ്ക്കുശേഷം ഓരോ past-tense വാക്യവും ചേർക്കുക.",
+            "feedback": "നന്നായി! മൂന്ന് കാര്യങ്ങളും First, Then, After that ഉപയോഗിച്ച് ശരിയായ ക്രമത്തിൽ പറഞ്ഞു.",
+            "stage_one_domain": "grammar_and_patterns"
           }
         ],
         "speaking_prompt": "Tell Gabroo three simple things you did yesterday in the order they happened. Use 'First', 'Then' and 'After that' to connect your sentences.",
@@ -1632,6 +1645,14 @@
               "After that, I cooked dinner."
             ],
             "note_ml": "കഴിഞ്ഞ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ പറയാൻ First, Then, After that എന്നീ വാക്കുകൾ ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ആദ്യം ഞാൻ ചന്തയിൽ പോയി. പിന്നീട് ഞാൻ സുഹൃത്തിനെ കണ്ടു. അതിനുശേഷം വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.",
+            "target_en": "First, I went to the market. Then I met my friend. After that, I cooked dinner at home.",
+            "accepted_alternatives": [
+              "I went to the market first. Then I met my friend. After that, I cooked dinner at home."
+            ],
+            "note_ml": "മൂന്ന് സംഭവങ്ങൾ ക്രമത്തിൽ പറയുമ്പോൾ First, Then, After that എന്നിവ ഉപയോഗിച്ച് ഓരോ സംഭവത്തിനും past tense പ്രയോഗിക്കുക."
           }
         ],
         "vocabulary": [
