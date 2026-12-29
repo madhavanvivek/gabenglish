@@ -211,7 +211,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Text style={s.saveWordText}>{loading?"Loading audio…":starting?"Starting audio…":changingSpeed?"Changing speed…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
   <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
-  <Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooListeningPracticePrompt({title,instruction,questionPrompt:linkedQuestionPrompt})}}} accessibilityRole="link" style={s.saveWordText}>Practise what you heard with Gabroo →</Link>
+  {finished?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooListeningPracticePrompt({title,instruction,questionPrompt:linkedQuestionPrompt})}}} accessibilityRole="link" style={s.saveWordText}>Practise what you heard with Gabroo →</Link>:<Text style={s.detail}>Finish listening to unlock speaking practice with Gabroo.</Text>}
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
    <View style={{gap:7,marginTop:6}}>
