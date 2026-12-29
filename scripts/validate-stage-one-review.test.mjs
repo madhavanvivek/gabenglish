@@ -98,7 +98,7 @@ test("review validator requires every recording release-policy safeguard to rema
       const path=join(directory,"content/review/stage-one-listening-recording-manifest.json");
       const manifest=JSON.parse(readFileSync(path,"utf8"));
       manifest.release_policy[safeguard]=false;
-      writeFileSync(path,JSON.stringify(manifest,null,2)+"\\n");
+      writeFileSync(path,JSON.stringify(manifest,null,2)+"\n");
       const result=runValidator(directory);
       assert.notEqual(result.status,0,`validator accepted disabled safeguard ${safeguard}`);
       assert.match(result.stderr,new RegExp(`release policy ${safeguard} must remain enabled`));
