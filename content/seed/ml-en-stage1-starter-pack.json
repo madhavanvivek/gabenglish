@@ -1951,8 +1951,11 @@
         "speaking_prompt": "Describe one familiar place and say where it is using a place word such as near, in or opposite. Then describe today's weather in a short sentence.",
         "speaking_sentence_frame": "The ____ is ____ my ____. It is ____ today.",
         "quick_check": {
-          "prompt": "കട എന്റെ വീടിന്റെ അടുത്താണ്. ഇന്ന് നല്ല ചൂടാണ്. ബസ് സ്റ്റോപ്പ് ബാങ്കിന്റെ എതിർവശത്താണ്.",
-          "reference_answer": "The shop is near my house. It is hot today. The bus stop is opposite the bank."
+          "prompt": "കട എന്റെ വീടിന്റെ അടുത്താണ്. ഇന്ന് നല്ല ചൂടാണ്.",
+          "reference_answer": "The shop is near my house. It is hot today.",
+          "accepted_answers": [
+            "There is a shop near my house. It is very hot today."
+          ]
         },
         "vocabulary": [
           {
@@ -2577,8 +2580,11 @@
         "speaking_prompt": "Say how you usually travel and how long the journey takes. Then ask where the bus stop is.",
         "speaking_sentence_frame": "I travel by ____. It takes ____ minutes. Where is the bus stop?",
         "quick_check": {
-          "prompt": "ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്. ഇവിടെ എത്താൻ എത്ര സമയം എടുക്കും? ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
-          "reference_answer": "I travel by train. How long does it take to get here? Where is the bus stop?"
+          "prompt": "ഞാൻ ട്രെയിനിൽ യാത്ര ചെയ്യുന്നു. ഇവിടെ എത്താൻ അരമണിക്കൂർ എടുക്കും. ബസ് സ്റ്റോപ്പ് എവിടെയാണ്?",
+          "reference_answer": "I travel by train. It takes half an hour to get here. Where is the bus stop?",
+          "accepted_answers": [
+            "I go by train. It takes thirty minutes to get here. Where is the bus stop?"
+          ]
         },
         "teaching_points": [
           {
