@@ -131,7 +131,11 @@ export function buildGabrooTeachingPolicy(input:{mode:GabrooConversationMode;sup
   :revisionIsLatestPracticeAttempt?revisionLastAttemptCorrect:lastAttemptCorrect;
  const allowedFeedbackCategories:GabrooExerciseFeedbackCategory[]=["grammar","vocabulary","spelling","meaning","word_order","other"];
  const exerciseFeedbackCategory=allowedFeedbackCategories.includes(input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory)?input.exerciseFeedbackCategory as GabrooExerciseFeedbackCategory:null;
- const recentExerciseFocus=(input.recentExerciseFocus??[]).filter(item=>allowedFeedbackCategories.includes(item.category as GabrooExerciseFeedbackCategory)).map(item=>({category:item.category as GabrooExerciseFeedbackCategory,affectedExercises:Math.min(50,nonNegativeInteger(item.affectedExercises))})).filter(item=>item.affectedExercises>=2).slice(0,5);
+ const recentExerciseFocus=(input.recentExerciseFocus??[]).flatMap(item=>{
+  // Persisted focus summaries may be malformed; ignore invalid records safely.
+  if(!item||typeof item!=="object"||!allowedFeedbackCategories.includes(item.category as GabrooExerciseFeedbackCategory))return [];
+  return [{category:item.category as GabrooExerciseFeedbackCategory,affectedExercises:Math.min(50,nonNegativeInteger(item.affectedExercises))}];
+ }).filter(item=>item.affectedExercises>=2).slice(0,5);
  const responseGuidance=[...selected.responseGuidance,
   "Adapt the next question to the learner’s latest answer: if it is brief or hesitant, offer a simple prompt, a useful phrase starter, or one clear choice; if it is detailed, invite one slightly deeper example or reason. Ask only one follow-up question at a time. Treat answer length as conversational context, never as a proficiency score or a reason to assign a learning stage.",
   "When the learner sends an unfinished clause or fragment (for example, a sentence that trails off after “Yesterday I…” or “I need…”), do not complete it on their behalf, infer the intended meaning, score it, or correct it as though it were a finished answer. Acknowledge the start, ask one short supportive follow-up in the configured support language so the learner can finish their thought; if they say they are stuck, offer a small phrase starter or two simple choices, then let them produce the rest.",
