@@ -224,3 +224,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 
 - `ml-en.stage1.transport-and-commuting` — corrected the quick-check prompt so it states a journey duration (`അരമണിക്കൂർ`) rather than asking how long the journey takes, matching the task's requirement to say how long travel takes. The reference answer now includes travel mode, duration and the bus-stop question.
 - `ml-en.stage1.places-and-weather` — removed an extra bus-stop location statement from the quick check. The remaining two sentences assess the stated task outcomes: locate one familiar place and describe today's weather. Both changes remain draft wording for Malayalam, English and learning-design review.
+
+- `ml-en.stage1.phone-and-messages` — expanded the quick check to cover the complete phone task: opening the call, asking the other person to hold, asking to leave a message, and specifying a callback time. The earlier check only covered waiting and calling back.
+- `ml-en.stage1.report-a-problem` — changed the quick-check example from a laptop problem to the phone-not-charging scenario already specified in the speaking prompt and guided practice.
+- `ml-en.stage1.ask-about-lost-item` — corrected the plural-key pronoun mismatch in the final guided-practice item and quick check. The Malayalam prompt now uses plural reference, and the English answers use `them` consistently rather than singular `it`. Human language review remains required.
