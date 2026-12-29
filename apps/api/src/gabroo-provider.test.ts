@@ -629,3 +629,26 @@ describe("Gabroo beginner response evidence at the provider boundary",()=>{
   expect(system).toContain(direction==="ml_to_en"?"Malayalam-speaking learner practising English":"English-speaking learner practising Malayalam");
  });
 });
+
+
+it("preserves a Malayalam-English code-switched learner message and forwards the non-shaming regional-language rule",async()=>{
+ const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+ let requestBody:any;
+ const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+  requestBody=JSON.parse(String(init?.body));
+  return new Response(JSON.stringify({choices:[{message:{content:"നന്നായി. Can you say that in English too?"}}]}),{status:200,headers:{"content-type":"application/json"}});
+ })!;
+ const learnerText="ഇന്ന് I am very busy, but I will call you വൈകിട്ട്.";
+ const teachingPolicy=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",stage:1});
+ const result=await provider.reply({
+  mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",
+  currentLessonId:null,history:[{role:"user",content:learnerText}],
+  signal:new AbortController().signal,teachingPolicy,curriculumContext:[]
+ });
+ const userMessage=requestBody.messages.find((message:any)=>message.role==="user");
+ const system=requestBody.messages.find((message:any)=>message.role==="system")?.content as string;
+ expect(result.content).toBe("നന്നായി. Can you say that in English too?");
+ expect(userMessage.content).toBe(learnerText);
+ expect(system).toContain("Do not label a valid regional expression or an understandable code-switch as wrong merely because it differs from the model phrase.");
+ expect(system).toContain("The learner is learning English");
+});
