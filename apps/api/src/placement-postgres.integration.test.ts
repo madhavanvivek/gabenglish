@@ -1348,6 +1348,28 @@ integration("PostgreSQL placement session integration",()=>{
    await client.query("ROLLBACK TO SAVEPOINT wrong_language_gabroo_speaking_evidence");
    await client.query("RELEASE SAVEPOINT wrong_language_gabroo_speaking_evidence");
 
+   const mismatchedTranscriptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(mismatchedTranscriptSession);
+   const mismatchedTranscriptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[mismatchedTranscriptSession]);
+   const mismatchedTranscriptMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I like tea.') RETURNING id",
+    [mismatchedTranscriptConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like coffee.','sha256'),'hex'),'en',now(),$3,true)",
+    [learner.rows[0]!.id,mismatchedTranscriptConversation.rows[0]!.id,mismatchedTranscriptMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[mismatchedTranscriptSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[mismatchedTranscriptSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[mismatchedTranscriptConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT mismatched_reviewed_transcript_hash");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,mismatchedTranscriptSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT mismatched_reviewed_transcript_hash");
+   await client.query("RELEASE SAVEPOINT mismatched_reviewed_transcript_hash");
+
    const expiredReceiptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
    await insertConversation(expiredReceiptSession);
    const expiredReceiptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[expiredReceiptSession]);
