@@ -1639,3 +1639,17 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next implementation step
 - Keep the green PR #384 draft available for human curriculum review. Continue with a dedicated non-production Android acceptance pass for PR #373 using sandbox/mock recognition and a test learner, recording redacted evidence against `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`. Do not treat CI success as device evidence or as release authorization.
+
+
+## 2026-12-29 — Stage 1 inventory and listening-contract audit
+- Verified the current Stage 1 seed contains 39 lessons. All 39 have matching listening-script coverage; the listening pack contains 40 scripts because `train-ticket-and-platform` has two variants.
+- Audited all 40 listening scripts: each has at least two comprehension checks, exactly three uniquely identified choices per check, a valid answer key, dialogue turns, and remains `script_only`. No learner audio is enabled.
+- Audited all 39 lessons for guided-answer and teaching-point duplicate alternatives using the repository validator's NFKC, punctuation-preserving normalization. No duplicate-answer defects were found.
+- Confirmed 80 recording slots remain `blocked_pending_script_approval`; the 12 enrichment entries cover lessons 28–39. Review register remains pending for 39 lessons, 40 listening scripts and 52 enrichment entries.
+- Updated `content/seed/stage-one-listening-script-pack.json` inventory wording (commit `f0f68db8acd6dafb13ec0caa1646f1fc54307503`), `content/editorial/stage-one-enrichment-batch-10.json` scope wording (commit `c00a2f31e415b8d59e5e7bb4e678e10214e8f9ae`), and `docs/learning/STAGE_1_LISTENING_ASSESSMENT_CONTRACT.md` to match the current authoring inventory (commit `e0daefed414aa88b45ec3d5a4c0431a407458de6`).
+- Exact-head push CI for code/inventory checkpoint `c00a2f31` passed: workflow [#52467239394](https://github.com/madhavanvivek/gabenglish/actions/runs/52467239394), API and mobile jobs successful. Pull-request CI for the later documentation-only head `e0daefed` was still running at the last check; do not claim it passed until both jobs complete. Documentation-only path filters may also suppress push CI.
+- PR #384 remains open and draft, based on PR #383's `content/stage1-library-membership` branch. It is currently mergeable. The upstream stack PRs #379–#383 have diverged branch histories and are not currently mergeable; reconcile them in dependency order before any merge. Do not merge or retarget around the stack.
+- No lesson was approved or published; no audio was recorded or exposed; no paid provider, production learner data, merge or deployment was used.
+
+### Next implementation step
+- Resolve the stacked curriculum branch history safely, then obtain exact-head CI for the current PR #384 head. Keep human educator/fluent Kerala Malayalam/learning-design review and physical Android acceptance as independent release gates.
