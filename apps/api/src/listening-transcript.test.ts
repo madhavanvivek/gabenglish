@@ -58,4 +58,13 @@ describe("listening transcript access gate",()=>{
   ]};
   expect(findListeningTranscriptActivity(content,"listen-a")).toBeNull();
  });
+ it("rejects duplicate listening activity IDs instead of selecting an ambiguous transcript",()=>{
+  const content={blocks:[
+   {type:"listening",id:"listen",transcript:"Transcript A."},
+   {type:"listening",id:"listen",transcript:"Transcript B."},
+   {type:"exercise",id:"question",listening_activity_id:"listen"}
+  ]};
+  expect(findListeningTranscriptActivity(content,"listen")).toBeNull();
+ });
+
 });
