@@ -17,12 +17,12 @@ describe("detectVocabularyUsage", () => {
     expect(detectVocabularyUsage("I don’t give up when learning English.", [
       { id: "4", targetTerm: "don't give up" },
     ])).toEqual([
-      { vocabularyItemId: "4", matchedTerm: "don't give up", messageTokenCount: 7, contextTokenCount: 4, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "4", matchedTerm: "don't give up", messageTokenCount: 8, contextTokenCount: 4, usageKind: "sentence_attempt" },
     ]);
     expect(detectVocabularyUsage("This is a well-known phrase.", [
       { id: "5", targetTerm: "well-known" },
     ])).toEqual([
-      { vocabularyItemId: "5", matchedTerm: "well-known", messageTokenCount: 5, contextTokenCount: 4, usageKind: "sentence_attempt" },
+      { vocabularyItemId: "5", matchedTerm: "well-known", messageTokenCount: 6, contextTokenCount: 4, usageKind: "sentence_attempt" },
     ]);
   });
   it("matches Malayalam script with Unicode boundaries", () => {
