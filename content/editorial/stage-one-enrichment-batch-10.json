@@ -309,6 +309,54 @@
           "Asks for directions with a polite, correctly formed question."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.bank-counter",
+      "independent_practice": {
+        "task_type": "bank_counter_service_request",
+        "prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം ചോദിക്കുക. ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കുക. തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ എന്നും ചോദിക്കുക.",
+        "learner_instruction_en": "Ask a bank employee for help with a routine service, find out which counter to visit and check whether you need to bring your ID.",
+        "constraints": [
+          "Begin with a polite request for help.",
+          "Ask a clear question about the correct counter.",
+          "Ask whether an identity document is needed."
+        ],
+        "expected_evidence": [
+          "asks_for_bank_service_help",
+          "asks_which_counter_to_visit",
+          "checks_identity_document_requirement"
+        ],
+        "feedback_policy": "Accept polite alternatives such as 'Can you help me, please?' and 'Should I bring my ID?'. Do not judge or advise on financial choices or actual bank requirements."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Could you help me?",
+          "correction_en": "Could you help me, please?",
+          "explanation_ml": "സഹായം ചോദിക്കുമ്പോൾ please ചേർത്താൽ വാക്യം കൂടുതൽ വിനയമുള്ളതാകും. സാഹചര്യത്തിന് അനുസരിച്ച് please ചേർക്കാം.",
+          "retry_prompt_ml": "ബാങ്ക് ജീവനക്കാരനോട് please ചേർത്ത് സഹായം ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Which counter I should go?",
+          "correction_en": "Which counter should I go to?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ should subject-ന് മുമ്പ് വരും. go to എന്ന ക്രിയാഭാഗത്തിലെ to അവസാനം നിലനിർത്തണം.",
+          "retry_prompt_ml": "ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് Which counter should I ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        },
+        {
+          "learner_pattern": "Do I need bring my ID?",
+          "correction_en": "Do I need to bring my ID?",
+          "explanation_ml": "Need-ന് ശേഷം മറ്റൊരു ക്രിയ വരുമ്പോൾ സാധാരണയായി to + verb ഉപയോഗിക്കും. അതിനാൽ need to bring എന്നാണ് പറയേണ്ടത്.",
+          "retry_prompt_ml": "തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരേണ്ടതുണ്ടോ എന്ന് Do I need to ...? ഉപയോഗിച്ച് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ബാങ്കിൽ മറ്റൊരു സാധാരണ സേവനത്തിനായി സഹായം തേടുക. ശരിയായ കൗണ്ടർ ചോദിക്കുകയും ആവശ്യമായ തിരിച്ചറിയൽ രേഖയെക്കുറിച്ച് അന്വേഷിക്കുകയും ചെയ്യുക.",
+        "context": "A different routine bank-service request from the original service desk example.",
+        "success_criteria": [
+          "Makes a polite request for assistance.",
+          "Asks where to get the service.",
+          "Checks whether an identity document is required."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
