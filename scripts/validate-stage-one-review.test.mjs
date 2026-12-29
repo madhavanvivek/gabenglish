@@ -40,7 +40,7 @@ test("review validator accepts the current draft register and recording plan",()
   try{
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stdout,/33 lessons, 34 listening scripts, 46 enrichment entries, 68 recording slots/);
+    assert.match(result.stdout,/34 lessons, 35 listening scripts, 47 enrichment entries, 70 recording slots/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -104,12 +104,12 @@ test("review validator requires a review record for every enrichment entry",()=>
   try{
     const path=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(path,"utf8"));
-    assert.equal(register.enrichment_reviews.length,46);
+    assert.equal(register.enrichment_reviews.length,47);
     register.enrichment_reviews.pop();
     register.summary.enrichment_entry_count=45;
     writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
-    assert.match(result.stderr,/Enrichment review count 45 does not match enrichment entry count 46/);
+    assert.match(result.stderr,/Enrichment review count 46 does not match enrichment entry count 47/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
