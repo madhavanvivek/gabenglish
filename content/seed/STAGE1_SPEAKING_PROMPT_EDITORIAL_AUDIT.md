@@ -266,3 +266,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Plans and invitations: accept equivalent natural phrasing
 
 - `ml-en.stage1.plans-and-invitations` — added accepted final-answer variants for `Would you like to come with us?` and a contraction in `I'll call you tomorrow`, while retaining the canonical reference answer. This gives the speaking checker room to accept natural equivalents without changing the target skill. A regression assertion covers the invitation alternative. Lesson remains draft and pending human review.
+
+## Opening hours: accept equivalent question forms
+
+- `ml-en.stage1.ask-about-opening-hours` — added complete accepted-answer alternatives for the same three communicative goals: opening time, closing time and Sunday availability. Alternatives cover direct questions to staff (`When do you open?`) and third-person shop phrasing (`What time does the shop open?`). The canonical answer remains unchanged; a regression assertion covers the complete third-person variant. Lesson remains draft and pending human review.
