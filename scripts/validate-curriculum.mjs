@@ -15,6 +15,15 @@ const warnings = [];
 const lessons = [];
 const listeningAssets = [];
 const speakingPromptOwners = new Map();
+
+function normalizeAcceptedAnswer(answer) {
+  return answer.normalize("NFKC")
+    .replace(/[’‘‛＇]/gu, "'")
+    .replace(/[‐-‒–—―]/gu, "-")
+    .trim()
+    .replace(/\\s+/gu, " ")
+    .toLocaleLowerCase("en");
+}
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
 
 if (files.length === 0) {
@@ -117,7 +126,7 @@ for (const file of files) {
             errors.push(`${exerciseLabel}: accepted_answers must contain only non-empty strings`);
           } else if (Array.isArray(answers)) {
             const normalizedAnswers = [...(Array.isArray(exercise.answers) ? exercise.answers : []), ...exercise.accepted_answers]
-              .map((answer) => answer.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " "));
+              .map((answer) => normalizeAcceptedAnswer(answer));
             if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
               errors.push(`${exerciseLabel}: accepted_answers must not duplicate a primary or alternate answer`);
             }
@@ -174,7 +183,7 @@ for (const file of files) {
           if (typeof point?.target_en === "string" && Array.isArray(point?.accepted_alternatives)
             && point.accepted_alternatives.every((answer) => typeof answer === "string" && answer.trim())) {
             const normalizedAnswers = [point.target_en, ...point.accepted_alternatives]
-              .map((answer) => answer.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " "));
+              .map((answer) => normalizeAcceptedAnswer(answer));
             if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
               errors.push(pointLabel + ": accepted_alternatives must not duplicate the target or each other");
             }
