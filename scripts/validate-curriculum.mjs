@@ -170,7 +170,7 @@ for (const file of files) {
         if (containsMalayalamScript(lesson.body.speaking_prompt)) {
           errors.push(label + ": speaking_prompt must contain English task text, not Malayalam-script learner guidance");
         }
-        const normalizedSpeakingPrompt = lesson.body.speaking_prompt.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\\s+/gu, " ");
+        const normalizedSpeakingPrompt = lesson.body.speaking_prompt.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu, " ");
         const previousSpeakingPromptLesson = speakingPromptOwners.get(normalizedSpeakingPrompt);
         if (previousSpeakingPromptLesson) {
           errors.push(label + ": speaking_prompt duplicates the task already used by " + previousSpeakingPromptLesson);
