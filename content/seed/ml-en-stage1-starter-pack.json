@@ -2963,8 +2963,11 @@
         "speaking_prompt": "Start a phone conversation, ask the other person to hold for a moment, leave a short message for someone who is unavailable, and say when you will call back.",
         "speaking_sentence_frame": "Hello, this is ____. Please hold on for a moment. Can I leave a message? Please tell ____ that ____. I'll call back ____.",
         "quick_check": {
-          "prompt": "ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ. ഞാൻ നിങ്ങളെ തിരിച്ചു വിളിക്കാം. ദയവായി അവരോട് ഞാൻ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
-          "reference_answer": "Please wait a moment. I will call you back. Please tell them I will call back."
+          "prompt": "ഹലോ, ഇത് അനു ആണ്. ദയവായി ഒരു നിമിഷം കാത്തിരിക്കൂ. എനിക്ക് ഒരു സന്ദേശം നൽകാമോ? ദയവായി അവരോട് ഞാൻ വൈകിട്ട് തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
+          "reference_answer": "Hello, this is Anu. Please hold on for a moment. Can I leave a message? Please tell them I will call back this evening.",
+          "accepted_answers": [
+            "Hello, this is Anu. Please wait a moment. May I leave a message? Please tell them I will call back this evening."
+          ]
         },
         "teaching_points": [
           {
@@ -3972,8 +3975,11 @@
           "asks_for_help_politely"
         ],
         "quick_check": {
-          "prompt": "എന്റെ ലാപ്ടോപ്പ് പ്രവർത്തിക്കുന്നില്ല. അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?",
-          "reference_answer": "My laptop is not working. Could you help me check it?"
+          "prompt": "എന്റെ ഫോൺ ചാർജ് ആകുന്നില്ല. ദയവായി അത് പരിശോധിക്കാൻ സഹായിക്കാമോ?",
+          "reference_answer": "My phone isn't charging. Could you help me check it, please?",
+          "accepted_answers": [
+            "My phone is not charging. Could you check it for me, please?"
+          ]
         },
         "teaching_points": [
           {
@@ -4315,15 +4321,15 @@
             "stage_one_domain": "grammar_and_patterns"
           },
           {
-            "prompt": "അവസാനമായി അത് എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
+            "prompt": "അവസാനമായി അവ എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
             "answers": [
-              "I last had it in the car."
+              "I last had them in the car."
             ],
             "accepted_answers": [
-              "The last time I had it was in the car."
+              "The last time I had them was in the car."
             ],
-            "hint": "അവസാനമായി എവിടെയായിരുന്നു എന്ന് പറയാൻ I last had it ... എന്ന് തുടങ്ങാം.",
-            "feedback": "വളരെ നന്നായി! അവസാനമായി കണ്ട സ്ഥലം പറഞ്ഞു.",
+            "hint": "Keys ബഹുവചനമാണ്; അതിനാൽ it-ന് പകരം them ഉപയോഗിക്കുക.",
+            "feedback": "നന്നായി! keys-നൊപ്പം them ഉപയോഗിച്ച് അവസാനമായി കണ്ട സ്ഥലം വ്യക്തമാക്കി.",
             "stage_one_domain": "functional_vocabulary"
           }
         ],
@@ -4335,8 +4341,11 @@
           "says_where_the_item_or_items_were_last_had"
         ],
         "quick_check": {
-          "prompt": "എന്റെ താക്കോലുകൾ കാണാനില്ല. നിങ്ങൾ എന്റെ താക്കോലുകൾ കണ്ടിരുന്നോ? അവസാനമായി അത് എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
-          "reference_answer": "I can't find my keys. Have you seen my keys? I last had them in the car."
+          "prompt": "എന്റെ താക്കോലുകൾ കാണാനില്ല. നിങ്ങൾ അവ കണ്ടിരുന്നോ? അവസാനമായി അവ എന്റെ കൈയിൽ കാറിലായിരുന്നു.",
+          "reference_answer": "I can't find my keys. Have you seen them? I last had them in the car.",
+          "accepted_answers": [
+            "I cannot find my keys. Have you seen the keys? The last time I had them was in the car."
+          ]
         },
         "teaching_points": [
           {
