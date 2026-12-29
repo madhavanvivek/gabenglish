@@ -58,7 +58,8 @@ describe("Stage 1 seed import mapping",()=>{
   const foodLesson=seed.items.find(item=>item.id==="ml-en.stage1.food-and-drinks");
   expect(foodLesson?.body.quick_check.reference_answer).toContain("I do not eat fish.");
   const feelingsLesson=seed.items.find(item=>item.id==="ml-en.stage1.feelings-and-simple-needs");
-  expect(feelingsLesson?.body.quick_check.reference_answer).toContain("Could I get some rest");
+  expect(feelingsLesson?.body.quick_check.reference_answer).toContain("I need some water.");
+  expect(feelingsLesson?.body.quick_check.reference_answer).toContain("Could you help me, please?");
   const plansLesson=seed.items.find(item=>item.id==="ml-en.stage1.plans-and-invitations");
   expect(plansLesson?.body.quick_check.reference_answer).toContain("Would you like to come with us?");
   const transportLesson=seed.items.find(item=>item.id==="ml-en.stage1.transport-and-commuting");
