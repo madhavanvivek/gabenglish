@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Thirty-four authoring-only Stage 1 listening scripts are present, including coverage for every Stage 1 lesson. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Forty authoring-only Stage 1 listening scripts cover all 39 Stage 1 lessons; the train-ticket-and-platform lesson has two script variants. All 40 remain script_only, with no recordings attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
