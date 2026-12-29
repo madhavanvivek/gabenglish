@@ -5554,6 +5554,178 @@
         "source_notes": "New Stage 1 train-travel draft. Verify natural Kerala Malayalam, railway terminology, fare/platform phrasing, accepted alternatives and spoken pronunciation before approval."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.clinic-visit",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask for help at a clinic",
+      "summary": "Use simple English to check in, explain a basic concern and ask where to go.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "clinic",
+        "appointments",
+        "asking-for-help",
+        "everyday-services"
+      ],
+      "learning_objectives": [
+        "Check in at a clinic, state a simple concern and ask for practical directions politely."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.make-appointments",
+        "ml-en.stage1.report-a-problem"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use short, polite English sentences to communicate at a clinic reception.",
+        "explanation_en": "At a clinic, start with a short sentence such as I have an appointment. You can say I am here to see the doctor. If you need help, ask Where should I go? These phrases help you communicate; they are not medical advice.",
+        "explanation_ml": "ക്ലിനിക്കിൽ എത്തിയാൽ I have an appointment. എന്ന് പറയാം. ഡോക്ടറെ കാണാനാണ് വന്നതെന്ന് അറിയിക്കാൻ I am here to see the doctor. ഉപയോഗിക്കാം. എവിടേക്ക് പോകണമെന്ന് ചോദിക്കാൻ Where should I go? എന്ന് പറയാം. ഇവ ആശയവിനിമയത്തിനുള്ള വാക്യങ്ങളാണ്; ചികിത്സാ നിർദ്ദേശങ്ങളല്ല.",
+        "examples": [
+          {
+            "en": "I have an appointment.",
+            "ml": "എനിക്ക് അപ്പോയിന്റ്മെന്റ് ഉണ്ട്."
+          },
+          {
+            "en": "I am here to see the doctor.",
+            "ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്."
+          },
+          {
+            "en": "Where should I go, please?",
+            "ml": "ഞാൻ എവിടേക്കാണ് പോകേണ്ടത്, ദയവായി പറയാമോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് അപ്പോയിന്റ്മെന്റ് ഉണ്ട്.",
+            "answers": [
+              "I have an appointment."
+            ],
+            "accepted_answers": [
+              "I've got an appointment."
+            ],
+            "hint": "അപ്പോയിന്റ്മെന്റ് ഉണ്ടെന്ന് പറയാൻ I have ... എന്ന് തുടങ്ങാം.",
+            "feedback": "ശരി! നിങ്ങളുടെ അപ്പോയിന്റ്മെന്റ് ഉണ്ടെന്ന് വ്യക്തമായി പറഞ്ഞു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്.",
+            "answers": [
+              "I am here to see the doctor."
+            ],
+            "accepted_answers": [
+              "I'm here to see the doctor."
+            ],
+            "hint": "നിങ്ങൾ എന്തിനാണ് വന്നതെന്ന് പറയാൻ I am here to ... ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! നിങ്ങൾ വന്ന കാര്യം വ്യക്തമാക്കി.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ഞാൻ എവിടേക്കാണ് പോകേണ്ടത്, ദയവായി പറയാമോ?",
+            "answers": [
+              "Where should I go, please?"
+            ],
+            "accepted_answers": [
+              "Could you tell me where I should go, please?",
+              "Where do I need to go, please?"
+            ],
+            "hint": "വഴി അല്ലെങ്കിൽ അടുത്ത സ്ഥലം ചോദിക്കാൻ Where should I ...? എന്ന് തുടങ്ങാം.",
+            "feedback": "വളരെ നന്നായി! സഹായം മാന്യമായി ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine you have arrived at a clinic for an appointment. Tell the receptionist why you are there and ask where you should go.",
+        "speaking_sentence_frame": "I have ___. I am here to see ___. Where should I go, please?",
+        "speaking_completion_evidence": [
+          "states_that_they_have_an_appointment",
+          "explains_who_they_are_there_to_see",
+          "asks_for_simple_directions_politely"
+        ],
+        "quick_check": {
+          "prompt": "എനിക്ക് അപ്പോയിന്റ്മെന്റ് ഉണ്ട്. ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്. ഞാൻ എവിടേക്കാണ് പോകേണ്ടത്?",
+          "reference_answer": "I have an appointment. I am here to see the doctor. Where should I go?",
+          "accepted_answers": [
+            "I've got an appointment. I'm here to see the doctor. Where do I need to go?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് അപ്പോയിന്റ്മെന്റ് ഉണ്ട്.",
+            "target_en": "I have an appointment.",
+            "accepted_alternatives": [
+              "I've got an appointment."
+            ],
+            "note_ml": "ഉണ്ടെന്ന് പറയാൻ I have ... ഉപയോഗിക്കാം. I've got എന്നതും സാധാരണ സംഭാഷണത്തിൽ ഉപയോഗിക്കുന്നു."
+          },
+          {
+            "prompt_ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്.",
+            "target_en": "I am here to see the doctor.",
+            "accepted_alternatives": [
+              "I'm here to see the doctor."
+            ],
+            "note_ml": "എന്തിനാണ് വന്നതെന്ന് പറയാൻ I am here to ... ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ഞാൻ എവിടേക്കാണ് പോകേണ്ടത്?",
+            "target_en": "Where should I go?",
+            "accepted_alternatives": [
+              "Where do I need to go?",
+              "Could you tell me where I should go?"
+            ],
+            "note_ml": "അടുത്തതായി എവിടേക്ക് പോകണമെന്ന് മാന്യമായി ചോദിക്കാൻ Where should I go? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "appointment",
+            "ml": "അപ്പോയിന്റ്മെന്റ് / മുൻകൂട്ടി നിശ്ചയിച്ച സമയം",
+            "example": "I have an appointment at ten.",
+            "example_ml": "എനിക്ക് പത്ത് മണിക്ക് അപ്പോയിന്റ്മെന്റ് ഉണ്ട്."
+          },
+          {
+            "en": "reception",
+            "ml": "സ്വീകരണ വിഭാഗം",
+            "example": "Please ask at reception.",
+            "example_ml": "ദയവായി സ്വീകരണ വിഭാഗത്തിൽ ചോദിക്കൂ."
+          },
+          {
+            "en": "doctor",
+            "ml": "ഡോക്ടർ",
+            "example": "I am here to see the doctor.",
+            "example_ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്."
+          }
+        ],
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു അപ്പോയിന്റ്മെന്റിനായി ക്ലിനിക്കിൽ എത്തിയെന്ന് കരുതൂ. എന്തിനാണ് വന്നതെന്ന് റിസപ്ഷനിൽ പറയുകയും എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുകയും ചെയ്യൂ."
+      },
+      "accepted_alternatives": [
+        "I've got an appointment.",
+        "I'm here to see the doctor.",
+        "Could you tell me where I should go, please?",
+        "Where do I need to go, please?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "New Stage 1 clinic-reception communication draft. Verify Kerala Malayalam register, English naturalness, learner accessibility and audio pronunciation before approval. Contains communication phrases only, not medical advice; educator review required."
+      },
+      "status": "draft"
     }
   ]
 }
