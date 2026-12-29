@@ -16,6 +16,11 @@ const lessons = [];
 const listeningAssets = [];
 const speakingPromptOwners = new Map();
 
+function isLatinScriptText(value) {
+  return /\\p{Script=Latin}/u.test(value)
+    && !/[^\\p{Script=Latin}\\p{M}\\p{N}\\p{P}\\p{Zs}]/u.test(value);
+}
+
 function normalizeAcceptedAnswer(answer) {
   return answer.normalize("NFKC")
     .replace(/[’‘‛＇]/gu, "'")
@@ -339,7 +344,7 @@ for (const file of files) {
             }
           }
           if (!Array.isArray(entry.accepted_repairs) || entry.accepted_repairs.length < 1 || entry.accepted_repairs.length > 5
-            || entry.accepted_repairs.some(answer => typeof answer !== "string" || !answer.trim() || answer.length > 240 || !/[A-Za-z]/.test(answer) || containsMalayalamScript(answer))) {
+            || entry.accepted_repairs.some(answer => typeof answer !== "string" || !answer.trim() || answer.length > 240 || !isLatinScriptText(answer))) {
             errors.push(entryLabel + ": accepted_repairs must contain 1–5 non-empty English examples of at most 240 characters");
           } else {
             const normalizedRepairs = entry.accepted_repairs.map(normalizeAcceptedAnswer);
