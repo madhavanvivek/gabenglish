@@ -14,6 +14,16 @@ const errors = [];
 const warnings = [];
 const lessons = [];
 const listeningAssets = [];
+const speakingPromptOwners = new Map();
+
+function normalizeAcceptedAnswer(answer) {
+  return answer.normalize("NFKC")
+    .replace(/[’‘‛＇]/gu, "'")
+    .replace(/[‐-‒–—―]/gu, "-")
+    .trim()
+    .replace(/\s+/gu, " ")
+    .toLocaleLowerCase("en");
+}
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
 
 if (files.length === 0) {
@@ -110,11 +120,41 @@ for (const file of files) {
         if (!Array.isArray(answers) || answers.length === 0 || answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
           errors.push(`${exerciseLabel}: one or more accepted answers are required`);
         }
+        if (exercise.accepted_answers !== undefined) {
+          if (!Array.isArray(exercise.accepted_answers)
+            || exercise.accepted_answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
+            errors.push(`${exerciseLabel}: accepted_answers must contain only non-empty strings`);
+          } else if (Array.isArray(answers)) {
+            const normalizedAnswers = [...(Array.isArray(exercise.answers) ? exercise.answers : []), ...exercise.accepted_answers]
+              .map((answer) => normalizeAcceptedAnswer(answer));
+            if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
+              errors.push(`${exerciseLabel}: accepted_answers must not duplicate a primary or alternate answer`);
+            }
+          }
+        }
       }
     }
     // Enforce the learner-facing completeness contract for the dedicated
     // Malayalam-to-English Stage 1 pack, without constraining other seed packs.
     if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1) {
+      const objectives = lesson.learning_objectives;
+      if (!Array.isArray(objectives) || objectives.length === 0) {
+        errors.push(label + ": Stage 1 requires at least one learning objective");
+      } else {
+        const objectiveSet = new Set();
+        for (const [objectiveIndex, objective] of objectives.entries()) {
+          const objectiveLabel = label + " learning_objectives[" + objectiveIndex + "]";
+          if (typeof objective !== "string" || !objective.trim() || objective.length > 200) {
+            errors.push(objectiveLabel + ": objective must be non-empty text of at most 200 characters");
+            continue;
+          }
+          const normalizedObjective = objective.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en");
+          if (objectiveSet.has(normalizedObjective)) {
+            errors.push(objectiveLabel + ": duplicate learning objective");
+          }
+          objectiveSet.add(normalizedObjective);
+        }
+      }
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
         errors.push(label + ": Stage 1 requires at least three bilingual examples");
@@ -132,9 +172,17 @@ for (const file of files) {
         errors.push(label + ": Stage 1 requires at least three guided practice turns");
       } else {
         for (const [exerciseIndex, exercise] of exercises.entries()) {
+          const exerciseLabel = label + " guided_practice[" + exerciseIndex + "]";
           const prompt = exercise?.prompt ?? exercise?.prompt_en;
           if (!containsMalayalamScript(prompt)) {
-            errors.push(label + " guided_practice[" + exerciseIndex + "]: prompt must include Malayalam-script learner input");
+            errors.push(exerciseLabel + ": prompt must include Malayalam-script learner input");
+          }
+          const answers = [
+            ...(Array.isArray(exercise?.answers) ? exercise.answers : []),
+            ...(Array.isArray(exercise?.accepted_answers) ? exercise.accepted_answers : [])
+          ];
+          if (answers.some((answer) => typeof answer === "string" && containsMalayalamScript(answer))) {
+            errors.push(exerciseLabel + ": accepted answers must use target-language English, not Malayalam-script support text");
           }
         }
       }
@@ -158,10 +206,32 @@ for (const file of files) {
               || point.accepted_alternatives.some((answer) => typeof answer !== "string" || !answer.trim()))) {
             errors.push(pointLabel + ": accepted_alternatives must contain only non-empty strings");
           }
+          if (typeof point?.target_en === "string" && Array.isArray(point?.accepted_alternatives)
+            && point.accepted_alternatives.every((answer) => typeof answer === "string" && answer.trim())) {
+            const normalizedAnswers = [point.target_en, ...point.accepted_alternatives]
+              .map((answer) => normalizeAcceptedAnswer(answer));
+            if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
+              errors.push(pointLabel + ": accepted_alternatives must not duplicate the target or each other");
+            }
+          }
         }
       }
       if (typeof lesson.body?.speaking_prompt !== "string" || !lesson.body.speaking_prompt.trim()) {
         errors.push(label + ": Stage 1 requires a speaking prompt for the Gabroo handoff");
+      } else {
+        if (lesson.body.speaking_prompt.length > 500) {
+          errors.push(label + ": speaking_prompt must be at most 500 characters");
+        }
+        if (containsMalayalamScript(lesson.body.speaking_prompt)) {
+          errors.push(label + ": speaking_prompt must contain English task text, not Malayalam-script learner guidance");
+        }
+        const normalizedSpeakingPrompt = lesson.body.speaking_prompt.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu, " ");
+        const previousSpeakingPromptLesson = speakingPromptOwners.get(normalizedSpeakingPrompt);
+        if (previousSpeakingPromptLesson) {
+          errors.push(label + ": speaking_prompt duplicates the task already used by " + previousSpeakingPromptLesson);
+        } else {
+          speakingPromptOwners.set(normalizedSpeakingPrompt, lesson.id || label);
+        }
       }
       if (typeof lesson.body?.speaking_prompt_ml !== "string"
         || !lesson.body.speaking_prompt_ml.trim()
@@ -172,6 +242,24 @@ for (const file of files) {
       }
       if (typeof lesson.body?.speaking_sentence_frame !== "string" || !lesson.body.speaking_sentence_frame.trim()) {
         errors.push(label + ": Stage 1 requires a speaking sentence frame");
+      } else {
+        const sentenceFrame = lesson.body.speaking_sentence_frame;
+        if (sentenceFrame.length > 500) {
+          errors.push(label + ": speaking_sentence_frame must be at most 500 characters");
+        }
+        if (containsMalayalamScript(sentenceFrame)) {
+          errors.push(label + ": speaking_sentence_frame must contain English learner-facing text, not Malayalam-script instructions");
+        }
+        if (!/_{2,}/u.test(sentenceFrame)) {
+          errors.push(label + ": speaking_sentence_frame must include at least one fill-in placeholder");
+        }
+      }
+      const objectiveCount = Array.isArray(lesson.learning_objectives) ? lesson.learning_objectives.length : 0;
+      const evidenceCount = Array.isArray(lesson.body?.speaking_completion_evidence)
+        ? lesson.body.speaking_completion_evidence.length
+        : 0;
+      if (objectiveCount > 0 && evidenceCount < objectiveCount) {
+        errors.push(label + ": speaking completion evidence must provide at least one evidence tag per learning objective");
       }
       const speakingEvidence = lesson.body?.speaking_completion_evidence;
       if (!Array.isArray(speakingEvidence) || speakingEvidence.length < 1 || speakingEvidence.length > 8) {
@@ -191,6 +279,29 @@ for (const file of files) {
       if (typeof lesson.body?.quick_check?.prompt !== "string" || !lesson.body.quick_check.prompt.trim()
         || typeof lesson.body?.quick_check?.reference_answer !== "string" || !lesson.body.quick_check.reference_answer.trim()) {
         errors.push(label + ": Stage 1 requires a quick-check prompt and authoring reference answer");
+      } else {
+        const quickCheck = lesson.body.quick_check;
+        if (!containsMalayalamScript(quickCheck.prompt)) {
+          errors.push(label + ": quick-check prompt must contain Malayalam-script learner input");
+        }
+        if (containsMalayalamScript(quickCheck.reference_answer)) {
+          errors.push(label + ": quick-check reference_answer must be target-language English");
+        }
+        if (quickCheck.accepted_answers !== undefined) {
+          if (!Array.isArray(quickCheck.accepted_answers)
+            || quickCheck.accepted_answers.some((answer) => typeof answer !== "string" || !answer.trim())) {
+            errors.push(label + ": quick-check accepted_answers must contain only non-empty English strings");
+          } else {
+            if (quickCheck.accepted_answers.some((answer) => containsMalayalamScript(answer))) {
+              errors.push(label + ": quick-check accepted_answers must use target-language English");
+            }
+            const normalizedAnswers = [quickCheck.reference_answer, ...quickCheck.accepted_answers]
+              .map((answer) => normalizeAcceptedAnswer(answer));
+            if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
+              errors.push(label + ": quick-check accepted_answers must not duplicate the reference answer or each other");
+            }
+          }
+        }
       }
     }
     lessons.push({ ...lesson, _source: file });

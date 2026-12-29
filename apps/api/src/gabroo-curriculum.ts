@@ -13,6 +13,8 @@ export type GabrooCurriculumContextItem={
  /** Up to three target-language examples/terms from approved learner-facing blocks only. */
  roleplayFocusLanguage:"en"|"ml";
  roleplayFocus:string[];
+ /** Private educator-authored speaking objectives; never projected into learner content or treated as scored evidence. */
+ speakingCompletionEvidence?:string[];
  /** Server-only correction hints; never included in learner-facing content. */
  tutorCoaching?:{commonErrors:GabrooTutorCoachingError[]}|null;
 };
@@ -30,6 +32,22 @@ export type GabrooCurriculumCandidate={
  educator_review_status:unknown;
  content:unknown;
 };
+
+function readSpeakingCompletionEvidence(input:unknown):string[]{
+ if(!input||typeof input!=="object"||Array.isArray(input))return [];
+ const authoring=(input as Record<string,unknown>).authoring;
+ if(!authoring||typeof authoring!=="object"||Array.isArray(authoring))return [];
+ const raw=(authoring as Record<string,unknown>).speaking_completion_evidence;
+ if(!Array.isArray(raw))return [];
+ const seen=new Set<string>();
+ const tags:string[]=[];
+ for(const value of raw){
+  if(typeof value!=="string"||!/^[a-z][a-z0-9_]{2,63}$/.test(value)||seen.has(value))continue;
+  seen.add(value);tags.push(value);
+  if(tags.length===8)break;
+ }
+ return tags;
+}
 
 function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError[]}|null{
  if(!input||typeof input!=="object"||Array.isArray(input))return null;
@@ -117,6 +135,7 @@ export function buildGabrooCurriculumContext(
    content,
    roleplayFocusLanguage:learningDirection==="ml_to_en"?"en":"ml",
    roleplayFocus:buildGabrooLessonRoleplayFocus(content,learningDirection),
+   speakingCompletionEvidence:readSpeakingCompletionEvidence(row.content),
    tutorCoaching:readTutorCoaching(row.content)
   });
   seen.add(row.lesson_id);

@@ -8,7 +8,17 @@ export type VocabularyUsageMatch = {
 };
 
 function escapeRegex(value: string): string {
-  return value.split("").map(character => /[|\\{}()[\]^$+*?.-]/.test(character) ? "\\" + character : character).join("");
+  const special = ".^$*+?()[]{}|\\";
+  return value.split("").map(character => special.includes(character) ? "\\" + character : character).join("");
+}
+
+function normalizeVocabularyText(value: string): string {
+  return value.normalize("NFKC")
+    .replace(/[’‘‛＇]/gu, "'")
+    .replace(/[‐‑‒–—―]/gu, "-")
+    .replace(/\s+/gu, " ")
+    .trim()
+    .toLocaleLowerCase("en");
 }
 
 function countWords(value: string): number {
@@ -20,13 +30,13 @@ function countWords(value: string): number {
  * A sentence_attempt is only a sentence-length/context heuristic, never a correctness or mastery judgement.
  */
 export function detectVocabularyUsage(message: string, candidates: VocabularyUsageCandidate[]): VocabularyUsageMatch[] {
-  const normalizedMessage = message.normalize("NFKC").toLocaleLowerCase("en");
-  const sentenceSegments = normalizedMessage.split(/[.!?؟。\n]+/u).map(segment => segment.trim()).filter(Boolean);
+  const normalizedMessage = normalizeVocabularyText(message);
+  const sentenceSegments = normalizedMessage.split(/[.!?؟。؛;\n]+/u).map(segment => segment.trim().replace(/\s+/gu, " ")).filter(Boolean);
   const segments = sentenceSegments.length > 0 ? sentenceSegments : [normalizedMessage];
   const seen = new Set<string>();
   const matches: VocabularyUsageMatch[] = [];
   for (const candidate of candidates) {
-    const term = candidate.targetTerm.normalize("NFKC").trim().replace(/\s+/gu, " ");
+    const term = normalizeVocabularyText(candidate.targetTerm);
     if (!candidate.id || !term || seen.has(candidate.id)) continue;
     const pattern = new RegExp("(^|[^\\p{L}\\p{M}\\p{N}])" + escapeRegex(term.toLocaleLowerCase("en")) + "($|[^\\p{L}\\p{M}\\p{N}])", "iu");
     const containingSegments = segments.filter(segment => pattern.test(segment));

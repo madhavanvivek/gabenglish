@@ -6,7 +6,7 @@
     "en"
   ],
   "content_id": "ml-en-stage1-listening-pack-001",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "status": "draft",
   "items": [],
   "review_required": [
@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Thirty-three authoring-only Stage 1 listening scripts are present, including coverage for every Stage 1 lesson. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Thirty-four authoring-only Stage 1 listening scripts are present, including coverage for every Stage 1 lesson. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -3421,6 +3421,112 @@
         "Keep fourteen distinct from forty.",
         "The repeat request should be clear and polite, not impatient.",
         "Ensure the final confirmation answers the clarification question."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.clinic-visit",
+      "lesson_id": "ml-en.stage1.clinic-visit",
+      "title": "Checking in at a clinic",
+      "purpose": "Understand a simple appointment check-in, identify the person the visitor is there to see and follow reception directions.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "A visitor speaks with a clinic receptionist. Use a calm, welcoming and practical tone. Keep the exchange focused on reception and directions, not medical advice.",
+      "turns": [
+        {
+          "speaker": "Visitor",
+          "text": "Good morning. I have an appointment."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Good morning. Who are you here to see?"
+        },
+        {
+          "speaker": "Visitor",
+          "text": "I am here to see Dr. Nair."
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "All right. Please wait near room six."
+        },
+        {
+          "speaker": "Visitor",
+          "text": "Where should I go, please?"
+        },
+        {
+          "speaker": "Receptionist",
+          "text": "Go straight and turn left. Room six is on your right."
+        }
+      ],
+      "checks": [
+        {
+          "id": "appointment",
+          "prompt_ml": "സന്ദർശകന് എന്താണ് ഉള്ളത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "An appointment"
+            },
+            {
+              "id": "b",
+              "label": "A train ticket"
+            },
+            {
+              "id": "c",
+              "label": "A delivery"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_an_appointment"
+        },
+        {
+          "id": "doctor",
+          "prompt_ml": "സന്ദർശകൻ ആരെയാണ് കാണാൻ വന്നിരിക്കുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The receptionist"
+            },
+            {
+              "id": "b",
+              "label": "Dr. Nair"
+            },
+            {
+              "id": "c",
+              "label": "A teacher"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_the_person_to_see"
+        },
+        {
+          "id": "directions",
+          "prompt_ml": "റൂം ആറിലേക്ക് പോകാൻ ഏത് ദിശയിലാണ് തിരിയേണ്ടത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Turn right"
+            },
+            {
+              "id": "b",
+              "label": "Turn left"
+            },
+            {
+              "id": "c",
+              "label": "Go upstairs"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "understands_simple_reception_directions"
+        }
+      ],
+      "production_notes": [
+        "Keep room six clear and distinct from room sixteen.",
+        "Make the direction go straight, then turn left unambiguous.",
+        "Keep the visitor's questions polite and the receptionist's instructions concise."
       ]
     }
   ]

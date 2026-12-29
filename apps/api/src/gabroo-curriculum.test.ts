@@ -25,6 +25,18 @@ describe("Gabroo approved curriculum context",()=>{
   expect(result[0]?.roleplayFocus).toEqual(["I am happy.","I am ready.","ready"]);
   expect(JSON.stringify(result[0])).not.toContain("authoring_notes");
  });
+ it("exposes only bounded, unique machine-readable speaking objectives as private tutor context",()=>{
+  const candidate=row({content:{...content,authoring:{speaking_completion_evidence:["uses_complete_sentences","asks_one_follow_up","uses_complete_sentences","Bad Tag","x".repeat(80),...Array.from({length:10},(_,i)=>"criterion_"+i)]}}});
+  const result=buildGabrooCurriculumContext([candidate],"ml_to_en");
+  expect(result[0]?.speakingCompletionEvidence).toEqual(["uses_complete_sentences","asks_one_follow_up",...Array.from({length:6},(_,i)=>"criterion_"+i)]);
+  expect(JSON.stringify(result[0]?.content)).not.toContain("speaking_completion_evidence");
+  expect(JSON.stringify(result[0]?.content)).not.toContain("uses_complete_sentences");
+ });
+ it("returns no speaking objectives for malformed or absent authoring metadata",()=>{
+  const candidate=row({content:{...content,authoring:{speaking_completion_evidence:[null,{},"not valid",""]}}});
+  expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.speakingCompletionEvidence).toEqual([]);
+  expect(buildGabrooCurriculumContext([row()],"ml_to_en")[0]?.speakingCompletionEvidence).toEqual([]);
+ });
  it("keeps approved tutor correction notes separate from learner-facing curriculum content",()=>{
   const privateNotes=[{learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."}];
   const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:privateNotes}}}});
@@ -143,6 +155,35 @@ describe("Gabroo approved curriculum context",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"text",heading:"Intro",body:"Read the lesson."}]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);
  });
+ it("preserves the selected lesson's bilingual Gabroo speaking task while keeping evidence private",()=>{
+  const speakingContent={
+   schema_version:1,
+   blocks:[
+    {type:"speaking",id:"stage-one-speaking",title:"Speak with Gabroo",instruction:"ഇംഗ്ലീഷിൽ മറുപടി പറയൂ.",prompt:"Tell Gabroo what you do every morning.",sentence_frame:"Every morning, I ..."}
+   ],
+   authoring:{speaking_completion_evidence:["describes_a_daily_routine","uses_present_simple"]}
+  };
+  const projected=buildGabrooCurriculumContext([row({content:speakingContent})],"ml_to_en");
+  expect(projected).toHaveLength(1);
+  expect(projected[0]?.content.blocks).toContainEqual(speakingContent.blocks[0]);
+  expect(projected[0]?.speakingCompletionEvidence).toEqual(["describes_a_daily_routine","uses_present_simple"]);
+  expect(JSON.stringify(projected[0]?.content)).not.toContain("speaking_completion_evidence");
+  expect(JSON.stringify(projected[0]?.content)).not.toContain("describes_a_daily_routine");
+ });
+
+ it("keeps the English-to-Malayalam speaking prompt in its target language",()=>{
+  const speakingContent={
+   schema_version:1,
+   blocks:[
+    {type:"speaking",id:"reverse-speaking",title:"Speak with Gabroo",instruction:"മലയാളത്തിൽ മറുപടി പറയൂ.",prompt:"നിങ്ങളുടെ കുടുംബത്തെക്കുറിച്ച് പറയൂ.",sentence_frame:"എന്റെ കുടുംബത്തിൽ ..."}
+   ]
+  };
+  const projected=buildGabrooCurriculumContext([row({learning_direction:"en_to_ml",content:speakingContent})],"en_to_ml");
+  expect(projected).toHaveLength(1);
+  expect(projected[0]?.content.blocks).toContainEqual(speakingContent.blocks[0]);
+  expect(projected[0]?.roleplayFocusLanguage).toBe("ml");
+ });
+
  it("does not derive role-play targets from exercises or hidden answers",()=>{
   const projected=buildGabrooCurriculumContext([row({content:{schema_version:1,blocks:[{type:"exercise",id:"ex-1",instruction:"Choose",prompt:"I ___ ready.",response_type:"single_choice",options:[{id:"a",label:"am"},{id:"b",label:"is"}] }]}})], "ml_to_en");
   expect(projected[0]?.roleplayFocus).toEqual([]);

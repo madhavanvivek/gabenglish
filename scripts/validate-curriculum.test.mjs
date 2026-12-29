@@ -32,7 +32,7 @@ test("curriculum validator accepts the current draft seed and listening pack",()
   try{
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.match(result.stdout,/64 lessons and 33 listening scripts/);
+    assert.match(result.stdout,/65 lessons and 34 listening scripts/);
     assert.doesNotMatch(result.stderr,/speaking prompt has no Malayalam learner instruction/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
@@ -65,6 +65,117 @@ test("curriculum validator rejects duplicate listening choice identifiers",()=>{
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/duplicate choice id/);
   }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+function editFirstStageOneLesson(directory,edit){
+  const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  edit(pack.items[0]);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+}
+
+test("curriculum validator rejects duplicate guided-practice alternate answers",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["My name is Rahul."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_answers must not duplicate a primary or alternate answer/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects teaching-point alternatives that repeat the target",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.teaching_points[0].accepted_alternatives=["My name is Anu."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_alternatives must not duplicate the target or each other/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator compares alternate answers after case and whitespace normalization",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["  MY   NAME is Rahul.  "];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_answers must not duplicate a primary or alternate answer/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate alternatives within a teaching-point list",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.teaching_points[0].accepted_alternatives=["I'm Anu.","  I’m   Anu. "];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_alternatives must not duplicate the target or each other/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator normalizes Unicode compatibility forms before comparing answers",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["Ｍｙ　ｎａｍｅ　ｉｓ　Ｒａｈｕｌ．"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_answers must not duplicate a primary or alternate answer/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 object-description speaking task practises adjective-before-noun and be-adjective patterns",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+    assert.ok(lesson,"expected object-description lesson");
+    assert.match(lesson.body.speaking_prompt,/adjective before the noun/);
+    assert.ok(lesson.body.speaking_prompt.includes("be + adjective"));
+    assert.match(lesson.body.speaking_prompt_ml,/നാമത്തിന് മുമ്പ്/);
+    assert.ok(lesson.body.speaking_prompt_ml.includes("be + adjective"));
+    assert.equal(lesson.body.speaking_sentence_frame,"This is a ____ ____. It is ____.");
+    assert.equal(lesson.body.quick_check.reference_answer,"This is a new phone. It is black.");
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator reports a malformed teaching-point target without crashing duplicate checks",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.teaching_points[0].target_en=null;
+      lesson.body.teaching_points[0].accepted_alternatives=["A small bag."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/target_en must contain English teaching text/);
+    assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed guided-practice accepted-answer arrays",()=>{
+  for(const invalidValue of [null,"A natural alternative",["   ",42]]){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{
+        lesson.body.guided_practice[0].accepted_answers=invalidValue;
+      });
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/accepted_answers must contain only non-empty strings/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
 });
 
 function editFirstEnrichment(directory,edit){
@@ -245,7 +356,7 @@ test("curriculum validator scopes repeated learner-error warnings to the same le
     });
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
+    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -395,6 +506,32 @@ test("curriculum validator rejects a Stage 1 lesson without Malayalam speaking g
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("curriculum validator rejects Malayalam-script text in the English speaking task",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="നിങ്ങളുടെ പേര് പറയൂ.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt must contain English task text, not Malayalam-script learner guidance/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects an oversized English speaking task",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[0].body.speaking_prompt="Describe your day. ".repeat(40);
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt must be at most 500 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("curriculum validator rejects a non-Malayalam supplemental speaking instruction",()=>{
   const directory=makeFixture();
   try{
@@ -421,19 +558,32 @@ test("curriculum validator rejects an oversized Malayalam speaking instruction",
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
-test("Stage 1 starter pack contains Malayalam speaking guidance for all 32 lessons",()=>{
+test("Stage 1 starter pack contains Malayalam speaking guidance for all 33 lessons",()=>{
   const directory=makeFixture();
   try{
     const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
     const pack=JSON.parse(readFileSync(path,"utf8"));
-    assert.equal(pack.items.length,32);
+    assert.equal(pack.items.length,33);
     const enriched=pack.items.filter(lesson=>lesson.body.speaking_prompt_ml!==undefined);
-    assert.equal(enriched.length,32);
-    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,32,"each lesson needs its own speaking instruction");
+    assert.equal(enriched.length,33);
+    assert.equal(new Set(enriched.map(lesson=>lesson.body.speaking_prompt_ml.trim())).size,33,"each lesson needs its own speaking instruction");
     for(const lesson of enriched){
       assert.ok(/[\u0D00-\u0D7F]/u.test(lesson.body.speaking_prompt_ml),lesson.id);
       assert.ok(lesson.body.speaking_prompt_ml.length<=500,lesson.id);
     }
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects duplicate English speaking tasks after Unicode and whitespace normalisation",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    pack.items[1].body.speaking_prompt="  "+pack.items[0].body.speaking_prompt.toLocaleUpperCase("en").replace(/\s+/gu,"   ")+"  ";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_prompt duplicates the task already used by ml-en\.stage1\.introductions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -471,9 +621,9 @@ test("curriculum validator requires a review record for every Stage 1 enrichment
   try{
     const path=join(directory,"content/review/stage-one-review-register.json");
     const register=JSON.parse(readFileSync(path,"utf8"));
-    assert.equal(register.enrichment_reviews.length,45);
+    assert.equal(register.enrichment_reviews.length,46);
     register.enrichment_reviews.shift();
-    register.summary.enrichment_entry_count=44;
+    register.summary.enrichment_entry_count=45;
     writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
@@ -508,5 +658,354 @@ test("curriculum validator keeps the approved enrichment summary synchronized wi
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/approved_enrichment_entries summary does not match enrichment review decisions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 lost-item teaching point keeps plural keys, pronouns and location aligned",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.ask-about-lost-item");
+    assert.ok(lesson,"expected lost-item lesson");
+    const point=lesson.body.teaching_points.find(item=>item.target_en==="I last had them in the car.");
+    assert.ok(point,"expected plural keys teaching point");
+    assert.match(point.prompt_ml,/അവ/);
+    assert.match(point.note_ml,/ബഹുവചനമായതിനാൽ/);
+    assert.ok(point.accepted_alternatives.includes("The last time I had them was in the car."));
+    assert.doesNotMatch(point.target_en,/\\bit\\b/u);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 price and family practice retain natural accepted answers",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const questions=pack.items.find(item=>item.id==="ml-en.stage1.simple-questions");
+    assert.ok(questions,"expected simple-questions lesson");
+    const price=questions.body.guided_practice.find(item=>item.prompt==="ഈ പേനയ്ക്ക് എത്രയാണ്?");
+    assert.ok(price,"expected pen-price practice");
+    assert.ok(price.accepted_answers.includes("How much does this pen cost?"));
+    const family=pack.items.find(item=>item.id==="ml-en.stage1.family-and-people");
+    assert.ok(family,"expected family lesson");
+    const size=family.body.guided_practice.find(item=>item.prompt==="എന്റെ കുടുംബത്തിൽ നാല് പേരുണ്ട്.");
+    const occupation=family.body.guided_practice.find(item=>item.prompt==="എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്.");
+    assert.ok(size.accepted_answers.includes("There are four members in my family."));
+    assert.ok(occupation.accepted_answers.includes("My mum is a teacher."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 need teaching point does not accept a different want meaning",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.needs-and-wants");
+    assert.ok(lesson,"expected needs-and-wants lesson");
+    const point=lesson.body.teaching_points.find(item=>item.target_en==="I need some water.");
+    assert.ok(point,"expected need-water teaching point");
+    assert.ok(!point.accepted_alternatives.includes("I want some water."));
+    assert.ok(lesson.body.guided_practice.some(item=>item.prompt==="എനിക്ക് കുറച്ച് സമയം വേണം."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 describing and opinion lessons provide three aligned teaching points",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const describe=pack.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+    const opinions=pack.items.find(item=>item.id==="ml-en.stage1.opinions-and-reasons");
+    assert.equal(describe.body.teaching_points.length,3);
+    assert.ok(describe.body.teaching_points.some(point=>point.target_en==="My chair is comfortable."));
+    assert.equal(opinions.body.teaching_points.length,3);
+    assert.ok(opinions.body.teaching_points.some(point=>point.target_en==="I think this place is beautiful."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 speaking sentence frames require concise English fill-in templates",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.introductions");
+    assert.ok(lesson,"expected introductions lesson");
+    lesson.body.speaking_sentence_frame="എന്റെ പേര് ___.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_sentence_frame must contain English learner-facing text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 speaking sentence frames reject missing fill-in placeholders",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.introductions");
+    assert.ok(lesson,"expected introductions lesson");
+    lesson.body.speaking_sentence_frame="My name is Alex. I am from Kerala.";
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking_sentence_frame must include at least one fill-in placeholder/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 curriculum rejects blank learning objectives",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{lesson.learning_objectives[0]="   ";});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/objective must be non-empty text of at most 200 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 curriculum rejects duplicate learning objectives after normalization",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.learning_objectives=["Say your name.","  SAY   YOUR NAME. "];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate learning objective/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 curriculum rejects overlong learning objectives",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{lesson.learning_objectives[0]="A".repeat(201);});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/objective must be non-empty text of at most 200 characters/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 food-and-drinks practice accepts natural polite water requests",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.food-and-drinks");
+    assert.ok(lesson,"expected food-and-drinks lesson");
+    const water=lesson.body.guided_practice.find(item=>item.prompt==="എനിക്ക് കുറച്ച് വെള്ളം വേണം.");
+    assert.ok(water,"expected water-request practice");
+    assert.ok(water.accepted_answers.includes("I'd like some water, please."));
+    assert.ok(water.accepted_answers.includes("Could I have some water, please?"));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 curriculum requires enough speaking evidence tags for its objectives",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.daily-routine");
+    assert.ok(lesson,"expected daily-routine lesson");
+    lesson.body.speaking_completion_evidence=lesson.body.speaking_completion_evidence.slice(0,2);
+    writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/speaking completion evidence must provide at least one evidence tag per learning objective/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 direction, family and past-tense practice accept natural answer variants",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const findPractice=(id,prompt)=>pack.items.find(item=>item.id===id)?.body.guided_practice.find(item=>item.prompt===prompt);
+    assert.ok(findPractice("ml-en.stage1.asking-directions","ബസ് സ്റ്റാൻഡ് എവിടെയാണ്?").accepted_answers.includes("Where is the bus terminal?"));
+    assert.ok(findPractice("ml-en.stage1.asking-directions","അടുത്ത തെരുവിൽ ഇടത്തോട്ട് തിരിയുക.").accepted_answers.includes("Take a left at the next street."));
+    assert.ok(findPractice("ml-en.stage1.family-and-people","ഇത് എന്റെ സഹോദരിയാണ്.").answers.includes("This is my sister."));
+    assert.ok(!findPractice("ml-en.stage1.family-and-people","ഇത് എന്റെ സഹോദരിയാണ്.").accepted_answers.includes("This is my sister."));
+    assert.ok(findPractice("ml-en.stage1.yesterday-and-past","ഞാൻ ചന്തയിൽ പോയി.").accepted_answers.includes("I visited the market."));
+    assert.ok(findPractice("ml-en.stage1.yesterday-and-past","ഞാൻ വീട്ടിൽ അത്താഴം പാകം ചെയ്തു.").accepted_answers.includes("I made dinner at home."));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 accepted answers preserve meaning and natural English",()=>{
+  const directory=makeFixture();
+  try{
+    const pack=JSON.parse(readFileSync(join(directory,"content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+    const findPractice=(id,prompt)=>pack.items.find(item=>item.id===id)?.body.guided_practice.find(item=>item.prompt===prompt);
+    assert.ok(findPractice("ml-en.stage1.food-and-drinks","എനിക്ക് ചായ ഇഷ്ടമാണ്.").accepted_answers.includes("I enjoy tea."));
+    assert.ok(findPractice("ml-en.stage1.describing-people-and-things","എന്റെ കസേര സുഖകരമാണ്.").accepted_answers.includes("My chair feels comfortable."));
+    assert.ok(findPractice("ml-en.stage1.ask-about-clothing-size-colour","ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?").accepted_answers.includes("Is this available in a medium?"));
+    assert.ok(!findPractice("ml-en.stage1.describing-people-and-things","എന്റെ കസേര സുഖകരമാണ്.").accepted_answers.includes("This chair is comfortable."));
+    assert.ok(!findPractice("ml-en.stage1.ask-about-clothing-size-colour","ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?").accepted_answers.includes("Do you have this in medium?"));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 accepted answers preserve plant meaning and question punctuation",()=>{
+  const directory=makeFixture();
+  try{
+    const pack=JSON.parse(readFileSync(join(directory,"content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+    const findPractice=(id,prompt)=>pack.items.find(item=>item.id===id)?.body.guided_practice.find(item=>item.prompt===prompt);
+    assert.ok(findPractice("ml-en.stage1.work-and-study","ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.").accepted_answers.includes("I help around the house and water the plants."));
+    assert.ok(!findPractice("ml-en.stage1.work-and-study","ഞാൻ വീട്ടിൽ സഹായിക്കുകയും ചെടികൾക്ക് വെള്ളം ഒഴിക്കുകയും ചെയ്യുന്നു.").accepted_answers.includes("I help at home and water the flowers."));
+    assert.ok(findPractice("ml-en.stage1.ask-about-clothing-size-colour","ഇത് മീഡിയം സൈസിൽ ഉണ്ടോ?").accepted_answers.includes("Is this available in a medium?"));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 adjective-order objective is represented in speaking evidence",()=>{
+  const directory=makeFixture();
+  try{
+    const pack=JSON.parse(readFileSync(join(directory,"content/seed/ml-en-stage1-starter-pack.json"),"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
+    assert.ok(lesson);
+    assert.ok(lesson.learning_objectives.some(objective=>objective.toLowerCase().includes("adjective before a noun")));
+    assert.ok(lesson.body.speaking_completion_evidence.includes("places_an_adjective_before_a_noun"));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 quick-check accepted answers must be distinct target-language English alternatives",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.quick_check.accepted_answers=[lesson.body.quick_check.reference_answer];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/quick-check accepted_answers must not duplicate the reference answer or each other/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed or Malayalam-script quick-check alternatives",()=>{
+  for(const invalidValue of [null,"I am ready.",["   ",42],["ഞാൻ തയ്യാറാണ്."]]){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{
+        lesson.body.quick_check.accepted_answers=invalidValue;
+      });
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/quick-check accepted_answers must contain only non-empty English strings|quick-check accepted_answers must use target-language English/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("Stage 1 quick-check prompts must remain Malayalam learner input",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.quick_check.prompt="I am ready.";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/quick-check prompt must contain Malayalam-script learner input/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 guided-practice answers must use English target-language text",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.guided_practice[0].accepted_answers=["ഞാൻ തയ്യാറാണ്."];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted answers must use target-language English, not Malayalam-script support text/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 quick checks retain natural full-response alternatives for everyday questions and family/work introductions",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const questions=byId.get("ml-en.stage1.simple-questions");
+    const family=byId.get("ml-en.stage1.family-and-people");
+    const work=byId.get("ml-en.stage1.work-and-study");
+    assert.ok(questions.body.quick_check.accepted_answers.includes("Where do you live? How are you? How much does this book cost?"));
+    assert.ok(family.body.quick_check.accepted_answers.includes("There are three of us in my family. This is my mother. She is a teacher."));
+    assert.ok(work.body.quick_check.accepted_answers.includes("I work at a shop. I help customers and take phone calls."));
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 service quick checks accept natural alternatives for clarification, returns, lost items, clothing and payment",()=>{
+  const directory=makeFixture();
+  try{
+    const packPath=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(packPath,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const expected={
+      "ml-en.stage1.apologies-and-clarification":"I didn't hear that, sorry. Could you say it again, please? Are you talking about this book?",
+      "ml-en.stage1.return-or-exchange-item":"I bought this shirt yesterday. It's too big. Could I swap it for a smaller one, please?",
+      "ml-en.stage1.ask-about-lost-item":"I've lost my keys. Have you seen them? I last saw them in the car.",
+      "ml-en.stage1.ask-about-clothing-size-colour":"Is this available in medium? Do you have it in blue? Can I try it on?",
+      "ml-en.stage1.ask-about-payment-methods-receipt":"Can I pay with a card? Is cash okay? Could you give me a receipt, please?"
+    };
+    for(const [id,answer] of Object.entries(expected)){
+      assert.ok(byId.get(id).body.quick_check.accepted_answers.includes(answer),id);
+    }
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 core everyday quick checks accept natural beginner-friendly response variants",()=>{
+  const directory=makeFixture();
+  try{
+    const packPath=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(packPath,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const expected={
+      "ml-en.stage1.introductions":"I'm Meera, and I'm from Kerala. I'm learning to speak English.",
+      "ml-en.stage1.daily-routine":"I get up at 6 a.m. Then I go for a walk. I'm busy today.",
+      "ml-en.stage1.needs-and-wants":"I don't understand this word. Could you help me, please?",
+      "ml-en.stage1.polite-requests":"Could you repeat that, please? Could you talk a little more slowly? Could you give me a little time?"
+    };
+    for(const [id,answer] of Object.entries(expected)){
+      assert.ok(byId.get(id).body.quick_check.accepted_answers.includes(answer),id);
+    }
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 everyday conversation quick checks accept natural alternative responses across ten lesson topics",()=>{
+  const directory=makeFixture();
+  try{
+    const packPath=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(packPath,"utf8"));
+    const byId=new Map(pack.items.map(lesson=>[lesson.id,lesson]));
+    const expected={
+      "ml-en.stage1.food-and-drinks":"I enjoy coffee. Could I have some water, please? I don't eat fish.",
+      "ml-en.stage1.shopping-and-prices":"How much does this bag cost? I'd like to purchase it, please.",
+      "ml-en.stage1.asking-directions":"Excuse me, how do I get to the railway station? Go straight and turn right at the next road.",
+      "ml-en.stage1.describing-people-and-things":"This phone is new and black.",
+      "ml-en.stage1.places-and-weather":"The shop is close to my house. It's really hot today.",
+      "ml-en.stage1.feelings-and-simple-needs":"I'm feeling tired today. I'd like some water. Could you please help me?",
+      "ml-en.stage1.opinions-and-reasons":"I think this place is lovely. I like it because it's quiet.",
+      "ml-en.stage1.transport-and-commuting":"I take the train. The journey here takes about thirty minutes. Where can I find the bus stop?",
+      "ml-en.stage1.phone-and-messages":"Hello, Anu speaking. Could you hold for a moment? May I leave a message? Please tell them I'll call back this evening.",
+      "ml-en.stage1.permissions-and-availability":"Can I borrow your book? Do you have time to meet this evening? If not, can we meet tomorrow?"
+    };
+    for(const [id,answer] of Object.entries(expected)){
+      assert.ok(byId.get(id).body.quick_check.accepted_answers.includes(answer),id);
+    }
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });

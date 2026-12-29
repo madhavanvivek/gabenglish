@@ -9,7 +9,7 @@ const domains = ["functional_vocabulary","grammar_and_patterns","listening_compr
 const sourceTypes = ["lesson_exercise","guided_conversation","listening_task","educator_observation"] as const;
 const responseModes = ["text","audio","live_observation","mixed"] as const;
 const uuid = z.string().uuid();
-const evidenceSchema = z.object({
+const evidenceSchema=z.object({
   domain:z.enum(domains),
   learning_session_id:uuid.optional(),
   source_type:z.enum(sourceTypes),
@@ -23,14 +23,17 @@ const evidenceSchema = z.object({
   if(value.domain==="listening_comprehension"&&value.response_mode==="text"){
     ctx.addIssue({code:"custom",path:["response_mode"],message:"Listening evidence requires audio or live observation."});
   }
-  if(value.domain==="guided_conversation"&&value.response_mode==="text"){
-    ctx.addIssue({code:"custom",path:["response_mode"],message:"Guided conversation evidence requires audio or live observation."});
+  if(value.domain==="guided_conversation"&&(value.source_type!=="guided_conversation"||!["audio","mixed"].includes(value.response_mode)||!value.learning_session_id||value.transcript_only)){
+    ctx.addIssue({code:"custom",path:["source_type"],message:"Guided conversation evidence requires a completed, verified Gabroo speaking session."});
   }
   if(value.source_type==="lesson_exercise"&&value.response_mode!=="text"){
     ctx.addIssue({code:"custom",path:["response_mode"],message:"Lesson exercise evidence must use text response mode."});
   }
-  if(value.source_type==="listening_task"||value.source_type==="guided_conversation"||value.source_type==="educator_observation"){
+  if(value.source_type==="listening_task"||value.source_type==="educator_observation"){
     ctx.addIssue({code:"custom",path:["source_type"],message:"This evidence source requires a verified capture or educator workflow that is not available yet."});
+  }
+  if(value.source_type==="guided_conversation"&&value.domain!=="guided_conversation"){
+    ctx.addIssue({code:"custom",path:["domain"],message:"Gabroo speaking sessions can only support guided conversation evidence."});
   }
 });
 const submitSchema=z.object({

@@ -261,6 +261,54 @@
           "Asks a clear platform question with correct do-support where needed."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.clinic-visit",
+      "independent_practice": {
+        "task_type": "clinic_reception_check_in_and_directions",
+        "prompt_ml": "നിങ്ങൾ ഒരു ക്ലിനിക്കിൽ അപ്പോയിന്റ്മെന്റിനായി എത്തിയിരിക്കുന്നു. റിസപ്ഷനിൽ എത്തിയ കാര്യം പറയുക, ഡോക്ടറെ കാണാനാണെന്ന് വ്യക്തമാക്കുക, തുടർന്ന് എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുക.",
+        "learner_instruction_en": "Role-play a clinic reception check-in. State that you have an appointment, explain who you are there to see, and politely ask where to go.",
+        "constraints": [
+          "Use I have an appointment or a natural equivalent.",
+          "Use I am here to see the doctor or another clear reason for your visit.",
+          "Ask for directions with Where should I go, please? or a natural polite alternative."
+        ],
+        "expected_evidence": [
+          "states_that_they_have_an_appointment",
+          "explains_who_they_are_there_to_see",
+          "asks_for_simple_directions_politely"
+        ],
+        "feedback_policy": "Accept natural contractions and polite alternatives such as I've got an appointment and Could you tell me where I should go? Do not ask learners to disclose a real medical condition; keep the role-play to reception and directions."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "I have appointment.",
+          "correction_en": "I have an appointment.",
+          "explanation_ml": "Appointment ഏകവചന എണ്ണാവുന്ന നാമമാണ്. അതിനാൽ അതിന് മുമ്പ് an ഉപയോഗിക്കണം.",
+          "retry_prompt_ml": "നിങ്ങൾക്ക് ഒരു അപ്പോയിന്റ്മെന്റ് ഉണ്ടെന്ന് വീണ്ടും പൂർണ്ണവാക്യത്തിൽ പറയൂ."
+        },
+        {
+          "learner_pattern": "I am here see doctor.",
+          "correction_en": "I am here to see the doctor.",
+          "explanation_ml": "ഉദ്ദേശ്യം പറയാൻ here to see എന്ന ഘടന ഉപയോഗിക്കാം. Doctor എന്നതിനു മുമ്പ് the ചേർക്കുന്നതും സ്വാഭാവികമാണ്.",
+          "retry_prompt_ml": "ഡോക്ടറെ കാണാനാണ് വന്നതെന്ന് വീണ്ടും പറയൂ."
+        },
+        {
+          "learner_pattern": "Where I should go?",
+          "correction_en": "Where should I go?",
+          "explanation_ml": "ചോദ്യത്തിൽ should എന്ന modal ക്രിയ subject ആയ I-ന് മുമ്പ് വരണം.",
+          "retry_prompt_ml": "അടുത്തതായി എവിടേക്ക് പോകണമെന്ന് മാന്യമായി ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "ഒരു പുതിയ ക്ലിനിക് സാഹചര്യത്തിൽ അപ്പോയിന്റ്മെന്റ് അറിയിക്കുകയും റിസപ്ഷനിൽ നിന്ന് അടുത്ത നടപടികൾ ചോദിക്കുകയും ചെയ്യുക.",
+        "context": "Imagine a routine appointment at a different clinic. Do not describe a real medical issue.",
+        "success_criteria": [
+          "States an appointment clearly using a natural article.",
+          "Explains the purpose of the visit in a complete sentence.",
+          "Asks for directions with a polite, correctly formed question."
+        ]
+      }
     }
   ],
   "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."

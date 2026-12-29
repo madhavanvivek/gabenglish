@@ -9,6 +9,11 @@ const seedExerciseSchema=z.object({
  hint:z.string().optional(),
  feedback:z.string().optional(),
  stage_one_domain:z.enum(["functional_vocabulary","grammar_and_patterns","sentence_construction"])
+}).superRefine((value,ctx)=>{
+ const answers=[...value.answers,...(value.accepted_answers??[])].map(normaliseQuickCheckAnswer);
+ if(new Set(answers).size!==answers.length){
+  ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Guided-practice answers must be unique after answer normalisation."});
+ }
 });
 const seedItemSchema=z.object({
  id:z.string().regex(/^[a-z0-9._-]{1,100}$/i),
@@ -35,6 +40,9 @@ const seedItemSchema=z.object({
   speaking_prompt:z.string().trim().min(1).max(500),
   speaking_prompt_ml:z.string().trim().min(1).max(500).refine(hasMalayalam,"must contain Malayalam-script learner guidance"),
   speaking_sentence_frame:z.string().trim().min(1).max(500),
+  speaking_completion_evidence:z.array(z.string().regex(/^[a-z][a-z0-9_]{2,63}$/)).min(1).max(8).superRefine((tags,ctx)=>{
+   if(new Set(tags).size!==tags.length)ctx.addIssue({code:z.ZodIssueCode.custom,message:"Speaking completion evidence tags must be unique."});
+  }),
   quick_check:z.object({prompt:z.string().min(1),reference_answer:z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English reference answer"),accepted_answers:z.array(z.string().trim().min(1).refine(value=>/[A-Za-z]/u.test(value),"must contain an English alternative answer")).optional()}).superRefine((value,ctx)=>{
    const answers=[value.reference_answer,...(value.accepted_answers??[])].map(normaliseQuickCheckAnswer);
    if(new Set(answers).size!==answers.length)ctx.addIssue({code:z.ZodIssueCode.custom,path:["accepted_answers"],message:"Quick-check answers must be unique after answer normalisation."});
@@ -121,7 +129,7 @@ export function mapStageOneSeedItem(item:StageOneSeedItem){
   {type:"text" as const,heading:"Quick check",body:item.body.quick_check.prompt,reference_answer:item.body.quick_check.reference_answer},
   {type:"exercise" as const,id:item.id.replace(/[^a-z0-9_-]/gi,"-")+"-quick-check",instruction:"നൽകിയിരിക്കുന്ന വാചകം വായിച്ച് ഇംഗ്ലീഷിൽ ഉത്തരം ടൈപ്പ് ചെയ്യൂ.",prompt:item.body.quick_check.prompt,response_type:"text" as const,accepted_answers:[...new Set([item.body.quick_check.reference_answer,...(item.body.quick_check.accepted_answers??[])])],correct_feedback:"ശരി! പഠിച്ച കാര്യങ്ങൾ നന്നായി ഉപയോഗിച്ചു.",incorrect_feedback:"സാരമില്ല. പാഠത്തിലെ ഉദാഹരണങ്ങൾ നോക്കി വീണ്ടും ശ്രമിക്കൂ.",incorrect_feedback_category:"other" as const}
  ];
- return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
+ return {schema_version:1,content_version:item.version,source_content_id:item.id,authoring:{stage:item.stage,difficulty:item.difficulty,skills:item.skills,topic_tags:item.topic_tags,age_suitability:item.age_suitability,learning_objectives:item.learning_objectives,prerequisites:item.prerequisites,editorial:item.editorial,speaking_completion_evidence:item.body.speaking_completion_evidence,quick_check_reference_answer:item.body.quick_check.reference_answer},blocks};
 }
 
 export function canonicalJson(value:unknown):string{

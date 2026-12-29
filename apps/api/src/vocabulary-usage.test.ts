@@ -13,6 +13,18 @@ describe("detectVocabularyUsage", () => {
       { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 11, contextTokenCount: 9, usageKind: "sentence_attempt" },
     ]);
   });
+  it("matches typographic apostrophes and Unicode dashes consistently", () => {
+    expect(detectVocabularyUsage("I don’t give up when learning English.", [
+      { id: "4", targetTerm: "don't give up" },
+    ])).toEqual([
+      { vocabularyItemId: "4", matchedTerm: "don't give up", messageTokenCount: 8, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+    expect(detectVocabularyUsage("This is a well-known phrase.", [
+      { id: "5", targetTerm: "well-known" },
+    ])).toEqual([
+      { vocabularyItemId: "5", matchedTerm: "well-known", messageTokenCount: 6, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+  });
   it("matches Malayalam script with Unicode boundaries", () => {
     expect(detectVocabularyUsage("ഇന്ന് എനിക്ക് സന്തോഷം തോന്നുന്നു", candidates)).toEqual([
       { vocabularyItemId: "3", matchedTerm: "സന്തോഷം", messageTokenCount: 4, contextTokenCount: 3, usageKind: "mention" },
@@ -23,6 +35,44 @@ describe("detectVocabularyUsage", () => {
   });
   it("does not count substrings inside longer words", () => {
     expect(detectVocabularyUsage("Unhappiness is different; I looked after them.", candidates)).toEqual([]);
+  });
+  it("requires five words in the same sentence before classifying a vocabulary use as a sentence attempt", () => {
+    expect(detectVocabularyUsage("I like happiness.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 3, contextTokenCount: 2, usageKind: "mention" },
+    ]);
+    expect(detectVocabularyUsage("I find happiness in helping others.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 6, contextTokenCount: 5, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("matches multi-word vocabulary when learner spacing is irregular", () => {
+    expect(detectVocabularyUsage("I will look   after my younger sister every day.", candidates)).toEqual([
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+    expect(detectVocabularyUsage("I will look\tafter my younger sister every day.", candidates)).toEqual([
+      { vocabularyItemId: "2", matchedTerm: "look after", messageTokenCount: 9, contextTokenCount: 7, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("does not combine clauses separated by semicolons into sentence-context evidence", () => {
+    expect(detectVocabularyUsage("Happiness matters; I help my family every day.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
+    ]);
+  });
+  it("normalizes typographic punctuation in saved terms as well as learner messages", () => {
+    expect(detectVocabularyUsage("I don’t give up when learning English.", [
+      { id: "4", targetTerm: "don’t give up" },
+    ])).toEqual([
+      { vocabularyItemId: "4", matchedTerm: "don't give up", messageTokenCount: 8, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+    expect(detectVocabularyUsage("This is a well–known phrase.", [
+      { id: "5", targetTerm: "well–known" },
+    ])).toEqual([
+      { vocabularyItemId: "5", matchedTerm: "well-known", messageTokenCount: 6, contextTokenCount: 4, usageKind: "sentence_attempt" },
+    ]);
+  });
+  it("does not combine separate sentences to manufacture sentence-context evidence", () => {
+    expect(detectVocabularyUsage("Happiness matters. I help my family every day.", candidates)).toEqual([
+      { vocabularyItemId: "1", matchedTerm: "happiness", messageTokenCount: 2, contextTokenCount: 1, usageKind: "mention" },
+    ]);
   });
   it("classifies a short question as a mention, not a sentence attempt", () => {
     expect(detectVocabularyUsage("What is happiness?", candidates)).toEqual([

@@ -41,7 +41,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql","0039_gabroo_lesson_speaking_activity.sql","0040_gabroo_speaking_session_context_immutability.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql","0039_gabroo_lesson_speaking_activity.sql","0040_gabroo_speaking_session_context_immutability.sql","0041_verified_gabroo_stage_assessment_evidence.sql"]);
  });
 
  it("creates lesson activity sessions only for subscribed verified learners and protects session ownership",async()=>{
@@ -751,7 +751,7 @@ integration("PostgreSQL placement session integration",()=>{
    expect(receivedPolicy?.learnerMemory).toEqual([{category:"saved_phrase",memoryKey:"Useful phrase",content:"Could you please clarify?"}]);
    expect(receivedCurriculum[0]).toMatchObject({lessonId,title:"Introducing yourself"});
    expect(JSON.stringify(receivedCurriculum[0]?.content)).toContain("My name is");
-   expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice"});
+   expect(receivedPolicy?.lessonContext).toEqual({available:true,lessonTitles:["Introducing yourself"],currentExerciseId:"intro-practice",speakingCompletionEvidence:[[]]});
    expect(receivedPolicy?.exercisePracticeContext).toEqual({attemptCount:2,incorrectAttemptCount:2,lastAttemptCorrect:false,hintLevel:2});
    const recoverableRequestId=randomUUID();
    const recoverablePayload={message:"Please help me practise again.",request_id:recoverableRequestId};
@@ -886,6 +886,19 @@ integration("PostgreSQL placement session integration",()=>{
    expect(otherRead.statusCode).toBe(404);
    const otherDelete=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers:{authorization:"Bearer "+otherToken}});
    expect(otherDelete.statusCode).toBe(404);
+   const otherClose=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/close",headers:{authorization:"Bearer "+otherToken}});
+   expect(otherClose.statusCode).toBe(404);
+   const closed=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/close",headers});
+   expect(closed.statusCode).toBe(200);
+   expect(closed.json()).toMatchObject({conversation_id:conversationId,status:"closed"});
+   const closedAgain=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/close",headers});
+   expect(closedAgain.statusCode).toBe(200);
+   expect(closedAgain.json()).toEqual(closed.json());
+   const closedState=await pool.query<{conversation_status:string;session_status:string}>(
+    "SELECT c.status AS conversation_status,s.status AS session_status FROM gabroo_conversations c JOIN speaking_sessions s ON s.id=c.learning_session_id WHERE c.id=$1 AND c.user_id=$2",
+    [conversationId,userId]
+   );
+   expect(closedState.rows[0]).toEqual({conversation_status:"closed",session_status:"completed"});
    const deleted=await app.inject({method:"DELETE",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(deleted.statusCode).toBe(204);
    const afterDelete=await pool.query("SELECT id FROM gabroo_conversations WHERE id=$1",[conversationId]);
@@ -1196,12 +1209,12 @@ integration("PostgreSQL placement session integration",()=>{
    const seedPath=resolve(process.cwd(),"../../content/seed/ml-en-stage1-starter-pack.json");
    const seed=stageOneSeedSchema.parse(JSON.parse(await readFile(seedPath,"utf8")));
    await client.query("BEGIN");
-   expect(await importStageOneSeed(client,seed)).toBe(32);
-   expect(await importStageOneSeed(client,seed)).toBe(32);
+   expect(await importStageOneSeed(client,seed)).toBe(33);
+   expect(await importStageOneSeed(client,seed)).toBe(33);
    const counts=await client.query<{lessons:number;versions:number;exercises:number;drafts:number}>(
     "SELECT COUNT(DISTINCT l.id)::int AS lessons,COUNT(DISTINCT v.id)::int AS versions,COUNT(DISTINCT (v.id,block.ordinality)) FILTER (WHERE block.value->>'type'='exercise')::int AS exercises,COUNT(DISTINCT l.id) FILTER (WHERE l.status='draft' AND v.status='draft' AND v.educator_review_status='not_reviewed')::int AS drafts FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id JOIN lesson_versions v ON v.lesson_id=l.id CROSS JOIN LATERAL jsonb_array_elements(v.content->'blocks') WITH ORDINALITY AS block(value,ordinality) WHERE c.code='ml-en-stage1-starter'"
    );
-   expect(counts.rows[0]).toMatchObject({lessons:32,versions:32,exercises:128,drafts:32});
+   expect(counts.rows[0]).toMatchObject({lessons:33,versions:33,exercises:142,drafts:33});
    await client.query("SAVEPOINT reviewed_version_guard");
    await client.query("UPDATE lesson_versions SET educator_review_status='in_review' WHERE lesson_id=(SELECT id FROM lessons WHERE slug='ml-en-stage1-introductions')");
    await expect(importStageOneSeed(client,seed)).rejects.toThrow("has entered review/publication");
@@ -1272,7 +1285,169 @@ integration("PostgreSQL placement session integration",()=>{
    };
    const validSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
    await insertConversation(validSession);
-   expect((await client.query("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[validSession])).rows).toHaveLength(1);
+   const linkedConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[validSession]);
+   expect(linkedConversation.rows).toHaveLength(1);
+
+   // A lesson-bound speaking session is not assessment evidence until it is
+   // closed/completed and has a consumed, transcript-hash-matched voice receipt.
+   const assessment=await client.query<{id:string}>(
+    "INSERT INTO learner_stage_assessments(user_id) VALUES($1) RETURNING id",
+    [learner.rows[0]!.id]
+   );
+   const learnerMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I am ready to speak.') RETURNING id",
+    [linkedConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I am ready to speak.','sha256'),'hex'),encode(digest('I am ready to speak.','sha256'),'hex'),'en',now(),$3,false)",
+    [learner.rows[0]!.id,linkedConversation.rows[0]!.id,learnerMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I am ready to speak.','en','en')",[validSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[validSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[linkedConversation.rows[0]!.id]);
+   const verifiedEvidence=await client.query<{id:string;review_status:string;rubric_score:number|null}>(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio') RETURNING id,review_status,rubric_score",
+    [assessment.rows[0]!.id,validSession]
+   );
+   expect(verifiedEvidence.rows[0]).toMatchObject({review_status:"pending",rubric_score:null});
+   // A single completed Gabroo session can contribute at most one evidence row
+   // to the same assessment; retries must not duplicate learner evidence.
+   await client.query("SAVEPOINT duplicate_gabroo_session_evidence");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,validSession]
+   )).rejects.toThrow("learner_stage_assessment_one_gabroo_session_evidence_uq");
+   await client.query("ROLLBACK TO SAVEPOINT duplicate_gabroo_session_evidence");
+   await client.query("RELEASE SAVEPOINT duplicate_gabroo_session_evidence");
+
+   // A completed session with a speaking turn but no consumed voice receipt is not verified.
+   const unverifiedSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(unverifiedSession);
+   const unverifiedConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[unverifiedSession]);
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[unverifiedSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[unverifiedSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[unverifiedConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT unverified_gabroo_speaking_evidence");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,unverifiedSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT unverified_gabroo_speaking_evidence");
+   await client.query("RELEASE SAVEPOINT unverified_gabroo_speaking_evidence");
+
+   const wrongLanguageSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(wrongLanguageSession);
+   const wrongLanguageConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[wrongLanguageSession]);
+   const wrongLanguageMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','നമസ്കാരം') RETURNING id",
+    [wrongLanguageConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('നമസ്കാരം','sha256'),'hex'),encode(digest('നമസ്കാരം','sha256'),'hex'),'unknown',now(),$3,false)",
+    [learner.rows[0]!.id,wrongLanguageConversation.rows[0]!.id,wrongLanguageMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'നമസ്കാരം','unknown','en')",[wrongLanguageSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[wrongLanguageSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[wrongLanguageConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT wrong_language_gabroo_speaking_evidence");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,wrongLanguageSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT wrong_language_gabroo_speaking_evidence");
+   await client.query("RELEASE SAVEPOINT wrong_language_gabroo_speaking_evidence");
+
+   const mismatchedTranscriptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(mismatchedTranscriptSession);
+   const mismatchedTranscriptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[mismatchedTranscriptSession]);
+   const mismatchedTranscriptMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I like tea.') RETURNING id",
+    [mismatchedTranscriptConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like coffee.','sha256'),'hex'),'en',now(),$3,true)",
+    [learner.rows[0]!.id,mismatchedTranscriptConversation.rows[0]!.id,mismatchedTranscriptMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[mismatchedTranscriptSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[mismatchedTranscriptSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[mismatchedTranscriptConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT mismatched_reviewed_transcript_hash");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,mismatchedTranscriptSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT mismatched_reviewed_transcript_hash");
+   await client.query("RELEASE SAVEPOINT mismatched_reviewed_transcript_hash");
+
+   // A consumed receipt attached to an assistant message cannot verify learner speech.
+   const assistantReceiptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(assistantReceiptSession);
+   const assistantReceiptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[assistantReceiptSession]);
+   const assistantMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'assistant','I like tea.') RETURNING id",
+    [assistantReceiptConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like tea.','sha256'),'hex'),'en',now(),$3,false)",
+    [learner.rows[0]!.id,assistantReceiptConversation.rows[0]!.id,assistantMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[assistantReceiptSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[assistantReceiptSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[assistantReceiptConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT assistant_message_voice_receipt");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,assistantReceiptSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT assistant_message_voice_receipt");
+   await client.query("RELEASE SAVEPOINT assistant_message_voice_receipt");
+
+
+   // A valid learner receipt must be tied to the exact transcript persisted as
+   // the speaking turn; an unrelated turn cannot satisfy the evidence guard.
+   const unrelatedTurnSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(unrelatedTurnSession);
+   const unrelatedTurnConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[unrelatedTurnSession]);
+   const unrelatedTurnMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I like tea.') RETURNING id",
+    [unrelatedTurnConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like tea.','sha256'),'hex'),'en',now(),$3,false)",
+    [learner.rows[0]!.id,unrelatedTurnConversation.rows[0]!.id,unrelatedTurnMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like coffee.','en','en')",[unrelatedTurnSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[unrelatedTurnSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[unrelatedTurnConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT unrelated_speaking_turn_transcript");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,unrelatedTurnSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT unrelated_speaking_turn_transcript");
+   await client.query("RELEASE SAVEPOINT unrelated_speaking_turn_transcript");
+
+   const expiredReceiptSession=await createSession(course.rows[0]!.id,version.rows[0]!.id);
+   await insertConversation(expiredReceiptSession);
+   const expiredReceiptConversation=await client.query<{id:string}>("SELECT id FROM gabroo_conversations WHERE learning_session_id=$1",[expiredReceiptSession]);
+   const expiredReceiptMessage=await client.query<{id:string}>(
+    "INSERT INTO gabroo_conversation_messages(conversation_id,sequence_number,role,content) VALUES($1,1,'user','I like tea.') RETURNING id",
+    [expiredReceiptConversation.rows[0]!.id]
+   );
+   await client.query(
+    "INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,reviewed_transcript_hash,language_detected,expires_at,consumed_at,consumed_message_id,transcript_edited) VALUES($1,$2,encode(digest('I like tea.','sha256'),'hex'),encode(digest('I like tea.','sha256'),'hex'),'en',now()-interval '1 minute',now(),$3,false)",
+    [learner.rows[0]!.id,expiredReceiptConversation.rows[0]!.id,expiredReceiptMessage.rows[0]!.id]
+   );
+   await client.query("INSERT INTO speaking_turns(session_id,sequence_number,input_text,input_language,output_language) VALUES($1,1,'I like tea.','en','en')",[expiredReceiptSession]);
+   await client.query("UPDATE speaking_sessions SET status='completed',ended_at=now() WHERE id=$1",[expiredReceiptSession]);
+   await client.query("UPDATE gabroo_conversations SET status='closed',closed_at=now() WHERE id=$1",[expiredReceiptConversation.rows[0]!.id]);
+   await client.query("SAVEPOINT expired_gabroo_voice_receipt");
+   await expect(client.query(
+    "INSERT INTO learner_stage_assessment_evidence(assessment_id,domain,learning_session_id,source_type,response_mode) VALUES($1,'guided_conversation',$2,'guided_conversation','audio')",
+    [assessment.rows[0]!.id,expiredReceiptSession]
+   )).rejects.toThrow("no verified voice turns");
+   await client.query("ROLLBACK TO SAVEPOINT expired_gabroo_voice_receipt");
+   await client.query("RELEASE SAVEPOINT expired_gabroo_voice_receipt");
 
    await client.query("SAVEPOINT linked_session_context_immutable");
    await expect(client.query("UPDATE speaking_sessions SET activity_type='listening' WHERE id=$1",[validSession])).rejects.toThrow("Linked Gabroo speaking session context is immutable");
@@ -1383,14 +1558,14 @@ integration("PostgreSQL placement session integration",()=>{
    expect(readinessDenied.statusCode).toBe(403);
    const readiness=await app.inject({method:"GET",url:"/api/v1/admin/curriculum/publishable-courses",headers});
    expect(readiness.statusCode).toBe(200);
-   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:32,approved_count:32,publishable:true}));
+   expect(readiness.json().courses).toContainEqual(expect.objectContaining({id:courseId,lesson_count:33,approved_count:33,publishable:true}));
    const published=await app.inject({method:"POST",url:"/api/v1/admin/curriculum/courses/"+courseId+"/publish",headers,payload:{}});
    expect(published.statusCode).toBe(200);
-   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:32});
+   expect(published.json()).toMatchObject({course_id:courseId,status:"published",published_lessons:33});
    const state=await pool.query<{course_status:string;published_lessons:number;current_versions:number}>(
     "SELECT c.status AS course_status,COUNT(l.id)::int AS published_lessons,COUNT(l.current_published_version_id)::int AS current_versions FROM courses c JOIN modules m ON m.course_id=c.id JOIN lessons l ON l.module_id=m.id WHERE c.id=$1 GROUP BY c.status",[courseId]
    );
-   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:32,current_versions:32});
+   expect(state.rows[0]).toEqual({course_status:"published",published_lessons:33,current_versions:33});
    const audit=await pool.query("SELECT action FROM admin_audit_events WHERE admin_account_id=$1 AND action='curriculum.course.published' AND resource_id=$2",[superadminId,courseId]);
    expect(audit.rows).toHaveLength(1);
   }finally{
