@@ -1009,3 +1009,64 @@ test("Stage 1 everyday conversation quick checks accept natural alternative resp
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 validator accepts a complete optional common-error guidance entry",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"missing_be_verb",
+        learner_response_pattern:"I from Kozhikode.",
+        likely_issue:"The learner may have omitted the linking verb in a statement of origin.",
+        explanation_ml:"സ്ഥലം അല്ലെങ്കിൽ സ്വദേശം പറയുമ്പോൾ I am from എന്ന രൂപം ഉപയോഗിക്കണം.",
+        retry_prompt_ml:"ഞാൻ കണ്ണൂരിൽ നിന്നാണ്. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+        accepted_repairs:["I am from Kannur.","I'm from Kannur."]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator rejects malformed common-error guidance and does not crash",()=>{
+  const invalidEntries=[
+    null,
+    {id:"Bad ID",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:" ",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"Explanation without Malayalam",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"Try again",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["ഞാൻ വീട്ടിൽ നിന്നാണ്."]}
+  ];
+  for(const entry of invalidEntries){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{lesson.body.common_error_guidance=[entry];});
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("Stage 1 validator rejects duplicate common-error ids and duplicate accepted repairs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      const entry={id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home.","  I AM   FROM HOME. "]};
+      lesson.body.common_error_guidance=[entry,{...entry}];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate common-error guidance id/);
+    assert.match(result.stderr,/accepted_repairs must not contain duplicate examples/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator leaves common-error guidance optional for existing draft lessons",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{delete lesson.body.common_error_guidance;});
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
