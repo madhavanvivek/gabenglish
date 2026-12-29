@@ -246,3 +246,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 - `ml-en.stage1.opinions-and-reasons` — aligned the quick check so both the `I think ...` opinion and the `I like ... because ...` reason refer to the same place. The prior example switched from “this place” to “this book”, which did not model the single chosen subject in the speaking task or the `I like it because ...` sentence frame.
 - `ml-en.stage1.asking-directions` — made the destination explicit in the route-giving quick check (`To get to the bank ...`) while retaining the railway-station location question, straight-ahead instruction and right turn. This better demonstrates the task's request to explain how to reach another familiar place.
 - Added regression assertions for the shared opinion referent and explicit directions destination. Both lessons remain draft pending qualified language and learning-design review.
+
+## Train-ticket fare follow-up wording
+
+- `ml-en.stage1.train-ticket-and-platform` — changed the fare question in the quick check from repeating “How much is a ticket to Kannur?” immediately after asking for a ticket to the more natural conversational follow-up “How much is it?”, matching the lesson's sentence frame. The Malayalam prompt now uses the corresponding referential question. Regression assertions cover both the English and Malayalam wording. The lesson remains draft/pending human editorial review.
