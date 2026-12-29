@@ -1191,8 +1191,6 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   }finally{await app.close();}
  });
 
-});
-
  it("closes an owned Gabroo conversation and completes its linked speaking session atomically",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
@@ -1233,4 +1231,5 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
    expect(statements.findIndex(item=>item.sql==="COMMIT")).toBeGreaterThan(statements.indexOf(sessionUpdate!));
   }finally{await app.close();}
  });
-\n
+
+});
