@@ -869,3 +869,42 @@ test("Stage 1 adjective-order objective is represented in speaking evidence",()=
     assert.ok(lesson.body.speaking_completion_evidence.includes("places_an_adjective_before_a_noun"));
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("Stage 1 quick-check accepted answers must be distinct target-language English alternatives",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.quick_check.accepted_answers=[lesson.body.quick_check.reference_answer];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/quick-check accepted_answers must not duplicate the reference answer or each other/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed or Malayalam-script quick-check alternatives",()=>{
+  for(const invalidValue of [null,"I am ready.",["   ",42],["ഞാൻ തയ്യാറാണ്."]]){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{
+        lesson.body.quick_check.accepted_answers=invalidValue;
+      });
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,/quick-check accepted_answers must contain only non-empty English strings|quick-check accepted_answers must use target-language English/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("Stage 1 quick-check prompts must remain Malayalam learner input",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.quick_check.prompt="I am ready.";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/quick-check prompt must contain Malayalam-script learner input/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
