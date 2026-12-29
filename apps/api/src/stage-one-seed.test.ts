@@ -97,7 +97,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(politeRequests?.body.quick_check.reference_answer).toContain("Could you say that again");
   expect(politeRequests?.body.speaking_sentence_frame).toContain("Could you speak ____ , please?");
   const describingObjects=seed.items.find(item=>item.id==="ml-en.stage1.describing-people-and-things");
-  expect(describingObjects?.body.quick_check.reference_answer).toContain("My phone is new and black.");
+  expect(describingObjects?.body.quick_check.reference_answer).toBe("This is a new phone. It is black.");
   const apologies=seed.items.find(item=>item.id==="ml-en.stage1.apologies-and-clarification");
   expect(apologies?.body.quick_check.reference_answer).toContain("Do you mean this book?");
   const problem=seed.items.find(item=>item.id==="ml-en.stage1.report-a-problem");
