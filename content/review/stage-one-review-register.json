@@ -34,12 +34,12 @@
     "enrichment_batches": "content/editorial/stage-one-enrichment-batch-*.json"
   },
   "summary": {
-    "lesson_count": 32,
-    "listening_script_count": 33,
-    "lesson_items": 32,
+    "lesson_count": 34,
+    "listening_script_count": 35,
+    "lesson_items": 34,
     "approved_lessons": 0,
     "approved_listening_scripts": 0,
-    "enrichment_entry_count": 45,
+    "enrichment_entry_count": 47,
     "approved_enrichment_entries": 0
   },
   "lesson_reviews": [
@@ -945,6 +945,64 @@
     {
       "id": "ml-en.stage1.train-ticket-and-platform",
       "title": "Buy a train ticket and find the platform",
+      "kind": "lesson",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.clinic-visit",
+      "title": "Ask for help at a clinic",
+      "kind": "lesson",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.bank-counter",
+      "title": "Ask for a service at a bank",
       "kind": "lesson",
       "status": "pending_review",
       "reviewers": {
@@ -2096,6 +2154,76 @@
     {
       "id": "ml-en.stage1.listen.apologies-clarification",
       "title": "Apologising and checking information",
+      "kind": "listening_script",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "listening_assessment_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "audio_qa": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.listen.clinic-visit",
+      "title": "Checking in at a clinic",
+      "kind": "listening_script",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "listening_assessment_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "audio_qa": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en.stage1.listen.bank-counter",
+      "title": "Asking for help at a bank",
       "kind": "listening_script",
       "status": "pending_review",
       "reviewers": {
@@ -3500,6 +3628,68 @@
       "kind": "enrichment",
       "source": "content/editorial/stage-one-enrichment-batch-10.json",
       "lesson_id": "ml-en.stage1.train-ticket-and-platform",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-11::ml-en.stage1.clinic-visit",
+      "title": "Batch 11 — Ask for help at a clinic",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-11.json",
+      "lesson_id": "ml-en.stage1.clinic-visit",
+      "status": "pending_review",
+      "reviewers": {
+        "kerala_malayalam_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "english_language_editor": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        },
+        "learning_designer": {
+          "status": "pending",
+          "reviewer": null,
+          "reviewed_at": null,
+          "notes": []
+        }
+      },
+      "decision": null,
+      "decision_notes": [],
+      "updated_at": null
+    },
+    {
+      "id": "ml-en-stage1-enrichment-batch-11::ml-en.stage1.bank-counter",
+      "title": "Batch 11 — Ask for a service at a bank",
+      "kind": "enrichment",
+      "source": "content/editorial/stage-one-enrichment-batch-11.json",
+      "lesson_id": "ml-en.stage1.bank-counter",
       "status": "pending_review",
       "reviewers": {
         "kerala_malayalam_editor": {
