@@ -282,7 +282,7 @@ describe("Stage 1 seed import mapping",()=>{
   expect(evaluateAuthoredExercise(exercises[0],"I'm Rahul.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[0],"My name Anu")).toMatchObject({correct:false});
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer)).toMatchObject({correct:true});
-  expect(evaluateAuthoredExercise(exercises[3],"I’m Meera. I’m from Kerala.")).toMatchObject({correct:true});
+  expect(evaluateAuthoredExercise(exercises[3],"I’m Meera. I’m from Kerala. I’m learning English.")).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],seed.items[0].body.quick_check.reference_answer.toLocaleLowerCase("en").replace(/[.!?]+$/u,""))).toMatchObject({correct:true});
   expect(evaluateAuthoredExercise(exercises[3],"An unrelated answer")).toMatchObject({correct:false});
   const allQuickCheckIds:string[]=[];
