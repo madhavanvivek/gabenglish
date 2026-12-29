@@ -408,6 +408,9 @@ for (const lesson of stageOneLessons) {
 }
 
 for (const lesson of lessons) {
+  if (lesson.prerequisites !== undefined && !Array.isArray(lesson.prerequisites)) {
+    errors.push(`${lesson.id}: prerequisites must be an array`);
+  }
   const prerequisites = Array.isArray(lesson.prerequisites) ? lesson.prerequisites : [];
   const seenPrerequisites = new Set();
   for (const [index, prerequisite] of prerequisites.entries()) {
