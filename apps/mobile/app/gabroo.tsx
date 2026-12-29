@@ -375,6 +375,8 @@ export default function GabrooScreen(){
   }
  };
  const discardTranscriptionAudio=async()=>{
+  // Consent is scoped to one recording; discarding it must require fresh consent next time.
+  setTranscriptionConsent(false);
   if(transcriptionCleanupInFlightRef.current)return;
   const focusGeneration=screenFocusGeneration.current;
   await withGabrooTranscriptionResourcesCleanupLock(transcriptionCleanupInFlightRef,{
