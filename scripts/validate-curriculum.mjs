@@ -325,6 +325,10 @@ for (const file of files) {
             errors.push(entryLabel + ": expected an object");
             continue;
           }
+          const allowedGuidanceKeys = new Set(["id", "learner_response_pattern", "likely_issue", "explanation_ml", "retry_prompt_ml", "accepted_repairs"]);
+          for (const key of Object.keys(entry)) {
+            if (!allowedGuidanceKeys.has(key)) errors.push(entryLabel + ": unsupported field " + key);
+          }
           if (typeof entry.id !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(entry.id)) {
             errors.push(entryLabel + ": id must be a lowercase machine-readable identifier");
           } else if (guidanceIds.has(entry.id)) {
