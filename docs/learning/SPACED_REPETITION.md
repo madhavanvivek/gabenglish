@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gabenglish helps learners remember words and sentence patterns through short, timely retrieval sessions. The API now uses one deterministic scheduling policy for saved vocabulary reviews.
+Gabenglish helps learners remember words and sentence patterns through short, timely retrieval sessions. The API uses one deterministic scheduling policy for saved vocabulary reviews.
 
 ## Review grades
 
@@ -33,6 +33,22 @@ The successful-recall interval is multiplied by 2.2 for Good or 2.8 for Easy. In
 - Retention signals are based on learner self-ratings and review timing; they are not proof of mastery.
 - Never infer a learner's CEFR level or promote a learner to another stage from review volume.
 
-## Remaining work
+## Current mobile integration
 
-The API persistence and scheduling path are implemented. The next integration is the Android learner experience: due-review queue, reveal/answer interaction, rating controls, progress feedback, and Gabroo coaching. End-to-end device testing is still required before release.
+The vocabulary review experience is implemented in `apps/mobile/app/vocabulary.tsx`:
+
+- Due now and Saved views.
+- Recall-first card with meaning reveal and optional example hint.
+- Again / Hard / Good / Easy rating controls wired to the review API.
+- Session progress and next-review feedback.
+- Audio playback for source and target vocabulary.
+- Review history, cautious evidence summaries and adaptive Gabroo practice.
+
+The published-lesson revision library is separately implemented in `apps/mobile/app/revision.tsx`, with saved exercise-attempt summaries and retry links.
+
+## Remaining release work
+
+- Complete physical Android device acceptance for due-review loading, reveal/hint state, rating submission, retries, offline/error recovery, audio controls and navigation.
+- Verify end-to-end that lesson vocabulary intended for later review is reliably saved and appears in the due queue.
+- Check accessibility, small-screen layouts and both learning directions.
+- Do not infer mastery, CEFR level or stage promotion from review volume or learner self-ratings.
