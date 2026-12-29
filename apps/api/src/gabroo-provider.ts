@@ -177,20 +177,24 @@ export function createGabrooChatCompletionsProvider(config:AppConfig,fetchImpl:F
    let content=rawContent.trim();
    let vocabularyEvaluations:unknown;
    if(input.vocabularyEvaluationTargets?.length){
+    let structured:unknown;
+    let isStructuredJson=false;
     try{
-     const structured=JSON.parse(content) as unknown;
-     if(typeof structured==="object"&&structured!==null){
-      const candidate=structured as {reply?:unknown;vocabulary_evaluations?:unknown};
-      if(typeof candidate.reply!=="string"||!candidate.reply.trim()){
-       throw new Error("Gabroo provider returned an invalid structured reply");
-      }
-      content=candidate.reply.trim();
-      vocabularyEvaluations=candidate.vocabulary_evaluations;
+     structured=JSON.parse(content) as unknown;
+     isStructuredJson=true;
+    }catch{
+     // Preserve ordinary conversational text if the provider ignores JSON mode.
+    }
+    if(isStructuredJson){
+     if(typeof structured!=="object"||structured===null){
+      throw new Error("Gabroo provider returned an invalid structured reply");
      }
-    }catch(error){
-     if(error instanceof Error&&error.message==="Gabroo provider returned an invalid structured reply")throw error;
-     // Preserve ordinary conversational text if the provider ignores JSON mode;
-     // no structured feedback is persisted unless its payload validates in the API layer.
+     const candidate=structured as {reply?:unknown;vocabulary_evaluations?:unknown};
+     if(typeof candidate.reply!=="string"||!candidate.reply.trim()){
+      throw new Error("Gabroo provider returned an invalid structured reply");
+     }
+     content=candidate.reply.trim();
+     vocabularyEvaluations=candidate.vocabulary_evaluations;
     }
    }
    if(!content||content.length>12000)throw new Error("Gabroo provider returned an invalid reply");
