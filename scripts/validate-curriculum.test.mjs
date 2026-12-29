@@ -623,7 +623,7 @@ test("curriculum validator requires a review record for every Stage 1 enrichment
     const register=JSON.parse(readFileSync(path,"utf8"));
     assert.equal(register.enrichment_reviews.length,46);
     register.enrichment_reviews.shift();
-    register.summary.enrichment_entry_count=44;
+    register.summary.enrichment_entry_count=45;
     writeFileSync(path,JSON.stringify(register,null,2)+"\n");
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
