@@ -7,6 +7,7 @@ export type GabrooIndependentPractice = {
 };
 
 export type GabrooSpacedReview = {
+ title?:string;
  prompt_ml:string;
  context:string;
 };
@@ -17,9 +18,15 @@ function clean(value:string,max:number):string{
 
 /** Build a bounded, formative-only Gabroo handoff. Error notes remain private until relevant. */
 export function buildGabrooIndependentPracticePrompt(practice:GabrooIndependentPractice):string{
- const constraints=practice.constraints.slice(0,6).map((item,index)=>(index+1)+". "+clean(item,100)).join(" ");
+ const constraints=practice.constraints
+  .map(item=>clean(item,100))
+  .filter(Boolean)
+  .slice(0,6)
+  .map((item,index)=>(index+1)+". "+item)
+  .join(" ");
  const guidance=[
   "Gabroo, guide this learner through independent Malayalam-to-English practice.",
+  "Lesson task: "+clean(practice.title,100),
   "First explain the task briefly in Malayalam, then invite the learner to try without showing a model answer or sentence frame.",
   "Task: "+clean(practice.learner_instruction_en,260),
   "Malayalam guidance: "+clean(practice.prompt_ml,260),
@@ -33,7 +40,13 @@ export function buildGabrooIndependentPracticePrompt(practice:GabrooIndependentP
 
 /** Build a delayed-revision task without turning it into a scored assessment. */
 export function buildGabrooSpacedReviewPrompt(review:GabrooSpacedReview):string{
- const task="Gabroo, guide a delayed Malayalam-to-English retrieval practice. Explain briefly in Malayalam, then ask the learner to attempt from memory before giving examples.\nRevision task: "+clean(review.prompt_ml,360)+"\nContext: "+clean(review.context,300);
+ const task=[
+  "Gabroo, guide a delayed Malayalam-to-English retrieval practice.",
+  review.title? "Lesson task: "+clean(review.title,100):"",
+  "Explain briefly in Malayalam, then ask the learner to attempt from memory before giving examples.",
+  "Revision task: "+clean(review.prompt_ml,360),
+  "Context: "+clean(review.context,300)
+ ].filter(Boolean).join("\n");
  const guardrail="This is supportive formative revision only. Do not score, grade, claim mastery or CEFR level, or treat it as formal assessment evidence.";
  return task.slice(0,1150-guardrail.length-1).trimEnd()+"\n"+guardrail;
 }
