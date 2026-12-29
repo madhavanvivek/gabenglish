@@ -88,4 +88,23 @@ describe("verified Gabroo lesson speaking activity",()=>{
   expect(queries).toBe(0);
  });
 
+ it("rejects malformed runtime identity and transcript values without touching the database",async()=>{
+  let queries=0;
+  const client={query:async()=>{queries++;return {rows:[{id:"session-1"}]};}} as any;
+  const base={
+   learnerId:"learner-1",learningSessionId:"session-1",
+   learnerTranscript:"Hello.",gabrooReply:"Hi!",
+   inputLanguage:"en" as const,supportLanguage:"ml" as const
+  };
+  for(const input of [
+   {...base,learnerId:null},
+   {...base,learningSessionId:42},
+   {...base,learnerTranscript:null},
+   {...base,gabrooReply:42}
+  ]){
+   await expect(recordVerifiedGabrooSpeakingTurn(client,input as any)).rejects.toThrow(/identity is unavailable|text is unavailable/);
+  }
+  expect(queries).toBe(0);
+ });
+
 });
