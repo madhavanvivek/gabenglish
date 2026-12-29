@@ -1693,8 +1693,8 @@
       "id": "ml-en.stage1.describing-people-and-things",
       "version": "0.1.0",
       "type": "lesson",
-      "title": "Describe people and things",
-      "summary": "Use simple adjectives to describe people, objects and familiar places.",
+      "title": "Describe objects at home",
+      "summary": "Use simple adjectives to describe familiar objects at home.",
       "locale": "ml-IN",
       "language_pair": [
         "ml",
@@ -1731,12 +1731,12 @@
             "ml": "ഇത് ഒരു ചെറിയ ബാഗാണ്."
           },
           {
-            "en": "My phone is new.",
-            "ml": "എന്റെ ഫോൺ പുതിയതാണ്."
+            "en": "My chair is comfortable.",
+            "ml": "എന്റെ കസേര സുഖകരമാണ്."
           },
           {
-            "en": "The room is clean.",
-            "ml": "മുറി വൃത്തിയുള്ളതാണ്."
+            "en": "My phone is new and black.",
+            "ml": "എന്റെ ഫോൺ പുതിയതും കറുത്തതുമാണ്."
           }
         ],
         "teaching_points": [
@@ -1749,12 +1749,12 @@
             "note_ml": "small എന്ന വിശേഷണം bag എന്ന നാമത്തിന് മുമ്പിലാണ്."
           },
           {
-            "prompt_ml": "എന്റെ ഫോൺ പുതിയതാണ്.",
-            "target_en": "My phone is new.",
+            "prompt_ml": "എന്റെ ഫോൺ പുതിയതും കറുത്തതുമാണ്.",
+            "target_en": "My phone is new and black.",
             "accepted_alternatives": [
-              "My mobile phone is new."
+              "My mobile phone is new and black."
             ],
-            "note_ml": "ഇവിടെ new എന്ന വിശേഷണം is-ന് ശേഷം വരുന്നു."
+            "note_ml": "new, black എന്നീ രണ്ട് വിശേഷണങ്ങളും is-ന് ശേഷം വരുന്നു."
           }
         ],
         "guided_practice": [
@@ -1772,27 +1772,27 @@
             "stage_one_domain": "sentence_construction"
           },
           {
-            "prompt": "എന്റെ മുറി വൃത്തിയുള്ളതാണ്.",
+            "prompt": "എന്റെ കസേര സുഖകരമാണ്.",
             "answers": [
-              "My room is clean."
+              "My chair is comfortable."
             ],
             "accepted_answers": [
-              "The room is clean."
+              "This chair is comfortable."
             ],
-            "hint": "My room എന്നതിന് ശേഷം is ചേർത്ത് clean ഉപയോഗിക്കൂ.",
-            "feedback": "നന്നായി! is clean എന്നത് മുറിയുടെ അവസ്ഥ പറയുന്നു.",
+            "hint": "My chair എന്നതിന് ശേഷം is ചേർത്ത് comfortable ഉപയോഗിക്കൂ.",
+            "feedback": "നന്നായി! comfortable എന്നത് കസേരയെ വിവരിക്കുന്നു.",
             "stage_one_domain": "grammar_and_patterns"
           },
           {
-            "prompt": "അവൾക്ക് ഒരു പുതിയ ഫോൺ ഉണ്ട്.",
+            "prompt": "എന്റെ ഫോൺ പുതിയതും കറുത്തതുമാണ്.",
             "answers": [
-              "She has a new phone."
+              "My phone is new and black."
             ],
             "accepted_answers": [
-              "She has got a new phone."
+              "My mobile phone is new and black."
             ],
-            "hint": "She has a... എന്ന രീതിയിൽ തുടങ്ങൂ. new എന്നത് phone-ന് മുമ്പിൽ വരും.",
-            "feedback": "ശരി! She has a new phone എന്നത് സ്വാഭാവികമായ വാക്യമാണ്.",
+            "hint": "My phone is + രണ്ട് വിശേഷണങ്ങൾ എന്ന ക്രമത്തിൽ പറയൂ.",
+            "feedback": "ശരി! new, black എന്നീ രണ്ട് വാക്കുകളും ഫോണിനെ വിവരിക്കുന്നു.",
             "stage_one_domain": "sentence_construction"
           }
         ],
