@@ -174,4 +174,30 @@ describe("Listening transcript API contract",()=>{
   expect(url).toContain("/api/v1/learning/lessons/"+lessonId+"/listening/"+activityId+"/transcript");
   expect(new Headers(init.headers).get("authorization")).toBe("Bearer test-access-token");
  });
+ it("rejects a transcript response for a different lesson or listening activity",async()=>{
+  const lessonId="323e4567-e89b-42d3-a456-426614174000";
+  const activityId="listen-station-enquiry";
+  vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({
+   lesson_id:lessonId,lesson_version_id:"423e4567-e89b-42d3-a456-426614174000",
+   listening_activity_id:"another-activity",transcript:"Private transcript."
+  }),{status:200,headers:{"content-type":"application/json"}}));
+  await expect(getLearningListeningTranscript(lessonId,activityId)).rejects.toMatchObject({
+   name:"AuthApiError",message:"The listening transcript service returned an invalid response."
+  });
+ });
+
+ it("rejects empty or malformed transcript payloads",async()=>{
+  const lessonId="323e4567-e89b-42d3-a456-426614174000";
+  const activityId="listen-station-enquiry";
+  for(const payload of [
+   null,
+   {lesson_id:lessonId,lesson_version_id:"v1",listening_activity_id:activityId,transcript:"  "},
+   {lesson_id:lessonId,lesson_version_id:"",listening_activity_id:activityId,transcript:"Private words."},
+   {lesson_id:"another-lesson",lesson_version_id:"v1",listening_activity_id:activityId,transcript:"Private words."}
+  ]){
+   vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(payload),{status:200,headers:{"content-type":"application/json"}}));
+   await expect(getLearningListeningTranscript(lessonId,activityId)).rejects.toMatchObject({name:"AuthApiError"});
+  }
+ });
+
 });
