@@ -275,6 +275,19 @@ describe("Gabroo teaching policy",()=>{
   expect(guidance).toContain("never as a proficiency score");
  });
 
+ it("helps learners finish incomplete thoughts without guessing, scoring or revealing the sentence",()=>{
+  for(const direction of ["ml_to_en","en_to_ml"] as const){
+   const policy=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:direction==="ml_to_en"?"ml":"en",learningDirection:direction,stage:1});
+   const guidance=policy.responseGuidance.join(" ");
+   expect(guidance).toContain("unfinished clause or fragment");
+   expect(guidance).toContain("do not complete it on their behalf");
+   expect(guidance).toContain("do not infer the intended meaning");
+   expect(guidance).toContain("ask one short supportive follow-up in the configured support language");
+   expect(guidance).toContain("offer a small phrase starter or two simple choices");
+   expect(guidance).toContain("let them produce the rest");
+  }
+ });
+
  it("applies the learner's saved correction preference without overriding free-flow mode",()=>{
   const gentle=buildGabrooTeachingPolicy({mode:"gentle_correction",supportLanguage:"ml",profileCorrectionPreference:"gentle"});
   const balanced=buildGabrooTeachingPolicy({mode:"topic_practice",supportLanguage:"ml",profileCorrectionPreference:"balanced"});
