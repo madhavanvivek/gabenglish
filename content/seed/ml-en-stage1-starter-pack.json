@@ -913,7 +913,7 @@
               "I like tea."
             ],
             "accepted_answers": [
-              "Tea is what I like."
+              "I enjoy tea."
             ],
             "hint": "ഇഷ്ടം പറയാൻ I like ... ഉപയോഗിക്കുക.",
             "feedback": "I like tea.",
@@ -1812,7 +1812,7 @@
               "My chair is comfortable."
             ],
             "accepted_answers": [
-              "This chair is comfortable."
+              "My chair feels comfortable."
             ],
             "hint": "My chair എന്നതിന് ശേഷം is ചേർത്ത് comfortable ഉപയോഗിക്കൂ.",
             "feedback": "നന്നായി! comfortable എന്നത് കസേരയെ വിവരിക്കുന്നു.",
@@ -5054,7 +5054,7 @@
             ],
             "accepted_answers": [
               "Have you got this in a medium?",
-              "Do you have this in medium?"
+              "Is this available in a medium."
             ],
             "hint": "സൈസ് ചോദിക്കാൻ Do you have this in ...? ഉപയോഗിക്കാം.",
             "feedback": "നന്നായി! നിങ്ങൾ ആവശ്യമായ സൈസ് ചോദിച്ചു.",
