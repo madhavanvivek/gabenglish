@@ -660,3 +660,18 @@ test("curriculum validator keeps the approved enrichment summary synchronized wi
     assert.match(result.stderr,/approved_enrichment_entries summary does not match enrichment review decisions/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+test("Stage 1 lost-item teaching point keeps plural keys, pronouns and location aligned",()=>{
+  const directory=makeFixture();
+  try{
+    const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+    const pack=JSON.parse(readFileSync(path,"utf8"));
+    const lesson=pack.items.find(item=>item.id==="ml-en.stage1.ask-about-lost-item");
+    assert.ok(lesson,"expected lost-item lesson");
+    const point=lesson.body.teaching_points.find(item=>item.target_en==="I last had them in the car.");
+    assert.ok(point,"expected plural keys teaching point");
+    assert.match(point.prompt_ml,/താക്കോലുകൾ/);
+    assert.ok(point.accepted_alternatives.includes("The last time I had them was in the car."));
+    assert.doesNotMatch(point.target_en,/\\bit\\b/u);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
