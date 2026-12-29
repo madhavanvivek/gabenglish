@@ -30,7 +30,20 @@ A repository cross-check confirms that the vocabulary spaced-review foundation a
 - `apps/mobile/app/vocabulary.tsx` implements a Due now / Saved view, meaning reveal, example hints, Again/Hard/Good/Easy controls, progress feedback, audio playback, review history, priority guidance and Gabroo adaptive practice.
 - `apps/mobile/app/revision.tsx` provides a published-lesson revision library with saved exercise attempts and retry links.
 
-Therefore it would be inaccurate to say that Android spaced repetition is not integrated. The remaining gap identified here is narrower: lesson seed records do not carry dedicated lesson-specific common-error guidance or explicit links from lesson concepts/quick checks into the saved vocabulary review collection. This audit does not establish whether all lesson vocabulary is saved automatically or whether each quick check is appropriately represented in the due-review queue.
+Therefore it would be inaccurate to say that Android spaced repetition is not integrated. The remaining gap identified here is narrower: lesson seed records do not carry dedicated lesson-specific common-error guidance or explicit links from lesson concepts/quick checks into the saved vocabulary review collection. Lesson vocabulary is saved only when the learner taps Save word; it is not automatically added to the review collection. This audit does not establish whether each quick check is appropriately represented in the due-review queue.
+
+
+## Verified lesson-to-vocabulary save path
+
+A focused trace of the current learner and API flow resolves the open question above:
+
+- Lesson vocabulary is **not automatically added** to the learner's review collection. Each vocabulary item presents an explicit **Save word** action in `apps/mobile/app/lesson/[id].tsx`; the action calls `saveLearnerVocabulary` with the source term, target meaning, optional example and lesson ID.
+- `apps/mobile/src/auth-api.ts` sends that request to `POST /api/v1/vocabulary`.
+- `apps/api/src/vocabulary.ts` authenticates the learner, checks the active subscription and learning direction, validates the submitted fields, and—when a lesson ID is supplied—checks that the lesson is published for that direction. It stores the lesson and published lesson-version references with the vocabulary item.
+- A duplicate saved item is reported as `VOCABULARY_ALREADY_SAVED` (HTTP 409); the mobile handler displays the error rather than treating a failed save as success.
+- The due-review endpoint returns active saved items whose `due_at` has arrived. Thus a learner must deliberately save a term before it can enter the existing vocabulary review system.
+
+This is a clear, consent-based interaction rather than an implementation defect by itself. The product decision still needs to be explicit: retain manual saving as the learner's deliberate selection, or introduce a separate opt-in action to save all lesson vocabulary. Do not silently auto-save every term or change the current learner behaviour as part of a curriculum-only schema pilot.
 
 ## Interpretation
 
