@@ -73,7 +73,8 @@ describe("Stage 1 seed import mapping",()=>{
   expect(phoneLesson?.body.quick_check.reference_answer).toContain("Can I leave a message?");
   expect(phoneLesson?.body.quick_check.reference_answer).toContain("call back this evening");
   const permissionFollowup=seed.items.find(item=>item.id==="ml-en.stage1.permissions-and-availability");
-  expect(permissionFollowup?.body.quick_check.reference_answer).toContain("Are you available to meet this evening?");
+  expect(permissionFollowup?.body.quick_check.reference_answer).toContain("Are you free to meet this evening?");
+  expect(permissionFollowup?.body.quick_check.reference_answer).toContain("If not, could we meet tomorrow?");
   const introductions=seed.items.find(item=>item.id==="ml-en.stage1.introductions");
   expect(introductions?.body.quick_check.reference_answer).toContain("I am learning English.");
   const mappedIntroductions=mapStageOneSeedItem(introductions!);
