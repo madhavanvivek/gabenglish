@@ -5752,9 +5752,9 @@
         "asking-for-information"
       ],
       "learning_objectives": [
-        "Ask a bank employee where to get help with a basic service.",
-        "Ask whether an identity document is needed.",
-        "Check whether a service can be completed at the counter."
+        "Request help from a bank employee with a routine service.",
+        "Ask which counter to visit for the service.",
+        "Ask whether an identity document is needed."
       ],
       "prerequisites": [
         "ml-en.stage1.polite-requests",
