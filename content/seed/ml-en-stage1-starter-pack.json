@@ -467,9 +467,7 @@
           {
             "prompt_ml": "എനിക്ക് കുറച്ച് വെള്ളം വേണം.",
             "target_en": "I need some water.",
-            "accepted_alternatives": [
-              "I want some water."
-            ],
+            "accepted_alternatives": [],
             "note_ml": "Need ആവശ്യകതയും want ആഗ്രഹവും സൂചിപ്പിക്കുന്നു; ഉദ്ദേശിക്കുന്ന അർത്ഥം അനുസരിച്ച് തിരഞ്ഞെടുക്കണം."
           },
           {
