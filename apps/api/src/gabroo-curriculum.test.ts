@@ -97,6 +97,17 @@ describe("Gabroo approved curriculum context",()=>{
   expect(Array.from(coaching?.retry_prompt_ml??"")).toHaveLength(300);
   expect(coaching?.retry_prompt_ml.endsWith("😀")).toBe(true);
  });
+ it("rejects non-English and mixed-script private coaching fields",()=>{
+  const valid={learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."};
+  const commonErrors=[
+   {...valid,learner_pattern:"ഞാൻ കോഴിക്കോട് നിന്നാണ്."},
+   {...valid,correction_en:"I am കോഴിക്കോട് from."},
+   {...valid,correction_en:"മലയാളം മാത്രം"},
+   valid
+  ];
+  const projected=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:commonErrors}}}})],"ml_to_en");
+  expect(projected[0]?.tutorCoaching?.commonErrors).toEqual([valid]);
+ });
  it("ignores malformed tutor-only coaching metadata",()=>{
   const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:[{learner_pattern:"broken",correction_en:"I am ready.",explanation_ml:"No Malayalam",retry_prompt_ml:"Retry"}]}}}});
   expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching).toBeNull();
