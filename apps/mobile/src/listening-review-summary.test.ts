@@ -17,4 +17,12 @@ describe("getListeningReviewSummary",()=>{
    recommendation:"Your latest answer needs another try. Replay slowly, focus on key words, and answer again before moving on."
   });
  });
+ it("fails closed for malformed attempt history instead of displaying misleading accuracy",()=>{
+  for(const input of [null,undefined,"attempts",42,[null],[{}],[{is_correct:1}],[{is_correct:true},{is_correct:"false"}]]){
+   expect(getListeningReviewSummary(input)).toBeNull();
+  }
+ });
+ it("accepts an empty persisted history as no summary",()=>{
+  expect(getListeningReviewSummary([])).toBeNull();
+ });
 });
