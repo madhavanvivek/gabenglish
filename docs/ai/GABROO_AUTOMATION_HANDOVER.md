@@ -1593,3 +1593,32 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish exact-head CI for the speaking-task uniqueness guard; fix any concrete failures, then continue the Stage 1-to-Gabroo vertical slice by verifying the mapped learner speaking-task projection preserves both language directions and lesson ownership, without treating script validation as semantic approval.
+
+## Automation continuation — 2026-12-29 (PR #377 curriculum validation repair)
+
+### Repository and PR state
+- Re-inspected repository metadata, open PRs, branch refs and the continuity handover. Repository default branch is `main`; the handover is maintained on the active content branch rather than assumed to exist on `main`.
+- PR #377, `content/stage1-bank-counter-lesson` → `content/stage1-english-speaking-task-prompts`, remains open and draft. Original content head was `9afcbe235f652314e617dcf551a5a5add7078ccb`; no submitted reviews or inline review threads were returned.
+- PR #377 exact-head push workflow `52456802923` and pull-request workflow `52456814158` both failed in API curriculum validation. Mobile typecheck, unit tests and Android bundle export passed in both workflows.
+- Failure logs identified missing listening scripts and review/enrichment metadata for both `ml-en.stage1.clinic-visit` and `ml-en.stage1.bank-counter`, plus stale review-register summary counts. These were data completeness failures, not API/mobile code failures.
+
+### Implemented repair on the existing PR #377 branch
+- Added two draft listening scripts to `content/seed/stage-one-listening-script-pack.json`:
+  - `ml-en.stage1.listen.clinic-visit`
+  - `ml-en.stage1.listen.bank-counter`
+- Added authoring-only enrichment batch `content/editorial/stage-one-enrichment-batch-11.json` for the clinic and bank lessons. Both entries are explicitly draft and must not be imported until educator/editor/learning-design approval and schema integration.
+- Added both lessons to `content/review/stage-one-review-register.json`, registered both listening scripts and both enrichment entries, and updated summary counts to 34 lessons, 35 listening scripts and 47 enrichment entries. Every reviewer status remains pending; no approval was recorded.
+- Sequential commits:
+  - Review register: `766c4b395270180ff0aa8891baf0974d3458744d`
+  - Listening scripts: `47699709abeab748f9651c741b0145f8827c06df`
+  - Enrichment batch: `44f45b178421067f6cfdb9aa2bc3f79cc115aba4`
+- The additions are communication-only. The clinic dialogue is not medical advice; the bank dialogue does not state universal document requirements or give financial advice.
+
+### Verification and release gates
+- The previous exact-head CI failure was inspected from both API job logs. The failing step was `pnpm validate:curriculum`; API tests/typecheck were skipped after that failure. Mobile checks passed.
+- New exact-head CI for `44f45b178421067f6cfdb9aa2bc3f79cc115aba4` was not returned at the time of this handover update. Do not claim the repair passes until the new push and PR workflows complete with API and mobile jobs successful.
+- All new content remains draft/pending. Malayalam register, English naturalness, audio intelligibility and learning-design alignment require human review. No recording, staging import, publication, learner-data mutation, provider selection, paid API call, voice approval, merge or production deployment occurred.
+
+### Single next implementation step
+- Verify curriculum validation and the complete API/mobile workflow against the exact latest PR #377 head. Inspect any remaining failures and correct only demonstrated issues; then continue the learner-to-Gabroo lesson projection checks without changing editorial approval status.
+
