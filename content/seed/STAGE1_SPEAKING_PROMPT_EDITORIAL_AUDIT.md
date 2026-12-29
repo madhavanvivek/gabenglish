@@ -254,3 +254,7 @@ These are draft clarity corrections only. Malayalam-language and English-teachin
 ## Daily routine sequencing and natural phrasing
 
 - `ml-en.stage1.daily-routine` — removed the repeated “in the morning” phrase from the second sentence. The quick check now models the sequence naturally: wake-up time, `Then I go for a walk`, and current condition. The Malayalam prompt uses the corresponding `തുടർന്ന്` transition. Regression checks cover the English transition and Malayalam prompt. Draft and human-review status are unchanged.
+
+## Food and drink: explicit polite order
+
+- `ml-en.stage1.food-and-drinks` — changed the water request from a plain statement of wanting water to a natural service interaction: `Could I have a glass of water, please?` The Malayalam prompt now explicitly asks politely for the water. Added regression assertions for both language strings. Lesson remains draft and pending human review.
