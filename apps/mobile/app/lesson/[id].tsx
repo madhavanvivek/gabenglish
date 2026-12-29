@@ -11,7 +11,7 @@ import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
 import {buildGabrooIndependentPracticePrompt,buildGabrooListeningPracticePrompt,buildGabrooSpacedReviewPrompt} from "../../src/gabroo-independent-practice";
-import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
+import {canAttemptListeningComprehension,canRequestListeningTranscript,preserveListeningPlaybackCompletion} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
@@ -36,6 +36,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
  const [changingSpeed,setChangingSpeed]=useState(false);
  const [starting,setStarting]=useState(false);
  const [finished,setFinished]=useState(false);
+ const [hasCompletedPlayback,setHasCompletedPlayback]=useState(false);
  const [speed,setSpeed]=useState<"natural"|"slow">("natural");
  const [loading,setLoading]=useState(false);
  const [playbackError,setPlaybackError]=useState("");
@@ -181,7 +182,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    const playbackRequestId=++playbackRequestIdRef.current;
    // Create in a paused state so a slow native load cannot start audio after the app backgrounds.
    const created=await Audio.Sound.createAsync({uri:audioUrl},{shouldPlay:false,rate:speed==="slow"?0.8:1,shouldCorrectPitch:true},status=>{
-    if(isCurrentListeningPlayback(playbackRequestId,playbackRequestIdRef.current,mountedRef.current)&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);onPlaybackComplete();}
+    if(isCurrentListeningPlayback(playbackRequestId,playbackRequestIdRef.current,mountedRef.current)&&status.isLoaded&&status.didJustFinish){setPlaying(false);setFinished(true);setHasCompletedPlayback(current=>preserveListeningPlaybackCompletion(current,status.didJustFinish));onPlaybackComplete();}
    });
    if(!mountedRef.current){await created.sound.unloadAsync();return;}
    soundRef.current=created.sound;
@@ -211,7 +212,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Text style={s.saveWordText}>{loading?"Loading audio…":starting?"Starting audio…":changingSpeed?"Changing speed…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
   <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
-  {finished?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooListeningPracticePrompt({title,instruction,questionPrompt:linkedQuestionPrompt})}}} accessibilityRole="link" style={s.saveWordText}>Practise what you heard with Gabroo →</Link>:<Text style={s.detail}>Finish listening to unlock speaking practice with Gabroo.</Text>}
+  {hasCompletedPlayback?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooListeningPracticePrompt({title,instruction,questionPrompt:linkedQuestionPrompt})}}} accessibilityRole="link" accessibilityHint="Open an unscored speaking practice based on this listening activity." style={s.saveWordText}>Practise what you heard with Gabroo →</Link>:<Text style={s.detail}>Finish listening to unlock speaking practice with Gabroo.</Text>}
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
    <View style={{gap:7,marginTop:6}}>
