@@ -12,7 +12,8 @@ export function canRequestListeningTranscript(unlocked:boolean,hasTranscript:boo
  return unlocked===true&&hasTranscript===false&&requestInFlight===false;
 }
 
-/** Once a learner has completed a listen, replaying or pausing must not revoke that achievement. */
-export function preserveListeningPlaybackCompletion(previouslyCompleted:boolean,didJustFinish:boolean):boolean{
- return previouslyCompleted===true||didJustFinish===true;
+/** Keep completed activity IDs in parent lesson state so child remounts and replays cannot revoke them. */
+export function addCompletedListeningActivity(completedIds:string[],activityId:string):string[]{
+ if(!Array.isArray(completedIds)||typeof activityId!=="string"||activityId.trim().length===0)return Array.isArray(completedIds)?completedIds:[];
+ return completedIds.includes(activityId)?completedIds:[...completedIds,activityId];
 }
