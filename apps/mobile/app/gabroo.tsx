@@ -590,7 +590,9 @@ export default function GabrooScreen(){
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
-  const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:reviewedTranscript,confirmed:true});
+  const learnerReviewedText=reviewedTranscript.trim();
+  if(learnerReviewedText.length>12000){setSpeechNotice("Your reviewed transcript is too long. Keep it under 12,000 characters before sending it to Gabroo.");return;}
+  const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:learnerReviewedText,confirmed:true});
   const pending=pendingMessageRequestRef.current;
   if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId(),...(voiceReceiptId?{voiceReceiptId}:{})};
@@ -857,7 +859,7 @@ export default function GabrooScreen(){
       {transcript?<View style={s.captureConsentPanel}>
        <Text style={s.captureConsentTitle}>Review your words</Text>
        <Text style={s.captureConsentCopy}>Edit anything that was not recognised correctly. Gabroo will receive only the text you confirm below.</Text>
-       <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
+       <TextInput value={reviewedTranscript} onChangeText={setReviewedTranscript} maxLength={12000} multiline editable={!busy&&!pendingMessageRequestRef.current} style={s.input} placeholder="Your recognised words…"/>
        <Text style={s.captureConsentCopy}>Session estimate: {formatGabrooRecordingDuration(transcriptionDurationMs)} audio · {measureGabrooSpeechText(reviewedTranscript).wordCount} reviewed words · {measureGabrooSpeechText(reviewedTranscript).utf8ByteCount} UTF-8 bytes. Word counts are approximate and are not provider billing units.</Text>
        <Pressable disabled={!reviewedTranscript.trim()||busy} onPress={()=>void sendReviewedTranscript()} style={[s.permissionButton,(!reviewedTranscript.trim()||busy)&&s.disabled]}><Text style={s.buttonText}>Confirm & send to Gabroo</Text></Pressable>
        <Pressable disabled={busy} onPress={()=>{setTranscript(null);setReviewedTranscript("");setVoiceReceiptId(null);setTranscriptionConsent(false);setTranscriptionDurationMs(0);}} style={s.permissionReset}><Text style={s.permissionResetText}>Discard transcript</Text></Pressable>
