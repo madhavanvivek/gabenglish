@@ -2227,3 +2227,29 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Pull-request workflow [#52685557875](https://github.com/madhavanvivek/gabenglish/actions/runs/52685557875): API passed and mobile passed.
 - PR #391 remains open/draft/unmerged. The subsequent handover-only commit does not change the code tested by these workflows.
 - This verifies repository CI for the transcript-length boundary change only. It does not replace physical Android acceptance, human code review, provider approval or release authorization.
+
+
+## Automation continuation — 2026-12-30 night (transcript handoff lock recovery)
+
+### Repository and exact-head verification
+- Repository: `madhavanvivek/gabenglish`; default branch `main` is `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`. The handover remains absent from `main` and is maintained on the existing PR #391 branch.
+- PR #391 remains open, draft, mergeable and unmerged; head at the start of this run was `12451516b05ce1e25cacf4df7cc32e3ef9a19bc4`, base `fix/gabroo-lesson-speaking-direction` at `356d9bceb5a79033904dec1813de779e3d548e46`. No submitted reviews or inline review threads were found.
+- Push workflow [#52686948322](https://github.com/madhavanvivek/gabenglish/actions/runs/52686948322) completed successfully on exact head `12451516b05ce1e25cacf4df7cc32e3ef9a19bc4`. API typecheck, API tests, curriculum/editorial validators, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle export all passed. This run validates the transcript-length boundary code already present at that head, not the new changes below.
+- Branch listing is partial (first 100 entries); do not treat it as exhaustive. The active PR's exact head/base are the continuity refs.
+
+### New focused code change
+- Audited `sendReviewedTranscript` after the transcript-length guard was added. Found a real state bug: `messagePersistenceRef.current` was set before the defensive 12,000-character check. Although the text input caps normal UI entry, a rejected over-limit value could return without releasing the persistence lock, preventing subsequent sends in that screen session.
+- Moved lock acquisition after the length validation, so rejected text leaves the send path available and no pending message is created.
+- Added a contract regression covering the exact 12,000-character accepted boundary and 12,001-character rejection.
+- Mobile fix commit: `2aafbc160b8439efb106a1fb63a81bd228c45a93`.
+- Contract test commit: `f160520005871cc68d9ea09563263a943eac4085`.
+- Exact current branch head must be re-read after these commits; CI for the new head has not yet been verified in this checkpoint. Do not claim the new changes pass until both push and PR workflows finish on that exact SHA.
+
+### Safety and release gates
+- Transcript is still learner-reviewed before send; the original provider transcript remains unconfirmed and is not sent automatically. Conversation identity and existing pending-message idempotency checks remain in place.
+- No provider was selected, no paid service/API call or credential was used, no audio persistence was added, no curriculum was published, and no PR was merged or production deployment performed.
+- PR #391 still needs human code review. Physical Android acceptance remains outstanding; CI Android bundle export is not device acceptance. Stage 1 content remains draft pending educator, fluent Kerala Malayalam editor and learning-design approval.
+- Provider/voice choice, paid usage, curriculum approval/publication, merge and production deployment require explicit user authorization.
+
+### Single next implementation step
+- Verify push and pull-request CI for the exact current PR #391 head after the two commits above; inspect any failed job and fix it in this same focused PR. Then retain human review and physical Android acceptance as release gates.
