@@ -2205,3 +2205,16 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Continue the existing PR #391 learner-to-Gabroo path by auditing the mobile confirmation UI and API handoff against the now-green contract: prove that the exact learner-edited transcript and literal confirmation are the only values persisted/sent, with cancellation and lesson/conversation ownership preserved. Add a focused regression only for a demonstrated gap; then run exact-head push and PR CI. Keep Android device acceptance and human curriculum review as separate release gates.
+
+
+## Automation continuation — 2026-12-30 (reviewed transcript length boundary)
+
+- Continued the existing PR #391 learner-to-Gabroo voice path after rechecking the mobile confirmation UI and the contract boundary.
+- Found a concrete UI boundary gap: the reviewed transcript contract allows at most 12,000 characters, but the mobile text editor did not impose that limit. An over-limit edit could reach `confirmGabrooTranscript` and throw before the send handler's guarded persistence block, leaving the learner without an inline validation message.
+- Updated `apps/mobile/app/gabroo.tsx` to cap the reviewed transcript editor at 12,000 characters and add a defensive trimmed-length check before confirmation, with a clear learner-facing notice. The exact code commit is `2fc8128672e270e88cbc832008ba63ac6338bbc9`.
+- Before this change, PR #391 head `1813360b862316f884be219b324fa3607c1b9acc` had successful push workflow `52679013308` and pull-request workflow `52679018111`. No workflow had appeared yet for the new code commit when checked immediately after the push; exact-head CI is pending and must be rechecked before calling the change verified.
+- No provider configuration, paid recognition call, audio persistence, learner progression, curriculum publication, merge, or deployment changed.
+
+### Next step
+
+- Recheck push and pull-request CI for the latest PR #391 head. If both pass, keep PR #391 draft pending human code review and retain physical Android acceptance as a separate release gate.
