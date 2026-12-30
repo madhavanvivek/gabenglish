@@ -134,6 +134,10 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
   const edited=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"നമസ്കാരം, how are you doing?",confirmed:true});
   expect(edited).toEqual({text:"നമസ്കാരം, how are you doing?",languageDetected:"mixed",edited:true,confirmed:true});
  });
+ it("rejects reviewed transcript text above the 12,000-character boundary",()=>{
+  expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"a".repeat(12001),confirmed:true})).toThrow();
+  expect(confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"a".repeat(12000),confirmed:true}).text).toHaveLength(12000);
+ });
  it("does not create a reviewed transcript without literal boolean confirmation",()=>{
   for(const confirmed of [false,undefined,"true",1,null]){
    expect(()=>confirmGabrooTranscript({
