@@ -2179,3 +2179,29 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### CI queue observation — 2026-12-29
 - Rechecked after the code fix: exact code head `167aed86cda018d5f61238d4be2fa021e55eae73` now has push workflow `52553141165` and pull-request workflow `52553148475` in progress. Neither is complete; no pass is claimed.
 - PR #391 branch head is now the handover-only commit `21d9a7c2343b869acf09133cc2efa801e0f832ba`. The code-bearing SHA remains the one CI is validating. No reviews have been submitted; PR remains draft/open/unmerged.
+
+
+## Automation continuation — 2026-12-30 (verified transcript, assessment and provider safeguards)
+
+### Repository checkpoint
+- Rechecked the repository branch inventory, recent commits, open PRs and Actions runs. The branch listing returned a paginated/partial inventory; the open-PR listing shows a large draft stack. Do not treat the branch listing as exhaustive or infer merge readiness from branch existence.
+- Repository default branch is `main`; `docs/ai/GABROO_AUTOMATION_HANDOVER.md` is not present there. This continuity update is being committed to the existing PR #391 voice branch, where the handover already exists. Do not create a new stack or move this file to `main` without an authorized integration decision.
+- PR #389 (optional Stage 1 common-error guidance) remains open and draft, currently mergeable at `561fd6128f6198b8c8cf6a013b4d7c27d7b062b4`. Exact-head push workflows [#52523665228](https://github.com/madhavanvivek/gabenglish/actions/runs/52523665228) and [#52522150337](https://github.com/madhavanvivek/gabenglish/actions/runs/52522150337), plus PR workflow [#52522162399](https://github.com/madhavanvivek/gabenglish/actions/runs/52522162399), completed successfully for that exact SHA. The provider-boundary sanitizer now revalidates bounded values, checks English coaching fields and Malayalam explanation/retry text after truncation, and continues past malformed entries until it collects up to 18 valid candidates. Regression coverage includes malformed items, valid items after malformed entries, script truncation and Unicode boundaries. This is private authoring/runtime hardening only; do not treat draft guidance as approved learner curriculum.
+- PR #390 (assessment evidence identifier normalization) remains open/draft at `674166aeddd1351d76da4febbe3b0284228132e6`. Exact-head push [#52523962118](https://github.com/madhavanvivek/gabenglish/actions/runs/52523962118) and PR [#52523964928](https://github.com/madhavanvivek/gabenglish/actions/runs/52523964928) both completed successfully.
+- PR #391 (explicit learner transcript confirmation) remains open/draft/mergeable at `1c4f584a6a9d188c2db707fdd4ea2be54b04b278`. Exact-head push [#52553204864](https://github.com/madhavanvivek/gabenglish/actions/runs/52553204864) and PR [#52553217654](https://github.com/madhavanvivek/gabenglish/actions/runs/52553217654) both completed successfully. The change rejects missing/non-literal confirmation and empty or malformed learner-reviewed transcript text before creating a reviewed transcript. PR #391 had no submitted reviews or inline review comments at inspection.
+- PR #389 and #388 share a code head but have different bases; avoid duplicate implementation or merging around the stack. No PR was merged or deployed in this run.
+
+### Learner-to-Gabroo vertical-slice status
+- The reviewed-transcript contract now fails closed unless the learner explicitly confirms a non-empty reviewed transcript. This preserves learner ownership of speech-recognition corrections and prevents unreviewed recognition text from being represented as learner-confirmed text.
+- The assessment evaluator normalizes sample/session IDs and accepts only literal educator-review and learner-confidence booleans. Malformed evidence records/containers remain insufficient evidence and do not make progression decisions.
+- Provider selection remains unset; no paid API calls, credentials, audio provider activation or voice approval occurred.
+- CI success above is repository CI only. Physical Android acceptance for both `ml_to_en` and `en_to_ml` remains NOT RUN in this checkpoint. Do not infer microphone, interruption, permission or lifecycle acceptance from typecheck or Android bundle export.
+
+### Approvals and blockers
+- PR #389, #390 and #391 remain drafts; human code review is still required.
+- Stage 1 content remains unpublished pending educator, fluent Kerala Malayalam, English-language and learning-design review.
+- Physical Android acceptance with a sandbox/mock recognizer and test learner remains outstanding.
+- Provider/voice selection, paid usage, curriculum approval/publication, PR merge and production deployment remain explicit user-authorization gates.
+
+### Single next implementation step
+- Continue the existing PR #391 learner-to-Gabroo path by auditing the mobile confirmation UI and API handoff against the now-green contract: prove that the exact learner-edited transcript and literal confirmation are the only values persisted/sent, with cancellation and lesson/conversation ownership preserved. Add a focused regression only for a demonstrated gap; then run exact-head push and PR CI. Keep Android device acceptance and human curriculum review as separate release gates.
