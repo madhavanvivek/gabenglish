@@ -286,7 +286,6 @@ export default function GabrooScreen(){
  };
  const send=async()=>{
   const text=draft.trim();if(!text||!active||busy||messagePersistenceRef.current||conversationWriteInFlightRef.current)return;
-  messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
@@ -592,6 +591,8 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const learnerReviewedText=reviewedTranscript.trim();
   if(learnerReviewedText.length>12000){setSpeechNotice("Your reviewed transcript is too long. Keep it under 12,000 characters before sending it to Gabroo.");return;}
+  if(learnerReviewedText.length>12000){setSpeechNotice("Your reviewed transcript is too long. Keep it under 12,000 characters before sending it to Gabroo.");return;}
+  messagePersistenceRef.current=true;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:learnerReviewedText,confirmed:true});
   const pending=pendingMessageRequestRef.current;
   if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
