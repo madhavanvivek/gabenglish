@@ -1703,3 +1703,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - This is a client-side navigation affordance only. It does not claim tamper-proof playback evidence or change server transcript authorization.
 - Latest head `516b5d5051bf5c66f82af0c0875f93914256ca2f` contains this UI gate; exact-head push workflow [#52524102970](https://github.com/madhavanvivek/gabenglish/actions/runs/52524102970) passed both mobile and API jobs.
 - No audio recording, transcript publication, paid provider activation, learner-data mutation, merge or production deployment occurred.
+
+## 2026-12-30 — Persistent listening completion state
+
+- Playback/replay fix `30ec60cbbe47237beb2d0a38168c5d77a67b5bb9` passed both mobile and API jobs in workflow [#52524572338](https://github.com/madhavanvivek/gabenglish/actions/runs/52524572338).
+- Follow-up review found the completion flag was held inside the listening child component. A remount could therefore hide the Gabroo handoff despite the parent lesson already remembering the completed activity.
+- Moved the durable-in-session completion identity to `LessonBlocks` state and pass the completion flag into `ListeningActivity`. Completion updates are idempotent by activity ID; replay and child remount do not revoke it.
+- Added regression coverage for first completion, duplicate completion, multiple activities, and blank IDs.
+- New exact-head CI triggered from the flow-helper commit `88c48178592da9de2c69c39a14259f37b8611ead`: workflow [#52682682275](https://github.com/madhavanvivek/gabenglish/actions/runs/52682682275), currently running at handover time. Await both mobile and API before marking this follow-up verified.
+- This is client-side lesson-session UX state only; server transcript access remains independently attempt-gated. No persistent playback proof is claimed.
+- No merge, production deployment, paid provider activation, learner-data mutation, recording or curriculum publication.
