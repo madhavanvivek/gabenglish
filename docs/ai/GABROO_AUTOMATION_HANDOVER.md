@@ -2218,3 +2218,12 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 ### Next step
 
 - Recheck push and pull-request CI for the latest PR #391 head. If both pass, keep PR #391 draft pending human code review and retain physical Android acceptance as a separate release gate.
+
+
+### CI completion — 2026-12-30
+
+- Rechecked exact code commit `2fc8128672e270e88cbc832008ba63ac6338bbc9` after the previous checkpoint.
+- Push workflow [#52685552264](https://github.com/madhavanvivek/gabenglish/actions/runs/52685552264): API passed and mobile passed.
+- Pull-request workflow [#52685557875](https://github.com/madhavanvivek/gabenglish/actions/runs/52685557875): API passed and mobile passed.
+- PR #391 remains open/draft/unmerged. The subsequent handover-only commit does not change the code tested by these workflows.
+- This verifies repository CI for the transcript-length boundary change only. It does not replace physical Android acceptance, human code review, provider approval or release authorization.
