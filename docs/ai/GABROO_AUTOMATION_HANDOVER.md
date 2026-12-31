@@ -2398,3 +2398,30 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Arrange the documented non-production Android microphone acceptance session for both learning directions. Keep PR #391 draft and fix only defects reproduced during that session, with focused regression coverage.
+
+## Automation continuation — 2026-12-31 (conversation-scoped transcription consent)
+
+### Repository state and prior verification
+- Repository default branch main remains at 49f20dfb9e981cbfc9239d26a5d2f6fa2f597281 (latest commit search on the default branch).
+- Existing voice PR #391 is open, draft and unmerged on fix/gabroo-transcript-explicit-confirmation, base fix/gabroo-lesson-speaking-direction at 356d9bceb5a79033904dec1813de779e3d548e46.
+- At start of this iteration, PR #391 head was 5eac19f73f0511817c144d2be9b5bf95513b73a5. Exact-head push workflow #52967396668 and pull-request workflow #52967405450 both completed successfully.
+- PR #391 has no submitted review records or inline review threads. Keep it draft. Branch search is paginated (first 100 results plus cursor); the inventory is not exhaustive.
+- PR #392 (free Class 1 access/device assessment bypass) remains a separate open draft at head 693ab80ac58fa1ba17c2148fa57e4d153ba1f359; do not mix it into this voice PR.
+
+### New learner-privacy fix
+- Audited the voice consent lifecycle while preparing the outstanding physical Android acceptance. Found that the transcription consent checkbox could remain selected when a learner switched to a different Gabroo conversation before starting a recording. The capture operation was bound to the new conversation, so a previous conversation's one-recording opt-in could inadvertently carry over.
+- Added shouldResetGabrooTranscriptionConsent(previousConversationId,nextConversationId) to the mobile transcription guards. It returns true on any conversation identity change, including leaving a conversation.
+- The Gabroo screen now clears transcription consent on conversation changes. This preserves the existing requirement for fresh explicit consent before each recording and prevents consent from crossing conversation boundaries.
+- Added focused unit tests for switching conversations, leaving a conversation, and retaining consent while the conversation is unchanged.
+- Commits: guard helper b1a85c77130e5c3e041dbc846f384c6963e509d1; regression tests 5e40f0b416d25ee21e25e3e638a172c4614edc26; screen integration c399286aa28aa1df85146734f7681b80f2c44b39.
+- GitHub connector file updates succeeded. No local test runner was available in this run; the new tests have not yet been executed here.
+- After the code commits, PR #391 head was verified as c399286aa28aa1df85146734f7681b80f2c44b39. Exact-head push and pull-request workflow lookups returned no runs at the immediate post-push check. Do not claim CI passed; recheck once runs are available.
+
+### Release gates and safeguards
+- Physical Android acceptance remains NOT RUN for ml_to_en and en_to_ml; use docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md with a non-production environment and approved mock/sandbox mode.
+- Human code review remains outstanding. No submitted review or inline review threads were present at this check.
+- No AI provider was selected, no paid service/API call was made, no voice was approved, no curriculum was published, no learner progression was changed, and no PR was merged or production deployment performed.
+- Stage 1 beginner content remains gated on educator, fluent Kerala Malayalam, English-language and learning-design review.
+
+### Single next implementation step
+- Verify the push and pull-request CI workflows against the latest PR #391 head after this handover commit; inspect and fix any failure in the same PR. Then proceed to physical Android microphone/consent acceptance for both learning directions, recording only redacted test evidence.
