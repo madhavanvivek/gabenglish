@@ -137,7 +137,7 @@ describe("Gabroo pending message secure storage",()=>{
   const previous={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"The earlier message is still pending.",requestId};
   await savePendingGabrooMessage(key,previous);
   const replacementId="323e4567-e89b-42d3-a456-426614174000";
-  const replacement={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A replacement message that must not displace the earlier one.",requestId:replacementId};
+  const replacement={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A replacement message that must not displace the earlier one. ".repeat(60),requestId:replacementId};
   failOnSetKey.value=key+".v3.";
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
