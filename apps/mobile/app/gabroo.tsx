@@ -591,7 +591,6 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const learnerReviewedText=reviewedTranscript.trim();
   if(learnerReviewedText.length>12000){setSpeechNotice("Your reviewed transcript is too long. Keep it under 12,000 characters before sending it to Gabroo.");return;}
-  if(learnerReviewedText.length>12000){setSpeechNotice("Your reviewed transcript is too long. Keep it under 12,000 characters before sending it to Gabroo.");return;}
   messagePersistenceRef.current=true;
   const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:learnerReviewedText,confirmed:true});
   const pending=pendingMessageRequestRef.current;
