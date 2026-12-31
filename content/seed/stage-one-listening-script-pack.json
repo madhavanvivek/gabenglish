@@ -15,7 +15,7 @@
     "listening_assessment_designer",
     "audio_qa"
   ],
-  "release_note": "Thirty-four authoring-only Stage 1 listening scripts are present, including coverage for every Stage 1 lesson. All remain script_only; no recordings are attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
+  "release_note": "Forty authoring-only Stage 1 listening scripts cover all 39 Stage 1 lessons; the train-ticket-and-platform lesson has two script variants. All 40 remain script_only, with no recordings attached. Audio must remain unavailable to learners until educator review, recording, audio QA, approved-schema integration and publication approval.",
   "audio_assets": [
     {
       "id": "ml-en.stage1.listen.shop-purchase",
@@ -4065,6 +4065,112 @@
         "Do not claim that all libraries require the same documents.",
         "Do not state a universal borrowing limit or loan period.",
         "Direct learners to the specific library's current membership and borrowing rules."
+      ]
+    },
+    {
+      "id": "ml-en.stage1.listen.ask-about-changing-train-ticket",
+      "lesson_id": "ml-en.stage1.ask-about-changing-train-ticket",
+      "title": "Asking about changing a train ticket",
+      "purpose": "Understand a basic enquiry about ticket-change availability, process and possible fee.",
+      "audio_status": "script_only",
+      "playback_profiles": [
+        "slow_clear",
+        "natural_paced"
+      ],
+      "transcript_policy": "hide_until_first_attempt",
+      "speaker_notes": "Learner asks three concise questions. Staff explains that options depend on ticket type and current railway conditions without asserting a universal policy.",
+      "turns": [
+        {
+          "speaker": "Learner",
+          "text": "Hello. Can I change this ticket?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "I can check the options for this ticket. May I see the booking details?"
+        },
+        {
+          "speaker": "Learner",
+          "text": "Thank you. How can I change it?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "The process depends on the ticket and how it was booked. I can explain the available steps."
+        },
+        {
+          "speaker": "Learner",
+          "text": "Is there a fee for changing the ticket?"
+        },
+        {
+          "speaker": "Staff",
+          "text": "A charge may apply depending on the ticket rules. I will check the current conditions for you."
+        }
+      ],
+      "checks": [
+        {
+          "id": "availability",
+          "prompt_ml": "ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ എന്ന് ജീവനക്കാരൻ എന്താണ് ചെയ്യുന്നത്?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "Checks the ticket options"
+            },
+            {
+              "id": "b",
+              "label": "Changes every ticket automatically"
+            },
+            {
+              "id": "c",
+              "label": "Cancels the journey immediately"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_ticket_change_check"
+        },
+        {
+          "id": "process",
+          "prompt_ml": "ടിക്കറ്റ് മാറ്റുന്ന രീതി എന്തിനെ ആശ്രയിച്ചിരിക്കുന്നു?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "The colour of the counter"
+            },
+            {
+              "id": "b",
+              "label": "The ticket and how it was booked"
+            },
+            {
+              "id": "c",
+              "label": "The learner's favourite train"
+            }
+          ],
+          "correct_option_id": "b",
+          "evidence_tag": "identifies_ticket_change_conditions"
+        },
+        {
+          "id": "fee",
+          "prompt_ml": "ടിക്കറ്റ് മാറ്റുമ്പോൾ ഫീസ് ഉണ്ടാകുമോ?",
+          "choices": [
+            {
+              "id": "a",
+              "label": "A charge may apply depending on ticket rules"
+            },
+            {
+              "id": "b",
+              "label": "It is always free"
+            },
+            {
+              "id": "c",
+              "label": "It is always the same fixed amount"
+            }
+          ],
+          "correct_option_id": "a",
+          "evidence_tag": "identifies_possible_change_fee"
+        }
+      ],
+      "production_notes": [
+        "Do not state universal ticket-change eligibility, fees or deadlines.",
+        "Make clear that conditions depend on ticket type and current railway rules.",
+        "Direct learners to the authorised booking channel for current details."
       ]
     }
   ]

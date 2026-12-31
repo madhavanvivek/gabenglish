@@ -505,10 +505,18 @@ export async function submitLearningExerciseAttempt(lessonId:string,exerciseId:s
 }
 
 
-export type ListeningTranscriptResponse={lesson_id:string;lesson_version_id:string;activity_id:string;transcript:string};
-export async function getLearningListeningTranscript(lessonId:string,activityId:string){
- return await authorized(
+export type ListeningTranscriptResponse={lesson_id:string;lesson_version_id:string;listening_activity_id:string;transcript:string};
+export async function getLearningListeningTranscript(lessonId:string,activityId:string):Promise<ListeningTranscriptResponse>{
+ const payload=await authorized(
   "/api/v1/learning/lessons/"+encodeURIComponent(lessonId)+"/listening/"+encodeURIComponent(activityId)+"/transcript",
   "GET"
- ) as ListeningTranscriptResponse;
+ ) as unknown;
+ if(!payload||typeof payload!=="object"||Array.isArray(payload))throw new AuthApiError("The listening transcript service returned an invalid response.");
+ const value=payload as Record<string,unknown>;
+ if(value.lesson_id!==lessonId||value.listening_activity_id!==activityId||
+  typeof value.lesson_version_id!=="string"||!value.lesson_version_id.trim()||
+  typeof value.transcript!=="string"||!value.transcript.trim()){
+  throw new AuthApiError("The listening transcript service returned an invalid response.");
+ }
+ return {lesson_id:lessonId,lesson_version_id:value.lesson_version_id,listening_activity_id:activityId,transcript:value.transcript};
 }

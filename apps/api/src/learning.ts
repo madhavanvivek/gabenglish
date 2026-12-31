@@ -6,6 +6,7 @@ import type {AppConfig} from "./config.js";
 import {authenticateLearner} from "./auth.js";
 import {getActiveSubscriptionEntitlement} from "./subscriptions.js";
 import {selectLearningRecommendation} from "./learning-recommendations.js";
+import {findListeningTranscriptActivity,resolveListeningTranscript} from "./listening-transcript.js";
 
 type Direction="ml_to_en"|"en_to_ml";
 type CatalogRow={
@@ -440,22 +441,20 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
   if(!await hasCompletedLessonPrerequisites(pool,learner.id,lesson.course_id,lesson.learning_direction,lesson.content))return failure(reply,request.id,409,"LESSON_PREREQUISITES_INCOMPLETE","Complete the earlier lessons before viewing this transcript.");
-  const raw=lesson.content as {blocks?:unknown};
-  const blocks=Array.isArray(raw?.blocks)?raw.blocks:[];
-  const activity=blocks.find((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="listening"&&(block as Record<string,unknown>).id===activityId);
-  if(!activity||typeof activity.transcript!=="string"||!activity.transcript.trim())return failure(reply,request.id,404,"LISTENING_TRANSCRIPT_NOT_FOUND","This listening transcript is not available.");
-  const exerciseIds=blocks.filter((block):block is Record<string,unknown>=>typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).listening_activity_id===activityId).map(block=>block.id).filter((value):value is string=>typeof value==="string");
-  if(exerciseIds.length===0)return failure(reply,request.id,404,"LISTENING_TRANSCRIPT_NOT_FOUND","This listening transcript is not available.");
+  const activity=findListeningTranscriptActivity(lesson.content,activityId);
+  if(!activity)return failure(reply,request.id,404,"LISTENING_TRANSCRIPT_NOT_FOUND","This listening transcript is not available.");
   const attempt=await pool.query<{exists:boolean}>(
    `SELECT EXISTS(
      SELECT 1 FROM learner_exercise_attempts
      WHERE user_id=$1 AND lesson_id=$2 AND lesson_version_id=$3
        AND learning_direction=$4 AND exercise_id=ANY($5::text[])
    ) AS exists`,
-   [learner.id,id,lesson.version_id,lesson.learning_direction,exerciseIds]
+   [learner.id,id,lesson.version_id,lesson.learning_direction,activity.exerciseIds]
   );
-  if(!attempt.rows[0]?.exists)return failure(reply,request.id,403,"LISTENING_TRANSCRIPT_LOCKED","Submit at least one listening comprehension answer before viewing the transcript.");
-  return {lesson_id:id,lesson_version_id:lesson.version_id,listening_activity_id:activityId,transcript:activity.transcript};
+  const transcript=resolveListeningTranscript(activity,attempt.rows[0]?.exists===true);
+  if(transcript.status==="locked")return failure(reply,request.id,403,"LISTENING_TRANSCRIPT_LOCKED","Submit at least one listening comprehension answer before viewing the transcript.");
+  if(transcript.status==="not_found")return failure(reply,request.id,404,"LISTENING_TRANSCRIPT_NOT_FOUND","This listening transcript is not available.");
+  return {lesson_id:id,lesson_version_id:lesson.version_id,listening_activity_id:activityId,transcript:transcript.transcript};
  });
 
  app.post("/api/v1/learning/lessons/:id/exercises/:exerciseId/attempts",async(request,reply)=>{

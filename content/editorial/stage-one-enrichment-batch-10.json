@@ -9,7 +9,7 @@
   ],
   "direction": "ml_to_en",
   "stage": 1,
-  "purpose": "Authoring-only enrichment for the final Stage 1 lessons 28–32. Not part of the learner import seed.",
+  "purpose": "Authoring-only enrichment for 12 Stage 1 lessons (lessons 28–39). Not part of the learner import seed.",
   "import_policy": "do_not_import_until_editorial_approval_and_schema_integration",
   "status": "draft",
   "editorial": {
@@ -549,7 +549,55 @@
           "Asks about the local borrowing limit."
         ]
       }
+    },
+    {
+      "lesson_id": "ml-en.stage1.ask-about-changing-train-ticket",
+      "independent_practice": {
+        "task_type": "ask_about_changing_train_ticket",
+        "prompt_ml": "യാത്രാ പദ്ധതി മാറിയതായി കരുതി. ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, നടപടിക്രമം എന്താണ്, ഫീസ് ഉണ്ടോ എന്ന് ചോദിക്കുക.",
+        "learner_instruction_en": "At a railway counter or authorised booking service, ask whether your ticket can be changed, how to do it and whether a fee applies.",
+        "constraints": [
+          "Ask whether the ticket can be changed.",
+          "Ask about the change process.",
+          "Check whether a fee applies."
+        ],
+        "expected_evidence": [
+          "asks_ticket_change_availability",
+          "checks_ticket_change_process",
+          "checks_change_fee"
+        ],
+        "feedback_policy": "Accept natural alternatives such as 'May I change this ticket?', 'How do I change it?' and 'Do I have to pay to change the ticket?'. Do not invent railway policy, charges or deadlines."
+      },
+      "common_errors": [
+        {
+          "learner_pattern": "Can I changing this ticket?",
+          "correction_en": "Can I change this ticket?",
+          "explanation_ml": "Can I എന്നതിന് ശേഷം ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കണം; changing അല്ല, change.",
+          "retry_prompt_ml": "Can I ...? എന്നതിന് ശേഷം change എന്ന് പറയൂ."
+        },
+        {
+          "learner_pattern": "How I can change it?",
+          "correction_en": "How can I change it?",
+          "explanation_ml": "നേരിട്ടുള്ള ചോദ്യത്തിൽ can subject-ന് മുമ്പ് വരും.",
+          "retry_prompt_ml": "രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കൂ."
+        },
+        {
+          "learner_pattern": "Is fee for changing the ticket?",
+          "correction_en": "Is there a fee for changing the ticket?",
+          "explanation_ml": "ഒന്നുണ്ടോ എന്ന് ചോദിക്കാൻ Is there a ...? എന്ന ഘടന ഉപയോഗിക്കാം.",
+          "retry_prompt_ml": "ഫീസ് ഉണ്ടോ എന്ന് Is there a fee ...? എന്ന് ചോദിക്കൂ."
+        }
+      ],
+      "spaced_review": {
+        "prompt_ml": "മറ്റൊരു യാത്രാ തീയതിയിലേക്ക് പോകേണ്ടതായി കരുതി. ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, എങ്ങനെ മാറ്റാം, ഫീസ് ഉണ്ടോ എന്ന് ചോദിക്കുക.",
+        "context": "Use a different ticket and do not assume the same conditions as the listening example.",
+        "success_criteria": [
+          "Asks whether the ticket can be changed.",
+          "Checks the authorised change process.",
+          "Asks whether a fee applies without assuming a fixed amount."
+        ]
+      }
     }
   ],
-  "release_note": "Draft authoring-only enrichment for Stage 1 lessons 28–32. Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
+  "release_note": "Draft authoring-only enrichment for 12 Stage 1 lessons (lessons 28–39). Not imported into learner content; pending English educator, Kerala Malayalam and learning-design review."
 }

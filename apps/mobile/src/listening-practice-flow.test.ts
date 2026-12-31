@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {canAttemptListeningComprehension,canRequestListeningTranscript} from "./listening-practice-flow.js";
+import {addCompletedListeningActivity,canAttemptListeningComprehension,canRequestListeningTranscript} from "./listening-practice-flow.js";
 
 describe("listening comprehension gate",()=>{
  it("keeps the first question locked before a complete listen",()=>{
@@ -53,5 +53,20 @@ describe("listening transcript request guard",()=>{
   expect(canRequestListeningTranscript(true,0 as never,false)).toBe(false);
   expect(canRequestListeningTranscript(true,false,0 as never)).toBe(false);
   expect(canRequestListeningTranscript(true,false,null as never)).toBe(false);
+ });
+});
+
+describe("listening completion state",()=>{
+ it("adds an activity once after its first completed playback",()=>{
+  expect(addCompletedListeningActivity([],"listen-1")).toEqual(["listen-1"]);
+ });
+ it("preserves completion across replay callbacks and duplicate completion events",()=>{
+  expect(addCompletedListeningActivity(["listen-1"],"listen-1")).toEqual(["listen-1"]);
+ });
+ it("tracks multiple completed listening activities independently",()=>{
+  expect(addCompletedListeningActivity(["listen-1"],"listen-2")).toEqual(["listen-1","listen-2"]);
+ });
+ it("does not add blank activity identifiers",()=>{
+  expect(addCompletedListeningActivity(["listen-1"],"  ")).toEqual(["listen-1"]);
  });
 });

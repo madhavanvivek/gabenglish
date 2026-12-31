@@ -11,3 +11,9 @@ export function canAttemptListeningComprehension(progress:ListeningComprehension
 export function canRequestListeningTranscript(unlocked:boolean,hasTranscript:boolean,requestInFlight:boolean):boolean{
  return unlocked===true&&hasTranscript===false&&requestInFlight===false;
 }
+
+/** Keep completed activity IDs in parent lesson state so child remounts and replays cannot revoke them. */
+export function addCompletedListeningActivity(completedIds:string[],activityId:string):string[]{
+ if(!Array.isArray(completedIds)||typeof activityId!=="string"||activityId.trim().length===0)return Array.isArray(completedIds)?completedIds:[];
+ return completedIds.includes(activityId)?completedIds:[...completedIds,activityId];
+}

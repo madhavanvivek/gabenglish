@@ -10,8 +10,8 @@ import {BrandMark,Eyebrow,PrimaryButton,SurfaceCard} from "../../src/ui";
 import type {LearnerLessonContent} from "@gabenglish/contracts";
 import {colors,radius,space} from "../../src/theme";
 import {getLessonExerciseSequence,getSafeExerciseAttempts} from "../../src/lesson-exercise-flow";
-import {buildGabrooIndependentPracticePrompt,buildGabrooSpacedReviewPrompt} from "../../src/gabroo-independent-practice";
-import {canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
+import {buildGabrooIndependentPracticePrompt,buildGabrooListeningPracticePrompt,buildGabrooSpacedReviewPrompt} from "../../src/gabroo-independent-practice";
+import {addCompletedListeningActivity,canAttemptListeningComprehension,canRequestListeningTranscript} from "../../src/listening-practice-flow";
 import {getListeningAttemptGuidance} from "../../src/listening-feedback-guidance";
 import {getListeningReviewSummary} from "../../src/listening-review-summary";
 import {isCurrentLessonRequest} from "../../src/lesson-request-guard";
@@ -19,7 +19,7 @@ import {isCurrentListeningPlayback,shouldBeginListeningPause,shouldDisableListen
 
 const milestones=[25,50,75,100];
 
-function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,transcriptUnlocked,linkedQuestionPrompt,onPlaybackComplete}:{lessonId:string;activityId:string;title:string;instruction:string;audioUrl:string;transcriptUnlocked:boolean;linkedQuestionPrompt:string|null;onPlaybackComplete:()=>void}){
+function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,transcriptUnlocked,linkedQuestionPrompt,playbackCompleted,onPlaybackComplete}:{lessonId:string;activityId:string;title:string;instruction:string;audioUrl:string;transcriptUnlocked:boolean;linkedQuestionPrompt:string|null;playbackCompleted:boolean;onPlaybackComplete:()=>void}){
  const soundRef=useRef<Audio.Sound|null>(null);
  const mountedRef=useRef(true);
  const interruptedRef=useRef(AppState.currentState!=="active");
@@ -211,6 +211,7 @@ function ListeningActivity({lessonId,activityId,title,instruction,audioUrl,trans
    <Text style={s.saveWordText}>{loading?"Loading audio…":starting?"Starting audio…":changingSpeed?"Changing speed…":pausing?"Pausing audio…":playing?"Ⅱ Pause audio":finished?"↻ Replay audio":"▶ Play audio"}</Text>
   </Pressable>
   <Text style={s.detail}>Listen first. The transcript stays hidden until you submit the linked comprehension question.</Text>
+  {playbackCompleted?<Link href={{pathname:"/gabroo",params:{lessonId,practiceMode:"lesson_transfer",lessonPrompt:buildGabrooListeningPracticePrompt({title,instruction,questionPrompt:linkedQuestionPrompt})}}} accessibilityRole="link" accessibilityHint="Open an unscored speaking practice based on this listening activity." style={s.saveWordText}>Practise what you heard with Gabroo →</Link>:<Text style={s.detail}>Finish listening to unlock speaking practice with Gabroo.</Text>}
   {playbackError?<Text style={s.error}>{playbackError}</Text>:null}
   {transcriptUnlocked?(
    <View style={{gap:7,marginTop:6}}>
@@ -288,7 +289,7 @@ function LessonBlocks({lessonId,content,answers,setAnswers,results,history,onSub
     </>
    ):null}
    {block.type==="examples"?<>{block.items.map((item,i)=><View key={i} style={s.exampleRow}><View style={s.exampleLine}><Text style={s.example}>{item.target}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+item.target} onPress={()=>{void playLessonSpeech(Speech,item.target,{language:speechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ Listen</Text></Pressable></View>{item.support?<Text style={s.blockBody}>{item.support}</Text>:null}{item.note?<Text style={s.detail}>{item.note}</Text>:null}{item.alternatives?.map((alternative,alternativeIndex)=><View key={alternativeIndex} style={s.exampleLine}><Text style={s.detail}>Also natural: {alternative}</Text><Pressable accessibilityRole="button" accessibilityLabel={"Listen to "+alternative} onPress={()=>{void playLessonSpeech(Speech,alternative,{language:speechLanguage,rate:speechRate});}}><Text style={s.exampleListen}>▶ Listen</Text></Pressable></View>)}</View>)}</>:null}
-   {block.type==="listening"?<ListeningActivity key={lessonId+":"+block.id} lessonId={lessonId} activityId={block.id} title={block.title} instruction={block.instruction} audioUrl={block.audio_url} linkedQuestionPrompt={linkedListeningExercise?.type==="exercise"?linkedListeningExercise.prompt:null} transcriptUnlocked={content.blocks.some(candidate=>candidate.type==="exercise"&&candidate.listening_activity_id===block.id&&(history[candidate.id]?.length??0)>0)} onPlaybackComplete={()=>setCompletedListeningIds(current=>current.includes(block.id)?current:[...current,block.id])}/>:null}
+   {block.type==="listening"?<ListeningActivity key={lessonId+":"+block.id} lessonId={lessonId} activityId={block.id} title={block.title} instruction={block.instruction} audioUrl={block.audio_url} linkedQuestionPrompt={linkedListeningExercise?.type==="exercise"?linkedListeningExercise.prompt:null} transcriptUnlocked={content.blocks.some(candidate=>candidate.type==="exercise"&&candidate.listening_activity_id===block.id&&(history[candidate.id]?.length??0)>0)} playbackCompleted={completedListeningIds.includes(block.id)} onPlaybackComplete={()=>setCompletedListeningIds(current=>addCompletedListeningActivity(current,block.id))}/>:null}
    {block.type==="exercise"?<><Text style={s.blockHeading}>{completedExerciseIds.includes(block.id)?"Practise again":"Try it"}</Text>{completedExerciseIds.includes(block.id)?<Pressable accessibilityRole="button" onPress={()=>onReviewExercise(null)} style={s.saveWord}><Text style={s.saveWordText}>Return to lesson sequence</Text></Pressable>:null}<Text style={s.detail}>{block.instruction}</Text><Text style={s.blockBody}>{block.prompt}</Text>
     <Link href={{pathname:"/gabroo",params:{lessonId,exerciseId:block.id}}} style={s.saveWordText}>Practise this exercise with Gabroo →</Link>
     {block.response_type==="single_choice"?block.options?.map(option=><Pressable key={option.id} accessibilityRole="radio" accessibilityLabel={option.label} accessibilityHint={`Choose ${option.label} as your answer.`} accessibilityState={{checked:answers[block.id]===option.id,disabled:historyLoading||!!historyError||busyExercise!==null}} onPress={()=>setAnswers(block.id,option.id)} disabled={historyLoading||!!historyError||busyExercise!==null} style={[s.option,answers[block.id]===option.id&&s.optionSelected]}><Text style={s.blockBody}>{option.label}</Text></Pressable>):<TextInput accessibilityLabel={`Answer: ${block.prompt}`} accessibilityHint="Enter your response here. Your answer is locked while Gabroo checks it." value={answers[block.id]??""} onChangeText={value=>setAnswers(block.id,value)} editable={!historyLoading&&!historyError&&busyExercise===null} multiline placeholder="Write your answer…" placeholderTextColor={colors.textMuted} style={s.answerInput}/>}

@@ -6637,6 +6637,188 @@
         "source_notes": "General public-library membership enquiry draft. Verify Kerala Malayalam phrasing and do not imply a universal document list, borrowing limit or loan period; these vary by library."
       },
       "status": "draft"
+    },
+    {
+      "id": "ml-en.stage1.ask-about-changing-train-ticket",
+      "version": "0.1.0",
+      "type": "lesson",
+      "title": "Ask about changing a train ticket",
+      "summary": "Ask whether a train ticket can be changed, how to make the change and whether a fee applies.",
+      "locale": "ml-IN",
+      "language_pair": [
+        "ml",
+        "en"
+      ],
+      "stage": 1,
+      "difficulty": "beginner",
+      "skills": [
+        "speaking",
+        "sentence_construction",
+        "functional_vocabulary"
+      ],
+      "topic_tags": [
+        "railway-station",
+        "train-ticket",
+        "ticket-change",
+        "travel",
+        "polite-questions"
+      ],
+      "learning_objectives": [
+        "Ask whether a train ticket can be changed.",
+        "Ask how to request a change.",
+        "Check whether a change fee applies."
+      ],
+      "prerequisites": [
+        "ml-en.stage1.train-ticket-and-platform",
+        "ml-en.stage1.ask-about-payment-methods-receipt"
+      ],
+      "age_suitability": [
+        "general"
+      ],
+      "body": {
+        "teaching_goal": "Use simple polite questions to ask about changing a train ticket and understand that rules depend on the ticket and railway service.",
+        "explanation_en": "If your travel plan changes, ask the railway counter or the authorised ticket service whether your ticket can be changed. You can say Can I change this ticket? Ask about the process with How can I change it? Check whether there is a charge with Is there a fee for changing the ticket? Rules depend on the ticket type and the railway's current conditions. Ask the staff member to explain the options before making a decision.",
+        "explanation_ml": "യാത്രാ പദ്ധതി മാറിയാൽ നിങ്ങളുടെ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ എന്ന് റെയിൽവേ കൗണ്ടറിലോ അംഗീകൃത ടിക്കറ്റ് സേവനത്തിലോ ചോദിക്കാം. Can I change this ticket? എന്ന് ചോദിക്കാം. മാറ്റുന്ന രീതി അറിയാൻ How can I change it? എന്ന് ചോദിക്കാം. ഫീസ് ഉണ്ടോ എന്ന് Is there a fee for changing the ticket? എന്ന് ചോദിക്കാം. ടിക്കറ്റിന്റെ തരവും റെയിൽവേയുടെ നിലവിലെ നിബന്ധനകളും അനുസരിച്ച് നിയമങ്ങൾ മാറാം. തീരുമാനിക്കുന്നതിന് മുമ്പ് ജീവനക്കാരനോട് ലഭ്യമായ മാർഗങ്ങൾ വിശദീകരിക്കാൻ പറയുക.",
+        "examples": [
+          {
+            "en": "Can I change this ticket?",
+            "ml": "എനിക്ക് ഈ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ?"
+          },
+          {
+            "en": "How can I change it?",
+            "ml": "എനിക്ക് ഇത് എങ്ങനെ മാറ്റാം?"
+          },
+          {
+            "en": "Is there a fee for changing the ticket?",
+            "ml": "ടിക്കറ്റ് മാറ്റാൻ ഫീസ് ഉണ്ടോ?"
+          }
+        ],
+        "guided_practice": [
+          {
+            "prompt": "എനിക്ക് ഈ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ?",
+            "answers": [
+              "Can I change this ticket?"
+            ],
+            "accepted_answers": [
+              "May I change this ticket?",
+              "Is it possible to change this ticket?"
+            ],
+            "hint": "അനുമതിയോ സാധ്യതയോ ചോദിക്കാൻ Can I ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ എന്ന് ചോദിച്ചു.",
+            "stage_one_domain": "sentence_construction"
+          },
+          {
+            "prompt": "എനിക്ക് ഇത് എങ്ങനെ മാറ്റാം?",
+            "answers": [
+              "How can I change it?"
+            ],
+            "accepted_answers": [
+              "How do I change it?",
+              "What is the process to change it?"
+            ],
+            "hint": "ഒരു കാര്യത്തിന്റെ രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം.",
+            "feedback": "നന്നായി! മാറ്റുന്ന രീതി ചോദിച്ചു.",
+            "stage_one_domain": "functional_vocabulary"
+          },
+          {
+            "prompt": "ടിക്കറ്റ് മാറ്റാൻ ഫീസ് ഉണ്ടോ?",
+            "answers": [
+              "Is there a fee for changing the ticket?"
+            ],
+            "accepted_answers": [
+              "Do I have to pay to change the ticket?",
+              "Is there a charge for changing this ticket?"
+            ],
+            "hint": "ഫീസ് ഉണ്ടോ എന്ന് ചോദിക്കാൻ Is there a fee for ...? ഉപയോഗിക്കാം.",
+            "feedback": "ശരി! അധിക ചെലവുണ്ടോ എന്ന് ചോദിച്ചു.",
+            "stage_one_domain": "grammar_and_patterns"
+          }
+        ],
+        "speaking_prompt": "Imagine your travel plan has changed. At the railway counter, ask whether you can change your ticket, how to do it and whether a fee applies.",
+        "speaking_sentence_frame": "Can I change this ___? How can I ___ it? Is there a fee for ___ the ticket?",
+        "speaking_completion_evidence": [
+          "asks_ticket_change_availability",
+          "checks_ticket_change_process",
+          "checks_change_fee"
+        ],
+        "quick_check": {
+          "prompt": "ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ? എങ്ങനെ മാറ്റാം? ഫീസ് ഉണ്ടോ?",
+          "reference_answer": "Can I change this ticket? How can I change it? Is there a fee for changing the ticket?",
+          "accepted_answers": [
+            "May I change this ticket? How do I change it? Do I have to pay to change the ticket?",
+            "Is it possible to change this ticket? What is the process to change it? Is there a charge for changing this ticket?"
+          ]
+        },
+        "teaching_points": [
+          {
+            "prompt_ml": "എനിക്ക് ഈ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ?",
+            "target_en": "Can I change this ticket?",
+            "accepted_alternatives": [
+              "May I change this ticket?",
+              "Is it possible to change this ticket?"
+            ],
+            "note_ml": "അനുമതിയോ സാധ്യതയോ ചോദിക്കാൻ Can I ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "എനിക്ക് ഇത് എങ്ങനെ മാറ്റാം?",
+            "target_en": "How can I change it?",
+            "accepted_alternatives": [
+              "How do I change it?",
+              "What is the process to change it?"
+            ],
+            "note_ml": "ഒരു കാര്യത്തിന്റെ രീതി ചോദിക്കാൻ How can I ...? ഉപയോഗിക്കാം."
+          },
+          {
+            "prompt_ml": "ടിക്കറ്റ് മാറ്റാൻ ഫീസ് ഉണ്ടോ?",
+            "target_en": "Is there a fee for changing the ticket?",
+            "accepted_alternatives": [
+              "Do I have to pay to change the ticket?",
+              "Is there a charge for changing this ticket?"
+            ],
+            "note_ml": "ഫീസ് ഉണ്ടോ എന്ന് ചോദിക്കാൻ Is there a fee for ...? ഉപയോഗിക്കാം."
+          }
+        ],
+        "vocabulary": [
+          {
+            "en": "change",
+            "ml": "മാറ്റുക",
+            "example": "Can I change this ticket?",
+            "example_ml": "എനിക്ക് ഈ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ?"
+          },
+          {
+            "en": "fee",
+            "ml": "ഫീസ് / അധിക നിരക്ക്",
+            "example": "Is there a fee?",
+            "example_ml": "ഫീസ് ഉണ്ടോ?"
+          },
+          {
+            "en": "process",
+            "ml": "നടപടിക്രമം",
+            "example": "What is the process?",
+            "example_ml": "നടപടിക്രമം എന്താണ്?"
+          }
+        ],
+        "speaking_prompt_ml": "യാത്രാ പദ്ധതി മാറിയതായി കരുതൂ. റെയിൽവേ കൗണ്ടറിൽ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, എങ്ങനെ മാറ്റാം, ഫീസ് ഉണ്ടോ എന്നിവ ചോദിക്കൂ."
+      },
+      "accepted_alternatives": [
+        "May I change this ticket?",
+        "Is it possible to change this ticket?",
+        "How do I change it?",
+        "What is the process to change it?",
+        "Do I have to pay to change the ticket?",
+        "Is there a charge for changing this ticket?"
+      ],
+      "editorial": {
+        "author": "Gabenglish curriculum team",
+        "reviewer_roles": [
+          "kerala_malayalam_editor",
+          "english_language_editor",
+          "learning_designer"
+        ],
+        "review_status": "pending",
+        "source_notes": "General ticket-change enquiry. Verify current Indian Railways and authorised booking-channel terminology during editorial review; do not state universal change eligibility, fee or deadline."
+      },
+      "status": "draft"
     }
   ]
 }

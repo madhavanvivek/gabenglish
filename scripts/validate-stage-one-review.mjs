@@ -23,6 +23,58 @@ const unique=(items,label)=>{
 };
 const lessonIds=new Set(seed.items.map(item=>item.id));
 const scriptIds=new Set(listening.audio_assets.map(item=>item.id));
+const listeningAssets=listening.audio_assets??[];
+unique(listeningAssets.map(asset=>asset.id),"Listening script pack");
+for(const asset of listeningAssets){
+ if(typeof asset.id!=="string"||!asset.id.trim())fail("Listening script has a missing or invalid ID.");
+ if(typeof asset.lesson_id!=="string"||!asset.lesson_id.trim())fail(`Listening script ${asset.id} has a missing or invalid lesson ID.`);
+ if(!lessonIds.has(asset.lesson_id))fail(`Listening script ${asset.id} references unknown lesson ${asset.lesson_id}.`);
+ if(asset.audio_status!=="script_only")fail(`Listening script ${asset.id} must remain script_only until recording and QA are authorised.`);
+ if(typeof asset.title!=="string"||!asset.title.trim())fail(`Listening script ${asset.id} is missing a learner-facing title.`);
+ if(typeof asset.purpose!=="string"||!asset.purpose.trim())fail(`Listening script ${asset.id} is missing its learning purpose.`);
+ if(typeof asset.speaker_notes!=="string"||!asset.speaker_notes.trim())fail(`Listening script ${asset.id} is missing speaker guidance.`);
+ if(!Array.isArray(asset.production_notes)||asset.production_notes.length===0||asset.production_notes.some(note=>typeof note!=="string"||!note.trim()))fail(`Listening script ${asset.id} must include non-empty production notes.`);
+ if(asset.transcript_policy!=="hide_until_first_attempt")fail(`Listening script ${asset.id} must hide its transcript until the first attempt.`);
+ if(!Array.isArray(asset.playback_profiles)||asset.playback_profiles.length!==2||!asset.playback_profiles.includes("slow_clear")||!asset.playback_profiles.includes("natural_paced"))fail(`Listening script ${asset.id} must define slow_clear and natural_paced playback profiles.`);
+ if(!Array.isArray(asset.turns)||asset.turns.length<2)fail(`Listening script ${asset.id} must contain at least two dialogue turns.`);
+ else{
+  const speakers=new Set(asset.turns.map(turn=>turn.speaker).filter(speaker=>typeof speaker==="string"&&speaker.trim()));
+  if(speakers.size<2)fail(`Listening script ${asset.id} must contain at least two distinct speakers.`);
+  for(const [index,turn] of asset.turns.entries()){
+  if(typeof turn.speaker!=="string"||!turn.speaker.trim()||typeof turn.text!=="string"||!turn.text.trim())fail(`Listening script ${asset.id} has an incomplete dialogue turn at index ${index}.`);
+  else if(!/[A-Za-z]/u.test(turn.text)||/[ഀ-ൿ]/u.test(turn.text))fail(`Listening script ${asset.id} turn ${index} must contain English dialogue text only.`);
+  }
+ }
+ if(!Array.isArray(asset.checks)||asset.checks.length<2||asset.checks.length>4)fail(`Listening script ${asset.id} must contain between two and four comprehension checks.`);
+ else{
+  unique(asset.checks.map(check=>check.id),`Listening script ${asset.id} check set`);
+  for(const check of asset.checks){
+   if(typeof check.id!=="string"||!check.id.trim())fail(`Listening script ${asset.id} has a comprehension check with a missing or invalid ID.`);
+   if(typeof check.prompt_ml!=="string"||!check.prompt_ml.trim())fail(`Listening script ${asset.id} check ${check.id} is missing its Malayalam prompt.`);
+   else if(!/[ഀ-ൿ]/u.test(check.prompt_ml))fail(`Listening script ${asset.id} check ${check.id} prompt must contain Malayalam text.`);
+   if(!Array.isArray(check.choices)||check.choices.length<2||check.choices.length>4)fail(`Listening script ${asset.id} check ${check.id} must contain between two and four choices.`);
+   else{
+    unique(check.choices.map(choice=>choice.id),`Listening script ${asset.id} check ${check.id} choices`);
+    if(check.choices.some(choice=>typeof choice.id!=="string"||!choice.id.trim()))fail(`Listening script ${asset.id} check ${check.id} contains a missing or invalid choice ID.`);
+    if(check.choices.some(choice=>typeof choice.label!=="string"||!choice.label.trim()))fail(`Listening script ${asset.id} check ${check.id} contains an empty choice label.`);
+    else{
+     if(check.choices.some(choice=>!/[A-Za-z]/u.test(choice.label)||/[ഀ-ൿ]/u.test(choice.label)))fail(`Listening script ${asset.id} check ${check.id} choices must contain English labels only.`);
+     const labels=check.choices.map(choice=>choice.label.normalize("NFKC").trim().toLocaleLowerCase("en").replace(/\s+/gu," "));
+     if(new Set(labels).size!==labels.length)fail(`Listening script ${asset.id} check ${check.id} contains duplicate choice labels.`);
+    }
+    if(!check.choices.some(choice=>choice.id===check.correct_option_id))fail(`Listening script ${asset.id} check ${check.id} references a correct option that does not exist.`);
+   }
+   if(typeof check.evidence_tag!=="string"||!check.evidence_tag.trim())fail(`Listening script ${asset.id} check ${check.id} is missing its evidence tag.`);
+  }
+ }
+}
+if(listeningAssets.length!==40)fail(`Stage 1 listening script pack must contain 40 scripts; found ${listeningAssets.length}.`);
+const lessonsWithListening=new Set(listeningAssets.map(asset=>asset.lesson_id));
+for(const lessonId of lessonIds)if(!lessonsWithListening.has(lessonId))fail(`Stage 1 lesson ${lessonId} has no listening script.`);
+for(const asset of listeningAssets){
+ if(asset.audio_url!==undefined||asset.audio_file!==undefined||asset.recording_url!==undefined)fail(`Script-only listening activity ${asset.id} must not contain a playable audio reference.`);
+ if(asset.audio_status==="script_only"&&asset.recorded_at!==undefined)fail(`Script-only listening activity ${asset.id} must not contain recording provenance.`);
+}
 const requiredLessonRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
 const requiredListeningRoles=["kerala_malayalam_editor","english_language_editor","listening_assessment_designer"];
 const requiredEnrichmentRoles=["kerala_malayalam_editor","english_language_editor","learning_designer"];
@@ -103,6 +155,9 @@ if(register.summary?.approved_enrichment_entries!==approvedEnrichments)fail("Rev
 
 if(manifest.schema_version!=="gabenglish.listening-recording-manifest.v1")fail("Unsupported listening recording manifest schema_version.");
 if(manifest.status!=="planning_only")fail("Listening recording manifest must remain planning_only until a separately approved production workflow exists.");
+for(const key of ["no_recording_before_script_editorial_approval","no_learner_playback_before_audio_qa_approval","no_provider_or_paid_generation_authorized","preserve_exact_approved_script_wording"]){
+ if(manifest.release_policy?.[key]!==true)fail(`Listening recording release policy ${key} must remain enabled.`);
+}
 const assets=manifest.assets??[];
 if(assets.length!==listening.audio_assets.length*2)fail(`Expected two recording slots per listening script; found ${assets.length}.`);
 unique(assets.map(x=>x.id),"Listening recording manifest");
@@ -125,6 +180,8 @@ for(const asset of assets){
  const qaCheckValues=asset.checks&&typeof asset.checks==="object"?Object.entries(asset.checks):[];
  if(requiredQaChecks.some(key=>!Object.hasOwn(asset.checks??{},key)))fail(`Recording slot ${asset.id} is missing one or more required audio QA checks.`);
  if(qaCheckValues.some(([key,value])=>!requiredQaChecks.includes(key)||!["pending","passed","failed","not_applicable"].includes(value)))fail(`Recording slot ${asset.id} contains an unknown QA check or outcome.`);
+ if(asset.status==="blocked_pending_script_approval"&&(asset.audio_file!==null||asset.checksum_sha256!==null||asset.duration_ms!==null||asset.recorded_by!==null||asset.recorded_at!==null||asset.qa_status!=="not_started"||asset.qa_reviewer!==null||asset.qa_reviewed_at!==null))fail(`Blocked recording slot ${asset.id} must not contain recording or QA evidence before script approval.`);
+ if(asset.status==="blocked_pending_script_approval"&&qaCheckValues.some(([,value])=>value!=="pending"))fail(`Blocked recording slot ${asset.id} must keep every audio QA check pending until script approval.`);
  if(asset.status==="qa_approved"&&asset.qa_status!=="approved")fail(`QA-approved slot ${asset.id} must have approved QA status.`);
  if(asset.qa_status==="approved"&&asset.status!=="qa_approved")fail(`Slot ${asset.id} cannot record approved QA while its recording status is not qa_approved.`);
  if(asset.status==="qa_approved"&&(!asset.audio_file||!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`QA-approved slot ${asset.id} is missing real recording or QA evidence.`);
@@ -134,6 +191,12 @@ for(const asset of assets){
  if(asset.status==="qa_changes_requested"&&asset.qa_status!=="changes_requested")fail(`Slot ${asset.id} with requested QA changes must use changes_requested QA status.`);
  if(asset.qa_status==="changes_requested"&&!qaCheckValues.some(([key,value])=>requiredQaChecks.includes(key)&&value==="failed"))fail(`Slot ${asset.id} must record at least one failed check when QA changes are requested.`);
  if(asset.audio_file&&(!asset.checksum_sha256||!Number.isFinite(asset.duration_ms)||!asset.recorded_by?.trim()||!isIso(asset.recorded_at)))fail(`Recorded slot ${asset.id} is missing recording provenance.`);
+ const recordingEvidencePresent=asset.checksum_sha256!==null||asset.duration_ms!==null||asset.recorded_by!==null||asset.recorded_at!==null;
+ if(recordingEvidencePresent&&!asset.audio_file)fail(`Recording slot ${asset.id} contains recording provenance without an audio file.`);
+ if(asset.qa_status==="not_started"&&(asset.qa_reviewer!==null||asset.qa_reviewed_at!==null))fail(`Recording slot ${asset.id} must not contain QA reviewer metadata before QA starts.`);
+ if(asset.qa_status==="not_started"&&qaCheckValues.some(([,value])=>value!=="pending"))fail(`Recording slot ${asset.id} must keep all QA checks pending until QA starts.`);
+ if(asset.qa_status==="changes_requested"&&asset.status!=="qa_changes_requested")fail(`Slot ${asset.id} cannot record requested QA changes while its recording status is ${asset.status}.`);
+ if(["in_progress","changes_requested","approved"].includes(asset.qa_status)&&(!asset.qa_reviewer?.trim()||!isIso(asset.qa_reviewed_at)))fail(`Recording slot ${asset.id} needs reviewer identity and timestamp for its active or completed QA status.`);
  const review=scripts.find(x=>x.id===asset.listening_script_id);
  const scriptApproved=review?.status==="approved"&&review.decision==="approved"&&requiredListeningRoles.every(role=>review.reviewers?.[role]?.status==="approved");
  if(!scriptApproved&&asset.status!=="blocked_pending_script_approval")fail(`Recording slot ${asset.id} must remain blocked until its script is approved.`);

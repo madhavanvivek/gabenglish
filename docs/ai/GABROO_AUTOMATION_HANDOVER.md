@@ -1593,3 +1593,123 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish exact-head CI for the speaking-task uniqueness guard; fix any concrete failures, then continue the Stage 1-to-Gabroo vertical slice by verifying the mapped learner speaking-task projection preserves both language directions and lesson ownership, without treating script validation as semantic approval.
+
+## Automation continuation — 2026-12-29 (Stage 1 speaking-instruction count regression)
+
+- Re-inspected PR #384 (`content/stage1-change-train-ticket`) at head `e22d40166106728958c3daf76a569995098abd7d`. It adds the 39th Stage 1 lesson, a train-ticket change enquiry, with a matching listening script and draft enrichment/review records. PR #384 remains open and draft; no submitted reviews or inline review threads were returned.
+- Exact-head CI for PR #384 failed on both push run [#52462516354](https://github.com/madhavanvivek/gabenglish/actions/runs/52462516354) and pull-request run [#52462524621](https://github.com/madhavanvivek/gabenglish/actions/runs/52462524621). Mobile passed in both runs. API failed only in the curriculum validator test `Stage 1 starter pack contains Malayalam speaking guidance for all 39 lessons`: the fixture contained 39 speaking instructions, but the uniqueness assertion still expected 38. All other 86 validator tests passed.
+- Corrected the stale uniqueness expectation from 38 to 39 while retaining the uniqueness assertion and its diagnostic message. This strengthens the intended invariant: all 39 lessons must have distinct non-empty Malayalam speaking guidance.
+- No lesson text was rewritten, no editorial approval was inferred, and no learner content was published. All new lesson/enrichment material remains draft/pending human review; recording slots remain blocked pending script approval and audio QA.
+- No provider selection, paid API call, learner-data mutation, merge or production deployment occurred.
+- New exact-head CI must be checked for both push and pull-request events after this correction; no pass is claimed until API and mobile jobs finish successfully.
+
+### Single next implementation step
+
+- Verify exact-head CI for the corrected PR #384 branch. If green, continue the learner-to-Gabroo lesson handoff audit on the existing voice/teaching branch and retain the physical Android acceptance and human curriculum review gates.
+
+
+## 2026-12-29 — Stage 1 39-lesson CI follow-up
+- Exact-head CI for the prior 39-lesson uniqueness assertion correction exposed four remaining stale 38-lesson expectations across the Stage 1 seed, learner projection, PostgreSQL import, and superadmin publish-readiness integration tests.
+- Updated the remaining count assertions and publish readiness/state expectations to 39 lessons. The seed import return value is also asserted as 39 on repeat-safe imports; expected exercise and draft totals remain unchanged where the fixtures confirm them.
+- Changes are committed on `content/stage1-change-train-ticket`; CI will rerun against the latest head. Do not infer success until both API and mobile jobs complete.
+- No learner-facing lesson content was rewritten, no editorial review was approved, and no lesson/course was published. PR remains draft; no merge or deployment performed.
+- Next: inspect exact-head CI. If green, continue the learner-to-Gabroo lesson handoff and Android voice acceptance audit; keep educator review and Android acceptance as release gates.
+
+
+## 2026-12-29 — Stage 1 exercise-count CI follow-up
+- The 39-lesson assertions passed, including the superadmin publication-readiness integration test. CI then exposed two further stale exercise totals: the added train-ticket lesson contributes three guided-practice exercises and one quick-check exercise.
+- Updated the Stage 1 guided-practice total from 124 to 127, the mapped exercise total from 165 to 166, and the PostgreSQL seed-import exercise count to 166. These updates reflect the actual seed content; lesson content was not altered.
+- Latest API and mobile CI must be checked on the newest branch head before marking validation complete. The PR remains draft and no merge, publication, or deployment has occurred.
+
+
+## 2026-12-29 — Stage 1 vocabulary-total CI follow-up
+- Exact-head push run [#52465162716](https://github.com/madhavanvivek/gabenglish/actions/runs/52465162716) and pull-request run [#52465172647](https://github.com/madhavanvivek/gabenglish/actions/runs/52465172647) both completed with mobile jobs passing and API jobs failing in `apps/api/src/stage-one-seed.test.ts`.
+- The sole API assertion failure was the aggregate Stage 1 vocabulary total: actual seed content has 118 vocabulary entries, while the test still expected 115. The 39-lesson and 127 guided-practice checks were not the failing assertions; PostgreSQL integration tests and the other API suites passed in that run.
+- Updated only the aggregate vocabulary expectation from 115 to 118. No learner-facing content was changed. Commit: `e8c20051c05120fd6f52a5ecc6efaf1e9840c028`.
+- Exact-head CI has not yet run to completion for this correction. Do not claim green until both API and mobile jobs pass.
+- PR #384 remains draft; no merge, publication, or production deployment was performed. Educator/fluent Kerala Malayalam editorial review remains required.
+
+
+## 2026-12-29 — Green Stage 1 CI and Gabroo handoff audit
+- Verified PR #384 current head `367f9504126082877ef3553dd9532ce667a8ce60`. Exact-head push run [#52465655240](https://github.com/madhavanvivek/gabenglish/actions/runs/52465655240) and pull-request run [#52465664036](https://github.com/madhavanvivek/gabenglish/actions/runs/52465664036) both completed successfully; API and mobile jobs passed. PR #384 remains open, draft, and mergeable. No merge, publish, or deployment performed.
+- Rechecked PR #373 current head `d7fec6b63379f87a73848f95b857554a122498e1`. Exact-head push [#52461743419](https://github.com/madhavanvivek/gabenglish/actions/runs/52461743419) and pull-request [#52461748915](https://github.com/madhavanvivek/gabenglish/actions/runs/52461748915) both completed successfully. PR #373 remains open and draft; no submitted reviews or inline review threads were returned.
+- Source audit on PR #373 checked the direction-specific teaching policy, conversation-bound recognition language mapping, API ownership/open-conversation and recognition-language validation, and local voice-capture cleanup guards. The policy tests cover both learning directions and ensure lesson-linked speaking transfer does not write lesson progress. The transcription guard suite contains focused coverage for capture exclusivity, late startup cleanup, retryable native/file/audio-session cleanup, and cleanup locking. No source defect was established in this audit.
+- The app requires explicit consent, shows the recognised transcript for learner review, and only sends reviewed text to Gabroo after confirmation. The API rejects a recognition language that conflicts with the saved conversation direction before quota/provider use. These are source/test findings, not physical-device acceptance.
+- Physical Android acceptance remains NOT RUN and is still required for both `ml_to_en` and `en_to_ml`, including interruption/retry and lesson progress boundaries. Stage 1 curriculum remains draft and requires educator, fluent Kerala Malayalam editorial, and learning-design approval. No production provider call, learner-data mutation, merge, publication, or deployment occurred.
+
+### Next implementation step
+- Keep the green PR #384 draft available for human curriculum review. Continue with a dedicated non-production Android acceptance pass for PR #373 using sandbox/mock recognition and a test learner, recording redacted evidence against `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`. Do not treat CI success as device evidence or as release authorization.
+
+
+## 2026-12-29 — Stage 1 inventory and listening-contract audit
+- Verified the current Stage 1 seed contains 39 lessons. All 39 have matching listening-script coverage; the listening pack contains 40 scripts because `train-ticket-and-platform` has two variants.
+- Audited all 40 listening scripts: each has at least two comprehension checks, exactly three uniquely identified choices per check, a valid answer key, dialogue turns, and remains `script_only`. No learner audio is enabled.
+- Audited all 39 lessons for guided-answer and teaching-point duplicate alternatives using the repository validator's NFKC, punctuation-preserving normalization. No duplicate-answer defects were found.
+- Confirmed 80 recording slots remain `blocked_pending_script_approval`; the 12 enrichment entries cover lessons 28–39. Review register remains pending for 39 lessons, 40 listening scripts and 52 enrichment entries.
+- Updated `content/seed/stage-one-listening-script-pack.json` inventory wording (commit `f0f68db8acd6dafb13ec0caa1646f1fc54307503`), `content/editorial/stage-one-enrichment-batch-10.json` scope wording (commit `c00a2f31e415b8d59e5e7bb4e678e10214e8f9ae`), and `docs/learning/STAGE_1_LISTENING_ASSESSMENT_CONTRACT.md` to match the current authoring inventory (commit `e0daefed414aa88b45ec3d5a4c0431a407458de6`).
+- Exact-head push CI for code/inventory checkpoint `c00a2f31` passed: workflow [#52467239394](https://github.com/madhavanvivek/gabenglish/actions/runs/52467239394), API and mobile jobs successful. Pull-request CI for documentation-only head `e0daefed` completed successfully: workflow [#52467428813](https://github.com/madhavanvivek/gabenglish/actions/runs/52467428813), API and mobile jobs passed. The later handover-only head `5b67ca09` has no separate CI run; documentation-only path filters suppress push CI.
+- PR #384 remains open and draft, based on PR #383's `content/stage1-library-membership` branch. It is currently mergeable. The upstream stack PRs #379–#383 have diverged branch histories and are not currently mergeable; reconcile them in dependency order before any merge. Do not merge or retarget around the stack.
+- No lesson was approved or published; no audio was recorded or exposed; no paid provider, production learner data, merge or deployment was used.
+
+### Next implementation step
+- Resolve the stacked curriculum branch history safely, then obtain exact-head CI for the current PR #384 head. Keep human educator/fluent Kerala Malayalam/learning-design review and physical Android acceptance as independent release gates.
+
+## 2026-12-29 listening replay and review-summary checkpoint
+
+- PR #384 head `e96dc5cbe81c5954b037f0cd5ad6c5d23fa04147` adds runtime validation for listening review summaries and malformed attempt-history regression tests.
+- Exact-head push workflow #52522131500: API and mobile passed.
+- Exact-head pull-request workflow #52522139335: API and mobile passed.
+- Replay persistence integration coverage now verifies that a correct first attempt and incorrect replay are stored as two independent rows, and that transcript access remains available after replay.
+- Listening summary parsing fails closed for malformed containers or non-boolean `is_correct` values; it does not calculate misleading accuracy from malformed history.
+- Gabroo lesson-linked exercise support remains a separate formative coaching path. It does not automatically submit lesson answers or convert speaking practice into formal assessment evidence.
+- PR #384 remains draft and unmerged. No curriculum publication, audio approval, paid provider activation, learner-data mutation or production deployment is authorized by this checkpoint.
+
+## 2026-12-29 — Gabroo independent-practice handoff refinement
+
+- Refined `apps/mobile/src/gabroo-independent-practice.ts`: lesson-transfer prompts now include the authored task title, clean and number only non-empty constraints, and retain bounded learner instructions, Malayalam guidance and formative-only safeguards.
+- Spaced-review prompts include the lesson title when provided and retain a bounded recall-first instruction. Neither handoff exposes an answer key or turns practice into scored assessment.
+- Added regression coverage in `apps/mobile/src/gabroo-independent-practice.test.ts` for task-title inclusion and blank-constraint removal.
+- Exact-head push workflow [#52522521114](https://github.com/madhavanvivek/gabenglish/actions/runs/52522521114) and pull-request workflow [#52522529769](https://github.com/madhavanvivek/gabenglish/actions/runs/52522529769) both completed successfully; API and mobile jobs passed on code/test head `28a5b1d0eff1e6ee84b4552d51604b64b9cdd3e3`.
+- PR #384 remains open, draft and unmerged. No curriculum publication, recording, provider activation, learner-data mutation or production deployment occurred.
+
+### Next step
+- Continue the learner-facing lesson-to-Gabroo handoff audit, especially the listening activity path, and verify that Gabroo receives only task instructions and not transcripts, answer keys or private correction notes. Keep physical Android acceptance and human editorial approval as separate release gates.
+
+## 2026-12-29 — Listening activity to Gabroo handoff
+
+- Added a learner-facing “Practise what you heard with Gabroo” link to listening activities in `apps/mobile/app/lesson/[id].tsx`.
+- The handoff sends only the activity title, authored learner instruction and linked comprehension question. It does not send the listening transcript or answer key.
+- Added a bounded prompt builder in `apps/mobile/src/gabroo-independent-practice.ts` that asks Gabroo to elicit the learner's own understanding, offer a small hint when needed, and guide one question at a time.
+- Explicit safeguards prohibit transcript/answer-key disclosure, answering the comprehension question for the learner, scoring, mastery/CEFR claims and lesson-answer submission.
+- Added unit tests for the listening handoff content, guardrails and prompt-length bound.
+- Exact-head CI for this handoff change is pending; do not claim validation until push and pull-request API/mobile jobs complete.
+- PR #384 remains draft/unmerged. No audio recording, transcript publication, provider activation, learner-data mutation or production deployment occurred.
+
+### Next step
+- Verify exact-head CI, then inspect the route-param handling on the Gabroo screen to confirm the new prompt is applied only to the intended lesson-transfer session and cannot leak into a resumed unrelated conversation.
+
+## 2026-12-29 — Listening handoff CI correction
+
+- The first listening-handoff push run [#52523699608](https://github.com/madhavanvivek/gabenglish/actions/runs/52523699608) exposed a mobile typecheck failure: the new listening prompt builder was used in tests but omitted from the test-file import.
+- Corrected the import in `apps/mobile/src/gabroo-independent-practice.test.ts` (commit `f749d5d64bc3234779121f2b7f2efd5fbc65edb3`). No runtime behaviour was changed by this correction.
+- The previous run's API job remained in progress when inspected; its result must not be inferred.
+- New exact-head push workflow [#52523908944](https://github.com/madhavanvivek/gabenglish/actions/runs/52523908944) is running API and mobile jobs. Await both results before treating the listening handoff as verified.
+- Audited the Gabroo route application: the initial lesson prompt is bounded to 1,200 characters and is applied only through the existing lesson-transfer prompt gate while no active conversation is loaded. This supports the intended handoff; it is not a substitute for device acceptance.
+
+## 2026-12-29 — Listening handoff playback gate
+
+- The corrected listening handoff head `f749d5d64bc3234779121f2b7f2efd5fbc65edb3` passed both API and mobile jobs in push workflow [#52523908944](https://github.com/madhavanvivek/gabenglish/actions/runs/52523908944).
+- Added a learner-facing UX gate: the “Practise what you heard with Gabroo” link appears only after the listening audio reports completion. Before completion, the screen explains that finishing playback unlocks speaking practice.
+- This is a client-side navigation affordance only. It does not claim tamper-proof playback evidence or change server transcript authorization.
+- Latest head `516b5d5051bf5c66f82af0c0875f93914256ca2f` contains this UI gate; exact-head push workflow [#52524102970](https://github.com/madhavanvivek/gabenglish/actions/runs/52524102970) passed both mobile and API jobs.
+- No audio recording, transcript publication, paid provider activation, learner-data mutation, merge or production deployment occurred.
+
+## 2026-12-30 — Persistent listening completion state
+
+- Playback/replay fix `30ec60cbbe47237beb2d0a38168c5d77a67b5bb9` passed both mobile and API jobs in workflow [#52524572338](https://github.com/madhavanvivek/gabenglish/actions/runs/52524572338).
+- Follow-up review found the completion flag was held inside the listening child component. A remount could therefore hide the Gabroo handoff despite the parent lesson already remembering the completed activity.
+- Moved the durable-in-session completion identity to `LessonBlocks` state and pass the completion flag into `ListeningActivity`. Completion updates are idempotent by activity ID; replay and child remount do not revoke it.
+- Added regression coverage for first completion, duplicate completion, multiple activities, and blank IDs.
+- New exact-head CI triggered from the flow-helper commit `88c48178592da9de2c69c39a14259f37b8611ead`: workflow [#52682682275](https://github.com/madhavanvivek/gabenglish/actions/runs/52682682275), currently running at handover time. Await both mobile and API before marking this follow-up verified.
+- This is client-side lesson-session UX state only; server transcript access remains independently attempt-gated. No persistent playback proof is claimed.
+- No merge, production deployment, paid provider activation, learner-data mutation, recording or curriculum publication.
