@@ -90,7 +90,7 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
     &&!(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}\p{S}\u200D]/u.test(value));
   if(!hasLatinOnlyText(learnerPattern)||!hasLatinOnlyText(correction))continue;
   if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
-  const patternKey=[learnerPattern,correction].map(value=>value.normalize("NFKC").trim().replace(/\\s+/gu," ").toLocaleLowerCase("en-US")).join("\\u0000");
+  const patternKey=[learnerPattern,correction].map(value=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase("en-US")).join("\u0000");
   if(seenPatterns.has(patternKey))continue;
   seenPatterns.add(patternKey);
   errors.push({
