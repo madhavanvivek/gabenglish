@@ -772,4 +772,26 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).not.toContain("BOUNDARY_ONLY_MALAYALAM");
   expect(system).not.toContain('"commonErrors"');
  });
+ it("bounds the number of malformed coaching entries inspected",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const lesson:any={
+   lessonId:"lesson-coaching-scan-limit",slug:"coaching-scan-limit",title:"Coaching scan limit",version:1,stage:1,
+   learningDirection:"ml_to_en",roleplayFocusLanguage:"en",roleplayFocus:[],
+   tutorCoaching:{commonErrors:[
+    ...Array.from({length:72},()=>({learner_pattern:"invalid"})),
+    {learner_pattern:"MUST_NOT_BE_SCANNED",correction_en:"I am ready.",explanation_ml:"മലയാളം വിശദീകരണം",retry_prompt_ml:"വീണ്ടും പറയൂ."}
+   ]},
+   content:{schema_version:1,blocks:[{type:"text",body:"A safe lesson."}]}
+  };
+  await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const system=body.messages[0].content as string;
+  expect(system).not.toContain("MUST_NOT_BE_SCANNED");
+  expect(system).not.toContain('"commonErrors"');
+ });
+
 });
