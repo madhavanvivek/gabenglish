@@ -68,7 +68,7 @@ describe("Gabroo pending message secure storage",()=>{
 
  it("removes obsolete trailing chunks when the same request is rewritten with shorter text",async()=>{
   const conversationId="123e4567-e89b-42d3-a456-426614174000";
-  const previous={conversationId,text:"Long recoverable message ".repeat(900),requestId};
+  const previous={conversationId,text:"Long recoverable message ".repeat(100),requestId};
   await savePendingGabrooMessage(key,previous);
   const previousManifest=JSON.parse(store.get(key)??"{}");
   expect(previousManifest.chunks).toBeGreaterThan(1);
