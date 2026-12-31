@@ -61,12 +61,15 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
  const bounded=(value:string,maxCodePoints:number)=>{
   let output="";
   let count=0;
+  let started=false;
   for(const point of value){
+   if(!started&&/\\s/u.test(point))continue;
+   started=true;
    if(count>=maxCodePoints)break;
    output+=point;
    count+=1;
   }
-  return output.trim();
+  return output.trimEnd();
  };
  // Bound the amount of untrusted authoring metadata inspected, even when
  // malformed entries never contribute to the 18 accepted coaching records.
