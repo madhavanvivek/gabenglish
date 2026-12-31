@@ -538,7 +538,21 @@
             "example_ml": "എനിക്ക് നിങ്ങളുടെ സഹായം വേണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ക്ലാസ് മുറിയിലോ കടയിലോ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് എന്താണ് വേണ്ടതെന്നും എന്താണ് മനസ്സിലാകാത്തതെന്നും ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ക്ലാസ് മുറിയിലോ കടയിലോ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് എന്താണ് വേണ്ടതെന്നും എന്താണ് മനസ്സിലാകാത്തതെന്നും ഗബ്രൂവിനോട് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "past_form_after_did",
+            "learner_response_pattern": "I didn't understood this.",
+            "likely_issue": "The learner may be using the past form after did; did already carries the past tense.",
+            "explanation_ml": "did അല്ലെങ്കിൽ didn't കഴിഞ്ഞാൽ ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് ഉപയോഗിക്കേണ്ടത്. അതിനാൽ didn't understood എന്നതിന് പകരം didn't understand എന്ന് പറയുക. did തന്നെയാണ് കഴിഞ്ഞകാലം സൂചിപ്പിക്കുന്നത്.",
+            "retry_prompt_ml": "എനിക്ക് ആ കാര്യം മനസ്സിലായില്ല. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "I didn't understand this.",
+              "I did not understand this.",
+              "I didn't understand that."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I want some water.",
