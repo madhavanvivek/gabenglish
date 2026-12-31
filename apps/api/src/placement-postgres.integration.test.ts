@@ -41,7 +41,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql","0039_gabroo_voice_receipt_reservations.sql"]);
  });
 
  it("creates lesson activity sessions only for subscribed verified learners and protects session ownership",async()=>{
@@ -813,13 +813,15 @@ integration("PostgreSQL placement session integration",()=>{
    const voicePayload={message:"I am practising English.",request_id:randomUUID(),voice_receipt_id:voiceReceipt.rows[0]!.id};
    const voiceSent=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:voicePayload});
    expect(voiceSent.statusCode).toBe(200);
-   const voiceStored=await pool.query<{transcript_edited:boolean;consumed_message_id:string;reviewed_transcript_hash:string}>(
-    "SELECT transcript_edited,consumed_message_id,reviewed_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$1",
+   const voiceStored=await pool.query<{transcript_edited:boolean;consumed_message_id:string;reviewed_transcript_hash:string;reservation_request_id:string|null;reserved_at:Date|null}>(
+    "SELECT transcript_edited,consumed_message_id,reviewed_transcript_hash,reservation_request_id,reserved_at FROM gabroo_voice_recognition_receipts WHERE id=$1",
     [voiceReceipt.rows[0]!.id]
    );
    expect(voiceStored.rows[0]?.transcript_edited).toBe(true);
    expect(voiceStored.rows[0]?.reviewed_transcript_hash).toBe(createHash("sha256").update(voicePayload.message).digest("hex"));
    expect(voiceStored.rows[0]?.consumed_message_id).toBe(voiceSent.json().messages.find((message:{role:string})=>message.role==="user")?.id);
+    expect(voiceStored.rows[0]?.reservation_request_id).toBeNull();
+    expect(voiceStored.rows[0]?.reserved_at).toBeNull();
    const voiceReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:voicePayload});
    expect(voiceReplay.statusCode).toBe(200);
    expect(voiceReplay.json()).toEqual(voiceSent.json());
