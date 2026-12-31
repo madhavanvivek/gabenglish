@@ -1446,7 +1446,21 @@
             "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
           }
         ],
-        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലം എവിടെയാണെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. തുടർന്ന് മറ്റൊരു പരിചിതമായ സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് 'go straight', 'turn left' അല്ലെങ്കിൽ 'turn right' ഉപയോഗിച്ച് ലളിതമായി വിശദീകരിക്കൂ."
+        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലം എവിടെയാണെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. തുടർന്ന് മറ്റൊരു പരിചിതമായ സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് 'go straight', 'turn left' അല്ലെങ്കിൽ 'turn right' ഉപയോഗിച്ച് ലളിതമായി വിശദീകരിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "question_word_order_with_modal",
+            "learner_response_pattern": "How I can get to the bus station?",
+            "likely_issue": "The learner may be keeping statement word order after a question word. In a direct question with can, put can before the subject.",
+            "explanation_ml": "Can ഉപയോഗിച്ചുള്ള നേരിട്ടുള്ള ചോദ്യത്തിൽ can, subject-ന് മുമ്പ് വരണം. How can I get to the bus station? എന്നാണ് ശരി. സാധാരണ വാക്യത്തിലെ I can എന്ന ക്രമം നേരിട്ടുള്ള ചോദ്യത്തിൽ How I can ...? എന്ന് ഉപയോഗിക്കരുത്.",
+            "retry_prompt_ml": "എനിക്ക് റെയിൽവേ സ്റ്റേഷനിലേക്ക് എങ്ങനെ പോകാം? How can I ...? ഉപയോഗിച്ച് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "How can I get to the bus station?",
+              "How can I get to the railway station?",
+              "How do I get to the bus station?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
