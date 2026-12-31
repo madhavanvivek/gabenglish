@@ -591,13 +591,19 @@ export default function GabrooScreen(){
   const conversationId=active.id;
   const learnerReviewedText=reviewedTranscript.trim();
   if(learnerReviewedText.length>12000){setSpeechNotice("Your reviewed transcript is too long. Keep it under 12,000 characters before sending it to Gabroo.");return;}
-  messagePersistenceRef.current=true;
-  const confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:learnerReviewedText,confirmed:true});
+  let confirmed:ReturnType<typeof confirmGabrooTranscript>;
+  try{
+   confirmed=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:learnerReviewedText,confirmed:true});
+  }catch{
+   setSpeechNotice("This transcript could not be confirmed safely. Discard it and record a new message.");
+   return;
+  }
   const pending=pendingMessageRequestRef.current;
-  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){messagePersistenceRef.current=false;setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
+  if(pending&&(pending.conversationId!==conversationId||pending.text!==confirmed.text||pending.voiceReceiptId!==(voiceReceiptId??undefined))){setError("A previous message is still awaiting confirmation. Return to its conversation and retry it before sending another message.");return;}
   const messageRequest=pending??{conversationId,text:confirmed.text,requestId:createGabrooMessageRequestId(),...(voiceReceiptId?{voiceReceiptId}:{})};
   const storageKey=pendingMessageStorageKeyRef.current;
-  if(!storageKey){messagePersistenceRef.current=false;setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
+  if(!storageKey){setError("Secure message recovery is not ready. Reload Gabroo before sending.");return;}
+  messagePersistenceRef.current=true;
   try{await savePendingGabrooMessage(storageKey,messageRequest);}catch{messagePersistenceRef.current=false;setError("Could not securely save this pending message. It has not been sent; please try again.");return;}
   pendingMessageRequestRef.current=messageRequest;
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
