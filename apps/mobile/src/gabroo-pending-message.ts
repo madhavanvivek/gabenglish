@@ -44,7 +44,7 @@ function splitUtf8Chunks(value:string){
 
 function isManifest(value:unknown):value is PendingManifest{
  if(!value||typeof value!=="object")return false;
- const item=value as Partial<PendingManifestV2&PendingManifestV3>;
+ const item=value as {format?:unknown;requestId?:unknown;chunks?:unknown;storageId?:unknown};
  const validRequest=typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId);
  const validChunks=Number.isInteger(item.chunks)&&Number(item.chunks)>0&&Number(item.chunks)<=MAX_CHUNKS;
  if(item.format==="gabroo-pending-message-v2")return validRequest&&validChunks;
