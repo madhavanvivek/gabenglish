@@ -3692,7 +3692,21 @@
           "requests_repetition_politely",
           "checks_understanding_with_a_follow_up_question"
         ],
-        "speaking_prompt_ml": "പ്രധാനപ്പെട്ട ഒരു കാര്യം നിങ്ങൾക്ക് കേൾക്കാനായില്ലെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കൂ. തുടർന്ന് അവർ ഉദ്ദേശിച്ചത് എന്താണെന്ന് ഉറപ്പാക്കാൻ ഒരു ചോദ്യം ചോദിക്കൂ."
+        "speaking_prompt_ml": "പ്രധാനപ്പെട്ട ഒരു കാര്യം നിങ്ങൾക്ക് കേൾക്കാനായില്ലെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കൂ. തുടർന്ന് അവർ ഉദ്ദേശിച്ചത് എന്താണെന്ന് ഉറപ്പാക്കാൻ ഒരു ചോദ്യം ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "modal_base_verb_repeat",
+            "learner_response_pattern": "Could you to repeat that, please?",
+            "likely_issue": "The learner may be adding to after the modal verb could.",
+            "explanation_ml": "Could ഒരു modal verb ആണ്. Could കഴിഞ്ഞ് to ചേർക്കാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ Could you to repeat എന്നല്ല, Could you repeat എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ദയവായി അത് വീണ്ടും പറയാമോ? ഇത് ഇംഗ്ലീഷിൽ മാന്യമായി ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Could you repeat that, please?",
+              "Could you say that again, please?",
+              "Can you repeat that, please?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3877,7 +3891,21 @@
             "example_ml": "എനിക്ക് സമയം മാറ്റണം."
           }
         ],
-        "speaking_prompt_ml": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ കൂടിക്കാഴ്ച നിശ്ചയിക്കേണ്ടതുണ്ടെന്ന് കരുതൂ. ഏത് ദിവസങ്ങളിലും സമയങ്ങളിലും ഒഴിവുണ്ടെന്ന് ചോദിച്ച് ലഭ്യമായ ഒരു സമയം ബുക്ക് ചെയ്യൂ. പിന്നീട് ആ സമയം വിനയത്തോടെ മാറ്റാൻ ആവശ്യപ്പെടുകയും ചെയ്യൂ."
+        "speaking_prompt_ml": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ കൂടിക്കാഴ്ച നിശ്ചയിക്കേണ്ടതുണ്ടെന്ന് കരുതൂ. ഏത് ദിവസങ്ങളിലും സമയങ്ങളിലും ഒഴിവുണ്ടെന്ന് ചോദിച്ച് ലഭ്യമായ ഒരു സമയം ബുക്ക് ചെയ്യൂ. പിന്നീട് ആ സമയം വിനയത്തോടെ മാറ്റാൻ ആവശ്യപ്പെടുകയും ചെയ്യൂ.",
+        "common_error_guidance": [
+          {
+            "id": "infinitive_after_would_like",
+            "learner_response_pattern": "I would like make an appointment.",
+            "likely_issue": "The learner may be omitting to in the would like + infinitive pattern.",
+            "explanation_ml": "ഒരു കാര്യം ചെയ്യാനുള്ള ആഗ്രഹം വിനയത്തോടെ പറയാൻ would like കഴിഞ്ഞ് to + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ would like make എന്നല്ല, would like to make എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "എനിക്ക് നാളെ ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം. ഇത് വിനയത്തോടെ ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I would like to make an appointment tomorrow.",
+              "I'd like to make an appointment tomorrow.",
+              "I want to make an appointment tomorrow."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -4045,7 +4073,21 @@
             "example_ml": "ദയവായി എനിക്ക് ബിൽ തരാമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനു കാണാൻ മാന്യമായി ചോദിക്കൂ. നിങ്ങൾക്ക് വേണ്ട ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. തുടർന്ന് ബിൽ ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനു കാണാൻ മാന്യമായി ചോദിക്കൂ. നിങ്ങൾക്ക് വേണ്ട ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. തുടർന്ന് ബിൽ ആവശ്യപ്പെടൂ.",
+        "common_error_guidance": [
+          {
+            "id": "article_before_single_drink",
+            "learner_response_pattern": "I'd like dosa and cup of tea, please.",
+            "likely_issue": "The learner may be omitting the article before singular countable food and drink nouns.",
+            "explanation_ml": "ഒന്ന് എന്ന അർത്ഥത്തിൽ പറയുന്ന singular countable noun-ന് മുമ്പ് സാധാരണയായി a അല്ലെങ്കിൽ an ഉപയോഗിക്കുക. അതിനാൽ a dosa, a cup of tea എന്ന് പറയാം. ഭക്ഷണത്തിന്റെ പേര് പൊതുവായി പറയുന്ന സാഹചര്യങ്ങളിൽ article ആവശ്യമില്ലാത്തതും ഉണ്ടെന്ന് ശ്രദ്ധിക്കുക.",
+            "retry_prompt_ml": "എനിക്ക് ഒരു ദോശയും ഒരു കപ്പ് ചായയും വേണം, ദയവായി. ഇത് ഇംഗ്ലീഷിൽ ഓർഡർ ചെയ്യൂ.",
+            "accepted_repairs": [
+              "I'd like a dosa and a cup of tea, please.",
+              "I would like one dosa and one cup of tea, please.",
+              "Can I have a dosa and a cup of tea, please?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
