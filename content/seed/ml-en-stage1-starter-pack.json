@@ -719,7 +719,21 @@
             "example_ml": "നിങ്ങൾ എന്തുകൊണ്ടാണ് വൈകിയത്?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു ചെറിയ സംഭാഷണം അഭിനയിക്കൂ. ഒരാൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ചോദിക്കൂ, സുഖമാണോ എന്നും അന്വേഷിക്കൂ. തുടർന്ന് ഒരു സാധനത്തിന്റെ വില ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു ചെറിയ സംഭാഷണം അഭിനയിക്കൂ. ഒരാൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ചോദിക്കൂ, സുഖമാണോ എന്നും അന്വേഷിക്കൂ. തുടർന്ന് ഒരു സാധനത്തിന്റെ വില ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "present_simple_question_needs_do",
+            "learner_response_pattern": "Where you live?",
+            "likely_issue": "The learner may be omitting the auxiliary do when forming a present-simple question with the main verb live.",
+            "explanation_ml": "live പോലുള്ള പ്രധാന ക്രിയ ഉപയോഗിച്ച് ഇപ്പോഴത്തെ പതിവ് ചോദ്യം ചോദിക്കുമ്പോൾ Where കഴിഞ്ഞ് do ചേർക്കണം: Where do you live? he അല്ലെങ്കിൽ she പോലുള്ള ഏകവചന subject ആണെങ്കിൽ does ഉപയോഗിക്കും: Where does she live? do അല്ലെങ്കിൽ does വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപം തന്നെ ഉപയോഗിക്കുക.",
+            "retry_prompt_ml": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ. തുടർന്ന് നിങ്ങളുടെ സുഹൃത്ത് എവിടെയാണ് താമസിക്കുന്നത് എന്നും ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Where do you live?",
+              "Where does your friend live?",
+              "Where do you usually live?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Are you doing well?"
