@@ -678,6 +678,49 @@ describe("API foundation",()=>{
    expect(writes[0]?.sql).toContain("INSERT INTO learner_exercise_attempts");
   }finally{await app.close();}
  });
+ it("allows a free learner into the first eligible published course but blocks a later course",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const freeCourseId="00000000-0000-4000-8000-000000000010";
+  const laterCourseId="00000000-0000-4000-8000-000000000011";
+  const freeLessonId="00000000-0000-4000-8000-000000000020";
+  const laterLessonId="00000000-0000-4000-8000-000000000021";
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const accessLookups:string[]=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[]};
+   if(sql.includes("SELECT c.id AS course_id FROM courses c")){
+    accessLookups.push(sql);
+    expect(values).toEqual(["ml_to_en"]);
+    return {rows:[{course_id:freeCourseId}]};
+   }
+   if(sql.includes("FROM lessons l JOIN modules m")&&sql.includes("current_published_version_id")){
+    const courseId=values?.[0]===freeLessonId?freeCourseId:laterCourseId;
+    return {rows:[{
+     course_id:courseId,learning_direction:"ml_to_en",source_language:"ml",target_language:"en",support_language:"ml",
+     lesson_id:values?.[0],slug:"free-lesson",title:"First lesson",version_id:"00000000-0000-4000-8000-000000000030",
+     version_number:1,content:{schema_version:1,blocks:[{type:"text",heading:"Hello",body:"Learn a simple greeting."}]},
+     script_mode:"latin",register:"everyday",dialect_scope:null,romanisation:null,
+     progress_status:null,progress_percent:null,progress_updated_at:null
+    }]};
+   }
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const first=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+freeLessonId,headers});
+   expect(first.statusCode).toBe(200);
+   expect(first.json().lesson.id).toBe(freeLessonId);
+   expect(first.json().lesson.content.blocks[0].body).toBe("Learn a simple greeting.");
+
+   const later=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId,headers});
+   expect(later.statusCode).toBe(403);
+   expect(later.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+   expect(accessLookups).toHaveLength(2);
+  }finally{await app.close();}
+ });
+
 
 
 });
