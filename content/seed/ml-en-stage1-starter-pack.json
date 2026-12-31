@@ -5399,7 +5399,21 @@
             "example_ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു കടയിലോ ഓഫീസിലോ പോകാൻ പദ്ധതിയിടുകയാണെന്ന് കരുതൂ. അത് എപ്പോൾ തുറക്കുമെന്നും അടയ്ക്കുമെന്നും ഞായറാഴ്ച തുറക്കുമോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു കടയിലോ ഓഫീസിലോ പോകാൻ പദ്ധതിയിടുകയാണെന്ന് കരുതൂ. അത് എപ്പോൾ തുറക്കുമെന്നും അടയ്ക്കുമെന്നും ഞായറാഴ്ച തുറക്കുമോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "opening_hours_question_word_order",
+            "learner_response_pattern": "What time you open?",
+            "likely_issue": "Omitting the auxiliary do in a present-simple information question.",
+            "explanation_ml": "കടയോ സ്ഥാപനമോ തുറക്കുന്ന സമയം ചോദിക്കുമ്പോൾ What time do you open? എന്ന് പറയുക. Present simple ചോദ്യത്തിൽ you-നു മുമ്പ് do വേണം.",
+            "retry_prompt_ml": "കട എത്ര മണിക്കാണ് അടയ്ക്കുന്നതെന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "What time do you open?",
+              "What time do you close?",
+              "What time does the shop open?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "When do you open?",
@@ -5572,7 +5586,21 @@
             "example_ml": "വസ്ത്രം ഇട്ടുനോക്കുന്ന മുറി എവിടെയാണ്?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു വസ്ത്രക്കടയിൽ ഷർട്ട് തിരഞ്ഞെടുക്കുന്നതായി അഭിനയിക്കൂ. മറ്റൊരു വലുപ്പം ചോദിക്കൂ, വേറൊരു നിറം ഉണ്ടോ എന്ന് അന്വേഷിക്കൂ, ഇട്ടുനോക്കാമോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു വസ്ത്രക്കടയിൽ ഷർട്ട് തിരഞ്ഞെടുക്കുന്നതായി അഭിനയിക്കൂ. മറ്റൊരു വലുപ്പം ചോദിക്കൂ, വേറൊരു നിറം ഉണ്ടോ എന്ന് അന്വേഷിക്കൂ, ഇട്ടുനോക്കാമോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "clothing_have_this_in_phrase",
+            "learner_response_pattern": "Do you have this on blue?",
+            "likely_issue": "Using the wrong preposition when asking whether an item is available in a particular colour.",
+            "explanation_ml": "ഒരു വസ്തുവിന്റെ നിറമോ സൈസോ ചോദിക്കുമ്പോൾ have this in ... എന്ന പ്രയോഗമാണ് ഉപയോഗിക്കുന്നത്. അതിനാൽ in blue, in a medium എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ഈ ഷർട്ട് കറുപ്പ് നിറത്തിൽ ഉണ്ടോ എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Do you have this in blue?",
+              "Do you have this in black?",
+              "Do you have this in a medium?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Have you got this in a medium?",
@@ -5749,7 +5777,21 @@
             "example_ml": "ദയവായി രസീത് സൂക്ഷിക്കുക."
           }
         ],
-        "speaking_prompt_ml": "ഒരു കടയിൽ സാധനത്തിന് പണം നൽകുന്നതായി അഭിനയിക്കൂ. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കൂ, പണമായി നൽകാമോ എന്ന് അന്വേഷിക്കൂ, രസീത് ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "ഒരു കടയിൽ സാധനത്തിന് പണം നൽകുന്നതായി അഭിനയിക്കൂ. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കൂ, പണമായി നൽകാമോ എന്ന് അന്വേഷിക്കൂ, രസീത് ആവശ്യപ്പെടൂ.",
+        "common_error_guidance": [
+          {
+            "id": "payment_can_i_pay_in_cash",
+            "learner_response_pattern": "Can I pay by cash?",
+            "likely_issue": "Using by instead of the natural phrase in cash for cash payment.",
+            "explanation_ml": "പണം നേരിട്ട് നൽകാമോ എന്ന് ചോദിക്കുമ്പോൾ Can I pay in cash? എന്നാണ് സ്വാഭാവികമായി പറയുന്നത്. Card ഉപയോഗിക്കുമ്പോൾ pay by card എന്നും പറയാം.",
+            "retry_prompt_ml": "നിങ്ങൾക്ക് പണമായി നൽകാമോ എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Can I pay in cash?",
+              "Can I pay by card?",
+              "Do you accept cash?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Do you take cards?",
@@ -5926,7 +5968,21 @@
             "example_ml": "ട്രെയിൻ രണ്ടാം പ്ലാറ്റ്ഫോമിലാണ്."
           }
         ],
-        "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് പോകേണ്ട സ്ഥലത്തേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ."
+        "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് പോകേണ്ട സ്ഥലത്തേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "train_ticket_would_like_to",
+            "learner_response_pattern": "I would like buy a ticket to Kannur.",
+            "likely_issue": "Leaving out to after would like before a verb.",
+            "explanation_ml": "ഒരു കാര്യം വിനയത്തോടെ ആവശ്യപ്പെടാൻ would like to + verb ഉപയോഗിക്കുക. അതിനാൽ I would like to buy a ticket എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "കോഴിക്കോട്ടേക്കുള്ള ഒരു ടിക്കറ്റ് വാങ്ങണമെന്ന് വിനയത്തോടെ ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I would like to buy a ticket to Kannur.",
+              "I'd like a ticket to Kannur, please.",
+              "I would like to buy a ticket to Kozhikode."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I would like a ticket to [destination], please.",
