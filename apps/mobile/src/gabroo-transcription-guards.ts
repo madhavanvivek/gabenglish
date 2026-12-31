@@ -1,3 +1,8 @@
+/** A transcription opt-in belongs to one conversation and must not cross a conversation switch. */
+export function shouldResetGabrooTranscriptionConsent(previousConversationId:string|null,nextConversationId:string|null):boolean{
+ return previousConversationId!==nextConversationId;
+}
+
 export type GabrooTranscriptionCaptureReadiness = {
  hasConversation:boolean;
  consentGranted:boolean;
