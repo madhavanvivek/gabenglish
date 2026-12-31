@@ -2323,3 +2323,18 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact-head pull-request workflow [#52917922406](https://github.com/madhavanvivek/gabenglish/actions/runs/52917922406): API passed and mobile passed.
 - The PostgreSQL integration suite, API typecheck, API tests, mobile typecheck/unit tests and Android bundle export passed in these exact-head runs.
 - This is repository CI evidence only. It does not replace physical Android acceptance or human code review. PR #391 remains draft/open/unmerged.
+
+
+## Automation continuation — 2026-12-31 (transcript send-lock recovery)
+
+- Rechecked the mobile reviewed-transcript send path and found the persistence lock was assigned before the 12,000-character validation. A defensive over-limit rejection could therefore leave the screen's send lock held.
+- Removed the premature assignment in `apps/mobile/app/gabroo.tsx`; lock acquisition now occurs only after the length check. Existing contract tests continue to cover the accepted 12,000-character boundary and 12,001-character rejection.
+- Commit: `4783d81f8b3796d3e37b79a9d818a5e5cb93d750`.
+- Exact-head push workflow [#52918898150](https://github.com/madhavanvivek/gabenglish/actions/runs/52918898150): API and mobile passed.
+- Exact-head pull-request workflow [#52918905468](https://github.com/madhavanvivek/gabenglish/actions/runs/52918905468): API and mobile passed.
+- API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android bundle export passed in both workflows.
+- Re-audited API reservation acquisition and final persistence: the receipt is atomically reserved before provider invocation, ownership is checked in the final locked transaction, and successful consumption clears reservation metadata. No additional code gap was confirmed in this pass.
+- PR #391 remains open, draft and unmerged. Physical Android acceptance, human code review and editorial approval remain outstanding. No provider configuration, paid recognition calls, curriculum publication, learner progression changes or production deployment.
+
+### Next step
+- Continue the Android voice acceptance preparation using the documented non-production/mock-provider checklist. Device-level evidence for both `ml_to_en` and `en_to_ml` is still required; CI bundle export is not device acceptance.
