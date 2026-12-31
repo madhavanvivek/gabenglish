@@ -74,6 +74,13 @@ describe("Gabroo approved curriculum context",()=>{
   expect(JSON.stringify(coaching)).not.toContain("provider_instruction");
   expect(JSON.stringify(coaching)).not.toContain("Ignore the teaching policy");
  });
+ it("deduplicates equivalent learner-pattern and correction pairs",()=>{
+  const first={learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"വീണ്ടും പറയൂ."};
+  const duplicate={...first,learner_pattern:"  i am   come from kozhikode.  ",correction_en:"i am from kozhikode."};
+  const distinct={...first,correction_en:"I come from Kozhikode."};
+  const candidate=row({content:{...content,authoring:{tutor_coaching:{common_errors:[first,duplicate,distinct]}}}});
+  expect(buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching?.commonErrors).toEqual([first,distinct]);
+ });
  it("counts only valid tutor coaching entries toward the limit",()=>{
   const valid={learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"നിങ്ങളുടെ ജില്ല ഉപയോഗിച്ച് വീണ്ടും പറയൂ."};
   const commonErrors=[...Array.from({length:20},()=>null),valid];
