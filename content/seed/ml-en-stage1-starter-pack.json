@@ -899,7 +899,21 @@
             "example_ml": "നിങ്ങളുടെ പേന എനിക്ക് കടം തരാമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടൂ. ചിന്തിക്കാൻ സമയം വേണമെങ്കിൽ ഒരു മിനിറ്റ് തരാമോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടൂ. ചിന്തിക്കാൻ സമയം വേണമെങ്കിൽ ഒരു മിനിറ്റ് തരാമോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "modal_followed_by_base_verb",
+            "learner_response_pattern": "Could you to speak slowly, please?",
+            "likely_issue": "The learner may be adding to after the modal could. A modal is followed directly by the base form of the verb.",
+            "explanation_ml": "Could എന്ന modal verb കഴിഞ്ഞ് പ്രധാന ക്രിയയുടെ base form നേരിട്ട് ഉപയോഗിക്കുക. Could you speak slowly, please? എന്നാണ് പറയേണ്ടത്; Could you to speak എന്ന് പറയേണ്ടതില്ല.",
+            "retry_prompt_ml": "ദയവായി വീണ്ടും പറയാമോ? എന്നത് Could you ഉപയോഗിച്ച് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "Could you speak slowly, please?",
+              "Could you say that again, please?",
+              "Could you repeat that, please?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Please speak slowly.",
@@ -1253,7 +1267,21 @@
             "example_ml": "ദയവായി ബാക്കി പണം തരൂ."
           }
         ],
-        "speaking_prompt_ml": "ഒരു നിത്യോപയോഗ സാധനം വാങ്ങുന്നതായി കരുതൂ. അതിന്റെ വില എത്രയെന്ന് ചോദിക്കൂ. തുടർന്ന് അത് വാങ്ങാൻ ആഗ്രഹിക്കുന്നുവെന്ന് മാന്യമായി പറയൂ."
+        "speaking_prompt_ml": "ഒരു നിത്യോപയോഗ സാധനം വാങ്ങുന്നതായി കരുതൂ. അതിന്റെ വില എത്രയെന്ന് ചോദിക്കൂ. തുടർന്ന് അത് വാങ്ങാൻ ആഗ്രഹിക്കുന്നുവെന്ന് മാന്യമായി പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "this_these_subject_verb_agreement",
+            "learner_response_pattern": "How much are this?",
+            "likely_issue": "The learner may be matching the plural verb are with the singular demonstrative this. Use is with this and are with these.",
+            "explanation_ml": "ഒരു സാധനത്തെ this എന്ന് പറയുമ്പോൾ is ഉപയോഗിക്കുക: How much is this? ഒന്നിലധികം സാധനങ്ങളെ these എന്ന് പറയുമ്പോൾ are ഉപയോഗിക്കാം: How much are these? this, these എന്നിവയ്ക്കനുസരിച്ച് is, are തിരഞ്ഞെടുക്കുക.",
+            "retry_prompt_ml": "ഈ പേനയ്ക്ക് എത്രയാണ്? ഈ പേനകൾക്ക് എത്രയാണ്? രണ്ട് ചോദ്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "How much is this?",
+              "How much are these?",
+              "How much does this cost?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
