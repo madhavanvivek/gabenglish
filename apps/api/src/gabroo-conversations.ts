@@ -158,7 +158,7 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
     if(!reserved){
      await client.query("DELETE FROM gabroo_message_requests WHERE conversation_id=$1 AND request_id=$2 AND state='processing'",[snapshot.id,parsedBody.data.request_id]);
      await client.query("COMMIT");
-     return error(reply,request.id,409,"VOICE_RECEIPT_UNAVAILABLE","This voice confirmation is expired, already used, or being sent in another request. Please retry the same request or record a new message.");
+     return error(reply,request.id,410,"VOICE_RECEIPT_INVALID","This voice confirmation is expired, already used, or being sent in another request. Please retry the same request or record a new message.");
    }
    }
    const profile=await client.query<{display_name:string|null;learning_goal:string|null;correction_mode:"gentle"|"balanced"|"detailed"}>(
