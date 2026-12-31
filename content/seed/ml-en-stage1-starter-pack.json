@@ -359,7 +359,21 @@
             "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി രാവിലെ എത്ര മണിക്കാണ് എഴുന്നേൽക്കുന്നതെന്നും രാവിലെ പതിവായി ചെയ്യുന്ന ഒരു കാര്യവും ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്ന് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി രാവിലെ എത്ര മണിക്കാണ് എഴുന്നേൽക്കുന്നതെന്നും രാവിലെ പതിവായി ചെയ്യുന്ന ഒരു കാര്യവും ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്ന് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "routine_vs_current_activity",
+            "learner_response_pattern": "I am study every day.",
+            "likely_issue": "The learner may be using am before the base verb when describing a regular routine.",
+            "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയുമ്പോൾ I study every day എന്ന് പറയാം. ഇപ്പോൾ പഠിക്കുകയാണ് എന്ന് പറയുമ്പോൾ I am studying now എന്ന രൂപം ഉപയോഗിക്കുക. am കഴിഞ്ഞ് പ്രവർത്തിയുടെ -ing രൂപം വരണം.",
+            "retry_prompt_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു. ഇപ്പോൾ ഞാൻ പഠിക്കുകയാണ്. ഈ രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I study every day.",
+              "I am studying now.",
+              "I study every day, and I am studying now."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
