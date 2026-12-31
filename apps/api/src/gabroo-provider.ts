@@ -92,6 +92,7 @@ function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_patte
  const raw=(input as Record<string,unknown>).commonErrors;
  if(!Array.isArray(raw))return null;
  const commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>=[];
+ const seenPatterns=new Set<string>();
  const bounded=(value:string,maxCodePoints:number)=>Array.from(value.trim()).slice(0,maxCodePoints).join("");
  // Bound malformed authoring metadata scans as well as accepted output size.
  for(const candidate of raw.slice(0,72)){
@@ -110,6 +111,13 @@ function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_patte
     &&!(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}\p{S}\u200D]/u.test(value));
   if(!hasLatinOnlyText(learnerPattern)||!hasLatinOnlyText(correction))continue;
   if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
+  // Defense in depth: the provider boundary may receive coaching from a future
+  // caller that did not pass through the curriculum-level deduplication.
+  const patternKey=[learnerPattern,correction]
+   .map(value=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase("en-US"))
+   .join("\u0000");
+  if(seenPatterns.has(patternKey))continue;
+  seenPatterns.add(patternKey);
   commonErrors.push({
    learner_pattern:learnerPattern,
    correction_en:correction,
