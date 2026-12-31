@@ -1623,7 +1623,21 @@
             "example_ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തി ആ വ്യക്തിയെക്കുറിച്ച് ഒരു ലളിതമായ കാര്യം കൂടി പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തി ആ വ്യക്തിയെക്കുറിച്ച് ഒരു ലളിതമായ കാര്യം കൂടി പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "there_are_plural_people",
+            "learner_response_pattern": "There is four people in my family.",
+            "likely_issue": "The learner may be using the singular form is with a plural count noun. Use there are before a plural noun phrase.",
+            "explanation_ml": "ഒന്നിലധികം ആളുകളെക്കുറിച്ച് പറയുമ്പോൾ There are ഉപയോഗിക്കുക. There are four people in my family എന്നാണ് ശരി. ഒരാൾ അല്ലെങ്കിൽ ഒരു വസ്തു ആണെങ്കിൽ There is ഉപയോഗിക്കാം.",
+            "retry_prompt_ml": "എന്റെ കുടുംബത്തിൽ അഞ്ച് പേരുണ്ട്. എന്റെ വീട്ടിൽ രണ്ട് മുറികളുണ്ട്. ഈ രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "There are four people in my family.",
+              "There are five people in my family.",
+              "There are two rooms in my house."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1829,7 +1843,21 @@
             "example_ml": "ഞാൻ കുറച്ച് പഴങ്ങൾ വാങ്ങി."
           }
         ],
-        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ ഗബ്രൂവിനോട് പറയൂ. വാക്യങ്ങൾ ബന്ധിപ്പിക്കാൻ 'First', 'Then', 'After that' എന്നിവ ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ ഗബ്രൂവിനോട് പറയൂ. വാക്യങ്ങൾ ബന്ധിപ്പിക്കാൻ 'First', 'Then', 'After that' എന്നിവ ഉപയോഗിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "past_time_with_base_verb",
+            "learner_response_pattern": "I go to the market yesterday.",
+            "likely_issue": "The learner may be using the present/base form after a finished past-time marker. Use the past form went with yesterday.",
+            "explanation_ml": "ഇന്നലെ നടന്ന കാര്യങ്ങൾ പറയുമ്പോൾ go എന്ന ക്രിയയുടെ past രൂപമായ went ഉപയോഗിക്കുക. I went to the market yesterday എന്നാണ് പറയേണ്ടത്. Yesterday എന്ന സമയസൂചനയോട് പൊരുത്തപ്പെടുന്ന past tense ശ്രദ്ധിക്കുക.",
+            "retry_prompt_ml": "ഞാൻ ഇന്നലെ സ്കൂളിൽ പോയി. ഞാൻ ഇന്നലെ ഒരു പുസ്തകം വാങ്ങി. രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I went to the market yesterday.",
+              "I went to school yesterday.",
+              "I bought a book yesterday."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
