@@ -96,6 +96,22 @@ describe("Gabroo pending message secure storage",()=>{
   expect([...store.keys()]).toEqual([key]);
  });
 
+ it("reads and clears a valid legacy v2 chunk manifest after upgrading to v3 storage",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A recoverable message saved before the v3 upgrade.",requestId};
+  const serialized=JSON.stringify(message);
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:1}));
+  store.set(key+".v2."+requestId+".0",serialized);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+  await clearPendingGabrooMessage(key,requestId);
+  expect(store.size).toBe(0);
+ });
+
+ it("rejects a v3 manifest with an invalid storage generation before reading chunks",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v3",requestId,storageId:"../../unexpected",chunks:1}));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+  expect([...store.keys()]).toEqual([key]);
+ });
+
  it("rejects persisted messages with invalid conversation IDs or oversized text",async()=>{
   const invalidConversation={conversationId:"not-a-uuid",text:"Hello Gabroo",requestId};
   store.set(key,JSON.stringify(invalidConversation));
