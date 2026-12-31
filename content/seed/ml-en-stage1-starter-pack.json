@@ -4838,7 +4838,21 @@
             "example_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ വീട്ടിലായിരുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ബാഗ് പോലുള്ള ഒരു സാധനമോ താക്കോലുകൾ പോലുള്ള ഒന്നിലധികം സാധനങ്ങളോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും അത് കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയായിരുന്നു എന്നും പറയൂ. ഒന്നിന് it-ഉം ബഹുവചനത്തിന് them-ഉം ശരിയായി ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ബാഗ് പോലുള്ള ഒരു സാധനമോ താക്കോലുകൾ പോലുള്ള ഒന്നിലധികം സാധനങ്ങളോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും അത് കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയായിരുന്നു എന്നും പറയൂ. ഒന്നിന് it-ഉം ബഹുവചനത്തിന് them-ഉം ശരിയായി ഉപയോഗിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "lost_item_pronoun_reference",
+            "learner_response_pattern": "I can't find my keys. Have you seen it?",
+            "likely_issue": "Using a singular pronoun for a plural item, or changing the pronoun between the question and the follow-up sentence.",
+            "explanation_ml": "ഒന്നിലധികം വസ്തുക്കളെക്കുറിച്ചാണ് പറയുന്നതെങ്കിൽ them ഉപയോഗിക്കണം. ഒരു വസ്തുവിന് it ഉപയോഗിക്കാം. ചോദിക്കുന്ന വാക്യത്തിലും തുടർന്നുള്ള വാക്യത്തിലും അതേ pronoun തന്നെ ഉപയോഗിക്കുക.",
+            "retry_prompt_ml": "നിങ്ങളുടെ കണ്ണട കാണാനില്ലെന്ന് കരുതൂ. അത് ആരെങ്കിലും കണ്ടോ എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "I can't find my keys. Have you seen them?",
+              "I can't find my bag. Have you seen it?",
+              "I last had them in the office."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I cannot find my keys.",
@@ -5009,7 +5023,21 @@
             "example_ml": "എനിക്ക് സ്റ്റേഷനിൽ എത്തണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുകയാണെന്ന് കരുതൂ. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കൂ, വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കൂ, നിങ്ങൾക്ക് എവിടേക്കാണ് പോകേണ്ടതെന്നും പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുകയാണെന്ന് കരുതൂ. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കൂ, വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കൂ, നിങ്ങൾക്ക് എവിടേക്കാണ് പോകേണ്ടതെന്നും പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "bus_delay_question_word_order",
+            "learner_response_pattern": "When the next bus will arrive?",
+            "likely_issue": "Using statement word order instead of question word order in a direct information question.",
+            "explanation_ml": "When ഉപയോഗിച്ച് നേരിട്ട് ചോദിക്കുമ്പോൾ will subject-ന് മുമ്പ് വരണം: When will the next bus arrive? എന്നതാണ് ശരിയായ ക്രമം.",
+            "retry_prompt_ml": "അടുത്ത ട്രെയിൻ എപ്പോൾ പുറപ്പെടുമെന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "When will the next bus arrive?",
+              "When will the next train leave?",
+              "When will the bus reach the station?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "When is the next bus coming?",
@@ -5182,7 +5210,21 @@
             "example_ml": "ഞാൻ എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ഓർഡർ ഇതുവരെ എത്തിയിട്ടില്ലെന്ന് കരുതൂ. കടയുടെ ഉപഭോക്തൃസേവന വിഭാഗവുമായി സംസാരിക്കുമ്പോൾ ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിച്ച്, നിങ്ങൾ ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ഓർഡർ ഇതുവരെ എത്തിയിട്ടില്ലെന്ന് കരുതൂ. കടയുടെ ഉപഭോക്തൃസേവന വിഭാഗവുമായി സംസാരിക്കുമ്പോൾ ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിച്ച്, നിങ്ങൾ ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "delivery_waiting_present_continuous",
+            "learner_response_pattern": "I am still wait for my order.",
+            "likely_issue": "Using the base verb after am instead of the -ing form in the present continuous.",
+            "explanation_ml": "ഒരു പ്രവൃത്തി ഇപ്പോഴും തുടരുകയാണെന്ന് പറയാൻ am/is/are കഴിഞ്ഞ് verb-ന്റെ -ing രൂപം ഉപയോഗിക്കുക. അതിനാൽ I am still waiting എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "നിങ്ങൾ ഇപ്പോഴും നിങ്ങളുടെ പാഴ്സലിനായി കാത്തിരിക്കുകയാണെന്ന് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I am still waiting for my parcel.",
+              "I am still waiting for my order.",
+              "I am waiting for the delivery."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Can you tell me where my order is?",
