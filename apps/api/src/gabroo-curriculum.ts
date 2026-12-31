@@ -59,7 +59,9 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
  if(!Array.isArray(raw))return null;
  const errors:GabrooTutorCoachingError[]=[];
  const bounded=(value:string,maxCodePoints:number)=>Array.from(value.trim()).slice(0,maxCodePoints).join("");
- for(const candidate of raw){
+ // Bound the amount of untrusted authoring metadata inspected, even when
+ // malformed entries never contribute to the 18 accepted coaching records.
+ for(const candidate of raw.slice(0,72)){
   if(errors.length>=18)break;
   if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
   const item=candidate as Record<string,unknown>;
