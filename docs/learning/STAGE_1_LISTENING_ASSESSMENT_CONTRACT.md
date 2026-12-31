@@ -46,12 +46,12 @@ A listening activity may enter a learner lesson only after its recording, transc
 ## Implementation order
 
 1. Extend the authoring schema and validator with the listening-to-exercise association.
-2. If server-enforced playback evidence is later required, design a privacy-reviewed playback event with replay/idempotency semantics before adding a server gate; do not treat client-reported completion as trusted evidence.
 2. Extend the learner projection and authenticated lesson response to expose only learner-safe activity metadata and questions.
 3. Add the attempt-aware transcript endpoint with learner, lesson-version and activity ownership checks.
 4. Add API integration tests for attempt persistence, transcript gating, version isolation and answer-key secrecy.
 5. Add mobile question, result, replay and transcript-reveal states; preserve the existing natural/slow playback-rate controls.
-6. Import only educator-approved recorded assets, then run curriculum validation and full API/mobile CI.
+6. If server-enforced playback evidence is later required, design a privacy-reviewed playback event with replay/idempotency semantics before adding a server gate; do not treat client-reported completion as trusted evidence.
+7. Import only educator-approved recorded assets, then run curriculum validation and full API/mobile CI.
 
 Until these steps and the editorial/audio release gate pass, the listening pack remains draft-only and is not a learner-ready feature.
 
