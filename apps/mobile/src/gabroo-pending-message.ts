@@ -149,6 +149,11 @@ function withStorageKeyLock<T>(key:string,operation:()=>Promise<T>):Promise<T>{
  return current;
 }
 
+/** A voice receipt rejection is terminal for this saved request; ordinary network/provider errors remain retryable. */
+export function isTerminalGabrooVoiceReceiptError(status:number|undefined,voiceReceiptId:string|undefined):boolean{
+ return status===410&&typeof voiceReceiptId==="string"&&voiceReceiptId.length>0;
+}
+
 export function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
  return withStorageKeyLock(key,()=>savePendingGabrooMessageUnlocked(key,message));
 }

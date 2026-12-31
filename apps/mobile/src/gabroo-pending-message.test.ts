@@ -9,12 +9,23 @@ vi.mock("expo-secure-store",()=>({
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
 
-import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
+import {clearPendingGabrooMessage,isTerminalGabrooVoiceReceiptError,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
 
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
 
 beforeEach(()=>{store.clear();failOnSetKey.value=null;readGate.key=null;readGate.wait=null;readGate.onStart=null;});
+
+describe("Gabroo terminal voice receipt recovery",()=>{
+ it("clears a pending voice message after the server rejects its receipt as unavailable",()=>{
+  expect(isTerminalGabrooVoiceReceiptError(410,"323e4567-e89b-42d3-a456-426614174000")).toBe(true);
+ });
+ it("keeps ordinary text messages and transient failures retryable",()=>{
+  expect(isTerminalGabrooVoiceReceiptError(410,undefined)).toBe(false);
+  expect(isTerminalGabrooVoiceReceiptError(503,"323e4567-e89b-42d3-a456-426614174000")).toBe(false);
+  expect(isTerminalGabrooVoiceReceiptError(undefined,"323e4567-e89b-42d3-a456-426614174000")).toBe(false);
+ });
+});
 
 describe("Gabroo pending message secure storage",()=>{
  it("round-trips a long message through bounded secure-store chunks",async()=>{
