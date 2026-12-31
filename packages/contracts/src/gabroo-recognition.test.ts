@@ -160,5 +160,21 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
    })).toThrow("valid learner-reviewed transcript");
   }
  });
+ it("rejects malformed provider transcript data before learner confirmation",()=>{
+  const malformed=[
+   null,
+   {},
+   {text:"   ",languageDetected:"en",confidence:0.5},
+   {text:"hello",languageDetected:"unknown",confidence:0.5},
+   {text:"hello",languageDetected:"en",confidence:2}
+  ];
+  for(const providerTranscript of malformed){
+   expect(()=>confirmGabrooTranscript({
+    providerTranscript:providerTranscript as unknown as typeof transcript,
+    reviewedText:"hello",
+    confirmed:true
+   })).toThrow();
+  }
+ });
 
 });
