@@ -585,7 +585,6 @@ export default function GabrooScreen(){
  };
  const sendReviewedTranscript=async()=>{
   if(!active||transcriptionConversationIdRef.current!==active.id||!transcript||!voiceReceiptId||!reviewedTranscript.trim()||busy||messagePersistenceRef.current)return;
-  messagePersistenceRef.current=true;
   const focusGeneration=screenFocusGeneration.current;
   const actionGeneration=conversationActionRequestId.current;
   const conversationId=active.id;
