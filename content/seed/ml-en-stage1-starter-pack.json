@@ -6836,7 +6836,21 @@
             "example_ml": "പാർസൽ എപ്പോൾ എത്തും?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു പാർസലുമായി പോസ്റ്റ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. അത് എങ്ങനെ അയക്കാം, എത്ര ചെലവാകും, എപ്പോൾ എത്തും എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു പാർസലുമായി പോസ്റ്റ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. അത് എങ്ങനെ അയക്കാം, എത്ര ചെലവാകും, എപ്പോൾ എത്തും എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "cost_question_does_base_verb",
+            "learner_response_pattern": "How much does it costs to send?",
+            "likely_issue": "The learner may add third-person -s to the main verb after does.",
+            "explanation_ml": "does വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ does it costs എന്നല്ല, does it cost എന്നാണ് ശരി. -s എന്ന രൂപം does-ലാണ് വരുന്നത്.",
+            "retry_prompt_ml": "ഈ പാർസൽ അയക്കാൻ എത്ര ചെലവാകും? ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "How much does it cost to send this parcel?",
+              "How much will it cost to send this parcel?",
+              "What is the cost of sending this parcel?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "How do I send this parcel?",
@@ -7022,7 +7036,21 @@
             "example_ml": "എനിക്ക് എങ്ങനെ അംഗത്വം ലഭിക്കും?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എത്തിയതായി കരുതൂ. ലൈബ്രറി കാർഡ് എങ്ങനെ ലഭിക്കും, എന്തെല്ലാം രേഖകൾ വേണം, എത്ര പുസ്തകങ്ങൾ എടുക്കാം എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എത്തിയതായി കരുതൂ. ലൈബ്രറി കാർഡ് എങ്ങനെ ലഭിക്കും, എന്തെല്ലാം രേഖകൾ വേണം, എത്ര പുസ്തകങ്ങൾ എടുക്കാം എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "how_many_countable_plural",
+            "learner_response_pattern": "How many book can I borrow?",
+            "likely_issue": "The learner may leave a countable noun singular after how many.",
+            "explanation_ml": "എണ്ണാവുന്ന ഒന്നിലധികം വസ്തുക്കളുടെ എണ്ണം ചോദിക്കുമ്പോൾ how many കഴിഞ്ഞ് plural noun ഉപയോഗിക്കുക. അതിനാൽ how many book എന്നല്ല, how many books എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "എനിക്ക് എത്ര പുസ്തകങ്ങൾ എടുക്കാം? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "How many books can I borrow?",
+              "How many books may I borrow?",
+              "How many books can I take out?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "How do I get a library card?",
@@ -7204,7 +7232,21 @@
             "example_ml": "നടപടിക്രമം എന്താണ്?"
           }
         ],
-        "speaking_prompt_ml": "യാത്രാ പദ്ധതി മാറിയതായി കരുതൂ. റെയിൽവേ കൗണ്ടറിൽ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, എങ്ങനെ മാറ്റാം, ഫീസ് ഉണ്ടോ എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "യാത്രാ പദ്ധതി മാറിയതായി കരുതൂ. റെയിൽവേ കൗണ്ടറിൽ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, എങ്ങനെ മാറ്റാം, ഫീസ് ഉണ്ടോ എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "gerund_after_preposition_for",
+            "learner_response_pattern": "Is there a fee for change the ticket?",
+            "likely_issue": "The learner may use the base verb after the preposition for instead of a gerund.",
+            "explanation_ml": "for പോലുള്ള preposition-ന് ശേഷം ഒരു പ്രവർത്തി പറയുമ്പോൾ ക്രിയയുടെ -ing രൂപം ഉപയോഗിക്കാം. അതിനാൽ for change എന്നല്ല, for changing എന്നാണ് പറയേണ്ടത്. Is there a fee for changing the ticket? എന്ന് ചോദിക്കാം.",
+            "retry_prompt_ml": "ടിക്കറ്റ് മാറ്റാൻ ഫീസ് ഉണ്ടോ? ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Is there a fee for changing the ticket?",
+              "Is there a charge for changing this ticket?",
+              "Do I have to pay to change the ticket?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "May I change this ticket?",
