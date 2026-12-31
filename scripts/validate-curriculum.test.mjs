@@ -67,6 +67,15 @@ test("curriculum validator rejects duplicate listening choice identifiers",()=>{
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+
+function editLessonById(directory,id,edit){
+  const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  const lesson=pack.items.find(item=>item.id===id);
+  assert.ok(lesson,"expected lesson "+id);
+  edit(lesson);
+  writeFileSync(path,JSON.stringify(pack,null,2)+"\n");
+}
 function editFirstStageOneLesson(directory,edit){
   const path=join(directory,"content/seed/ml-en-stage1-starter-pack.json");
   const pack=JSON.parse(readFileSync(path,"utf8"));
@@ -356,7 +365,7 @@ test("curriculum validator scopes repeated learner-error warnings to the same le
     });
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
-    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\.json lessons\\[2\\] common_errors\\[0\\]: repeated learner error pattern/);
+    assert.doesNotMatch(result.stderr,/stage-one-enrichment-batch-02\.json lessons\[2\] common_errors\[0\]: repeated learner error pattern/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
@@ -1007,5 +1016,89 @@ test("Stage 1 everyday conversation quick checks accept natural alternative resp
     }
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects duplicate prerequisite IDs",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.introductions","ml-en.stage1.introductions"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate prerequisite ml-en\.stage1\.introductions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator rejects malformed prerequisite entries",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.introductions",null,42," "];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prerequisites\[1\] must be a non-empty lesson id/);
+    assert.match(result.stderr,/prerequisites\[2\] must be a non-empty lesson id/);
+    assert.match(result.stderr,/prerequisites\[3\] must be a non-empty lesson id/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("curriculum validator reports self-dependencies directly",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.daily-routine"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/a lesson cannot depend on itself/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects a non-array prerequisite collection without crashing",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites="ml-en.stage1.introductions";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prerequisites must be an array/);
+    assert.doesNotMatch(result.stderr,/TypeError|entries is not a function/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects multi-lesson prerequisite cycles",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.introductions"];
+    });
+    editLessonById(directory,"ml-en.stage1.introductions",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.daily-routine"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/prerequisite cycle:/);
+    assert.match(result.stderr,/ml-en\.stage1\.daily-routine/);
+    assert.match(result.stderr,/ml-en\.stage1\.introductions/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator rejects unresolved prerequisite lesson IDs",()=>{
+  const directory=makeFixture();
+  try{
+    editLessonById(directory,"ml-en.stage1.daily-routine",lesson=>{
+      lesson.prerequisites=["ml-en.stage1.lesson-that-does-not-exist"];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/unresolved prerequisite ml-en\.stage1\.lesson-that-does-not-exist/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });

@@ -408,7 +408,25 @@ for (const lesson of stageOneLessons) {
 }
 
 for (const lesson of lessons) {
-  for (const prerequisite of lesson.prerequisites ?? []) {
+  if (lesson.prerequisites !== undefined && !Array.isArray(lesson.prerequisites)) {
+    errors.push(`${lesson.id}: prerequisites must be an array`);
+  }
+  const prerequisites = Array.isArray(lesson.prerequisites) ? lesson.prerequisites : [];
+  const seenPrerequisites = new Set();
+  for (const [index, prerequisite] of prerequisites.entries()) {
+    if (typeof prerequisite !== "string" || !prerequisite.trim()) {
+      errors.push(`${lesson.id}: prerequisites[${index}] must be a non-empty lesson id`);
+      continue;
+    }
+    if (seenPrerequisites.has(prerequisite)) {
+      errors.push(`${lesson.id}: duplicate prerequisite ${prerequisite}`);
+      continue;
+    }
+    seenPrerequisites.add(prerequisite);
+    if (prerequisite === lesson.id) {
+      errors.push(`${lesson.id}: a lesson cannot depend on itself`);
+      continue;
+    }
     if (!byId.has(prerequisite)) {
       errors.push(`${lesson.id}: unresolved prerequisite ${prerequisite}`);
     } else if (byId.get(prerequisite).stage > lesson.stage) {
