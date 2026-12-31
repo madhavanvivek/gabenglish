@@ -160,21 +160,18 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
    })).toThrow("valid learner-reviewed transcript");
   }
  });
- it("rejects malformed provider transcript data before learner confirmation",()=>{
-  const malformed=[
-   null,
-   {},
-   {text:"   ",languageDetected:"en",confidence:0.5},
-   {text:"hello",languageDetected:"fr",confidence:0.5},
-   {text:"hello",languageDetected:"en",confidence:2}
-  ];
-  for(const providerTranscript of malformed){
-   expect(()=>confirmGabrooTranscript({
-    providerTranscript:providerTranscript as unknown as typeof transcript,
-    reviewedText:"hello",
-    confirmed:true
-   })).toThrow();
-  }
+ it.each([
+  ["missing provider transcript",null],
+  ["missing transcript text",{}],
+  ["blank transcript text",{text:"   ",languageDetected:"en",confidence:0.5}],
+  ["unsupported language",{text:"hello",languageDetected:"fr",confidence:0.5}],
+  ["out-of-range confidence",{text:"hello",languageDetected:"en",confidence:2}]
+ ])("rejects malformed provider transcript before confirmation: %s",(_label,providerTranscript)=>{
+  expect(()=>confirmGabrooTranscript({
+   providerTranscript:providerTranscript as unknown as typeof transcript,
+   reviewedText:"hello",
+   confirmed:true
+  })).toThrow();
  });
 
 });
