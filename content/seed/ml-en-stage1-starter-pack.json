@@ -2021,7 +2021,21 @@
           "uses_two_appropriate_describing_words",
           "places_an_adjective_before_a_noun"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് രണ്ട് ചെറിയ ഇംഗ്ലീഷ് വാക്യങ്ങൾ പറയൂ. 'a small bag' എന്നതുപോലെ നാമത്തിന് മുമ്പ് ഒരു വിശേഷണം ഉപയോഗിക്കൂ. തുടർന്ന് 'The bag is heavy' എന്നതുപോലെ be + adjective ഉപയോഗിച്ച് മറ്റൊരു വിശേഷണം പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് രണ്ട് ചെറിയ ഇംഗ്ലീഷ് വാക്യങ്ങൾ പറയൂ. 'a small bag' എന്നതുപോലെ നാമത്തിന് മുമ്പ് ഒരു വിശേഷണം ഉപയോഗിക്കൂ. തുടർന്ന് 'The bag is heavy' എന്നതുപോലെ be + adjective ഉപയോഗിച്ച് മറ്റൊരു വിശേഷണം പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "adjective_before_noun",
+            "learner_response_pattern": "This is a bag small.",
+            "likely_issue": "The learner may be placing a basic adjective after the noun. In a simple noun phrase, place the adjective before the noun.",
+            "explanation_ml": "ഒരു വസ്തുവിന്റെ വലുപ്പമോ നിറമോ പോലുള്ള വിശേഷണം സാധാരണയായി നാമത്തിന് മുമ്പ് വരും. a small bag, a new phone എന്ന് പറയുക. This is a bag small എന്ന് പറയരുത്. എന്നാൽ The bag is small എന്ന വാക്യത്തിൽ is-ന് ശേഷം adjective വരാം.",
+            "retry_prompt_ml": "ഇത് ഒരു വലിയ വീട് ആണ്. ഇത് ഒരു പുതിയ ഫോൺ ആണ്. രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "This is a small bag.",
+              "This is a big house.",
+              "This is a new phone."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2360,7 +2374,21 @@
           "expresses_a_simple_need",
           "politely_requests_help_or_rest"
         ],
-        "speaking_prompt_ml": "“I feel …” അല്ലെങ്കിൽ “I am …” ഉപയോഗിച്ച് ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് ഗബ്രൂവിനോട് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയുക. തുടർന്ന് സഹായമോ കുറച്ച് വിശ്രമമോ മാന്യമായി അഭ്യർത്ഥിക്കൂ."
+        "speaking_prompt_ml": "“I feel …” അല്ലെങ്കിൽ “I am …” ഉപയോഗിച്ച് ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് ഗബ്രൂവിനോട് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയുക. തുടർന്ന് സഹായമോ കുറച്ച് വിശ്രമമോ മാന്യമായി അഭ്യർത്ഥിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "feel_verb_without_be",
+            "learner_response_pattern": "I am feel tired.",
+            "likely_issue": "The learner may be combining am with the main verb feel. Use I feel tired or I am tired, but do not put am before feel.",
+            "explanation_ml": "ക്ഷീണം പോലുള്ള വികാരം പറയാൻ I feel tired എന്നും I am tired എന്നും പറയാം. I am feel tired എന്ന് പറയരുത്. feel പ്രധാന ക്രിയയായതിനാൽ അതിന് മുമ്പ് am ചേർക്കേണ്ടതില്ല.",
+            "retry_prompt_ml": "എനിക്ക് സന്തോഷം തോന്നുന്നു. എനിക്ക് ക്ഷീണം തോന്നുന്നു. I feel ... ഉപയോഗിച്ച് പറയൂ.",
+            "accepted_repairs": [
+              "I feel tired.",
+              "I am tired.",
+              "I feel happy."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2525,7 +2553,21 @@
           "suggests_a_shared_activity_with_lets",
           "makes_a_polite_invitation"
         ],
-        "speaking_prompt_ml": "നാളെ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന ഒരു കാര്യം ഗബ്രൂവിനോട് പറയൂ. “Let's …” ഉപയോഗിച്ച് ഒരുമിച്ച് ചെയ്യാവുന്ന ഒരു കാര്യം നിർദ്ദേശിക്കൂ. തുടർന്ന് “Would you like to …?” ഉപയോഗിച്ച് ഒരു സുഹൃത്തിനെ ക്ഷണിക്കൂ."
+        "speaking_prompt_ml": "നാളെ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന ഒരു കാര്യം ഗബ്രൂവിനോട് പറയൂ. “Let's …” ഉപയോഗിച്ച് ഒരുമിച്ച് ചെയ്യാവുന്ന ഒരു കാര്യം നിർദ്ദേശിക്കൂ. തുടർന്ന് “Would you like to …?” ഉപയോഗിച്ച് ഒരു സുഹൃത്തിനെ ക്ഷണിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "will_followed_by_base_verb",
+            "learner_response_pattern": "I will calling you tomorrow.",
+            "likely_issue": "The learner may be using an -ing form after will. A modal auxiliary is followed by the base form of the verb.",
+            "explanation_ml": "ഭാവിയിലെ കാര്യം will ഉപയോഗിച്ച് പറയുമ്പോൾ will കഴിഞ്ഞ് ക്രിയയുടെ അടിസ്ഥാനരൂപം വരണം. I will call you tomorrow എന്നാണ് ശരി; I will calling എന്ന് പറയരുത്. calling എന്ന -ing രൂപം ഇവിടെ വേണ്ട.",
+            "retry_prompt_ml": "ഞാൻ നാളെ നിന്നെ വിളിക്കും. ഞാൻ നാളെ വരും. will ഉപയോഗിച്ച് രണ്ട് വാക്യങ്ങളും പറയൂ.",
+            "accepted_repairs": [
+              "I will call you tomorrow.",
+              "I will come tomorrow.",
+              "I'll call you tomorrow."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
