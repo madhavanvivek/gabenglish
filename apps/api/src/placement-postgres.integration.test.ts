@@ -683,12 +683,16 @@ integration("PostgreSQL placement session integration",()=>{
   let releaseExpiredRace!:()=>void;let signalExpiredRaceStarted!:()=>void;
   const expiredRaceGate=new Promise<void>(resolve=>{releaseExpiredRace=resolve;});
   const expiredRaceStarted=new Promise<void>(resolve=>{signalExpiredRaceStarted=resolve;});
+   let releaseVoiceReceipt!:()=>void;let signalVoiceReceiptStarted!:()=>void;
+   const voiceReceiptGate=new Promise<void>(resolve=>{releaseVoiceReceipt=resolve;});
+   const voiceReceiptStarted=new Promise<void>(resolve=>{signalVoiceReceiptStarted=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
    if(last==="expired-lease-race"){signalExpiredRaceStarted();await expiredRaceGate;}
+    if(last==="voice-receipt-concurrent"){signalVoiceReceiptStarted();await voiceReceiptGate;}
    if(last==="delete-during-provider"){signalDeletedConversationStarted();await deletedConversationGate;}
    if(last==="entitlement-revoked-during-provider"){signalRevokedEntitlementStarted();await revokedEntitlementGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
@@ -828,7 +832,22 @@ integration("PostgreSQL placement session integration",()=>{
    const receiptReuse=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"Trying to reuse the same recording.",request_id:randomUUID(),voice_receipt_id:voiceReceipt.rows[0]!.id}});
    expect(receiptReuse.statusCode).toBe(410);
    expect(receiptReuse.json().error.code).toBe("VOICE_RECEIPT_INVALID");
-   expect(providerCalls).toBe(6);
+    const concurrentReceipt=await pool.query<{id:string}>("INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en') RETURNING id",[userId,conversationId,createHash("sha256").update("voice-receipt-concurrent").digest("hex")]);
+    const callsBeforeReceiptRace=providerCalls;
+    const firstVoiceRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"voice-receipt-concurrent",request_id:randomUUID(),voice_receipt_id:concurrentReceipt.rows[0]!.id}});
+    await voiceReceiptStarted;
+    const competingVoiceRequest=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"voice-receipt-concurrent",request_id:randomUUID(),voice_receipt_id:concurrentReceipt.rows[0]!.id}});
+    expect(competingVoiceRequest.statusCode).toBe(410);
+    expect(competingVoiceRequest.json().error.code).toBe("VOICE_RECEIPT_INVALID");
+    expect(providerCalls).toBe(callsBeforeReceiptRace+1);
+    releaseVoiceReceipt();
+    const firstVoiceCompleted=await firstVoiceRequest;
+    expect(firstVoiceCompleted.statusCode).toBe(200);
+    const reservationAfterRace=await pool.query<{consumed_at:Date|null;reservation_request_id:string|null;reserved_at:Date|null}>("SELECT consumed_at,reservation_request_id,reserved_at FROM gabroo_voice_recognition_receipts WHERE id=$1",[concurrentReceipt.rows[0]!.id]);
+    expect(reservationAfterRace.rows[0]?.consumed_at).toBeInstanceOf(Date);
+    expect(reservationAfterRace.rows[0]?.reservation_request_id).toBeNull();
+    expect(reservationAfterRace.rows[0]?.reserved_at).toBeNull();
+    expect(providerCalls).toBe(callsBeforeReceiptRace+1);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
    expect(read.json().messages).toHaveLength(10);
