@@ -165,7 +165,7 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
    null,
    {},
    {text:"   ",languageDetected:"en",confidence:0.5},
-   {text:"hello",languageDetected:"unknown",confidence:0.5},
+   {text:"hello",languageDetected:"fr",confidence:0.5},
    {text:"hello",languageDetected:"en",confidence:2}
   ];
   for(const providerTranscript of malformed){
