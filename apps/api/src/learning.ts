@@ -21,16 +21,29 @@ function failure(reply:any,requestId:string,status:number,code:string,message:st
  return reply.code(status).send({error:{code,message,request_id:requestId}});
 }
 
+async function resolveLearningAccess(pool:Pool,learnerId:string,direction:Direction):Promise<{paid:boolean;freeCourseId:string|null}>{
+ const paid=Boolean(await getActiveSubscriptionEntitlement(pool,learnerId));
+ if(paid)return {paid:true,freeCourseId:null};
+ const result=await pool.query<{course_id:string}>(`SELECT c.id AS course_id FROM courses c
+  WHERE c.status='published' AND c.learning_direction=$1 AND EXISTS(
+   SELECT 1 FROM modules m JOIN lessons l ON l.module_id=m.id AND l.status='published'
+   JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id AND lv.status='published'
+    AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
+   WHERE m.course_id=c.id
+  ) ORDER BY c.sort_order,c.title LIMIT 1`,[direction]);
+ return {paid:false,freeCourseId:result.rows[0]?.course_id??null};
+}
+
 /** Published, direction-scoped learning catalog. Draft content is never returned. */
 export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,config:AppConfig){
  app.get("/api/v1/progress/overview",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your learning progress.");
-  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view lesson progress.");
   const preference=await pool.query<{learning_direction:Direction}>(
    "SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]
   );
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
+  const access=await resolveLearningAccess(pool,learner.id,direction);
   const result=await pool.query<{
    course_id:string;course_code:string;course_title:string;course_description:string|null;
    total_lessons:number;started_lessons:number;completed_lessons:number;
@@ -51,10 +64,10 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=c.id
       AND p.lesson_id=l.id AND p.lesson_version_id=lv.id
       AND p.learning_direction=c.learning_direction
-    WHERE c.status='published' AND c.learning_direction=$2
+    WHERE c.status='published' AND c.learning_direction=$2 AND ($3::boolean=true OR c.id=$4)
     GROUP BY c.id,c.code,c.title,c.description,c.sort_order
     ORDER BY c.sort_order,c.title`,
-   [learner.id,direction]
+   [learner.id,direction,access.paid,access.freeCourseId]
   );
   const courses=result.rows.map(course=>({
    id:course.course_id,code:course.course_code,title:course.course_title,description:course.course_description,
@@ -71,11 +84,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
  app.get("/api/v1/learning/recommendations/next",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your next lesson.");
-  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to receive lesson recommendations.");
   const preference=await pool.query<{learning_direction:Direction}>(
    "SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]
   );
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
+  const access=await resolveLearningAccess(pool,learner.id,direction);
   const candidates=await pool.query<{
    course_id:string;course_code:string;course_title:string;course_description:string|null;course_sort:number;
    module_id:string;module_title:string;module_sort:number;
@@ -96,9 +109,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.course_id=c.id
       AND p.lesson_id=l.id AND p.lesson_version_id=lv.id
       AND p.learning_direction=c.learning_direction
-    WHERE c.status='published' AND c.learning_direction=$2
+    WHERE c.status='published' AND c.learning_direction=$2 AND ($3::boolean=true OR c.id=$4)
     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
-   [learner.id,direction]
+   [learner.id,direction,access.paid,access.freeCourseId]
   );
   const recommendation=selectLearningRecommendation(candidates.rows,direction);
   return {
@@ -110,12 +123,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
  app.get("/api/v1/learning/courses",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in with your verified account to view your learning path.");
-  const entitlement=await getActiveSubscriptionEntitlement(pool,learner.id);
-  if(!entitlement)return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active Gabenglish subscription is required to access lessons.");
   const preference=await pool.query<{learning_direction:Direction}>(
    "SELECT learning_direction FROM user_preferences WHERE user_id=$1",[learner.id]
   );
   const direction=preference.rows[0]?.learning_direction??"ml_to_en";
+  const access=await resolveLearningAccess(pool,learner.id,direction);
   const rows=await pool.query<CatalogRow>(
    `SELECT c.id AS course_id,c.code AS course_code,c.title AS course_title,
      c.description AS course_description,c.sort_order AS course_sort,
@@ -130,9 +142,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     LEFT JOIN lesson_versions lv ON lv.id=l.current_published_version_id
       AND lv.lesson_id=l.id AND lv.status='published'
       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
-    WHERE c.status='published' AND c.learning_direction=$1
+    WHERE c.status='published' AND c.learning_direction=$1 AND ($2::boolean=true OR c.id=$3)
     ORDER BY c.sort_order,m.sort_order,l.sort_order`,
-   [direction]
+   [direction,access.paid,access.freeCourseId]
   );
   const courses=new Map<string,{id:string;code:string;title:string;description:string|null;direction:Direction;source_language:string;target_language:string;support_language:string;modules:Map<string,{id:string;title:string;lessons:Array<Record<string,unknown>>}>}>();
   for(const row of rows.rows){
@@ -159,7 +171,6 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
  app.get("/api/v1/learning/lessons/:id",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to open this lesson.");
-  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to access lessons.");
   const id=(request.params as {id?:string}).id??"";
   if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
   const result=await pool.query<{
@@ -185,6 +196,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const access=await resolveLearningAccess(pool,learner.id,lesson.learning_direction);
+  if(!access.paid&&access.freeCourseId!==lesson.course_id)return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to access this course.");
   const safeContent=projectLearnerLessonContent(lesson.content);
   if(!safeContent){request.log.error({request_id:request.id,lesson_id:id},"Published lesson content does not match the learner-safe schema");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
   return {lesson:{id:lesson.lesson_id,slug:lesson.slug,title:lesson.title,version_id:lesson.version_id,version:lesson.version_number,learning_direction:lesson.learning_direction,source_language:lesson.source_language,target_language:lesson.target_language,support_language:lesson.support_language,content:safeContent,script_mode:lesson.script_mode,register:lesson.register,dialect_scope:lesson.dialect_scope,romanisation:lesson.romanisation},progress:lesson.progress_status?{status:lesson.progress_status,progress_percent:Number(lesson.progress_percent),updated_at:lesson.progress_updated_at}:null};
@@ -192,7 +205,6 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
  app.post("/api/v1/learning/lessons/:id/progress",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to save lesson progress.");
-  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to save lesson progress.");
   const id=(request.params as {id?:string}).id??"";
   if(!lessonIdPattern.test(id))return failure(reply,request.id,400,"INVALID_LESSON_ID","This lesson link is invalid.");
   const body=request.body as {progress_percent?:unknown}|null;
@@ -215,6 +227,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    );
    const lesson=current.rows[0];
    if(!lesson){await client.query("ROLLBACK");return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");}
+   const access=await resolveLearningAccess(pool,learner.id,lesson.direction);
+   if(!access.paid&&access.freeCourseId!==lesson.course_id){await client.query("ROLLBACK");return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to access this course.");}
    if(percent===100){
     const safeContent=projectLearnerLessonContent(lesson.content);
     if(!safeContent){await client.query("ROLLBACK");return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");}
@@ -286,7 +300,6 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
  app.post("/api/v1/learning/lessons/:id/exercises/:exerciseId/attempts",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to submit an exercise.");
-  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to submit exercises.");
   const params=request.params as {id?:string;exerciseId?:string};
   const id=params.id??"",exerciseId=params.exerciseId??"";
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This exercise link is invalid.");
@@ -303,6 +316,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const lesson=result.rows[0];
   if(!lesson)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const access=await resolveLearningAccess(pool,learner.id,lesson.learning_direction);
+  if(!access.paid&&access.freeCourseId!==lesson.course_id)return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to access this course.");
   const learnerContent=projectLearnerLessonContent(lesson.content);
   if(!learnerContent)return failure(reply,request.id,503,"LESSON_CONTENT_UNAVAILABLE","This lesson is being prepared and is not available yet.");
   const exercises=learnerContent.blocks.filter((block):block is Extract<typeof block,{type:"exercise"}>=>block.type==="exercise");
@@ -346,12 +361,11 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
  app.get("/api/v1/learning/lessons/:id/exercises/:exerciseId/attempts",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return failure(reply,request.id,401,"VERIFIED_ACCOUNT_REQUIRED","Please sign in to view your exercise history.");
-  if(!await getActiveSubscriptionEntitlement(pool,learner.id))return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to view exercise history.");
   const params=request.params as {id?:string;exerciseId?:string};
   const id=params.id??"",exerciseId=params.exerciseId??"";
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This exercise link is invalid.");
-  const lesson=await pool.query<{version_id:string;learning_direction:Direction;content:unknown}>(
-   `SELECT lv.id AS version_id,c.learning_direction,lv.content
+  const lesson=await pool.query<{course_id:string;version_id:string;learning_direction:Direction;content:unknown}>(
+   `SELECT c.id AS course_id,lv.id AS version_id,c.learning_direction,lv.content
     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
@@ -361,6 +375,8 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   );
   const published=lesson.rows[0];
   if(!published)return failure(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
+  const access=await resolveLearningAccess(pool,learner.id,published.learning_direction);
+  if(!access.paid&&access.freeCourseId!==published.course_id)return failure(reply,request.id,403,"PAID_SUBSCRIPTION_REQUIRED","An active subscription is required to access this course.");
   const content=published.content as {blocks?:unknown};
   const exerciseExists=Array.isArray(content?.blocks)&&content.blocks.some(block=>
    typeof block==="object"&&block!==null&&(block as Record<string,unknown>).type==="exercise"&&(block as Record<string,unknown>).id===exerciseId
