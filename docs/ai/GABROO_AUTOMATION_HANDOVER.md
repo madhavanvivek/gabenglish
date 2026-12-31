@@ -2361,3 +2361,22 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Run the documented physical Android voice acceptance against the verified app SHA, capture redacted results for both learning directions, and fix only reproduced defects with focused tests in this same PR.
+
+
+## Automation continuation — 2026-12-31 (stale voice reservation recovery)
+
+### Exact-head verification
+- PR #391 remains open, draft, mergeable and unmerged on `fix/gabroo-transcript-explicit-confirmation`.
+- Added PostgreSQL integration coverage for an interrupted voice-receipt request whose reservation is older than the 60-second recovery lease. The test verifies a new request can reserve and consume the receipt, clears reservation metadata, and invokes the provider exactly once.
+- Code/test commit: `d3d272a6fc7faeabe8dcb7a36f6fc94af972ab8c`.
+- Exact-head push workflow [#52960167229](https://github.com/madhavanvivek/gabenglish/actions/runs/52960167229): API passed and mobile passed.
+- Exact-head pull-request workflow [#52960169770](https://github.com/madhavanvivek/gabenglish/actions/runs/52960169770): API passed and mobile passed.
+- Both workflows completed API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests and Android Expo bundle export.
+
+### Remaining gates
+- Physical Android voice acceptance remains NOT RUN for `ml_to_en` and `en_to_ml`. Use the non-production/mock-provider checklist in `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`; CI bundle export is not device acceptance.
+- Human code review and curriculum editorial review remain outstanding. PR #391 remains draft.
+- No provider activation, paid recognition usage, curriculum publication, merge or production deployment occurred.
+
+### Next step
+- Continue with the documented Android voice acceptance preparation and arrange a physical Android/emulator session. Only change code for reproduced defects, with focused regression coverage; preserve all release gates.
