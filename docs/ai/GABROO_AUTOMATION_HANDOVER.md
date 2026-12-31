@@ -2280,3 +2280,10 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify push and pull-request CI against the exact current PR #391 head `e98e17f067bdc2fd9cedcb40bb44fbd4db8d9d29`; inspect and fix any failure in the same focused PR before moving to physical Android acceptance.
+
+
+### Final state recheck — 2026-12-31
+- The handover update itself is commit `f9eb9f1fdcebd3a29b032e6097e98d2005e7043a`; this is the current PR #391 branch head at the final recheck.
+- Code commit `e98e17f067bdc2fd9cedcb40bb44fbd4db8d9d29` has push workflow `52901678131` in progress (API and mobile jobs). The PR workflow `52901685009` is also in progress against the updated PR head. Neither result is complete; do not claim CI success for the latest code/handover head.
+- PR #391 remains open and draft, currently reported non-mergeable while checks are running; no human reviews have been submitted. PR #389 and #390 remain open/draft/mergeable at the exact heads recorded above; their exact-head push and PR workflows passed.
+- The next action remains to inspect the two in-progress runs and fix any exact-head failures. No merge, deployment, provider selection, paid service use, voice approval or curriculum publication.
