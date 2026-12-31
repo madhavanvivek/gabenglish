@@ -2197,7 +2197,21 @@
           "describes_its_location_with_a_place_word",
           "describes_current_weather"
         ],
-        "speaking_prompt_ml": "പരിചിതമായ ഒരു സ്ഥലത്തെ കുറിച്ച് പറയുകയും near, in, opposite പോലുള്ള വാക്കുകൾ ഉപയോഗിച്ച് അത് എവിടെയാണെന്ന് വിവരിക്കുകയും ചെയ്യൂ. തുടർന്ന് ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു ചെറിയ വാക്യം പറയൂ."
+        "speaking_prompt_ml": "പരിചിതമായ ഒരു സ്ഥലത്തെ കുറിച്ച് പറയുകയും near, in, opposite പോലുള്ള വാക്കുകൾ ഉപയോഗിച്ച് അത് എവിടെയാണെന്ന് വിവരിക്കുകയും ചെയ്യൂ. തുടർന്ന് ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു ചെറിയ വാക്യം പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "weather_clause_needs_be",
+            "learner_response_pattern": "It raining today.",
+            "likely_issue": "The learner may be omitting the auxiliary verb is from the present continuous weather expression.",
+            "explanation_ml": "ഇപ്പോൾ മഴ പെയ്യുന്നു എന്ന് പറയാൻ It is raining today എന്ന് ഉപയോഗിക്കുക. Present continuous രൂപത്തിൽ is/am/are കഴിഞ്ഞ് ക്രിയയുടെ -ing രൂപം വരണം. It raining എന്ന് മാത്രം പറയരുത്.",
+            "retry_prompt_ml": "ഇന്ന് മഴ പെയ്യുകയാണ്. ഇപ്പോൾ കാറ്റ് വീശുകയാണ്. ഈ രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "It is raining today.",
+              "It is windy today.",
+              "It is raining now."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2741,7 +2755,21 @@
           "gives_a_simple_reason",
           "states_a_simple_opinion_using_i_think"
         ],
-        "speaking_prompt_ml": "ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. “I think …” ഉപയോഗിച്ച് അഭിപ്രായം പറയൂ. തുടർന്ന് അത് ഇഷ്ടമാണെന്ന് പറഞ്ഞ് “because …” ഉപയോഗിച്ച് കാരണം വ്യക്തമാക്കൂ."
+        "speaking_prompt_ml": "ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. “I think …” ഉപയോഗിച്ച് അഭിപ്രായം പറയൂ. തുടർന്ന് അത് ഇഷ്ടമാണെന്ന് പറഞ്ഞ് “because …” ഉപയോഗിച്ച് കാരണം വ്യക്തമാക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "because_needs_complete_reason",
+            "learner_response_pattern": "I like this book because interesting.",
+            "likely_issue": "The learner may be leaving out the subject and verb in a reason clause. Add a complete short clause after because.",
+            "explanation_ml": "because ഉപയോഗിച്ച് കാരണം പറയുമ്പോൾ അതിന് ശേഷം ഒരു പൂർണ്ണ ആശയം ചേർക്കുക. I like this book because it is interesting എന്നാണ് ശരി. കാരണം പറയുന്ന ഭാഗത്ത് it is പോലുള്ള subject, verb എന്നിവ മറക്കരുത്.",
+            "retry_prompt_ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്, കാരണം അത് മനോഹരമാണ്. എനിക്ക് ഈ സ്ഥലം ഇഷ്ടമാണ്, കാരണം അത് ശാന്തമാണ്. because ഉപയോഗിച്ച് പറയൂ.",
+            "accepted_repairs": [
+              "I like this book because it is interesting.",
+              "I like this song because it is beautiful.",
+              "I like this place because it is peaceful."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2901,7 +2929,21 @@
           "communicates_a_journey_duration",
           "asks_where_the_bus_stop_is"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ. ബസ് സ്റ്റോപ്പ് എവിടെയാണെന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ. ബസ് സ്റ്റോപ്പ് എവിടെയാണെന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "transport_mode_uses_by",
+            "learner_response_pattern": "I go to work with bus.",
+            "likely_issue": "The learner may be translating the transport phrase literally. Use by before a transport mode when describing how you travel.",
+            "explanation_ml": "യാത്രാമാർഗം പറയുമ്പോൾ സാധാരണയായി by bus, by train, by car എന്ന് ഉപയോഗിക്കുക. I go to work by bus എന്നാണ് ശരി. എന്നാൽ on the bus എന്നും പറയാം; അത് ബസിനുള്ളിലാണെന്നോ ബസിൽ യാത്ര ചെയ്യുകയാണെന്നോ പറയുന്ന വേറൊരു ഘടനയാണ്.",
+            "retry_prompt_ml": "ഞാൻ ബസിലാണ് ജോലിക്ക് പോകുന്നത്. ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്. by ഉപയോഗിച്ച് രണ്ട് വാക്യങ്ങളും പറയൂ.",
+            "accepted_repairs": [
+              "I go to work by bus.",
+              "I travel by train.",
+              "I go to school by bus."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
