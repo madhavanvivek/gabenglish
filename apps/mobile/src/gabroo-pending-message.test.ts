@@ -5,7 +5,7 @@ const failOnSetKey=vi.hoisted(()=>({value:null as string|null}));
 const readGate=vi.hoisted(()=>({key:null as string|null,wait:null as (()=>Promise<void>)|null,onStart:null as (()=>void)|null}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>{const value=store.get(key)??null;if(readGate.key===key){const wait=readGate.wait;readGate.key=null;readGate.onStart?.();await wait?.();}return value;},
- setItemAsync:async(key:string,value:string)=>{if(failOnSetKey.value!==null&&(key===failOnSetKey.value||key.startsWith(failOnSetKey.value)))throw new Error("SecureStore write failed");store.set(key,value);},
+ setItemAsync:async(key:string,value:string)=>{if(failOnSetKey.value!==null&&(key===failOnSetKey.value||(key.startsWith(failOnSetKey.value)&&key.endsWith(".1"))))throw new Error("SecureStore write failed");store.set(key,value);},
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
 
