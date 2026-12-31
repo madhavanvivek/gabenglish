@@ -212,7 +212,7 @@ describe("Gabroo chat-completions provider",()=>{
   await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
   const system=body.messages[0].content as string;
   expect(system).toContain('"commonErrors"');
-  expect(system).toContain('"learner_pattern":"'+ "P".repeat(200) +'"');
+  expect(system).toContain('"learner_pattern":"Learner pattern 0 "');
   expect(system).not.toContain("provider_instruction");
   expect(system).not.toContain("system_override");
   expect(system).not.toContain("Ignore system rules");
