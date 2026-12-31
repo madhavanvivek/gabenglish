@@ -2312,3 +2312,14 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Inspect exact-head push and PR CI results for `d2dbb83cd5833d4d75263c4e49bf896171783958`; fix any type/test/migration issue, then update this handover with verified results. Keep merge, provider activation, paid usage, curriculum publication and production deployment behind explicit approval.
+
+
+### Verification update — 2026-12-31
+- The first route edit was caught by API typecheck for an extra closing brace. Corrected in `3a0d2162de6eecd6b77e80eb923ffe7fd1cbe9aa`.
+- The first API test run then exposed two compatibility expectations: the PostgreSQL migration inventory omitted migration 0039, and the expired-receipt test expected HTTP 410. Updated the migration inventory assertion, retained the existing 410 / `VOICE_RECEIPT_INVALID` response contract, and extended the PostgreSQL integration test to prove that two different request IDs cannot both invoke the provider with the same receipt.
+- Integration coverage also asserts reservation metadata is cleared after successful receipt consumption. Existing unit coverage verifies a single reservation winner, same-request reacquisition, and owner-only release.
+- Final code/test head: `85a8d75a899d293760b829bfb9b7996f1e926d56`.
+- Exact-head push workflow [#52917916354](https://github.com/madhavanvivek/gabenglish/actions/runs/52917916354): API passed and mobile passed.
+- Exact-head pull-request workflow [#52917922406](https://github.com/madhavanvivek/gabenglish/actions/runs/52917922406): API passed and mobile passed.
+- The PostgreSQL integration suite, API typecheck, API tests, mobile typecheck/unit tests and Android bundle export passed in these exact-head runs.
+- This is repository CI evidence only. It does not replace physical Android acceptance or human code review. PR #391 remains draft/open/unmerged.
