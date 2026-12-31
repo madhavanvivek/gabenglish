@@ -509,8 +509,9 @@ export async function registerGabrooConversationRoutes(app:FastifyInstance,pool:
    await writeClient.query("COMMIT");
    return result;
   }catch(e){
-    if(parsedBody.data.voice_receipt_id)await releaseGabrooVoiceReceiptReservation(pool,parsedBody.data.voice_receipt_id,parsedBody.data.request_id).catch(()=>undefined);
+   // Roll back before releasing: the transaction may still hold the receipt row lock.
    await writeClient.query("ROLLBACK").catch(()=>undefined);
+   if(parsedBody.data.voice_receipt_id)await releaseGabrooVoiceReceiptReservation(pool,parsedBody.data.voice_receipt_id,parsedBody.data.request_id).catch(()=>undefined);
    request.log.error({request_id:request.id},"Gabroo conversation save failed");
    return error(reply,request.id,503,"GABROO_REPLY_UNAVAILABLE","Gabroo could not save this reply. Your message was not saved; please try again.");
   }finally{
