@@ -66,8 +66,8 @@ describe("Gabroo approved curriculum context",()=>{
   const coaching=buildGabrooCurriculumContext([candidate],"ml_to_en")[0]?.tutorCoaching;
   expect(coaching?.commonErrors).toHaveLength(18);
   expect(coaching?.commonErrors[0]).toEqual({
-   learner_pattern:"P0"+"P".repeat(199),
-   correction_en:"C0"+"C".repeat(299),
+   learner_pattern:"P0"+"P".repeat(198),
+   correction_en:"C0"+"C".repeat(298),
    explanation_ml:"മ".repeat(400),
    retry_prompt_ml:"വ".repeat(300)
   });
