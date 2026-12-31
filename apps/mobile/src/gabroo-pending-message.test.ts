@@ -65,6 +65,20 @@ describe("Gabroo pending message secure storage",()=>{
   expect([...store.keys()].some(name=>name.includes(requestId))).toBe(false);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(next);
  });
+
+ it("removes obsolete trailing chunks when the same request is rewritten with shorter text",async()=>{
+  const conversationId="123e4567-e89b-42d3-a456-426614174000";
+  const previous={conversationId,text:"Long recoverable message ".repeat(900),requestId};
+  await savePendingGabrooMessage(key,previous);
+  const previousManifest=JSON.parse(store.get(key)??"{}");
+  expect(previousManifest.chunks).toBeGreaterThan(1);
+  const replacement={conversationId,text:"Short corrected message.",requestId};
+  await savePendingGabrooMessage(key,replacement);
+  const nextManifest=JSON.parse(store.get(key)??"{}");
+  expect(nextManifest.chunks).toBe(1);
+  expect(store.has(key+".v2."+requestId+".1")).toBe(false);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(replacement);
+ });
  it("rejects manifests with an invalid request ID before reading chunk keys",async()=>{
   store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId:"../../unexpected",chunks:1}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
