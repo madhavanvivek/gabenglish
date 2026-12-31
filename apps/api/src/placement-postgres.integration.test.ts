@@ -858,6 +858,17 @@ integration("PostgreSQL placement session integration",()=>{
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
    expect(afterConcurrent.rows[0]).toMatchObject({turn_count:7,message_count:"14"});
+   const staleReservationReceipt=await pool.query<{id:string}>("INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en') RETURNING id",[userId,conversationId,createHash("sha256").update("stale-reservation-transcript").digest("hex")]);
+   const staleReservationOwner=randomUUID();
+   await pool.query("UPDATE gabroo_voice_recognition_receipts SET reservation_request_id=$2,reserved_at=now()-interval '2 minutes' WHERE id=$1",[staleReservationReceipt.rows[0]!.id,staleReservationOwner]);
+   const callsBeforeStaleReservation=providerCalls;
+   const staleReservationSend=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"recovering after an abandoned voice request",request_id:randomUUID(),voice_receipt_id:staleReservationReceipt.rows[0]!.id}});
+   expect(staleReservationSend.statusCode).toBe(200);
+   const recoveredReservation=await pool.query<{consumed_at:Date|null;reservation_request_id:string|null;reserved_at:Date|null}>("SELECT consumed_at,reservation_request_id,reserved_at FROM gabroo_voice_recognition_receipts WHERE id=$1",[staleReservationReceipt.rows[0]!.id]);
+   expect(recoveredReservation.rows[0]?.consumed_at).toBeInstanceOf(Date);
+   expect(recoveredReservation.rows[0]?.reservation_request_id).toBeNull();
+   expect(recoveredReservation.rows[0]?.reserved_at).toBeNull();
+   expect(providerCalls).toBe(callsBeforeStaleReservation+1);
    const expiredRaceId=randomUUID();
    const expiredRaceMessage="expired-lease-race";
    const expiredRaceHash=createHash("sha256").update(expiredRaceMessage).digest("hex");
