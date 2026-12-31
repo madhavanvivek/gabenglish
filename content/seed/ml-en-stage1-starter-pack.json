@@ -3155,7 +3155,21 @@
           "describes_work_study_or_daily_responsibilities",
           "describes_two_regular_activities_in_selected_context"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലി, പഠനം, അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ എന്നിവയെക്കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലി, പഠനം, അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ എന്നിവയെക്കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "unneeded_be_before_work",
+            "learner_response_pattern": "I am work at a shop.",
+            "likely_issue": "The learner may be adding am before a simple-present verb when describing a regular job.",
+            "explanation_ml": "പതിവായി ചെയ്യുന്ന ജോലിയെക്കുറിച്ച് പറയുമ്പോൾ I work എന്ന് പറയാം. I എന്നതിന് ശേഷം work എന്ന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. ഇപ്പോൾ ജോലി ചെയ്യുകയാണ് എന്ന് പ്രത്യേകം പറയുമ്പോൾ മാത്രമാണ് I am working ഉപയോഗിക്കുന്നത്.",
+            "retry_prompt_ml": "ഞാൻ ഒരു ചെറിയ കമ്പനിയിൽ ജോലി ചെയ്യുന്നു. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "I work at a small company.",
+              "I work for a small company.",
+              "I am working at a small company."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3328,7 +3342,21 @@
           "leaves_a_clear_short_message",
           "states_when_they_will_call_back"
         ],
-        "speaking_prompt_ml": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിക്കൂ. മറുവശത്തുള്ള ആളോട് ഒരു നിമിഷം കാത്തിരിക്കാൻ പറയൂ. സംസാരിക്കേണ്ട വ്യക്തി ലഭ്യമല്ലെങ്കിൽ ഒരു ചെറിയ സന്ദേശം നൽകൂ. പിന്നീട് എപ്പോൾ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ."
+        "speaking_prompt_ml": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിക്കൂ. മറുവശത്തുള്ള ആളോട് ഒരു നിമിഷം കാത്തിരിക്കാൻ പറയൂ. സംസാരിക്കേണ്ട വ്യക്തി ലഭ്യമല്ലെങ്കിൽ ഒരു ചെറിയ സന്ദേശം നൽകൂ. പിന്നീട് എപ്പോൾ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "base_verb_after_will_call_back",
+            "learner_response_pattern": "I will calling you back.",
+            "likely_issue": "The learner may be using the -ing form after the modal verb will instead of the base verb.",
+            "explanation_ml": "ഭാവിയിൽ ചെയ്യാമെന്ന് പറയുമ്പോൾ will കഴിഞ്ഞ് ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ will calling എന്നല്ല, will call എന്നാണ് പറയേണ്ടത്. I'll എന്നത് I will എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
+            "retry_prompt_ml": "ഞാൻ നാളെ നിങ്ങളെ തിരിച്ചു വിളിക്കാം. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I will call you back tomorrow.",
+              "I'll call you back tomorrow.",
+              "I will call tomorrow."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3489,7 +3517,21 @@
           "asks_about_availability",
           "suggests_an_alternative_meeting_time"
         ],
-        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനോട് അവരുടെ പുസ്തകം കടം വാങ്ങാമോ എന്ന് വിനയത്തോടെ ചോദിക്കൂ. തുടർന്ന് ഇന്ന് വൈകുന്നേരം കണ്ടുമുട്ടാൻ സമയമുണ്ടോ എന്ന് അന്വേഷിക്കൂ. കഴിയില്ലെങ്കിൽ നാളെ കണ്ടുമുട്ടാമെന്ന് നിർദ്ദേശിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനോട് അവരുടെ പുസ്തകം കടം വാങ്ങാമോ എന്ന് വിനയത്തോടെ ചോദിക്കൂ. തുടർന്ന് ഇന്ന് വൈകുന്നേരം കണ്ടുമുട്ടാൻ സമയമുണ്ടോ എന്ന് അന്വേഷിക്കൂ. കഴിയില്ലെങ്കിൽ നാളെ കണ്ടുമുട്ടാമെന്ന് നിർദ്ദേശിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "unneeded_preposition_before_this_evening",
+            "learner_response_pattern": "Are you free in this evening?",
+            "likely_issue": "The learner may be adding the preposition in before the time expression this evening.",
+            "explanation_ml": "this morning, this afternoon, this evening എന്നീ പ്രയോഗങ്ങൾക്ക് മുമ്പിൽ സാധാരണയായി in ചേർക്കേണ്ടതില്ല. Are you free this evening? എന്ന് നേരിട്ട് ചോദിക്കാം.",
+            "retry_prompt_ml": "നാളെ രാവിലെ നിങ്ങൾക്ക് സമയമുണ്ടോ? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Are you free tomorrow morning?",
+              "Are you available tomorrow morning?",
+              "Do you have time tomorrow morning?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
