@@ -794,4 +794,27 @@ describe("Gabroo chat-completions provider",()=>{
   expect(system).not.toContain('"commonErrors"');
  });
 
+
+ it("deduplicates equivalent coaching again at the final provider boundary",async()=>{
+  const config=loadConfig({NODE_ENV:"test",GABROO_PROVIDER_URL:"https://provider.example/v1/chat/completions",GABROO_PROVIDER_API_KEY:"test-secret",GABROO_PROVIDER_MODEL:"gabroo-test"});
+  let body:any;
+  const provider=createGabrooChatCompletionsProvider(config,async(_url,init)=>{
+   body=JSON.parse(String(init?.body));
+   return new Response(JSON.stringify({choices:[{message:{content:"Let's practise."}}]}),{status:200,headers:{"content-type":"application/json"}});
+  })!;
+  const first={learner_pattern:"I am come from Kozhikode.",correction_en:"I am from Kozhikode.",explanation_ml:"സ്ഥലം പറയാൻ am from ഉപയോഗിക്കുക.",retry_prompt_ml:"വീണ്ടും പറയൂ."};
+  const duplicate={...first,learner_pattern:"  i am   come from kozhikode.  ",correction_en:"i am from kozhikode."};
+  const distinct={...first,correction_en:"I come from Kozhikode."};
+  const lesson:any={
+   lessonId:"lesson-provider-deduplication",slug:"provider-deduplication",title:"Provider deduplication",version:1,stage:1,
+   learningDirection:"ml_to_en",roleplayFocusLanguage:"en",roleplayFocus:[],
+   tutorCoaching:{commonErrors:[first,duplicate,distinct]},
+   content:{schema_version:1,blocks:[{type:"text",body:"A safe lesson."}]}
+  };
+  await provider.reply({mode:"gentle_correction",supportLanguage:"ml",learningDirection:"ml_to_en",targetLanguage:"en",history:[],signal:new AbortController().signal,teachingPolicy:policy,curriculumContext:[lesson]});
+  const system=body.messages[0].content as string;
+  expect((system.match(/"learner_pattern"/gu)??[]).length).toBe(2);
+  expect(system).toContain('"correction_en":"I come from Kozhikode."');
+  expect(system).not.toContain('"learner_pattern":"  i am');
+ });
 });
