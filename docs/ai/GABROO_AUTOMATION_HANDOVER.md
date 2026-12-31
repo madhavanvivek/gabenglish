@@ -2253,3 +2253,30 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify push and pull-request CI for the exact current PR #391 head after the two commits above; inspect any failed job and fix it in this same focused PR. Then retain human review and physical Android acceptance as release gates.
+
+
+## Automation continuation — 2026-12-31 (transcript confirmation UI audit)
+
+### Repository state checked
+- Inspected repository branches (first 100 returned; inventory may be incomplete), latest default-branch commits, open pull requests, exact PR heads, workflow runs, and PR #391 review submissions/threads.
+- Default branch `main` remains at `49f20dfb9e981cbfc9239d26a5d2f6fa2f597281`; this handover is not present on `main`. Continue maintaining it on the existing PR #391 branch rather than creating another PR or changing the default branch.
+- PR #391 is open, draft, unmerged and mergeable. Before this run it was at `265a368ff53feb63c50c38e424da273f0f8682a8`; no submitted reviews or inline review threads were returned.
+- PR #389 remains draft/open at `561fd6128f6198b8c8cf6a013b4d7c27d7b062b4`; exact-head push workflows `52523665228` and `52522150337`, and PR workflow `52522162399`, are successful.
+- PR #390 remains draft/open at `674166aeddd1351d76da4febbe3b0284228132e6`; exact-head push workflow `52523962118` and PR workflow `52523964928` are successful.
+- PR #391 exact-head `265a368ff53feb63c50c38e424da273f0f8682a8` had successful push workflow `52781736045` and PR workflow `52781743748`.
+
+### New focused code change
+- Re-audited the learner-reviewed transcript UI in `apps/mobile/app/gabroo.tsx` against the 12,000-character contract boundary.
+- Found a duplicated identical length guard in `sendReviewedTranscript`. Removed the redundant second check without changing the fail-closed behavior or learner-facing validation message.
+- Code commit: `e98e17f067bdc2fd9cedcb40bb44fbd4db8d9d29`.
+- The latest exact PR #391 head after this commit is expected to be rechecked; no push or PR workflow was returned for `e98e17f067bdc2fd9cedcb40bb44fbd4db8d9d29` at the time of this handover update. Exact-head CI is pending/unverified. Do not claim it passed.
+- The duplicate guard was the only code change in this iteration. Existing tests still cover the contract boundary at 12,000 and 12,001 characters; no test source was changed in this iteration.
+
+### Safety, review and release gates
+- PR #391 remains open/draft/unmerged and requires human code review. Repository CI success at earlier exact heads does not validate the new commit.
+- Physical Android acceptance remains outstanding. CI bundle export does not prove microphone permissions, lifecycle interruptions or device capture behavior.
+- Stage 1 content remains unpublished pending educator, fluent Kerala Malayalam, English-language and learning-design review.
+- No AI provider was selected, no paid API/service was used, no voice was approved, no curriculum was published, and no PR was merged or production deployment performed.
+
+### Single next implementation step
+- Verify push and pull-request CI against the exact current PR #391 head `e98e17f067bdc2fd9cedcb40bb44fbd4db8d9d29`; inspect and fix any failure in the same focused PR before moving to physical Android acceptance.
