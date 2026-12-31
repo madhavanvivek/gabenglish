@@ -1059,7 +1059,21 @@
             "example_ml": "എനിക്ക് ചായ ഓർഡർ ചെയ്യണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പാനീയമോ ഗബ്രൂവിനോട് പറയൂ. ഒരു ഭക്ഷണമോ പാനീയമോ മാന്യമായി ഓർഡർ ചെയ്യൂ. തുടർന്ന് നിങ്ങൾ കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ച് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പാനീയമോ ഗബ്രൂവിനോട് പറയൂ. ഒരു ഭക്ഷണമോ പാനീയമോ മാന്യമായി ഓർഡർ ചെയ്യൂ. തുടർന്ന് നിങ്ങൾ കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ച് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "preference_like_without_be",
+            "learner_response_pattern": "I am like tea.",
+            "likely_issue": "The learner may be treating like as an adjective and adding am, instead of using like as the main verb for a preference.",
+            "explanation_ml": "ഇഷ്ടം പറയുമ്പോൾ like ഒരു പ്രധാന ക്രിയയായി ഉപയോഗിക്കുന്നു. അതിന് മുമ്പ് am ചേർക്കേണ്ടതില്ല. അതിനാൽ I am like tea എന്നതിന് പകരം I like tea എന്ന് പറയുക. ഒരാളുടെ ഇപ്പോഴത്തെ അവസ്ഥയോ സ്വഭാവമോ വിശേഷിപ്പിക്കുമ്പോൾ മാത്രമാണ് am + adjective ഉപയോഗിക്കുന്നത്; ഉദാഹരണത്തിന് I am happy.",
+            "retry_prompt_ml": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. ഇത് ഇംഗ്ലീഷിൽ പറയൂ. തുടർന്ന് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള മറ്റൊരു പാനീയവും പറയൂ.",
+            "accepted_repairs": [
+              "I like tea.",
+              "I enjoy tea.",
+              "Tea is something I like."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
