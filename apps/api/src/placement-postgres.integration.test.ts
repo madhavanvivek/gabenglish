@@ -850,14 +850,14 @@ integration("PostgreSQL placement session integration",()=>{
     expect(providerCalls).toBe(callsBeforeReceiptRace+1);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
-   expect(read.json().messages).toHaveLength(10);
+   expect(read.json().messages).toHaveLength(12);
    const simultaneous=await Promise.all([
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request one",request_id:randomUUID()}}),
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request two",request_id:randomUUID()}})
    ]);
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
-   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:6,message_count:"12"});
+   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:7,message_count:"14"});
    const expiredRaceId=randomUUID();
    const expiredRaceMessage="expired-lease-race";
    const expiredRaceHash=createHash("sha256").update(expiredRaceMessage).digest("hex");
