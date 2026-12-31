@@ -4255,7 +4255,21 @@
             "example_ml": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ഹോട്ടലിൽ എത്തിയെന്ന് കരുതൂ. ബുക്കിംഗ് ഉണ്ടെന്ന് റിസപ്ഷനിൽ പറയൂ, ബുക്കിംഗ് പേര് അറിയിക്കൂ, ചെക്ക്-ഔട്ട് സമയം ചോദിക്കൂ, വൈ-ഫൈ ലഭ്യമാണോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ഹോട്ടലിൽ എത്തിയെന്ന് കരുതൂ. ബുക്കിംഗ് ഉണ്ടെന്ന് റിസപ്ഷനിൽ പറയൂ, ബുക്കിംഗ് പേര് അറിയിക്കൂ, ചെക്ക്-ഔട്ട് സമയം ചോദിക്കൂ, വൈ-ഫൈ ലഭ്യമാണോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "reservation_under_name_preposition",
+            "learner_response_pattern": "I have reservation in Anu Nair.",
+            "likely_issue": "The learner may omit the article before reservation and use in instead of under to identify the booking name.",
+            "explanation_ml": "ഒരു ബുക്കിംഗ് ഉണ്ടെന്ന് പറയുമ്പോൾ I have a reservation എന്ന് പറയുക. ബുക്കിംഗ് ഏത് പേരിലാണെന്ന് വ്യക്തമാക്കാൻ under ഉപയോഗിക്കാം: a reservation under Anu Nair. ഇവിടെ under എന്നത് പേരിനെ സൂചിപ്പിക്കുന്ന പ്രയോഗമാണ്.",
+            "retry_prompt_ml": "മീര നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I have a reservation under Meera Nair.",
+              "The reservation is under Meera Nair.",
+              "I have a booking under Meera Nair."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "The reservation is under Anu Nair.",
@@ -4427,7 +4441,21 @@
             "example_ml": "ദയവായി അത് പരിശോധിക്കാമോ?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ഫോൺ ചാർജ് ആകുന്നില്ലെന്നോ ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്നോ കരുതൂ. പ്രശ്നം എന്താണെന്ന് വിശദീകരിച്ച് അത് പരിശോധിക്കാൻ വിനയത്തോടെ സഹായം ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ഫോൺ ചാർജ് ആകുന്നില്ലെന്നോ ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്നോ കരുതൂ. പ്രശ്നം എന്താണെന്ന് വിശദീകരിച്ച് അത് പരിശോധിക്കാൻ വിനയത്തോടെ സഹായം ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "there_is_with_singular_problem",
+            "learner_response_pattern": "There have a problem with the fan.",
+            "likely_issue": "The learner may be using have to express existence instead of the there is structure.",
+            "explanation_ml": "ഒരു സ്ഥലത്തോ വസ്തുവിലോ എന്തെങ്കിലും ഉണ്ടെന്ന് പറയാൻ There is ഉപയോഗിക്കാം. There is a problem with the fan എന്നാണ് പറയേണ്ടത്. There have എന്ന രൂപം ഇവിടെ ഉപയോഗിക്കില്ല.",
+            "retry_prompt_ml": "ഫാനിൽ ഒരു പ്രശ്നമുണ്ട്. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "There is a problem with the fan.",
+              "There's a problem with the fan.",
+              "The fan has a problem."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "My phone is not charging.",
@@ -4622,7 +4650,21 @@
             "example_ml": "എനിക്ക് ഇത് മാറ്റി വാങ്ങാമോ?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഒരു സാധനത്തിന് പ്രശ്നമുണ്ടെന്ന് കരുതൂ. എന്താണ് വാങ്ങിയതെന്നും അതിലെ പ്രശ്നം എന്താണെന്നും കടയിലെ ജീവനക്കാരനോട് പറയൂ. തുടർന്ന് പണം തിരികെ ലഭിക്കാൻ സാധനം മടക്കി നൽകാനോ മറ്റൊരു വലുപ്പത്തിലേക്ക് മാറ്റാനോ മാന്യമായി ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഒരു സാധനത്തിന് പ്രശ്നമുണ്ടെന്ന് കരുതൂ. എന്താണ് വാങ്ങിയതെന്നും അതിലെ പ്രശ്നം എന്താണെന്നും കടയിലെ ജീവനക്കാരനോട് പറയൂ. തുടർന്ന് പണം തിരികെ ലഭിക്കാൻ സാധനം മടക്കി നൽകാനോ മറ്റൊരു വലുപ്പത്തിലേക്ക് മാറ്റാനോ മാന്യമായി ആവശ്യപ്പെടൂ.",
+        "common_error_guidance": [
+          {
+            "id": "past_tense_bought_after_yesterday",
+            "learner_response_pattern": "I buy this shirt yesterday.",
+            "likely_issue": "The learner may be using the base form buy for a completed past action marked by yesterday.",
+            "explanation_ml": "ഇന്നലെ നടന്നതുപോലെ കഴിഞ്ഞുപോയ കാര്യങ്ങൾ പറയുമ്പോൾ buy-യുടെ past രൂപമായ bought ഉപയോഗിക്കുക. അതിനാൽ I buy this shirt yesterday എന്നല്ല, I bought this shirt yesterday എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ഞാൻ ഈ ഷൂസ് ഇന്നലെ വാങ്ങി. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I bought these shoes yesterday.",
+              "I purchased these shoes yesterday.",
+              "I bought this pair of shoes yesterday."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I purchased this shirt yesterday.",
