@@ -63,7 +63,7 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
   let count=0;
   let started=false;
   for(const point of value){
-   if(!started&&/\\s/u.test(point))continue;
+   if(!started&&/\s/u.test(point))continue;
    started=true;
    if(count>=maxCodePoints)break;
    output+=point;
