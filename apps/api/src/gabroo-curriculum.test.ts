@@ -89,6 +89,20 @@ describe("Gabroo approved curriculum context",()=>{
   expect(Array.from(coaching?.explanation_ml??"")).toHaveLength(400);
   expect(coaching?.explanation_ml.endsWith("😀")).toBe(true);
  });
+ it("stops scanning private coaching strings at their code-point limits",()=>{
+  const commonError={
+   learner_pattern:"A".repeat(200)+"😀"+"Z".repeat(100000),
+   correction_en:"I am ready.",
+   explanation_ml:"മ".repeat(400)+"😀"+"വ".repeat(100000),
+   retry_prompt_ml:"വീണ്ടും പറയൂ."
+  };
+  const coaching=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:[commonError]}}}})],"ml_to_en")[0]?.tutorCoaching?.commonErrors[0];
+  expect(Array.from(coaching?.learner_pattern??"")).toHaveLength(200);
+  expect(coaching?.learner_pattern.endsWith("A")).toBe(true);
+  expect(Array.from(coaching?.explanation_ml??"")).toHaveLength(400);
+  expect(coaching?.explanation_ml.endsWith("മ")).toBe(true);
+ });
+
  it("preserves Unicode code points at every private coaching field boundary",()=>{
   const commonError={
    learner_pattern:"P".repeat(199)+"😀"+"tail",
