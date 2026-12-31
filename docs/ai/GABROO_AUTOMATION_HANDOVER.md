@@ -2338,3 +2338,26 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue the Android voice acceptance preparation using the documented non-production/mock-provider checklist. Device-level evidence for both `ml_to_en` and `en_to_ml` is still required; CI bundle export is not device acceptance.
+
+
+## Automation continuation — 2026-12-31 (voice receipt and pending-message CI verification)
+
+### Exact-head verification
+- Rechecked PR #391 on branch `fix/gabroo-transcript-explicit-confirmation`; it remains open, draft, mergeable and unmerged.
+- Exact current head at verification: `e17178626bebd710f36c5c88869660d8aadf84f3`.
+- Push workflow [#52958197044](https://github.com/madhavanvivek/gabenglish/actions/runs/52958197044) completed successfully: API and mobile jobs passed.
+- Pull-request workflow [#52958203893](https://github.com/madhavanvivek/gabenglish/actions/runs/52958203893) completed successfully: API and mobile jobs passed.
+- Both workflows completed curriculum seed/prerequisite and editorial-register/audio-gate validators, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests, and Android Expo bundle export.
+- The verified SHA is the current PR head at the time of this check. This is repository CI evidence only; Android device acceptance remains not run.
+
+### Follow-up audit
+- Re-read the voice receipt reservation helper and route integration, plus the V3 pending-message storage implementation. Reservation ownership is checked again in the final persistence transaction; cleanup paths release only the owning request's reservation. Pending-message replacement writes a fresh generation before publishing its manifest, preserving the previous generation on write failure.
+- No additional defect was confirmed in this narrow review. No speculative code change was made.
+
+### Remaining gates
+- Physical Android acceptance remains outstanding for both `ml_to_en` and `en_to_ml`; use the non-production/mock-provider checklist in `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`.
+- Human code review is still required. Keep PR #391 draft. Do not infer device acceptance from bundle export.
+- No provider activation, paid recognition usage, curriculum publication, merge, or production deployment occurred.
+
+### Next step
+- Run the documented physical Android voice acceptance against the verified app SHA, capture redacted results for both learning directions, and fix only reproduced defects with focused tests in this same PR.
