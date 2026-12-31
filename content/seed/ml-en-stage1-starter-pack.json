@@ -176,7 +176,21 @@
             "example_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ പേര്, നിങ്ങൾ എവിടെ നിന്നാണ്, എന്താണ് പഠിക്കുന്നത് എന്നിവ ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ പേര്, നിങ്ങൾ എവിടെ നിന്നാണ്, എന്താണ് പഠിക്കുന്നത് എന്നിവ ഗബ്രൂവിനോട് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "missing_be_verb_origin",
+            "learner_response_pattern": "I from Kozhikode.",
+            "likely_issue": "The learner may have omitted the linking verb when stating where they are from.",
+            "explanation_ml": "സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയുമ്പോൾ I am from എന്ന രൂപം ഉപയോഗിക്കുക. I കഴിഞ്ഞ് am ചേർക്കണം.",
+            "retry_prompt_ml": "ഞാൻ കണ്ണൂരിൽ നിന്നാണ്. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "I am from Kannur.",
+              "I'm from Kannur.",
+              "I come from Kannur."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I'm Anu.",
