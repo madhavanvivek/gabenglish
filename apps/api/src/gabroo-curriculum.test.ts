@@ -89,6 +89,13 @@ describe("Gabroo approved curriculum context",()=>{
   expect(Array.from(coaching?.explanation_ml??"")).toHaveLength(400);
   expect(coaching?.explanation_ml.endsWith("😀")).toBe(true);
  });
+ it("skips leading whitespace before applying private coaching text limits",()=>{
+  const commonError={learner_pattern:" ".repeat(500)+"I am ready.",correction_en:"I am ready.",explanation_ml:" ".repeat(500)+"മലയാളം വിശദീകരണം",retry_prompt_ml:"വീണ്ടും പറയൂ."};
+  const coaching=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:[commonError]}}}})],"ml_to_en")[0]?.tutorCoaching?.commonErrors[0];
+  expect(coaching?.learner_pattern).toBe("I am ready.");
+  expect(coaching?.explanation_ml).toBe("മലയാളം വിശദീകരണം");
+ });
+
  it("stops scanning private coaching strings at their code-point limits",()=>{
   const commonError={
    learner_pattern:"A".repeat(200)+"😀"+"Z".repeat(100000),
