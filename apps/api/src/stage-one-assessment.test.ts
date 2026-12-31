@@ -75,6 +75,7 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
 
   it("treats missing or malformed evidence arrays as insufficient evidence", () => {
     for (const malformed of [
+      undefined,
       null,
       {},
       { evidence: null, learnerConfidenceConfirmed: true },
