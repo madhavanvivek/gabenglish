@@ -2287,3 +2287,28 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Code commit `e98e17f067bdc2fd9cedcb40bb44fbd4db8d9d29` has push workflow `52901678131` in progress (API and mobile jobs). The PR workflow `52901685009` is also in progress against the updated PR head. Neither result is complete; do not claim CI success for the latest code/handover head.
 - PR #391 remains open and draft, currently reported non-mergeable while checks are running; no human reviews have been submitted. PR #389 and #390 remain open/draft/mergeable at the exact heads recorded above; their exact-head push and PR workflows passed.
 - The next action remains to inspect the two in-progress runs and fix any exact-head failures. No merge, deployment, provider selection, paid service use, voice approval or curriculum publication.
+
+
+## Automation continuation — 2026-12-31 (single-use voice receipt reservation)
+
+### Implementation
+- Rechecked PR #391, which remains open, draft and unmerged on `fix/gabroo-transcript-explicit-confirmation`.
+- Continued the server-side learner-reviewed voice handoff audit and confirmed a concurrency gap: separate message request IDs could both pass the initial unconsumed receipt check and invoke the conversation provider before the final transaction serialized consumption.
+- Added migration `0039_gabroo_voice_receipt_reservations.sql` with paired `reservation_request_id` and `reserved_at` fields and a partial lookup index. No transcript or audio content is stored by the reservation.
+- Added `apps/api/src/gabroo-voice-receipt-reservation.ts`. Its conditional UPDATE atomically reserves a receipt for one request, permits that same idempotent request to reacquire it, and permits recovery after a 60-second stale reservation.
+- Updated `apps/api/src/gabroo-conversations.ts` to reserve before invoking the provider; require the same request ID at the final locked receipt check; release reservations on provider failure, invalid provider response, changed/closed conversation, lost entitlement, and write failure; and clear reservation metadata as part of receipt consumption.
+- Added `apps/api/src/gabroo-voice-receipt-reservation.test.ts` for one-winner concurrent reservation, same-request reacquisition, and owner-only release.
+- Route implementation commit: `8d51cd869be0ea4ce108a1adaa3cd4800b914048`.
+- Reservation helper commit: `cdda5600830cb18d74cc44d0eceef1fcebdc3cd1`.
+- Reservation tests commit: `6e2badd2edffb2dc3528c4bf68e21051400645a6`.
+- Migration commit: `d2dbb83cd5833d4d75263c4e49bf896171783958` (current PR #391 head at checkpoint).
+- Exact-head push workflow `52917436796` and PR workflow `52917442281` were in progress when this checkpoint was written. Do not claim CI success until both complete on the exact head. Inspect API typecheck and tests in particular.
+
+### Safety and release gates
+- Receipt reservation contains only request identity and timestamp; no raw audio or transcript is written by this change.
+- No speech provider was configured or called, no paid usage was incurred, no learner data/progression was changed, no curriculum was published, and no PR was merged or production deployment performed.
+- Keep PR #391 draft until exact-head CI and human review. Physical Android acceptance remains outstanding and separate from CI.
+- The 60-second stale reservation allows recovery after process interruption; a request still actively executing beyond that lease could theoretically be superseded. The provider timeout is 15 seconds, but this remains a lease-based safeguard rather than a distributed execution guarantee.
+
+### Next step
+- Inspect exact-head push and PR CI results for `d2dbb83cd5833d4d75263c4e49bf896171783958`; fix any type/test/migration issue, then update this handover with verified results. Keep merge, provider activation, paid usage, curriculum publication and production deployment behind explicit approval.
