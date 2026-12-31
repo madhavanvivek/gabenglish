@@ -6,6 +6,7 @@ import {
  cleanupGabrooTranscriptionAudioFile,
  cleanupGabrooLocalMicrophoneTestRecording,
  canStartGabrooTranscriptionCapture,
+ shouldResetGabrooTranscriptionConsent,
  isGabrooTranscriptionCaptureCurrent,
  retainGabrooTranscriptionCleanupUri,
  restoreGabrooAudioMode,
@@ -16,6 +17,18 @@ import {
  type GabrooLocalMicrophoneTestReadiness,
  type GabrooTranscriptionCaptureReadiness
 } from "./gabroo-transcription-guards.js";
+
+describe("Gabroo transcription consent scope",()=>{
+ it("resets consent when the learner changes conversations",()=>{
+  expect(shouldResetGabrooTranscriptionConsent("conversation-1","conversation-2")).toBe(true);
+ });
+ it("resets consent when leaving a conversation",()=>{
+  expect(shouldResetGabrooTranscriptionConsent("conversation-1",null)).toBe(true);
+ });
+ it("does not reset consent when the active conversation is unchanged",()=>{
+  expect(shouldResetGabrooTranscriptionConsent("conversation-1","conversation-1")).toBe(false);
+ });
+});
 
 const ready:GabrooTranscriptionCaptureReadiness={
  hasConversation:true,consentGranted:true,recognitionAvailable:true,
