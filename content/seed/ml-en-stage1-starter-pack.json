@@ -6057,7 +6057,21 @@
             "example_ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ഒരു അപ്പോയിന്റ്മെന്റിനായി ക്ലിനിക്കിൽ എത്തിയെന്ന് കരുതൂ. എന്തിനാണ് വന്നതെന്ന് റിസപ്ഷനിൽ പറയുകയും എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുകയും ചെയ്യൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു അപ്പോയിന്റ്മെന്റിനായി ക്ലിനിക്കിൽ എത്തിയെന്ന് കരുതൂ. എന്തിനാണ് വന്നതെന്ന് റിസപ്ഷനിൽ പറയുകയും എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുകയും ചെയ്യൂ.",
+        "common_error_guidance": [
+          {
+            "id": "here_to_see_infinitive",
+            "learner_response_pattern": "I am here for see the doctor.",
+            "likely_issue": "The learner may use for instead of the to-infinitive to explain the purpose of coming.",
+            "explanation_ml": "എന്തിനാണ് വന്നത് എന്ന് പറയാൻ I am here to + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം. അതിനാൽ I am here for see എന്നല്ല, I am here to see എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ ഇവിടെ വന്നത്. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I am here to see the doctor.",
+              "I'm here to see the doctor.",
+              "I came here to see the doctor."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I've got an appointment.",
@@ -6236,7 +6250,21 @@
             "example_ml": "എനിക്ക് ബാങ്കിലെ ഒരു സേവനവുമായി ബന്ധപ്പെട്ട് സഹായം വേണം."
           }
         ],
-        "speaking_prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം വേണമെന്ന് കരുതൂ. ജീവനക്കാരനോട് സഹായം ചോദിക്കൂ, ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കൂ, തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരണോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം വേണമെന്ന് കരുതൂ. ജീവനക്കാരനോട് സഹായം ചോദിക്കൂ, ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കൂ, തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരണോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "which_counter_question_order",
+            "learner_response_pattern": "Which counter I should go to?",
+            "likely_issue": "The learner may keep statement word order after a question word instead of placing the modal before the subject.",
+            "explanation_ml": "should ഉപയോഗിച്ചുള്ള ചോദ്യത്തിൽ should എന്നത് I എന്ന subject-ന് മുമ്പിൽ വരണം. Which counter should I go to? എന്നാണ് ചോദിക്കേണ്ടത്. ചോദ്യവാക്കിന് ശേഷം subject-നെ നേരിട്ട് വെക്കരുത്.",
+            "retry_prompt_ml": "ഞാൻ ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടത്? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Which counter should I go to?",
+              "Which counter do I need to go to?",
+              "Could you tell me which counter I should go to?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Can you help me, please?",
@@ -6416,7 +6444,21 @@
             "example_ml": "ദയവായി നിങ്ങളുടെ നോട്ട്‌ബുക്ക് കൊണ്ടുവരൂ."
           }
         ],
-        "speaking_prompt_ml": "പുതിയ ക്ലാസിന് മുമ്പ് അധ്യാപകനോട് സംസാരിക്കുകയാണെന്ന് കരുതൂ. ക്ലാസ് എപ്പോൾ തുടങ്ങുമെന്ന്, എവിടെയാണ് നടക്കുന്നതെന്ന്, എന്താണ് കൊണ്ടുവരേണ്ടതെന്ന് ചോദിക്കൂ."
+        "speaking_prompt_ml": "പുതിയ ക്ലാസിന് മുമ്പ് അധ്യാപകനോട് സംസാരിക്കുകയാണെന്ന് കരുതൂ. ക്ലാസ് എപ്പോൾ തുടങ്ങുമെന്ന്, എവിടെയാണ് നടക്കുന്നതെന്ന്, എന്താണ് കൊണ്ടുവരേണ്ടതെന്ന് ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "does_question_base_verb_start",
+            "learner_response_pattern": "What time does the class starts?",
+            "likely_issue": "The learner may add third-person -s to the main verb even though does already carries the agreement.",
+            "explanation_ml": "does ഉപയോഗിച്ചുള്ള ചോദ്യത്തിൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ does the class starts എന്നല്ല, does the class start എന്നാണ് ശരി. -s എന്ന രൂപം does-ലാണ് വരുന്നത്.",
+            "retry_prompt_ml": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്? ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "What time does the class start?",
+              "When does the class start?",
+              "Could you tell me when the class starts?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "When does the class start?",
@@ -6598,7 +6640,21 @@
             "example_ml": "ആവശ്യമായ രേഖകൾ കൊണ്ടുവരിക."
           }
         ],
-        "speaking_prompt_ml": "ഒരു സ്കൂൾ അല്ലെങ്കിൽ കോഴ്സ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. ഒഴിവുണ്ടോ, എങ്ങനെ ചേരാം, ഏതെല്ലാം രേഖകൾ വേണം എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സ്കൂൾ അല്ലെങ്കിൽ കോഴ്സ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. ഒഴിവുണ്ടോ, എങ്ങനെ ചേരാം, ഏതെല്ലാം രേഖകൾ വേണം എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "plural_places_are_there",
+            "learner_response_pattern": "Is there any seats available in the course?",
+            "likely_issue": "The learner may use singular is with the plural noun seats.",
+            "explanation_ml": "seats എന്നത് ഒന്നിലധികം സീറ്റുകളെയാണ് സൂചിപ്പിക്കുന്നത്. അതിനാൽ Are there any seats available? എന്ന് ചോദിക്കുക. ഒരു സീറ്റ് മാത്രമാണെങ്കിൽ Is there a seat available? എന്ന് പറയാം.",
+            "retry_prompt_ml": "ഈ കോഴ്സിൽ ഒഴിവുള്ള സീറ്റുകളുണ്ടോ? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Are there any seats available in the course?",
+              "Are there any places available in the course?",
+              "Is there a seat available in the course?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Are there any seats available in the course?",
