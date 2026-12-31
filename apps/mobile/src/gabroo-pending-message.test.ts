@@ -38,7 +38,7 @@ describe("Gabroo pending message secure storage",()=>{
  it("keeps multi-byte emoji and Malayalam chunks within the UTF-8 byte budget",async()=>{
   const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"😀മലയാളം".repeat(900),requestId};
   await savePendingGabrooMessage(key,message);
-  const chunks=[...store.entries()].filter(([name])=>name.includes(".v2.")).map(([,value])=>value);
+  const chunks=[...store.entries()].filter(([name])=>name.includes(".v3.")).map(([,value])=>value);
   expect(chunks.length).toBeGreaterThan(1);
   expect(chunks.every(value=>new TextEncoder().encode(value).length<=900)).toBe(true);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
@@ -138,7 +138,7 @@ describe("Gabroo pending message secure storage",()=>{
   await savePendingGabrooMessage(key,previous);
   const replacementId="323e4567-e89b-42d3-a456-426614174000";
   const replacement={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"A replacement message that must not displace the earlier one.",requestId:replacementId};
-  failOnSetKey.value=key+".v2."+replacementId+".0";
+  failOnSetKey.value=key+".v3.";
   await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
   failOnSetKey.value=null;
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
