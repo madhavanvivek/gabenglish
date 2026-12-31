@@ -2380,3 +2380,21 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Continue with the documented Android voice acceptance preparation and arrange a physical Android/emulator session. Only change code for reproduced defects, with focused regression coverage; preserve all release gates.
+
+
+## Automation continuation — 2026-12-31 (voice receipt CI close-out)
+
+### Exact-head verification
+- Rechecked PR #391 at exact head `267cc616bc6f52424afd239141a9c63647610fb7`; it remains open, draft, mergeable and unmerged.
+- Exact-head push workflow [#52961025889](https://github.com/madhavanvivek/gabenglish/actions/runs/52961025889): API and mobile jobs completed successfully.
+- Exact-head pull-request workflow [#52961031391](https://github.com/madhavanvivek/gabenglish/actions/runs/52961031391): API and mobile jobs completed successfully.
+- API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests, curriculum/editorial validators and Expo Android bundle export passed in both workflows.
+- Updated PR #391's validation section to point to these exact-head runs; no application code changed in this documentation/metadata close-out.
+
+### Review and release gates
+- PR #391 has no submitted review comments or inline review threads at this check. Human code review is still required.
+- Physical Android acceptance remains NOT RUN for `ml_to_en` and `en_to_ml`; the CI bundle export is not device acceptance.
+- No provider activation, paid recognition usage, curriculum publication, merge or production deployment occurred.
+
+### Next step
+- Arrange the documented non-production Android microphone acceptance session for both learning directions. Keep PR #391 draft and fix only defects reproduced during that session, with focused regression coverage.
