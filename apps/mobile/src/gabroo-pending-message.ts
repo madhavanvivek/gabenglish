@@ -64,8 +64,14 @@ async function savePendingGabrooMessageUnlocked(key:string,message:PendingGabroo
  }
  const manifest:PendingManifest={format:"gabroo-pending-message-v2",requestId:message.requestId,chunks:chunks.length};
  await SecureStore.setItemAsync(key,JSON.stringify(manifest));
- if(previousManifest&&previousManifest.requestId!==message.requestId){
-  await Promise.all(Array.from({length:previousManifest.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,index)).catch(()=>undefined)));
+ if(previousManifest){
+  const firstObsoleteChunk=previousManifest.requestId===message.requestId?chunks.length:0;
+  const obsoleteCount=previousManifest.requestId===message.requestId
+   ?Math.max(0,previousManifest.chunks-chunks.length)
+   :previousManifest.chunks;
+  await Promise.all(Array.from({length:obsoleteCount},(_,offset)=>
+   SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,firstObsoleteChunk+offset)).catch(()=>undefined)
+  ));
  }
 }
 
