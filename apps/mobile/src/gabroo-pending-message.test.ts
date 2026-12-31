@@ -5,7 +5,7 @@ const failOnSetKey=vi.hoisted(()=>({value:null as string|null}));
 const readGate=vi.hoisted(()=>({key:null as string|null,wait:null as (()=>Promise<void>)|null,onStart:null as (()=>void)|null}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>{const value=store.get(key)??null;if(readGate.key===key){const wait=readGate.wait;readGate.key=null;readGate.onStart?.();await wait?.();}return value;},
- setItemAsync:async(key:string,value:string)=>{if(failOnSetKey.value===key)throw new Error("SecureStore write failed");store.set(key,value);},
+ setItemAsync:async(key:string,value:string)=>{if(failOnSetKey.value!==null&&(key===failOnSetKey.value||key.startsWith(failOnSetKey.value)))throw new Error("SecureStore write failed");store.set(key,value);},
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
 
@@ -21,10 +21,10 @@ describe("Gabroo pending message secure storage",()=>{
   const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"മലയാളം English ".repeat(700),requestId};
   await savePendingGabrooMessage(key,message);
   const manifest=JSON.parse(store.get(key)??"{}");
-  expect(manifest.format).toBe("gabroo-pending-message-v2");
+  expect(manifest.format).toBe("gabroo-pending-message-v3");
   expect(manifest.chunks).toBeGreaterThan(1);
   expect(manifest.chunks).toBeLessThanOrEqual(64);
-  expect([...store.entries()].filter(([name])=>name.includes(".v2.")).every(([,value])=>new TextEncoder().encode(value).length<=900)).toBe(true);
+  expect([...store.entries()].filter(([name])=>name.includes(".v3.")).every(([,value])=>new TextEncoder().encode(value).length<=900)).toBe(true);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
@@ -76,7 +76,7 @@ describe("Gabroo pending message secure storage",()=>{
   await savePendingGabrooMessage(key,replacement);
   const nextManifest=JSON.parse(store.get(key)??"{}");
   expect(nextManifest.chunks).toBe(1);
-  expect(store.has(key+".v2."+requestId+".1")).toBe(false);
+  expect([...store.keys()].some(name=>name.includes(".v3.")&&name.endsWith(".1"))).toBe(false);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(replacement);
  });
  it("rejects manifests with an invalid request ID before reading chunk keys",async()=>{
@@ -115,6 +115,22 @@ describe("Gabroo pending message secure storage",()=>{
   await savePendingGabrooMessage(key,newer);
   await clearPendingGabrooMessage(key,requestId);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(newer);
+ });
+
+ it("preserves the previous message when a same-request rewrite fails after a chunk write",async()=>{
+  const conversationId="123e4567-e89b-42d3-a456-426614174000";
+  const previous={conversationId,text:"The original recoverable message. ".repeat(100),requestId};
+  await savePendingGabrooMessage(key,previous);
+  const previousManifest=JSON.parse(store.get(key)??"{}");
+  const previousStorageId=previousManifest.storageId;
+  expect(previousManifest.chunks).toBeGreaterThan(1);
+  failOnSetKey.value=key+".v3.";
+  const replacement={conversationId,text:"A shorter corrected message. ".repeat(60),requestId};
+  await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("SecureStore write failed");
+  failOnSetKey.value=null;
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+  expect(store.has(key+".v3."+previousStorageId+".0")).toBe(true);
+  expect([...store.keys()].filter(name=>name.startsWith(key+".v3.")&&name!==key+".v3."+previousStorageId+".0"&&!name.startsWith(key+".v3."+previousStorageId+".")).length).toBe(0);
  });
 
  it("keeps the previous recoverable message if writing a replacement chunk fails",async()=>{
