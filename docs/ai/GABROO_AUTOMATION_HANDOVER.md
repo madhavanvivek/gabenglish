@@ -85,3 +85,35 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Do not infer educator approval from authored draft content or passing CI.
 - Report the exact CI run/head SHA. A successful earlier commit does not validate a later branch head.
 - Prefer extending a coherent existing PR over creating another stacked PR. Keep PRs focused and draft until review gates are satisfied.
+
+## Automation continuity update — 2027-01-01 21:02 IST
+
+This section supersedes the older repository checkpoint above where branch tips or PR states differ. The earlier historical test records remain historical evidence only.
+
+### Repository and review snapshot
+
+- Active learner PR #392: [Enable free Class 1 access and device assessment bypass](https://github.com/madhavanvivek/gabenglish/pull/392), open, draft, base `foundation/android-device-acceptance`, branch `feat/free-class-one-device-test`. Before this handover update its exact head was `ddfdc82cdb8ff7def033b252f37b069b73bbc90d`; this commit adds a partial multi-chunk SecureStore failure regression test. PR currently has no submitted reviews or inline review threads.
+- The preceding exact head `54902b6588f60fddb4ac2d72077424e13f44253d` passed push workflow [#53105902366](https://github.com/madhavanvivek/gabenglish/actions/runs/53105902366) and pull-request workflow [#53105907624](https://github.com/madhavanvivek/gabenglish/actions/runs/53105907624); both API and mobile jobs completed successfully. These runs do **not** validate `ddfdc82`.
+- Latest workflow lookup for `ddfdc82cdb8ff7def033b252f37b069b73bbc90d` returned no push or pull-request runs yet. Do not claim CI passed for this commit until runs are discovered and both jobs finish successfully.
+- PR #391 remains open/draft; its current observed head is `1ab47b7ff0c15d1ca77d27f1e164a612a663d64a`. It contains the explicit learner transcript-confirmation voice reliability work. Its earlier head and CI results must not be treated as validation of this newer head.
+- Other open drafts observed in the repository include PR #393 (assessment evidence normalization), #394 (public website foundation), and multiple Stage 1 curriculum/content branches. Do not stack additional PRs for the pending-message regression; it belongs in #392.
+- Branch search confirmed the existing foundation branches, including `foundation/android-device-acceptance`, `foundation/app-skeleton`, `foundation/gabroo-approved-curriculum-context`, and `foundation/gabroo-automation-handover`. The handover file on this active branch remains the continuity source; the file is not present on `main` at this path.
+
+### Completed in this run
+
+- Re-inspected PR #392 metadata, base/head, draft/open/mergeable state, changed-file summary, branch inventory, recent PRs, recent commits, review submissions, review threads and exact-head CI.
+- Verified v3 pending-message storage implementation on PR #392: fresh storage IDs keep replacement chunks separate from the currently committed manifest; v2 manifests remain readable and clearable.
+- Added a regression test that fails after one replacement chunk has been written. It asserts the original pending message remains readable and the partially written replacement chunk is removed. This exercises the cleanup path beyond a failure on the very first write.
+- Commit: [`ddfdc82cdb8ff7def033b252f37b069b73bbc90d`](https://github.com/madhavanvivek/gabenglish/commit/ddfdc82cdb8ff7def033b252f37b069b73bbc90d), `test(mobile): cover partial Gabroo storage write cleanup`.
+- No local test command was run in this connector-only environment. CI is pending discovery for this exact commit.
+
+### Remaining blockers and approvals
+
+- Confirm push and PR workflows for `ddfdc82`; inspect API and mobile jobs and fix any failure.
+- Physical Android acceptance remains outstanding; CI bundle export is not device evidence.
+- Educator review remains required for beginner Malayalam/English curriculum before publication.
+- Provider, voice, paid API use, merge and production deployment still require explicit user authorization.
+
+### Single next implementation step
+
+Poll exact-head CI for `ddfdc82cdb8ff7def033b252f37b069b73bbc90d`; if both jobs pass, continue the learner-to-Gabroo teaching slice by reviewing the active voice-confirmation branch's current exact head and its recovery/lesson handoff integration, without selecting a provider or making paid calls.
