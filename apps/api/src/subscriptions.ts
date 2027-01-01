@@ -129,6 +129,48 @@ export async function registerSubscriptionRoutes(app:FastifyInstance,pool:Pool,c
   }
  });
 
+ // Manual billing hand-off: this records a learner request only and never grants paid access.
+ app.post("/api/v1/subscriptions/manual-requests",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return reply.code(401).send({error:{code:"VERIFIED_ACCOUNT_REQUIRED",message:"Please sign in with your verified account before requesting a subscription.",request_id:request.id}});
+  const parsed=z.object({quote_id:z.string().uuid(),note:z.string().trim().max(500).optional()}).strict().safeParse(request.body);
+  if(!parsed.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Choose a valid subscription quote and keep your note under 500 characters.",request_id:request.id}});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const existing=await client.query("SELECT id,status,plan_code,payable_amount_minor::text,currency,created_at FROM subscription_manual_requests WHERE user_id=$1 AND status IN ('pending_review','contacted','payment_reported') ORDER BY created_at DESC LIMIT 1 FOR UPDATE",[learner.id]);
+   if(existing.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(409).send({error:{code:"MANUAL_SUBSCRIPTION_REQUEST_EXISTS",message:"You already have a subscription request being reviewed.",request_id:request.id},request:existing.rows[0]});
+   }
+   const quote=await client.query("SELECT id,plan_code,currency,payable_amount_minor::text FROM subscription_checkout_quotes WHERE id=$1 AND user_id=$2 AND expires_at>now() FOR UPDATE",[parsed.data.quote_id,learner.id]);
+   if(!quote.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"SUBSCRIPTION_QUOTE_NOT_FOUND",message:"This price quote has expired or is no longer available. Please request a fresh quote.",request_id:request.id}});
+   }
+   const active=await client.query("SELECT 1 FROM active_subscription_entitlements WHERE user_id=$1 LIMIT 1",[learner.id]);
+   if(active.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(409).send({error:{code:"SUBSCRIPTION_ALREADY_ACTIVE",message:"Your account already has an active paid subscription.",request_id:request.id}});
+   }
+   const row=quote.rows[0] as {id:string;plan_code:"monthly"|"yearly";currency:string;payable_amount_minor:string};
+   const created=await client.query("INSERT INTO subscription_manual_requests(user_id,checkout_quote_id,plan_code,currency,payable_amount_minor,learner_note) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,status,plan_code,currency,payable_amount_minor::text,created_at",[learner.id,row.id,row.plan_code,row.currency,row.payable_amount_minor,parsed.data.note?.trim()||null]);
+   await client.query("COMMIT");
+   return reply.code(201).send({request:created.rows[0],payment_required:true,access_granted:false});
+  }catch(error){
+   await client.query("ROLLBACK");
+   if((error as {code?:string}).code==="23505")return reply.code(409).send({error:{code:"MANUAL_SUBSCRIPTION_REQUEST_EXISTS",message:"You already have a subscription request being reviewed.",request_id:request.id}});
+   throw error;
+  }finally{client.release();}
+ });
+
+ app.get("/api/v1/subscriptions/manual-requests/current",async(request,reply)=>{
+  const learner=await authenticateLearner(request,pool,config);
+  if(!learner)return reply.code(401).send({error:{code:"VERIFIED_ACCOUNT_REQUIRED",message:"Please sign in with your verified account to view subscription requests.",request_id:request.id}});
+  const result=await pool.query("SELECT id,status,plan_code,currency,payable_amount_minor::text,learner_note,admin_note,created_at,updated_at,reviewed_at FROM subscription_manual_requests WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1",[learner.id]);
+  return {request:result.rows[0]??null,access_granted:false};
+ });
+
  app.get("/api/v1/subscriptions/current",async(request,reply)=>{
   const learner=await authenticateLearner(request,pool,config);
   if(!learner)return reply.code(401).send({error:{code:"VERIFIED_ACCOUNT_REQUIRED",message:"Please sign in with your verified account to view subscription access.",request_id:request.id}});
