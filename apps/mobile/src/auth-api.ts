@@ -272,7 +272,7 @@ export type NextLearningRecommendation={
   lesson:{id:string;slug:string|null;title:string;progress_percent:number};
   reason:string;
  };
- availability:"available"|"no_unfinished_published_lessons";
+ availability:"available"|"no_accessible_published_lessons"|"no_unfinished_published_lessons";
 };
 export async function getNextLearningRecommendation(){
  return await authorized("/api/v1/learning/recommendations/next","GET") as NextLearningRecommendation;
