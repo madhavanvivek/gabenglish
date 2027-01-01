@@ -2,7 +2,7 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 
@@ -27,16 +27,12 @@ export default function ProgressScreen(){
   })();
   const learningTask=(async()=>{
    try{
-    const [progress,recommendation,subscription]=await Promise.all([
+    const [progress,recommendation,vocabulary]=await Promise.all([
      getLearningProgressOverview(),
      getNextLearningRecommendation().catch(()=>null),
-     getSubscriptionStatus()
+     getLearnerVocabularyStats().catch(()=>null)
     ]);
-    setLearningProgress(progress);setNextRecommendation(recommendation);
-    if(subscription.active){
-     const vocabulary=await getLearnerVocabularyStats().catch(()=>null);
-     setVocabularyStats(vocabulary?.stats??null);
-    }else setVocabularyStats(null);
+    setLearningProgress(progress);setNextRecommendation(recommendation);setVocabularyStats(vocabulary?.stats??null);
    }catch(reason){
     setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
