@@ -693,7 +693,12 @@ describe("API foundation",()=>{
      module_id:"00000000-0000-4000-8000-000000000040",module_title:"Getting started",module_sort:1,
      lesson_id:freeLessonId,lesson_slug:"hello",lesson_title:"Hello",lesson_sort:1,
      lesson_version_id:"00000000-0000-4000-8000-000000000030",lesson_version_number:1,
-     script_mode:"latin",register:"everyday",dialect_scope:null,romanisation:null}]};
+     script_mode:"latin",register:"everyday",dialect_scope:null,romanisation:null},
+     {course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:null,course_sort:1,
+     learning_direction:"ml_to_en",source_language:"ml",target_language:"en",support_language:"ml",
+     module_id:"00000000-0000-4000-8000-000000000040",module_title:"Getting started",module_sort:1,
+     lesson_id:laterLessonId,lesson_slug:"unpublished-version",lesson_title:"Hidden lesson",lesson_sort:2,
+     lesson_version_id:null,lesson_version_number:null,script_mode:null,register:null,dialect_scope:null,romanisation:null}]};
    }
    if(sql.includes("FROM lessons l JOIN modules m")&&sql.includes("current_published_version_id")){
     const courseId=values?.[0]===freeLessonId?freeCourseId:laterCourseId;
@@ -726,6 +731,8 @@ describe("API foundation",()=>{
    const catalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
    expect(catalog.statusCode).toBe(200);
    expect(catalog.json().courses).toMatchObject([{id:freeCourseId,title:"First Course",modules:[{title:"Getting started",lessons:[{id:freeLessonId,title:"Hello"}]}]}]);
+   expect(catalog.json().courses[0].modules[0].lessons).toHaveLength(1);
+   expect(JSON.stringify(catalog.json())).not.toContain("Hidden lesson");
 
    const firstProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+freeLessonId+"/progress",headers,payload:{progress_percent:25}});
    expect(firstProgress.statusCode).toBe(200);
