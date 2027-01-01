@@ -1255,3 +1255,25 @@ test("curriculum validator requires at least three vocabulary entries in each St
     assert.match(result.stderr,/Stage 1 requires at least three bilingual vocabulary entries/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("all 39 Stage 1 lessons retain at least three complete bilingual vocabulary entries",()=>{
+  const path=join(root,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  const lessons=pack.items.filter(lesson=>lesson?.stage===1);
+  assert.equal(lessons.length,39);
+  for(const lesson of lessons){
+    assert.ok(Array.isArray(lesson.body?.vocabulary),lesson.id+" vocabulary list");
+    assert.ok(lesson.body.vocabulary.length>=3,lesson.id+" needs at least three vocabulary entries");
+    for(const [index,item] of lesson.body.vocabulary.entries()){
+      assert.equal(typeof item.en,"string",lesson.id+" vocabulary["+index+"] English");
+      assert.ok(item.en.trim().length>0,lesson.id+" vocabulary["+index+"] English must not be empty");
+      assert.equal(typeof item.ml,"string",lesson.id+" vocabulary["+index+"] Malayalam");
+      assert.match(item.ml,/\\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam script");
+      assert.equal(typeof item.example,"string",lesson.id+" vocabulary["+index+"] example");
+      assert.ok(item.example.trim().length>0,lesson.id+" vocabulary["+index+"] example must not be empty");
+      assert.equal(typeof item.example_ml,"string",lesson.id+" vocabulary["+index+"] Malayalam example");
+      assert.match(item.example_ml,/\\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam example");
+    }
+  }
+});
