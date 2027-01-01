@@ -733,6 +733,7 @@ describe("API foundation",()=>{
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
    expect(accessLookups).toHaveLength(6);
+   expect(accessLookups[0]).toContain("ORDER BY c.sort_order,c.title,c.id");
   }finally{await app.close();}
  });
 
