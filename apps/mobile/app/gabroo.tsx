@@ -301,7 +301,7 @@ export default function GabrooScreen(){
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
   try{
-   const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);
+   const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId,messageRequest.voiceReceiptId);
    if(requestId!==conversationActionRequestId.current)return;
    if(pending){
     // An idempotent retry may return a message pair already present in history.
@@ -646,7 +646,10 @@ export default function GabrooScreen(){
      await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
      pendingMessageRequestRef.current=null;
     }catch{
-     setError("Gabroo replied, but the secure recovery copy could not be cleared. Keep this conversation open and retry the same message only if it is still shown as pending.");
+     // Preserve the exact reviewed text so the normal retry path can resend the
+     // same idempotency key and voice receipt, then safely finish local cleanup.
+     setDraft(confirmed.text);
+     setError("Gabroo replied, but the secure recovery copy could not be cleared. The reviewed text is restored; retry that exact message to finish recovery.");
     }
    }
    setLearnerSpeechUsage(current=>addGabrooLearnerSpeechTurn(current,transcriptionDurationMs,confirmed.text));
