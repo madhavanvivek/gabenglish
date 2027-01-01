@@ -107,4 +107,73 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
     expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
       .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 2, sessionCount: 1 });
   });
+  it("normalizes evidence IDs so whitespace cannot inflate independent samples or sessions", () => {
+    const evidence = completeEvidence.filter((item) => item.domain !== "functional_vocabulary").concat([
+      { domain: "functional_vocabulary", sampleId: " sample-1 ", sessionId: " session-1 ", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-1", sessionId: "session-2", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-2", sessionId: "session-1", score: 4, educatorReviewed: true },
+    ]);
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 2, sessionCount: 1 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
+  it("ignores malformed evidence records and requires an explicit review boolean", () => {
+    const evidence = completeEvidence.filter((item) => item.domain !== "functional_vocabulary");
+    const malformed = [
+      null,
+      [],
+      { domain: "functional_vocabulary", sampleId: "not-reviewed", sessionId: "session-a", score: 4, educatorReviewed: "true" },
+      { domain: "functional_vocabulary", sampleId: "also-not-reviewed", sessionId: "session-b", score: 4, educatorReviewed: 1 },
+    ];
+    const result = evaluateStageOneAssessment({
+      evidence: [...evidence, ...malformed] as unknown as ReviewedDomainEvidence[],
+      learnerConfidenceConfirmed: true,
+    });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
+  it("treats missing or malformed evidence arrays as insufficient evidence", () => {
+    for (const malformed of [
+      undefined,
+      null,
+      {},
+      { evidence: null, learnerConfidenceConfirmed: true },
+      { evidence: "not-an-array", learnerConfidenceConfirmed: true },
+    ]) {
+      const result = evaluateStageOneAssessment(malformed as unknown as Parameters<typeof evaluateStageOneAssessment>[0]);
+      expect(result.status).toBe("insufficient_evidence");
+      expect(result.missingDomains).toHaveLength(stageOneAssessmentDomains.length);
+      expect(result.progressionDecision).toBe("not_made");
+    }
+  });
+
+  it("requires learner confidence to be the literal boolean true", () => {
+    const result = evaluateStageOneAssessment({
+      evidence: completeEvidence,
+      learnerConfidenceConfirmed: "true" as unknown as boolean,
+    });
+    expect(result.status).toBe("more_practice_recommended");
+    expect(result.reasons.some((reason) => reason.includes("confidence"))).toBe(true);
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
+
+
+  it("rejects whitespace-only evidence identifiers and non-finite rubric scores", () => {
+    const evidence = completeEvidence.filter((item) => item.domain !== "functional_vocabulary").concat([
+      { domain: "functional_vocabulary", sampleId: "   ", sessionId: "session-a", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-a", sessionId: "   ", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-b", sessionId: "session-b", score: Number.NaN, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-c", sessionId: "session-c", score: Number.POSITIVE_INFINITY, educatorReviewed: true },
+    ]);
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
 });
