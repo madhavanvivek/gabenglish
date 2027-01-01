@@ -6,11 +6,18 @@ export type PendingGabrooMessage = {
  requestId:string;
 };
 
-type PendingManifest = {
+type PendingManifestV2 = {
  format:"gabroo-pending-message-v2";
  requestId:string;
  chunks:number;
 };
+type PendingManifestV3 = {
+ format:"gabroo-pending-message-v3";
+ requestId:string;
+ storageId:string;
+ chunks:number;
+};
+type PendingManifest=PendingManifestV2|PendingManifestV3;
 
 const CHUNK_SIZE_BYTES=900;
 const MAX_CHUNKS=64;
@@ -34,20 +41,34 @@ function splitUtf8Chunks(value:string){
  return chunks;
 }
 
+function isRequestId(value:unknown):value is string{
+ return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 function isManifest(value:unknown):value is PendingManifest{
  if(!value||typeof value!=="object")return false;
  const item=value as Partial<PendingManifest>;
- return item.format==="gabroo-pending-message-v2"&&typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId)&&Number.isInteger(item.chunks)&&Number(item.chunks)>0&&Number(item.chunks)<=MAX_CHUNKS;
+ const validChunks=Number.isInteger(item.chunks)&&Number(item.chunks)>0&&Number(item.chunks)<=MAX_CHUNKS;
+ if(item.format==="gabroo-pending-message-v2")return isRequestId(item.requestId)&&validChunks;
+ return item.format==="gabroo-pending-message-v3"&&isRequestId(item.requestId)&&typeof item.storageId==="string"&&/^[a-z0-9.-]{1,128}$/i.test(item.storageId)&&validChunks;
 }
 
 function isPendingMessage(value:unknown):value is PendingGabrooMessage{
  if(!value||typeof value!=="object")return false;
  const item=value as Partial<PendingGabrooMessage>;
- return typeof item.conversationId==="string"&&item.conversationId.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId);
+ return typeof item.conversationId==="string"&&item.conversationId.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&isRequestId(item.requestId);
 }
 
-function chunkKey(key:string,requestId:string,index:number){
- return key+".v2."+requestId+"."+index;
+function manifestStorageId(manifest:PendingManifest){
+ return manifest.format==="gabroo-pending-message-v3"?manifest.storageId:manifest.requestId;
+}
+
+function chunkKey(key:string,storageId:string,index:number){
+ return key+".v3."+storageId+"."+index;
+}
+
+async function removeChunks(key:string,storageId:string,count:number){
+ await Promise.all(Array.from({length:count},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,storageId,index)).catch(()=>undefined)));
 }
 
 export async function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
@@ -58,15 +79,21 @@ export async function savePendingGabrooMessage(key:string,message:PendingGabrooM
  const previousManifest=isManifest(previous)?previous:null;
  const serialized=JSON.stringify(message);
  const chunks=splitUtf8Chunks(serialized);
- for(let index=0;index<chunks.length;index++){
-  await SecureStore.setItemAsync(chunkKey(key,message.requestId,index),chunks[index]);
+ // A fresh storage ID makes replacement atomic even when a retry reuses its request ID.
+ const storageId=message.requestId+"."+Date.now().toString(36)+"."+Math.random().toString(36).slice(2,12);
+ let written=0;
+ try{
+  for(let index=0;index<chunks.length;index++){
+   await SecureStore.setItemAsync(chunkKey(key,storageId,index),chunks[index]);
+   written++;
+  }
+  const manifest:PendingManifestV3={format:"gabroo-pending-message-v3",requestId:message.requestId,storageId,chunks:chunks.length};
+  await SecureStore.setItemAsync(key,JSON.stringify(manifest));
+ }catch(error){
+  await removeChunks(key,storageId,written);
+  throw error;
  }
- const manifest:PendingManifest={format:"gabroo-pending-message-v2",requestId:message.requestId,chunks:chunks.length};
- await SecureStore.setItemAsync(key,JSON.stringify(manifest));
- if(previousManifest){
-  const staleStart=previousManifest.requestId===message.requestId?chunks.length:0;
-  await Promise.all(Array.from({length:Math.max(0,previousManifest.chunks-staleStart)},(_,offset)=>SecureStore.deleteItemAsync(chunkKey(key,previousManifest.requestId,staleStart+offset)).catch(()=>undefined)));
- }
+ if(previousManifest)await removeChunks(key,manifestStorageId(previousManifest),previousManifest.chunks);
 }
 
 export async function readPendingGabrooMessage(key:string):Promise<PendingGabrooMessage|null>{
@@ -76,7 +103,8 @@ export async function readPendingGabrooMessage(key:string):Promise<PendingGabroo
  try{parsed=JSON.parse(raw) as unknown;}catch{return null;}
  if(isPendingMessage(parsed))return parsed;
  if(!isManifest(parsed))return null;
- const chunks=await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.getItemAsync(chunkKey(key,parsed.requestId,index))));
+ const storageId=manifestStorageId(parsed);
+ const chunks=await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.getItemAsync(chunkKey(key,storageId,index))));
  if(chunks.some(chunk=>chunk===null))return null;
  const payload=chunks.join("");
  try{
@@ -90,7 +118,5 @@ export async function clearPendingGabrooMessage(key:string){
  let parsed:unknown=null;
  if(raw){try{parsed=JSON.parse(raw) as unknown;}catch{/* remove malformed manifest below */}}
  await SecureStore.deleteItemAsync(key);
- if(isManifest(parsed)){
-  await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,parsed.requestId,index)).catch(()=>undefined)));
- }
+ if(isManifest(parsed))await removeChunks(key,manifestStorageId(parsed),parsed.chunks);
 }
