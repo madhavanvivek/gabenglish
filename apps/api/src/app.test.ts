@@ -874,4 +874,33 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("returns no next lesson when every eligible published lesson is completed",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const freeCourseId="00000000-0000-4000-8000-000000000010";
+  let candidateQueryCount=0;
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT c.id AS course_id FROM courses c"))return {rows:[{course_id:freeCourseId}]};
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN learner_lesson_progress")){
+    candidateQueryCount++;
+    expect(values).toEqual([learnerId,"ml_to_en",false,freeCourseId]);
+    return {rows:[
+     {course_id:freeCourseId,course_code:"ML-EN-01",course_title:"Foundations",course_description:null,course_sort:1,module_id:"module-1",module_title:"Basics",module_sort:1,lesson_id:"lesson-1",lesson_slug:"greeting",lesson_title:"Greeting",lesson_sort:1,progress_status:"completed",progress_percent:100},
+     {course_id:freeCourseId,course_code:"ML-EN-01",course_title:"Foundations",course_description:null,course_sort:1,module_id:"module-1",module_title:"Basics",module_sort:1,lesson_id:"lesson-2",lesson_slug:"introduction",lesson_title:"Introduction",lesson_sort:2,progress_status:"completed",progress_percent:100}
+    ]};
+   }
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json()).toEqual({learning_direction:"ml_to_en",recommendation:null,availability:"no_unfinished_published_lessons"});
+   expect(candidateQueryCount).toBe(1);
+  }finally{await app.close();}
+ });
+
 });
