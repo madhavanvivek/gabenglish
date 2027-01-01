@@ -30,7 +30,7 @@ async function resolveLearningAccess(pool:Pool,learnerId:string,direction:Direct
    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id AND lv.status='published'
     AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')
    WHERE m.course_id=c.id
-  ) ORDER BY c.sort_order,c.title LIMIT 1`,[direction]);
+  ) ORDER BY c.sort_order,c.title,c.id LIMIT 1`,[direction]);
  return {paid:false,freeCourseId:result.rows[0]?.course_id??null};
 }
 
