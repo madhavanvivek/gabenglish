@@ -33,6 +33,6 @@ This page is a static-site candidate for the dedicated Gabenglish Render environ
 2. Pricing now reads from the existing public subscription API; next add a learner-safe plan selection and manual subscription request flow.
 3. Complete account settings parity with Android preferences and improve session expiry/recovery behaviour.
 4. Add lesson audio playback and richer learner feedback only when approved audio assets and supported APIs are available.
-5. Add learner search and account-management operations only after dedicated server-side admin APIs, audit coverage and permission checks are implemented.
+5. Add carefully scoped, audited learner account actions only after the required server-side lifecycle rules and permission checks are specified.
 
 Browser voice practice remains Phase 2. The web client must share existing learner identity, learning direction and entitlement state with Android; it must not create a separate account or subscription source of truth.
