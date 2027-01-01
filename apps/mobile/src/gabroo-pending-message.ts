@@ -63,12 +63,12 @@ function manifestStorageId(manifest:PendingManifest){
  return manifest.format==="gabroo-pending-message-v3"?manifest.storageId:manifest.requestId;
 }
 
-function chunkKey(key:string,storageId:string,index:number){
- return key+".v3."+storageId+"."+index;
+function chunkKey(key:string,storageId:string,index:number,format:"gabroo-pending-message-v2"|"gabroo-pending-message-v3"="gabroo-pending-message-v3"){
+ return key+(format==="gabroo-pending-message-v2"?".v2.":".v3.")+storageId+"."+index;
 }
 
-async function removeChunks(key:string,storageId:string,count:number){
- await Promise.all(Array.from({length:count},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,storageId,index)).catch(()=>undefined)));
+async function removeChunks(key:string,storageId:string,count:number,format:"gabroo-pending-message-v2"|"gabroo-pending-message-v3"="gabroo-pending-message-v3"){
+ await Promise.all(Array.from({length:count},(_,index)=>SecureStore.deleteItemAsync(chunkKey(key,storageId,index,format)).catch(()=>undefined)));
 }
 
 export async function savePendingGabrooMessage(key:string,message:PendingGabrooMessage){
@@ -84,16 +84,16 @@ export async function savePendingGabrooMessage(key:string,message:PendingGabrooM
  let written=0;
  try{
   for(let index=0;index<chunks.length;index++){
-   await SecureStore.setItemAsync(chunkKey(key,storageId,index),chunks[index]);
+   await SecureStore.setItemAsync(chunkKey(key,storageId,index,"gabroo-pending-message-v3"),chunks[index]);
    written++;
   }
   const manifest:PendingManifestV3={format:"gabroo-pending-message-v3",requestId:message.requestId,storageId,chunks:chunks.length};
   await SecureStore.setItemAsync(key,JSON.stringify(manifest));
  }catch(error){
-  await removeChunks(key,storageId,written);
+  await removeChunks(key,storageId,written,"gabroo-pending-message-v3");
   throw error;
  }
- if(previousManifest)await removeChunks(key,manifestStorageId(previousManifest),previousManifest.chunks);
+ if(previousManifest)await removeChunks(key,manifestStorageId(previousManifest),previousManifest.chunks,previousManifest.format);
 }
 
 export async function readPendingGabrooMessage(key:string):Promise<PendingGabrooMessage|null>{
@@ -104,7 +104,7 @@ export async function readPendingGabrooMessage(key:string):Promise<PendingGabroo
  if(isPendingMessage(parsed))return parsed;
  if(!isManifest(parsed))return null;
  const storageId=manifestStorageId(parsed);
- const chunks=await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.getItemAsync(chunkKey(key,storageId,index))));
+ const chunks=await Promise.all(Array.from({length:parsed.chunks},(_,index)=>SecureStore.getItemAsync(chunkKey(key,storageId,index,parsed.format))));
  if(chunks.some(chunk=>chunk===null))return null;
  const payload=chunks.join("");
  try{
@@ -118,5 +118,5 @@ export async function clearPendingGabrooMessage(key:string){
  let parsed:unknown=null;
  if(raw){try{parsed=JSON.parse(raw) as unknown;}catch{/* remove malformed manifest below */}}
  await SecureStore.deleteItemAsync(key);
- if(isManifest(parsed))await removeChunks(key,manifestStorageId(parsed),parsed.chunks);
+ if(isManifest(parsed))await removeChunks(key,manifestStorageId(parsed),parsed.chunks,parsed.format);
 }
