@@ -1003,4 +1003,30 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("creates a manual subscription request without granting paid access",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const calls:string[]=[];
+  const client={query:async(sql:string)=>{
+   calls.push(sql);
+   if(sql==="BEGIN"||sql==="COMMIT"||sql==="ROLLBACK")return {rows:[]};
+   if(sql.includes("FROM subscription_manual_requests"))return {rows:[]};
+   if(sql.includes("FROM subscription_checkout_quotes"))return {rows:[{id:"00000000-0000-4000-8000-000000000031",plan_code:"monthly",currency:"INR",payable_amount_minor:"7900"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[]};
+   if(sql.includes("INSERT INTO subscription_manual_requests"))return {rows:[{id:"00000000-0000-4000-8000-000000000041",status:"pending_review",plan_code:"monthly",currency:"INR",payable_amount_minor:"7900",created_at:new Date("2027-01-01T00:00:00Z")}]};
+   return {rows:[]};
+  },release:()=>{}};
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:"00000000-0000-4000-8000-000000000001",email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   return {rows:[]};
+  },connect:async()=>client} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"POST",url:"/api/v1/subscriptions/manual-requests",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{quote_id:"00000000-0000-4000-8000-000000000031",note:"Please share payment instructions."}});
+   expect(response.statusCode).toBe(201);
+   expect(response.json()).toMatchObject({request:{status:"pending_review",plan_code:"monthly",payable_amount_minor:"7900"},payment_required:true,access_granted:false});
+   expect(calls.some(sql=>sql.includes("INSERT INTO subscription_entitlements"))).toBe(false);
+   expect(calls).toContain("COMMIT");
+  }finally{await app.close();}
+ });
+
 });
