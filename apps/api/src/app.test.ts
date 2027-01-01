@@ -699,7 +699,7 @@ describe("API foundation",()=>{
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
     return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"version-1",content:{schema_version:1,blocks:[{type:"text",body:"Start here."}]}}]};
    }
-   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"0",updated_at:new Date()}]};
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"not_started",progress_percent:"0",updated_at:new Date()}]};
    if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"0.00",total:3,started:1,completed:0}]};
    if(sql.includes("INSERT INTO learner_course_progress")){writes.push({sql,values});return {rows:[]};}
    return {rows:[]};
