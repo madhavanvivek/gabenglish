@@ -164,6 +164,10 @@ for (const file of files) {
           objectiveSet.add(normalizedObjective);
         }
       }
+      const stageOneVocabulary = lesson.body?.vocabulary;
+      if (!Array.isArray(stageOneVocabulary) || stageOneVocabulary.length < 3) {
+        errors.push(label + ": Stage 1 requires at least three bilingual vocabulary entries");
+      }
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
         errors.push(label + ": Stage 1 requires at least three bilingual examples");
