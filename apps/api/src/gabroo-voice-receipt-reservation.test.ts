@@ -40,4 +40,33 @@ describe("Gabroo voice receipt reservation",()=>{
   await releaseGabrooVoiceReceiptReservation(client,"receipt-1","request-a");
   expect(reservedBy).toBeNull();
  });
+
+ it("scopes receipt reservation to its owner and conversation and rejects consumed or expired receipts",async()=>{
+  let sql="";
+  let values:unknown[]=[];
+  const client={query:async(statement:string,parameters:unknown[])=>{
+   sql=statement;
+   values=parameters;
+   return {rows:[]};
+  }} as any;
+  const reserved=await reserveGabrooVoiceReceipt(client,{
+   receiptId:"receipt-1",userId:"learner-1",conversationId:"conversation-1",requestId:"request-a"
+  });
+  expect(reserved).toBe(false);
+  expect(sql).toContain("id=$1 AND user_id=$2 AND conversation_id=$3");
+  expect(sql).toContain("consumed_at IS NULL");
+  expect(sql).toContain("expires_at>now()");
+  expect(values).toEqual(["receipt-1","learner-1","conversation-1","request-a"]);
+ });
+ it("does not release a consumed receipt even when the request still owns its reservation",async()=>{
+  let sql="";
+  const client={query:async(statement:string)=>{
+   sql=statement;
+   return {rows:[]};
+  }} as any;
+  await releaseGabrooVoiceReceiptReservation(client,"receipt-1","request-a");
+  expect(sql).toContain("reservation_request_id=$2");
+  expect(sql).toContain("consumed_at IS NULL");
+ });
+
 });
