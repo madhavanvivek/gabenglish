@@ -29,6 +29,10 @@ function normalizeAcceptedAnswer(answer) {
     .replace(/\s+/gu, " ")
     .toLocaleLowerCase("en");
 }
+
+function normalizeLearnerResponseForComparison(answer) {
+  return normalizeAcceptedAnswer(answer).replace(/[.!?。！？]+$/u, "");
+}
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
 
 if (files.length === 0) {
@@ -356,7 +360,9 @@ for (const file of files) {
               errors.push(entryLabel + ": accepted_repairs must not contain duplicate examples");
             }
             if (typeof entry.learner_response_pattern === "string"
-              && normalizedRepairs.includes(normalizeAcceptedAnswer(entry.learner_response_pattern))) {
+              && entry.accepted_repairs.some(repair =>
+                normalizeLearnerResponseForComparison(repair)
+                  === normalizeLearnerResponseForComparison(entry.learner_response_pattern))) {
               errors.push(entryLabel + ": accepted_repairs must correct the learner_response_pattern, not repeat it");
             }
           }
