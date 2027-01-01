@@ -8,7 +8,10 @@ Included:
 - Responsive public landing page with Gabenglish/Gabroo positioning.
 - Accessible navigation and reduced-motion handling.
 - Feature, learning-journey, plans and get-started sections.
-- No fabricated subscription prices, signup flow, contact address, or claims that browser voice practice is available.
+- Live monthly/yearly pricing from the public subscription API; no fabricated fallback prices.
+- Passwordless learner OTP signup/sign-in using existing auth APIs.
+- Account profile and learning-direction preferences, API-backed subscription status, progress summary and next published lesson recommendation.
+- No fabricated contact address or claims that browser voice practice is available.
 
 ## Preview
 
@@ -28,8 +31,8 @@ This page is a static-site candidate for the dedicated Gabenglish Render environ
 
 1. Add a proper shared web application shell and design tokens.
 2. Pricing now reads from the existing public subscription API; next add a learner-safe plan selection and manual subscription request flow.
-3. Expand learner signup/sign-in and verification coverage, add robust expiry/recovery handling, and complete account settings using the existing API contracts and session model.
-4. Add learner dashboard, lesson and progress views using existing API endpoints.
+3. Complete account settings parity with Android preferences and improve session expiry/recovery behaviour.
+4. Build the interactive learner lesson experience on the existing published lesson, exercise-attempt and progress APIs; keep the current dashboard read-only until that experience is ready.
 5. Build the separate Superadmin route group on the existing admin authentication and authorization APIs; never rely on client-only role checks.
 
 Browser voice practice remains Phase 2. The web client must share existing learner identity, learning direction and entitlement state with Android; it must not create a separate account or subscription source of truth.
