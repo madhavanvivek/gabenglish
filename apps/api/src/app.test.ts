@@ -708,7 +708,15 @@ describe("API foundation",()=>{
    const later=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId,headers});
    expect(later.statusCode).toBe(403);
    expect(later.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
-   expect(accessLookups).toHaveLength(2);
+
+   const laterExercise=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+laterLessonId+"/exercises/greeting/attempts",headers,payload:{response:"hello"}});
+   expect(laterExercise.statusCode).toBe(403);
+   expect(laterExercise.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+
+   const laterHistory=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId+"/exercises/greeting/attempts",headers});
+   expect(laterHistory.statusCode).toBe(403);
+   expect(laterHistory.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+   expect(accessLookups).toHaveLength(4);
   }finally{await app.close();}
  });
 
