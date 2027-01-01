@@ -355,6 +355,10 @@ for (const file of files) {
             if (new Set(normalizedRepairs).size !== normalizedRepairs.length) {
               errors.push(entryLabel + ": accepted_repairs must not contain duplicate examples");
             }
+            if (typeof entry.learner_response_pattern === "string"
+              && normalizedRepairs.includes(normalizeAcceptedAnswer(entry.learner_response_pattern))) {
+              errors.push(entryLabel + ": accepted_repairs must correct the learner_response_pattern, not repeat it");
+            }
           }
         }
       }
