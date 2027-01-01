@@ -901,7 +901,7 @@ describe("API foundation",()=>{
 
    const next=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
    expect(next.statusCode).toBe(200);
-   expect(next.json()).toEqual({learning_direction:"ml_to_en",recommendation:null,availability:"no_unfinished_published_lessons"});
+   expect(next.json()).toEqual({learning_direction:"ml_to_en",recommendation:null,availability:"no_accessible_published_lessons"});
 
    const eligibilityLookups=queries.filter(query=>query.sql.includes("SELECT c.id AS course_id FROM courses c"));
    expect(eligibilityLookups).toHaveLength(2);
