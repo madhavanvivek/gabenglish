@@ -69,41 +69,41 @@ async function call(path,method="GET",body,auth=true){const headers={Accept:"app
 function busyState(value){busy=value;["sendCode","verifyCode","saveProfile","resendCode"].forEach(id=>{const node=$(id);if(node)node.disabled=value;});}
 async function loadLearningSnapshot(){
  const next=$("nextLesson"),status=$("snapshotStatus");
- try{
-  const progress=await call("/progress/overview");
-  const summary=progress.summary||{};
+ const [progressResult,recommendationResult]=await Promise.allSettled([
+  call("/progress/overview"),call("/learning/recommendations/next")
+ ]);
+ if(progressResult.status==="fulfilled"){
+  const summary=progressResult.value.summary||{};
   $("courseCount").textContent=String(summary.total_courses??0);
   $("lessonCount").textContent=String(summary.total_lessons??0);
   $("completedCount").textContent=String(summary.completed_lessons??0);
   $("progressPercent").textContent=String(Math.round(Number(summary.progress_percent)||0))+"%";
-  const recommendation=await call("/learning/recommendations/next");
+ }else{
+  ["courseCount","lessonCount","completedCount","progressPercent"].forEach(id=>$(id).textContent="—");
+ }
+ if(recommendationResult.status==="fulfilled"){
+  const recommendation=recommendationResult.value;
+  next.innerHTML="";
   if(recommendation.recommendation){
    const item=recommendation.recommendation;
-   next.innerHTML="";
-   const open=safeNode("button","Start lesson →","lesson-action primary-action");open.type="button";open.addEventListener("click",()=>openLesson(item.lesson.id));next.append(open);
-   const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent=item.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"RECOMMENDED LESSON";
-   const heading=document.createElement("h2");heading.textContent=item.lesson.title;
-   const detail=document.createElement("p");detail.textContent=item.course.title+" · "+item.module.title;
-   const reason=document.createElement("p");reason.textContent=item.reason;
-   const track=document.createElement("div");track.className="progress-track";track.setAttribute("role","progressbar");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(item.lesson.progress_percent));
-   const fill=document.createElement("span");fill.style.width=String(item.lesson.progress_percent)+"%";track.append(fill);
-   next.append(eyebrow,heading,detail,reason,track);
-   status.textContent="Your learning snapshot is synced with the progress saved to your Gabenglish account.";
+   const eyebrow=safeNode("div",item.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"RECOMMENDED LESSON","eyebrow");
+   const heading=safeNode("h2",item.lesson.title);
+   const detail=safeNode("p",item.course.title+" · "+item.module.title);
+   const reason=safeNode("p",item.reason);
+   const track=safeNode("div",undefined,"progress-track");track.setAttribute("role","progressbar");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(item.lesson.progress_percent));
+   const fill=safeNode("span");fill.style.width=String(item.lesson.progress_percent)+"%";track.append(fill);
+   const open=safeNode("button","Start lesson →","lesson-action primary-action");open.type="button";open.addEventListener("click",()=>openLesson(item.lesson.id));
+   next.append(eyebrow,heading,detail,reason,track,open);
   }else{
-   next.innerHTML="";
-   const eyebrow=document.createElement("div");eyebrow.className="eyebrow";eyebrow.textContent="YOUR NEXT STEP";
-   const heading=document.createElement("h2");heading.textContent="You're up to date";
-   const detail=document.createElement("p");detail.textContent="There are no unfinished published lessons available in your current learning path yet.";
-   next.append(eyebrow,heading,detail);
-   status.textContent="Only published and approved lessons are included in this snapshot.";
+   next.append(safeNode("div","YOUR NEXT STEP","eyebrow"),safeNode("h2","You're up to date"),safeNode("p","There are no unfinished published lessons available in your current learning path yet."));
   }
- }catch(error){
-  status.textContent="Your progress could not be loaded right now. Your account is still available; please try again later.";
+ }else{
   next.innerHTML="";
-  const heading=document.createElement("h2");heading.textContent="Learning path temporarily unavailable";
-  const detail=document.createElement("p");detail.textContent="We couldn't retrieve your published lessons and progress from Gabenglish.";
-  next.append(heading,detail);
+  next.append(safeNode("h2","Your next lesson is temporarily unavailable"),safeNode("p","We couldn't retrieve the recommendation. Your published lesson catalogue may still be available below."));
+  const retry=safeNode("button","Try again","lesson-action");retry.type="button";retry.addEventListener("click",loadLearningSnapshot);next.append(retry);
  }
+ const progressOk=progressResult.status==="fulfilled",recommendationOk=recommendationResult.status==="fulfilled";
+ status.textContent=progressOk&&recommendationOk?"Your learning snapshot is synced with the progress saved to your Gabenglish account.":progressOk?"Progress is available; your next-lesson recommendation could not be loaded.":recommendationOk?"Your next lesson is available; the progress summary could not be loaded.":"Your learning snapshot could not be loaded. Your account remains available.";
 }
 
 async function loadPublishedCatalog(){const root=$("catalogContent");root.innerHTML="";try{const data=await call("/learning/courses");if(!data.courses?.length){root.append(safeNode("p","No published lessons are available for this learning direction yet.","small"));return;}data.courses.forEach(course=>{const card=safeNode("section",undefined,"catalog-course");card.append(safeNode("h3",course.title));if(course.description)card.append(safeNode("p",course.description,"small"));course.modules.forEach(module=>{const group=safeNode("div",undefined,"catalog-module");group.append(safeNode("h4",module.title));module.lessons.forEach(lesson=>{const item=safeNode("div",undefined,"catalog-lesson");item.append(safeNode("span",lesson.title));const button=safeNode("button","Open lesson");button.type="button";button.addEventListener("click",()=>openLesson(lesson.id));item.append(button);group.append(item);});card.append(group);});root.append(card);});}catch(error){root.append(safeNode("p",error.message||"Published lessons could not be loaded.","small"));}}
