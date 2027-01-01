@@ -702,8 +702,11 @@ describe("API foundation",()=>{
   const laterLessonId="00000000-0000-4000-8000-000000000021";
   const learnerId="00000000-0000-4000-8000-000000000001";
   const accessLookups:string[]=[];
+  const learningQueries:string[]=[];
   const overviewQueries:Array<{sql:string;values:unknown[]|undefined}>=[];
   const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM courses c")||sql.includes("JOIN courses c ON c.id=m.course_id"))learningQueries.push(sql);
+   
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[]};
    if(sql.includes("SELECT c.id AS course_id FROM courses c")){
@@ -736,6 +739,8 @@ describe("API foundation",()=>{
    }
    return {rows:[]};
   },connect:async()=>({query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM courses c")||sql.includes("JOIN courses c ON c.id=m.course_id"))learningQueries.push(sql);
+   
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id")){
     const courseId=values?.[0]===freeLessonId?freeCourseId:laterCourseId;
     return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"00000000-0000-4000-8000-000000000030",content:{schema_version:1,blocks:[]}}]};
@@ -793,7 +798,11 @@ describe("API foundation",()=>{
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
    expect(accessLookups).toHaveLength(8);
+   for(const learningQuery of learningQueries){
+    expect(learningQuery).toContain("JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true");
+   }
    for(const accessLookup of accessLookups){
+    expect(accessLookup).toContain("JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true");
     expect(accessLookup).toContain("c.status='published'");
     expect(accessLookup).toContain("l.status='published'");
     expect(accessLookup).toContain("lv.status='published'");
