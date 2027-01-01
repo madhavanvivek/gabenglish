@@ -36,6 +36,19 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
  });
 
+ it("removes trailing chunks when the same pending request is shortened",async()=>{
+  const long={conversationId:"conversation-123",text:"A".repeat(2400),requestId};
+  await savePendingGabrooMessage(key,long);
+  const before=JSON.parse(store.get(key)??"{}") as {chunks:number};
+  expect(before.chunks).toBeGreaterThan(1);
+  const shorter={...long,text:"Short retry text"};
+  await savePendingGabrooMessage(key,shorter);
+  const after=JSON.parse(store.get(key)??"{}") as {chunks:number};
+  expect(after.chunks).toBe(1);
+  expect([...store.keys()].filter(name=>name.includes(".v2."+requestId+".")).toHaveLength(1);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(shorter);
+ });
+
  it("clears the manifest and all message chunks",async()=>{
   await savePendingGabrooMessage(key,{conversationId:"conversation-123",text:"Please help me practise English.",requestId});
   await clearPendingGabrooMessage(key);
