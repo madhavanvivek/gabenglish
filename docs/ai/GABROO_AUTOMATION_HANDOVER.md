@@ -2507,3 +2507,23 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 - Exact application-code CI remains verified on `da3b32dad104024e63d4437a5e615e4ed865cc28` by push workflow #53089046443 and PR workflow #53089051932, both successful for API and mobile.
 - Documentation-only commits `455a99804c7b19353e29f60869f091f45bcc39a0` (handover verification update) and `42eb6cfd6411265fcc53e7ff6c8642d06a06432f` (acceptance checklist case) followed that tested code head. No workflow runs were returned for the first documentation commit when checked; the current branch head after the next handover commit will likewise need its own run lookup. Do not describe documentation-head CI as verified.
 - Single next step remains physical Android acceptance on the tested application code head, including the new delayed-recovery case, for both `ml_to_en` and `en_to_ml` in non-production with approved mock/sandbox recognition.
+
+
+## Automation continuation — 2027-01-01 (secure pending-message cleanup failure)
+
+### New issue found and fixed
+- Re-audited the ordinary text-message send path after the voice-receipt terminal-recovery work.
+- Found that after Gabroo successfully replied, the mobile screen cleared `pendingMessageRequestRef` and swallowed a failure from `clearPendingGabrooMessage`. If SecureStore failed to delete the manifest, the UI could forget the pending request while its recovery copy remained on disk. A later message could overwrite that unresolved record.
+- Updated `apps/mobile/app/gabroo.tsx` so the pending request is cleared from memory only after secure cleanup succeeds. On cleanup failure, the exact original text and request ID remain available; the learner is told to retry that same message rather than edit it or start another. For an idempotent retry, the screen reloads the conversation instead of blindly appending the returned message pair, avoiding a duplicate pair in local UI state.
+- Added a SecureStore deletion-failure regression test in `apps/mobile/src/gabroo-pending-message.test.ts`: failed manifest deletion rejects, the saved message remains readable, and cleanup succeeds after the injected failure is removed.
+- Implementation commit: `eaa016942bf614259e88651f5379d7e1aa7587ad`.
+- Regression-test commit: `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60`.
+
+### Verification status
+- The latest PR #391 head is `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60`.
+- Exact-SHA push and pull-request workflow lookups were made immediately after the commit; neither had returned a workflow run at that time. Do not claim this new change passed CI until both workflows complete and API/mobile jobs are inspected.
+- PR #391 remains open, draft and unmerged. No review approvals or inline review threads were present at the preceding check; recheck before any release decision.
+- This change does not alter provider selection, paid usage, curriculum publication, learner progression, merge or production deployment.
+
+### Next step
+- Verify both exact-head workflows for `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60`. Fix any type/test failures in the same PR. Then continue physical Android acceptance for both learning directions using the non-production/mock-provider checklist.
