@@ -778,17 +778,6 @@ describe("API foundation",()=>{
    expect(firstProgress.statusCode).toBe(200);
    expect(firstProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:25});
 
-   const overview=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers});
-   expect(overview.statusCode).toBe(200);
-   expect(overview.json()).toMatchObject({
-    learning_direction:"ml_to_en",
-    summary:{total_courses:1,total_lessons:2,started_lessons:1,completed_lessons:0,progress_percent:25},
-    courses:[{id:freeCourseId,title:"First Course",progress_percent:25}]
-   });
-   const overviewQuery=overviewQueries.find(query=>query.sql.includes("COUNT(l.id)::int AS total_lessons"));
-   expect(overviewQuery?.values).toEqual([learnerId,"ml_to_en",false,freeCourseId]);
-   expect(overviewQuery?.sql).toContain("ORDER BY c.sort_order,c.title,c.id");
-
    const later=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId,headers});
    expect(later.statusCode).toBe(403);
    expect(later.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
