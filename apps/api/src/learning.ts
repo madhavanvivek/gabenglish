@@ -254,7 +254,9 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
     `INSERT INTO learner_lesson_progress(user_id,course_id,lesson_id,lesson_version_id,learning_direction,status,progress_percent,started_at,completed_at)
      VALUES($1,$2,$3,$4,$5,$6,$7,CASE WHEN $6<>'not_started' THEN now() ELSE NULL END,CASE WHEN $6='completed' THEN now() ELSE NULL END)
      ON CONFLICT(user_id,lesson_id,lesson_version_id,learning_direction)
-     DO UPDATE SET status=CASE WHEN learner_lesson_progress.status='completed' THEN 'completed'
+     DO UPDATE SET status=CASE
+         WHEN learner_lesson_progress.status='completed'
+           OR GREATEST(learner_lesson_progress.progress_percent,EXCLUDED.progress_percent)>=100 THEN 'completed'
          WHEN GREATEST(learner_lesson_progress.progress_percent,EXCLUDED.progress_percent)=0 THEN 'not_started'
          ELSE 'in_progress' END,
        progress_percent=GREATEST(learner_lesson_progress.progress_percent,EXCLUDED.progress_percent),
