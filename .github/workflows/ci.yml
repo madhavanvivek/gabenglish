@@ -97,7 +97,7 @@ jobs:
           from pathlib import Path
           import re
 
-          for filename in ("apps/web/index.html", "apps/web/account/index.html"):
+          for filename in ("apps/web/index.html", "apps/web/account/index.html", "apps/web/admin/index.html"):
               source = Path(filename).read_text(encoding="utf-8")
               parser = HTMLParser(convert_charrefs=True)
               parser.feed(source)
