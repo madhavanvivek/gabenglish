@@ -52,6 +52,28 @@ describe("API foundation",()=>{
   expect(response.json().error.code).toBe("SUPERADMIN_REQUIRED");
   await app.close();
  });
+ it("returns masked learner directory results to a superadmin with validated filters",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const queries:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   queries.push({sql,values});
+   if(sql.includes("UPDATE admin_sessions SET last_seen_at"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000011"}]};
+   if(sql.includes("SELECT a.id,a.email_normalized,array_agg"))return {rows:[{id:"00000000-0000-4000-8000-000000000011",email_normalized:"root@example.com",roles:["superadmin"]}]};
+   if(sql.includes("SELECT u.id,u.email_normalized"))return {rows:[{id:"00000000-0000-4000-8000-000000000021",display_name:"Anu",email_normalized:"anu@example.com",phone_e164:"+919876543210",status:"active",learning_direction:"ml_to_en",has_active_subscription:true,created_at:new Date("2026-12-31T00:00:00Z")}]};
+   if(sql.includes("SELECT count(*)::text AS count FROM users"))return {rows:[{count:"1"}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/learners?q=Anu&status=active&learning_direction=ml_to_en",headers:{authorization:adminAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json().total).toBe(1);
+  expect(response.json().learners[0]).toMatchObject({display_name:"Anu",email:"a***@example.com",phone:"••••3210",status:"active",learning_direction:"ml_to_en",has_active_subscription:true});
+  expect(response.json().learners[0].email).not.toBe("anu@example.com");
+  expect(response.json().learners[0].phone).not.toBe("+919876543210");
+  const learnerQuery=queries.find(query=>query.sql.includes("SELECT u.id,u.email_normalized"));
+  expect(learnerQuery?.values).toEqual(["active","%Anu%","ml_to_en",25,0]);
+  await app.close();
+ });
  it("does not expose the administration console without a valid administrator session",async()=>{
   const pool={query:async()=>({rows:[]})} as any;
   const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
