@@ -6,6 +6,10 @@ import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,get
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 
+function displayProgressPercent(value:number){
+ return Number.isFinite(value)?Math.max(0,Math.min(100,Math.round(value))):0;
+}
+
 export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
  const [learningProgress,setLearningProgress]=useState<LearningProgressOverview|null>(null);
@@ -58,12 +62,12 @@ export default function ProgressScreen(){
   {learningProgress?<SurfaceCard>
    <Eyebrow>COURSE PROGRESS</Eyebrow>
    <Text style={s.cardTitle}>Your learning journey</Text>
-   <Text style={s.courseOverall}>{learningProgress.summary.progress_percent}%</Text>
+   <Text style={s.courseOverall}>{displayProgressPercent(learningProgress.summary.progress_percent)}%</Text>
    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${learningProgress.summary.progress_percent}%` as `${number}%`}]}/></View>
    <Text style={s.body}>{learningProgress.summary.completed_lessons} of {learningProgress.summary.total_lessons} lessons completed · {learningProgress.summary.started_lessons} started</Text>
    {learningProgress.courses.length?learningProgress.courses.map(course=><View key={course.id} style={s.courseRow}>
-    <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{course.progress_percent}%</Text></View>
-    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${course.progress_percent}%` as `${number}%`}]}/></View>
+    <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{displayProgressPercent(course.progress_percent)}%</Text></View>
+    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${displayProgressPercent(course.progress_percent)}%` as `${number}%`}]}/></View>
     <Text style={s.courseMeta}>{course.completed_lessons}/{course.total_lessons} lessons completed · {course.started_lessons} started</Text>
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
