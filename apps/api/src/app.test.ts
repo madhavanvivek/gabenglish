@@ -1381,4 +1381,33 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   }finally{await app.close();}
  });
 
+
+ it("returns a conflict when a learner saves the same vocabulary item twice",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  let insertAttempts=0;
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("INSERT INTO learner_vocabulary_items")){
+    insertAttempts++;
+    const error=Object.assign(new Error("duplicate key"),{code:"23505"});
+    throw error;
+   }
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"POST",url:"/api/v1/vocabulary",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+    payload:{source_term:"വെള്ളം",target_term:"water"}
+   });
+   expect(response.statusCode).toBe(409);
+   expect(response.json().error.code).toBe("VOCABULARY_ALREADY_SAVED");
+   expect(insertAttempts).toBe(1);
+  }finally{await app.close();}
+ });
+
 });
