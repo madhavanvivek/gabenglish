@@ -11,7 +11,7 @@ Included:
 - Live monthly/yearly pricing from the public subscription API; no fabricated fallback prices.
 - Passwordless learner OTP signup/sign-in using existing auth APIs.
 - Account profile and learning-direction preferences, API-backed subscription status, progress summary, next published lesson recommendation and a published course/module/lesson catalogue and interactive lesson view with text, vocabulary, examples, ordered exercises, saved attempt history and progress persistence, independent progress/recommendation loading, bounded API request timeouts and retry actions for transient catalogue and lesson-history failures, plus navigation-safe exercise submission and progress updates. Lesson progress is monotonic: saving a lower percentage cannot erase previously recorded progress.
-- No fabricated contact address or claims that browser voice practice is available.
+- Restricted superadmin console at `apps/web/admin/index.html` using the existing administrator login, role enforcement, session revocation, subscription-offer rules and audit-event APIs. It does not expose public administrator registration or invent learner-management endpoints.\n- No fabricated contact address or claims that browser voice practice is available.
 
 ## Preview
 
@@ -33,6 +33,6 @@ This page is a static-site candidate for the dedicated Gabenglish Render environ
 2. Pricing now reads from the existing public subscription API; next add a learner-safe plan selection and manual subscription request flow.
 3. Complete account settings parity with Android preferences and improve session expiry/recovery behaviour.
 4. Add lesson audio playback and richer learner feedback only when approved audio assets and supported APIs are available.
-5. Build the separate Superadmin route group on the existing admin authentication and authorization APIs; never rely on client-only role checks.
+5. Add learner search and account-management operations only after dedicated server-side admin APIs, audit coverage and permission checks are implemented.
 
 Browser voice practice remains Phase 2. The web client must share existing learner identity, learning direction and entitlement state with Android; it must not create a separate account or subscription source of truth.
