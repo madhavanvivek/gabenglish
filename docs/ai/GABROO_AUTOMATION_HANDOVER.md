@@ -2457,3 +2457,13 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Inspect exact-head push workflow `53088998182` and PR workflow `53089000858` for head `337295aab34408312ac53558ca17a9bb3e50a968`; fix any reproduced type/test failure in this same PR. After CI is green, resume physical Android microphone/consent/recovery acceptance for both learning directions with redacted evidence.
+
+### Verification correction — 2027-01-01
+- First CI for the recovery-race change exposed a mobile TypeScript error: the new `canRestorePendingGabrooMessage` helper was used in `gabroo.tsx` but omitted from that file's import list.
+- Confirmed the failure from push workflow `53088998182` mobile job `164395919633`; PR workflow `53089000858` mobile job `164395926920` also failed at the mobile typecheck step. This was a real code integration error, not an infrastructure failure.
+- Added the missing import in commit `da3b32dad104024e63d4437a5e615e4ed865cc28`.
+- New exact code head: `da3b32dad104024e63d4437a5e615e4ed865cc28`. Its push/PR workflows must be checked before claiming the fix passed.
+- The handover update itself is documentation-only and must not be used as evidence that application CI passed.
+
+### Single next implementation step
+- Verify the mobile typecheck and full API/mobile jobs on the new exact head `da3b32dad104024e63d4437a5e615e4ed865cc28`; inspect and fix any further failures in this same PR, then proceed to physical Android acceptance.
