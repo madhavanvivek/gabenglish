@@ -145,6 +145,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   expect(resumeRecommendation.statusCode).toBe(200);
   expect(resumeRecommendation.json().recommendation).toMatchObject({kind:"resume",lesson:{id:ids.lesson,progress_percent:40}});
 
+  const prematureCompletion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(prematureCompletion.statusCode).toBe(409);
+  expect(prematureCompletion.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
+
   const premature=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}
   });
