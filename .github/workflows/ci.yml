@@ -90,3 +90,28 @@ jobs:
           assert "hello@gabenglish.com" not in source, "Do not ship an unverified contact address"
           print("Public website HTML structure and required content passed.")
           PY
+      - name: Validate learner account markup and browser JavaScript
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          for filename in ("apps/web/index.html", "apps/web/account/index.html"):
+              source = Path(filename).read_text(encoding="utf-8")
+              parser = HTMLParser(convert_charrefs=True)
+              parser.feed(source)
+              parser.close()
+              assert "<html lang=\"en\">" in source, f"{filename}: missing language declaration"
+              scripts = re.findall(r"<script>([\\s\\S]*?)</script>", source)
+              assert scripts, f"{filename}: no inline application script found"
+              for index, script in enumerate(scripts):
+                  target = Path(f"/tmp/{Path(filename).parent.name}-{index}.js")
+                  target.write_text(script, encoding="utf-8")
+              if filename.endswith("account/index.html"):
+                  for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh"):
+                      assert route in source, f"Account page is missing API integration: {route}"
+                  assert "sessionStorage" in source, "Learner tokens must remain tab-scoped"
+          PY
+          node --check /tmp/web-0.js
+          node --check /tmp/account-0.js
