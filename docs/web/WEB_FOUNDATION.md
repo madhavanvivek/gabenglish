@@ -10,7 +10,7 @@ Included:
 - Feature, learning-journey, plans and get-started sections.
 - Live monthly/yearly pricing from the public subscription API; no fabricated fallback prices.
 - Passwordless learner OTP signup/sign-in using existing auth APIs.
-- Account profile and learning-direction preferences, API-backed subscription status, progress summary, next published lesson recommendation and a published course/module/lesson catalogue and interactive lesson view with text, vocabulary, examples, ordered exercises, saved attempt history and progress persistence, independent progress/recommendation loading, bounded API request timeouts and retry actions for transient catalogue and lesson-history failures, plus navigation-safe exercise submission and progress updates.
+- Account profile and learning-direction preferences, API-backed subscription status, progress summary, next published lesson recommendation and a published course/module/lesson catalogue and interactive lesson view with text, vocabulary, examples, ordered exercises, saved attempt history and progress persistence, independent progress/recommendation loading, bounded API request timeouts and retry actions for transient catalogue and lesson-history failures, plus navigation-safe exercise submission and progress updates. Lesson progress is monotonic: saving a lower percentage cannot erase previously recorded progress.
 - No fabricated contact address or claims that browser voice practice is available.
 
 ## Preview
