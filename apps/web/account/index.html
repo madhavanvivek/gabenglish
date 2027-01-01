@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Create or access your Gabenglish learner account using email or phone verification.">
+<meta name="theme-color" content="#fff9f1"><title>Your account · Gabenglish</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17243b;background:#fff9f1;--blue:#3158c9;--muted:#65728a;--line:#e8e5df}*{box-sizing:border-box}body{margin:0}.wrap{width:min(560px,calc(100% - 32px));margin:34px auto}.brand{font-size:24px;font-weight:900;letter-spacing:-1px;margin-bottom:24px}.brand b{color:var(--blue)}.panel{background:white;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 14px 42px #20365b0b}.eyebrow{color:var(--blue);font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}h1{font-size:32px;letter-spacing:-1.2px;margin:10px 0}.intro{color:var(--muted);line-height:1.65;font-size:14px}.field{display:grid;gap:7px;margin:18px 0}.field label{font-size:13px;font-weight:750}.field input,.field select{width:100%;padding:13px;border:1px solid #d9dfeb;border-radius:11px;font:inherit;color:#17243b;background:#fff}.choice{display:flex;gap:8px}.choice button{flex:1;border:1px solid #d9dfeb;border-radius:10px;padding:11px;background:white;color:#40506a;font-weight:750}.choice button[aria-pressed=true]{background:#edf2ff;border-color:#3158c9;color:#2344a4}.primary,.secondary{border:0;border-radius:12px;padding:14px 18px;font:inherit;font-weight:800;cursor:pointer}.primary{width:100%;background:var(--blue);color:white;margin-top:8px}.secondary{background:#edf1f8;color:#243653}.primary:disabled{opacity:.55;cursor:not-allowed}.notice{margin:14px 0;padding:12px;border-radius:10px;font-size:13px;line-height:1.5;background:#edf3ff;color:#254078}.notice.error{background:#fff0ef;color:#96362e}.notice.success{background:#eaf7ef;color:#22613d}.hidden{display:none!important}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.small{font-size:12px;color:var(--muted);line-height:1.6}.back{display:inline-block;margin:18px 0;color:var(--blue);font-weight:750;font-size:13px}.footer{font-size:11px;color:#7c8798;text-align:center;margin:22px}.profile{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}@media(max-width:500px){.wrap{margin:18px auto}.panel{padding:21px}h1{font-size:27px}}
+</style>
+</head>
+<body><main class="wrap"><a class="brand" href="../">gabenglish<b>.</b></a>
+<section class="panel">
+<div class="eyebrow">Your learning journey starts here</div>
+<h1 id="heading">Create your free account</h1>
+<p class="intro" id="intro">Use your email address or phone number. We'll send a one-time verification code. No password needed.</p>
+<div id="notice" role="status" aria-live="polite"></div>
+<section id="requestView">
+<div class="field"><label>Choose verification method</label><div class="choice"><button type="button" data-channel="email" aria-pressed="true">Email</button><button type="button" data-channel="phone" aria-pressed="false">Phone</button></div></div>
+<div class="field"><label id="destinationLabel" for="destination">Email address</label><input id="destination" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
+<button class="primary" id="sendCode">Send verification code</button>
+<p class="small">Verification delivery depends on the configured Gabenglish email/SMS service. If delivery is not available, the service will tell you and won't create a verified session.</p>
+</section>
+<section id="verifyView" class="hidden">
+<p class="intro" id="verifyIntro"></p>
+<div class="field"><label for="code">6-digit verification code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456"></div>
+<button class="primary" id="verifyCode">Verify and continue</button>
+<div class="actions"><button class="secondary" id="changeContact">Change contact</button><button class="secondary" id="resendCode">Request another code</button></div>
+</section>
+<section id="accountView" class="hidden">
+<div class="notice success">Your verified account is ready. Your account and learning progress are shared with the Gabenglish mobile app.</div>
+<div class="field"><label for="displayName">What should Gabroo call you?</label><input id="displayName" maxlength="80" placeholder="Your preferred name"></div>
+<div class="field"><label for="direction">What would you like to learn?</label><select id="direction"><option value="ml_to_en">Malayalam → English</option><option value="en_to_ml">English → Malayalam</option></select></div>
+<button class="primary" id="saveProfile">Save and continue</button>
+<div class="actions"><button class="secondary" id="signOut">Sign out</button></div>
+<p class="small">Your preferences are saved to your Gabenglish account. Lessons and progress will appear as the web learner experience is rolled out.</p>
+</section>
+</section>
+<a class="back" href="../">← Back to Gabenglish</a><p class="footer">Gabenglish · Learn with confidence. Grow with Gabroo.</p></main>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const rawBase=window.GABENGLISH_API_BASE||"";
+const API=(rawBase.endsWith("/")?rawBase.slice(0,-1):rawBase)+"/api/v1";
+const ACCESS="gabenglish.web.access",REFRESH="gabenglish.web.refresh";
+let channel="email",challenge=null,busy=false;
+function message(value,type=""){const n=$("notice");n.className=value?"notice "+type:"";n.textContent=value||"";}
+function show(view){["requestView","verifyView","accountView"].forEach(id=>$(id).classList.toggle("hidden",id!==view));}
+async function call(path,method="GET",body,auth=true){const headers={Accept:"application/json"};if(body!==undefined)headers["Content-Type"]="application/json";if(auth){const token=sessionStorage.getItem(ACCESS);if(token)headers.Authorization="Bearer "+token;}const response=await fetch(API+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:"omit"});if(response.status===204)return null;const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data?.error?.message||"Gabenglish could not complete this request ("+response.status+").");return data;}
+function busyState(value){busy=value;["sendCode","verifyCode","saveProfile","resendCode"].forEach(id=>{const node=$(id);if(node)node.disabled=value;});}
+async function loadAccount(){const data=await call("/auth/me");$("displayName").value=data.user.display_name||"";$("direction").value=data.preferences?.learning_direction||"ml_to_en";$("heading").textContent="Welcome to Gabenglish";$("intro").textContent="Your verified learner account is connected.";show("accountView");}
+async function requestCode(){if(busy)return;const destination=$("destination").value.trim();if(!destination){message("Enter your "+(channel==="email"?"email address.":"phone number with country code."),"error");return;}if(channel==="phone"&&!/^\+[1-9]\d{7,14}$/.test(destination)){message("Enter a phone number in international format, for example +919876543210.","error");return;}busyState(true);message("Requesting your verification code…");try{challenge=await call("/auth/otp/request","POST",{channel,destination},false);$("verifyIntro").textContent="Enter the code sent to "+challenge.masked_destination+". It expires in five minutes.";show("verifyView");message("Verification code sent.","success");$("code").focus();}catch(error){message(error.message,"error");}finally{busyState(false);}}
+async function verify(){if(busy||!challenge)return;const code=$("code").value.trim();if(!/^\d{6}$/.test(code)){message("Enter the six-digit code.","error");return;}busyState(true);message("Verifying your account…");try{const data=await call("/auth/otp/verify","POST",{challenge_id:challenge.challenge_id,code},false);sessionStorage.setItem(ACCESS,data.access_token);sessionStorage.setItem(REFRESH,data.refresh_token);challenge=null;await loadAccount();message("Your account is verified.","success");}catch(error){message(error.message,"error");}finally{busyState(false);}}
+async function save(){if(busy)return;const name=$("displayName").value.trim();if(!name){message("Enter the name Gabroo should use for you.","error");return;}busyState(true);try{await call("/auth/me","PATCH",{display_name:name});await call("/auth/me/preferences","PATCH",{learning_direction:$("direction").value});message("Your profile and learning direction are saved.","success");$("heading").textContent="You're all set!";$("intro").textContent="Your Gabenglish account is ready. Continue learning in the Android app while the web lessons are being built.";$("saveProfile").textContent="Saved";$("saveProfile").disabled=true;}catch(error){message(error.message,"error");}finally{busyState(false);}}
+async function signOut(){const refresh=sessionStorage.getItem(REFRESH);try{if(refresh)await call("/auth/logout","POST",{refresh_token:refresh},false);}catch{}sessionStorage.removeItem(ACCESS);sessionStorage.removeItem(REFRESH);challenge=null;$("saveProfile").disabled=false;$("saveProfile").textContent="Save and continue";show("requestView");$("heading").textContent="Create your free account";$("intro").textContent="Use your email address or phone number. We'll send a one-time verification code. No password needed.";message("You have been signed out.","success");}
+document.querySelectorAll("[data-channel]").forEach(button=>button.addEventListener("click",()=>{channel=button.dataset.channel;document.querySelectorAll("[data-channel]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("destinationLabel").textContent=channel==="email"?"Email address":"Phone number (with country code)";$("destination").type=channel==="email"?"email":"tel";$("destination").inputMode=channel==="email"?"email":"tel";$("destination").placeholder=channel==="email"?"you@example.com":"+919876543210";$("destination").value="";message("");}));
+$("sendCode").addEventListener("click",requestCode);$("verifyCode").addEventListener("click",verify);$("code").addEventListener("input",()=>{$("code").value=$("code").value.replace(/\D/g,"").slice(0,6)});$("changeContact").addEventListener("click",()=>{challenge=null;show("requestView");message("");});$("resendCode").addEventListener("click",requestCode);$("saveProfile").addEventListener("click",save);$("signOut").addEventListener("click",signOut);
+if(sessionStorage.getItem(ACCESS)){loadAccount().catch(async()=>{const refresh=sessionStorage.getItem(REFRESH);if(refresh){try{const tokens=await call("/auth/refresh","POST",{refresh_token:refresh},false);sessionStorage.setItem(ACCESS,tokens.access_token);sessionStorage.setItem(REFRESH,tokens.refresh_token);await loadAccount();return;}catch{}}sessionStorage.removeItem(ACCESS);sessionStorage.removeItem(REFRESH);message("Your session expired. Please verify your account again.","error");});}
+})();
+</script></body></html>
