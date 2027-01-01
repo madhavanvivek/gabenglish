@@ -834,4 +834,43 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("resumes the earliest in-progress lesson before recommending an untouched lesson",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const freeCourseId="00000000-0000-4000-8000-000000000010";
+  const candidateQueries:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT c.id AS course_id FROM courses c"))return {rows:[{course_id:freeCourseId}]};
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN learner_lesson_progress")){
+    candidateQueries.push({sql,values});
+    return {rows:[
+     {course_id:freeCourseId,course_code:"ML-EN-01",course_title:"Foundations",course_description:null,course_sort:1,module_id:"module-1",module_title:"Basics",module_sort:1,lesson_id:"lesson-done",lesson_slug:"done",lesson_title:"Completed greeting",lesson_sort:1,progress_status:"completed",progress_percent:100},
+     {course_id:freeCourseId,course_code:"ML-EN-01",course_title:"Foundations",course_description:null,course_sort:1,module_id:"module-1",module_title:"Basics",module_sort:1,lesson_id:"lesson-resume",lesson_slug:"resume",lesson_title:"Continue introductions",lesson_sort:2,progress_status:"in_progress",progress_percent:35},
+     {course_id:freeCourseId,course_code:"ML-EN-01",course_title:"Foundations",course_description:null,course_sort:1,module_id:"module-1",module_title:"Basics",module_sort:1,lesson_id:"lesson-next",lesson_slug:"next",lesson_title:"Ask a question",lesson_sort:3,progress_status:null,progress_percent:null}
+    ]};
+   }
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json()).toMatchObject({
+    learning_direction:"ml_to_en",
+    availability:"available",
+    recommendation:{
+     kind:"resume",
+     lesson:{id:"lesson-resume",title:"Continue introductions",progress_percent:35},
+     reason:"Pick up where you left off."
+    }
+   });
+   expect(candidateQueries).toHaveLength(1);
+   expect(candidateQueries[0]?.values).toEqual([learnerId,"ml_to_en",false,freeCourseId]);
+   expect(candidateQueries[0]?.sql).toContain("c.id=$4");
+  }finally{await app.close();}
+ });
+
 });
