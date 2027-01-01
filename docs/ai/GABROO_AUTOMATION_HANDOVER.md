@@ -2555,3 +2555,28 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Run and inspect exact-head API/mobile CI, then continue the voice retry acceptance scenario on a physical Android device using non-production mock recognition.
+
+
+## Automation continuation — 2027-01-01 (exact-head CI green and curriculum readiness audit)
+
+### Voice recovery CI — verified
+- The current PR #391 head at this check is `07f71940cb06259c4264a6bfabadecb26d2542d5`.
+- Exact-head push workflow #53090538928 and pull-request workflow #53090542505 both completed successfully.
+- Both workflows passed API and mobile jobs. API typecheck, API tests, contracts typecheck/tests, mobile typecheck, mobile unit tests and Expo Android bundle export all completed successfully.
+- PR #391 remains open and draft. No submitted review records or inline review comments were present at the latest check. Do not merge or deploy without the required human review and explicit release authorization.
+- This supersedes earlier entries in this handover that described the 4b12f0a and 1c02b79 workflows as still running. Those workflows also subsequently completed successfully.
+
+### Stage 1 curriculum readiness snapshot
+- Audited the candidate content branch `content/stage1-change-train-ticket`, head `db5e541d7819bc250a1c7ebf5c71837026e11db8`.
+- Starter pack contains 39 Stage 1 lessons; all 39 are still marked `draft`.
+- Review register contains 39 lesson reviews, 40 listening reviews and 52 enrichment reviews. At this snapshot all 131 items are `pending_review`; the required Malayalam, English and learning-design roles remain pending for lessons/enrichment, and Malayalam, English, listening-assessment and audio-QA roles remain pending for listening scripts.
+- Listening recording manifest contains 80 assets; all 80 are `blocked_pending_script_approval`. Script-only entries must not be represented as playable audio.
+- The enrichment overlap worksheet contains 13 pending overlap decisions. No merge/retain/replace decision should be inferred from the automated overlap report.
+- PR #384 (train-ticket change enquiry, on the content branch) has exact-head push workflow #52967038025 and pull-request workflow #52967045411, both completed successfully; API and mobile checks passed. This is code/schema CI only, not editorial approval or learner-publication authorization.
+- Reviewer guide explicitly requires real reviewer identities, exact candidate SHA, ISO-8601 timestamps and substantive notes. Do not invent or backfill human approvals.
+
+### Current release boundaries and next work
+- Continue code-level voice recovery work only when a reproducible defect is found. Current PR #391 exact-head CI is green.
+- Physical Android acceptance remains outstanding for both `ml_to_en` / `en-IN` and `en_to_ml` / `ml-IN`. It requires a real device and a non-production API with approved mock/sandbox recognition. Do not claim device acceptance from CI.
+- Curriculum editorial review is a separate dependency: the 131 review records and 13 overlap decisions require actual reviewers. Do not import or publish draft content, and do not fabricate audio assets.
+- No provider or voice was approved, no paid provider call was authorized, no PR was merged and no production deployment occurred.
