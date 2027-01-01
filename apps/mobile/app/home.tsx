@@ -47,6 +47,10 @@ export default function HomeScreen(){
   try{
    await updateLearnerPreferences({learning_direction:next});
    const me=await getLearnerMe();setLearner(me);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
+   setRecommendationLoading(true);setRecommendationError(false);
+   try{const next=await getNextLearningRecommendation();setRecommendation(next.recommendation);setRecommendationAvailability(next.availability);}
+   catch{setRecommendation(null);setRecommendationError(true);}
+   finally{setRecommendationLoading(false);}
    setNotice("Your learning direction preference is saved.");
   }catch(reason){setLearningDirection(previous);setError(reason instanceof Error?reason.message:"Could not save your learning direction.");}
   finally{setSavingDirection(false);}
