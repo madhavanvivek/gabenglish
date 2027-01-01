@@ -2527,3 +2527,15 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Next step
 - Verify both exact-head workflows for `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60`. Fix any type/test failures in the same PR. Then continue physical Android acceptance for both learning directions using the non-production/mock-provider checklist.
+
+
+### Verification follow-up — 2027-01-01 (workflow IDs discovered after dispatch)
+- Rechecked branch and PR after the cleanup regression-test and handover commits. PR #391 is open and draft; current PR head is `1c02b796d2fd42cf9f4c66c5c2e47de26e1c8743`. The immediately preceding application-code/test head is `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60`.
+- Exact code-head workflows for `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60`: push #53090466818 and pull request #53090469676. Both were still in progress at the latest check. The mobile typecheck had started; no full API/mobile success is claimed.
+- Exact current PR-head workflows for `1c02b796d2fd42cf9f4c66c5c2e47de26e1c8743`: push #53090482921 was in progress and pull request #53090487057 was queued at the latest check. These results are not yet known.
+- PR #391 has zero submitted review records and zero inline review comments at this check. It remains draft and unmerged. The branch inventory query returned 100 entries on each of its first two pages; this is not an exhaustive branch inventory. The open-PR query returned 100 entries, so treat it as a large, partially inspected PR inventory rather than a confirmed total.
+- No device test was run in this environment. The physical Android acceptance gate remains outstanding for `ml_to_en` / `en-IN` and `en_to_ml` / `ml-IN`; use the documented non-production/mock recognition procedure and retain only redacted evidence.
+- No provider selection, paid call, voice approval, curriculum publication, PR merge or production deployment occurred.
+
+### Single next implementation step
+- Finish inspecting both push and PR CI for code head `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60` and current PR head `1c02b796d2fd42cf9f4c66c5c2e47de26e1c8743`; fix any reproduced failure in PR #391. Once exact-head CI is green, resume physical Android acceptance for both learning directions.
