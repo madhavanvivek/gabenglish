@@ -696,10 +696,13 @@ describe("API foundation",()=>{
     }]};
    }
    return {rows:[]};
-  },connect:async()=>({query:async(sql:string)=>{
+  },connect:async()=>({query:async(sql:string,values?:unknown[])=>{
    if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id")){
-    return {rows:[{course_id:laterCourseId,direction:"ml_to_en",version_id:"00000000-0000-4000-8000-000000000030",content:{schema_version:1,blocks:[]}}]};
+    const courseId=values?.[0]===freeLessonId?freeCourseId:laterCourseId;
+    return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"00000000-0000-4000-8000-000000000030",content:{schema_version:1,blocks:[]}}]};
    }
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"25",updated_at:new Date()}]};
+   if(sql.includes("SELECT COALESCE(AVG("))return {rows:[{average:"25.00",total:2,started:1,completed:0}]};
    return {rows:[]};
   },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
@@ -709,6 +712,10 @@ describe("API foundation",()=>{
    expect(first.statusCode).toBe(200);
    expect(first.json().lesson.id).toBe(freeLessonId);
    expect(first.json().lesson.content.blocks[0].body).toBe("Learn a simple greeting.");
+
+   const firstProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+freeLessonId+"/progress",headers,payload:{progress_percent:25}});
+   expect(firstProgress.statusCode).toBe(200);
+   expect(firstProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:25});
 
    const later=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId,headers});
    expect(later.statusCode).toBe(403);
@@ -725,7 +732,7 @@ describe("API foundation",()=>{
    const laterProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+laterLessonId+"/progress",headers,payload:{progress_percent:25}});
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
-   expect(accessLookups).toHaveLength(5);
+   expect(accessLookups).toHaveLength(6);
   }finally{await app.close();}
  });
 
