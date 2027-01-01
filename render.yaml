@@ -5,10 +5,12 @@ services:
     plan: free
     region: singapore
     branch: feat/free-class-one-device-test
-    buildCommand: corepack enable && pnpm install --no-frozen-lockfile && pnpm --filter @gabenglish/api build
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter @gabenglish/api build
     startCommand: pnpm --filter @gabenglish/api db:migrate && pnpm --filter @gabenglish/api start
     healthCheckPath: /api/v1/health
     envVars:
+      - key: NODE_VERSION
+        value: 22.23.5
       - key: NODE_ENV
         value: production
       - key: HOST
