@@ -17,7 +17,7 @@
 | Lessons with a quick check | 39/39 |
 | Lessons with completion evidence | 39/39 |
 | Lessons with at least one feedback-bearing guided-practice item | 39/39 |
-| Lessons with a dedicated common-error field (`common_errors`, `common_mistakes`, or `error_patterns`) | 0/39 |
+| Lessons with a dedicated seed `common_error_guidance` field | 39/39 |
 | Lessons with a dedicated review field (`review_prompt`, `spaced_review`, or `review`) | 0/39 |
 
 ## Cross-check against existing review implementation
@@ -30,7 +30,7 @@ A repository cross-check confirms that the vocabulary spaced-review foundation a
 - `apps/mobile/app/vocabulary.tsx` implements a Due now / Saved view, meaning reveal, example hints, Again/Hard/Good/Easy controls, progress feedback, audio playback, review history, priority guidance and Gabroo adaptive practice.
 - `apps/mobile/app/revision.tsx` provides a published-lesson revision library with saved exercise attempts and retry links.
 
-Therefore it would be inaccurate to say that Android spaced repetition is not integrated. The remaining gap identified here is narrower: lesson seed records do not carry dedicated lesson-specific common-error guidance or explicit links from lesson concepts/quick checks into the saved vocabulary review collection. Lesson vocabulary is saved only when the learner taps Save word; it is not automatically added to the review collection. This audit does not establish whether each quick check is appropriately represented in the due-review queue.
+Therefore it would be inaccurate to say that Android spaced repetition is not integrated. The seed-level common-error gap recorded in the original audit has since been addressed: all 39 Stage 1 lessons now carry one structured `body.common_error_guidance` entry. These entries are still draft authoring material and are deliberately not projected into learner-visible lesson blocks or Gabroo provider context. The separate enrichment pipeline can supply tutor-only correction notes only after its required editorial approvals; the current register has 52 enrichment entries and zero approved, so that pipeline remains blocked. Lesson vocabulary is still saved only when the learner taps Save word; it is not automatically added to the review collection. This audit does not establish whether each quick check is appropriately represented in the due-review queue.
 
 
 ## Verified lesson-to-vocabulary save path
@@ -48,18 +48,18 @@ This is a clear, consent-based interaction rather than an implementation defect 
 ## Interpretation
 
 1. Existing `quick_check` items provide immediate retrieval checkpoints; independent practice is not wholly missing.
-2. Guided-practice feedback exists in every lesson, but no dedicated common-error inventory or misconception-specific response field was found. Generic answer feedback is not equivalent to explaining a likely learner error and how to repair it.
-3. Vocabulary review scheduling, API persistence and mobile due-review interaction already exist. The seed-level opportunity is to connect reviewed lesson concepts to that existing system without creating a second scheduler.
-4. These are structural findings only. They do not imply that content has passed Malayalam, English, learning-design or audio review.
+2. Guided-practice feedback exists in every lesson. Dedicated common-error authoring guidance is now present in all 39 Stage 1 lessons, but its presence and structural validity do not establish Malayalam/English correctness or educator approval.
+3. The seed `common_error_guidance` field and the enrichment pipeline's `common_errors` field are intentionally distinct. Seed guidance remains authoring-only. Tutor-only enrichment coaching is projected separately and only after the complete enrichment review gate passes; no learner-facing answer keys or private review metadata are projected.
+4. Vocabulary review scheduling, API persistence and mobile due-review interaction already exist. The remaining product question is whether to retain manual Save word or introduce a separately consented save-all action; do not silently auto-save vocabulary.
+5. These are structural and repository-flow findings only. They do not imply that content has passed Malayalam, English, learning-design or audio review.
 
 ## Recommended next implementation
 
-- Define a small, versioned common-error schema: observable learner response, intended meaning, likely misconception, supportive Malayalam explanation and short retry prompt.
-- Audit whether the lesson-save flow reliably creates vocabulary review items for each intended lesson term. Add explicit lesson-to-vocabulary/concept links only where that mapping is currently absent.
-- Reuse the existing vocabulary scheduler and mobile review flow; do not create a parallel lesson review schedule.
-- Add validator tests for missing/empty/malformed error guidance and lesson-to-review links once the schema is agreed.
-- Pilot the content schema on introductions, daily routine and simple questions before applying it to all 39 lessons.
-- Keep every lesson draft and review-pending until qualified Kerala Malayalam and English educators approve the content and learning design. Device acceptance remains a separate release gate.
+- Complete qualified Kerala Malayalam, English-language and learning-design review of the 39 common-error entries; preserve all lessons as draft until sign-off.
+- Reconcile seed common-error guidance with enrichment tutor-coaching entries without automatically copying, merging or publishing either source.
+- Keep the existing global enrichment gate closed until all 52 enrichment entries have the required reviewer approvals; then verify the server-only coaching projection and learner-facing projection independently.
+- Decide explicitly whether manual vocabulary saving remains the intended learner choice or whether an opt-in save-all action is warranted. Reuse the existing scheduler either way.
+- Keep audio recording, audio QA, physical Android acceptance and publication as separate gates. Device acceptance remains a separate release gate.
 
 ## Release boundary
 
