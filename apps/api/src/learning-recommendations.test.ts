@@ -44,5 +44,7 @@ describe("selectLearningRecommendation",()=>{
  it("clamps malformed stored progress to a safe display range",()=>{
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:140})],"ml_to_en")?.lesson.progress_percent).toBe(100);
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:-3})],"ml_to_en")?.lesson.progress_percent).toBe(0);
+  expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:Number.NaN})],"ml_to_en")?.lesson.progress_percent).toBe(0);
+  expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:Number.POSITIVE_INFINITY})],"ml_to_en")?.lesson.progress_percent).toBe(0);
  });
 });

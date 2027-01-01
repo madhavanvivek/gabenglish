@@ -33,7 +33,8 @@ export function selectLearningRecommendation(
  const resumable=ordered.find(item=>item.progress_status==="in_progress");
  const next=resumable??ordered.find(item=>item.progress_status!=="completed");
  if(!next)return null;
- const percent=Math.max(0,Math.min(100,Math.round(next.progress_percent??0)));
+ const rawPercent=next.progress_percent??0;
+ const percent=Number.isFinite(rawPercent)?Math.max(0,Math.min(100,Math.round(rawPercent))):0;
  return {
   kind:resumable?"resume":"next",
   learning_direction:direction,
