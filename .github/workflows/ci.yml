@@ -109,16 +109,16 @@ jobs:
                   target = Path(f"/tmp/{Path(filename).parent.name}-{index}.js")
                   target.write_text(script, encoding="utf-8")
               if filename.endswith("admin/index.html"):
-                  for route in ("/admin/auth/login", "/admin/auth/logout", "/admin/learners", "/admin/subscription-offers", "/admin/sessions", "/admin/audit-events"):
+                  for route in ("/admin/auth/login", "/admin/auth/logout", "/admin/learners", "/admin/manual-subscription-requests", "/admin/subscription-offers", "/admin/sessions", "/admin/audit-events"):
                       assert route in source, f"Admin page is missing protected API integration: {route}"
                   assert "sessionStorage" in source, "Admin token must remain tab-scoped"
-                  for feature in ("Learner directory", "learnerFilters", "learnerQuery", "learnerStatus", "learnerDirection", "loadLearners", "masked contact details", "subscription-offers", "admin/audit-events", "learnerRequestEpoch", "Promise.allSettled", "Some sections could not be loaded"):
+                  for feature in ("Learner directory", "learnerFilters", "learnerQuery", "learnerStatus", "learnerDirection", "loadLearners", "masked contact details", "subscription-offers", "admin/audit-events", "manual-subscription-requests", "reloadManualRequests", "Subscription requests", "No paid access was granted", "learnerRequestEpoch", "Promise.allSettled", "Some sections could not be loaded"):
                       assert feature in source, f"Admin page is missing learner or operations UI: {feature}"
               if filename.endswith("account/index.html"):
-                  for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/progress/overview", "/learning/recommendations/next", "/learning/courses", "/learning/lessons/", "/exercises/", "/attempts"):
+                  for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/subscriptions/checkout/quote", "/subscriptions/manual-requests", "/subscriptions/manual-requests/current", "/progress/overview", "/learning/recommendations/next", "/learning/courses", "/learning/lessons/", "/exercises/", "/attempts"):
                       assert route in source, f"Account page is missing API integration: {route}"
                   assert "sessionStorage" in source, "Learner tokens must remain tab-scoped"
-                  for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress", "supportLanguage", "correctionMode", "dailyTarget", "remindersEnabled", "speechRate", "catalogPanel", "catalogContent", "loadPublishedCatalog", "Promise.allSettled", "AbortController", "Retry catalogue", "Retry lesson", "Retry saved progress", "exerciseHistoryUnavailable", "lessonEpoch", "support_language", "correction_mode", "daily_target_minutes", "reminders_enabled", "gabroo_speech_rate"):
+                  for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress", "supportLanguage", "correctionMode", "dailyTarget", "remindersEnabled", "speechRate", "catalogPanel", "catalogContent", "loadPublishedCatalog", "Promise.allSettled", "AbortController", "Retry catalogue", "Retry lesson", "Retry saved progress", "exerciseHistoryUnavailable", "lessonEpoch", "support_language", "correction_mode", "daily_target_minutes", "reminders_enabled", "gabroo_speech_rate", "manualSubscriptionPanel", "manualPlan", "manualNote", "requestManualPlan", "loadManualSubscriptionRequest", "access has not been activated"):
                       assert feature in source, f"Account page is missing learner lesson UI: {feature}"
           PY
           node --check /tmp/web-0.js
