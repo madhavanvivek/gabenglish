@@ -696,7 +696,12 @@ describe("API foundation",()=>{
     }]};
    }
    return {rows:[]};
-  }} as any;
+  },connect:async()=>({query:async(sql:string)=>{
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id")){
+    return {rows:[{course_id:laterCourseId,direction:"ml_to_en",version_id:"00000000-0000-4000-8000-000000000030",content:{schema_version:1,blocks:[]}}]};
+   }
+   return {rows:[]};
+  },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
   const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
   try{
@@ -716,7 +721,11 @@ describe("API foundation",()=>{
    const laterHistory=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId+"/exercises/greeting/attempts",headers});
    expect(laterHistory.statusCode).toBe(403);
    expect(laterHistory.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
-   expect(accessLookups).toHaveLength(4);
+
+   const laterProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+laterLessonId+"/progress",headers,payload:{progress_percent:25}});
+   expect(laterProgress.statusCode).toBe(403);
+   expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
+   expect(accessLookups).toHaveLength(5);
   }finally{await app.close();}
  });
 
