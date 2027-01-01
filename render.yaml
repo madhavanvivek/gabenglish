@@ -6,7 +6,7 @@ services:
     region: singapore
     branch: feat/free-class-one-device-test
     buildCommand: npm install --global pnpm@10.10.0 && pnpm install --no-frozen-lockfile && pnpm --filter @gabenglish/api build
-    startCommand: pnpm --filter @gabenglish/api db:migrate && pnpm --filter @gabenglish/api start
+    startCommand: pnpm --filter @gabenglish/api db:migrate && pnpm --filter @gabenglish/api exec tsx dist/server.js
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_VERSION
