@@ -132,3 +132,40 @@ test("review validator requires a review record for every enrichment entry",()=>
     assert.match(result.stderr,/Enrichment review count 51 does not match enrichment entry count 52/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("review validator rejects a malformed recording checksum",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/stage-one.wav";
+      slot.checksum_sha256="not-a-sha256";
+      slot.duration_ms=1200;
+      slot.recorded_by="studio-operator";
+      slot.recorded_at="2027-01-01T00:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing recording provenance/);
+    assert.doesNotMatch(result.stderr,/TypeError/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects a non-positive recording duration",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/stage-one.wav";
+      slot.checksum_sha256="a".repeat(64);
+      slot.duration_ms=0;
+      slot.recorded_by="studio-operator";
+      slot.recorded_at="2027-01-01T00:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing recording provenance/);
+    assert.doesNotMatch(result.stderr,/TypeError/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
