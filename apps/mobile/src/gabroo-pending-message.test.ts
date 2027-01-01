@@ -69,6 +69,15 @@ describe("Gabroo pending message secure storage",()=>{
   expect([...store.keys()].filter(name=>name.includes(".v3."+requestId+".")).length).toBeGreaterThan(0);
  });
 
+ it("reads and clears legacy v2 chunk manifests during migration",async()=>{
+  const message={conversationId:"conversation-123",text:"Legacy Malayalam സന്ദേശം",requestId};
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:1}));
+  store.set(key+".v2."+requestId+".0",JSON.stringify(message));
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+  await clearPendingGabrooMessage(key);
+  expect(store.size).toBe(0);
+ });
+
  it("clears the manifest and all message chunks",async()=>{
   await savePendingGabrooMessage(key,{conversationId:"conversation-123",text:"Please help me practise English.",requestId});
   await clearPendingGabrooMessage(key);
@@ -78,7 +87,7 @@ describe("Gabroo pending message secure storage",()=>{
 
  it("rejects an incomplete chunk set instead of restoring a partial message",async()=>{
   store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:2}));
-  store.set(key+".v3."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
+  store.set(key+".v2."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
