@@ -162,4 +162,18 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
   });
 
 
+
+  it("rejects whitespace-only evidence identifiers and non-finite rubric scores", () => {
+    const evidence = completeEvidence.filter((item) => item.domain !== "functional_vocabulary").concat([
+      { domain: "functional_vocabulary", sampleId: "   ", sessionId: "session-a", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-a", sessionId: "   ", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-b", sessionId: "session-b", score: Number.NaN, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "sample-c", sessionId: "session-c", score: Number.POSITIVE_INFINITY, educatorReviewed: true },
+    ]);
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "missing", reviewedSamples: 0, sessionCount: 0 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
 });
