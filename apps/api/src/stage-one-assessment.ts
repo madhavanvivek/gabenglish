@@ -58,14 +58,24 @@ const TARGET_SCORE = 3;
 export function evaluateStageOneAssessment(
   input: StageOneAssessmentInput,
 ): StageOneAssessmentResult {
+  // Treat malformed runtime payloads as missing evidence rather than throwing
+  // or accidentally accepting a non-boolean learner confirmation.
+  const evidence = input && Array.isArray(input.evidence) ? input.evidence : [];
+  const learnerConfidenceConfirmed = input?.learnerConfidenceConfirmed === true;
   const domainResults = stageOneAssessmentDomains.map((domain) => {
     const unique = new Map<string, ReviewedDomainEvidence>();
-    for (const item of input.evidence) {
-      if (item.domain !== domain || !item.educatorReviewed) continue;
+    for (const item of evidence) {
+      // Runtime inputs can be malformed even when callers use the typed API.
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      if (item.domain !== domain || item.educatorReviewed !== true) continue;
       if (typeof item.sampleId !== "string" || !item.sampleId.trim() ||
           typeof item.sessionId !== "string" || !item.sessionId.trim()) continue;
       if (!Number.isInteger(item.score) || item.score < 0 || item.score > 4) continue;
-      if (!unique.has(item.sampleId)) unique.set(item.sampleId, item);
+      // IDs are opaque, but surrounding whitespace must not create a second
+      // sample or session and inflate the educator-review evidence threshold.
+      const sampleId = item.sampleId.trim();
+      const sessionId = item.sessionId.trim();
+      if (!unique.has(sampleId)) unique.set(sampleId, { ...item, sampleId, sessionId });
     }
     const entries = [...unique.values()];
     const samples = entries.length;
@@ -90,12 +100,12 @@ export function evaluateStageOneAssessment(
   const reasons: string[] = [];
   if (missingDomains.length) reasons.push("Collect at least two distinct educator-reviewed samples across two distinct sessions for every missing domain.");
   if (belowTarget.length) reasons.push("Provide targeted practice and reassess domains below the Stage 1 target.");
-  if (!input.learnerConfidenceConfirmed) reasons.push("Ask the learner to confirm confidence and identify any area where they still need support.");
+  if (!learnerConfidenceConfirmed) reasons.push("Ask the learner to confirm confidence and identify any area where they still need support.");
 
   const allDomainsMeetTarget = domainResults.every((item) => item.status === "meets_target");
   const status = missingDomains.length
     ? "insufficient_evidence"
-    : !allDomainsMeetTarget || !input.learnerConfidenceConfirmed
+    : !allDomainsMeetTarget || !learnerConfidenceConfirmed
       ? "more_practice_recommended"
       : "ready_for_educator_review";
 
