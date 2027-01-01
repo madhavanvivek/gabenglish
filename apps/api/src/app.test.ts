@@ -741,6 +741,10 @@ describe("API foundation",()=>{
    }
    if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"25",updated_at:new Date()}]};
    if(sql.includes("SELECT COALESCE(AVG("))return {rows:[{average:"25.00",total:2,started:1,completed:0}]};
+   if(sql.includes("COUNT(l.id)::int AS total_lessons"))return {rows:[{
+    course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:null,
+    total_lessons:2,started_lessons:1,completed_lessons:0,progress_percent:"25.00",last_activity_at:new Date()
+   }]};
    return {rows:[]};
   },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
@@ -761,6 +765,17 @@ describe("API foundation",()=>{
    expect(firstProgress.statusCode).toBe(200);
    expect(firstProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:25});
 
+   const overview=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers});
+   expect(overview.statusCode).toBe(200);
+   expect(overview.json()).toMatchObject({
+    learning_direction:"ml_to_en",
+    summary:{total_courses:1,total_lessons:2,started_lessons:1,completed_lessons:0,progress_percent:25},
+    courses:[{id:freeCourseId,title:"First Course",progress_percent:25}]
+   });
+   const overviewQuery=queries.find(query=>query.sql.includes("COUNT(l.id)::int AS total_lessons"));
+   expect(overviewQuery?.values).toEqual([learnerId,"ml_to_en",false,freeCourseId]);
+   expect(overviewQuery?.sql).toContain("ORDER BY c.sort_order,c.title,c.id");
+
    const later=await app.inject({method:"GET",url:"/api/v1/learning/lessons/"+laterLessonId,headers});
    expect(later.statusCode).toBe(403);
    expect(later.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
@@ -776,7 +791,7 @@ describe("API foundation",()=>{
    const laterProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+laterLessonId+"/progress",headers,payload:{progress_percent:25}});
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
-   expect(accessLookups).toHaveLength(7);
+   expect(accessLookups).toHaveLength(8);
    for(const accessLookup of accessLookups){
     expect(accessLookup).toContain("c.status='published'");
     expect(accessLookup).toContain("l.status='published'");
