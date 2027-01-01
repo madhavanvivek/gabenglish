@@ -72,6 +72,22 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
+ it("rejects a corrupted payload even when every manifest chunk exists",async()=>{
+  const message={conversationId:"conversation-123",text:"A message that should restore",requestId};
+  await savePendingGabrooMessage(key,message);
+  const manifest=JSON.parse(store.get(key)??"{}") as {requestId:string;chunks:number};
+  expect(manifest.chunks).toBe(1);
+  store.set(key+".v2."+requestId+".0","{not valid JSON");
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
+ it("rejects messages that exceed the secure-storage chunk limit without writing a manifest",async()=>{
+  const oversized={conversationId:"conversation-123",text:"x".repeat(900*64+1),requestId};
+  await expect(savePendingGabrooMessage(key,oversized)).rejects.toThrow("Pending Gabroo message exceeds secure storage capacity.");
+  expect(store.has(key)).toBe(false);
+  expect(store.size).toBe(0);
+ });
+
  it("rejects malformed pending messages with an empty conversation id",async()=>{
   store.set(key,JSON.stringify({conversationId:"  ",text:"Hello Gabroo",requestId}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
