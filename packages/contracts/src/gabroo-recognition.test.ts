@@ -134,11 +134,44 @@ describe("Gabroo provider-neutral speech recognition boundary",()=>{
   const edited=confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"നമസ്കാരം, how are you doing?",confirmed:true});
   expect(edited).toEqual({text:"നമസ്കാരം, how are you doing?",languageDetected:"mixed",edited:true,confirmed:true});
  });
- it("does not create a reviewed transcript without explicit confirmation",()=>{
-  expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:transcript.text,confirmed:false})).toThrow("Explicit learner confirmation");
+ it("rejects reviewed transcript text above the 12,000-character boundary",()=>{
+  expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"a".repeat(12001),confirmed:true})).toThrow();
+  expect(confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"a".repeat(12000),confirmed:true}).text).toHaveLength(12000);
  });
- it("rejects an empty learner-edited transcript",()=>{
-  expect(()=>confirmGabrooTranscript({providerTranscript:transcript,reviewedText:"   ",confirmed:true})).toThrow();
+ it("does not create a reviewed transcript without literal boolean confirmation",()=>{
+  for(const confirmed of [false,undefined,"true",1,null]){
+   expect(()=>confirmGabrooTranscript({
+    providerTranscript:transcript,
+    reviewedText:transcript.text,
+    confirmed:confirmed as unknown as boolean
+   })).toThrow("Explicit learner confirmation");
+  }
+ });
+ it("fails closed when the confirmation input itself is missing",()=>{
+  expect(()=>confirmGabrooTranscript(null as unknown as Parameters<typeof confirmGabrooTranscript>[0]))
+   .toThrow("Explicit learner confirmation");
+ });
+ it("rejects empty or malformed learner-edited transcript text",()=>{
+  for(const reviewedText of ["   ",null,undefined,42,{}]){
+   expect(()=>confirmGabrooTranscript({
+    providerTranscript:transcript,
+    reviewedText:reviewedText as unknown as string,
+    confirmed:true
+   })).toThrow("valid learner-reviewed transcript");
+  }
+ });
+ it.each([
+  ["missing provider transcript",null],
+  ["missing transcript text",{}],
+  ["blank transcript text",{text:"   ",languageDetected:"en",confidence:0.5}],
+  ["unsupported language",{text:"hello",languageDetected:"fr",confidence:0.5}],
+  ["out-of-range confidence",{text:"hello",languageDetected:"en",confidence:2}]
+ ])("rejects malformed provider transcript before confirmation: %s",(_label,providerTranscript)=>{
+  expect(()=>confirmGabrooTranscript({
+   providerTranscript:providerTranscript as unknown as typeof transcript,
+   reviewedText:"hello",
+   confirmed:true
+  })).toThrow();
  });
 
 });

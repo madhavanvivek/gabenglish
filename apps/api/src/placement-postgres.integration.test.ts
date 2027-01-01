@@ -41,7 +41,7 @@ integration("PostgreSQL placement session integration",()=>{
   if(!pool||!migrationApplied)return;
   await runMigrations(pool);
   const result=await pool.query<{version:string}>("SELECT version FROM schema_migrations ORDER BY version");
-  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql"]);
+  expect(result.rows.map(row=>row.version)).toEqual(["0001_initial_foundation.sql","0002_placement_sessions.sql","0003_auth_login_throttling.sql","0004_passwordless_otp.sql","0005_placement_owner.sql","0006_free_diagnostic_reports.sql","0007_gabroo_speech_rate.sql","0008_verified_subscription_entitlements.sql","0009_gabroo_conversations.sql","0010_gabroo_learner_memory.sql","0011_learning_direction.sql","0012_gabroo_conversation_direction.sql","0013_directional_diagnostic_reports.sql","0014_direction_aware_curriculum_progress.sql","0015_learner_exercise_attempts.sql","0016_subscription_offer_pricing.sql","0017_subscription_checkout_quotes.sql","0018_admin_subscription_controls.sql","0019_admin_session_idle_timeout.sql","0020_learner_vocabulary_review.sql","0021_gabroo_message_idempotency.sql","0022_gabroo_conversation_lesson_context.sql","0023_gabroo_conversation_exercise_context.sql","0024_learner_revision_attempts.sql","0025_gabroo_recent_exercise_focus_indexes.sql","0026_stage_one_assessment_evidence.sql","0027_educator_review_role.sql","0028_stage_one_final_decisions.sql","0029_stage_one_reassessment_links.sql","0030_learner_learning_activity_sessions.sql","0031_stage_one_evidence_session_context.sql","0032_learner_vocabulary_usage.sql","0033_vocabulary_usage_context.sql","0034_gabroo_recognition_rate_limits.sql","0035_learner_vocabulary_feedback.sql","0036_gabroo_voice_recognition_receipts.sql","0037_learner_vocabulary_challenge_items.sql","0038_curriculum_review_notes.sql","0039_gabroo_voice_receipt_reservations.sql"]);
  });
 
  it("creates lesson activity sessions only for subscribed verified learners and protects session ownership",async()=>{
@@ -683,12 +683,16 @@ integration("PostgreSQL placement session integration",()=>{
   let releaseExpiredRace!:()=>void;let signalExpiredRaceStarted!:()=>void;
   const expiredRaceGate=new Promise<void>(resolve=>{releaseExpiredRace=resolve;});
   const expiredRaceStarted=new Promise<void>(resolve=>{signalExpiredRaceStarted=resolve;});
+   let releaseVoiceReceipt!:()=>void;let signalVoiceReceiptStarted!:()=>void;
+   const voiceReceiptGate=new Promise<void>(resolve=>{releaseVoiceReceipt=resolve;});
+   const voiceReceiptStarted=new Promise<void>(resolve=>{signalVoiceReceiptStarted=resolve;});
   const provider={reply:async(input:{mode:string;history:Array<{role:"user"|"assistant";content:string}>;curriculumContext:Array<{lessonId:string;title:string;content:{blocks:unknown[]}}>;teachingPolicy:{learnerContext:{preferredName?:string;learningGoal?:string;profileCorrectionPreference?:string};stageGuidance:string;learnerMemory:Array<{category:string;memoryKey:string;content:string}>;lessonContext:{available:boolean;lessonTitles:string[];currentExerciseId:string|null};exercisePracticeContext:{attemptCount:number;incorrectAttemptCount:number;lastAttemptCorrect:boolean|null;hintLevel:0|1|2}}})=>{
    providerCalls++;receivedMode=input.mode;receivedPolicy=input.teachingPolicy;receivedCurriculum=input.curriculumContext;
    if(failNextProvider){failNextProvider=false;throw new Error("simulated provider interruption");}
    const last=input.history.at(-1)?.content??"";
    if(last==="same-key-in-flight"){signalSameKeyStarted();await sameKeyGate;}
    if(last==="expired-lease-race"){signalExpiredRaceStarted();await expiredRaceGate;}
+    if(last==="voice-receipt-concurrent"){signalVoiceReceiptStarted();await voiceReceiptGate;}
    if(last==="delete-during-provider"){signalDeletedConversationStarted();await deletedConversationGate;}
    if(last==="entitlement-revoked-during-provider"){signalRevokedEntitlementStarted();await revokedEntitlementGate;}
    if(last.startsWith("parallel")){concurrentCalls++;if(concurrentCalls===2)releaseConcurrent();await concurrentGate;}
@@ -813,30 +817,58 @@ integration("PostgreSQL placement session integration",()=>{
    const voicePayload={message:"I am practising English.",request_id:randomUUID(),voice_receipt_id:voiceReceipt.rows[0]!.id};
    const voiceSent=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:voicePayload});
    expect(voiceSent.statusCode).toBe(200);
-   const voiceStored=await pool.query<{transcript_edited:boolean;consumed_message_id:string;reviewed_transcript_hash:string}>(
-    "SELECT transcript_edited,consumed_message_id,reviewed_transcript_hash FROM gabroo_voice_recognition_receipts WHERE id=$1",
+   const voiceStored=await pool.query<{transcript_edited:boolean;consumed_message_id:string;reviewed_transcript_hash:string;reservation_request_id:string|null;reserved_at:Date|null}>(
+    "SELECT transcript_edited,consumed_message_id,reviewed_transcript_hash,reservation_request_id,reserved_at FROM gabroo_voice_recognition_receipts WHERE id=$1",
     [voiceReceipt.rows[0]!.id]
    );
    expect(voiceStored.rows[0]?.transcript_edited).toBe(true);
    expect(voiceStored.rows[0]?.reviewed_transcript_hash).toBe(createHash("sha256").update(voicePayload.message).digest("hex"));
    expect(voiceStored.rows[0]?.consumed_message_id).toBe(voiceSent.json().messages.find((message:{role:string})=>message.role==="user")?.id);
+    expect(voiceStored.rows[0]?.reservation_request_id).toBeNull();
+    expect(voiceStored.rows[0]?.reserved_at).toBeNull();
    const voiceReplay=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:voicePayload});
    expect(voiceReplay.statusCode).toBe(200);
    expect(voiceReplay.json()).toEqual(voiceSent.json());
    const receiptReuse=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"Trying to reuse the same recording.",request_id:randomUUID(),voice_receipt_id:voiceReceipt.rows[0]!.id}});
    expect(receiptReuse.statusCode).toBe(410);
    expect(receiptReuse.json().error.code).toBe("VOICE_RECEIPT_INVALID");
-   expect(providerCalls).toBe(6);
+    const concurrentReceipt=await pool.query<{id:string}>("INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en') RETURNING id",[userId,conversationId,createHash("sha256").update("voice-receipt-concurrent").digest("hex")]);
+    const callsBeforeReceiptRace=providerCalls;
+    const firstVoiceRequest=app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"voice-receipt-concurrent",request_id:randomUUID(),voice_receipt_id:concurrentReceipt.rows[0]!.id}});
+    await voiceReceiptStarted;
+    const competingVoiceRequest=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"voice-receipt-concurrent",request_id:randomUUID(),voice_receipt_id:concurrentReceipt.rows[0]!.id}});
+    expect(competingVoiceRequest.statusCode).toBe(410);
+    expect(competingVoiceRequest.json().error.code).toBe("VOICE_RECEIPT_INVALID");
+    expect(providerCalls).toBe(callsBeforeReceiptRace+1);
+    releaseVoiceReceipt();
+    const firstVoiceCompleted=await firstVoiceRequest;
+    expect(firstVoiceCompleted.statusCode).toBe(200);
+    const reservationAfterRace=await pool.query<{consumed_at:Date|null;reservation_request_id:string|null;reserved_at:Date|null}>("SELECT consumed_at,reservation_request_id,reserved_at FROM gabroo_voice_recognition_receipts WHERE id=$1",[concurrentReceipt.rows[0]!.id]);
+    expect(reservationAfterRace.rows[0]?.consumed_at).toBeInstanceOf(Date);
+    expect(reservationAfterRace.rows[0]?.reservation_request_id).toBeNull();
+    expect(reservationAfterRace.rows[0]?.reserved_at).toBeNull();
+    expect(providerCalls).toBe(callsBeforeReceiptRace+1);
    const read=await app.inject({method:"GET",url:"/api/v1/gabroo/conversations/"+conversationId,headers});
    expect(read.statusCode).toBe(200);
-   expect(read.json().messages).toHaveLength(10);
+   expect(read.json().messages).toHaveLength(12);
    const simultaneous=await Promise.all([
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request one",request_id:randomUUID()}}),
     app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"parallel request two",request_id:randomUUID()}})
    ]);
    expect(simultaneous.map(result=>result.statusCode).sort()).toEqual([200,409]);
    const afterConcurrent=await pool.query<{turn_count:number;message_count:string}>("SELECT c.turn_count,(SELECT count(*)::text FROM gabroo_conversation_messages m WHERE m.conversation_id=c.id) AS message_count FROM gabroo_conversations c WHERE c.id=$1",[conversationId]);
-   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:6,message_count:"12"});
+   expect(afterConcurrent.rows[0]).toMatchObject({turn_count:7,message_count:"14"});
+   const staleReservationReceipt=await pool.query<{id:string}>("INSERT INTO gabroo_voice_recognition_receipts(user_id,conversation_id,provider_transcript_hash,language_detected) VALUES($1,$2,$3,'en') RETURNING id",[userId,conversationId,createHash("sha256").update("stale-reservation-transcript").digest("hex")]);
+   const staleReservationOwner=randomUUID();
+   await pool.query("UPDATE gabroo_voice_recognition_receipts SET reservation_request_id=$2,reserved_at=now()-interval '2 minutes' WHERE id=$1",[staleReservationReceipt.rows[0]!.id,staleReservationOwner]);
+   const callsBeforeStaleReservation=providerCalls;
+   const staleReservationSend=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations/"+conversationId+"/messages",headers,payload:{message:"recovering after an abandoned voice request",request_id:randomUUID(),voice_receipt_id:staleReservationReceipt.rows[0]!.id}});
+   expect(staleReservationSend.statusCode).toBe(200);
+   const recoveredReservation=await pool.query<{consumed_at:Date|null;reservation_request_id:string|null;reserved_at:Date|null}>("SELECT consumed_at,reservation_request_id,reserved_at FROM gabroo_voice_recognition_receipts WHERE id=$1",[staleReservationReceipt.rows[0]!.id]);
+   expect(recoveredReservation.rows[0]?.consumed_at).toBeInstanceOf(Date);
+   expect(recoveredReservation.rows[0]?.reservation_request_id).toBeNull();
+   expect(recoveredReservation.rows[0]?.reserved_at).toBeNull();
+   expect(providerCalls).toBe(callsBeforeStaleReservation+1);
    const expiredRaceId=randomUUID();
    const expiredRaceMessage="expired-lease-race";
    const expiredRaceHash=createHash("sha256").update(expiredRaceMessage).digest("hex");
