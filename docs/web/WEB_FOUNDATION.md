@@ -11,7 +11,7 @@ Included:
 - Live monthly/yearly pricing from the public subscription API; no fabricated fallback prices.
 - Passwordless learner OTP signup/sign-in using existing auth APIs.
 - Account profile and learning-direction preferences, API-backed subscription status, progress summary, next published lesson recommendation and a published course/module/lesson catalogue and interactive lesson view with text, vocabulary, examples, ordered exercises, saved attempt history and progress persistence, independent progress/recommendation loading, bounded API request timeouts and retry actions for transient catalogue and lesson-history failures, plus navigation-safe exercise submission and progress updates. If saved exercise history cannot be retrieved, the lesson content stays visible, new answers are temporarily blocked to avoid repeating completed work, and the learner can retry history retrieval without reloading the lesson. Lesson progress is monotonic: saving a lower percentage cannot erase previously recorded progress.
-- Restricted superadmin console at `apps/web/admin/index.html` using the existing administrator login, role enforcement, session revocation, subscription-offer rules and audit-event APIs. It does not expose public administrator registration or invent learner-management endpoints.\n- No fabricated contact address or claims that browser voice practice is available.
+- Restricted superadmin console at `apps/web/admin/index.html` using existing administrator login and role enforcement, masked learner directory search, manual subscription request review, subscription-offer controls, administrator session revocation and audit-event review. Review actions are audited and never grant paid access. It does not expose public administrator registration or learner account mutations.\n- No fabricated contact address or claims that browser voice practice is available.
 
 ## Preview
 
@@ -30,7 +30,7 @@ This page is a static-site candidate for the dedicated Gabenglish Render environ
 ## Next implementation increments
 
 1. Add a proper shared web application shell and design tokens.
-2. Pricing now reads from the existing public subscription API; next add a learner-safe plan selection and manual subscription request flow.
+2. Learners can request manual payment instructions using a server-generated price quote; administrators can mark requests contacted or rejected. Payment verification and entitlement activation remain separate and are not implemented by these request actions.
 3. Complete account settings parity with Android preferences and improve session expiry/recovery behaviour.
 4. Add lesson audio playback and richer learner feedback only when approved audio assets and supported APIs are available.
 5. Add carefully scoped, audited learner account actions only after the required server-side lifecycle rules and permission checks are specified.
