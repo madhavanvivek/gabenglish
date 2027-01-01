@@ -109,7 +109,7 @@ jobs:
                   target = Path(f"/tmp/{Path(filename).parent.name}-{index}.js")
                   target.write_text(script, encoding="utf-8")
               if filename.endswith("account/index.html"):
-                  for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh"):
+                  for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/progress/overview", "/learning/recommendations/next"):
                       assert route in source, f"Account page is missing API integration: {route}"
                   assert "sessionStorage" in source, "Learner tokens must remain tab-scoped"
           PY
