@@ -745,7 +745,13 @@ describe("API foundation",()=>{
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
    expect(accessLookups).toHaveLength(7);
-   expect(accessLookups[0]).toContain("ORDER BY c.sort_order,c.title,c.id");
+   for(const accessLookup of accessLookups){
+    expect(accessLookup).toContain("c.status='published'");
+    expect(accessLookup).toContain("l.status='published'");
+    expect(accessLookup).toContain("lv.status='published'");
+    expect(accessLookup).toContain("lv.educator_review_status='approved'");
+    expect(accessLookup).toContain("ORDER BY c.sort_order,c.title,c.id LIMIT 1");
+   }
   }finally{await app.close();}
  });
 
