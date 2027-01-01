@@ -135,6 +135,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:40}
   });
   expect(partialProgress.statusCode).toBe(200);
+  expect(partialProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:40});
+  const lowerProgress=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:20}
+  });
+  expect(lowerProgress.statusCode).toBe(200);
+  expect(lowerProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:40});
   const resumeRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(resumeRecommendation.statusCode).toBe(200);
   expect(resumeRecommendation.json().recommendation).toMatchObject({kind:"resume",lesson:{id:ids.lesson,progress_percent:40}});
