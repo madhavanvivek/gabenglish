@@ -54,3 +54,38 @@ jobs:
       - name: Export Android bundle (Expo production bundle smoke test)
         working-directory: apps/mobile
         run: pnpm exec expo export --platform android
+  web-static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public website HTML structure and required content
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          source = Path("apps/web/index.html").read_text(encoding="utf-8")
+          class PageValidator(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.stack = []
+                  self.errors = []
+              def handle_starttag(self, tag, attrs):
+                  if tag not in {"meta", "link", "img", "br", "hr", "input", "area", "base", "embed", "source", "track", "wbr"}:
+                      self.stack.append(tag)
+              def handle_endtag(self, tag):
+                  if tag in self.stack:
+                      if self.stack[-1] != tag:
+                          self.errors.append(f"Unexpected closing tag: {tag}")
+                      else:
+                          self.stack.pop()
+          parser = PageValidator()
+          parser.feed(source)
+          parser.close()
+          assert not parser.errors, parser.errors
+          assert not parser.stack, f"Unclosed tags: {parser.stack}"
+          for required in ("<html lang=\"en\">", "<meta name=\"description\"", "<title>Gabenglish", 'id="features"', 'id="how"', 'id="plans"'):
+              assert required in source, f"Missing required website content: {required}"
+          assert "hello@gabenglish.com" not in source, "Do not ship an unverified contact address"
+          print("Public website HTML structure and required content passed.")
+          PY
