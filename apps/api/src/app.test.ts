@@ -1029,4 +1029,21 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("serves the manual subscription review queue only to superadmins",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("UPDATE admin_sessions SET last_seen_at"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000011"}]};
+   if(sql.includes("SELECT a.id,a.email_normalized,array_agg"))return {rows:[{id:"00000000-0000-4000-8000-000000000011",email_normalized:"root@example.com",roles:["superadmin"]}]};
+   if(sql.includes("FROM subscription_manual_requests r JOIN users"))return {rows:[{id:"00000000-0000-4000-8000-000000000051",plan_code:"monthly",currency:"INR",payable_amount_minor:"7900",status:"pending_review",learner_note:"Please contact me.",admin_note:null,created_at:new Date("2027-01-01T00:00:00Z"),updated_at:new Date("2027-01-01T00:00:00Z"),display_name:"Anu",email_normalized:"anu@example.com"}]};
+   if(sql.includes("SELECT count(*)::text AS count FROM subscription_manual_requests"))return {rows:[{count:"1"}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"GET",url:"/api/v1/admin/manual-subscription-requests",headers:{authorization:adminAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json()).toMatchObject({total:1,access_granted:false,requests:[{status:"pending_review",display_name:"Anu",email:"a***@example.com",payable_amount_minor:7900}]});
+  }finally{await app.close();}
+ });
+
 });
