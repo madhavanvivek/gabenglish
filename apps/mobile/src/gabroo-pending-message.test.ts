@@ -9,7 +9,7 @@ vi.mock("expo-secure-store",()=>({
  deleteItemAsync:async(key:string)=>{store.delete(key);}
 }));
 
-import {clearPendingGabrooMessage,isTerminalGabrooVoiceReceiptError,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
+import {canRestorePendingGabrooMessage,clearPendingGabrooMessage,isTerminalGabrooVoiceReceiptError,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
 
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
@@ -210,4 +210,19 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(valid);
  });
 
+});
+
+
+describe("Gabroo pending message restore generation",()=>{
+ const current={loadRequestId:4,currentLoadRequestId:4,conversationActionGeneration:7,currentConversationActionGeneration:7,messagePersistenceInFlight:false};
+ it("allows recovery while the original load and conversation selection are still current",()=>{
+  expect(canRestorePendingGabrooMessage(current)).toBe(true);
+ });
+ it.each([
+  ["a newer screen load",{currentLoadRequestId:5}],
+  ["the learner selected another conversation",{currentConversationActionGeneration:8}],
+  ["a message persistence operation started",{messagePersistenceInFlight:true}]
+ ] as const)("rejects delayed recovery after %s",(_reason,override)=>{
+  expect(canRestorePendingGabrooMessage({...current,...override})).toBe(false);
+ });
 });
