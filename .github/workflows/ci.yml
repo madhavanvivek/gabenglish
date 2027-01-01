@@ -86,6 +86,7 @@ jobs:
           assert not parser.stack, f"Unclosed tags: {parser.stack}"
           for required in ("<html lang=\"en\">", "<meta name=\"description\"", "<title>Gabenglish", 'id="features"', 'id="how"', 'id="plans"'):
               assert required in source, f"Missing required website content: {required}"
-          assert '/api/v1/subscriptions/prices' in source, "Public pricing must use the canonical API endpoint"\n          assert "hello@gabenglish.com" not in source, "Do not ship an unverified contact address"
+          assert '/api/v1/subscriptions/prices' in source, "Public pricing must use the canonical API endpoint"
+          assert "hello@gabenglish.com" not in source, "Do not ship an unverified contact address"
           print("Public website HTML structure and required content passed.")
           PY
