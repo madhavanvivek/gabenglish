@@ -103,7 +103,7 @@ jobs:
               parser.feed(source)
               parser.close()
               assert "<html lang=\"en\">" in source, f"{filename}: missing language declaration"
-              scripts = re.findall(r"<script>([\\s\\S]*?)</script>", source)
+              scripts = re.findall(r"<script>([\s\S]*?)</script>", source)
               assert scripts, f"{filename}: no inline application script found"
               for index, script in enumerate(scripts):
                   target = Path(f"/tmp/{Path(filename).parent.name}-{index}.js")
