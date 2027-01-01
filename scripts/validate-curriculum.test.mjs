@@ -1244,3 +1244,14 @@ test("Stage 1 validator reports a non-array common-error guidance container",()=
     assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
+
+
+test("curriculum validator requires at least three vocabulary entries in each Stage 1 lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{lesson.body.vocabulary=lesson.body.vocabulary.slice(0,2);});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Stage 1 requires at least three bilingual vocabulary entries/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
