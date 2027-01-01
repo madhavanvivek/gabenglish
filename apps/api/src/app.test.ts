@@ -360,6 +360,7 @@ describe("API foundation",()=>{
    expect(queries).toHaveLength(1);
    expect(queries[0]?.values).toEqual([learnerId,"ml_to_en",true,null]);
    expect(queries[0]?.sql).toContain("educator_review_status='approved'");
+    expect(queries[0]?.sql).toContain("ORDER BY c.sort_order,c.title,c.id");
   }finally{await app.close();}
  });
 
