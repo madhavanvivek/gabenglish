@@ -63,7 +63,7 @@ export default function ProgressScreen(){
    <Eyebrow>COURSE PROGRESS</Eyebrow>
    <Text style={s.cardTitle}>Your learning journey</Text>
    <Text style={s.courseOverall}>{displayProgressPercent(learningProgress.summary.progress_percent)}%</Text>
-   <View style={s.courseTrack}><View style={[s.courseFill,{width:`${learningProgress.summary.progress_percent}%` as `${number}%`}]}/></View>
+   <View style={s.courseTrack}><View style={[s.courseFill,{width:`${displayProgressPercent(learningProgress.summary.progress_percent)}%` as `${number}%`}]}/></View>
    <Text style={s.body}>{learningProgress.summary.completed_lessons} of {learningProgress.summary.total_lessons} lessons completed · {learningProgress.summary.started_lessons} started</Text>
    {learningProgress.courses.length?learningProgress.courses.map(course=><View key={course.id} style={s.courseRow}>
     <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{displayProgressPercent(course.progress_percent)}%</Text></View>
@@ -77,9 +77,14 @@ export default function ProgressScreen(){
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
    <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
    <Text style={s.body}>{nextRecommendation.recommendation.course.title} · {nextRecommendation.recommendation.module.title}</Text>
-   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{nextRecommendation.recommendation.lesson.progress_percent}% completed</Text>:null}
+   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{displayProgressPercent(nextRecommendation.recommendation.lesson.progress_percent)}% completed</Text>:null}
    <Text style={s.body}>{nextRecommendation.recommendation.reason}</Text>
    <Link href={{pathname:"/lesson/[id]",params:{id:nextRecommendation.recommendation.lesson.id}}} style={s.action}> {nextRecommendation.recommendation.kind==="resume"?"Resume lesson":"Start next lesson"} →</Link>
+  </SurfaceCard>:nextRecommendation?<SurfaceCard soft>
+   <Eyebrow>{nextRecommendation.availability==="no_unfinished_published_lessons"?"LEARNING MILESTONE":"LEARNING PATH"}</Eyebrow>
+   <Text style={s.cardTitle}>{nextRecommendation.availability==="no_unfinished_published_lessons"?"You’ve completed every available lesson!":"Your next lesson is on its way"}</Text>
+   <Text style={s.body}>{nextRecommendation.availability==="no_unfinished_published_lessons"?"Wonderful work. You have finished all currently published lessons in this learning direction. Keep your momentum with vocabulary review or a conversation with Gabroo.":"There are no accessible published lessons in this learning direction yet. Your progress will appear here when a lesson is released."}</Text>
+   <Link href={nextRecommendation.availability==="no_unfinished_published_lessons"?"/vocabulary":"/learn"} style={s.action}>{nextRecommendation.availability==="no_unfinished_published_lessons"?"Review your vocabulary →":"Explore the learning path →"}</Link>
   </SurfaceCard>:null}
   {vocabularyStats?<SurfaceCard>
    <Eyebrow>VOCABULARY PRACTICE</Eyebrow>
