@@ -27,7 +27,7 @@ This page is a static-site candidate for the dedicated Gabenglish Render environ
 ## Next implementation increments
 
 1. Add a proper shared web application shell and design tokens.
-2. Implement pricing from the existing public subscription API, with API-backed values only.
+2. Pricing now reads from the existing public subscription API; next add a learner-safe plan selection and manual subscription request flow.
 3. Implement learner signup/sign-in and verification using the existing API contracts and session model.
 4. Add learner dashboard, lesson and progress views using existing API endpoints.
 5. Build the separate Superadmin route group on the existing admin authentication and authorization APIs; never rely on client-only role checks.
