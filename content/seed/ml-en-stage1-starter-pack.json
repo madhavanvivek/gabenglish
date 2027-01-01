@@ -176,7 +176,21 @@
             "example_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ പേര്, നിങ്ങൾ എവിടെ നിന്നാണ്, എന്താണ് പഠിക്കുന്നത് എന്നിവ ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ പേര്, നിങ്ങൾ എവിടെ നിന്നാണ്, എന്താണ് പഠിക്കുന്നത് എന്നിവ ഗബ്രൂവിനോട് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "missing_be_verb_origin",
+            "learner_response_pattern": "I from Kozhikode.",
+            "likely_issue": "The learner may have omitted the linking verb when stating where they are from.",
+            "explanation_ml": "സ്വദേശം അല്ലെങ്കിൽ വരുന്ന സ്ഥലം പറയുമ്പോൾ I am from എന്ന രൂപം ഉപയോഗിക്കുക. I കഴിഞ്ഞ് am ചേർക്കണം.",
+            "retry_prompt_ml": "ഞാൻ കണ്ണൂരിൽ നിന്നാണ്. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "I am from Kannur.",
+              "I'm from Kannur.",
+              "I come from Kannur."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I'm Anu.",
@@ -345,7 +359,21 @@
             "example_ml": "ഞാൻ സാധാരണയായി നടന്ന് ജോലിക്ക് പോകുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി രാവിലെ എത്ര മണിക്കാണ് എഴുന്നേൽക്കുന്നതെന്നും രാവിലെ പതിവായി ചെയ്യുന്ന ഒരു കാര്യവും ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്ന് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി രാവിലെ എത്ര മണിക്കാണ് എഴുന്നേൽക്കുന്നതെന്നും രാവിലെ പതിവായി ചെയ്യുന്ന ഒരു കാര്യവും ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് ഇന്ന് നിങ്ങൾക്ക് എങ്ങനെയുണ്ടെന്ന് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "routine_vs_current_activity",
+            "learner_response_pattern": "I am study every day.",
+            "likely_issue": "The learner may be using am before the base verb when describing a regular routine.",
+            "explanation_ml": "പതിവായി ചെയ്യുന്ന കാര്യങ്ങൾ പറയുമ്പോൾ I study every day എന്ന് പറയാം. ഇപ്പോൾ പഠിക്കുകയാണ് എന്ന് പറയുമ്പോൾ I am studying now എന്ന രൂപം ഉപയോഗിക്കുക. am കഴിഞ്ഞ് പ്രവർത്തിയുടെ -ing രൂപം വരണം.",
+            "retry_prompt_ml": "ഞാൻ എല്ലാ ദിവസവും ഇംഗ്ലീഷ് പഠിക്കുന്നു. ഇപ്പോൾ ഞാൻ പഠിക്കുകയാണ്. ഈ രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I study every day.",
+              "I am studying now.",
+              "I study every day, and I am studying now."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I get up at six in the morning.",
@@ -510,7 +538,21 @@
             "example_ml": "എനിക്ക് നിങ്ങളുടെ സഹായം വേണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ക്ലാസ് മുറിയിലോ കടയിലോ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് എന്താണ് വേണ്ടതെന്നും എന്താണ് മനസ്സിലാകാത്തതെന്നും ഗബ്രൂവിനോട് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ക്ലാസ് മുറിയിലോ കടയിലോ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് എന്താണ് വേണ്ടതെന്നും എന്താണ് മനസ്സിലാകാത്തതെന്നും ഗബ്രൂവിനോട് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "past_form_after_did",
+            "learner_response_pattern": "I didn't understood this.",
+            "likely_issue": "The learner may be using the past form after did; did already carries the past tense.",
+            "explanation_ml": "did അല്ലെങ്കിൽ didn't കഴിഞ്ഞാൽ ക്രിയയുടെ അടിസ്ഥാനരൂപമാണ് ഉപയോഗിക്കേണ്ടത്. അതിനാൽ didn't understood എന്നതിന് പകരം didn't understand എന്ന് പറയുക. did തന്നെയാണ് കഴിഞ്ഞകാലം സൂചിപ്പിക്കുന്നത്.",
+            "retry_prompt_ml": "എനിക്ക് ആ കാര്യം മനസ്സിലായില്ല. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "I didn't understand this.",
+              "I did not understand this.",
+              "I didn't understand that."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I want some water.",
@@ -677,7 +719,21 @@
             "example_ml": "നിങ്ങൾ എന്തുകൊണ്ടാണ് വൈകിയത്?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു ചെറിയ സംഭാഷണം അഭിനയിക്കൂ. ഒരാൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ചോദിക്കൂ, സുഖമാണോ എന്നും അന്വേഷിക്കൂ. തുടർന്ന് ഒരു സാധനത്തിന്റെ വില ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു ചെറിയ സംഭാഷണം അഭിനയിക്കൂ. ഒരാൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ചോദിക്കൂ, സുഖമാണോ എന്നും അന്വേഷിക്കൂ. തുടർന്ന് ഒരു സാധനത്തിന്റെ വില ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "present_simple_question_needs_do",
+            "learner_response_pattern": "Where you live?",
+            "likely_issue": "The learner may be omitting the auxiliary do when forming a present-simple question with the main verb live.",
+            "explanation_ml": "live പോലുള്ള പ്രധാന ക്രിയ ഉപയോഗിച്ച് ഇപ്പോഴത്തെ പതിവ് ചോദ്യം ചോദിക്കുമ്പോൾ Where കഴിഞ്ഞ് do ചേർക്കണം: Where do you live? he അല്ലെങ്കിൽ she പോലുള്ള ഏകവചന subject ആണെങ്കിൽ does ഉപയോഗിക്കും: Where does she live? do അല്ലെങ്കിൽ does വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപം തന്നെ ഉപയോഗിക്കുക.",
+            "retry_prompt_ml": "നിങ്ങൾ എവിടെയാണ് താമസിക്കുന്നത് എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ. തുടർന്ന് നിങ്ങളുടെ സുഹൃത്ത് എവിടെയാണ് താമസിക്കുന്നത് എന്നും ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Where do you live?",
+              "Where does your friend live?",
+              "Where do you usually live?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Are you doing well?"
@@ -843,7 +899,21 @@
             "example_ml": "നിങ്ങളുടെ പേന എനിക്ക് കടം തരാമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടൂ. ചിന്തിക്കാൻ സമയം വേണമെങ്കിൽ ഒരു മിനിറ്റ് തരാമോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഗബ്രൂ വളരെ വേഗത്തിൽ സംസാരിക്കുമ്പോൾ, പതുക്കെ വീണ്ടും പറയാൻ മാന്യമായി ആവശ്യപ്പെടൂ. ചിന്തിക്കാൻ സമയം വേണമെങ്കിൽ ഒരു മിനിറ്റ് തരാമോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "modal_followed_by_base_verb",
+            "learner_response_pattern": "Could you to speak slowly, please?",
+            "likely_issue": "The learner may be adding to after the modal could. A modal is followed directly by the base form of the verb.",
+            "explanation_ml": "Could എന്ന modal verb കഴിഞ്ഞ് പ്രധാന ക്രിയയുടെ base form നേരിട്ട് ഉപയോഗിക്കുക. Could you speak slowly, please? എന്നാണ് പറയേണ്ടത്; Could you to speak എന്ന് പറയേണ്ടതില്ല.",
+            "retry_prompt_ml": "ദയവായി വീണ്ടും പറയാമോ? എന്നത് Could you ഉപയോഗിച്ച് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "Could you speak slowly, please?",
+              "Could you say that again, please?",
+              "Could you repeat that, please?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Please speak slowly.",
@@ -1017,7 +1087,21 @@
             "example_ml": "എനിക്ക് ചായ ഓർഡർ ചെയ്യണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പാനീയമോ ഗബ്രൂവിനോട് പറയൂ. ഒരു ഭക്ഷണമോ പാനീയമോ മാന്യമായി ഓർഡർ ചെയ്യൂ. തുടർന്ന് നിങ്ങൾ കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ച് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഒരു ഭക്ഷണമോ പാനീയമോ ഗബ്രൂവിനോട് പറയൂ. ഒരു ഭക്ഷണമോ പാനീയമോ മാന്യമായി ഓർഡർ ചെയ്യൂ. തുടർന്ന് നിങ്ങൾ കഴിക്കാത്ത ഒരു ഭക്ഷണത്തെക്കുറിച്ച് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "preference_like_without_be",
+            "learner_response_pattern": "I am like tea.",
+            "likely_issue": "The learner may be treating like as an adjective and adding am, instead of using like as the main verb for a preference.",
+            "explanation_ml": "ഇഷ്ടം പറയുമ്പോൾ like ഒരു പ്രധാന ക്രിയയായി ഉപയോഗിക്കുന്നു. അതിന് മുമ്പ് am ചേർക്കേണ്ടതില്ല. അതിനാൽ I am like tea എന്നതിന് പകരം I like tea എന്ന് പറയുക. ഒരാളുടെ ഇപ്പോഴത്തെ അവസ്ഥയോ സ്വഭാവമോ വിശേഷിപ്പിക്കുമ്പോൾ മാത്രമാണ് am + adjective ഉപയോഗിക്കുന്നത്; ഉദാഹരണത്തിന് I am happy.",
+            "retry_prompt_ml": "എനിക്ക് കാപ്പി ഇഷ്ടമാണ്. ഇത് ഇംഗ്ലീഷിൽ പറയൂ. തുടർന്ന് നിങ്ങൾക്ക് ഇഷ്ടമുള്ള മറ്റൊരു പാനീയവും പറയൂ.",
+            "accepted_repairs": [
+              "I like tea.",
+              "I enjoy tea.",
+              "Tea is something I like."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1183,7 +1267,21 @@
             "example_ml": "ദയവായി ബാക്കി പണം തരൂ."
           }
         ],
-        "speaking_prompt_ml": "ഒരു നിത്യോപയോഗ സാധനം വാങ്ങുന്നതായി കരുതൂ. അതിന്റെ വില എത്രയെന്ന് ചോദിക്കൂ. തുടർന്ന് അത് വാങ്ങാൻ ആഗ്രഹിക്കുന്നുവെന്ന് മാന്യമായി പറയൂ."
+        "speaking_prompt_ml": "ഒരു നിത്യോപയോഗ സാധനം വാങ്ങുന്നതായി കരുതൂ. അതിന്റെ വില എത്രയെന്ന് ചോദിക്കൂ. തുടർന്ന് അത് വാങ്ങാൻ ആഗ്രഹിക്കുന്നുവെന്ന് മാന്യമായി പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "this_these_subject_verb_agreement",
+            "learner_response_pattern": "How much are this?",
+            "likely_issue": "The learner may be matching the plural verb are with the singular demonstrative this. Use is with this and are with these.",
+            "explanation_ml": "ഒരു സാധനത്തെ this എന്ന് പറയുമ്പോൾ is ഉപയോഗിക്കുക: How much is this? ഒന്നിലധികം സാധനങ്ങളെ these എന്ന് പറയുമ്പോൾ are ഉപയോഗിക്കാം: How much are these? this, these എന്നിവയ്ക്കനുസരിച്ച് is, are തിരഞ്ഞെടുക്കുക.",
+            "retry_prompt_ml": "ഈ പേനയ്ക്ക് എത്രയാണ്? ഈ പേനകൾക്ക് എത്രയാണ്? രണ്ട് ചോദ്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "How much is this?",
+              "How much are these?",
+              "How much does this cost?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1348,7 +1446,21 @@
             "example_ml": "ബാങ്ക് ഇവിടെ അടുത്താണോ?"
           }
         ],
-        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലം എവിടെയാണെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. തുടർന്ന് മറ്റൊരു പരിചിതമായ സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് 'go straight', 'turn left' അല്ലെങ്കിൽ 'turn right' ഉപയോഗിച്ച് ലളിതമായി വിശദീകരിക്കൂ."
+        "speaking_prompt_ml": "അടുത്തുള്ള ഒരു സ്ഥലം എവിടെയാണെന്ന് ഗബ്രൂവിനോട് ചോദിക്കൂ. തുടർന്ന് മറ്റൊരു പരിചിതമായ സ്ഥലത്തേക്ക് എങ്ങനെ എത്താമെന്ന് 'go straight', 'turn left' അല്ലെങ്കിൽ 'turn right' ഉപയോഗിച്ച് ലളിതമായി വിശദീകരിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "question_word_order_with_modal",
+            "learner_response_pattern": "How I can get to the bus station?",
+            "likely_issue": "The learner may be keeping statement word order after a question word. In a direct question with can, put can before the subject.",
+            "explanation_ml": "Can ഉപയോഗിച്ചുള്ള നേരിട്ടുള്ള ചോദ്യത്തിൽ can, subject-ന് മുമ്പ് വരണം. How can I get to the bus station? എന്നാണ് ശരി. സാധാരണ വാക്യത്തിലെ I can എന്ന ക്രമം നേരിട്ടുള്ള ചോദ്യത്തിൽ How I can ...? എന്ന് ഉപയോഗിക്കരുത്.",
+            "retry_prompt_ml": "എനിക്ക് റെയിൽവേ സ്റ്റേഷനിലേക്ക് എങ്ങനെ പോകാം? How can I ...? ഉപയോഗിച്ച് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "How can I get to the bus station?",
+              "How can I get to the railway station?",
+              "How do I get to the bus station?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1511,7 +1623,21 @@
             "example_ml": "എന്റെ അമ്മ ഒരു അധ്യാപികയാണ്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തി ആ വ്യക്തിയെക്കുറിച്ച് ഒരു ലളിതമായ കാര്യം കൂടി പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ കുടുംബത്തിൽ എത്ര പേരുണ്ടെന്ന് ഗബ്രൂവിനോട് പറയൂ. തുടർന്ന് കുടുംബത്തിലെ ഒരാളെ പരിചയപ്പെടുത്തി ആ വ്യക്തിയെക്കുറിച്ച് ഒരു ലളിതമായ കാര്യം കൂടി പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "there_are_plural_people",
+            "learner_response_pattern": "There is four people in my family.",
+            "likely_issue": "The learner may be using the singular form is with a plural count noun. Use there are before a plural noun phrase.",
+            "explanation_ml": "ഒന്നിലധികം ആളുകളെക്കുറിച്ച് പറയുമ്പോൾ There are ഉപയോഗിക്കുക. There are four people in my family എന്നാണ് ശരി. ഒരാൾ അല്ലെങ്കിൽ ഒരു വസ്തു ആണെങ്കിൽ There is ഉപയോഗിക്കാം.",
+            "retry_prompt_ml": "എന്റെ കുടുംബത്തിൽ അഞ്ച് പേരുണ്ട്. എന്റെ വീട്ടിൽ രണ്ട് മുറികളുണ്ട്. ഈ രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "There are four people in my family.",
+              "There are five people in my family.",
+              "There are two rooms in my house."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1717,7 +1843,21 @@
             "example_ml": "ഞാൻ കുറച്ച് പഴങ്ങൾ വാങ്ങി."
           }
         ],
-        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ ഗബ്രൂവിനോട് പറയൂ. വാക്യങ്ങൾ ബന്ധിപ്പിക്കാൻ 'First', 'Then', 'After that' എന്നിവ ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "ഇന്നലെ നിങ്ങൾ ചെയ്ത മൂന്ന് ലളിതമായ കാര്യങ്ങൾ നടന്ന ക്രമത്തിൽ ഗബ്രൂവിനോട് പറയൂ. വാക്യങ്ങൾ ബന്ധിപ്പിക്കാൻ 'First', 'Then', 'After that' എന്നിവ ഉപയോഗിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "past_time_with_base_verb",
+            "learner_response_pattern": "I go to the market yesterday.",
+            "likely_issue": "The learner may be using the present/base form after a finished past-time marker. Use the past form went with yesterday.",
+            "explanation_ml": "ഇന്നലെ നടന്ന കാര്യങ്ങൾ പറയുമ്പോൾ go എന്ന ക്രിയയുടെ past രൂപമായ went ഉപയോഗിക്കുക. I went to the market yesterday എന്നാണ് പറയേണ്ടത്. Yesterday എന്ന സമയസൂചനയോട് പൊരുത്തപ്പെടുന്ന past tense ശ്രദ്ധിക്കുക.",
+            "retry_prompt_ml": "ഞാൻ ഇന്നലെ സ്കൂളിൽ പോയി. ഞാൻ ഇന്നലെ ഒരു പുസ്തകം വാങ്ങി. രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I went to the market yesterday.",
+              "I went to school yesterday.",
+              "I bought a book yesterday."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -1881,7 +2021,21 @@
           "uses_two_appropriate_describing_words",
           "places_an_adjective_before_a_noun"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് രണ്ട് ചെറിയ ഇംഗ്ലീഷ് വാക്യങ്ങൾ പറയൂ. 'a small bag' എന്നതുപോലെ നാമത്തിന് മുമ്പ് ഒരു വിശേഷണം ഉപയോഗിക്കൂ. തുടർന്ന് 'The bag is heavy' എന്നതുപോലെ be + adjective ഉപയോഗിച്ച് മറ്റൊരു വിശേഷണം പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ വീട്ടിലുള്ള ഒരു വസ്തുവിനെക്കുറിച്ച് രണ്ട് ചെറിയ ഇംഗ്ലീഷ് വാക്യങ്ങൾ പറയൂ. 'a small bag' എന്നതുപോലെ നാമത്തിന് മുമ്പ് ഒരു വിശേഷണം ഉപയോഗിക്കൂ. തുടർന്ന് 'The bag is heavy' എന്നതുപോലെ be + adjective ഉപയോഗിച്ച് മറ്റൊരു വിശേഷണം പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "adjective_before_noun",
+            "learner_response_pattern": "This is a bag small.",
+            "likely_issue": "The learner may be placing a basic adjective after the noun. In a simple noun phrase, place the adjective before the noun.",
+            "explanation_ml": "ഒരു വസ്തുവിന്റെ വലുപ്പമോ നിറമോ പോലുള്ള വിശേഷണം സാധാരണയായി നാമത്തിന് മുമ്പ് വരും. a small bag, a new phone എന്ന് പറയുക. This is a bag small എന്ന് പറയരുത്. എന്നാൽ The bag is small എന്ന വാക്യത്തിൽ is-ന് ശേഷം adjective വരാം.",
+            "retry_prompt_ml": "ഇത് ഒരു വലിയ വീട് ആണ്. ഇത് ഒരു പുതിയ ഫോൺ ആണ്. രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "This is a small bag.",
+              "This is a big house.",
+              "This is a new phone."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2043,7 +2197,21 @@
           "describes_its_location_with_a_place_word",
           "describes_current_weather"
         ],
-        "speaking_prompt_ml": "പരിചിതമായ ഒരു സ്ഥലത്തെ കുറിച്ച് പറയുകയും near, in, opposite പോലുള്ള വാക്കുകൾ ഉപയോഗിച്ച് അത് എവിടെയാണെന്ന് വിവരിക്കുകയും ചെയ്യൂ. തുടർന്ന് ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു ചെറിയ വാക്യം പറയൂ."
+        "speaking_prompt_ml": "പരിചിതമായ ഒരു സ്ഥലത്തെ കുറിച്ച് പറയുകയും near, in, opposite പോലുള്ള വാക്കുകൾ ഉപയോഗിച്ച് അത് എവിടെയാണെന്ന് വിവരിക്കുകയും ചെയ്യൂ. തുടർന്ന് ഇന്നത്തെ കാലാവസ്ഥയെക്കുറിച്ച് ഒരു ചെറിയ വാക്യം പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "weather_clause_needs_be",
+            "learner_response_pattern": "It raining today.",
+            "likely_issue": "The learner may be omitting the auxiliary verb is from the present continuous weather expression.",
+            "explanation_ml": "ഇപ്പോൾ മഴ പെയ്യുന്നു എന്ന് പറയാൻ It is raining today എന്ന് ഉപയോഗിക്കുക. Present continuous രൂപത്തിൽ is/am/are കഴിഞ്ഞ് ക്രിയയുടെ -ing രൂപം വരണം. It raining എന്ന് മാത്രം പറയരുത്.",
+            "retry_prompt_ml": "ഇന്ന് മഴ പെയ്യുകയാണ്. ഇപ്പോൾ കാറ്റ് വീശുകയാണ്. ഈ രണ്ട് വാക്യങ്ങളും ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "It is raining today.",
+              "It is windy today.",
+              "It is raining now."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2220,7 +2388,21 @@
           "expresses_a_simple_need",
           "politely_requests_help_or_rest"
         ],
-        "speaking_prompt_ml": "“I feel …” അല്ലെങ്കിൽ “I am …” ഉപയോഗിച്ച് ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് ഗബ്രൂവിനോട് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയുക. തുടർന്ന് സഹായമോ കുറച്ച് വിശ്രമമോ മാന്യമായി അഭ്യർത്ഥിക്കൂ."
+        "speaking_prompt_ml": "“I feel …” അല്ലെങ്കിൽ “I am …” ഉപയോഗിച്ച് ഇപ്പോൾ നിങ്ങൾക്ക് എങ്ങനെ തോന്നുന്നു എന്ന് ഗബ്രൂവിനോട് പറയൂ. ഒരു ലളിതമായ ആവശ്യം കൂടി പറയുക. തുടർന്ന് സഹായമോ കുറച്ച് വിശ്രമമോ മാന്യമായി അഭ്യർത്ഥിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "feel_verb_without_be",
+            "learner_response_pattern": "I am feel tired.",
+            "likely_issue": "The learner may be combining am with the main verb feel. Use I feel tired or I am tired, but do not put am before feel.",
+            "explanation_ml": "ക്ഷീണം പോലുള്ള വികാരം പറയാൻ I feel tired എന്നും I am tired എന്നും പറയാം. I am feel tired എന്ന് പറയരുത്. feel പ്രധാന ക്രിയയായതിനാൽ അതിന് മുമ്പ് am ചേർക്കേണ്ടതില്ല.",
+            "retry_prompt_ml": "എനിക്ക് സന്തോഷം തോന്നുന്നു. എനിക്ക് ക്ഷീണം തോന്നുന്നു. I feel ... ഉപയോഗിച്ച് പറയൂ.",
+            "accepted_repairs": [
+              "I feel tired.",
+              "I am tired.",
+              "I feel happy."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2385,7 +2567,21 @@
           "suggests_a_shared_activity_with_lets",
           "makes_a_polite_invitation"
         ],
-        "speaking_prompt_ml": "നാളെ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന ഒരു കാര്യം ഗബ്രൂവിനോട് പറയൂ. “Let's …” ഉപയോഗിച്ച് ഒരുമിച്ച് ചെയ്യാവുന്ന ഒരു കാര്യം നിർദ്ദേശിക്കൂ. തുടർന്ന് “Would you like to …?” ഉപയോഗിച്ച് ഒരു സുഹൃത്തിനെ ക്ഷണിക്കൂ."
+        "speaking_prompt_ml": "നാളെ ചെയ്യാൻ ഉദ്ദേശിക്കുന്ന ഒരു കാര്യം ഗബ്രൂവിനോട് പറയൂ. “Let's …” ഉപയോഗിച്ച് ഒരുമിച്ച് ചെയ്യാവുന്ന ഒരു കാര്യം നിർദ്ദേശിക്കൂ. തുടർന്ന് “Would you like to …?” ഉപയോഗിച്ച് ഒരു സുഹൃത്തിനെ ക്ഷണിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "will_followed_by_base_verb",
+            "learner_response_pattern": "I will calling you tomorrow.",
+            "likely_issue": "The learner may be using an -ing form after will. A modal auxiliary is followed by the base form of the verb.",
+            "explanation_ml": "ഭാവിയിലെ കാര്യം will ഉപയോഗിച്ച് പറയുമ്പോൾ will കഴിഞ്ഞ് ക്രിയയുടെ അടിസ്ഥാനരൂപം വരണം. I will call you tomorrow എന്നാണ് ശരി; I will calling എന്ന് പറയരുത്. calling എന്ന -ing രൂപം ഇവിടെ വേണ്ട.",
+            "retry_prompt_ml": "ഞാൻ നാളെ നിന്നെ വിളിക്കും. ഞാൻ നാളെ വരും. will ഉപയോഗിച്ച് രണ്ട് വാക്യങ്ങളും പറയൂ.",
+            "accepted_repairs": [
+              "I will call you tomorrow.",
+              "I will come tomorrow.",
+              "I'll call you tomorrow."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2559,7 +2755,21 @@
           "gives_a_simple_reason",
           "states_a_simple_opinion_using_i_think"
         ],
-        "speaking_prompt_ml": "ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. “I think …” ഉപയോഗിച്ച് അഭിപ്രായം പറയൂ. തുടർന്ന് അത് ഇഷ്ടമാണെന്ന് പറഞ്ഞ് “because …” ഉപയോഗിച്ച് കാരണം വ്യക്തമാക്കൂ."
+        "speaking_prompt_ml": "ഒരു ഭക്ഷണമോ പുസ്തകമോ സ്ഥലമോ തിരഞ്ഞെടുക്കൂ. “I think …” ഉപയോഗിച്ച് അഭിപ്രായം പറയൂ. തുടർന്ന് അത് ഇഷ്ടമാണെന്ന് പറഞ്ഞ് “because …” ഉപയോഗിച്ച് കാരണം വ്യക്തമാക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "because_needs_complete_reason",
+            "learner_response_pattern": "I like this book because interesting.",
+            "likely_issue": "The learner may be leaving out the subject and verb in a reason clause. Add a complete short clause after because.",
+            "explanation_ml": "because ഉപയോഗിച്ച് കാരണം പറയുമ്പോൾ അതിന് ശേഷം ഒരു പൂർണ്ണ ആശയം ചേർക്കുക. I like this book because it is interesting എന്നാണ് ശരി. കാരണം പറയുന്ന ഭാഗത്ത് it is പോലുള്ള subject, verb എന്നിവ മറക്കരുത്.",
+            "retry_prompt_ml": "എനിക്ക് ഈ പാട്ട് ഇഷ്ടമാണ്, കാരണം അത് മനോഹരമാണ്. എനിക്ക് ഈ സ്ഥലം ഇഷ്ടമാണ്, കാരണം അത് ശാന്തമാണ്. because ഉപയോഗിച്ച് പറയൂ.",
+            "accepted_repairs": [
+              "I like this book because it is interesting.",
+              "I like this song because it is beautiful.",
+              "I like this place because it is peaceful."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "New Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2719,7 +2929,21 @@
           "communicates_a_journey_duration",
           "asks_where_the_bus_stop_is"
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ. ബസ് സ്റ്റോപ്പ് എവിടെയാണെന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ സാധാരണയായി ജോലിക്കോ പഠനത്തിനോ പോകുന്ന വഴി വിവരിക്കൂ. ഏത് വാഹനമാണ് ഉപയോഗിക്കുന്നതെന്നും എത്ര സമയം എടുക്കുന്നെന്നും പറയൂ. ബസ് സ്റ്റോപ്പ് എവിടെയാണെന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "transport_mode_uses_by",
+            "learner_response_pattern": "I go to work with bus.",
+            "likely_issue": "The learner may be translating the transport phrase literally. Use by before a transport mode when describing how you travel.",
+            "explanation_ml": "യാത്രാമാർഗം പറയുമ്പോൾ സാധാരണയായി by bus, by train, by car എന്ന് ഉപയോഗിക്കുക. I go to work by bus എന്നാണ് ശരി. എന്നാൽ on the bus എന്നും പറയാം; അത് ബസിനുള്ളിലാണെന്നോ ബസിൽ യാത്ര ചെയ്യുകയാണെന്നോ പറയുന്ന വേറൊരു ഘടനയാണ്.",
+            "retry_prompt_ml": "ഞാൻ ബസിലാണ് ജോലിക്ക് പോകുന്നത്. ഞാൻ ട്രെയിനിലാണ് യാത്ര ചെയ്യുന്നത്. by ഉപയോഗിച്ച് രണ്ട് വാക്യങ്ങളും പറയൂ.",
+            "accepted_repairs": [
+              "I go to work by bus.",
+              "I travel by train.",
+              "I go to school by bus."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -2931,7 +3155,21 @@
           "describes_work_study_or_daily_responsibilities",
           "describes_two_regular_activities_in_selected_context"
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലി, പഠനം, അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ എന്നിവയെക്കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ജോലി, പഠനം, അല്ലെങ്കിൽ ദിവസേനയുള്ള ഉത്തരവാദിത്തങ്ങൾ എന്നിവയെക്കുറിച്ച് പറയൂ. തുടർന്ന് അതുമായി ബന്ധപ്പെട്ട് പതിവായി ചെയ്യുന്ന രണ്ട് കാര്യങ്ങൾ ഗബ്രൂവിനോട് വിവരിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "unneeded_be_before_work",
+            "learner_response_pattern": "I am work at a shop.",
+            "likely_issue": "The learner may be adding am before a simple-present verb when describing a regular job.",
+            "explanation_ml": "പതിവായി ചെയ്യുന്ന ജോലിയെക്കുറിച്ച് പറയുമ്പോൾ I work എന്ന് പറയാം. I എന്നതിന് ശേഷം work എന്ന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. ഇപ്പോൾ ജോലി ചെയ്യുകയാണ് എന്ന് പ്രത്യേകം പറയുമ്പോൾ മാത്രമാണ് I am working ഉപയോഗിക്കുന്നത്.",
+            "retry_prompt_ml": "ഞാൻ ഒരു ചെറിയ കമ്പനിയിൽ ജോലി ചെയ്യുന്നു. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "I work at a small company.",
+              "I work for a small company.",
+              "I am working at a small company."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3104,7 +3342,21 @@
           "leaves_a_clear_short_message",
           "states_when_they_will_call_back"
         ],
-        "speaking_prompt_ml": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിക്കൂ. മറുവശത്തുള്ള ആളോട് ഒരു നിമിഷം കാത്തിരിക്കാൻ പറയൂ. സംസാരിക്കേണ്ട വ്യക്തി ലഭ്യമല്ലെങ്കിൽ ഒരു ചെറിയ സന്ദേശം നൽകൂ. പിന്നീട് എപ്പോൾ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ."
+        "speaking_prompt_ml": "ഒരു ഫോൺ സംഭാഷണം ആരംഭിക്കൂ. മറുവശത്തുള്ള ആളോട് ഒരു നിമിഷം കാത്തിരിക്കാൻ പറയൂ. സംസാരിക്കേണ്ട വ്യക്തി ലഭ്യമല്ലെങ്കിൽ ഒരു ചെറിയ സന്ദേശം നൽകൂ. പിന്നീട് എപ്പോൾ തിരിച്ചു വിളിക്കുമെന്ന് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "base_verb_after_will_call_back",
+            "learner_response_pattern": "I will calling you back.",
+            "likely_issue": "The learner may be using the -ing form after the modal verb will instead of the base verb.",
+            "explanation_ml": "ഭാവിയിൽ ചെയ്യാമെന്ന് പറയുമ്പോൾ will കഴിഞ്ഞ് ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ will calling എന്നല്ല, will call എന്നാണ് പറയേണ്ടത്. I'll എന്നത് I will എന്നതിന്റെ ചുരുക്കരൂപമാണ്.",
+            "retry_prompt_ml": "ഞാൻ നാളെ നിങ്ങളെ തിരിച്ചു വിളിക്കാം. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I will call you back tomorrow.",
+              "I'll call you back tomorrow.",
+              "I will call tomorrow."
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3265,7 +3517,21 @@
           "asks_about_availability",
           "suggests_an_alternative_meeting_time"
         ],
-        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനോട് അവരുടെ പുസ്തകം കടം വാങ്ങാമോ എന്ന് വിനയത്തോടെ ചോദിക്കൂ. തുടർന്ന് ഇന്ന് വൈകുന്നേരം കണ്ടുമുട്ടാൻ സമയമുണ്ടോ എന്ന് അന്വേഷിക്കൂ. കഴിയില്ലെങ്കിൽ നാളെ കണ്ടുമുട്ടാമെന്ന് നിർദ്ദേശിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സുഹൃത്തിനോട് അവരുടെ പുസ്തകം കടം വാങ്ങാമോ എന്ന് വിനയത്തോടെ ചോദിക്കൂ. തുടർന്ന് ഇന്ന് വൈകുന്നേരം കണ്ടുമുട്ടാൻ സമയമുണ്ടോ എന്ന് അന്വേഷിക്കൂ. കഴിയില്ലെങ്കിൽ നാളെ കണ്ടുമുട്ടാമെന്ന് നിർദ്ദേശിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "unneeded_preposition_before_this_evening",
+            "learner_response_pattern": "Are you free in this evening?",
+            "likely_issue": "The learner may be adding the preposition in before the time expression this evening.",
+            "explanation_ml": "this morning, this afternoon, this evening എന്നീ പ്രയോഗങ്ങൾക്ക് മുമ്പിൽ സാധാരണയായി in ചേർക്കേണ്ടതില്ല. Are you free this evening? എന്ന് നേരിട്ട് ചോദിക്കാം.",
+            "retry_prompt_ml": "നാളെ രാവിലെ നിങ്ങൾക്ക് സമയമുണ്ടോ? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Are you free tomorrow morning?",
+              "Are you available tomorrow morning?",
+              "Do you have time tomorrow morning?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3426,7 +3692,21 @@
           "requests_repetition_politely",
           "checks_understanding_with_a_follow_up_question"
         ],
-        "speaking_prompt_ml": "പ്രധാനപ്പെട്ട ഒരു കാര്യം നിങ്ങൾക്ക് കേൾക്കാനായില്ലെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കൂ. തുടർന്ന് അവർ ഉദ്ദേശിച്ചത് എന്താണെന്ന് ഉറപ്പാക്കാൻ ഒരു ചോദ്യം ചോദിക്കൂ."
+        "speaking_prompt_ml": "പ്രധാനപ്പെട്ട ഒരു കാര്യം നിങ്ങൾക്ക് കേൾക്കാനായില്ലെന്ന് കരുതൂ. ക്ഷമ ചോദിച്ച് അത് വീണ്ടും പറയാൻ അഭ്യർത്ഥിക്കൂ. തുടർന്ന് അവർ ഉദ്ദേശിച്ചത് എന്താണെന്ന് ഉറപ്പാക്കാൻ ഒരു ചോദ്യം ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "modal_base_verb_repeat",
+            "learner_response_pattern": "Could you to repeat that, please?",
+            "likely_issue": "The learner may be adding to after the modal verb could.",
+            "explanation_ml": "Could ഒരു modal verb ആണ്. Could കഴിഞ്ഞ് to ചേർക്കാതെ ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ Could you to repeat എന്നല്ല, Could you repeat എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ദയവായി അത് വീണ്ടും പറയാമോ? ഇത് ഇംഗ്ലീഷിൽ മാന്യമായി ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Could you repeat that, please?",
+              "Could you say that again, please?",
+              "Can you repeat that, please?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "source_notes": "Stage 1 continuation draft; requires Kerala Malayalam educator, English language educator and audio QA review.",
@@ -3611,7 +3891,21 @@
             "example_ml": "എനിക്ക് സമയം മാറ്റണം."
           }
         ],
-        "speaking_prompt_ml": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ കൂടിക്കാഴ്ച നിശ്ചയിക്കേണ്ടതുണ്ടെന്ന് കരുതൂ. ഏത് ദിവസങ്ങളിലും സമയങ്ങളിലും ഒഴിവുണ്ടെന്ന് ചോദിച്ച് ലഭ്യമായ ഒരു സമയം ബുക്ക് ചെയ്യൂ. പിന്നീട് ആ സമയം വിനയത്തോടെ മാറ്റാൻ ആവശ്യപ്പെടുകയും ചെയ്യൂ."
+        "speaking_prompt_ml": "ഒരു ഓഫീസിലോ സേവനകേന്ദ്രത്തിലോ കൂടിക്കാഴ്ച നിശ്ചയിക്കേണ്ടതുണ്ടെന്ന് കരുതൂ. ഏത് ദിവസങ്ങളിലും സമയങ്ങളിലും ഒഴിവുണ്ടെന്ന് ചോദിച്ച് ലഭ്യമായ ഒരു സമയം ബുക്ക് ചെയ്യൂ. പിന്നീട് ആ സമയം വിനയത്തോടെ മാറ്റാൻ ആവശ്യപ്പെടുകയും ചെയ്യൂ.",
+        "common_error_guidance": [
+          {
+            "id": "infinitive_after_would_like",
+            "learner_response_pattern": "I would like make an appointment.",
+            "likely_issue": "The learner may be omitting to in the would like + infinitive pattern.",
+            "explanation_ml": "ഒരു കാര്യം ചെയ്യാനുള്ള ആഗ്രഹം വിനയത്തോടെ പറയാൻ would like കഴിഞ്ഞ് to + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ would like make എന്നല്ല, would like to make എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "എനിക്ക് നാളെ ഒരു കൂടിക്കാഴ്ച നിശ്ചയിക്കണം. ഇത് വിനയത്തോടെ ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I would like to make an appointment tomorrow.",
+              "I'd like to make an appointment tomorrow.",
+              "I want to make an appointment tomorrow."
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -3779,7 +4073,21 @@
             "example_ml": "ദയവായി എനിക്ക് ബിൽ തരാമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനു കാണാൻ മാന്യമായി ചോദിക്കൂ. നിങ്ങൾക്ക് വേണ്ട ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. തുടർന്ന് ബിൽ ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "ഒരു റെസ്റ്റോറന്റിൽ ഭക്ഷണം ഓർഡർ ചെയ്യുന്നതായി കരുതൂ. മെനു കാണാൻ മാന്യമായി ചോദിക്കൂ. നിങ്ങൾക്ക് വേണ്ട ഒരു ഭക്ഷണവും ഒരു പാനീയവും ഓർഡർ ചെയ്യൂ. തുടർന്ന് ബിൽ ആവശ്യപ്പെടൂ.",
+        "common_error_guidance": [
+          {
+            "id": "article_before_single_drink",
+            "learner_response_pattern": "I'd like dosa and cup of tea, please.",
+            "likely_issue": "The learner may be omitting the article before singular countable food and drink nouns.",
+            "explanation_ml": "ഒന്ന് എന്ന അർത്ഥത്തിൽ പറയുന്ന singular countable noun-ന് മുമ്പ് സാധാരണയായി a അല്ലെങ്കിൽ an ഉപയോഗിക്കുക. അതിനാൽ a dosa, a cup of tea എന്ന് പറയാം. ഭക്ഷണത്തിന്റെ പേര് പൊതുവായി പറയുന്ന സാഹചര്യങ്ങളിൽ article ആവശ്യമില്ലാത്തതും ഉണ്ടെന്ന് ശ്രദ്ധിക്കുക.",
+            "retry_prompt_ml": "എനിക്ക് ഒരു ദോശയും ഒരു കപ്പ് ചായയും വേണം, ദയവായി. ഇത് ഇംഗ്ലീഷിൽ ഓർഡർ ചെയ്യൂ.",
+            "accepted_repairs": [
+              "I'd like a dosa and a cup of tea, please.",
+              "I would like one dosa and one cup of tea, please.",
+              "Can I have a dosa and a cup of tea, please?"
+            ]
+          }
+        ]
       },
       "editorial": {
         "author": "Gabenglish curriculum team",
@@ -3947,7 +4255,21 @@
             "example_ml": "ചെക്ക്-ഔട്ട് സമയം എപ്പോഴാണ്?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ഹോട്ടലിൽ എത്തിയെന്ന് കരുതൂ. ബുക്കിംഗ് ഉണ്ടെന്ന് റിസപ്ഷനിൽ പറയൂ, ബുക്കിംഗ് പേര് അറിയിക്കൂ, ചെക്ക്-ഔട്ട് സമയം ചോദിക്കൂ, വൈ-ഫൈ ലഭ്യമാണോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു ഹോട്ടലിൽ എത്തിയെന്ന് കരുതൂ. ബുക്കിംഗ് ഉണ്ടെന്ന് റിസപ്ഷനിൽ പറയൂ, ബുക്കിംഗ് പേര് അറിയിക്കൂ, ചെക്ക്-ഔട്ട് സമയം ചോദിക്കൂ, വൈ-ഫൈ ലഭ്യമാണോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "reservation_under_name_preposition",
+            "learner_response_pattern": "I have reservation in Anu Nair.",
+            "likely_issue": "The learner may omit the article before reservation and use in instead of under to identify the booking name.",
+            "explanation_ml": "ഒരു ബുക്കിംഗ് ഉണ്ടെന്ന് പറയുമ്പോൾ I have a reservation എന്ന് പറയുക. ബുക്കിംഗ് ഏത് പേരിലാണെന്ന് വ്യക്തമാക്കാൻ under ഉപയോഗിക്കാം: a reservation under Anu Nair. ഇവിടെ under എന്നത് പേരിനെ സൂചിപ്പിക്കുന്ന പ്രയോഗമാണ്.",
+            "retry_prompt_ml": "മീര നായർ എന്ന പേരിൽ എനിക്ക് ഒരു ബുക്കിംഗ് ഉണ്ട്. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I have a reservation under Meera Nair.",
+              "The reservation is under Meera Nair.",
+              "I have a booking under Meera Nair."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "The reservation is under Anu Nair.",
@@ -4119,7 +4441,21 @@
             "example_ml": "ദയവായി അത് പരിശോധിക്കാമോ?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ഫോൺ ചാർജ് ആകുന്നില്ലെന്നോ ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്നോ കരുതൂ. പ്രശ്നം എന്താണെന്ന് വിശദീകരിച്ച് അത് പരിശോധിക്കാൻ വിനയത്തോടെ സഹായം ചോദിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ഫോൺ ചാർജ് ആകുന്നില്ലെന്നോ ഫാൻ പ്രവർത്തിക്കുന്നില്ലെന്നോ കരുതൂ. പ്രശ്നം എന്താണെന്ന് വിശദീകരിച്ച് അത് പരിശോധിക്കാൻ വിനയത്തോടെ സഹായം ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "there_is_with_singular_problem",
+            "learner_response_pattern": "There have a problem with the fan.",
+            "likely_issue": "The learner may be using have to express existence instead of the there is structure.",
+            "explanation_ml": "ഒരു സ്ഥലത്തോ വസ്തുവിലോ എന്തെങ്കിലും ഉണ്ടെന്ന് പറയാൻ There is ഉപയോഗിക്കാം. There is a problem with the fan എന്നാണ് പറയേണ്ടത്. There have എന്ന രൂപം ഇവിടെ ഉപയോഗിക്കില്ല.",
+            "retry_prompt_ml": "ഫാനിൽ ഒരു പ്രശ്നമുണ്ട്. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+            "accepted_repairs": [
+              "There is a problem with the fan.",
+              "There's a problem with the fan.",
+              "The fan has a problem."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "My phone is not charging.",
@@ -4314,7 +4650,21 @@
             "example_ml": "എനിക്ക് ഇത് മാറ്റി വാങ്ങാമോ?"
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഒരു സാധനത്തിന് പ്രശ്നമുണ്ടെന്ന് കരുതൂ. എന്താണ് വാങ്ങിയതെന്നും അതിലെ പ്രശ്നം എന്താണെന്നും കടയിലെ ജീവനക്കാരനോട് പറയൂ. തുടർന്ന് പണം തിരികെ ലഭിക്കാൻ സാധനം മടക്കി നൽകാനോ മറ്റൊരു വലുപ്പത്തിലേക്ക് മാറ്റാനോ മാന്യമായി ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ വാങ്ങിയ ഒരു സാധനത്തിന് പ്രശ്നമുണ്ടെന്ന് കരുതൂ. എന്താണ് വാങ്ങിയതെന്നും അതിലെ പ്രശ്നം എന്താണെന്നും കടയിലെ ജീവനക്കാരനോട് പറയൂ. തുടർന്ന് പണം തിരികെ ലഭിക്കാൻ സാധനം മടക്കി നൽകാനോ മറ്റൊരു വലുപ്പത്തിലേക്ക് മാറ്റാനോ മാന്യമായി ആവശ്യപ്പെടൂ.",
+        "common_error_guidance": [
+          {
+            "id": "past_tense_bought_after_yesterday",
+            "learner_response_pattern": "I buy this shirt yesterday.",
+            "likely_issue": "The learner may be using the base form buy for a completed past action marked by yesterday.",
+            "explanation_ml": "ഇന്നലെ നടന്നതുപോലെ കഴിഞ്ഞുപോയ കാര്യങ്ങൾ പറയുമ്പോൾ buy-യുടെ past രൂപമായ bought ഉപയോഗിക്കുക. അതിനാൽ I buy this shirt yesterday എന്നല്ല, I bought this shirt yesterday എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ഞാൻ ഈ ഷൂസ് ഇന്നലെ വാങ്ങി. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I bought these shoes yesterday.",
+              "I purchased these shoes yesterday.",
+              "I bought this pair of shoes yesterday."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I purchased this shirt yesterday.",
@@ -4488,7 +4838,21 @@
             "example_ml": "അവസാനമായി അത് എന്റെ കൈയിൽ വീട്ടിലായിരുന്നു."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ബാഗ് പോലുള്ള ഒരു സാധനമോ താക്കോലുകൾ പോലുള്ള ഒന്നിലധികം സാധനങ്ങളോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും അത് കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയായിരുന്നു എന്നും പറയൂ. ഒന്നിന് it-ഉം ബഹുവചനത്തിന് them-ഉം ശരിയായി ഉപയോഗിക്കൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ബാഗ് പോലുള്ള ഒരു സാധനമോ താക്കോലുകൾ പോലുള്ള ഒന്നിലധികം സാധനങ്ങളോ കാണാനില്ലെന്ന് കരുതൂ. എന്താണ് കാണാതായതെന്ന് പറയൂ, ആരെങ്കിലും അത് കണ്ടോ എന്ന് ചോദിക്കൂ, അവസാനമായി അത് എവിടെയായിരുന്നു എന്നും പറയൂ. ഒന്നിന് it-ഉം ബഹുവചനത്തിന് them-ഉം ശരിയായി ഉപയോഗിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "lost_item_pronoun_reference",
+            "learner_response_pattern": "I can't find my keys. Have you seen it?",
+            "likely_issue": "Using a singular pronoun for a plural item, or changing the pronoun between the question and the follow-up sentence.",
+            "explanation_ml": "ഒന്നിലധികം വസ്തുക്കളെക്കുറിച്ചാണ് പറയുന്നതെങ്കിൽ them ഉപയോഗിക്കണം. ഒരു വസ്തുവിന് it ഉപയോഗിക്കാം. ചോദിക്കുന്ന വാക്യത്തിലും തുടർന്നുള്ള വാക്യത്തിലും അതേ pronoun തന്നെ ഉപയോഗിക്കുക.",
+            "retry_prompt_ml": "നിങ്ങളുടെ കണ്ണട കാണാനില്ലെന്ന് കരുതൂ. അത് ആരെങ്കിലും കണ്ടോ എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "I can't find my keys. Have you seen them?",
+              "I can't find my bag. Have you seen it?",
+              "I last had them in the office."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I cannot find my keys.",
@@ -4659,7 +5023,21 @@
             "example_ml": "എനിക്ക് സ്റ്റേഷനിൽ എത്തണം."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുകയാണെന്ന് കരുതൂ. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കൂ, വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കൂ, നിങ്ങൾക്ക് എവിടേക്കാണ് പോകേണ്ടതെന്നും പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ബസ് സ്റ്റോപ്പിൽ കാത്തിരിക്കുകയാണെന്ന് കരുതൂ. അടുത്ത ബസ് എപ്പോൾ എത്തുമെന്ന് ചോദിക്കൂ, വൈകുന്നുണ്ടോ എന്ന് അന്വേഷിക്കൂ, നിങ്ങൾക്ക് എവിടേക്കാണ് പോകേണ്ടതെന്നും പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "bus_delay_question_word_order",
+            "learner_response_pattern": "When the next bus will arrive?",
+            "likely_issue": "Using statement word order instead of question word order in a direct information question.",
+            "explanation_ml": "When ഉപയോഗിച്ച് നേരിട്ട് ചോദിക്കുമ്പോൾ will subject-ന് മുമ്പ് വരണം: When will the next bus arrive? എന്നതാണ് ശരിയായ ക്രമം.",
+            "retry_prompt_ml": "അടുത്ത ട്രെയിൻ എപ്പോൾ പുറപ്പെടുമെന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "When will the next bus arrive?",
+              "When will the next train leave?",
+              "When will the bus reach the station?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "When is the next bus coming?",
@@ -4832,7 +5210,21 @@
             "example_ml": "ഞാൻ എന്റെ ഓർഡറിനായി കാത്തിരിക്കുകയാണ്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങളുടെ ഓർഡർ ഇതുവരെ എത്തിയിട്ടില്ലെന്ന് കരുതൂ. കടയുടെ ഉപഭോക്തൃസേവന വിഭാഗവുമായി സംസാരിക്കുമ്പോൾ ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിച്ച്, നിങ്ങൾ ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് പറയൂ."
+        "speaking_prompt_ml": "നിങ്ങളുടെ ഓർഡർ ഇതുവരെ എത്തിയിട്ടില്ലെന്ന് കരുതൂ. കടയുടെ ഉപഭോക്തൃസേവന വിഭാഗവുമായി സംസാരിക്കുമ്പോൾ ഓർഡർ എവിടെയാണെന്നും എപ്പോൾ എത്തുമെന്നും ചോദിച്ച്, നിങ്ങൾ ഇപ്പോഴും കാത്തിരിക്കുകയാണെന്ന് പറയൂ.",
+        "common_error_guidance": [
+          {
+            "id": "delivery_waiting_present_continuous",
+            "learner_response_pattern": "I am still wait for my order.",
+            "likely_issue": "Using the base verb after am instead of the -ing form in the present continuous.",
+            "explanation_ml": "ഒരു പ്രവൃത്തി ഇപ്പോഴും തുടരുകയാണെന്ന് പറയാൻ am/is/are കഴിഞ്ഞ് verb-ന്റെ -ing രൂപം ഉപയോഗിക്കുക. അതിനാൽ I am still waiting എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "നിങ്ങൾ ഇപ്പോഴും നിങ്ങളുടെ പാഴ്സലിനായി കാത്തിരിക്കുകയാണെന്ന് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I am still waiting for my parcel.",
+              "I am still waiting for my order.",
+              "I am waiting for the delivery."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Can you tell me where my order is?",
@@ -5007,7 +5399,21 @@
             "example_ml": "ഞായറാഴ്ച നിങ്ങൾ തുറക്കുമോ?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു കടയിലോ ഓഫീസിലോ പോകാൻ പദ്ധതിയിടുകയാണെന്ന് കരുതൂ. അത് എപ്പോൾ തുറക്കുമെന്നും അടയ്ക്കുമെന്നും ഞായറാഴ്ച തുറക്കുമോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു കടയിലോ ഓഫീസിലോ പോകാൻ പദ്ധതിയിടുകയാണെന്ന് കരുതൂ. അത് എപ്പോൾ തുറക്കുമെന്നും അടയ്ക്കുമെന്നും ഞായറാഴ്ച തുറക്കുമോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "opening_hours_question_word_order",
+            "learner_response_pattern": "What time you open?",
+            "likely_issue": "Omitting the auxiliary do in a present-simple information question.",
+            "explanation_ml": "കടയോ സ്ഥാപനമോ തുറക്കുന്ന സമയം ചോദിക്കുമ്പോൾ What time do you open? എന്ന് പറയുക. Present simple ചോദ്യത്തിൽ you-നു മുമ്പ് do വേണം.",
+            "retry_prompt_ml": "കട എത്ര മണിക്കാണ് അടയ്ക്കുന്നതെന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "What time do you open?",
+              "What time do you close?",
+              "What time does the shop open?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "When do you open?",
@@ -5180,7 +5586,21 @@
             "example_ml": "വസ്ത്രം ഇട്ടുനോക്കുന്ന മുറി എവിടെയാണ്?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു വസ്ത്രക്കടയിൽ ഷർട്ട് തിരഞ്ഞെടുക്കുന്നതായി അഭിനയിക്കൂ. മറ്റൊരു വലുപ്പം ചോദിക്കൂ, വേറൊരു നിറം ഉണ്ടോ എന്ന് അന്വേഷിക്കൂ, ഇട്ടുനോക്കാമോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു വസ്ത്രക്കടയിൽ ഷർട്ട് തിരഞ്ഞെടുക്കുന്നതായി അഭിനയിക്കൂ. മറ്റൊരു വലുപ്പം ചോദിക്കൂ, വേറൊരു നിറം ഉണ്ടോ എന്ന് അന്വേഷിക്കൂ, ഇട്ടുനോക്കാമോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "clothing_have_this_in_phrase",
+            "learner_response_pattern": "Do you have this on blue?",
+            "likely_issue": "Using the wrong preposition when asking whether an item is available in a particular colour.",
+            "explanation_ml": "ഒരു വസ്തുവിന്റെ നിറമോ സൈസോ ചോദിക്കുമ്പോൾ have this in ... എന്ന പ്രയോഗമാണ് ഉപയോഗിക്കുന്നത്. അതിനാൽ in blue, in a medium എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ഈ ഷർട്ട് കറുപ്പ് നിറത്തിൽ ഉണ്ടോ എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Do you have this in blue?",
+              "Do you have this in black?",
+              "Do you have this in a medium?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Have you got this in a medium?",
@@ -5357,7 +5777,21 @@
             "example_ml": "ദയവായി രസീത് സൂക്ഷിക്കുക."
           }
         ],
-        "speaking_prompt_ml": "ഒരു കടയിൽ സാധനത്തിന് പണം നൽകുന്നതായി അഭിനയിക്കൂ. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കൂ, പണമായി നൽകാമോ എന്ന് അന്വേഷിക്കൂ, രസീത് ആവശ്യപ്പെടൂ."
+        "speaking_prompt_ml": "ഒരു കടയിൽ സാധനത്തിന് പണം നൽകുന്നതായി അഭിനയിക്കൂ. കാർഡ് സ്വീകരിക്കുമോ എന്ന് ചോദിക്കൂ, പണമായി നൽകാമോ എന്ന് അന്വേഷിക്കൂ, രസീത് ആവശ്യപ്പെടൂ.",
+        "common_error_guidance": [
+          {
+            "id": "payment_can_i_pay_in_cash",
+            "learner_response_pattern": "Can I pay by cash?",
+            "likely_issue": "Using by instead of the natural phrase in cash for cash payment.",
+            "explanation_ml": "പണം നേരിട്ട് നൽകാമോ എന്ന് ചോദിക്കുമ്പോൾ Can I pay in cash? എന്നാണ് സ്വാഭാവികമായി പറയുന്നത്. Card ഉപയോഗിക്കുമ്പോൾ pay by card എന്നും പറയാം.",
+            "retry_prompt_ml": "നിങ്ങൾക്ക് പണമായി നൽകാമോ എന്ന് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Can I pay in cash?",
+              "Can I pay by card?",
+              "Do you accept cash?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Do you take cards?",
@@ -5534,7 +5968,21 @@
             "example_ml": "ട്രെയിൻ രണ്ടാം പ്ലാറ്റ്ഫോമിലാണ്."
           }
         ],
-        "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് പോകേണ്ട സ്ഥലത്തേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ."
+        "speaking_prompt_ml": "റെയിൽവേ സ്റ്റേഷനിലെ ടിക്കറ്റ് കൗണ്ടറിൽ ആണെന്ന് കരുതൂ. നിങ്ങൾക്ക് പോകേണ്ട സ്ഥലത്തേക്ക് ഒരു ടിക്കറ്റ് ചോദിക്കൂ, നിരക്ക് എത്രയെന്ന് അന്വേഷിക്കൂ, ട്രെയിൻ ഏത് പ്ലാറ്റ്ഫോമിൽ നിന്നാണ് പുറപ്പെടുന്നതെന്ന് ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "train_ticket_would_like_to",
+            "learner_response_pattern": "I would like buy a ticket to Kannur.",
+            "likely_issue": "Leaving out to after would like before a verb.",
+            "explanation_ml": "ഒരു കാര്യം വിനയത്തോടെ ആവശ്യപ്പെടാൻ would like to + verb ഉപയോഗിക്കുക. അതിനാൽ I would like to buy a ticket എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "കോഴിക്കോട്ടേക്കുള്ള ഒരു ടിക്കറ്റ് വാങ്ങണമെന്ന് വിനയത്തോടെ ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I would like to buy a ticket to Kannur.",
+              "I'd like a ticket to Kannur, please.",
+              "I would like to buy a ticket to Kozhikode."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I would like a ticket to [destination], please.",
@@ -5707,7 +6155,21 @@
             "example_ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ വന്നത്."
           }
         ],
-        "speaking_prompt_ml": "നിങ്ങൾ ഒരു അപ്പോയിന്റ്മെന്റിനായി ക്ലിനിക്കിൽ എത്തിയെന്ന് കരുതൂ. എന്തിനാണ് വന്നതെന്ന് റിസപ്ഷനിൽ പറയുകയും എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുകയും ചെയ്യൂ."
+        "speaking_prompt_ml": "നിങ്ങൾ ഒരു അപ്പോയിന്റ്മെന്റിനായി ക്ലിനിക്കിൽ എത്തിയെന്ന് കരുതൂ. എന്തിനാണ് വന്നതെന്ന് റിസപ്ഷനിൽ പറയുകയും എവിടേക്ക് പോകണമെന്ന് ചോദിക്കുകയും ചെയ്യൂ.",
+        "common_error_guidance": [
+          {
+            "id": "here_to_see_infinitive",
+            "learner_response_pattern": "I am here for see the doctor.",
+            "likely_issue": "The learner may use for instead of the to-infinitive to explain the purpose of coming.",
+            "explanation_ml": "എന്തിനാണ് വന്നത് എന്ന് പറയാൻ I am here to + ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കാം. അതിനാൽ I am here for see എന്നല്ല, I am here to see എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "ഡോക്ടറെ കാണാനാണ് ഞാൻ ഇവിടെ വന്നത്. ഇത് ഇംഗ്ലീഷിൽ പറയൂ.",
+            "accepted_repairs": [
+              "I am here to see the doctor.",
+              "I'm here to see the doctor.",
+              "I came here to see the doctor."
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "I've got an appointment.",
@@ -5886,7 +6348,21 @@
             "example_ml": "എനിക്ക് ബാങ്കിലെ ഒരു സേവനവുമായി ബന്ധപ്പെട്ട് സഹായം വേണം."
           }
         ],
-        "speaking_prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം വേണമെന്ന് കരുതൂ. ജീവനക്കാരനോട് സഹായം ചോദിക്കൂ, ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കൂ, തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരണോ എന്നും ചോദിക്കൂ."
+        "speaking_prompt_ml": "ബാങ്കിൽ ഒരു സാധാരണ സേവനത്തിനായി സഹായം വേണമെന്ന് കരുതൂ. ജീവനക്കാരനോട് സഹായം ചോദിക്കൂ, ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടതെന്ന് അന്വേഷിക്കൂ, തിരിച്ചറിയൽ രേഖ കൊണ്ടുവരണോ എന്നും ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "which_counter_question_order",
+            "learner_response_pattern": "Which counter I should go to?",
+            "likely_issue": "The learner may keep statement word order after a question word instead of placing the modal before the subject.",
+            "explanation_ml": "should ഉപയോഗിച്ചുള്ള ചോദ്യത്തിൽ should എന്നത് I എന്ന subject-ന് മുമ്പിൽ വരണം. Which counter should I go to? എന്നാണ് ചോദിക്കേണ്ടത്. ചോദ്യവാക്കിന് ശേഷം subject-നെ നേരിട്ട് വെക്കരുത്.",
+            "retry_prompt_ml": "ഞാൻ ഏത് കൗണ്ടറിലേക്കാണ് പോകേണ്ടത്? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Which counter should I go to?",
+              "Which counter do I need to go to?",
+              "Could you tell me which counter I should go to?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Can you help me, please?",
@@ -6066,7 +6542,21 @@
             "example_ml": "ദയവായി നിങ്ങളുടെ നോട്ട്‌ബുക്ക് കൊണ്ടുവരൂ."
           }
         ],
-        "speaking_prompt_ml": "പുതിയ ക്ലാസിന് മുമ്പ് അധ്യാപകനോട് സംസാരിക്കുകയാണെന്ന് കരുതൂ. ക്ലാസ് എപ്പോൾ തുടങ്ങുമെന്ന്, എവിടെയാണ് നടക്കുന്നതെന്ന്, എന്താണ് കൊണ്ടുവരേണ്ടതെന്ന് ചോദിക്കൂ."
+        "speaking_prompt_ml": "പുതിയ ക്ലാസിന് മുമ്പ് അധ്യാപകനോട് സംസാരിക്കുകയാണെന്ന് കരുതൂ. ക്ലാസ് എപ്പോൾ തുടങ്ങുമെന്ന്, എവിടെയാണ് നടക്കുന്നതെന്ന്, എന്താണ് കൊണ്ടുവരേണ്ടതെന്ന് ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "does_question_base_verb_start",
+            "learner_response_pattern": "What time does the class starts?",
+            "likely_issue": "The learner may add third-person -s to the main verb even though does already carries the agreement.",
+            "explanation_ml": "does ഉപയോഗിച്ചുള്ള ചോദ്യത്തിൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ does the class starts എന്നല്ല, does the class start എന്നാണ് ശരി. -s എന്ന രൂപം does-ലാണ് വരുന്നത്.",
+            "retry_prompt_ml": "ക്ലാസ് എത്ര മണിക്കാണ് തുടങ്ങുന്നത്? ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "What time does the class start?",
+              "When does the class start?",
+              "Could you tell me when the class starts?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "When does the class start?",
@@ -6248,7 +6738,21 @@
             "example_ml": "ആവശ്യമായ രേഖകൾ കൊണ്ടുവരിക."
           }
         ],
-        "speaking_prompt_ml": "ഒരു സ്കൂൾ അല്ലെങ്കിൽ കോഴ്സ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. ഒഴിവുണ്ടോ, എങ്ങനെ ചേരാം, ഏതെല്ലാം രേഖകൾ വേണം എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു സ്കൂൾ അല്ലെങ്കിൽ കോഴ്സ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. ഒഴിവുണ്ടോ, എങ്ങനെ ചേരാം, ഏതെല്ലാം രേഖകൾ വേണം എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "plural_places_are_there",
+            "learner_response_pattern": "Is there any seats available in the course?",
+            "likely_issue": "The learner may use singular is with the plural noun seats.",
+            "explanation_ml": "seats എന്നത് ഒന്നിലധികം സീറ്റുകളെയാണ് സൂചിപ്പിക്കുന്നത്. അതിനാൽ Are there any seats available? എന്ന് ചോദിക്കുക. ഒരു സീറ്റ് മാത്രമാണെങ്കിൽ Is there a seat available? എന്ന് പറയാം.",
+            "retry_prompt_ml": "ഈ കോഴ്സിൽ ഒഴിവുള്ള സീറ്റുകളുണ്ടോ? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Are there any seats available in the course?",
+              "Are there any places available in the course?",
+              "Is there a seat available in the course?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "Are there any seats available in the course?",
@@ -6430,7 +6934,21 @@
             "example_ml": "പാർസൽ എപ്പോൾ എത്തും?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു പാർസലുമായി പോസ്റ്റ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. അത് എങ്ങനെ അയക്കാം, എത്ര ചെലവാകും, എപ്പോൾ എത്തും എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു പാർസലുമായി പോസ്റ്റ് ഓഫീസിൽ എത്തിയതായി കരുതൂ. അത് എങ്ങനെ അയക്കാം, എത്ര ചെലവാകും, എപ്പോൾ എത്തും എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "cost_question_does_base_verb",
+            "learner_response_pattern": "How much does it costs to send?",
+            "likely_issue": "The learner may add third-person -s to the main verb after does.",
+            "explanation_ml": "does വന്നാൽ പ്രധാന ക്രിയയുടെ അടിസ്ഥാനരൂപം ഉപയോഗിക്കുക. അതിനാൽ does it costs എന്നല്ല, does it cost എന്നാണ് ശരി. -s എന്ന രൂപം does-ലാണ് വരുന്നത്.",
+            "retry_prompt_ml": "ഈ പാർസൽ അയക്കാൻ എത്ര ചെലവാകും? ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "How much does it cost to send this parcel?",
+              "How much will it cost to send this parcel?",
+              "What is the cost of sending this parcel?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "How do I send this parcel?",
@@ -6616,7 +7134,21 @@
             "example_ml": "എനിക്ക് എങ്ങനെ അംഗത്വം ലഭിക്കും?"
           }
         ],
-        "speaking_prompt_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എത്തിയതായി കരുതൂ. ലൈബ്രറി കാർഡ് എങ്ങനെ ലഭിക്കും, എന്തെല്ലാം രേഖകൾ വേണം, എത്ര പുസ്തകങ്ങൾ എടുക്കാം എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "ഒരു പൊതു ലൈബ്രറിയിൽ അംഗമാകാൻ എത്തിയതായി കരുതൂ. ലൈബ്രറി കാർഡ് എങ്ങനെ ലഭിക്കും, എന്തെല്ലാം രേഖകൾ വേണം, എത്ര പുസ്തകങ്ങൾ എടുക്കാം എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "how_many_countable_plural",
+            "learner_response_pattern": "How many book can I borrow?",
+            "likely_issue": "The learner may leave a countable noun singular after how many.",
+            "explanation_ml": "എണ്ണാവുന്ന ഒന്നിലധികം വസ്തുക്കളുടെ എണ്ണം ചോദിക്കുമ്പോൾ how many കഴിഞ്ഞ് plural noun ഉപയോഗിക്കുക. അതിനാൽ how many book എന്നല്ല, how many books എന്നാണ് പറയേണ്ടത്.",
+            "retry_prompt_ml": "എനിക്ക് എത്ര പുസ്തകങ്ങൾ എടുക്കാം? ഇത് ഇംഗ്ലീഷിൽ ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "How many books can I borrow?",
+              "How many books may I borrow?",
+              "How many books can I take out?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "How do I get a library card?",
@@ -6798,7 +7330,21 @@
             "example_ml": "നടപടിക്രമം എന്താണ്?"
           }
         ],
-        "speaking_prompt_ml": "യാത്രാ പദ്ധതി മാറിയതായി കരുതൂ. റെയിൽവേ കൗണ്ടറിൽ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, എങ്ങനെ മാറ്റാം, ഫീസ് ഉണ്ടോ എന്നിവ ചോദിക്കൂ."
+        "speaking_prompt_ml": "യാത്രാ പദ്ധതി മാറിയതായി കരുതൂ. റെയിൽവേ കൗണ്ടറിൽ ടിക്കറ്റ് മാറ്റാൻ കഴിയുമോ, എങ്ങനെ മാറ്റാം, ഫീസ് ഉണ്ടോ എന്നിവ ചോദിക്കൂ.",
+        "common_error_guidance": [
+          {
+            "id": "gerund_after_preposition_for",
+            "learner_response_pattern": "Is there a fee for change the ticket?",
+            "likely_issue": "The learner may use the base verb after the preposition for instead of a gerund.",
+            "explanation_ml": "for പോലുള്ള preposition-ന് ശേഷം ഒരു പ്രവർത്തി പറയുമ്പോൾ ക്രിയയുടെ -ing രൂപം ഉപയോഗിക്കാം. അതിനാൽ for change എന്നല്ല, for changing എന്നാണ് പറയേണ്ടത്. Is there a fee for changing the ticket? എന്ന് ചോദിക്കാം.",
+            "retry_prompt_ml": "ടിക്കറ്റ് മാറ്റാൻ ഫീസ് ഉണ്ടോ? ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും ചോദിക്കൂ.",
+            "accepted_repairs": [
+              "Is there a fee for changing the ticket?",
+              "Is there a charge for changing this ticket?",
+              "Do I have to pay to change the ticket?"
+            ]
+          }
+        ]
       },
       "accepted_alternatives": [
         "May I change this ticket?",
