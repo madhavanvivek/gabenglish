@@ -108,6 +108,12 @@ jobs:
               for index, script in enumerate(scripts):
                   target = Path(f"/tmp/{Path(filename).parent.name}-{index}.js")
                   target.write_text(script, encoding="utf-8")
+              if filename.endswith("admin/index.html"):
+                  for route in ("/admin/auth/login", "/admin/auth/logout", "/admin/learners", "/admin/subscription-offers", "/admin/sessions", "/admin/audit-events"):
+                      assert route in source, f"Admin page is missing protected API integration: {route}"
+                  assert "sessionStorage" in source, "Admin token must remain tab-scoped"
+                  for feature in ("Learner directory", "learnerFilters", "learnerQuery", "learnerStatus", "learnerDirection", "loadLearners", "masked contact details", "subscription-offers", "admin/audit-events"):
+                      assert feature in source, f"Admin page is missing learner or operations UI: {feature}"
               if filename.endswith("account/index.html"):
                   for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/progress/overview", "/learning/recommendations/next", "/learning/courses", "/learning/lessons/", "/exercises/", "/attempts"):
                       assert route in source, f"Account page is missing API integration: {route}"
@@ -117,3 +123,4 @@ jobs:
           PY
           node --check /tmp/web-0.js
           node --check /tmp/account-0.js
+          node --check /tmp/admin-0.js
