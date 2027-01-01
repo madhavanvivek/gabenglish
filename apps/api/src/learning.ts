@@ -117,7 +117,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   return {
    learning_direction:direction,
    recommendation,
-   availability:recommendation?"available":"no_unfinished_published_lessons"
+   availability:recommendation?"available":candidates.rows.length===0?"no_accessible_published_lessons":"no_unfinished_published_lessons"
   };
  });
  app.get("/api/v1/learning/courses",async(request,reply)=>{
