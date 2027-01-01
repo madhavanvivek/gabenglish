@@ -19,10 +19,32 @@
 </section>
 <section class="section white" id="features"><div class="wrap"><div class="section-head"><span class="kicker">Learning that feels human</span><h2>English practice, without the pressure.</h2><p>Start with the language you know. Build confidence through clear explanations, useful practice and encouragement from Gabroo.</p></div><div class="cards"><article class="card"><div class="icon" aria-hidden="true">💬</div><h3>Talk it through</h3><p>Practise useful phrases and everyday situations with a friendly tutor who gives you room to think and respond.</p></article><article class="card"><div class="icon" aria-hidden="true">🌱</div><h3>Grow at your pace</h3><p>Build from supported foundations towards more independent English, with lessons designed to make progress manageable.</p></article><article class="card"><div class="icon" aria-hidden="true">🧭</div><h3>Guidance that helps</h3><p>Get clear explanations, gentle corrections and a path that keeps your next learning step in focus.</p></article></div></div></section>
 <section class="section" id="how"><div class="wrap"><div class="section-head"><span class="kicker">Your learning journey</span><h2>A friendly start. A stronger voice.</h2><p>No need to know everything before you begin. Gabroo helps you take the next useful step.</p></div><div class="steps"><article class="step"><h3>Start where you are</h3><p>Choose your learning direction and get comfortable with a relaxed introduction to Gabroo.</p></article><article class="step"><h3>Find your next step</h3><p>Work through a guided starting experience so your learning can begin at a sensible level.</p></article><article class="step"><h3>Practise little by little</h3><p>Build useful language through lessons, repetition and conversation practice over time.</p></article></div><div class="quote"><p>“You don't have to speak perfect English to start. You start to get better by speaking.”</p><small>— Gabroo's way of cheering you on</small></div></div></section>
-<section class="section white" id="plans"><div class="wrap"><div class="section-head"><span class="kicker">Choose your pace</span><h2>Learning plans that fit your routine.</h2><p>Plan availability and current pricing are managed in the Gabenglish app. Check the latest plan details before subscribing.</p><a class="pill light" href="#get-started">See how to get started</a></div></div></section>
+<section class="section white" id="plans"><div class="wrap"><div class="section-head"><span class="kicker">Choose your pace</span><h2>Learning plans that fit your routine.</h2><p>Current plan prices and launch offers are loaded directly from Gabenglish. The app remains the place to request a subscription.</p></div><div class="cards pricing" id="pricingCards" aria-live="polite"><article class="card"><div class="icon" aria-hidden="true">📅</div><h3>Monthly</h3><p>Loading current price…</p></article><article class="card"><div class="icon" aria-hidden="true">🌟</div><h3>Yearly</h3><p>Loading current price…</p></article><article class="card"><div class="icon" aria-hidden="true">🔒</div><h3>Secure access</h3><p>Subscription access is activated only after payment is reviewed and confirmed by Gabenglish.</p></article></div><p class="micro" id="pricingStatus" role="status" style="text-align:center;margin-top:18px">Checking current plan prices…</p></div></section>
 <section class="section" id="get-started"><div class="wrap"><div class="cta"><div><h2>Ready to find your voice?</h2><p>Take your first small step towards more confident everyday English.</p></div><a class="pill" href="#plans">Explore plans <span aria-hidden="true">↗</span></a></div></div></section>
 </main>
 <footer class="wrap footer"><div class="row"><div><strong>gabenglish.</strong><div>Learn with confidence. Grow with Gabroo.</div></div><div>© <span id="year"></span> Gabenglish · All rights reserved.</div></div></footer>
-<script>document.getElementById("year").textContent=String(new Date().getFullYear());</script>
+<script>
+document.getElementById("year").textContent=String(new Date().getFullYear());
+(async()=>{
+ const cards=document.getElementById("pricingCards"),status=document.getElementById("pricingStatus");
+ const apiBase=(window.GABENGLISH_API_BASE||"").replace(/\\/$/,"");
+ const money=minor=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(minor)/100);
+ try{
+  const response=await fetch(apiBase+"/api/v1/subscriptions/prices",{headers:{Accept:"application/json"},credentials:"omit"});
+  if(!response.ok)throw new Error("Pricing is temporarily unavailable.");
+  const payload=await response.json();
+  if(payload.currency!=="INR"||!Array.isArray(payload.prices))throw new Error("Pricing response was not recognised.");
+  const plans=new Map(payload.prices.map(plan=>[plan.plan_code,plan]));
+  const monthly=plans.get("monthly"),yearly=plans.get("yearly");
+  if(!monthly||!yearly)throw new Error("Current plan details are incomplete.");
+  const render=(plan,label,icon,period)=>'<article class="card"><div class="icon" aria-hidden="true">'+icon+'</div><h3>'+label+'</h3><p><strong style="font-size:27px;color:var(--ink)">'+money(plan.payable_amount_minor)+'</strong> / '+period+'</p>'+(plan.offer_applied?'<p style="margin-top:8px;color:#28734c;font-weight:750">Launch offer applied · Save '+money(plan.discount_amount_minor)+'</p>':'<p style="margin-top:8px">Current published price</p>')+'<p style="margin-top:12px">Final price confirmed in your account before any payment request.</p></article>';
+  cards.innerHTML=render(monthly,"Monthly","📅","month")+render(yearly,"Yearly","🌟","year")+cards.querySelector("article:last-child").outerHTML;
+  status.textContent="Prices checked just now. Final checkout quotes are generated securely by the Gabenglish API.";
+ }catch(error){
+  cards.querySelectorAll("article").forEach((card,index)=>{if(index<2)card.innerHTML='<div class="icon" aria-hidden="true">'+(index===0?"📅":"🌟")+'</div><h3>'+(index===0?"Monthly":"Yearly")+'</h3><p>Open the Gabenglish app to view current pricing.</p>';});
+  status.textContent="Live pricing could not be loaded. No outdated prices are displayed.";
+ }
+})();
+</script>
 </body>
 </html>
