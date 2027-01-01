@@ -78,7 +78,7 @@ describe("Gabroo pending message secure storage",()=>{
 
  it("rejects an incomplete chunk set instead of restoring a partial message",async()=>{
   store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:2}));
-  store.set(key+".v2."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
+  store.set(key+".v3."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
@@ -94,7 +94,7 @@ describe("Gabroo pending message secure storage",()=>{
 
  it("returns no pending message when a manifest chunk is missing",async()=>{
   store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:2}));
-  store.set(key+".v2."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
+  store.set(key+".v3."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
