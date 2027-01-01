@@ -685,6 +685,14 @@ describe("API foundation",()=>{
     expect(values).toEqual(["ml_to_en"]);
     return {rows:[{course_id:freeCourseId}]};
    }
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN lesson_versions")){
+    return {rows:[{course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:null,course_sort:1,
+     learning_direction:"ml_to_en",source_language:"ml",target_language:"en",support_language:"ml",
+     module_id:"00000000-0000-4000-8000-000000000040",module_title:"Getting started",module_sort:1,
+     lesson_id:freeLessonId,lesson_slug:"hello",lesson_title:"Hello",lesson_sort:1,
+     lesson_version_id:"00000000-0000-4000-8000-000000000030",lesson_version_number:1,
+     script_mode:"latin",register:"everyday",dialect_scope:null,romanisation:null}]};
+   }
    if(sql.includes("FROM lessons l JOIN modules m")&&sql.includes("current_published_version_id")){
     const courseId=values?.[0]===freeLessonId?freeCourseId:laterCourseId;
     return {rows:[{
@@ -713,6 +721,10 @@ describe("API foundation",()=>{
    expect(first.json().lesson.id).toBe(freeLessonId);
    expect(first.json().lesson.content.blocks[0].body).toBe("Learn a simple greeting.");
 
+   const catalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+   expect(catalog.statusCode).toBe(200);
+   expect(catalog.json().courses).toMatchObject([{id:freeCourseId,title:"First Course",modules:[{title:"Getting started",lessons:[{id:freeLessonId,title:"Hello"}]}]}]);
+
    const firstProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+freeLessonId+"/progress",headers,payload:{progress_percent:25}});
    expect(firstProgress.statusCode).toBe(200);
    expect(firstProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:25});
@@ -732,7 +744,7 @@ describe("API foundation",()=>{
    const laterProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+laterLessonId+"/progress",headers,payload:{progress_percent:25}});
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
-   expect(accessLookups).toHaveLength(6);
+   expect(accessLookups).toHaveLength(7);
    expect(accessLookups[0]).toContain("ORDER BY c.sort_order,c.title,c.id");
   }finally{await app.close();}
  });
