@@ -702,6 +702,7 @@ describe("API foundation",()=>{
   const laterLessonId="00000000-0000-4000-8000-000000000021";
   const learnerId="00000000-0000-4000-8000-000000000001";
   const accessLookups:string[]=[];
+  const overviewQueries:Array<{sql:string;values:unknown[]|undefined}>=[];
   const pool={query:async(sql:string,values?:unknown[])=>{
    if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
    if(sql.includes("active_subscription_entitlements"))return {rows:[]};
@@ -741,10 +742,10 @@ describe("API foundation",()=>{
    }
    if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"25",updated_at:new Date()}]};
    if(sql.includes("SELECT COALESCE(AVG("))return {rows:[{average:"25.00",total:2,started:1,completed:0}]};
-   if(sql.includes("COUNT(l.id)::int AS total_lessons"))return {rows:[{
+   if(sql.includes("COUNT(l.id)::int AS total_lessons")){overviewQueries.push({sql,values});return {rows:[{
     course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:null,
     total_lessons:2,started_lessons:1,completed_lessons:0,progress_percent:"25.00",last_activity_at:new Date()
-   }]};
+   }]};}
    return {rows:[]};
   },release:()=>undefined})} as any;
   const app=await buildApp(config,async()=>true,pool);
@@ -772,7 +773,7 @@ describe("API foundation",()=>{
     summary:{total_courses:1,total_lessons:2,started_lessons:1,completed_lessons:0,progress_percent:25},
     courses:[{id:freeCourseId,title:"First Course",progress_percent:25}]
    });
-   const overviewQuery=queries.find(query=>query.sql.includes("COUNT(l.id)::int AS total_lessons"));
+   const overviewQuery=overviewQueries.find(query=>query.sql.includes("COUNT(l.id)::int AS total_lessons"));
    expect(overviewQuery?.values).toEqual([learnerId,"ml_to_en",false,freeCourseId]);
    expect(overviewQuery?.sql).toContain("ORDER BY c.sort_order,c.title,c.id");
 
