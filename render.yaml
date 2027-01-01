@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: gabenglish-api
+    runtime: node
+    plan: free
+    region: singapore
+    branch: feat/free-class-one-device-test
+    buildCommand: corepack enable && pnpm install --no-frozen-lockfile && pnpm --filter @gabenglish/api build
+    startCommand: pnpm --filter @gabenglish/api db:migrate && pnpm --filter @gabenglish/api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gabenglish-staging-db
+          property: connectionString
+      - key: AUTH_TOKEN_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: ""
+databases:
+  - name: gabenglish-staging-db
+    plan: free
+    region: singapore
+    databaseName: gabenglish_staging_db
+    user: gabenglish_staging_db_user
