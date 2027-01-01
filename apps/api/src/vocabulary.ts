@@ -454,7 +454,7 @@ export async function registerVocabularyRoutes(app:FastifyInstance,pool:Pool,con
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      WHERE l.id=$1 AND l.status='published' AND c.status='published'
        AND c.learning_direction=$2 AND lv.status='published'
-       AND (c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')`,
+       AND (c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved')`,
     [input.lesson_id,context.direction]
    );
    if(!lesson.rows[0])return fail(reply,request.id,404,"LESSON_NOT_FOUND","This lesson is not published for your selected learning direction.");
