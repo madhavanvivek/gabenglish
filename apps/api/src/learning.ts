@@ -286,7 +286,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
       completed_at=CASE WHEN EXCLUDED.status='completed'
         THEN COALESCE(learner_course_progress.completed_at,EXCLUDED.completed_at)
         ELSE NULL END,updated_at=now()`,
-    [learner.id,lesson.course_id,lesson.direction,aggregate.rows[0]!.total>0&&aggregate.rows[0]!.completed===aggregate.rows[0]!.total?"completed":aggregate.rows[0]!.completed===0&&Number(aggregate.rows[0]!.average)===0?"not_started":"in_progress",Number(aggregate.rows[0]!.average)]
+    [learner.id,lesson.course_id,lesson.direction,aggregate.rows[0]!.total>0&&aggregate.rows[0]!.completed===aggregate.rows[0]!.total?"completed":aggregate.rows[0]!.started===0?"not_started":"in_progress",Number(aggregate.rows[0]!.average)]
    );
    await client.query("COMMIT");
    return {lesson_id:id,learning_direction:lesson.direction,progress:{status:saved.rows[0]!.status,progress_percent:Number(saved.rows[0]!.progress_percent),updated_at:saved.rows[0]!.updated_at},course_progress:{progress_percent:Number(aggregate.rows[0]!.average),completed_lessons:aggregate.rows[0]!.completed,total_started_lessons:aggregate.rows[0]!.started}};
