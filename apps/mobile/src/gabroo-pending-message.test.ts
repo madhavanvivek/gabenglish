@@ -56,6 +56,12 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
+ it("rejects an incomplete chunk set instead of restoring a partial message",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:2}));
+  store.set(key+".v2."+requestId+".0",JSON.stringify({conversationId:"conversation-123"}));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
  it("rejects manifests with invalid request identifiers without reading arbitrary chunks",async()=>{
   store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId:"not-a-uuid",chunks:1}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
