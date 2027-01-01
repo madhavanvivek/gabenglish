@@ -112,8 +112,8 @@ jobs:
                   for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/progress/overview", "/learning/recommendations/next", "/learning/lessons/", "/exercises/", "/attempts"):
                       assert route in source, f"Account page is missing API integration: {route}"
                   assert "sessionStorage" in source, "Learner tokens must remain tab-scoped"
-              for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress"):
-                  assert feature in source, f"Account page is missing learner lesson UI: {feature}"
+                  for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress"):
+                      assert feature in source, f"Account page is missing learner lesson UI: {feature}"
           PY
           node --check /tmp/web-0.js
           node --check /tmp/account-0.js
