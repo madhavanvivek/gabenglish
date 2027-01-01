@@ -19,6 +19,12 @@ const requestId="123e4567-e89b-42d3-a456-426614174000";
 beforeEach(()=>{store.clear();secureStoreState.failNextWriteForKey=null;});
 
 describe("Gabroo pending message secure storage",()=>{
+ it("rejects invalid pending messages before writing secure storage",async()=>{
+  await expect(savePendingGabrooMessage(key,{conversationId:" ",text:"Hello Gabroo",requestId})).rejects.toThrow("Pending Gabroo message is invalid.");
+  await expect(savePendingGabrooMessage("  ",{conversationId:"conversation-123",text:"Hello Gabroo",requestId})).rejects.toThrow("Pending Gabroo message is invalid.");
+  expect(store.size).toBe(0);
+ });
+
  it("round-trips a long message through bounded secure-store chunks",async()=>{
   const message={conversationId:"conversation-123",text:"മലയാളം English ".repeat(700),requestId};
   await savePendingGabrooMessage(key,message);
