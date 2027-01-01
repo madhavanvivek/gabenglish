@@ -1,6 +1,6 @@
 import {beforeEach,describe,expect,it,vi} from "vitest";
 
-const secureStoreState=vi.hoisted(()=>({store:new Map<string,string>(),failNextWrite:boolean}));
+const secureStoreState=vi.hoisted(()=>({store:new Map<string,string>(),failNextWrite:false}));
 const store=secureStoreState.store;
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>secureStoreState.store.get(key)??null,
@@ -40,7 +40,7 @@ describe("Gabroo pending message secure storage",()=>{
  it("keeps multi-byte emoji and Malayalam chunks within the UTF-8 byte budget",async()=>{
   const message={conversationId:"conversation-123",text:"😀മലയാളം".repeat(900),requestId};
   await savePendingGabrooMessage(key,message);
-  const chunks=[...store.entries()].filter(([name])=>name.includes(".v2.")).map(([,value])=>value);
+  const chunks=[...store.entries()].filter(([name])=>name.includes(".v3.")).map(([,value])=>value);
   expect(chunks.length).toBeGreaterThan(1);
   expect(chunks.every(value=>new TextEncoder().encode(value).length<=900)).toBe(true);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
@@ -101,7 +101,7 @@ describe("Gabroo pending message secure storage",()=>{
  it("rejects a corrupted payload even when every manifest chunk exists",async()=>{
   const message={conversationId:"conversation-123",text:"A message that should restore",requestId};
   await savePendingGabrooMessage(key,message);
-  const manifest=JSON.parse(store.get(key)??"{}") as {requestId:string;chunks:number};
+  const manifest=JSON.parse(store.get(key)??"{}") as {requestId:string;storageId:string;chunks:number};
   expect(manifest.chunks).toBe(1);
   store.set(key+".v3."+manifest.storageId+".0","{not valid JSON");
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
