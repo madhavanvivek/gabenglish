@@ -100,6 +100,24 @@ test("review validator rejects an audio QA approval without real recording and r
 });
 
 
+test("review validator reports malformed recording provenance instead of crashing",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/stage-one.wav";
+      slot.checksum_sha256="a".repeat(64);
+      slot.duration_ms=1200;
+      slot.recorded_by=42;
+      slot.recorded_at="2027-01-01T00:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing recording provenance/);
+    assert.doesNotMatch(result.stderr,/TypeError/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator requires a review record for every enrichment entry",()=>{
   const directory=makeFixture();
   try{
