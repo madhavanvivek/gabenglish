@@ -66,7 +66,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
       AND p.learning_direction=c.learning_direction
     WHERE c.status='published' AND c.learning_direction=$2 AND ($3::boolean=true OR c.id=$4)
     GROUP BY c.id,c.code,c.title,c.description,c.sort_order
-    ORDER BY c.sort_order,c.title`,
+    ORDER BY c.sort_order,c.title,c.id`,
    [learner.id,direction,access.paid,access.freeCourseId]
   );
   const courses=result.rows.map(course=>({
