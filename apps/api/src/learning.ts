@@ -24,7 +24,7 @@ function failure(reply:any,requestId:string,status:number,code:string,message:st
 async function resolveLearningAccess(pool:Pool,learnerId:string,direction:Direction):Promise<{paid:boolean;freeCourseId:string|null}>{
  const paid=Boolean(await getActiveSubscriptionEntitlement(pool,learnerId));
  if(paid)return {paid:true,freeCourseId:null};
- const result=await pool.query<{course_id:string}>(`SELECT c.id AS course_id FROM courses c
+ const result=await pool.query<{course_id:string}>(`SELECT c.id AS course_id FROM courses c JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
   WHERE c.status='published' AND c.learning_direction=$1 AND EXISTS(
    SELECT 1 FROM modules m JOIN lessons l ON l.module_id=m.id AND l.status='published'
    JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id AND lv.status='published'
@@ -55,7 +55,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      COUNT(p.id) FILTER(WHERE p.status='completed')::int AS completed_lessons,
      COALESCE(AVG(COALESCE(p.progress_percent,0)),0)::numeric(5,2)::text AS progress_percent,
      MAX(p.updated_at) AS last_activity_at
-    FROM courses c
+    FROM courses c JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
     JOIN modules m ON m.course_id=c.id
     JOIN lessons l ON l.module_id=m.id AND l.status='published'
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
@@ -100,7 +100,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      m.id AS module_id,m.title AS module_title,m.sort_order AS module_sort,
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      p.status AS progress_status,p.progress_percent::float8 AS progress_percent
-    FROM courses c
+    FROM courses c JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
     JOIN modules m ON m.course_id=c.id
     JOIN lessons l ON l.module_id=m.id AND l.status='published'
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
@@ -136,7 +136,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      l.id AS lesson_id,l.slug AS lesson_slug,l.title AS lesson_title,l.sort_order AS lesson_sort,
      lv.id AS lesson_version_id,lv.version_number AS lesson_version_number,
      lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation
-    FROM courses c
+    FROM courses c JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
     LEFT JOIN modules m ON m.course_id=c.id
     LEFT JOIN lessons l ON l.module_id=m.id AND l.status='published'
     LEFT JOIN lesson_versions lv ON lv.id=l.current_published_version_id
@@ -184,7 +184,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
      lv.script_mode,lv.register,lv.dialect_scope,lv.romanisation,
      p.status AS progress_status,p.progress_percent::text AS progress_percent,p.updated_at AS progress_updated_at
     FROM lessons l JOIN modules m ON m.id=l.module_id
-    JOIN courses c ON c.id=m.course_id
+    JOIN courses c ON c.id=m.course_id JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     LEFT JOIN learner_lesson_progress p ON p.user_id=$2 AND p.lesson_id=l.id
       AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
@@ -217,7 +217,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
    await client.query("BEGIN");
    const current=await client.query<{course_id:string;direction:Direction;version_id:string;content:unknown}>(
     `SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content
-     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+     FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
        AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
@@ -267,7 +267,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
       COUNT(*) FILTER(WHERE p.status IN ('in_progress','completed'))::int AS started,
       COUNT(*) FILTER(WHERE p.status='completed')::int AS completed
      FROM lessons l JOIN modules m ON m.id=l.module_id
-     JOIN courses c ON c.id=m.course_id
+     JOIN courses c ON c.id=m.course_id JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
      JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
      LEFT JOIN learner_lesson_progress p ON p.user_id=$1 AND p.lesson_id=l.id
        AND p.lesson_version_id=lv.id AND p.learning_direction=c.learning_direction
@@ -307,7 +307,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!body||typeof body.response!=="string"||!body.response.trim()||body.response.trim().length>2000||Object.keys(body).some(key=>key!=="response"))return failure(reply,request.id,400,"VALIDATION_ERROR","Enter an answer of up to 2,000 characters.");
   const result=await pool.query<{course_id:string;learning_direction:Direction;version_id:string;content:unknown}>(
    `SELECT c.id AS course_id,c.learning_direction,lv.id AS version_id,lv.content
-    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
@@ -366,7 +366,7 @@ export async function registerLearningRoutes(app:FastifyInstance,pool:Pool,confi
   if(!lessonIdPattern.test(id)||!/^[a-z0-9_-]{1,64}$/i.test(exerciseId))return failure(reply,request.id,400,"INVALID_EXERCISE_REFERENCE","This exercise link is invalid.");
   const lesson=await pool.query<{course_id:string;version_id:string;learning_direction:Direction;content:unknown}>(
    `SELECT c.id AS course_id,lv.id AS version_id,c.learning_direction,lv.content
-    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id
+    FROM lessons l JOIN modules m ON m.id=l.module_id JOIN courses c ON c.id=m.course_id JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true
     JOIN lesson_versions lv ON lv.id=l.current_published_version_id AND lv.lesson_id=l.id
     WHERE l.id=$1 AND l.status='published' AND c.status='published' AND lv.status='published'
       AND c.learning_direction=COALESCE((SELECT learning_direction FROM user_preferences WHERE user_id=$2),'ml_to_en')
