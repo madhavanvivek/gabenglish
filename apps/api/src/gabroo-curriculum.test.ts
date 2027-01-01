@@ -102,6 +102,16 @@ describe("Gabroo approved curriculum context",()=>{
   expect(coaching?.learner_pattern).toBe("I am ready.");
   expect(coaching?.explanation_ml).toBe("മലയാളം വിശദീകരണം");
  });
+ it("rejects coaching fields with excessive leading whitespace without scanning the full value",()=>{
+  const commonError={
+   learner_pattern:" ".repeat(100000)+"I am ready.",
+   correction_en:"I am ready.",
+   explanation_ml:"മലയാളം വിശദീകരണം",
+   retry_prompt_ml:"വീണ്ടും പറയൂ."
+  };
+  const coaching=buildGabrooCurriculumContext([row({content:{...content,authoring:{tutor_coaching:{common_errors:[commonError]}}}})],"ml_to_en")[0]?.tutorCoaching;
+  expect(coaching).toBeNull();
+ });
 
  it("stops scanning private coaching strings at their code-point limits",()=>{
   const commonError={
