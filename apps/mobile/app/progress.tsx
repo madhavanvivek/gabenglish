@@ -27,11 +27,16 @@ export default function ProgressScreen(){
   })();
   const learningTask=(async()=>{
    try{
-    const subscription=await getSubscriptionStatus();
+    const [progress,recommendation,subscription]=await Promise.all([
+     getLearningProgressOverview(),
+     getNextLearningRecommendation().catch(()=>null),
+     getSubscriptionStatus()
+    ]);
+    setLearningProgress(progress);setNextRecommendation(recommendation);
     if(subscription.active){
-     const [progress,vocabulary,recommendation]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null)]);
-     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);
-    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);}
+     const vocabulary=await getLearnerVocabularyStats().catch(()=>null);
+     setVocabularyStats(vocabulary?.stats??null);
+    }else setVocabularyStats(null);
    }catch(reason){
     setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
