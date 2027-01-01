@@ -34,6 +34,13 @@ describe("selectLearningRecommendation",()=>{
   ],"ml_to_en");
   expect(result?.lesson.id).toBe("first-lesson");
  });
+ it("uses stable identifiers when curriculum sequence values are tied",()=>{
+  const result=selectLearningRecommendation([
+   lesson({lesson_id:"lesson-z",lesson_sort:1,progress_status:"not_started"}),
+   lesson({lesson_id:"lesson-a",lesson_sort:1,progress_status:"not_started"})
+  ],"ml_to_en");
+  expect(result?.lesson.id).toBe("lesson-a");
+ });
  it("clamps malformed stored progress to a safe display range",()=>{
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:140})],"ml_to_en")?.lesson.progress_percent).toBe(100);
   expect(selectLearningRecommendation([lesson({progress_status:"in_progress",progress_percent:-3})],"ml_to_en")?.lesson.progress_percent).toBe(0);
