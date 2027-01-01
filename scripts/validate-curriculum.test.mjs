@@ -1103,6 +1103,25 @@ test("Stage 1 validator rejects a repair that repeats the learner error after no
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("Stage 1 validator treats terminal punctuation as immaterial when comparing a repair with the learner error",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"unchanged_error_punctuation",
+        learner_response_pattern:"I am study every day.",
+        likely_issue:"The learner may be using the wrong verb form after am.",
+        explanation_ml:"പതിവ് പ്രവൃത്തി പറയുമ്പോൾ simple present ഉപയോഗിക്കുക.",
+        retry_prompt_ml:"ഞാൻ എല്ലാ ദിവസവും പഠിക്കുന്നു എന്ന് വീണ്ടും പറയൂ.",
+        accepted_repairs:["I am study every day"]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_repairs must correct the learner_response_pattern, not repeat it/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("Stage 1 validator leaves common-error guidance optional for existing draft lessons",()=>{
   const directory=makeFixture();
   try{
