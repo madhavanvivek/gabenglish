@@ -2467,3 +2467,35 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify the mobile typecheck and full API/mobile jobs on the new exact head `da3b32dad104024e63d4437a5e615e4ed865cc28`; inspect and fix any further failures in this same PR, then proceed to physical Android acceptance.
+
+
+## Automation continuation — 2027-01-01 (pending-message recovery CI close-out)
+
+### Repository and review state
+- Active voice work remains on `fix/gabroo-transcript-explicit-confirmation`, PR #391, targeting `fix/gabroo-lesson-speaking-direction`. PR #391 remains open, draft and unmerged.
+- The active branch was confirmed by targeted branch search. The current code head for this checkpoint is `da3b32dad104024e63d4437a5e615e4ed865cc28`; the checked-in Gabroo screen includes the missing `canRestorePendingGabrooMessage` import and invokes the guard before and after the asynchronous conversation fetch.
+- PR #391 has no submitted review records and no inline review threads at this check. Human review remains outstanding.
+- PR #392 remains a separate draft for free Class 1/device assessment access; do not combine it with voice recovery work. Other curriculum/content PRs remain independent and editorially gated.
+
+### Exact-head CI verification
+- Queried GitHub Actions for commit `da3b32dad104024e63d4437a5e615e4ed865cc28` by exact commit SHA and trigger event.
+- Push workflow [#53089046443](https://github.com/madhavanvivek/gabenglish/actions/runs/53089046443): completed successfully. API and mobile jobs both completed successfully.
+- Pull-request workflow [#53089051932](https://github.com/madhavanvivek/gabenglish/actions/runs/53089051932): completed successfully. API and mobile jobs both completed successfully.
+- Both workflows passed curriculum seed/prerequisite validation, Stage 1 editorial/audio-gate validation, API typecheck/tests, contracts typecheck/tests, mobile typecheck/unit tests, and Expo Android bundle export.
+- The previous exact-head mobile typecheck failure was caused by the missing import; the import is present on this head and both exact-SHA workflows now pass.
+- This is CI/build evidence only. It does not constitute physical Android microphone, consent, interruption or audio-cleanup acceptance.
+
+### Recovery-race implementation confirmed
+- The pending-message recovery guard is provider-independent and checks the original screen-load generation, conversation-action generation, and whether message persistence is in flight.
+- The Gabroo screen checks the guard after secure pending-message read, before restoring, and again after the asynchronous conversation fetch. If a newer learner action supersedes recovery, the delayed result is ignored and the pending message remains stored; no message is automatically sent.
+- Existing unit tests cover a valid current recovery and rejection after a newer screen load, learner conversation selection, or message-persistence start.
+- Code/test/integration commits: `87abe3c6227ef8c914a3ce30f61e50798993358f`, `c146ff83c23b95d392eb9a0bb647b1ce90ae2b13`, `337295aab34408312ac53558ca17a9bb3e50a968`; missing import correction: `da3b32dad104024e63d4437a5e615e4ed865cc28`.
+
+### Release gates and safeguards
+- Physical Android acceptance remains NOT RUN for `ml_to_en` / `en-IN` and `en_to_ml` / `ml-IN`. Follow `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` in a non-production environment with an explicitly approved mock/sandbox mode. CI bundle export is not device acceptance.
+- Human code review remains pending; keep PR #391 draft.
+- Beginner curriculum remains unpublished pending educator, fluent Kerala Malayalam, English-language and learning-design review.
+- No AI provider or voice was selected/approved, no paid service/API call was made, no learner progress was changed, no PR was merged and no production deployment occurred.
+
+### Single next implementation step
+- Complete the documented physical Android voice acceptance on the exact tested app head `da3b32dad104024e63d4437a5e615e4ed865cc28` for both learning directions, including the pending-message recovery/navigation race, with a non-production API and approved mock/sandbox recognition. Capture only redacted pass/fail evidence; fix only reproduced defects with focused tests in this same PR.
