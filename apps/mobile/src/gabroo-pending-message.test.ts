@@ -1,10 +1,14 @@
 import {beforeEach,describe,expect,it,vi} from "vitest";
 
-const store=vi.hoisted(()=>new Map<string,string>());
+const secureStoreState=vi.hoisted(()=>({store:new Map<string,string>(),failNextWriteForKey:null as string|null}));
+const store=secureStoreState.store;
 vi.mock("expo-secure-store",()=>({
- getItemAsync:async(key:string)=>store.get(key)??null,
- setItemAsync:async(key:string,value:string)=>{store.set(key,value);},
- deleteItemAsync:async(key:string)=>{store.delete(key);}
+ getItemAsync:async(key:string)=>secureStoreState.store.get(key)??null,
+ setItemAsync:async(key:string,value:string)=>{
+  if(secureStoreState.failNextWriteForKey===key){secureStoreState.failNextWriteForKey=null;throw new Error("Simulated secure storage write failure.");}
+  secureStoreState.store.set(key,value);
+ },
+ deleteItemAsync:async(key:string)=>{secureStoreState.store.delete(key);}
 }));
 
 import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
@@ -12,7 +16,7 @@ import {clearPendingGabrooMessage,readPendingGabrooMessage,savePendingGabrooMess
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
 
-beforeEach(()=>store.clear());
+beforeEach(()=>{store.clear();secureStoreState.failNextWriteForKey=null;});
 
 describe("Gabroo pending message secure storage",()=>{
  it("round-trips a long message through bounded secure-store chunks",async()=>{
@@ -103,6 +107,16 @@ describe("Gabroo pending message secure storage",()=>{
   const message={conversationId:"conversation-123",text:"Hello Gabroo",requestId};
   store.set(key,JSON.stringify(message));
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
+ it("preserves the previous pending message when replacement chunk storage fails",async()=>{
+  const previous={conversationId:"conversation-123",text:"Previously saved message",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const nextId="323e4567-e89b-42d3-a456-426614174000";
+  const next={conversationId:"conversation-123",text:"Replacement message",requestId:nextId};
+  secureStoreState.failNextWriteForKey=key+".v2."+nextId+".0";
+  await expect(savePendingGabrooMessage(key,next)).rejects.toThrow("Simulated secure storage write failure.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
  });
 
  it("replaces old chunks without leaving the old request behind",async()=>{
