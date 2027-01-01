@@ -56,6 +56,11 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
+ it("rejects manifests with invalid request identifiers without reading arbitrary chunks",async()=>{
+  store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId:"not-a-uuid",chunks:1}));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
  it("rejects malformed pending messages with an empty conversation id",async()=>{
   store.set(key,JSON.stringify({conversationId:"  ",text:"Hello Gabroo",requestId}));
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
