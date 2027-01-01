@@ -353,10 +353,13 @@ integration("PostgreSQL placement session integration",()=>{
    await pool.query("INSERT INTO courses(id,learning_stage_id,code,title,description,sort_order,status,learning_direction,source_language,target_language,support_language) VALUES($1,$2,$3,'Everyday introductions','Context test course',1,'published','ml_to_en','ml','en','ml')",[lessonCourseId,lessonStageId,"gabroo-context-course-"+randomUUID()]);
    await pool.query("INSERT INTO modules(id,course_id,title,sort_order) VALUES($1,$2,'Introductions',1)",[lessonModuleId,lessonCourseId]);
    await pool.query("INSERT INTO lessons(id,module_id,slug,title,sort_order,status) VALUES($1,$2,$3,'Introducing yourself',1,'draft')",[lessonId,lessonModuleId,"gabroo-context-"+randomUUID()]);
-   const lessonContent={schema_version:1,blocks:[{type:"text",heading:"Introduce yourself",body:"Use My name is followed by your name."},{type:"vocabulary",items:[{term:"introduce",meaning:"to tell someone who you are"}]},{type:"exercise",id:"intro-practice",instruction:"Complete the introduction.",prompt:"My name ___ Anu.",response_type:"text"}]};
+   const lessonContent={schema_version:1,blocks:[{type:"text",heading:"Introduce yourself",body:"Use My name is followed by your name."},{type:"vocabulary",items:[{term:"introduce",meaning:"to tell someone who you are"}]},{type:"exercise",id:"intro-practice",instruction:"Complete the introduction.",prompt:"My name ___ Anu.",response_type:"text",accepted_answers:["is"],correct_feedback:"That’s right. Say: My name is Anu.",incorrect_feedback:"Use “is” after “My name”."}]};
    await pool.query("INSERT INTO lesson_versions(id,lesson_id,version_number,content,status,published_at,learning_direction,source_language,target_language,script_mode,educator_review_status,educator_reviewed_by,educator_reviewed_at) VALUES($1,$2,1,$3,'published',now(),'ml_to_en','ml','en','not_applicable','approved','integration-test',now())",[lessonVersionId,lessonId,lessonContent]);
    await pool.query("UPDATE lessons SET current_published_version_id=$2,status='published' WHERE id=$1",[lessonId,lessonVersionId]);
    const headers={authorization:"Bearer "+token};
+   const gradedAttempt=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/exercises/intro-practice/attempts",headers,payload:{response:"is"}});
+   expect(gradedAttempt.statusCode).toBe(200);
+   expect(gradedAttempt.json().result.correct).toBe(true);
    const created=await app.inject({method:"POST",url:"/api/v1/gabroo/conversations",headers,payload:{mode:"gentle_correction",support_language:"ml",current_lesson_id:lessonId,current_exercise_id:"intro-practice"}});
    expect(created.statusCode).toBe(201);
    expect(created.json().conversation.current_lesson_id).toBe(lessonId);
