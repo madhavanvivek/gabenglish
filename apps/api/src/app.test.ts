@@ -388,6 +388,45 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("limits a free learner progress overview to the first eligible published course",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const freeCourseId="00000000-0000-4000-8000-000000000010";
+  const accessQueries:Array<{sql:string;values?:unknown[]}>=[];
+  const overviewQueries:Array<{sql:string;values?:unknown[]}>=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT c.id AS course_id FROM courses c")){
+    accessQueries.push({sql,values});
+    return {rows:[{course_id:freeCourseId}]};
+   }
+   if(sql.includes("COUNT(l.id)::int AS total_lessons")){
+    overviewQueries.push({sql,values});
+    return {rows:[{
+     course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:"Start speaking",
+     total_lessons:4,started_lessons:2,completed_lessons:1,progress_percent:"37.50",last_activity_at:new Date("2026-11-26T10:00:00Z")
+    }]};
+   }
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"GET",url:"/api/v1/progress/overview",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json()).toMatchObject({
+    learning_direction:"ml_to_en",
+    summary:{total_courses:1,total_lessons:4,started_lessons:2,completed_lessons:1,progress_percent:37.5},
+    courses:[{id:freeCourseId,code:"ML-EN-01",title:"First Course",progress_percent:37.5}]
+   });
+   expect(accessQueries).toHaveLength(1);
+   expect(overviewQueries).toHaveLength(1);
+   expect(overviewQueries[0]?.values).toEqual([learnerId,"ml_to_en",false,freeCourseId]);
+   expect(overviewQueries[0]?.sql).toContain("AND ($3::boolean=true OR c.id=$4)");
+  }finally{await app.close();}
+ });
+
  it("requires authentication and an active subscription for course progress",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const pool={query:async(sql:string)=>{
