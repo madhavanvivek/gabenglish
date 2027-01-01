@@ -14,6 +14,18 @@ function learnerAuthHeader(secret:string){
  const signature=createHmac("sha256",secret).update(payload).digest("base64url");
  return "Bearer "+payload+"."+signature;
 }
+function adminAuthHeader(secret:string){
+ const payload=Buffer.from(JSON.stringify({
+  sub:"00000000-0000-4000-8000-000000000011",
+  sid:"00000000-0000-4000-8000-000000000012",
+  exp:Math.floor(Date.now()/1000)+300,
+  iss:"gabenglish-admin",
+  aud:"gabenglish-console"
+ })).toString("base64url");
+ const signature=createHmac("sha256",secret).update(payload).digest("base64url");
+ return "Bearer "+payload+"."+signature;
+}
+
 function recognitionPool(hasEntitlement:boolean){
  return {query:async(sql:string)=>{
   if(sql.includes("FROM users u JOIN refresh_sessions")){
@@ -27,6 +39,28 @@ function recognitionPool(hasEntitlement:boolean){
 }
 
 describe("API foundation",()=>{
+ it("blocks non-superadmin accounts from the protected administration console",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("UPDATE admin_sessions SET last_seen_at"))return {rows:[{admin_account_id:"00000000-0000-4000-8000-000000000011"}]};
+   if(sql.includes("SELECT a.id,a.email_normalized,array_agg"))return {rows:[{id:"00000000-0000-4000-8000-000000000011",email_normalized:"operator@example.com",roles:["support"]}]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/audit-events",headers:{authorization:adminAuthHeader(config.AUTH_TOKEN_SECRET)}});
+  expect(response.statusCode).toBe(403);
+  expect(response.json().error.code).toBe("SUPERADMIN_REQUIRED");
+  await app.close();
+ });
+ it("does not expose the administration console without a valid administrator session",async()=>{
+  const pool={query:async()=>({rows:[]})} as any;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const response=await app.inject({method:"GET",url:"/api/v1/admin/subscription-offers"});
+  expect(response.statusCode).toBe(401);
+  expect(response.json().error.code).toBe("ADMIN_UNAUTHENTICATED");
+  await app.close();
+ });
+
  it("serves liveness",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/health"});expect(r.statusCode).toBe(200);expect(r.json().status).toBe("ok");await app.close();});
  it("reports ready when database check passes",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(200);await app.close();});
  it("returns 503 when database is unavailable",async()=>{const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>false);const r=await app.inject({method:"GET",url:"/api/v1/ready"});expect(r.statusCode).toBe(503);await app.close();});
