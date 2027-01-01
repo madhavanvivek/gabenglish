@@ -54,6 +54,9 @@ async function authenticateAdmin(request:FastifyRequest,pool:Pool,secret:string)
  );
  return result.rows[0];
 }
+function maskAdminEmail(value:string|null){if(!value)return null;const [local,domain]=value.split("@");return domain?(local!.slice(0,1)+"***@"+domain):"***";}
+function maskAdminPhone(value:string|null){return value?("••••"+value.slice(-4)):null;}
+
 const offerPatchSchema=z.object({
  discount_basis_points:z.number().int().min(0).max(9999),
  enabled:z.boolean(),
@@ -137,6 +140,59 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
    await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'admin.session.revoked','admin_session',$2,$3,$4::jsonb)",[admin.id,revoked.rows[0].id,request.id,JSON.stringify({target_admin_account_id:revoked.rows[0].admin_account_id})]);
    await client.query("COMMIT");
    return reply.code(204).send();
+  }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+ app.get("/api/v1/admin/learners",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!admin.roles.includes("superadmin"))return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"Superadmin access is required.",request_id:request.id}});
+  const query=z.object({
+   limit:z.coerce.number().int().min(1).max(100).default(25),
+   offset:z.coerce.number().int().min(0).max(100000).default(0),
+   q:z.string().trim().min(1).max(100).optional(),
+   status:z.enum(["pending","active","suspended","deletion_requested","deleted"]).optional(),
+   learning_direction:z.enum(["ml_to_en","en_to_ml"]).optional()
+  }).strict().safeParse(request.query);
+  if(!query.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Check the learner directory filters.",request_id:request.id}});
+  const search=query.data.q?("%"+query.data.q+"%"):null;
+  const values=[query.data.status??null,search,query.data.learning_direction??null];
+  const [learners,total]=await Promise.all([
+   pool.query("SELECT u.id,u.email_normalized,u.phone_e164,u.status,u.created_at,p.display_name,COALESCE(up.learning_direction,'ml_to_en') AS learning_direction,EXISTS(SELECT 1 FROM active_subscription_entitlements e WHERE e.user_id=u.id) AS has_active_subscription FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id LEFT JOIN user_preferences up ON up.user_id=u.id WHERE ($1::text IS NULL OR u.status=$1) AND ($2::text IS NULL OR COALESCE(p.display_name,'') ILIKE $2 OR COALESCE(u.email_normalized,'') ILIKE $2 OR COALESCE(u.phone_e164,'') ILIKE $2) AND ($3::text IS NULL OR COALESCE(up.learning_direction,'ml_to_en')=$3) ORDER BY u.created_at DESC,u.id DESC LIMIT $4 OFFSET $5",[...values,query.data.limit,query.data.offset]),
+   pool.query<{count:string}>("SELECT count(*)::text AS count FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id LEFT JOIN user_preferences up ON up.user_id=u.id WHERE ($1::text IS NULL OR u.status=$1) AND ($2::text IS NULL OR COALESCE(p.display_name,'') ILIKE $2 OR COALESCE(u.email_normalized,'') ILIKE $2 OR COALESCE(u.phone_e164,'') ILIKE $2) AND ($3::text IS NULL OR COALESCE(up.learning_direction,'ml_to_en')=$3)",values)
+  ]);
+  return {learners:learners.rows.map((row:any)=>({id:row.id,display_name:row.display_name,email:maskAdminEmail(row.email_normalized),phone:maskAdminPhone(row.phone_e164),status:row.status,learning_direction:row.learning_direction,has_active_subscription:Boolean(row.has_active_subscription),created_at:row.created_at})),total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset};
+ });
+ app.get("/api/v1/admin/manual-subscription-requests",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!admin.roles.includes("superadmin"))return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"Superadmin access is required.",request_id:request.id}});
+  const query=z.object({status:z.enum(["pending_review","contacted","payment_reported","rejected","cancelled"]).optional(),limit:z.coerce.number().int().min(1).max(100).default(25),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
+  if(!query.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Check the manual subscription request filters.",request_id:request.id}});
+  const [items,total]=await Promise.all([
+   pool.query("SELECT r.id,r.plan_code,r.currency,r.payable_amount_minor::text,r.status,r.learner_note,r.admin_note,r.created_at,r.updated_at,p.display_name,u.email_normalized FROM subscription_manual_requests r JOIN users u ON u.id=r.user_id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE ($1::text IS NULL OR r.status=$1) ORDER BY r.created_at ASC,r.id ASC LIMIT $2 OFFSET $3",[query.data.status??null,query.data.limit,query.data.offset]),
+   pool.query<{count:string}>("SELECT count(*)::text AS count FROM subscription_manual_requests WHERE ($1::text IS NULL OR status=$1)",[query.data.status??null])
+  ]);
+  return {requests:items.rows.map((row:any)=>({id:row.id,plan_code:row.plan_code,currency:String(row.currency).trim(),payable_amount_minor:Number(row.payable_amount_minor),status:row.status,learner_note:row.learner_note,admin_note:row.admin_note,display_name:row.display_name,email:maskAdminEmail(row.email_normalized),created_at:row.created_at,updated_at:row.updated_at})),total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset,access_granted:false};
+ });
+ app.patch("/api/v1/admin/manual-subscription-requests/:requestId",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!admin.roles.includes("superadmin"))return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"Superadmin access is required.",request_id:request.id}});
+  const id=z.string().uuid().safeParse((request.params as {requestId?:string}).requestId);
+  const body=z.object({status:z.enum(["contacted","rejected"]),admin_note:z.string().trim().max(500).optional()}).strict().safeParse(request.body);
+  if(!id.success)return reply.code(404).send({error:{code:"MANUAL_SUBSCRIPTION_REQUEST_NOT_FOUND",message:"The subscription request was not found.",request_id:request.id}});
+  if(!body.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Choose a supported review status and keep the note under 500 characters.",request_id:request.id}});
+  const client=await pool.connect();
+  try{
+   await client.query("BEGIN");
+   const updated=await client.query("UPDATE subscription_manual_requests SET status=$2,admin_note=$3,reviewed_by_admin_id=$4,reviewed_at=now(),updated_at=now() WHERE id=$1 AND status IN ('pending_review','contacted') RETURNING id,user_id,plan_code,status,created_at,updated_at",[id.data,body.data.status,body.data.admin_note?.trim()||null,admin.id]);
+   if(!updated.rows[0]){
+    await client.query("ROLLBACK");
+    return reply.code(404).send({error:{code:"MANUAL_SUBSCRIPTION_REQUEST_NOT_FOUND",message:"The request was not found or is no longer awaiting review.",request_id:request.id}});
+   }
+   await client.query("INSERT INTO admin_audit_events(admin_account_id,action,resource_type,resource_id,request_id,details_redacted) VALUES($1,'subscription.manual_request.reviewed','subscription_manual_request',$2,$3,$4::jsonb)",[admin.id,id.data,request.id,JSON.stringify({status:body.data.status,user_id:updated.rows[0].user_id})]);
+   await client.query("COMMIT");
+   return {request:updated.rows[0],access_granted:false};
   }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
  });
  app.get("/api/v1/admin/subscription-offers",async(request,reply)=>{

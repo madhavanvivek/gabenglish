@@ -1,9 +1,9 @@
 name: Gabenglish CI
 on:
   push:
-    branches: [main, "foundation/**"]
+    branches: [main, "foundation/**", "feat/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "foundation/**", "feat/**"]
 jobs:
   api:
     runs-on: ubuntu-latest
@@ -54,3 +54,73 @@ jobs:
       - name: Export Android bundle (Expo production bundle smoke test)
         working-directory: apps/mobile
         run: pnpm exec expo export --platform android
+  web-static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public website HTML structure and required content
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          source = Path("apps/web/index.html").read_text(encoding="utf-8")
+          class PageValidator(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.stack = []
+                  self.errors = []
+              def handle_starttag(self, tag, attrs):
+                  if tag not in {"meta", "link", "img", "br", "hr", "input", "area", "base", "embed", "source", "track", "wbr"}:
+                      self.stack.append(tag)
+              def handle_endtag(self, tag):
+                  if tag in self.stack:
+                      if self.stack[-1] != tag:
+                          self.errors.append(f"Unexpected closing tag: {tag}")
+                      else:
+                          self.stack.pop()
+          parser = PageValidator()
+          parser.feed(source)
+          parser.close()
+          assert not parser.errors, parser.errors
+          assert not parser.stack, f"Unclosed tags: {parser.stack}"
+          for required in ("<html lang=\"en\">", "<meta name=\"description\"", "<title>Gabenglish", 'id="features"', 'id="how"', 'id="plans"'):
+              assert required in source, f"Missing required website content: {required}"
+          assert '/api/v1/subscriptions/prices' in source, "Public pricing must use the canonical API endpoint"
+          assert "hello@gabenglish.com" not in source, "Do not ship an unverified contact address"
+          print("Public website HTML structure and required content passed.")
+          PY
+      - name: Validate learner account markup and browser JavaScript
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          for filename in ("apps/web/index.html", "apps/web/account/index.html", "apps/web/admin/index.html"):
+              source = Path(filename).read_text(encoding="utf-8")
+              parser = HTMLParser(convert_charrefs=True)
+              parser.feed(source)
+              parser.close()
+              assert "<html lang=\"en\">" in source, f"{filename}: missing language declaration"
+              scripts = re.findall(r"<script>([\s\S]*?)</script>", source)
+              assert scripts, f"{filename}: no inline application script found"
+              for index, script in enumerate(scripts):
+                  target = Path(f"/tmp/{Path(filename).parent.name}-{index}.js")
+                  target.write_text(script, encoding="utf-8")
+              if filename.endswith("admin/index.html"):
+                  for route in ("/admin/auth/login", "/admin/auth/logout", "/admin/learners", "/admin/manual-subscription-requests", "/admin/subscription-offers", "/admin/sessions", "/admin/audit-events"):
+                      assert route in source, f"Admin page is missing protected API integration: {route}"
+                  assert "sessionStorage" in source, "Admin token must remain tab-scoped"
+                  for feature in ("Learner directory", "learnerFilters", "learnerQuery", "learnerStatus", "learnerDirection", "loadLearners", "masked contact details", "subscription-offers", "admin/audit-events", "manual-subscription-requests", "reloadManualRequests", "Subscription requests", "No paid access was granted", "learnerRequestEpoch", "Promise.allSettled", "Some sections could not be loaded"):
+                      assert feature in source, f"Admin page is missing learner or operations UI: {feature}"
+              if filename.endswith("account/index.html"):
+                  for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/subscriptions/checkout/quote", "/subscriptions/manual-requests", "/subscriptions/manual-requests/current", "/progress/overview", "/learning/recommendations/next", "/learning/courses", "/learning/lessons/", "/exercises/", "/attempts"):
+                      assert route in source, f"Account page is missing API integration: {route}"
+                  assert "sessionStorage" in source, "Learner tokens must remain tab-scoped"
+                  for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress", "supportLanguage", "correctionMode", "dailyTarget", "remindersEnabled", "speechRate", "catalogPanel", "catalogContent", "loadPublishedCatalog", "Promise.allSettled", "AbortController", "Retry catalogue", "Retry lesson", "Retry saved progress", "exerciseHistoryUnavailable", "lessonEpoch", "support_language", "correction_mode", "daily_target_minutes", "reminders_enabled", "gabroo_speech_rate", "manualSubscriptionPanel", "manualPlan", "manualNote", "requestManualPlan", "loadManualSubscriptionRequest", "access has not been activated"):
+                      assert feature in source, f"Account page is missing learner lesson UI: {feature}"
+          PY
+          node --check /tmp/web-0.js
+          node --check /tmp/account-0.js
+          node --check /tmp/admin-0.js

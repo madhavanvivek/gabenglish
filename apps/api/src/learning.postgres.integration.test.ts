@@ -135,9 +135,21 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
    method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:40}
   });
   expect(partialProgress.statusCode).toBe(200);
+  expect(partialProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:40});
+  const lowerProgress=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:20}
+  });
+  expect(lowerProgress.statusCode).toBe(200);
+  expect(lowerProgress.json().progress).toMatchObject({status:"in_progress",progress_percent:40});
   const resumeRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
   expect(resumeRecommendation.statusCode).toBe(200);
   expect(resumeRecommendation.json().recommendation).toMatchObject({kind:"resume",lesson:{id:ids.lesson,progress_percent:40}});
+
+  const prematureCompletion=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:100}
+  });
+  expect(prematureCompletion.statusCode).toBe(409);
+  expect(prematureCompletion.json().error.code).toBe("LESSON_EXERCISES_INCOMPLETE");
 
   const premature=await app.inject({
    method:"POST",url:lessonUrl+"/exercises/introduction/attempts",headers,payload:{response:"I am Sam"}
@@ -169,6 +181,12 @@ integration("PostgreSQL learner lesson exercise flow",()=>{
   });
   expect(completion.statusCode).toBe(200);
   expect(completion.json().progress).toMatchObject({status:"completed",progress_percent:100});
+  const lateLowerProgress=await app.inject({
+   method:"POST",url:lessonUrl+"/progress",headers,payload:{progress_percent:10}
+  });
+  expect(lateLowerProgress.statusCode).toBe(200);
+  expect(lateLowerProgress.json().progress).toMatchObject({status:"completed",progress_percent:100});
+  expect(lateLowerProgress.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
   expect(completion.json().course_progress).toMatchObject({completed_lessons:1,total_started_lessons:1});
 
   const completedRecommendation=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
