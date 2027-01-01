@@ -138,6 +138,20 @@ async function clearPendingGabrooMessageUnlocked(key:string,expectedRequestId?:s
  }
 }
 
+
+/** A delayed recovery read must not replace a conversation selected after loading began. */
+export function canRestorePendingGabrooMessage(input:{
+ loadRequestId:number;
+ currentLoadRequestId:number;
+ conversationActionGeneration:number;
+ currentConversationActionGeneration:number;
+ messagePersistenceInFlight:boolean;
+}):boolean{
+ return input.loadRequestId===input.currentLoadRequestId&&
+  input.conversationActionGeneration===input.currentConversationActionGeneration&&
+  !input.messagePersistenceInFlight;
+}
+
 const storageOperations=new Map<string,Promise<void>>();
 
 function withStorageKeyLock<T>(key:string,operation:()=>Promise<T>):Promise<T>{
