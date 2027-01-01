@@ -714,6 +714,13 @@ describe("API foundation",()=>{
     expect(values).toEqual(["ml_to_en"]);
     return {rows:[{course_id:freeCourseId}]};
    }
+   if(sql.includes("COUNT(l.id)::int AS total_lessons")){
+    overviewQueries.push({sql,values});
+    return {rows:[{
+     course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:null,
+     total_lessons:2,started_lessons:1,completed_lessons:0,progress_percent:"25.00",last_activity_at:new Date()
+    }]};
+   }
    if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN lesson_versions")){
     return {rows:[{course_id:freeCourseId,course_code:"ML-EN-01",course_title:"First Course",course_description:null,course_sort:1,
      learning_direction:"ml_to_en",source_language:"ml",target_language:"en",support_language:"ml",
