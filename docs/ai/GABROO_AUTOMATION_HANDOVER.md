@@ -117,3 +117,9 @@ This section supersedes the older repository checkpoint above where branch tips 
 ### Single next implementation step
 
 Poll exact-head CI for `ddfdc82cdb8ff7def033b252f37b069b73bbc90d`; if both jobs pass, continue the learner-to-Gabroo teaching slice by reviewing the active voice-confirmation branch's current exact head and its recovery/lesson handoff integration, without selecting a provider or making paid calls.
+
+### CI follow-up — 2027-01-01 21:05 IST
+
+- Handover refresh commit `20601e4511d45bb7eff9c513d8e299a24876cc62` is the PR #392 head at this checkpoint.
+- Exact-head push run [#53159449697](https://github.com/madhavanvivek/gabenglish/actions/runs/53159449697) and PR run [#53159454376](https://github.com/madhavanvivek/gabenglish/actions/runs/53159454376) were discovered for `20601e4511d45bb7eff9c513d8e299a24876cc62`. Both were still in progress at the last job poll; API and mobile jobs were running in each. Final conclusions are not yet available.
+- PR #391 exact current head `1ab47b7ff0c15d1ca77d27f1e164a612a663d64a` was checked independently. Push run [#53102733661](https://github.com/madhavanvivek/gabenglish/actions/runs/53102733661) and PR run [#53102739736](https://github.com/madhavanvivek/gabenglish/actions/runs/53102739736) both completed successfully, with API and mobile jobs passing in both. PR #391 remains open/draft and unmerged.
