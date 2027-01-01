@@ -2499,3 +2499,11 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Complete the documented physical Android voice acceptance on the exact tested app head `da3b32dad104024e63d4437a5e615e4ed865cc28` for both learning directions, including the pending-message recovery/navigation race, with a non-production API and approved mock/sandbox recognition. Capture only redacted pass/fail evidence; fix only reproduced defects with focused tests in this same PR.
+
+
+### Acceptance checklist refinement — 2027-01-01
+- Added a physical Android acceptance case for the pending-message recovery/navigation race to `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md`. The scenario requires a delayed recovery fetch while the learner selects another conversation; it verifies the newer selection stays active, the pending request is neither sent nor cleared, and later retry remains explicit and idempotent.
+- Checklist commit: `42eb6cfd6411265fcc53e7ff6c8642d06a06432f`.
+- Exact application-code CI remains verified on `da3b32dad104024e63d4437a5e615e4ed865cc28` by push workflow #53089046443 and PR workflow #53089051932, both successful for API and mobile.
+- Documentation-only commits `455a99804c7b19353e29f60869f091f45bcc39a0` (handover verification update) and `42eb6cfd6411265fcc53e7ff6c8642d06a06432f` (acceptance checklist case) followed that tested code head. No workflow runs were returned for the first documentation commit when checked; the current branch head after the next handover commit will likewise need its own run lookup. Do not describe documentation-head CI as verified.
+- Single next step remains physical Android acceptance on the tested application code head, including the new delayed-recovery case, for both `ml_to_en` and `en_to_ml` in non-production with approved mock/sandbox recognition.
