@@ -689,6 +689,36 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("keeps a course in progress when a learner starts a lesson at zero percent",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const courseId="00000000-0000-4000-8000-000000000010";
+  const writes:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const client={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("SELECT c.id AS course_id,c.learning_direction AS direction,lv.id AS version_id,lv.content")){
+    return {rows:[{course_id:courseId,direction:"ml_to_en",version_id:"version-1",content:{schema_version:1,blocks:[{type:"text",body:"Start here."}]}}]};
+   }
+   if(sql.includes("INSERT INTO learner_lesson_progress"))return {rows:[{status:"in_progress",progress_percent:"0",updated_at:new Date()}]};
+   if(sql.includes("SELECT COALESCE(AVG(COALESCE(p.progress_percent,0))"))return {rows:[{average:"0.00",total:3,started:1,completed:0}]};
+   if(sql.includes("INSERT INTO learner_course_progress")){writes.push({sql,values});return {rows:[]};}
+   return {rows:[]};
+  },release:()=>{}};
+  const pool={query:async(sql:string)=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   return {rows:[]};
+  },connect:async()=>client} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+lessonId+"/progress",headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},payload:{progress_percent:0}});
+   expect(response.statusCode).toBe(200);
+   expect(response.json().progress).toMatchObject({status:"not_started",progress_percent:0});
+   expect(writes).toHaveLength(1);
+   expect(writes[0]?.values).toEqual([learnerId,courseId,"ml_to_en","in_progress",0]);
+  }finally{await app.close();}
+ });
+
  it("rejects later lesson exercises until every earlier exercise is passed",async()=>{
   const config=loadConfig({NODE_ENV:"test"});
   const learnerId="00000000-0000-4000-8000-000000000001";
