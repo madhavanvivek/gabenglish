@@ -1352,4 +1352,33 @@ it("returns direction-scoped vocabulary review analytics for the authenticated l
   }finally{await app.close();}
  });
 
+
+ it("does not save Malayalam-to-English vocabulary from an unapproved lesson",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const lessonId="00000000-0000-4000-8000-000000000020";
+  const inserts:unknown[][]=[];
+  let lessonLookupSql="";
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT l.id AS lesson_id,lv.id AS version_id")){lessonLookupSql=sql;return {rows:[]};}
+   if(sql.includes("INSERT INTO learner_vocabulary_items")){inserts.push(values??[]);return {rows:[{id:"vocab-1"}]};}
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  try{
+   const response=await app.inject({
+    method:"POST",url:"/api/v1/vocabulary",
+    headers:{authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)},
+    payload:{source_term:"വെള്ളം",target_term:"water",lesson_id:lessonId}
+   });
+   expect(response.statusCode).toBe(404);
+   expect(response.json().error.code).toBe("LESSON_NOT_FOUND");
+   expect(lessonLookupSql).toContain("c.learning_direction<>'ml_to_en' OR lv.educator_review_status='approved'");
+   expect(inserts).toHaveLength(0);
+  }finally{await app.close();}
+ });
+
 });
