@@ -11,13 +11,14 @@ export default function ProgressScreen(){
  const [learningProgress,setLearningProgress]=useState<LearningProgressOverview|null>(null);
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
+ const [recommendationError,setRecommendationError]=useState("");
  const [reportLoading,setReportLoading]=useState(true);
  const [progressLoading,setProgressLoading]=useState(true);
  const [error,setError]=useState("");
  const [progressError,setProgressError]=useState("");
  const [refreshKey,setRefreshKey]=useState(0);
  const load=useCallback(async()=>{
-  setError("");setProgressError("");setReportLoading(true);setProgressLoading(true);
+  setError("");setProgressError("");setRecommendationError("");setReportLoading(true);setProgressLoading(true);
   const reportTask=(async()=>{
    try{setReport(await getLatestFreeDiagnosticReport());}
    catch(reason){
@@ -29,12 +30,12 @@ export default function ProgressScreen(){
    try{
     const [progress,recommendation,vocabulary]=await Promise.all([
      getLearningProgressOverview(),
-     getNextLearningRecommendation().catch(()=>null),
+     getNextLearningRecommendation().then(value=>{setRecommendationError("");return value;}).catch(reason=>{setRecommendationError(reason instanceof Error?reason.message:"Could not load your next lesson.");return null;}),
      getLearnerVocabularyStats().catch(()=>null)
     ]);
     setLearningProgress(progress);setNextRecommendation(recommendation);setVocabularyStats(vocabulary?.stats??null);
    }catch(reason){
-    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
+    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setRecommendationError("");
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
    }finally{setProgressLoading(false);}
   })();
@@ -67,6 +68,7 @@ export default function ProgressScreen(){
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
   </SurfaceCard>:null}
+  {!!recommendationError?<View style={s.error}><Text style={s.errorText}>Your course progress loaded, but the next lesson could not be retrieved: {recommendationError}</Text><Pressable onPress={()=>setRefreshKey(value=>value+1)}><Text style={s.retry}>Retry next lesson</Text></Pressable></View>:null}
   {nextRecommendation?.recommendation?<SurfaceCard soft>
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
    <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
