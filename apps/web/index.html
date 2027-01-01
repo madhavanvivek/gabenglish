@@ -27,7 +27,8 @@
 document.getElementById("year").textContent=String(new Date().getFullYear());
 (async()=>{
  const cards=document.getElementById("pricingCards"),status=document.getElementById("pricingStatus");
- const apiBase=(window.GABENGLISH_API_BASE||"").replace(/\\/$/,"");
+ const rawApiBase=window.GABENGLISH_API_BASE||"";
+ const apiBase=rawApiBase.endsWith("/")?rawApiBase.slice(0,-1):rawApiBase;
  const money=minor=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(minor)/100);
  try{
   const response=await fetch(apiBase+"/api/v1/subscriptions/prices",{headers:{Accept:"application/json"},credentials:"omit"});
