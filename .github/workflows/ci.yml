@@ -112,7 +112,7 @@ jobs:
                   for route in ("/auth/otp/request", "/auth/otp/verify", "/auth/me/preferences", "/auth/refresh", "/subscriptions/current", "/progress/overview", "/learning/recommendations/next", "/learning/courses", "/learning/lessons/", "/exercises/", "/attempts"):
                       assert route in source, f"Account page is missing API integration: {route}"
                   assert "sessionStorage" in source, "Learner tokens must remain tab-scoped"
-                  for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress", "supportLanguage", "correctionMode", "dailyTarget", "remindersEnabled", "speechRate", "catalogPanel", "catalogContent", "loadPublishedCatalog", "Promise.allSettled", "AbortController", "Retry catalogue", "Retry lesson", "lessonEpoch", "support_language", "correction_mode", "daily_target_minutes", "reminders_enabled", "gabroo_speech_rate"):
+                  for feature in ("Start lesson", "Check answer", "Complete", "lessonContent", "lessonProgress", "supportLanguage", "correctionMode", "dailyTarget", "remindersEnabled", "speechRate", "catalogPanel", "catalogContent", "loadPublishedCatalog", "Promise.allSettled", "AbortController", "Retry catalogue", "Retry lesson", "Retry saved progress", "exerciseHistoryUnavailable", "lessonEpoch", "support_language", "correction_mode", "daily_target_minutes", "reminders_enabled", "gabroo_speech_rate"):
                       assert feature in source, f"Account page is missing learner lesson UI: {feature}"
           PY
           node --check /tmp/web-0.js
