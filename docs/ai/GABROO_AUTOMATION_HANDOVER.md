@@ -2539,3 +2539,19 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Finish inspecting both push and PR CI for code head `4b12f0a2bdd1ebeb2468ae0ff91895404c03ae60` and current PR head `1c02b796d2fd42cf9f4c66c5c2e47de26e1c8743`; fix any reproduced failure in PR #391. Once exact-head CI is green, resume physical Android acceptance for both learning directions.
+
+
+## Automation continuation — 2027-01-01 (voice-message cleanup retry)
+
+### New issue found and fixed
+- Audited the learner-reviewed voice transcript success path after the SecureStore cleanup-failure fix for ordinary text messages.
+- Found that when the server had accepted a reviewed voice message but local SecureStore manifest deletion failed, the screen retained the pending request ID but cleared the reviewed transcript and voice receipt from UI state without restoring the exact text to the draft. The normal text retry path also omitted the pending voice receipt ID, which would produce a different idempotency hash and fail to replay the original completed request.
+- Updated the normal send path to pass through the pending request's optional voice receipt ID. On voice-message cleanup failure, restore the exact learner-reviewed text to the draft and retain the original pending request and receipt ID. Retrying now reuses the same request identity and receipt context, allowing the API's idempotency response to complete local recovery without creating another learner turn.
+- Implementation commit: `2829daa23a3e5423f7da0c2304f7497cb9a81a04`.
+
+### Verification status
+- Exact-head push and pull-request CI for this commit must be checked before claiming validation.
+- Physical Android acceptance remains outstanding for both learning directions. No provider configuration, paid recognition call, curriculum publication, merge or production deployment was performed.
+
+### Next step
+- Run and inspect exact-head API/mobile CI, then continue the voice retry acceptance scenario on a physical Android device using non-production mock recognition.
