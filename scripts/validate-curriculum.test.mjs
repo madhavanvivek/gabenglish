@@ -1269,11 +1269,11 @@ test("all 39 Stage 1 lessons retain at least three complete bilingual vocabulary
       assert.equal(typeof item.en,"string",lesson.id+" vocabulary["+index+"] English");
       assert.ok(item.en.trim().length>0,lesson.id+" vocabulary["+index+"] English must not be empty");
       assert.equal(typeof item.ml,"string",lesson.id+" vocabulary["+index+"] Malayalam");
-      assert.match(item.ml,/\\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam script");
+      assert.match(item.ml,/\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam script");
       assert.equal(typeof item.example,"string",lesson.id+" vocabulary["+index+"] example");
       assert.ok(item.example.trim().length>0,lesson.id+" vocabulary["+index+"] example must not be empty");
       assert.equal(typeof item.example_ml,"string",lesson.id+" vocabulary["+index+"] Malayalam example");
-      assert.match(item.example_ml,/\\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam example");
+      assert.match(item.example_ml,/\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam example");
     }
   }
 });
