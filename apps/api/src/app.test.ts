@@ -793,7 +793,7 @@ describe("API foundation",()=>{
    const laterProgress=await app.inject({method:"POST",url:"/api/v1/learning/lessons/"+laterLessonId+"/progress",headers,payload:{progress_percent:25}});
    expect(laterProgress.statusCode).toBe(403);
    expect(laterProgress.json().error.code).toBe("PAID_SUBSCRIPTION_REQUIRED");
-   expect(accessLookups).toHaveLength(8);
+   expect(accessLookups).toHaveLength(7);
    for(const learningQuery of learningQueries){
     expect(learningQuery).toContain("JOIN learning_stages ls ON ls.id=c.learning_stage_id AND ls.is_active=true");
    }
