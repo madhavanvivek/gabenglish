@@ -498,3 +498,255 @@ integration("PostgreSQL placement session integration",()=>{
   }finally{
    await pool.query("DELETE FROM users WHERE email_normalized IN ($1,$2)",[email,otherEmail]);
    await app.close();
+  }
+ });
+ it("rejects edits to an already-applied migration checksum",async()=>{
+  if(!pool||!migrationApplied)return;
+  const directory=await mkdtemp(join(tmpdir(),"gabenglish-migrations-"));
+  try{
+   await writeFile(join(directory,"0001_initial_foundation.sql"),"SELECT 1;");
+   await expect(runMigrations(pool,directory)).rejects.toThrow("Applied migration checksum mismatch: 0001_initial_foundation.sql");
+  }finally{
+   await rm(directory,{recursive:true,force:true});
+  }
+ });
+ it("registers a learner, authenticates, rotates and revokes refresh sessions",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const email="learner-"+randomUUID()+"@example.test";
+  const password="SafeLearnerPassword!2026";
+  try{
+   const registered=await app.inject({method:"POST",url:"/api/v1/auth/register",payload:{email,password,display_name:"Anu"}});
+   expect(registered.statusCode).toBe(201);
+   const account=registered.json();
+   expect(account.user.email).toBe(email);
+   expect(account.email_verified).toBe(false);
+   expect(account.access_token).toBeTruthy();
+   expect(account.refresh_token).toBeTruthy();
+   const stored=await pool.query<{password_hash:string;email_verified_at:Date|null}>("SELECT password_hash,email_verified_at FROM users WHERE email_normalized=$1",[email]);
+   expect(stored.rows[0]?.password_hash).not.toBe(password);
+   expect(stored.rows[0]?.password_hash.startsWith("scrypt$")).toBe(true);
+   expect(stored.rows[0]?.email_verified_at).toBeNull();
+
+   const login=await app.inject({method:"POST",url:"/api/v1/auth/login",payload:{email,password}});
+   expect(login.statusCode).toBe(200);
+   const badLogin=await app.inject({method:"POST",url:"/api/v1/auth/login",payload:{email,password:"WrongPassword!2026"}});
+   expect(badLogin.statusCode).toBe(401);
+   const me=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+login.json().access_token}});
+   expect(me.statusCode).toBe(200);
+   expect(me.json().user.display_name).toBe("Anu");
+   const secondLogin=await app.inject({method:"POST",url:"/api/v1/auth/login",payload:{email,password}});
+   expect(secondLogin.statusCode).toBe(200);
+   const profile=await app.inject({method:"PATCH",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+login.json().access_token},payload:{display_name:"Anu K",locale:"ml-IN"}});
+   expect(profile.statusCode).toBe(200);
+   expect(profile.json().user.display_name).toBe("Anu K");
+   const preferences=await app.inject({method:"PATCH",url:"/api/v1/auth/me/preferences",headers:{authorization:"Bearer "+login.json().access_token},payload:{support_language:"ml",daily_target_minutes:15,correction_mode:"gentle",gabroo_speech_rate:0.85}});
+   expect(preferences.statusCode).toBe(200);
+   expect(preferences.json().preferences.daily_target_minutes).toBe(15);
+   expect(Number(preferences.json().preferences.gabroo_speech_rate)).toBe(0.85);
+   const persistedPreferences=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+login.json().access_token}});
+   expect(Number(persistedPreferences.json().preferences.gabroo_speech_rate)).toBe(0.85);
+   const invalidSpeechRate=await app.inject({method:"PATCH",url:"/api/v1/auth/me/preferences",headers:{authorization:"Bearer "+login.json().access_token},payload:{gabroo_speech_rate:1.03}});
+   expect(invalidSpeechRate.statusCode).toBe(400);
+   const consent=await app.inject({method:"POST",url:"/api/v1/auth/me/consents",headers:{authorization:"Bearer "+login.json().access_token},payload:{purpose:"voice_processing",policy_version:"2026-11-v1",granted:true}});
+   expect(consent.statusCode).toBe(201);
+   expect(consent.json().consent.granted).toBe(true);
+   for(let attempt=0;attempt<9;attempt++){
+    const rejected=await app.inject({method:"POST",url:"/api/v1/auth/login",payload:{email,password:"WrongPassword!2026"}});
+    expect(rejected.statusCode).toBe(401);
+   }
+   const limited=await app.inject({method:"POST",url:"/api/v1/auth/login",payload:{email,password}});
+   expect(limited.statusCode).toBe(429);
+
+   const oldRefresh=login.json().refresh_token as string;
+   const rotated=await app.inject({method:"POST",url:"/api/v1/auth/refresh",payload:{refresh_token:oldRefresh}});
+   expect(rotated.statusCode).toBe(200);
+   const staleAccess=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+login.json().access_token}});
+   expect(staleAccess.statusCode).toBe(401);
+   const currentAccess=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+rotated.json().access_token}});
+   expect(currentAccess.statusCode).toBe(200);
+   const replay=await app.inject({method:"POST",url:"/api/v1/auth/refresh",payload:{refresh_token:oldRefresh}});
+   expect(replay.statusCode).toBe(401);
+   await app.inject({method:"POST",url:"/api/v1/auth/logout",payload:{refresh_token:rotated.json().refresh_token}});
+   const afterLogout=await app.inject({method:"POST",url:"/api/v1/auth/refresh",payload:{refresh_token:rotated.json().refresh_token}});
+   expect(afterLogout.statusCode).toBe(401);
+   const revokedAccess=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+rotated.json().access_token}});
+   expect(revokedAccess.statusCode).toBe(401);
+   const deletion=await app.inject({method:"POST",url:"/api/v1/auth/me/deletion-request",headers:{authorization:"Bearer "+secondLogin.json().access_token}});
+   expect(deletion.statusCode).toBe(202);
+   expect(deletion.json().status).toBe("deletion_requested");
+   const afterDeletion=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+secondLogin.json().access_token}});
+   expect(afterDeletion.statusCode).toBe(401);
+   const refreshAfterDeletion=await app.inject({method:"POST",url:"/api/v1/auth/refresh",payload:{refresh_token:secondLogin.json().refresh_token}});
+   expect(refreshAfterDeletion.statusCode).toBe(401);
+   const unauthenticated=await app.inject({method:"GET",url:"/api/v1/auth/me"});
+   expect(unauthenticated.statusCode).toBe(401);
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
+ it("uses the fixed 123456 OTP only in development and keeps production fail-closed",async()=>{
+  if(!pool||!migrationApplied)return;
+  const email="dev-otp-"+randomUUID()+"@example.test";
+  const development=await buildApp(loadConfig({NODE_ENV:"development"}),async()=>true,pool,{send:async()=>true});
+  const production=await buildApp(loadConfig({NODE_ENV:"production",AUTH_TOKEN_SECRET:"production-test-secret-at-least-32-characters"}),async()=>true,pool);
+  try{
+   const requested=await development.inject({method:"POST",url:"/api/v1/auth/otp/request",payload:{channel:"email",destination:email}});
+   expect(requested.statusCode).toBe(202);
+   const rejected=await development.inject({method:"POST",url:"/api/v1/auth/otp/verify",payload:{challenge_id:requested.json().challenge_id,code:"654321"}});
+   expect(rejected.statusCode).toBe(400);
+   const verified=await development.inject({method:"POST",url:"/api/v1/auth/otp/verify",payload:{challenge_id:requested.json().challenge_id,code:"123456"}});
+   expect(verified.statusCode).toBe(200);
+   expect(verified.json().user.verified_channel).toBe("email");
+   const productionRequest=await production.inject({method:"POST",url:"/api/v1/auth/otp/request",payload:{channel:"email",destination:"prod-"+email}});
+   expect(productionRequest.statusCode).toBe(503);
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await development.close();
+   await production.close();
+  }
+ });
+ it("verifies an email OTP once and issues a learner session only after verification",async()=>{
+  if(!pool||!migrationApplied)return;
+  let deliveredCode="";
+  const email="otp-"+randomUUID()+"@example.test";
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool,{send:async({code})=>{deliveredCode=code;return true;}});
+  try{
+   const requested=await app.inject({method:"POST",url:"/api/v1/auth/otp/request",payload:{channel:"email",destination:email}});
+   expect(requested.statusCode).toBe(202);
+   expect(requested.json().masked_destination).not.toContain(email);
+   expect(deliveredCode).toMatch(/^\d{6}$/);
+   const beforeVerification=await pool.query("SELECT id FROM users WHERE email_normalized=$1",[email]);
+   expect(beforeVerification.rows).toHaveLength(0);
+   const verified=await app.inject({method:"POST",url:"/api/v1/auth/otp/verify",payload:{challenge_id:requested.json().challenge_id,code:deliveredCode}});
+   expect(verified.statusCode).toBe(200);
+   expect(verified.json().user.verified_channel).toBe("email");
+   expect(verified.json().access_token).toBeTruthy();
+   const me=await app.inject({method:"GET",url:"/api/v1/auth/me",headers:{authorization:"Bearer "+verified.json().access_token}});
+   expect(me.statusCode).toBe(200);
+   expect(me.json().user.email).toBe(email);
+   const replay=await app.inject({method:"POST",url:"/api/v1/auth/otp/verify",payload:{challenge_id:requested.json().challenge_id,code:deliveredCode}});
+   expect(replay.statusCode).toBe(400);
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
+ it("links a second verified contact to the same learner without merging accounts",async()=>{
+  if(!pool||!migrationApplied)return;
+  let deliveredCode="";
+  const email="link-"+randomUUID()+"@example.test";
+  const phone="+919"+String(Date.now()).slice(-9);
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool,{send:async({code})=>{deliveredCode=code;return true;}});
+  try{
+   const first=await app.inject({method:"POST",url:"/api/v1/auth/otp/request",payload:{channel:"email",destination:email}});
+   const signIn=await app.inject({method:"POST",url:"/api/v1/auth/otp/verify",payload:{challenge_id:first.json().challenge_id,code:deliveredCode}});
+   expect(signIn.statusCode).toBe(200);
+   const userId=signIn.json().user.id as string;
+   const headers={authorization:"Bearer "+signIn.json().access_token};
+   const requested=await app.inject({method:"POST",url:"/api/v1/auth/contacts/otp/request",headers,payload:{channel:"phone",destination:phone}});
+   expect(requested.statusCode).toBe(202);
+   const linked=await app.inject({method:"POST",url:"/api/v1/auth/contacts/otp/verify",headers,payload:{challenge_id:requested.json().challenge_id,code:deliveredCode}});
+   expect(linked.statusCode).toBe(200);
+   const account=await pool.query<{id:string;email_normalized:string;phone_e164:string}>("SELECT id,email_normalized,phone_e164 FROM users WHERE id=$1",[userId]);
+   expect(account.rows[0]).toMatchObject({id:userId,email_normalized:email,phone_e164:phone});
+   const contacts=await pool.query("SELECT channel FROM auth_otp_verified_contacts WHERE user_id=$1",[userId]);
+   expect(contacts.rows).toHaveLength(2);
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
+ it("persists the free analysis report and lets the verified learner retrieve it",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const email="report-"+randomUUID()+"@example.test";
+  const token=await createVerifiedTestSession(app,email,pool);
+  const headers={authorization:"Bearer "+token};
+  try{
+   const started=await app.inject({method:"POST",url:"/api/v1/placement/conversation/start",headers,payload:{preferred_language:"en"}});
+   expect(started.statusCode).toBe(200);
+   const sessionId=started.json().session_id as string;
+   let promptId="intro";
+   let completion:Record<string,unknown>={};
+   const answers=["I usually work with my team and communicate clearly about daily responsibilities.","Every morning I review priorities and coordinate tasks with my colleagues.","Last weekend I visited family and spent time reading a new book.","I want to improve my English because it helps me communicate at work.","I believe online learning is useful when lessons include practice and feedback.","I would explain the delay honestly, agree on actions and update the client regularly."];
+   const promptIds=["intro","routine","past","reason","opinion","scenario"];
+   for(let index=0;index<promptIds.length;index++){
+    expect(promptId).toBe(promptIds[index]);
+    const response=await app.inject({method:"POST",url:"/api/v1/placement/conversation/respond",headers,payload:{session_id:sessionId,turn:{prompt_id:promptId,response:answers[index]}}});
+    expect(response.statusCode).toBe(200);
+    completion=response.json();
+    promptId=String(completion.prompt_id);
+   }
+   expect(completion.is_complete).toBe(true);
+   const report=await app.inject({method:"GET",url:"/api/v1/placement/reports/latest",headers});
+   expect(report.statusCode).toBe(200);
+   expect(report.json().access).toBe("free");
+   expect(report.json().report.status).toBe("provisional");
+   const stored=await pool.query("SELECT id FROM free_diagnostic_reports WHERE user_id=(SELECT id FROM users WHERE email_normalized=$1)",[email]);
+   expect(stored.rows).toHaveLength(1);
+  }finally{
+   await pool.query("DELETE FROM users WHERE email_normalized=$1",[email]);
+   await app.close();
+  }
+ });
+ it("blocks anonymous visitors from starting the free analysis",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  try{
+   const response=await app.inject({method:"POST",url:"/api/v1/placement/conversation/start",payload:{preferred_language:"en"}});
+   expect(response.statusCode).toBe(401);
+   expect(response.json().error.code).toBe("VERIFIED_ACCOUNT_REQUIRED");
+  }finally{await app.close();}
+ });
+ it("persists an active conversation across API process restarts",async()=>{
+  if(!pool||!migrationApplied)return;
+  const firstApp=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const token=await createVerifiedTestSession(firstApp,"placement-"+randomUUID()+"@example.test",pool);
+  const headers={authorization:"Bearer "+token};
+  const started=await firstApp.inject({method:"POST",url:"/api/v1/placement/conversation/start",headers,payload:{preferred_language:"en"}});
+  expect(started.statusCode).toBe(200);
+  const sessionId=started.json().session_id as string;
+  await firstApp.close();
+
+  const restartedApp=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const response=await restartedApp.inject({method:"POST",url:"/api/v1/placement/conversation/respond",headers,payload:{session_id:sessionId,turn:{prompt_id:"intro",response:"My name is Anu and I live in Kozhikode."}}});
+  expect(response.statusCode).toBe(200);
+  expect(response.json().prompt_id).toBe("routine");
+  await restartedApp.close();
+ });
+ it("allows only one concurrent update and returns a retryable conflict for the stale writer",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const token=await createVerifiedTestSession(app,"concurrent-"+randomUUID()+"@example.test",pool);
+  const headers={authorization:"Bearer "+token};
+  const started=await app.inject({method:"POST",url:"/api/v1/placement/conversation/start",headers,payload:{preferred_language:"en"}});
+  const payload={session_id:started.json().session_id,turn:{prompt_id:"intro",response:"My name is Anu and I live in Kozhikode."}};
+  const results=await Promise.all([
+   app.inject({method:"POST",url:"/api/v1/placement/conversation/respond",headers,payload}),
+   app.inject({method:"POST",url:"/api/v1/placement/conversation/respond",headers,payload})
+  ]);
+  expect(results.every(result=>result.statusCode===200||result.statusCode===409)).toBe(true);
+  expect(results.some(result=>result.statusCode===200)).toBe(true);
+  const stored=await pool.query<{state:{revision:number;turn:number}}>("SELECT state FROM placement_sessions WHERE id=$1",[payload.session_id]);
+  expect(stored.rows[0]?.state).toMatchObject({revision:2,turn:1});
+  const retry=await app.inject({method:"POST",url:"/api/v1/placement/conversation/respond",headers,payload});
+  expect(retry.statusCode).toBe(200);
+  expect(retry.json().prompt_id).toBe("routine");
+  await app.close();
+ });
+ it("returns an expired-session response for an expired database row",async()=>{
+  if(!pool||!migrationApplied)return;
+  const app=await buildApp(loadConfig({NODE_ENV:"test"}),async()=>true,pool);
+  const token=await createVerifiedTestSession(app,"expiry-"+randomUUID()+"@example.test",pool);
+  const headers={authorization:"Bearer "+token};
+  const started=await app.inject({method:"POST",url:"/api/v1/placement/conversation/start",headers,payload:{preferred_language:"en"}});
+  const sessionId=started.json().session_id as string;
+  await pool.query("UPDATE placement_sessions SET expires_at=now()-interval '1 minute' WHERE id=$1",[sessionId]);
+  const response=await app.inject({method:"POST",url:"/api/v1/placement/conversation/respond",headers,payload:{session_id:sessionId,turn:{prompt_id:"intro",response:"My name is Anu and I live in Kozhikode."}}});
+  expect(response.statusCode).toBe(410);
+  expect(response.json().error.code).toBe("SESSION_EXPIRED");
+  await app.close();
+ });
+});
