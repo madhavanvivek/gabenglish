@@ -788,6 +788,35 @@ describe("API foundation",()=>{
   }finally{await app.close();}
  });
 
+ it("returns an empty learning path and no next lesson when a free learner has no eligible published course",async()=>{
+  const config=loadConfig({NODE_ENV:"test"});
+  const learnerId="00000000-0000-4000-8000-000000000001";
+  const queries:Array<{sql:string;values:unknown[]|undefined}>=[];
+  const pool={query:async(sql:string,values?:unknown[])=>{
+   queries.push({sql,values});
+   if(sql.includes("FROM users u JOIN refresh_sessions"))return {rows:[{id:learnerId,email:"learner@example.com",status:"active",email_verified_at:new Date(),phone_verified_at:null,display_name:"Learner",locale:"ml-IN",timezone:"Asia/Kolkata"}]};
+   if(sql.includes("active_subscription_entitlements"))return {rows:[]};
+   if(sql.includes("SELECT learning_direction FROM user_preferences"))return {rows:[{learning_direction:"ml_to_en"}]};
+   if(sql.includes("SELECT c.id AS course_id FROM courses c"))return {rows:[]};
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN lesson_versions"))return {rows:[]};
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN learner_lesson_progress"))return {rows:[]};
+   return {rows:[]};
+  }} as any;
+  const app=await buildApp(config,async()=>true,pool);
+  const headers={authorization:learnerAuthHeader(config.AUTH_TOKEN_SECRET)};
+  try{
+   const catalog=await app.inject({method:"GET",url:"/api/v1/learning/courses",headers});
+   expect(catalog.statusCode).toBe(200);
+   expect(catalog.json()).toMatchObject({learning_direction:"ml_to_en",target_language:"en",courses:[]});
 
+   const next=await app.inject({method:"GET",url:"/api/v1/learning/recommendations/next",headers});
+   expect(next.statusCode).toBe(200);
+   expect(next.json()).toEqual({learning_direction:"ml_to_en",recommendation:null,availability:"no_unfinished_published_lessons"});
+
+   const eligibilityLookups=queries.filter(query=>query.sql.includes("SELECT c.id AS course_id FROM courses c"));
+   expect(eligibilityLookups).toHaveLength(2);
+   expect(eligibilityLookups.every(query=>query.values?.[0]==="ml_to_en")).toBe(true);
+  }finally{await app.close();}
+ });
 
 });
