@@ -43,7 +43,7 @@ function isManifest(value:unknown):value is PendingManifest{
 function isPendingMessage(value:unknown):value is PendingGabrooMessage{
  if(!value||typeof value!=="object")return false;
  const item=value as Partial<PendingGabrooMessage>;
- return typeof item.conversationId==="string"&&typeof item.text==="string"&&item.text.trim().length>0&&typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId);
+ return typeof item.conversationId==="string"&&item.conversationId.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&typeof item.requestId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.requestId);
 }
 
 function chunkKey(key:string,requestId:string,index:number){

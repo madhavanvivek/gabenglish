@@ -43,6 +43,11 @@ describe("Gabroo pending message secure storage",()=>{
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
+ it("rejects malformed pending messages with an empty conversation id",async()=>{
+  store.set(key,JSON.stringify({conversationId:"  ",text:"Hello Gabroo",requestId}));
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
  it("reads legacy single-item pending messages during upgrade",async()=>{
   const message={conversationId:"conversation-123",text:"Hello Gabroo",requestId};
   store.set(key,JSON.stringify(message));
