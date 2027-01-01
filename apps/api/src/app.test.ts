@@ -105,7 +105,25 @@ describe("API foundation",()=>{
    }
    if(sql.includes("active_subscription_entitlements"))return {rows:[{id:"entitlement-1"}]};
    if(sql.includes("FROM user_preferences"))return {rows:[{learning_direction:"en_to_ml"}]};
-   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN lesson_versions"))return {rows:[]};
+   if(sql.includes("FROM courses c")&&sql.includes("LEFT JOIN lesson_versions"))return {rows:[
+    {course_id:"00000000-0000-4000-8000-000000000101",course_code:"EN-ML-01",course_title:"English foundations",course_description:null,course_sort:1,
+     learning_direction:"en_to_ml",source_language:"en",target_language:"ml",support_language:"en",
+     module_id:"00000000-0000-4000-8000-000000000201",module_title:"First steps",module_sort:1,
+     lesson_id:"00000000-0000-4000-8000-000000000301",lesson_slug:"hello",lesson_title:"Hello",lesson_sort:1,
+     lesson_version_id:"00000000-0000-4000-8000-000000000401",lesson_version_number:1,
+     script_mode:"malayalam",register:"everyday",dialect_scope:"kerala",romanisation:null},
+    {course_id:"00000000-0000-4000-8000-000000000102",course_code:"EN-ML-02",course_title:"Everyday conversations",course_description:null,course_sort:2,
+     learning_direction:"en_to_ml",source_language:"en",target_language:"ml",support_language:"en",
+     module_id:"00000000-0000-4000-8000-000000000202",module_title:"Daily life",module_sort:1,
+     lesson_id:"00000000-0000-4000-8000-000000000302",lesson_slug:"daily-life",lesson_title:"Daily life",lesson_sort:1,
+     lesson_version_id:"00000000-0000-4000-8000-000000000402",lesson_version_number:1,
+     script_mode:"malayalam",register:"everyday",dialect_scope:"kerala",romanisation:null},
+    {course_id:"00000000-0000-4000-8000-000000000102",course_code:"EN-ML-02",course_title:"Everyday conversations",course_description:null,course_sort:2,
+     learning_direction:"en_to_ml",source_language:"en",target_language:"ml",support_language:"en",
+     module_id:"00000000-0000-4000-8000-000000000202",module_title:"Daily life",module_sort:1,
+     lesson_id:"00000000-0000-4000-8000-000000000303",lesson_slug:"draft-lesson",lesson_title:"Unapproved lesson",lesson_sort:2,
+     lesson_version_id:null,lesson_version_number:null,script_mode:null,register:null,dialect_scope:null,romanisation:null}
+   ]};
    return {rows:[]};
   }} as any;
   const app=await buildApp(config,async()=>true,pool);
@@ -113,7 +131,12 @@ describe("API foundation",()=>{
   expect(response.statusCode).toBe(200);
   expect(response.json().learning_direction).toBe("en_to_ml");
   expect(response.json().target_language).toBe("ml");
-  expect(response.json().courses).toEqual([]);
+  expect(response.json().courses).toMatchObject([
+   {id:"00000000-0000-4000-8000-000000000101",title:"English foundations",modules:[{lessons:[{id:"00000000-0000-4000-8000-000000000301"}]}]},
+   {id:"00000000-0000-4000-8000-000000000102",title:"Everyday conversations",modules:[{lessons:[{id:"00000000-0000-4000-8000-000000000302"}]}]}
+  ]);
+  expect(response.json().courses).toHaveLength(2);
+  expect(JSON.stringify(response.json())).not.toContain("Unapproved lesson");
   const catalogQuery=queries.find(query=>query.sql.includes("FROM courses c")&&query.sql.includes("LEFT JOIN lesson_versions"));
   expect(catalogQuery?.values).toEqual(["en_to_ml",true,null]);
   expect(queries.some(query=>query.sql.includes("SELECT c.id AS course_id FROM courses c"))).toBe(false);
