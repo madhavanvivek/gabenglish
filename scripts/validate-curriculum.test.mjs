@@ -37,6 +37,26 @@ test("curriculum validator accepts the current draft seed and listening pack",()
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("Stage 1 starter pack retains structured common-error guidance on every lesson",()=>{
+  const path=join(root,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  const stageOne=pack.items.filter(lesson=>lesson?.stage===1);
+  assert.equal(stageOne.length,39,"the Stage 1 starter pack lesson inventory must remain explicit");
+  for(const lesson of stageOne){
+    assert.ok(Array.isArray(lesson.body?.common_error_guidance),lesson.id+" must retain common-error guidance");
+    assert.ok(lesson.body.common_error_guidance.length>=1,lesson.id+" must include at least one guidance entry");
+    for(const entry of lesson.body.common_error_guidance){
+      assert.equal(typeof entry.id,"string",lesson.id+" guidance id");
+      assert.equal(typeof entry.learner_response_pattern,"string",lesson.id+" learner response pattern");
+      assert.equal(typeof entry.likely_issue,"string",lesson.id+" likely issue");
+      assert.equal(typeof entry.explanation_ml,"string",lesson.id+" Malayalam explanation");
+      assert.equal(typeof entry.retry_prompt_ml,"string",lesson.id+" Malayalam retry prompt");
+      assert.ok(Array.isArray(entry.accepted_repairs),lesson.id+" accepted repairs");
+      assert.ok(entry.accepted_repairs.length>0,lesson.id+" needs at least one accepted repair");
+    }
+  }
+});
+
 test("curriculum validator rejects a listening choice without an identifier",()=>{
   const directory=makeFixture();
   try{
