@@ -54,6 +54,9 @@ async function authenticateAdmin(request:FastifyRequest,pool:Pool,secret:string)
  );
  return result.rows[0];
 }
+function maskAdminEmail(value:string|null){if(!value)return null;const [local,domain]=value.split("@");return domain?(local!.slice(0,1)+"***@"+domain):"***";}
+function maskAdminPhone(value:string|null){return value?("••••"+value.slice(-4)):null;}
+
 const offerPatchSchema=z.object({
  discount_basis_points:z.number().int().min(0).max(9999),
  enabled:z.boolean(),
@@ -138,6 +141,26 @@ export async function registerAdminRoutes(app:FastifyInstance,pool:Pool,config:A
    await client.query("COMMIT");
    return reply.code(204).send();
   }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+ });
+ app.get("/api/v1/admin/learners",async(request,reply)=>{
+  const admin=await authenticateAdmin(request,pool,secret);
+  if(!admin)return reply.code(401).send({error:{code:"ADMIN_UNAUTHENTICATED",message:"Please sign in again.",request_id:request.id}});
+  if(!admin.roles.includes("superadmin"))return reply.code(403).send({error:{code:"SUPERADMIN_REQUIRED",message:"Superadmin access is required.",request_id:request.id}});
+  const query=z.object({
+   limit:z.coerce.number().int().min(1).max(100).default(25),
+   offset:z.coerce.number().int().min(0).max(100000).default(0),
+   q:z.string().trim().min(1).max(100).optional(),
+   status:z.enum(["pending","active","suspended","deletion_requested","deleted"]).optional(),
+   learning_direction:z.enum(["ml_to_en","en_to_ml"]).optional()
+  }).strict().safeParse(request.query);
+  if(!query.success)return reply.code(400).send({error:{code:"VALIDATION_ERROR",message:"Check the learner directory filters.",request_id:request.id}});
+  const search=query.data.q?("%"+query.data.q+"%"):null;
+  const values=[query.data.status??null,search,query.data.learning_direction??null];
+  const [learners,total]=await Promise.all([
+   pool.query("SELECT u.id,u.email_normalized,u.phone_e164,u.status,u.created_at,p.display_name,COALESCE(up.learning_direction,'ml_to_en') AS learning_direction,EXISTS(SELECT 1 FROM active_subscription_entitlements e WHERE e.user_id=u.id) AS has_active_subscription FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id LEFT JOIN user_preferences up ON up.user_id=u.id WHERE ($1::text IS NULL OR u.status=$1) AND ($2::text IS NULL OR COALESCE(p.display_name,'') ILIKE $2 OR COALESCE(u.email_normalized,'') ILIKE $2 OR COALESCE(u.phone_e164,'') ILIKE $2) AND ($3::text IS NULL OR COALESCE(up.learning_direction,'ml_to_en')=$3) ORDER BY u.created_at DESC,u.id DESC LIMIT $4 OFFSET $5",[...values,query.data.limit,query.data.offset]),
+   pool.query<{count:string}>("SELECT count(*)::text AS count FROM users u LEFT JOIN user_profiles p ON p.user_id=u.id LEFT JOIN user_preferences up ON up.user_id=u.id WHERE ($1::text IS NULL OR u.status=$1) AND ($2::text IS NULL OR COALESCE(p.display_name,'') ILIKE $2 OR COALESCE(u.email_normalized,'') ILIKE $2 OR COALESCE(u.phone_e164,'') ILIKE $2) AND ($3::text IS NULL OR COALESCE(up.learning_direction,'ml_to_en')=$3)",values)
+  ]);
+  return {learners:learners.rows.map((row:any)=>({id:row.id,display_name:row.display_name,email:maskAdminEmail(row.email_normalized),phone:maskAdminPhone(row.phone_e164),status:row.status,learning_direction:row.learning_direction,has_active_subscription:Boolean(row.has_active_subscription),created_at:row.created_at})),total:Number(total.rows[0]?.count??0),limit:query.data.limit,offset:query.data.offset};
  });
  app.get("/api/v1/admin/subscription-offers",async(request,reply)=>{
   const admin=await authenticateAdmin(request,pool,secret);
