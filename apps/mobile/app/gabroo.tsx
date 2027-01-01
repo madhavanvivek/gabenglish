@@ -300,7 +300,34 @@ export default function GabrooScreen(){
   if(!screenFocusedRef.current||focusGeneration!==screenFocusGeneration.current||actionGeneration!==conversationActionRequestId.current){messagePersistenceRef.current=false;return;}
   const requestId=++conversationActionRequestId.current;
   setBusy(true);setError("");
-  try{const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);if(requestId!==conversationActionRequestId.current)return;setMessages(current=>[...current,...result.messages]);updateConversationAfterReply(conversationId);if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}setDraft("");if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){pendingMessageRequestRef.current=null;await clearPendingGabrooMessage(storageKey,messageRequest.requestId).catch(()=>undefined);}}
+  try{
+   const result=await sendGabrooMessage(conversationId,text,messageRequest.requestId);
+   if(requestId!==conversationActionRequestId.current)return;
+   if(pending){
+    // An idempotent retry may return a message pair already present in history.
+    // Reload the conversation instead of appending a duplicate pair to local UI state.
+    const latest=await getGabrooConversation(conversationId);
+    if(requestId!==conversationActionRequestId.current)return;
+    setActive(latest.conversation);setMode(latest.conversation.mode);setMessages(latest.messages);
+    setConversations(current=>current.map(item=>item.id===conversationId?latest.conversation:item).sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));
+   }else{
+    setMessages(current=>[...current,...result.messages]);
+    updateConversationAfterReply(conversationId);
+   }
+   if(challengeItemIds.length>=2){await refreshChallengeProgress(conversationId);await refreshChallengeHistory();}
+   if(pendingMessageRequestRef.current?.requestId===messageRequest.requestId){
+    try{
+     await clearPendingGabrooMessage(storageKey,messageRequest.requestId);
+     pendingMessageRequestRef.current=null;
+     setDraft("");
+    }catch{
+     // Keep the exact text and request ID so the learner cannot overwrite a sent
+     // message whose local recovery record has not yet been safely removed.
+     setDraft(text);
+     setError("Gabroo replied, but the secure recovery copy could not be cleared. Retry this same message to safely finish recovery; do not edit it or start another message yet.");
+    }
+   }else setDraft("");
+  }
   catch(reason){if(requestId===conversationActionRequestId.current){
    if(reason instanceof AuthApiError&&reason.status===409){try{await refreshConversationAfterConflict(conversationId,requestId);}catch{if(requestId===conversationActionRequestId.current)setError("This conversation changed while Gabroo was replying. Reload the conversation before retrying.");}}
    else setError(reason instanceof AuthApiError&&reason.status===503?"Gabroo could not reply just now. Your message is saved securely on this device for a safe retry. Please try again.":reason instanceof Error?reason.message:"Could not send your message.");
