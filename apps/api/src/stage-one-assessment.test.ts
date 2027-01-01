@@ -33,6 +33,17 @@ describe("Malayalam-to-English Stage 1 assessment evidence", () => {
       .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 1, sessionCount: 1 });
   });
 
+  it("does not let one sample ID count twice when it is replayed in another session", () => {
+    const evidence = completeEvidence.filter((item) => item.domain !== "functional_vocabulary").concat([
+      { domain: "functional_vocabulary", sampleId: "reused-sample", sessionId: "session-original", score: 4, educatorReviewed: true },
+      { domain: "functional_vocabulary", sampleId: "reused-sample", sessionId: "session-replayed", score: 4, educatorReviewed: true },
+    ]);
+    const result = evaluateStageOneAssessment({ evidence, learnerConfidenceConfirmed: true });
+    expect(result.domainResults.find((item) => item.domain === "functional_vocabulary"))
+      .toMatchObject({ status: "needs_more_evidence", reviewedSamples: 1, sessionCount: 1 });
+    expect(result.progressionDecision).toBe("not_made");
+  });
+
   it("recommends targeted practice when a domain is below target", () => {
     const evidence = completeEvidence.map((item) =>
       item.domain === "grammar_and_patterns" ? { ...item, score: 2 } : item,

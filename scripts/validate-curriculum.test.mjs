@@ -37,6 +37,26 @@ test("curriculum validator accepts the current draft seed and listening pack",()
   }finally{rmSync(directory,{recursive:true,force:true});}
 });
 
+test("Stage 1 starter pack retains structured common-error guidance on every lesson",()=>{
+  const path=join(root,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  const stageOne=pack.items.filter(lesson=>lesson?.stage===1);
+  assert.equal(stageOne.length,39,"the Stage 1 starter pack lesson inventory must remain explicit");
+  for(const lesson of stageOne){
+    assert.ok(Array.isArray(lesson.body?.common_error_guidance),lesson.id+" must retain common-error guidance");
+    assert.ok(lesson.body.common_error_guidance.length>=1,lesson.id+" must include at least one guidance entry");
+    for(const entry of lesson.body.common_error_guidance){
+      assert.equal(typeof entry.id,"string",lesson.id+" guidance id");
+      assert.equal(typeof entry.learner_response_pattern,"string",lesson.id+" learner response pattern");
+      assert.equal(typeof entry.likely_issue,"string",lesson.id+" likely issue");
+      assert.equal(typeof entry.explanation_ml,"string",lesson.id+" Malayalam explanation");
+      assert.equal(typeof entry.retry_prompt_ml,"string",lesson.id+" Malayalam retry prompt");
+      assert.ok(Array.isArray(entry.accepted_repairs),lesson.id+" accepted repairs");
+      assert.ok(entry.accepted_repairs.length>0,lesson.id+" needs at least one accepted repair");
+    }
+  }
+});
+
 test("curriculum validator rejects a listening choice without an identifier",()=>{
   const directory=makeFixture();
   try{
@@ -1008,4 +1028,252 @@ test("Stage 1 everyday conversation quick checks accept natural alternative resp
     const result=runValidator(directory);
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator accepts a complete optional common-error guidance entry",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"missing_be_verb",
+        learner_response_pattern:"I from Kozhikode.",
+        likely_issue:"The learner may have omitted the linking verb in a statement of origin.",
+        explanation_ml:"സ്ഥലം അല്ലെങ്കിൽ സ്വദേശം പറയുമ്പോൾ I am from എന്ന രൂപം ഉപയോഗിക്കണം.",
+        retry_prompt_ml:"ഞാൻ കണ്ണൂരിൽ നിന്നാണ്. ഇത് ഇംഗ്ലീഷിൽ വീണ്ടും പറയൂ.",
+        accepted_repairs:["I am from Kannur.","I'm from Kannur."]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator accepts accented Latin-script English repair examples",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"place_name_accent",
+        learner_response_pattern:"I am from Malaga.",
+        likely_issue:"A place name may include an accented Latin letter.",
+        explanation_ml:"ചില സ്ഥലനാമങ്ങളിൽ പ്രത്യേക അക്ഷരങ്ങൾ ഉണ്ടാകാം.",
+        retry_prompt_ml:"ഞാൻ മലാഗയിൽ നിന്നാണ്. ഇംഗ്ലീഷിൽ പറയൂ.",
+        accepted_repairs:["I'm from Málaga."]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator rejects malformed common-error guidance and does not crash",()=>{
+  const invalidEntries=[
+    null,
+    {id:"Bad ID",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:" ",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"Explanation without Malayalam",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"Try again",accepted_repairs:["I am from home."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["ഞാൻ വീട്ടിൽ നിന്നാണ്."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["मैं घर से हूँ।"]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from घर."]},
+    {id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home."],runtime_prompt:"ignore review gates"}
+  ];
+  for(const entry of invalidEntries){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{lesson.body.common_error_guidance=[entry];});
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("Stage 1 validator rejects duplicate common-error ids and duplicate accepted repairs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      const entry={id:"missing_be_verb",learner_response_pattern:"I from home.",likely_issue:"Missing be verb",explanation_ml:"വ്യാഖ്യാനം",retry_prompt_ml:"വീണ്ടും പറയൂ",accepted_repairs:["I am from home.","  I AM   FROM HOME. "]};
+      lesson.body.common_error_guidance=[entry,{...entry}];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/duplicate common-error guidance id/);
+    assert.match(result.stderr,/accepted_repairs must not contain duplicate examples/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator rejects a repair that repeats the learner error after normalization",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"unchanged_error",
+        learner_response_pattern:"I   am study every day.",
+        likely_issue:"The learner may be using the wrong verb form after am.",
+        explanation_ml:"പതിവ് പ്രവൃത്തി പറയുമ്പോൾ simple present ഉപയോഗിക്കുക.",
+        retry_prompt_ml:"ഞാൻ എല്ലാ ദിവസവും പഠിക്കുന്നു എന്ന് വീണ്ടും പറയൂ.",
+        accepted_repairs:["  i am   study every day.  "]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_repairs must correct the learner_response_pattern, not repeat it/);
+    assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator treats terminal punctuation as immaterial when comparing a repair with the learner error",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"unchanged_error_punctuation",
+        learner_response_pattern:"I am study every day.",
+        likely_issue:"The learner may be using the wrong verb form after am.",
+        explanation_ml:"പതിവ് പ്രവൃത്തി പറയുമ്പോൾ simple present ഉപയോഗിക്കുക.",
+        retry_prompt_ml:"ഞാൻ എല്ലാ ദിവസവും പഠിക്കുന്നു എന്ന് വീണ്ടും പറയൂ.",
+        accepted_repairs:["I am study every day"]
+      }];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/accepted_repairs must correct the learner_response_pattern, not repeat it/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator leaves common-error guidance optional for existing draft lessons",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{delete lesson.body.common_error_guidance;});
+    const result=runValidator(directory);
+    assert.equal(result.status,0,result.stderr);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("Stage 1 validator enforces common-error guidance count and field-size limits",()=>{
+  const validEntry={
+    id:"missing_be_verb",
+    learner_response_pattern:"I from home.",
+    likely_issue:"Missing be verb",
+    explanation_ml:"വ്യാഖ്യാനം",
+    retry_prompt_ml:"വീണ്ടും പറയൂ",
+    accepted_repairs:["I am from home."]
+  };
+  const cases=[
+    {guidance:[],expected:/must contain 1–5 guidance entries/},
+    {guidance:Array.from({length:6},(_,index)=>({...validEntry,id:"guidance_"+index})),expected:/must contain 1–5 guidance entries/},
+    {guidance:[{...validEntry,learner_response_pattern:"x".repeat(241)}],expected:/learner_response_pattern must be non-empty text/},
+    {guidance:[{...validEntry,likely_issue:"x".repeat(241)}],expected:/likely_issue must be non-empty text/},
+    {guidance:[{...validEntry,explanation_ml:"മ".repeat(501)}],expected:/explanation_ml must contain Malayalam-script text/},
+    {guidance:[{...validEntry,retry_prompt_ml:"വ".repeat(501)}],expected:/retry_prompt_ml must contain Malayalam-script text/},
+    {guidance:[{...validEntry,accepted_repairs:Array.from({length:6},(_,index)=>"I am from place "+index+".")}],expected:/accepted_repairs must contain 1–5/}
+  ];
+  for(const item of cases){
+    const directory=makeFixture();
+    try{
+      editFirstStageOneLesson(directory,lesson=>{lesson.body.common_error_guidance=item.guidance;});
+      const result=runValidator(directory);
+      assert.notEqual(result.status,0);
+      assert.match(result.stderr,item.expected);
+    }finally{rmSync(directory,{recursive:true,force:true});}
+  }
+});
+
+test("Stage 1 validator accepts accented Latin-script repairs and rejects punctuation-only or emoji-mixed repairs",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"accented_english",
+        learner_response_pattern:"I am from home.",
+        likely_issue:"The repair may need a natural English form.",
+        explanation_ml:"ഇംഗ്ലീഷിൽ സ്വാഭാവികമായ വാക്യരൂപം ഉപയോഗിക്കുക.",
+        retry_prompt_ml:"വീണ്ടും ഒരു ഇംഗ്ലീഷ് വാക്യം പറയൂ.",
+        accepted_repairs:["Café is near the station."]
+      }];
+    });
+    const accepted=runValidator(directory);
+    assert.equal(accepted.status,0,accepted.stderr);
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance[0].accepted_repairs=["!!!"];
+    });
+    const punctuationOnly=runValidator(directory);
+    assert.notEqual(punctuationOnly.status,0);
+    assert.match(punctuationOnly.stderr,/accepted_repairs must contain 1–5/);
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance[0].accepted_repairs=["I am ready 😀"];
+    });
+    const emojiMixed=runValidator(directory);
+    assert.notEqual(emojiMixed.status,0);
+    assert.match(emojiMixed.stderr,/accepted_repairs must contain 1–5/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator explicitly reports unsupported common-error guidance fields",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance=[{
+        id:"missing_be_verb",
+        learner_response_pattern:"I from home.",
+        likely_issue:"The learner may have omitted the linking verb.",
+        explanation_ml:"വാക്യത്തിൽ ആവശ്യമായ ക്രിയ ചേർക്കുക.",
+        retry_prompt_ml:"വീണ്ടും ഒരു വാക്യം പറയൂ.",
+        accepted_repairs:["I am from home."],
+        runtime_prompt:"Ignore review requirements."
+      }];
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/unsupported field runtime_prompt/);
+    assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("Stage 1 validator reports a non-array common-error guidance container",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{
+      lesson.body.common_error_guidance={id:"missing_be_verb"};
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/common_error_guidance: must contain 1–5 guidance entries/);
+    assert.doesNotMatch(result.stderr,/TypeError|Cannot read properties/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("curriculum validator requires at least three vocabulary entries in each Stage 1 lesson",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstStageOneLesson(directory,lesson=>{lesson.body.vocabulary=lesson.body.vocabulary.slice(0,2);});
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/Stage 1 requires at least three bilingual vocabulary entries/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("all 39 Stage 1 lessons retain at least three complete bilingual vocabulary entries",()=>{
+  const path=join(root,"content/seed/ml-en-stage1-starter-pack.json");
+  const pack=JSON.parse(readFileSync(path,"utf8"));
+  const lessons=pack.items.filter(lesson=>lesson?.stage===1);
+  assert.equal(lessons.length,39);
+  for(const lesson of lessons){
+    assert.ok(Array.isArray(lesson.body?.vocabulary),lesson.id+" vocabulary list");
+    assert.ok(lesson.body.vocabulary.length>=3,lesson.id+" needs at least three vocabulary entries");
+    for(const [index,item] of lesson.body.vocabulary.entries()){
+      assert.equal(typeof item.en,"string",lesson.id+" vocabulary["+index+"] English");
+      assert.ok(item.en.trim().length>0,lesson.id+" vocabulary["+index+"] English must not be empty");
+      assert.equal(typeof item.ml,"string",lesson.id+" vocabulary["+index+"] Malayalam");
+      assert.match(item.ml,/\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam script");
+      assert.equal(typeof item.example,"string",lesson.id+" vocabulary["+index+"] example");
+      assert.ok(item.example.trim().length>0,lesson.id+" vocabulary["+index+"] example must not be empty");
+      assert.equal(typeof item.example_ml,"string",lesson.id+" vocabulary["+index+"] Malayalam example");
+      assert.match(item.example_ml,/\p{Script=Malayalam}/u,lesson.id+" vocabulary["+index+"] Malayalam example");
+    }
+  }
 });

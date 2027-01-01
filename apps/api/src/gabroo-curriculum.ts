@@ -58,15 +58,53 @@ function readTutorCoaching(input:unknown):{commonErrors:GabrooTutorCoachingError
  const raw=(coaching as Record<string,unknown>).common_errors;
  if(!Array.isArray(raw))return null;
  const errors:GabrooTutorCoachingError[]=[];
- for(const candidate of raw.slice(0,18)){
+ const seenPatterns=new Set<string>();
+ const bounded=(value:string,maxCodePoints:number)=>{
+  let output="";
+  let count=0;
+  let started=false;
+  let inspected=0;
+  // Cap total scanning as well as retained text; otherwise a hostile field
+  // with a huge leading-whitespace prefix bypasses the output-size bound.
+  for(const point of value){
+   inspected+=1;
+   if(inspected>maxCodePoints+512)break;
+   if(!started&&/\s/u.test(point))continue;
+   started=true;
+   if(count>=maxCodePoints)break;
+   output+=point;
+   count+=1;
+  }
+  return output.trimEnd();
+ };
+ // Bound the amount of untrusted authoring metadata inspected, even when
+ // malformed entries never contribute to the 18 accepted coaching records.
+ for(const candidate of raw.slice(0,72)){
+  if(errors.length>=18)break;
   if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
   const item=candidate as Record<string,unknown>;
   const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
-  if(fields.some(field=>typeof item[field]!=="string"||!(item[field] as string).trim()))continue;
-  const explanation=item.explanation_ml as string;
-  const retry=item.retry_prompt_ml as string;
+  if(fields.some(field=>typeof item[field]!=="string"))continue;
+  const learnerPattern=bounded(item.learner_pattern as string,200);
+  const correction=bounded(item.correction_en as string,300);
+  const explanation=bounded(item.explanation_ml as string,400);
+  const retry=bounded(item.retry_prompt_ml as string,300);
+  if(!learnerPattern.trim()||!correction.trim()||!explanation.trim()||!retry.trim())continue;
+  // English coaching fields must remain English after truncation; Malayalam
+  // explanations and retry prompts are checked independently below.
+  const hasLatinOnlyText=(value:string)=>/\p{Script=Latin}/u.test(value)
+    &&!(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}\p{S}\u200D]/u.test(value));
+  if(!hasLatinOnlyText(learnerPattern)||!hasLatinOnlyText(correction))continue;
   if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
-  errors.push({learner_pattern:(item.learner_pattern as string).trim().slice(0,200),correction_en:(item.correction_en as string).trim().slice(0,300),explanation_ml:explanation.trim().slice(0,400),retry_prompt_ml:retry.trim().slice(0,300)});
+  const patternKey=[learnerPattern,correction].map(value=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase("en-US")).join("\u0000");
+  if(seenPatterns.has(patternKey))continue;
+  seenPatterns.add(patternKey);
+  errors.push({
+   learner_pattern:learnerPattern,
+   correction_en:correction,
+   explanation_ml:explanation,
+   retry_prompt_ml:retry
+  });
  }
  return errors.length?{commonErrors:errors}:null;
 }

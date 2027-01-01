@@ -16,6 +16,11 @@ const lessons = [];
 const listeningAssets = [];
 const speakingPromptOwners = new Map();
 
+function isLatinScriptText(value) {
+  return /\p{Script=Latin}/u.test(value)
+    && !/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}]/u.test(value);
+}
+
 function normalizeAcceptedAnswer(answer) {
   return answer.normalize("NFKC")
     .replace(/[’‘‛＇]/gu, "'")
@@ -23,6 +28,10 @@ function normalizeAcceptedAnswer(answer) {
     .trim()
     .replace(/\s+/gu, " ")
     .toLocaleLowerCase("en");
+}
+
+function normalizeLearnerResponseForComparison(answer) {
+  return normalizeAcceptedAnswer(answer).replace(/[.!?。！？]+$/u, "");
 }
 const files = (await readdir(seedDirectory)).filter((name) => name.endsWith(".json")).sort();
 
@@ -154,6 +163,10 @@ for (const file of files) {
           }
           objectiveSet.add(normalizedObjective);
         }
+      }
+      const stageOneVocabulary = lesson.body?.vocabulary;
+      if (!Array.isArray(stageOneVocabulary) || stageOneVocabulary.length < 3) {
+        errors.push(label + ": Stage 1 requires at least three bilingual vocabulary entries");
       }
       const stageOneExamples = lesson.body?.examples;
       if (!Array.isArray(stageOneExamples) || stageOneExamples.length < 3) {
@@ -299,6 +312,62 @@ for (const file of files) {
               .map((answer) => normalizeAcceptedAnswer(answer));
             if (new Set(normalizedAnswers).size !== normalizedAnswers.length) {
               errors.push(label + ": quick-check accepted_answers must not duplicate the reference answer or each other");
+            }
+          }
+        }
+      }
+    }
+    // Optional, authoring-only misconception guidance. Keep it out of learner
+    // runtime projections until reviewed and deliberately mapped into feedback.
+    if (file === "ml-en-stage1-starter-pack.json" && lesson.stage === 1
+      && lesson.body?.common_error_guidance !== undefined) {
+      const guidance = lesson.body.common_error_guidance;
+      const guidanceLabel = (lesson.id || label) + " common_error_guidance";
+      if (!Array.isArray(guidance) || guidance.length < 1 || guidance.length > 5) {
+        errors.push(guidanceLabel + ": must contain 1–5 guidance entries when supplied");
+      } else {
+        const guidanceIds = new Set();
+        for (const [guidanceIndex, entry] of guidance.entries()) {
+          const entryLabel = guidanceLabel + "[" + guidanceIndex + "]";
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+            errors.push(entryLabel + ": expected an object");
+            continue;
+          }
+          const allowedGuidanceKeys = new Set(["id", "learner_response_pattern", "likely_issue", "explanation_ml", "retry_prompt_ml", "accepted_repairs"]);
+          for (const key of Object.keys(entry)) {
+            if (!allowedGuidanceKeys.has(key)) errors.push(entryLabel + ": unsupported field " + key);
+          }
+          if (typeof entry.id !== "string" || !/^[a-z][a-z0-9_]{2,63}$/.test(entry.id)) {
+            errors.push(entryLabel + ": id must be a lowercase machine-readable identifier");
+          } else if (guidanceIds.has(entry.id)) {
+            errors.push(entryLabel + ": duplicate common-error guidance id " + entry.id);
+          } else {
+            guidanceIds.add(entry.id);
+          }
+          for (const [field, maxLength] of [["learner_response_pattern", 240], ["likely_issue", 240]]) {
+            if (typeof entry[field] !== "string" || !entry[field].trim() || entry[field].length > maxLength) {
+              errors.push(entryLabel + ": " + field + " must be non-empty text of at most " + maxLength + " characters");
+            }
+          }
+          for (const field of ["explanation_ml", "retry_prompt_ml"]) {
+            if (typeof entry[field] !== "string" || !entry[field].trim() || entry[field].length > 500
+              || !containsMalayalamScript(entry[field])) {
+              errors.push(entryLabel + ": " + field + " must contain Malayalam-script text of at most 500 characters");
+            }
+          }
+          if (!Array.isArray(entry.accepted_repairs) || entry.accepted_repairs.length < 1 || entry.accepted_repairs.length > 5
+            || entry.accepted_repairs.some(answer => typeof answer !== "string" || !answer.trim() || answer.length > 240 || !isLatinScriptText(answer))) {
+            errors.push(entryLabel + ": accepted_repairs must contain 1–5 non-empty English examples of at most 240 characters");
+          } else {
+            const normalizedRepairs = entry.accepted_repairs.map(normalizeAcceptedAnswer);
+            if (new Set(normalizedRepairs).size !== normalizedRepairs.length) {
+              errors.push(entryLabel + ": accepted_repairs must not contain duplicate examples");
+            }
+            if (typeof entry.learner_response_pattern === "string"
+              && entry.accepted_repairs.some(repair =>
+                normalizeLearnerResponseForComparison(repair)
+                  === normalizeLearnerResponseForComparison(entry.learner_response_pattern))) {
+              errors.push(entryLabel + ": accepted_repairs must correct the learner_response_pattern, not repeat it");
             }
           }
         }

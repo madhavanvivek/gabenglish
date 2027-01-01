@@ -3,6 +3,7 @@ import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {stageOneSeedSchema} from "./stage-one-seed.js";
 import {projectStageOneSeedLessonContent} from "./stage-one-seed-importer.js";
+import {projectLearnerLessonContent} from "@gabenglish/contracts";
 
 const approvedReview={
  id:"ml-en-stage1-enrichment-batch-01::ml-en.stage1.introductions",
@@ -54,6 +55,10 @@ describe("Stage 1 importer lesson projection",()=>{
   expect(spacedReview).toMatchObject({type:"spaced_review",prompt_ml:batch.lessons.find((entry:any)=>entry.lesson_id===item.id).spaced_review.prompt_ml});
   expect(JSON.stringify(practice)).not.toMatch(/expected_evidence|reviewer|accepted_answers|reference_answer/);
   expect(JSON.stringify(spacedReview)).not.toMatch(/success_criteria|assessment_score|mastery/);
+  const learnerProjection=projectLearnerLessonContent(projected);
+  expect(learnerProjection).not.toBeNull();
+  expect(learnerProjection).not.toHaveProperty("authoring");
+  expect(JSON.stringify(learnerProjection?.blocks)).not.toMatch(/common_errors|tutor_coaching|learner_response_pattern|likely_issue|accepted_repairs|expected_evidence|success_criteria/);
  });
  it("keeps the real Stage 1 enrichment register locked while reviews are pending",async()=>{
   const register=JSON.parse(await readFile(resolve(process.cwd(),"../../content/review/stage-one-review-register.json"),"utf8"));

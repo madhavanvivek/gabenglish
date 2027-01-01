@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {cpSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+import {copyFileSync,cpSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {spawnSync} from "node:child_process";
@@ -19,7 +19,8 @@ function makeFixture(){
   ]){
     const destination=join(directory,path);
     mkdirSync(join(destination,".."),{recursive:true});
-    cpSync(join(root,path),destination,{recursive:true});
+    if(path==="content/editorial")cpSync(join(root,path),destination,{recursive:true});
+    else copyFileSync(join(root,path),destination);
   }
   return directory;
 }
@@ -99,6 +100,24 @@ test("review validator rejects an audio QA approval without real recording and r
 });
 
 
+test("review validator reports malformed recording provenance instead of crashing",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/stage-one.wav";
+      slot.checksum_sha256="a".repeat(64);
+      slot.duration_ms=1200;
+      slot.recorded_by=42;
+      slot.recorded_at="2027-01-01T00:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing recording provenance/);
+    assert.doesNotMatch(result.stderr,/TypeError/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
 test("review validator requires a review record for every enrichment entry",()=>{
   const directory=makeFixture();
   try{
@@ -111,5 +130,42 @@ test("review validator requires a review record for every enrichment entry",()=>
     const result=runValidator(directory);
     assert.notEqual(result.status,0);
     assert.match(result.stderr,/Enrichment review count 51 does not match enrichment entry count 52/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+
+test("review validator rejects a malformed recording checksum",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/stage-one.wav";
+      slot.checksum_sha256="not-a-sha256";
+      slot.duration_ms=1200;
+      slot.recorded_by="studio-operator";
+      slot.recorded_at="2027-01-01T00:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing recording provenance/);
+    assert.doesNotMatch(result.stderr,/TypeError/);
+  }finally{rmSync(directory,{recursive:true,force:true});}
+});
+
+test("review validator rejects a non-positive recording duration",()=>{
+  const directory=makeFixture();
+  try{
+    editFirstRecordingSlot(directory,slot=>{
+      slot.status="recorded_pending_qa";
+      slot.audio_file="recordings/stage-one.wav";
+      slot.checksum_sha256="a".repeat(64);
+      slot.duration_ms=0;
+      slot.recorded_by="studio-operator";
+      slot.recorded_at="2027-01-01T00:00:00.000Z";
+    });
+    const result=runValidator(directory);
+    assert.notEqual(result.status,0);
+    assert.match(result.stderr,/missing recording provenance/);
+    assert.doesNotMatch(result.stderr,/TypeError/);
   }finally{rmSync(directory,{recursive:true,force:true});}
 });

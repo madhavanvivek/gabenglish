@@ -87,6 +87,63 @@ async function readProviderJson(response:Response,signal:AbortSignal):Promise<un
  try{return JSON.parse(body) as unknown;}catch{throw new Error("Gabroo provider returned invalid JSON");}
 }
 
+function sanitizeTutorCoaching(input:unknown):{commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>}|null{
+ if(!input||typeof input!=="object"||Array.isArray(input))return null;
+ const raw=(input as Record<string,unknown>).commonErrors;
+ if(!Array.isArray(raw))return null;
+ const commonErrors:Array<{learner_pattern:string;correction_en:string;explanation_ml:string;retry_prompt_ml:string}>=[];
+ const seenPatterns=new Set<string>();
+ const bounded=(value:string,maxCodePoints:number)=>{
+  let output="";
+  let count=0;
+  let started=false;
+  let inspected=0;
+  // Bound total scanning, including leading whitespace, not only retained text.
+  for(const point of value){
+   inspected+=1;
+   if(inspected>maxCodePoints+512)break;
+   if(!started&&/\\s/u.test(point))continue;
+   started=true;
+   if(count>=maxCodePoints)break;
+   output+=point;
+   count+=1;
+  }
+  return output.trimEnd();
+ };
+ // Bound malformed authoring metadata scans as well as accepted output size.
+ for(const candidate of raw.slice(0,72)){
+  if(commonErrors.length>=18)break;
+  if(!candidate||typeof candidate!=="object"||Array.isArray(candidate))continue;
+  const item=candidate as Record<string,unknown>;
+  const fields=["learner_pattern","correction_en","explanation_ml","retry_prompt_ml"] as const;
+  if(fields.some(field=>typeof item[field]!=="string"))continue;
+  const learnerPattern=bounded(item.learner_pattern as string,200);
+  const correction=bounded(item.correction_en as string,300);
+  const explanation=bounded(item.explanation_ml as string,400);
+  const retry=bounded(item.retry_prompt_ml as string,300);
+  if(!learnerPattern.trim()||!correction.trim()||!explanation.trim()||!retry.trim())continue;
+  // English coaching fields must remain English after truncation; Malayalam
+  // explanations and retry prompts are checked independently below.
+  const hasLatinOnlyText=(value:string)=>/\p{Script=Latin}/u.test(value)
+    &&!(/[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{Zs}\p{S}\u200D]/u.test(value));
+  if(!hasLatinOnlyText(learnerPattern)||!hasLatinOnlyText(correction))continue;
+  if(!/[\u0D00-\u0D7F]/u.test(explanation)||!/[\u0D00-\u0D7F]/u.test(retry))continue;
+  // Defense in depth: the provider boundary may receive coaching from a future
+  // caller that did not pass through the curriculum-level deduplication.
+  const patternKey=[learnerPattern,correction]
+   .map(value=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase("en-US"))
+   .join("\u0000");
+  if(seenPatterns.has(patternKey))continue;
+  seenPatterns.add(patternKey);
+  commonErrors.push({
+   learner_pattern:learnerPattern,
+   correction_en:correction,
+   explanation_ml:explanation,
+   retry_prompt_ml:retry
+  });
+ }
+ return commonErrors.length?{commonErrors}:null;
+}
 function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]>[0]):string{
  const expectedFocusLanguage=input.learningDirection==="ml_to_en"?"en":"ml";
  const curriculumCandidates=input.curriculumContext.flatMap(item=>{
@@ -97,7 +154,7 @@ function buildSystemMessage(input:Parameters<GabrooConversationProvider["reply"]
   if(!content)return [];
   return [{
    lessonId:item.lessonId,title:item.title,stage:item.stage,learningDirection:item.learningDirection,
-   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),speakingCompletionEvidence:item.speakingCompletionEvidence??[],tutorCoaching:item.tutorCoaching??null,content
+   roleplayFocusLanguage:item.roleplayFocusLanguage,roleplayFocus:buildGabrooLessonRoleplayFocus(content,input.learningDirection),speakingCompletionEvidence:item.speakingCompletionEvidence??[],tutorCoaching:sanitizeTutorCoaching(item.tutorCoaching),content
   }];
  });
  // A role-play session is anchored to one selected lesson. Keep related lessons
