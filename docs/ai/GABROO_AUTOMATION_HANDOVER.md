@@ -2425,3 +2425,35 @@ After exact-head CI passes, run the learner lesson flow on a real Android device
 
 ### Single next implementation step
 - Verify the push and pull-request CI workflows against the latest PR #391 head after this handover commit; inspect and fix any failure in the same PR. Then proceed to physical Android microphone/consent acceptance for both learning directions, recording only redacted test evidence.
+
+## Automation continuation — 2027-01-01 (pending voice-message recovery navigation race)
+
+### Repository state at this run
+- PR #391 remains open, draft, mergeable and unmerged on `fix/gabroo-transcript-explicit-confirmation`; base is `fix/gabroo-lesson-speaking-direction`.
+- Exact current PR head after this implementation: `337295aab34408312ac53558ca17a9bb3e50a968`.
+- PR #391 has no submitted GitHub review records. One issue comment contains a prior device-acceptance handoff; it is not an approval review.
+- PR #392 remains a separate open draft at `693ab80ac58fa1ba17c2148fa57e4d153ba1f359`; do not mix its free Class 1/device entitlement work into this voice PR.
+- Open PR inventory includes #389/#388 (duplicate branch/head with different bases), #387 and numerous older stacked curriculum and Gabroo PRs. Preserve their existing stacks; do not create another PR.
+- Branch listing was paginated and this run inspected the first page of 100 branch refs plus the exact active branch. Treat the branch inventory as partial, not exhaustive.
+- Repository default branch is `main`; the current voice work remains isolated on the feature branch.
+
+### New vertical-slice fix: stale pending-message recovery
+- Re-audited the learner-to-Gabroo recovery path in `apps/mobile/app/gabroo.tsx`. Found a race: the initial screen load could read a saved pending message and await its conversation fetch while the learner opened another conversation. The delayed recovery response checked only the screen-load generation, so it could replace the learner's newly selected conversation with the older pending conversation.
+- Added provider-independent `canRestorePendingGabrooMessage` generation guard in `apps/mobile/src/gabroo-pending-message.ts`. Recovery is now allowed only while the original screen-load generation and conversation-action generation are still current and no message-persistence operation is in flight.
+- Applied the guard before fetching/restoring the saved conversation and again after the asynchronous conversation fetch. The saved secure pending message remains intact when a newer conversation action supersedes recovery; no stale conversation is activated and no learner message is sent automatically.
+- Added unit coverage for the current-load success case and rejection after a newer screen load, learner conversation selection, or message-persistence start.
+- Commits:
+  - Helper: `87abe3c6227ef8c914a3ce30f61e50798993358f`.
+  - Tests: `c146ff83c23b95d392eb9a0bb647b1ce90ae2b13`.
+  - Mobile integration: `337295aab34408312ac53558ca17a9bb3e50a968`.
+- Exact-head PR workflow `53089000858` and push workflow `53088998182` were queued when checked. The two earlier intermediate push workflows were also queued. Do not claim CI success for this new code head until both exact-head workflows complete and their API/mobile jobs are inspected.
+- The immediately preceding PR #391 head `005795792bc0f63b86fe1d1fb9d6408a620e6083` had exact-head PR workflow `52990638379` and push workflow `52990632009`, both completed successfully. Those results do not validate the new commits.
+
+### Existing gates and decisions
+- Physical Android acceptance remains NOT RUN for both `ml_to_en` / `en-IN` and `en_to_ml` / `ml-IN`. Follow `docs/qa/GABROO_ANDROID_VOICE_ACCEPTANCE.md` using a non-production environment and approved mock/sandbox recognition only. No device evidence was available in this run.
+- Human code review remains pending; keep PR #391 draft.
+- Stage 1 beginner curriculum remains gated on educator, fluent Kerala Malayalam, English-language and learning-design review.
+- No AI provider or voice was selected or approved, no paid API/service was called, no raw audio or learner transcript was added to QA evidence, no curriculum was published, no learner progress was changed, and no PR was merged or production deployment performed.
+
+### Single next implementation step
+- Inspect exact-head push workflow `53088998182` and PR workflow `53089000858` for head `337295aab34408312ac53558ca17a9bb3e50a968`; fix any reproduced type/test failure in this same PR. After CI is green, resume physical Android microphone/consent/recovery acceptance for both learning directions with redacted evidence.
