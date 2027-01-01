@@ -749,7 +749,8 @@ describe("API foundation",()=>{
     expect(accessLookup).toContain("c.status='published'");
     expect(accessLookup).toContain("l.status='published'");
     expect(accessLookup).toContain("lv.status='published'");
-    expect(accessLookup).toContain("lv.educator_review_status='approved'");
+    expect(accessLookup).toContain("lv.id=l.current_published_version_id");
+    expect(accessLookup).toContain("(c.learning_direction<>'en_to_ml' OR lv.educator_review_status='approved')");
     expect(accessLookup).toContain("ORDER BY c.sort_order,c.title,c.id LIMIT 1");
    }
   }finally{await app.close();}
