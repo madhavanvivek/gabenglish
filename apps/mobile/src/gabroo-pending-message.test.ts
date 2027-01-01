@@ -45,7 +45,7 @@ describe("Gabroo pending message secure storage",()=>{
   await savePendingGabrooMessage(key,shorter);
   const after=JSON.parse(store.get(key)??"{}") as {chunks:number};
   expect(after.chunks).toBe(1);
-  expect([...store.keys()].filter(name=>name.includes(".v2."+requestId+".")).toHaveLength(1);
+  expect([...store.keys()].filter(name=>name.includes(".v2."+requestId+"."))).toHaveLength(1);
   await expect(readPendingGabrooMessage(key)).resolves.toEqual(shorter);
  });
 
