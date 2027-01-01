@@ -2,11 +2,12 @@ import {beforeEach,describe,expect,it,vi} from "vitest";
 
 const store=vi.hoisted(()=>new Map<string,string>());
 const failOnSetKey=vi.hoisted(()=>({value:null as string|null}));
+const failOnDeleteKey=vi.hoisted(()=>({value:null as string|null}));
 const readGate=vi.hoisted(()=>({key:null as string|null,wait:null as (()=>Promise<void>)|null,onStart:null as (()=>void)|null}));
 vi.mock("expo-secure-store",()=>({
  getItemAsync:async(key:string)=>{const value=store.get(key)??null;if(readGate.key===key){const wait=readGate.wait;readGate.key=null;readGate.onStart?.();await wait?.();}return value;},
  setItemAsync:async(key:string,value:string)=>{if(failOnSetKey.value!==null&&(key===failOnSetKey.value||(key.startsWith(failOnSetKey.value)&&key.endsWith(".1"))))throw new Error("SecureStore write failed");store.set(key,value);},
- deleteItemAsync:async(key:string)=>{store.delete(key);}
+ deleteItemAsync:async(key:string)=>{if(failOnDeleteKey.value===key)throw new Error("SecureStore delete failed");store.delete(key);}
 }));
 
 import {canRestorePendingGabrooMessage,clearPendingGabrooMessage,isTerminalGabrooVoiceReceiptError,readPendingGabrooMessage,savePendingGabrooMessage} from "./gabroo-pending-message";
@@ -14,7 +15,7 @@ import {canRestorePendingGabrooMessage,clearPendingGabrooMessage,isTerminalGabro
 const key="gabroo_pending_message_v1_test-user";
 const requestId="123e4567-e89b-42d3-a456-426614174000";
 
-beforeEach(()=>{store.clear();failOnSetKey.value=null;readGate.key=null;readGate.wait=null;readGate.onStart=null;});
+beforeEach(()=>{store.clear();failOnSetKey.value=null;failOnDeleteKey.value=null;readGate.key=null;readGate.wait=null;readGate.onStart=null;});
 
 describe("Gabroo terminal voice receipt recovery",()=>{
  it("clears a pending voice message after the server rejects its receipt as unavailable",()=>{
@@ -59,6 +60,17 @@ describe("Gabroo pending message secure storage",()=>{
   await savePendingGabrooMessage(key,{conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Please help me practise English.",requestId});
   await clearPendingGabrooMessage(key);
   expect(store.size).toBe(0);
+  await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
+ });
+
+ it("preserves a recoverable message when deleting its manifest fails",async()=>{
+  const message={conversationId:"123e4567-e89b-42d3-a456-426614174000",text:"Please help me practise English.",requestId};
+  await savePendingGabrooMessage(key,message);
+  failOnDeleteKey.value=key;
+  await expect(clearPendingGabrooMessage(key,requestId)).rejects.toThrow("SecureStore delete failed");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+  failOnDeleteKey.value=null;
+  await clearPendingGabrooMessage(key,requestId);
   await expect(readPendingGabrooMessage(key)).resolves.toBeNull();
  });
 
